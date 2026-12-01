@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desorden lingüístico</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#1a2430;--panel2:#222f3d;--text:#f1f5f9;--muted:#a8b5c4;--accent:#70d6a5;--line:#344454;--bad:#ff8b8b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#243447 0,#10151d 48%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;padding:24px}
+main{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tag{font-size:.75rem;letter-spacing:.12em;color:var(--accent);font-weight:800}.card{background:rgba(26,36,48,.96);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px;box-shadow:0 18px 50px #0004}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;margin:8px 0}h2{margin:0 0 8px;font-size:1.2rem}.sub,.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.stat{background:var(--panel2);border-radius:14px;padding:12px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:1.5rem}.progress{height:8px;background:#344454;border-radius:20px;overflow:hidden;margin:12px 0 20px}.progress span{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.wordbox{text-align:center;padding:25px 12px}.scramble{font-size:clamp(2rem,8vw,3.5rem);font-weight:900;letter-spacing:.12em;overflow-wrap:anywhere}.meta{color:var(--muted);font-size:.9rem}.points{color:var(--accent);font-weight:800}
+input{width:100%;padding:15px 16px;border-radius:12px;border:1px solid var(--line);background:#101923;color:var(--text);font-size:1.1rem;outline:none}input:focus{border-color:var(--accent)}
+.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}button{border:0;border-radius:12px;padding:12px 16px;font-weight:750;font-size:.95rem;cursor:pointer;background:var(--accent);color:#102019}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.4;cursor:not-allowed}.feedback{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--panel2)}.good{color:var(--accent)}.bad{color:var(--bad)}.hint{color:#f5d58b}.hidden{display:none}.leveldots{display:flex;gap:7px;margin:10px 0}.dot{height:7px;flex:1;border-radius:20px;background:#344454}.dot.done{background:var(--accent)}.footer{font-size:.82rem;color:var(--muted);margin-top:18px}
+@media(max-width:520px){body{padding:14px}.card{padding:17px}.stats{gap:7px}.stat{padding:9px}.stat strong{font-size:1.25rem}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span class="tag">JUEGO DE PALABRAS · 35 DESAFÍOS</span><span class="muted" id="roundLabel">Nivel 1 de 5</span></div>
+  <h1>Desorden<br>lingüístico 🧩</h1>
+  <p class="sub">Cinco niveles, siete palabras por nivel y un diccionario que pasó por una licuadora.</p>
+
+  <section class="card" id="game">
+    <div class="top"><div><div class="tag" id="levelTag">NIVEL FÁCIL</div><h2 id="levelName">Fácil</h2></div><div class="points" id="wordCounter">Palabra 1/7</div></div>
+    <div class="stats">
+      <div class="stat"><small>Puntuación</small><strong id="score">0</strong></div>
+      <div class="stat"><small>Valor actual</small><strong id="value">3</strong></div>
+      <div class="stat"><small>Resueltas</small><strong id="solvedCount">0/35</strong></div>
+    </div>
+    <div class="progress"><span id="progressBar"></span></div>
+    <div class="leveldots" id="levelDots"></div>
+    <div class="wordbox">
+      <div class="meta">DESCIFRÁ LA PALABRA</div>
+      <div class="scramble" id="scramble">—</div>
+      <div class="meta" id="scrambleInfo">Letras desordenadas</div>
+    </div>
+    <input id="guess" type="text" placeholder="Escribí tu respuesta…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="buttons">
+      <button id="submitBtn">Comprobar</button>
+      <button class="secondary" id="letterBtn">Fijar una letra · −0,5</button>
+      <button class="secondary" id="hintBtn">Pista leve · −1</button>
+      <button class="secondary" id="skipBtn">Rendirme</button>
+    </div>
+    <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+    <div class="buttons hidden" id="nextWrap"><button id="nextBtn">Siguiente palabra →</button></div>
+    <div class="footer">Cada palabra vale 3 puntos. Una letra fijada resta 0,5. Una pista descriptiva resta 1. No hay penalización por intentar respuestas.</div>
+  </section>
+
+  <section class="card hidden" id="finish">
+    <div class="tag">FIN DEL RECORRIDO</div><h2>¡Diccionario conquistado!</h2>
+    <p>Completaste los cinco niveles.</p>
+    <div class="stats"><div class="stat"><small>Puntuación final</small><strong id="finalScore">0</strong></div><div class="stat"><small>Palabras</small><strong>35/35</strong></div><div class="stat"><small>Máximo posible</small><strong>105</strong></div></div>
+    <button id="restartBtn">Jugar otra vez</button>
+  </section>
+</main>
+<script>
+"use strict";
+
+// Las palabras son españolas, sin tildes internas en la clave de respuesta.
+// En el nivel aleatorio se extraen siete palabras distintas de un banco amplio.
+// La deformación aleatoria decide qué porcentaje de letras queda fuera de sitio.
+const LEVELS = [
+ {name:"Fácil",tag:"NIVEL 1 · FÁCIL",words:[
+  ["PERRO","Animal doméstico."],["VENTANA","Parte de una construcción."],["CAMISA","Prenda de vestir."],
+  ["NARANJA","Fruta o color."],["CUCHARA","Utensilio de mesa."],["BICICLETA","Medio de transporte."],["MONTAÑA","Accidente geográfico."]
+ ]},
+ {name:"Aleatorio",tag:"NIVEL 2 · ALEATORIO",random:true,words:[
+  ["ACANTILADO","Forma del relieve costero."],["ALMENDRA","Fruto seco."],["BRUJULA","Instrumento de orientación."],
+  ["CASCABEL","Objeto que produce sonido."],["DURAZNO","Fruta."],["ESQUELETO","Estructura del cuerpo."],
+  ["FAROL","Objeto que puede iluminar."],["GARGOLA","Elemento arquitectónico."],["HORIZONTE","Límite visual."],
+  ["INVERNADERO","Construcción para cultivar."],["JABALI","Animal."],["KILOMETRO","Unidad de medida."],
+  ["LINTERNA","Objeto portátil."],["MURCIELAGO","Animal nocturno."],["NOSTALGIA","Estado emocional."],
+  ["OBELISCO","Monumento."],["PANTUFLA","Calzado de interior."],["QUIMERA","Idea o criatura imaginaria."],
+  ["RELAMPAGO","Fenómeno atmosférico."],["SACAPUNTAS","Objeto escolar."],["TELARAÑA","Estructura hecha por un animal."],
+  ["UTENSILIO","Objeto de uso práctico."],["VERDUGO","Figura de ciertos relatos históricos."],
+  ["WOMBAT","Mamífero."],["YACARE","Reptil."],["ZANAHORIA","Hortaliza."]
+ ]},
+ {name:"Medio",tag:"NIVEL 3 · MEDIO",words:[
+  ["LABERINTO","Puede tener muchos recorridos."],["PERIFERIA","Zona exterior de un área."],
+  ["CALIDOSCOPIO","Instrumento óptico."],["INTRIGA","Puede despertar curiosidad."],
+  ["ARCHIPIELAGO","Conjunto geográfico."],["PARADOJA","Idea aparentemente contradictoria."],
+  ["ACUEDUCTO","Obra de ingeniería."]
+ ]},
+ {name:"Difícil",tag:"NIVEL 4 · DIFÍCIL",words:[
+  ["IDIOSINCRASIA","Rasgos propios de un grupo."],["INCONGRUENCIA","Falta de coherencia."],
+  ["EFERVESCENCIA","Fenómeno de burbujas."],["METAMORFOSIS","Transformación."],
+  ["PERSPECTIVA","Forma de observar o representar."],["REMINISCENCIA","Recuerdo impreciso."],
+  ["TRANSITORIO","Que no es permanente."]
+ ]},
+ {name:"Imposible",tag:"NIVEL 5 · IMPOSIBLE",words:[
+  ["ESTERNOCLEIDOMASTOIDEO","Músculo del cuello."],["OTOSCLEROSIS","Afección relacionada con el oído."],
+  ["ELECTROENCEFALOGRAMA","Registro de actividad cerebral."],["DESOXIRRIBONUCLEICO","Relacionado con el ADN."],
+  ["PARALELEPIPEDO","Cuerpo geométrico."],["INCONMENSURABLE","Que no puede medirse o compararse con una medida común."],
+  ["ANTICONSTITUCIONALIDAD","Condición contraria a la constitución."]
+ ]}
+];
+
+const $ = id => document.getElementById(id);
+const normalize = s => s.toLocaleUpperCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-ZÑ]/g,"");
+const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; };
+const rand = (min,max) => Math.floor(Math.random()*(max-min+1))+min;
+
+let rounds=[], level=0, index=0, score=0, solvedTotal=0, current=null;
+let fixed=false, hinted=false, locked=false, usedAnswers=new Set();
+
+function makeScramble(word, randomMode=false){
+ const chars=[...word]; if(chars.length<2)return {text:word,rate:0};
+ // Se sortea un porcentaje de letras alteradas. No se elige manualmente qué letras.
+ const percentage = randomMode ? rand(20,95) : rand(35,90);
+ const count=Math.max(2,Math.min(chars.length,Math.round(chars.length*percentage/100)));
+ const positions=shuffle([...chars.keys()]).slice(0,count).sort((a,b)=>a-b);
+ let result=[...chars];
+ const selected=positions.map(i=>chars[i]);
+ let mixed=shuffle(selected);
+ // Evita que la selección quede accidentalmente idéntica en su orden original.
+ for(let tries=0;tries<8 && mixed.every((c,i)=>c===selected[i]);tries++) mixed=shuffle(selected);
+ positions.forEach((pos,i)=>result[pos]=mixed[i]);
+ if(result.join("")===word){result=shuffle(chars); for(let tries=0;tries<8&&result.join("")===word;tries++)result=shuffle(chars);}
+ return {text:result.join(""),rate:percentage};
+}
+function makeRounds(){
+ rounds=LEVELS.map((lvl,li)=>{
+  let words=lvl.random?shuffle(lvl.words).slice(0,7):[...lvl.words];
+  return words.map(([word,hint])=>({answer:normalize(word),display:word, hint, randomMode:!!lvl.random}));
+ });
+}
+function render(){
+ const lvl=LEVELS[level];
+ $("roundLabel").textContent=`Nivel ${level+1} de 5`;
+ $("levelTag").textContent=lvl.tag;
+ $("levelName").textContent=lvl.name;
+ $("wordCounter").textContent=`Palabra ${index+1}/7`;
+ $("score").textContent=score.toFixed(1).replace(".0","");
+ $("solvedCount").textContent=`${solvedTotal}/35`;
+ $("value").textContent=(3-(fixed?.5:0)-(hinted?1:0)).toFixed(1).replace(".0","");
+ $("progressBar").style.width=`${(solvedTotal/35)*100}%`;
+ $("levelDots").innerHTML=LEVELS.map((x,i)=>`<span class="dot ${i<level?"done":""}"></span>`).join("");
+ $("scramble").textContent=current.scramble;
+ $("scrambleInfo").textContent=current.randomMode?`Porcentaje de alteración sorteado: ${current.rate}%`:"Letras desordenadas";
+ $("guess").value="";
+ $("guess").disabled=false;
+ $("feedback").className="feedback hidden";
+ $("feedback").textContent="";
+ $("nextWrap").classList.add("hidden");
+ $("submitBtn").disabled=false;
+ $("letterBtn").disabled=false;
+ $("hintBtn").disabled=false;
+ $("skipBtn").disabled=false;
+ $("letterBtn").textContent="Fijar una letra · −0,5";
+ $("hintBtn").textContent="Pista leve · −1";
+}
+function startWord(){
+ const entry=rounds[level][index];
+ const mixed=makeScramble(entry.answer,entry.randomMode);
+ current={...entry,scramble:mixed.text,rate:mixed.rate};
+ fixed=false;hinted=false;locked=false;
+ render();
+ $("guess").focus();
+}
+function showFeedback(text,kind=""){
+ $("feedback").textContent=text;
+ $("feedback").className="feedback"+(kind?" "+kind:"");
+}
+function finishWord(message,kind="good"){
+ locked=true;
+ $("guess").disabled=true;
+ $("submitBtn").disabled=true;
+ $("letterBtn").disabled=true;
+ $("hintBtn").disabled=true;
+ $("skipBtn").disabled=true;
+ showFeedback(message,kind);
+ $("nextWrap").classList.remove("hidden");
+ $("nextBtn").textContent=(level===4&&index===6)?"Ver resultado final":"Siguiente palabra →";
+}
+function submit(){
+ if(locked)return;
+ const guess=normalize($("guess").value);
+ if(!guess){showFeedback("Escribí alguna respuesta primero.","hint");return;}
+ if(guess===current.answer){
+  const earned=3-(fixed?.5:0)-(hinted?1:0);
+  score+=Math.max(0,earned);solvedTotal++;
+  usedAnswers.add(current.answer);
+  finishWord(`¡Correcto! Era ${current.display}. Sumaste ${Math.max(0,earned).toFixed(1)} puntos.`,"good");
+ }else showFeedback("Todavía no. Probá otra combinación.","bad");
+}
+function fixLetter(){
+ if(fixed||locked)return;
+ fixed=true;
+ const word=[...current.answer], mixed=[...current.scramble];
+ // Elegir al azar una posición que todavía no tenga su letra correcta.
+ let candidates=word.map((c,i)=>i).filter(i=>mixed[i]!==word[i]);
+ if(!candidates.length){showFeedback("No queda ninguna letra desplazada para fijar.","hint");return;}
+ const pos=candidates[rand(0,candidates.length-1)];
+ mixed[pos]=word[pos];
+ // Reorganizar las letras restantes sin tocar la letra fijada.
+ const remainingPositions=word.map((c,i)=>i).filter(i=>i!==pos);
+ const remainingLetters=shuffle(remainingPositions.map(i=>mixed[i]));
+ remainingPositions.forEach((p,i)=>mixed[p]=remainingLetters[i]);
+ if(mixed.join("")===current.answer){ // Evita revelar la solución por accidente.
+   const p2=remainingPositions.length>1?remainingPositions[0]:-1;
+   if(p2>=0){const p3=remainingPositions[1];[mixed[p2],mixed[p3]]=[mixed[p3],mixed[p2]];}
+ }
+ current.scramble=mixed.join("");
+ $("scramble").textContent=current.scramble;
+ $("value").textContent=(3-(fixed?.5:0)-(hinted?1:0)).toFixed(1).replace(".0","");
+ $("letterBtn").disabled=true;
+ showFeedback(`Una letra quedó fijada en su posición correcta. La pista te costó 0,5 puntos.`,"hint");
+}
+function hint(){
+ if(hinted||locked)return;
+ hinted=true;
+ $("value").textContent=(3-(fixed?.5:0)-1).toFixed(1).replace(".0","");
+ $("hintBtn").disabled=true;
+ showFeedback(`Pista: ${current.hint} (−1 punto).`,"hint");
+}
+function next(){
+ if(!locked)return;
+ if(index<6){index++;startWord();return;}
+ if(level<4){level++;index=0;startWord();return;}
+ $("game").classList.add("hidden");
+ $("finish").classList.remove("hidden");
+ $("finalScore").textContent=score.toFixed(1).replace(".0","");
+}
+function skip(){
+ if(locked)return;
+ finishWord(`La palabra era ${current.display}. Esta palabra no suma puntos.`,"hint");
+}
+function restart(){
+ level=0;index=0;score=0;solvedTotal=0;makeRounds();
+ $("finish").classList.add("hidden");$("game").classList.remove("hidden");startWord();
+}
+$("submitBtn").addEventListener("click",submit);
+$("guess").addEventListener("keydown",e=>{if(e.key==="Enter")submit();});
+$("letterBtn").addEventListener("click",fixLetter);
+$("hintBtn").addEventListener("click",hint);
+$("skipBtn").addEventListener("click",skip);
+$("nextBtn").addEventListener("click",next);
+$("restartBtn").addEventListener("click",restart);
+restart();
+</script>
+</body>
+</html>
