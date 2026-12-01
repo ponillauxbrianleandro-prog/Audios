@@ -1,3 +1,5 @@
+> ➜ **Guía completa paso a paso: `GUIA_MAESTRA_VIDEOS_GTA.md`** (incluye el agregado "poligonoso", la ficha de personaje estilo Nico, instalación, errores y backlog).
+
 # ESTILO_Y_PIPELINE v3 — "GTA IV 3D→2D pictórico" (documento-prompt para chats nuevos)
 
 > Pega este archivo al inicio de un chat nuevo (con el repo `gta-2d-mundo/`). Léelo entero antes de tocar nada.
