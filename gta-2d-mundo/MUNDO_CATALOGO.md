@@ -62,12 +62,12 @@ Esqueleto FK (assets/character.py::Rig) → grafos Skin+Subsurf (chaqueta, jeans
 
 | tipo | nombre | neón | toldo |
 |---|---|---|---|
-| deli | 24H DELI & GROCERY | #ff9a2e | ('#2f8a4a', '#f0e6c8') |
-| sneakers | KICKS & CO. | #ff3d8b | ('#d4402e', '#f2e6c8') |
-| electronics | LIBERTY ELECTRONICS | #2ee6d6 | ('#1f5fae', '#e8eef2') |
+| deli | 24H DELI & GROCERY | #ff9a2e | ('#3a6a46', '#d8d0b8') |
+| sneakers | KICKS & CO. | #ff3d8b | ('#a8402e', '#d8d0b8') |
+| electronics | LIBERTY ELECTRONICS | #2ee6d6 | ('#2c4f7e', '#d8dde0') |
 | boutique | URBAN THREADS | #ffd23d | ('#1a1a22', '#c9a74a') |
-| pawn | GOLD & PAWN | #ffd23d | ('#8a2a2a', '#e8d9a8') |
-| barber | BROKER BARBERS | #4aa8ff | ('#b8283a', '#f0f0f0') |
+| pawn | GOLD & PAWN | #ffd23d | ('#6e2a2a', '#d8cba0') |
+| barber | BROKER BARBERS | #4aa8ff | ('#8e2a38', '#dcdcdc') |
 
 ## Edificios izquierda (fachadas con tienda)
 
@@ -113,7 +113,7 @@ Esqueleto FK (assets/character.py::Rig) → grafos Skin+Subsurf (chaqueta, jeans
 | -26.4 | 4.0 | 20 | cream | electronics | 305 |
 | -31.0 | 4.6 | 20 | grey | boutique | 306 |
 
-Edificios opuestos: 21 · farolas: 24 · árboles: 6
+Edificios opuestos: 21 · farolas: 24 · árboles: 8
 
 ## Vehículos
 
