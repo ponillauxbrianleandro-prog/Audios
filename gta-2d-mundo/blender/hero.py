@@ -11,6 +11,10 @@ from assets.character import Rig, CHAR_PARAMS
 
 S = 0.0043  # px -> m   (420 px = 1.8 m)
 
+def _dk(hexs, k):
+    hexs = hexs.lstrip('#'); c = [int(hexs[i:i + 2], 16) for i in (0, 2, 4)]
+    return '#%02x%02x%02x' % tuple(int(v * k) for v in c)
+
 def smoothstep(a, b, x):
     t = max(0.0, min(1.0, (x - a) / (b - a)))
     return t * t * (3 - 2 * t)
@@ -43,45 +47,47 @@ def _orient(ob, p0, p1, up=Vector((0, 0, 1))):
     ob.rotation_quaternion = d.to_track_quat('Z', 'Y')
 
 class Hero:
-    NODES = ['waist', 'chest', 'neck', 'shL', 'shR', 'elbowL', 'elbowR', 'wristL', 'wristR']
-    def __init__(self, params=None):
+    NODES = ['hem', 'waist', 'chest', 'neck', 'shL', 'shR', 'elbowL', 'elbowR', 'wristL', 'wristR']
+    def __init__(self, params=None, tag=''):
+        self.tag = tag
         self.rig = Rig(params)
         self.rig.k = 1.0
         self.p = self.rig.p
         P = self.p
         # materiales
+        tag = self.tag
         M = {}
-        M['skin'] = principled('skin', P['skin'], rough=0.52, sss=0.12, spec=0.45)
-        M['jacket'] = noise_material('jacket', '#6a5c1c', '#9a8a34', scale=40, rough=0.78, bump=0.5, detail=4)
-        M['rib'] = principled('rib', P['jacket_rib'], rough=0.9)
-        M['stripe'] = principled('stripe', P['jacket_stripe'], rough=0.8)
-        M['lining'] = principled('lining', P['jacket_lining'], rough=0.95)
-        M['jeans'] = noise_material('jeans', '#1c3358', '#37598a', scale=60, rough=0.85, bump=0.45, detail=3)
-        M['boots'] = principled('boots', P['boots'], rough=0.45, coat=0.3)
-        M['sole'] = principled('sole', P['boot_sole'], rough=0.8)
-        M['shirt'] = noise_material('shirt', '#7a2420', '#b83a35', scale=55, rough=0.9, bump=0.3)
-        M['gold'] = principled('gold', P['chain'], rough=0.2, metal=1.0)
-        M['hair_side'] = principled('hair_side', P['hair_side'], rough=0.7)
-        M['hair'] = gradient_material('hair', P['hair_root'], P['hair_tip'], 'Z', 0.07, 0.19, rough=0.4)
-        M['frame'] = principled('frame', P['glasses_frame'], rough=0.3, metal=0.4)
-        M['lens'] = principled('lens', '#0b1e2c', rough=0.05, metal=0.2, spec=1.0, coat=1.0)
-        M['brow'] = principled('brow', '#2a1a14', rough=0.8)
+        M['skin'] = principled(tag + 'skin', P['skin'], rough=0.52, sss=0.12, spec=0.45)
+        M['jacket'] = noise_material(tag + 'jacket', _dk(P['jacket'], 0.72), P['jacket'], scale=40, rough=0.78, bump=0.5, detail=4)
+        M['rib'] = principled(tag + 'rib', P['jacket_rib'], rough=0.9)
+        M['stripe'] = principled(tag + 'stripe', P['jacket_stripe'], rough=0.8)
+        M['lining'] = principled(tag + 'lining', P['jacket_lining'], rough=0.95)
+        M['jeans'] = noise_material(tag + 'jeans', _dk(P['jeans'], 0.7), P['jeans'], scale=60, rough=0.85, bump=0.45, detail=3)
+        M['boots'] = principled(tag + 'boots', P['boots'], rough=0.45, coat=0.3)
+        M['sole'] = principled(tag + 'sole', P['boot_sole'], rough=0.8)
+        M['shirt'] = noise_material(tag + 'shirt', _dk(P['shirt'], 0.7), P['shirt'], scale=55, rough=0.9, bump=0.3)
+        M['gold'] = principled(tag + 'gold', P['chain'], rough=0.2, metal=1.0)
+        M['hair_side'] = principled(tag + 'hair_side', P['hair_side'], rough=0.7)
+        M['hair'] = gradient_material(tag + 'hair', P['hair_root'], P['hair_tip'], 'Z', 0.07, 0.19, rough=0.4)
+        M['frame'] = principled(tag + 'frame', P['glasses_frame'], rough=0.3, metal=0.4)
+        M['lens'] = principled(tag + 'lens', '#0b1e2c', rough=0.05, metal=0.2, spec=1.0, coat=1.0)
+        M['brow'] = principled(tag + 'brow', '#2a1a14', rough=0.8)
         self.M = M
         # grafos (posiciones iniciales dummy)
         z = Vector((0, 0, 0))
         n = len(self.NODES)
         idx = {k: i for i, k in enumerate(self.NODES)}
         self.idx = idx
-        e = [(idx['waist'], idx['chest']), (idx['chest'], idx['neck']), (idx['chest'], idx['shL']), (idx['chest'], idx['shR']),
+        e = [(idx['hem'], idx['waist']), (idx['waist'], idx['chest']), (idx['chest'], idx['neck']), (idx['chest'], idx['shL']), (idx['chest'], idx['shR']),
              (idx['shL'], idx['elbowL']), (idx['shR'], idx['elbowR']), (idx['elbowL'], idx['wristL']), (idx['elbowR'], idx['wristR'])]
-        rad = {'waist': 0.19, 'chest': 0.215, 'neck': 0.10, 'shL': 0.115, 'shR': 0.115, 'elbowL': 0.098, 'elbowR': 0.098, 'wristL': 0.078, 'wristR': 0.078}
+        rad = {'hem': 0.195, 'waist': 0.19, 'chest': 0.215, 'neck': 0.10, 'shL': 0.115, 'shR': 0.115, 'elbowL': 0.098, 'elbowR': 0.098, 'wristL': 0.078, 'wristR': 0.078}
         self.jacket = _skin_graph('jacket', [z] * n, e, [rad[k] for k in self.NODES], M['jacket'], 2, root=idx['waist'])
         # jeans
         self.LN = ['pelvis', 'hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR']
         li = {k: i for i, k in enumerate(self.LN)}
         le = [(li['pelvis'], li['hipL']), (li['pelvis'], li['hipR']), (li['hipL'], li['kneeL']), (li['hipR'], li['kneeR']),
               (li['kneeL'], li['ankleL']), (li['kneeR'], li['ankleR'])]
-        lrad = {'pelvis': 0.17, 'hipL': 0.125, 'hipR': 0.125, 'kneeL': 0.092, 'kneeR': 0.092, 'ankleL': 0.074, 'ankleR': 0.074}
+        lrad = {'pelvis': 0.14, 'hipL': 0.118, 'hipR': 0.118, 'kneeL': 0.092, 'kneeR': 0.092, 'ankleL': 0.074, 'ankleR': 0.074}
         self.jeans = _skin_graph('jeans', [z] * 7, le, [lrad[k] for k in self.LN], M['jeans'], 2, root=0)
         self.li = li
         # cabeza
@@ -107,11 +113,11 @@ class Hero:
             self.parts['sole' + s] = prim('sole' + s, M['sole'], 'box', dims=(0.30, 0.122, 0.032), smooth=False)
             self.parts['shaft' + s] = prim('shaft' + s, M['boots'], 'cyl', r=0.082, h=0.19)
             self.parts['cuffj' + s] = prim('cuffj' + s, M['jeans'], 'cyl', r=0.088, h=0.06)
-        self.parts['hem'] = prim('hem', M['rib'], 'cyl', r=0.215, h=0.085, seg=32)
+        self.parts['hem'] = prim('hem', M['rib'], 'cyl', r=0.2, h=0.085, seg=32)
         self.parts['collar'] = prim('collar', M['jacket'], 'cyl', r=0.125, h=0.1, seg=24)
         self.parts['collar_in'] = prim('collar_in', M['lining'], 'cyl', r=0.108, h=0.104, seg=24)
         self.parts['neckskin'] = prim('neckskin', M['skin'], 'cyl', r=0.062, h=0.14, seg=20)
-        self.parts['shirt'] = prim('shirt', M['shirt'], 'cyl', r=0.205, h=0.08, seg=32)
+        self.parts['shirt'] = prim('shirt', M['shirt'], 'cyl', r=0.19, h=0.08, seg=32)
         # cadena
         bpy.ops.mesh.primitive_torus_add(major_radius=0.115, minor_radius=0.009, major_segments=48, minor_segments=8)
         self.chain = bpy.context.object; self.chain.name = 'chain'; self.chain.data.materials.append(M['gold'])
@@ -172,7 +178,7 @@ class Hero:
         ob = bpy.data.objects.new('head', me)
         bpy.context.scene.collection.objects.link(ob)
         # material con barba
-        m = bpy.data.materials.new('skin_head'); m.use_nodes = True
+        m = bpy.data.materials.new(self.tag + 'skin_head'); m.use_nodes = True
         nt = m.node_tree
         bs = nt.nodes.get('Principled BSDF')
         bs.inputs['Base Color'].default_value = hexc(self.p['skin'])
@@ -243,7 +249,7 @@ class Hero:
         # puntas magenta
         tufts = MB('tufts')
         for (y, h) in ((-0.025, 0.0), (0.0, 0.025), (0.026, 0.008)):
-            tufts.cyl(principled('tuft', self.p['hair_tip'], rough=0.4), (0.165, y, 0.165 + h), 0.013, 0.07, axis='X', r2=0.001, seg=10)
+            tufts.cyl(principled(self.tag + 'tuft', self.p['hair_tip'], rough=0.4), (0.165, y, 0.165 + h), 0.013, 0.07, axis='X', r2=0.001, seg=10)
         for o in tufts.finish(smooth=True):
             o.parent = q
         fade.parent = q
@@ -283,7 +289,7 @@ class Hero:
         waist = B('waist')
         tw = (chest - waist)
         jv = self.jacket.data.vertices
-        pts = {'waist': waist + Vector((0, 0, -0.10)), 'chest': chest + Vector((0, 0, 0.0)), 'neck': neck + Vector((0, 0, -0.07)),
+        pts = {'hem': Vector((waist.x - (chest.x - waist.x) * 0.35, waist.y, pel.z - 0.10)), 'waist': waist + Vector((0, 0, -0.02)), 'chest': chest + Vector((0, 0, 0.0)), 'neck': neck + Vector((0, 0, -0.07)),
                'shL': B('shL') + Vector((0, 0.0, -0.01)), 'shR': B('shR') + Vector((0, 0.0, -0.01)),
                'elbowL': B('elbowL'), 'elbowR': B('elbowR'), 'wristL': B('wristL'), 'wristR': B('wristR')}
         for k, i in self.idx.items():
@@ -291,7 +297,7 @@ class Hero:
         self.jacket.data.update()
         # jeans
         lv = self.jeans.data.vertices
-        lp = {'pelvis': pel + Vector((0, 0, 0.02)), 'hipL': B('hipL'), 'hipR': B('hipR'), 'kneeL': B('kneeL'), 'kneeR': B('kneeR'),
+        lp = {'pelvis': pel + Vector((0, 0, -0.02)), 'hipL': B('hipL'), 'hipR': B('hipR'), 'kneeL': B('kneeL'), 'kneeR': B('kneeR'),
               'ankleL': B('ankleL') + Vector((0, 0, 0.0)), 'ankleR': B('ankleR')}
         for k, i in self.li.items():
             lv[i].co = lp[k]
@@ -330,10 +336,10 @@ class Hero:
         th = math.radians(r.pose.get('yaw', 0.0))
         yaw_q = Quaternion((0, 0, 1), th)
         hem.rotation_quaternion = yaw_q @ rotq
-        hem.location = pel + Vector((sp.x * 0.05, 0, 0.0))
-        hem.scale = (1.0, 0.8, 1.0)
+        hem.location = Vector((pts['hem'].x, pts['hem'].y, pts['hem'].z + 0.03))
+        hem.scale = (1.0, 1.0, 1.0)
         shirt = self.parts['shirt']; shirt.rotation_mode = 'QUATERNION'; shirt.rotation_quaternion = yaw_q @ rotq
-        shirt.location = hem.location + Vector((0, 0, -0.07)); shirt.scale = (1.0, 0.8, 1.0)
+        shirt.location = hem.location + Vector((0, 0, -0.065)); shirt.scale = (1.0, 1.0, 1.0)
         # cuello y collar
         nk = self.B('neck', x, y)
         collar = self.parts['collar']; collar.rotation_mode = 'QUATERNION'; collar.rotation_quaternion = yaw_q

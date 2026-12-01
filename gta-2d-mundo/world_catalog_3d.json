@@ -1,0 +1,1021 @@
+{
+ "shops": [
+  {
+   "kind": "sneakers",
+   "name": "KICKS & CO.",
+   "x0": 0.0,
+   "w": 4.0,
+   "window": [
+    0.3500000000000001,
+    2.85
+   ],
+   "seed": 100
+  },
+  {
+   "kind": "electronics",
+   "name": "LIBERTY ELECTRONICS",
+   "x0": 4.0,
+   "w": 4.0,
+   "window": [
+    4.35,
+    6.85
+   ],
+   "seed": 101
+  },
+  {
+   "kind": "boutique",
+   "name": "URBAN THREADS",
+   "x0": 8.0,
+   "w": 4.0,
+   "window": [
+    8.35,
+    10.85
+   ],
+   "seed": 102
+  },
+  {
+   "kind": "barber",
+   "name": "BROKER BARBERS",
+   "x0": 12.0,
+   "w": 4.0,
+   "window": [
+    12.35,
+    14.85
+   ],
+   "seed": 103
+  },
+  {
+   "kind": "deli",
+   "name": "24H DELI & GROCERY",
+   "x0": 16.0,
+   "w": 4.6,
+   "window": [
+    16.35,
+    19.450000000000003
+   ],
+   "seed": 104
+  },
+  {
+   "kind": "sneakers",
+   "name": "KICKS & CO.",
+   "x0": 20.6,
+   "w": 6.0,
+   "window": [
+    20.950000000000003,
+    25.450000000000003
+   ],
+   "seed": 105
+  },
+  {
+   "kind": "electronics",
+   "name": "LIBERTY ELECTRONICS",
+   "x0": 26.6,
+   "w": 6.0,
+   "window": [
+    26.950000000000003,
+    31.450000000000003
+   ],
+   "seed": 106
+  },
+  {
+   "kind": "boutique",
+   "name": "URBAN THREADS",
+   "x0": 32.6,
+   "w": 4.0,
+   "window": [
+    32.95,
+    35.45
+   ],
+   "seed": 107
+  },
+  {
+   "kind": "pawn",
+   "name": "GOLD & PAWN",
+   "x0": 36.6,
+   "w": 4.0,
+   "window": [
+    36.95,
+    39.45
+   ],
+   "seed": 108
+  },
+  {
+   "kind": "barber",
+   "name": "BROKER BARBERS",
+   "x0": 40.6,
+   "w": 4.0,
+   "window": [
+    40.95,
+    43.45
+   ],
+   "seed": 109
+  },
+  {
+   "kind": "deli",
+   "name": "24H DELI & GROCERY",
+   "x0": 44.6,
+   "w": 4.6,
+   "window": [
+    44.95,
+    48.05
+   ],
+   "seed": 110
+  },
+  {
+   "kind": "sneakers",
+   "name": "KICKS & CO.",
+   "x0": 49.2,
+   "w": 4.0,
+   "window": [
+    49.550000000000004,
+    52.050000000000004
+   ],
+   "seed": 111
+  },
+  {
+   "kind": "electronics",
+   "name": "LIBERTY ELECTRONICS",
+   "x0": 53.2,
+   "w": 4.6,
+   "window": [
+    53.550000000000004,
+    56.65
+   ],
+   "seed": 112
+  },
+  {
+   "kind": "boutique",
+   "name": "URBAN THREADS",
+   "x0": 57.800000000000004,
+   "w": 4.6,
+   "window": [
+    58.150000000000006,
+    61.25
+   ],
+   "seed": 113
+  },
+  {
+   "kind": "pawn",
+   "name": "GOLD & PAWN",
+   "x0": 62.400000000000006,
+   "w": 4.0,
+   "window": [
+    62.75,
+    65.25
+   ],
+   "seed": 114
+  },
+  {
+   "kind": "barber",
+   "name": "BROKER BARBERS",
+   "x0": 66.4,
+   "w": 4.6,
+   "window": [
+    66.75,
+    69.85
+   ],
+   "seed": 115
+  },
+  {
+   "kind": "deli",
+   "name": "24H DELI & GROCERY",
+   "x0": 71.0,
+   "w": 6.0,
+   "window": [
+    71.35,
+    75.85
+   ],
+   "seed": 116
+  },
+  {
+   "kind": "sneakers",
+   "name": "KICKS & CO.",
+   "x0": 77.0,
+   "w": 6.0,
+   "window": [
+    77.35,
+    81.85
+   ],
+   "seed": 117
+  },
+  {
+   "kind": "electronics",
+   "name": "LIBERTY ELECTRONICS",
+   "x0": 83.0,
+   "w": 4.6,
+   "window": [
+    83.35,
+    86.44999999999999
+   ],
+   "seed": 118
+  },
+  {
+   "kind": "boutique",
+   "name": "URBAN THREADS",
+   "x0": 87.6,
+   "w": 5.2,
+   "window": [
+    87.94999999999999,
+    91.64999999999998
+   ],
+   "seed": 119
+  },
+  {
+   "kind": "pawn",
+   "name": "GOLD & PAWN",
+   "x0": 92.8,
+   "w": 5.2,
+   "window": [
+    93.14999999999999,
+    96.84999999999998
+   ],
+   "seed": 120
+  },
+  {
+   "kind": "barber",
+   "name": "BROKER BARBERS",
+   "x0": 98.0,
+   "w": 4.0,
+   "window": [
+    98.35,
+    100.85
+   ],
+   "seed": 121
+  },
+  {
+   "kind": "deli",
+   "name": "24H DELI & GROCERY",
+   "x0": 102.0,
+   "w": 4.6,
+   "window": [
+    102.35,
+    105.44999999999999
+   ],
+   "seed": 122
+  },
+  {
+   "kind": "sneakers",
+   "name": "KICKS & CO.",
+   "x0": 106.6,
+   "w": 6.0,
+   "window": [
+    106.94999999999999,
+    111.44999999999999
+   ],
+   "seed": 123
+  },
+  {
+   "kind": "electronics",
+   "name": "LIBERTY ELECTRONICS",
+   "x0": 112.6,
+   "w": 4.0,
+   "window": [
+    112.94999999999999,
+    115.44999999999999
+   ],
+   "seed": 124
+  },
+  {
+   "kind": "boutique",
+   "name": "URBAN THREADS",
+   "x0": 116.6,
+   "w": 5.2,
+   "window": [
+    116.94999999999999,
+    120.64999999999998
+   ],
+   "seed": 125
+  },
+  {
+   "kind": "pawn",
+   "name": "GOLD & PAWN",
+   "x0": 121.8,
+   "w": 6.0,
+   "window": [
+    122.14999999999999,
+    126.64999999999999
+   ],
+   "seed": 126
+  },
+  {
+   "kind": "barber",
+   "name": "BROKER BARBERS",
+   "x0": 127.8,
+   "w": 4.0,
+   "window": [
+    128.15,
+    130.65
+   ],
+   "seed": 127
+  },
+  {
+   "kind": "deli",
+   "name": "24H DELI & GROCERY",
+   "x0": 131.8,
+   "w": 6.0,
+   "window": [
+    132.15,
+    136.65
+   ],
+   "seed": 128
+  },
+  {
+   "kind": "sneakers",
+   "name": "KICKS & CO.",
+   "x0": 137.8,
+   "w": 5.2,
+   "window": [
+    138.15,
+    141.85
+   ],
+   "seed": 129
+  },
+  {
+   "kind": "electronics",
+   "name": "LIBERTY ELECTRONICS",
+   "x0": 143.0,
+   "w": 6.0,
+   "window": [
+    143.35,
+    147.85
+   ],
+   "seed": 130
+  },
+  {
+   "kind": "boutique",
+   "name": "URBAN THREADS",
+   "x0": 149.0,
+   "w": 5.2,
+   "window": [
+    149.35,
+    153.04999999999998
+   ],
+   "seed": 131
+  },
+  {
+   "kind": "deli",
+   "name": "24H DELI & GROCERY",
+   "x0": -4.6,
+   "w": 4.6,
+   "window": [
+    -4.25,
+    -1.1500000000000004
+   ],
+   "seed": 300
+  },
+  {
+   "kind": "pawn",
+   "name": "GOLD & PAWN",
+   "x0": -9.8,
+   "w": 5.2,
+   "window": [
+    -9.450000000000001,
+    -5.750000000000002
+   ],
+   "seed": 301
+  },
+  {
+   "kind": "barber",
+   "name": "BROKER BARBERS",
+   "x0": -14.4,
+   "w": 4.6,
+   "window": [
+    -14.05,
+    -10.95
+   ],
+   "seed": 302
+  },
+  {
+   "kind": "deli",
+   "name": "24H DELI & GROCERY",
+   "x0": -18.4,
+   "w": 4.0,
+   "window": [
+    -18.049999999999997,
+    -15.549999999999997
+   ],
+   "seed": 303
+  },
+  {
+   "kind": "sneakers",
+   "name": "KICKS & CO.",
+   "x0": -22.4,
+   "w": 4.0,
+   "window": [
+    -22.049999999999997,
+    -19.549999999999997
+   ],
+   "seed": 304
+  },
+  {
+   "kind": "electronics",
+   "name": "LIBERTY ELECTRONICS",
+   "x0": -26.4,
+   "w": 4.0,
+   "window": [
+    -26.049999999999997,
+    -23.549999999999997
+   ],
+   "seed": 305
+  },
+  {
+   "kind": "boutique",
+   "name": "URBAN THREADS",
+   "x0": -31.0,
+   "w": 4.6,
+   "window": [
+    -30.65,
+    -27.549999999999997
+   ],
+   "seed": 306
+  }
+ ],
+ "buildings_left": [
+  {
+   "x0": 0.0,
+   "w": 4.0,
+   "h": 22,
+   "pal": "red",
+   "kind": "sneakers",
+   "seed": 100
+  },
+  {
+   "x0": 4.0,
+   "w": 4.0,
+   "h": 26,
+   "pal": "teal",
+   "kind": "electronics",
+   "seed": 101
+  },
+  {
+   "x0": 8.0,
+   "w": 4.0,
+   "h": 16,
+   "pal": "cream",
+   "kind": "boutique",
+   "seed": 102
+  },
+  {
+   "x0": 12.0,
+   "w": 4.0,
+   "h": 22,
+   "pal": "yellow",
+   "kind": "barber",
+   "seed": 103
+  },
+  {
+   "x0": 16.0,
+   "w": 4.6,
+   "h": 16,
+   "pal": "mustard",
+   "kind": "deli",
+   "seed": 104
+  },
+  {
+   "x0": 20.6,
+   "w": 6.0,
+   "h": 16,
+   "pal": "brown",
+   "kind": "sneakers",
+   "seed": 105
+  },
+  {
+   "x0": 26.6,
+   "w": 6.0,
+   "h": 16,
+   "pal": "grey",
+   "kind": "electronics",
+   "seed": 106
+  },
+  {
+   "x0": 32.6,
+   "w": 4.0,
+   "h": 19,
+   "pal": "red",
+   "kind": "boutique",
+   "seed": 107
+  },
+  {
+   "x0": 36.6,
+   "w": 4.0,
+   "h": 30,
+   "pal": "teal",
+   "kind": "pawn",
+   "seed": 108
+  },
+  {
+   "x0": 40.6,
+   "w": 4.0,
+   "h": 19,
+   "pal": "cream",
+   "kind": "barber",
+   "seed": 109
+  },
+  {
+   "x0": 44.6,
+   "w": 4.6,
+   "h": 22,
+   "pal": "yellow",
+   "kind": "deli",
+   "seed": 110
+  },
+  {
+   "x0": 49.2,
+   "w": 4.0,
+   "h": 30,
+   "pal": "mustard",
+   "kind": "sneakers",
+   "seed": 111
+  },
+  {
+   "x0": 53.2,
+   "w": 4.6,
+   "h": 16,
+   "pal": "brown",
+   "kind": "electronics",
+   "seed": 112
+  },
+  {
+   "x0": 57.800000000000004,
+   "w": 4.6,
+   "h": 22,
+   "pal": "grey",
+   "kind": "boutique",
+   "seed": 113
+  },
+  {
+   "x0": 62.400000000000006,
+   "w": 4.0,
+   "h": 30,
+   "pal": "red",
+   "kind": "pawn",
+   "seed": 114
+  },
+  {
+   "x0": 66.4,
+   "w": 4.6,
+   "h": 26,
+   "pal": "teal",
+   "kind": "barber",
+   "seed": 115
+  },
+  {
+   "x0": 71.0,
+   "w": 6.0,
+   "h": 22,
+   "pal": "cream",
+   "kind": "deli",
+   "seed": 116
+  },
+  {
+   "x0": 77.0,
+   "w": 6.0,
+   "h": 22,
+   "pal": "yellow",
+   "kind": "sneakers",
+   "seed": 117
+  },
+  {
+   "x0": 83.0,
+   "w": 4.6,
+   "h": 19,
+   "pal": "mustard",
+   "kind": "electronics",
+   "seed": 118
+  },
+  {
+   "x0": 87.6,
+   "w": 5.2,
+   "h": 30,
+   "pal": "brown",
+   "kind": "boutique",
+   "seed": 119
+  },
+  {
+   "x0": 92.8,
+   "w": 5.2,
+   "h": 26,
+   "pal": "grey",
+   "kind": "pawn",
+   "seed": 120
+  },
+  {
+   "x0": 98.0,
+   "w": 4.0,
+   "h": 16,
+   "pal": "red",
+   "kind": "barber",
+   "seed": 121
+  },
+  {
+   "x0": 102.0,
+   "w": 4.6,
+   "h": 22,
+   "pal": "teal",
+   "kind": "deli",
+   "seed": 122
+  },
+  {
+   "x0": 106.6,
+   "w": 6.0,
+   "h": 26,
+   "pal": "cream",
+   "kind": "sneakers",
+   "seed": 123
+  },
+  {
+   "x0": 112.6,
+   "w": 4.0,
+   "h": 30,
+   "pal": "yellow",
+   "kind": "electronics",
+   "seed": 124
+  },
+  {
+   "x0": 116.6,
+   "w": 5.2,
+   "h": 22,
+   "pal": "mustard",
+   "kind": "boutique",
+   "seed": 125
+  },
+  {
+   "x0": 121.8,
+   "w": 6.0,
+   "h": 30,
+   "pal": "brown",
+   "kind": "pawn",
+   "seed": 126
+  },
+  {
+   "x0": 127.8,
+   "w": 4.0,
+   "h": 16,
+   "pal": "grey",
+   "kind": "barber",
+   "seed": 127
+  },
+  {
+   "x0": 131.8,
+   "w": 6.0,
+   "h": 16,
+   "pal": "red",
+   "kind": "deli",
+   "seed": 128
+  },
+  {
+   "x0": 137.8,
+   "w": 5.2,
+   "h": 30,
+   "pal": "teal",
+   "kind": "sneakers",
+   "seed": 129
+  },
+  {
+   "x0": 143.0,
+   "w": 6.0,
+   "h": 22,
+   "pal": "cream",
+   "kind": "electronics",
+   "seed": 130
+  },
+  {
+   "x0": 149.0,
+   "w": 5.2,
+   "h": 16,
+   "pal": "yellow",
+   "kind": "boutique",
+   "seed": 131
+  },
+  {
+   "x0": -4.6,
+   "w": 4.6,
+   "h": 16,
+   "pal": "yellow",
+   "kind": "deli",
+   "seed": 300
+  },
+  {
+   "x0": -9.8,
+   "w": 5.2,
+   "h": 16,
+   "pal": "red",
+   "kind": "pawn",
+   "seed": 301
+  },
+  {
+   "x0": -14.4,
+   "w": 4.6,
+   "h": 16,
+   "pal": "mustard",
+   "kind": "barber",
+   "seed": 302
+  },
+  {
+   "x0": -18.4,
+   "w": 4.0,
+   "h": 20,
+   "pal": "teal",
+   "kind": "deli",
+   "seed": 303
+  },
+  {
+   "x0": -22.4,
+   "w": 4.0,
+   "h": 24,
+   "pal": "brown",
+   "kind": "sneakers",
+   "seed": 304
+  },
+  {
+   "x0": -26.4,
+   "w": 4.0,
+   "h": 20,
+   "pal": "cream",
+   "kind": "electronics",
+   "seed": 305
+  },
+  {
+   "x0": -31.0,
+   "w": 4.6,
+   "h": 20,
+   "pal": "grey",
+   "kind": "boutique",
+   "seed": 306
+  }
+ ],
+ "buildings_right": [
+  {
+   "x0": -27.0,
+   "w": 6.0,
+   "h": 22,
+   "pal": "brown",
+   "seed": 500
+  },
+  {
+   "x0": -21.0,
+   "w": 11.0,
+   "h": 34,
+   "pal": "teal",
+   "seed": 501
+  },
+  {
+   "x0": -10.0,
+   "w": 9.0,
+   "h": 22,
+   "pal": "mustard",
+   "seed": 502
+  },
+  {
+   "x0": -1.0,
+   "w": 11.0,
+   "h": 40,
+   "pal": "red",
+   "seed": 503
+  },
+  {
+   "x0": 10.0,
+   "w": 9.0,
+   "h": 34,
+   "pal": "yellow",
+   "seed": 504
+  },
+  {
+   "x0": 19.0,
+   "w": 9.0,
+   "h": 34,
+   "pal": "grey",
+   "seed": 505
+  },
+  {
+   "x0": 28.0,
+   "w": 7.5,
+   "h": 22,
+   "pal": "cream",
+   "seed": 506
+  },
+  {
+   "x0": 35.5,
+   "w": 6.0,
+   "h": 22,
+   "pal": "brown",
+   "seed": 507
+  },
+  {
+   "x0": 41.5,
+   "w": 7.5,
+   "h": 22,
+   "pal": "teal",
+   "seed": 508
+  },
+  {
+   "x0": 49.0,
+   "w": 7.5,
+   "h": 18,
+   "pal": "mustard",
+   "seed": 509
+  },
+  {
+   "x0": 56.5,
+   "w": 11.0,
+   "h": 40,
+   "pal": "red",
+   "seed": 510
+  },
+  {
+   "x0": 67.5,
+   "w": 7.5,
+   "h": 28,
+   "pal": "yellow",
+   "seed": 511
+  },
+  {
+   "x0": 75.0,
+   "w": 9.0,
+   "h": 18,
+   "pal": "grey",
+   "seed": 512
+  },
+  {
+   "x0": 84.0,
+   "w": 7.5,
+   "h": 34,
+   "pal": "cream",
+   "seed": 513
+  },
+  {
+   "x0": 91.5,
+   "w": 9.0,
+   "h": 40,
+   "pal": "brown",
+   "seed": 514
+  },
+  {
+   "x0": 100.5,
+   "w": 9.0,
+   "h": 22,
+   "pal": "teal",
+   "seed": 515
+  },
+  {
+   "x0": 109.5,
+   "w": 6.0,
+   "h": 34,
+   "pal": "mustard",
+   "seed": 516
+  },
+  {
+   "x0": 115.5,
+   "w": 11.0,
+   "h": 34,
+   "pal": "red",
+   "seed": 517
+  },
+  {
+   "x0": 126.5,
+   "w": 11.0,
+   "h": 34,
+   "pal": "yellow",
+   "seed": 518
+  },
+  {
+   "x0": 137.5,
+   "w": 6.0,
+   "h": 34,
+   "pal": "grey",
+   "seed": 519
+  },
+  {
+   "x0": 143.5,
+   "w": 11.0,
+   "h": 18,
+   "pal": "cream",
+   "seed": 520
+  }
+ ],
+ "lamps": [
+  [
+   -15.0,
+   -0.7
+  ],
+  [
+   -1.0,
+   -0.7
+  ],
+  [
+   13.0,
+   -0.7
+  ],
+  [
+   27.0,
+   -0.7
+  ],
+  [
+   41.0,
+   -0.7
+  ],
+  [
+   55.0,
+   -0.7
+  ],
+  [
+   69.0,
+   -0.7
+  ],
+  [
+   83.0,
+   -0.7
+  ],
+  [
+   97.0,
+   -0.7
+  ],
+  [
+   111.0,
+   -0.7
+  ],
+  [
+   125.0,
+   -0.7
+  ],
+  [
+   139.0,
+   -0.7
+  ],
+  [
+   -14,
+   -11.0
+  ],
+  [
+   0,
+   -11.0
+  ],
+  [
+   14,
+   -11.0
+  ],
+  [
+   28,
+   -11.0
+  ],
+  [
+   42,
+   -11.0
+  ],
+  [
+   56,
+   -11.0
+  ],
+  [
+   70,
+   -11.0
+  ],
+  [
+   84,
+   -11.0
+  ],
+  [
+   98,
+   -11.0
+  ],
+  [
+   112,
+   -11.0
+  ],
+  [
+   126,
+   -11.0
+  ],
+  [
+   140,
+   -11.0
+  ]
+ ],
+ "trees": [
+  [
+   9.2,
+   -0.3999999999999999
+  ],
+  [
+   24.5,
+   -0.3999999999999999
+  ],
+  [
+   40.0,
+   -0.3999999999999999
+  ],
+  [
+   57.0,
+   -0.3999999999999999
+  ],
+  [
+   -9.0,
+   -0.3999999999999999
+  ],
+  [
+   4.8,
+   -12.4
+  ]
+ ],
+ "props": []
+}

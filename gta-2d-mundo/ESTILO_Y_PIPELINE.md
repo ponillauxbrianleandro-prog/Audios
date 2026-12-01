@@ -1,78 +1,84 @@
-# ESTILO_Y_PIPELINE — "GTA-IV 2.5D por código" (documento-prompt para chats nuevos)
+# ESTILO_Y_PIPELINE v2 — "GTA-IV 3D→2D pictórico" (documento-prompt para chats nuevos)
 
-> Pega este archivo al inicio de un chat nuevo junto con el repo. Léelo entero antes de dibujar nada.
+> Pega este archivo al inicio de un chat nuevo (con el repo `gta-2d-mundo/`). Léelo entero antes de tocar nada.
+> La v1 (skia 2D puro, plana) quedó archivada en `docs_v1/` y **ya no es el camino**.
 
-## 0. Regla de oro
-**No regeneres desde cero.** El mundo, los personajes y los assets ya existen como código en este repo
-(`gta-2d-mundo/`). Tu trabajo es **importarlos, mejorarlos y animarlos**. Cada mejora debe quedar guardada
-en `assets/` y reflejada con `python catalog.py` (→ `world_catalog.json`, `MUNDO_CATALOGO.md`).
-Al usuario solo se le entrega la **animación renderizada** (mp4 liviano); el mundo se queda en el repo.
+## 0. Reglas de oro
+1. **No regeneres desde cero.** Personaje, ciudad y props son scripts `bpy` deterministas en `blender/`. Impórtalos y mejóralos.
+2. **Todo por código, sin IA generativa** (Stable Diffusion, Local Dream, etc. prohibidos: se ven "IA"). Solo Blender (módulo `bpy`),
+   numpy/opencv y ffmpeg. Al usuario solo se le entrega la **animación renderizada** (mp4); el mundo vive en el repo.
+3. **Nunca se ve plano**: el volumen sale de geometría 3D real (cámara en perspectiva, luz solar baja, profundidad), y el
+   *compositor 2D* añade el lenguaje del arte oficial (tinta, planos de color, sombra fría, calidez, croma).
+4. No entregar versiones a medias ni excusas ("se parece"): la meta es **superar** a Rockstar combinando su 3D con su arte 2D.
 
-## 1. Brief del usuario (expandido y ordenado)
-- Estilo 2D avanzado, **generado 100 % por código**, que se vea como el 3D de GTA IV (composición baja y profunda,
-  torres densas, niebla, bloom, brutalismo, ladrillo/concreto, farolas, carteles, caos urbano) **pero mejor**:
-  mezclar con el arte 2D oficial de GTA IV (tinta, planos pintados, sombras frías, luces cálidas, poses épicas).
-- **Menos gris que el juego, sin perder el alma grisácea**: chroma +15 %, acentos teal / ocre / óxido / magenta.
-  Las formas deben leerse mejor que en el 3D.
-- Nada de "no se puede / se parece": la meta es **superar** a Rockstar combinando 3D + 2D. Nunca entregar versiones a medias.
-- Mundo vivo y dinámico: basura al viento, polvo, vapor, palomas, autos que tocan bocina (esporádico y lento),
-  neones que parpadean, peatones, semáforos, árboles que se mecen. El personaje se mueve **como si alguien jugara GTA IV**
-  (aceleración, paradas, giro de cabeza, mirar vitrinas). **Prohibido que se vea plano.**
-- **Prohibido** usar generadores de imagen IA (Stable Diffusion, Local Dream, etc.): se ve "IA". Solo render procedural clásico.
-- Separar **mundo** (persistente, en repo) de **animación** (salida). Documentar todo para reutilizar.
+## 1. Brief del usuario (expandido)
+- Estilo avanzado que parezca el 3D de GTA IV (Nico realista, ciudad llena de vida y cosas, **profundidad e inmensidad siempre**:
+  no una calle plana en dos direcciones) pero **mejor**, fusionado con el arte 2D oficial (composición épica, tinta, color, formas legibles).
+- Menos gris que el juego sin perder su alma grisácea: croma +, acentos teal/ocre/óxido/magenta, sombras frías saturadas, luces cálidas.
+- Mundo dinámico: basura al viento, polvo en el aire, autos que tocan bocina (esporádico y lento), peatones, neones que parpadean,
+  árboles que se mecen, humo/vapor. Personaje que se mueve **como si alguien jugara GTA IV** (acelera, frena, gira la cabeza, mira vitrinas).
+- Separar **mundo** (persistente, se guarda) de **animación** (salida liviana). Documentar para que cualquier chat continúe y mejore.
+- Pedido de la primera animación: personaje con chaqueta robusta, jeans, botas, camisa gruesa, cadena dorada, lentes, peinado
+  extravagante, caminando y mirando productos de tiendas, ciudad viva alrededor, 10 s.
 
-## 2. Análisis de las 14 referencias (en `refs/`)
-**3D (`refs/3d_1..6`)** — tomar: contraluz con sol bajo y bruma dorada (3d_1), lluvia/humedad y reflejos, líneas de fuga
-fuertes y calle en perspectiva (3d_2, 3d_5, 3d_6), estructuras elevadas oxidadas y neón/arcades bajo vigas (3d_3),
-densidad de torres con ventanas encendidas, carteles Times-Square, farolas de globo, cámara 3ª persona (3d_6).
-**Arte 2D (`refs/arte2d_1..8`)** — tomar: contorno de tinta grueso en sombra y fino en luz, 3 tonos por forma con sombra
-fría saturada (violeta/azul), rim light cálido, siluetas heroicas (chaqueta bomber con rayas, chándal, chaleco motero),
-paleta ocre-verde oliva-teal, composición diagonal/contrapicado, fondos desaturados y personajes saturados.
-**Mejora propia** — más color y legibilidad; luz solar volumétrica; cada objeto con AO de contacto + sombra proyectada.
+## 2. Referencias (en `refs/`, 14 imágenes)
+3D (`3d_*`): contraluz dorado/bruma (3d_1), puente/grúas/lluvia (3d_2,3d_3), cámara 3ª persona detrás del héroe con calle en fuga
+(3d_5,3d_6), Times-Square denso (3d_6). Arte 2D (`arte2d_*`): tinta gruesa en sombra, tres tonos por forma, sombra fría
+saturada, rim cálido, paleta oliva/ocre/teal, contrapicado y diagonales, chaquetas bomber con rayas.
 
-## 3. Receta visual (valores concretos — `engine/core.py`)
-- Luz clave: arriba-izquierda `LIGHT=(-0.58,-0.81)`, cálida `#ffd79a`. Sombra fría `#3a4a8a`, profunda `#4a2f6a`. Tinta `#120d16`.
-- `tone(base)` → (luz, medio, sombra, profunda). `cel()` = gradiente de volumen + **media luna de sombra dura** (offset de path
-  con `skia.Op` diferencia) + media luna de luz + **rim light** + tinta (2–3 px; ×1.9 en el lado de sombra).
-- Materiales: `brick_wall` (variación por ladrillo + mortero), `grime()` (ruido Perlin→alfa; el alfa se hornea en la matriz del
-  ColorFilter, NO en el alfa del Paint), `streaks()`, `glow()` aditivo, `cone_light()`.
-- Perspectiva atmosférica: capas lejanas con `fog_overlay` (teal-gris); sol bajo con rayos en `world/street.py::build_sky`.
-- **Perspectiva 2.5D**: mundo plano 4300 px + homografía (`World.matrix`, k=0.20, horizonte y=400, VP a la derecha). La calle
-  "fluye" bajo una cámara oblicua; todo (vectores y capas) se dibuja en coordenadas de mundo dentro de la homografía.
-- Post (`engine/post.py::grade`): bloom 2 radios, curva de contraste, split-tone (sombras azul-violeta / luces ámbar), saturación 1.12,
-  aberración cromática radial suave (0.7), viñeta, grano animado. Para video, el grano sube el bitrate: usar crf 24.
-- Personaje (`assets/character.py`): **rig 3D proyectado a 2D** (a=adelante, b=arriba, c=derecha, `yaw` giro del cuerpo,
-  `head_yaw`). Permite caminar de perfil, dar la espalda a la vitrina y girar 3/4. Piezas ordenadas por Z. Ropa = `CHAR_PARAMS`.
+## 3. Arquitectura v2
+```
+blender/common.py    reset(), materiales procedurales (ladrillo, concreto, asfalto, degradé, emisivos), MeshBuilder MB, cielo Nishita
+blender/hero.py      Hero: esqueleto FK (assets/character.py::Rig) -> grafos Skin+Subsurf (chaqueta, jeans), cabeza esculpida por código
+                     (nariz, brow, mentón, barba por atributo), pelo/jopo con degradé, lentes, cadena, botas, puños. tag= para NPC
+blender/city.py      cañón urbano: fachadas con tiendas (vitrinas emisivas, productos, toldos, neón en texto 3D), fachadas opuestas,
+                     farolas con luz, árboles, hidrantes, buzón, bolardos, semáforo, autos (taxi/sedán/SUV/furgón), skyline y puente
+blender/make_film.py guion v2, cámara 3ª persona con resorte, tráfico, NPC, FX (polvo, papeles); render Cycles -> EXR multicapa
+                     (beauty, depth, normal, mist) por frame
+compositor/stylize.py repintado 2D (ver §5)  ·  engine/post.py bloom/grade/viñeta/grano  ·  assets/ + world/ = v1 skia (carteles/refs)
+```
+Ejes: +X marcha, +Y tiendas (izquierda de cámara), +Z arriba. Calle: acera tiendas y∈[-1.2,4], calzada y∈[-10.8,-1.2], fachadas opuestas y=-14.
+Hero camina a y=2.35. Escala del rig: 420 px = 1.8 m (S=0.0043).
 
-## 4. Pipeline
-`python render.py --sheet | --still T | --video` (4 procesos, ≈100 s para 300 frames 1080p; `GTA_SCALE=0.667` → 720p).
-Capas: cielo → skyline lejano (paralaje .10) → skyline medio + puente + grúas (.28) → plano de calle en perspectiva
-(fachadas, tiendas, acera, calzada) → NPC → héroe → mobiliario → farolas/árboles → vapor/basura → autos (carril lejano, cercano) → cables → polvo → grade.
-Todo animado es **función pura de t** (reproducible): `anim/controller.py` (guion del héroe, cámara con resorte crítico, autos, peatones).
+## 4. Render (valores exactos)
+Blender `bpy 5.3.0`, Python 3.13, **sin GPU**. Cycles CPU, 14 spp, adaptive 0.03, OIDN, bounces 5 (diff 2, gloss 3, trans 2), 960×540 → upscale 1920×1080.
+~19 s/frame (4 CPU). Se renderizan 15 fps (151 frames) y se interpola a 30 fps con `ffmpeg minterpolate` (mci). Sol: energía 7, `#ffc98a`, elevación 9°,
+azimut 38° (delante-izquierda: contraluz dorado); cielo Nishita fuerza 1.7. Cámara: lente 24 mm, DOF f/5.6 enfocado en el héroe, posición detrás-derecha
+a 5.2 m / 2.4 m de altura, spring wn=3, handheld de ~1 cm. Vista: Filmic/AgX en Blender; el EXR sale lineal, la curva filmic se aplica en el compositor.
+Pasadas: Image, Depth, Normal, Mist (start 5 m, depth 220 m) vía nodo File Output (multilayer EXR 16 bit).
+API Blender 5.x: `scene.compositing_node_group`, `fo.file_output_items`, formato `OPEN_EXR_MULTILAYER`; EEVEE inviable sin GPU (85 s/frame).
 
-## 5. Herramientas (GitHub / PyPI) usadas y recomendadas
-Usadas: **skia-python** (rasterizador, paths, `skia.Op`, shaders, blur, homografía), **numpy**, **opencv-python-headless** (bloom/remap),
-**opensimplex** (viento), **scipy** (ConvexHull para cabeza/pelo), **ffmpeg** (video), Pillow. Instaladas pero sin uso aún:
-pycairo, numba, scikit-image, shapely, svgpathtools, colour-science, imageio-ffmpeg; `bpy` (Blender como módulo) descargable
-(solo apoyo: bake de AO/normal-maps o Freestyle para estudiar contornos).
-Recomendadas a probar: **moderngl** (+EGL headless, shaders de luz/AO en GPU), **taichi** (partículas/luz volumétrica),
-**pyvips**, **vsketch / drawsvg** (trazo estilo plotter), **paper.js / @napi-rs/canvas** (Node), **pycairo** (tinta de grosor variable real),
-**numba** (acelerar `grade`), **shapely** (offset de contornos), mapas de normales fake + iluminación 2.5D por píxel (técnica "Sprite Lamp").
-Descartadas por el usuario: cualquier generador de imágenes con IA.
+## 5. Compositor pictórico (`compositor/stylize.py`)
+filmic → `bilateralFilter` + `edgePreservingFilter` (planos pintados) → bandas de luz parciales (6 bandas, mezcla 45 %) → croma ×1.28,
+sombras `+(0.02,0.04,0.12)` y luces `+(0.12,0.06,-0.03)` → niebla por mist (`#cdc7b3`, 55 %) → **tinta**: bordes de profundidad (log-depth Sobel) +
+normal suavizada, grosor menor con la distancia, color `#140d1f` → upscale cúbico → `engine/post.py::grade` (bloom 0.5, viñeta 0.38, grano 0.012, CA 0.6).
 
-## 6. Cómo arrancar en un chat nuevo
-1. `pip install skia-python numpy scipy opencv-python-headless opensimplex pillow` (+ `apt install libegl1`), ffmpeg en el sistema.
-2. Lee `MUNDO_CATALOGO.md` y `world_catalog.json`. 3. `python render.py --still 3.0` para ver el estado actual.
-4. Mejora **un asset a la vez** en `assets/`, re-renderiza stills, itera hasta que no se vea plano. 5. `python catalog.py`. 6. commit.
+## 6. Herramientas usadas / recomendadas
+Usadas: **bpy 5.3**, **OpenEXR**, **opencv-python-headless**, **numpy/scipy**, **opensimplex**, **skia-python** (v1/carteles), **ffmpeg**, Pillow.
+Instaladas y verificadas (ver `tools_report.md`): trimesh, manifold3d, pymeshlab, pybullet, moderngl (EGL), taichi, numba, noise, colour-science, shapely.
+Recomendadas para subir el nivel: **MPFB2 / MakeHuman** (humanos realistas, requiere añadir el repo), kits CC0 de ciudad (Kenney, Poly Haven vía `add_repo`),
+**Freestyle** de Blender para tinta nativa, **cabello por curvas/partículas** (Geometry Nodes), **Geometry Nodes** para fachadas/escaleras de incendio,
+volumen atmosférico real en el mundo, **taichi/numba** para acelerar el compositor, **moderngl** para luces por píxel, EEVEE si hay GPU, lluvia/mojado con reflejos.
 
-## 7. Checklist anti-plano
-Volumen (gradiente + sombra dura + luz dura + rim) · tinta variable · AO de contacto · sombra proyectada · niebla por profundidad ·
-paralaje ≥3 capas · ≥8 animaciones ambientales · luz cálida contra sombra fría · suciedad sin "camuflaje" (grime bajo y fino) ·
-personaje con peso (acelera, frena, gira cabeza antes que cuerpo).
+## 7. Cómo reanudar en un chat nuevo
+1. `python -m venv --system-site-packages v && pip install bpy OpenEXR opencv-python-headless numpy scipy opensimplex skia-python pillow` (+ `apt install libegl1 libopengl0`, ffmpeg).
+2. Lee `MUNDO_CATALOGO.md` / `world_catalog.json`. 3. Prueba: `python blender/make_film.py --still 3.0 --spp 16` y `python compositor/stylize.py /tmp/frames/f0090_.exr out.png`.
+4. Mejora UN asset a la vez (hero → rostro/ropa; city → fachadas), re-renderiza stills, compara con `refs/`. 5. Render por lotes en segundo plano (`--frames A B --fps 15`).
+6. `ffmpeg` (ver §8) y commit. Nada se pierde: todo es código.
 
-## 8. Estado y backlog (honesto)
-v1.0: mundo de 6 tiendas, 23 assets, héroe con caminata/giro/mirar, tráfico con bocina visual, NPC, FX. **Por mejorar (prioridad):**
-1. Héroe de espalda y cabeza: forma de casco/pelo muy "bloque"; rehacer pelo con mechones individuales y cráneo más expresivo; torso con hombros/caída de tela reales; manos.
-2. Árboles: follaje aún "blobs"; hojas individuales y luz traslúcida. 3. Autos: más carrocería (reflejos de entorno, perfil por modelo).
-4. Peatones: rig propio simplificado, más variedad. 5. Lluvia/mojado con reflejos (parámetro ya previsto). 6. Sombras de edificios sobre la acera
-en tiempo real. 7. Audio (bocinas, ambiente) — no incluido. 8. Normal-maps fake + luces por píxel para profundidad real.
+## 8. Ensamblado
+```
+python blender/make_film.py --frames 0 150 --fps 15 --spp 14 --out FRAMES
+python compositor/stylize.py  (bucle sobre FRAMES/f####_.exr -> out/styled/s####.png; ver render_all.py)
+ffmpeg -framerate 15 -i out/styled/s%04d.png -vf "minterpolate=fps=30:mi_mode=mci" -c:v libx264 -crf 22 -pix_fmt yuv420p out/gta_v2_10s.mp4
+```
+
+## 9. Checklist anti-plano
+Cámara en perspectiva con fuga larga · sol bajo y contraluz · niebla por profundidad · ≥3 planos (primer plano: farola/árbol, medio: héroe+NPC, fondo: skyline+puente) ·
+DOF · tinta variable · luz cálida vs sombra fría · vida: peatones, autos, papeles, polvo, neones · héroe con peso (acelera, frena, gira cabeza antes que cuerpo).
+
+## 10. Estado honesto y backlog (prioridad)
+1. **Héroe**: modelo procedural aún estilizado (no realista): rostro/manos/ropa muy simples; sin arrugas ni pelo por mechones. Subir con MPFB2 o escultura procedural más fina, shape keys de arrugas, tela con pybullet.
+2. **Ciudad**: fachadas modulares correctas pero repetitivas; faltan elevado oxidado, vallas, mugre en suelo, charcos/lluvia, anuncios grandes tipo Times Square, interiores de tiendas con detalle.
+3. **Autos**: cajas biseladas; modelar carrocerías reales. 4. **Peatones**: reutilizan el rig del héroe, poca variedad. 5. Bocinas solo visuales (vibración); falta audio.
+6. Humo/vapor volumétrico (se quitó el vapor por ruido). 7. Resolución: render 960×540 + upscale; con más tiempo ir a 1920×1080 nativo y más spp.
