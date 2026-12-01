@@ -1,42 +1,20 @@
-# MUNDO_CATALOGO — Liberty Quay (GTA-IV 2.5D por código)
+# MUNDO_CATALOGO v2 — Liberty Quay 3D (Blender)
 
-Catálogo autogenerado por `python catalog.py`. Todo asset es **código paramétrico** en `assets/`; nada se pierde entre chats.
-Para regenerar un asset: importa su módulo y llama a su función con los `params` listados (ver «Cómo usar»).
+Autogenerado por `python blender/catalog3d.py` tras un render. Todo es **código determinista** (seeds fijas); nada se pierde entre chats.
+Ejes: +X marcha · +Y tiendas · +Z arriba (metros). Calle: acera tiendas y∈[-1.2,4] · calzada y∈[-10.8,-1.2] · fachadas opuestas y=-14.
 
-## Cómo usar en un chat nuevo
+## Cómo reconstruir
 
 ```python
-from world.scene import Scene, render_frame
-sc = Scene()                 # construye el mundo (≈2 s)
-frame = render_frame(sc, t=3.2)   # numpy RGB listo (post incluido)
+from blender.make_film import Film
+f = Film((960,540), spp=14)   # construye ciudad + héroe + NPC + autos + FX
+f.render(3.0, "/tmp/frames", 90)
 ```
 
-Assets sueltos: `assets.character.draw_character(cv, x, y_suelo, pose, params)`, `assets.vehicles.car(...)`, `assets.shops.shopfront(...)`, `assets.buildings.brick_building(...)`, `assets.props.tree/lamp_post/...`.
+## Héroe (blender/hero.py)
 
-## Mundo (datos)
+Esqueleto FK (assets/character.py::Rig) → grafos Skin+Subsurf (chaqueta, jeans) + cabeza esculpida por código + jopo degradé + lentes + cadena + botas.
 
-- Ancho del mundo: 4300px · línea de suelo y=742 · perspectiva k=0.2 · horizonte y=400
-
-| Edificio | x | ancho | alto | paleta | tienda | seed |
-|---|---|---|---|---|---|---|
-| deli | 0 | 560 | 760 | red_brick | 24H DELI & GROCERY | 11 |
-| sneakers | 800 | 660 | 840 | brownstone | KICKS & CO. | 12 |
-| electronics | 1500 | 700 | 720 | yellow_brick | LIBERTY ELECTRONICS | 13 |
-| boutique | 2520 | 620 | 880 | teal_brick | URBAN THREADS | 14 |
-| pawn | 3180 | 660 | 700 | mustard | GOLD & PAWN | 15 |
-| barber | 3960 | 420 | 800 | grey_stone | BROKER BARBERS | 16 |
-
-Farolas x=[420, 1500, 2640, 3700] · árboles=[(300, 8), (2060, 9), (2480, 10), (3420, 11)] · hidrantes=[660, 2200, 3560]
-
-## Assets
-
-### hero_nico  _( personaje )_
-
-Héroe: bomber robusta, franela, jeans, botas, cadena, lentes, jopo teñido (rig 2.5D 3D→2D).
-
-![hero_nico](out/catalog/hero_nico.png)
-
-Parámetros:
 ```json
 {
  "height": 420,
@@ -66,348 +44,7 @@ Parámetros:
 }
 ```
 
-### car_sedan  _( vehículo )_
-
-sedan: ruedas giratorias, faros, luces de freno, bocina visual.
-
-![car_sedan](out/catalog/car_sedan.png)
-
-Parámetros:
-```json
-{
- "kind": "sedan",
- "color": "#8aa4b8",
- "scale": 0.9
-}
-```
-
-### car_taxi  _( vehículo )_
-
-taxi: ruedas giratorias, faros, luces de freno, bocina visual.
-
-![car_taxi](out/catalog/car_taxi.png)
-
-Parámetros:
-```json
-{
- "kind": "taxi",
- "color": "#f2c21a",
- "scale": 0.9
-}
-```
-
-### car_suv  _( vehículo )_
-
-suv: ruedas giratorias, faros, luces de freno, bocina visual.
-
-![car_suv](out/catalog/car_suv.png)
-
-Parámetros:
-```json
-{
- "kind": "suv",
- "color": "#3a4250",
- "scale": 0.9
-}
-```
-
-### car_van  _( vehículo )_
-
-van: ruedas giratorias, faros, luces de freno, bocina visual.
-
-![car_van](out/catalog/car_van.png)
-
-Parámetros:
-```json
-{
- "kind": "van",
- "color": "#d8d0c0",
- "scale": 0.9
-}
-```
-
-### shop_sneakers  _( tienda )_
-
-Planta baja 'KICKS & CO.' con productos, toldo y neón.
-
-![shop_sneakers](out/catalog/shop_sneakers.png)
-
-Parámetros:
-```json
-{
- "name": "KICKS & CO.",
- "neon": "#ff3d8b",
- "awning": [
-  "#d4402e",
-  "#f2e6c8"
- ],
- "wall": "#2a2236"
-}
-```
-
-### shop_electronics  _( tienda )_
-
-Planta baja 'LIBERTY ELECTRONICS' con productos, toldo y neón.
-
-![shop_electronics](out/catalog/shop_electronics.png)
-
-Parámetros:
-```json
-{
- "name": "LIBERTY ELECTRONICS",
- "neon": "#2ee6d6",
- "awning": [
-  "#1f5fae",
-  "#e8eef2"
- ],
- "wall": "#1d2a38"
-}
-```
-
-### shop_boutique  _( tienda )_
-
-Planta baja 'URBAN THREADS' con productos, toldo y neón.
-
-![shop_boutique](out/catalog/shop_boutique.png)
-
-Parámetros:
-```json
-{
- "name": "URBAN THREADS",
- "neon": "#ffd23d",
- "awning": [
-  "#1a1a22",
-  "#c9a74a"
- ],
- "wall": "#2e2024"
-}
-```
-
-### shop_deli  _( tienda )_
-
-Planta baja '24H DELI & GROCERY' con productos, toldo y neón.
-
-![shop_deli](out/catalog/shop_deli.png)
-
-Parámetros:
-```json
-{
- "name": "24H DELI & GROCERY",
- "neon": "#ff9a2e",
- "awning": [
-  "#2f8a4a",
-  "#f2e6c8"
- ],
- "wall": "#2a2a1e"
-}
-```
-
-### shop_pawn  _( tienda )_
-
-Planta baja 'GOLD & PAWN' con productos, toldo y neón.
-
-![shop_pawn](out/catalog/shop_pawn.png)
-
-Parámetros:
-```json
-{
- "name": "GOLD & PAWN",
- "neon": "#ffd23d",
- "awning": [
-  "#8a2a2a",
-  "#e8d9a8"
- ],
- "wall": "#2a1e1a"
-}
-```
-
-### shop_barber  _( tienda )_
-
-Planta baja 'BROKER BARBERS' con productos, toldo y neón.
-
-![shop_barber](out/catalog/shop_barber.png)
-
-Parámetros:
-```json
-{
- "name": "BROKER BARBERS",
- "neon": "#4aa8ff",
- "awning": [
-  "#b8283a",
-  "#f0f0f0"
- ],
- "wall": "#1e2430"
-}
-```
-
-### building_brownstone  _( edificio )_
-
-Fachada de brownstone con ventanas, cornisa, escalera de incendio.
-
-![building_brownstone](out/catalog/building_brownstone.png)
-
-Parámetros:
-```json
-{
- "base": "#8a5a48",
- "trim": "#c9b49a",
- "dark": "#4a2e2a"
-}
-```
-
-### building_red_brick  _( edificio )_
-
-Fachada de red_brick con ventanas, cornisa, escalera de incendio.
-
-![building_red_brick](out/catalog/building_red_brick.png)
-
-Parámetros:
-```json
-{
- "base": "#9a4a3a",
- "trim": "#d6c7a8",
- "dark": "#4d2420"
-}
-```
-
-### building_yellow_brick  _( edificio )_
-
-Fachada de yellow_brick con ventanas, cornisa, escalera de incendio.
-
-![building_yellow_brick](out/catalog/building_yellow_brick.png)
-
-Parámetros:
-```json
-{
- "base": "#b99a58",
- "trim": "#e6d9b0",
- "dark": "#5a4524"
-}
-```
-
-### building_grey_stone  _( edificio )_
-
-Fachada de grey_stone con ventanas, cornisa, escalera de incendio.
-
-![building_grey_stone](out/catalog/building_grey_stone.png)
-
-Parámetros:
-```json
-{
- "base": "#7f868c",
- "trim": "#cfd3d2",
- "dark": "#383f48"
-}
-```
-
-### building_teal_brick  _( edificio )_
-
-Fachada de teal_brick con ventanas, cornisa, escalera de incendio.
-
-![building_teal_brick](out/catalog/building_teal_brick.png)
-
-Parámetros:
-```json
-{
- "base": "#4f7d80",
- "trim": "#c8d3c4",
- "dark": "#223f45"
-}
-```
-
-### building_concrete  _( edificio )_
-
-Fachada de concrete con ventanas, cornisa, escalera de incendio.
-
-![building_concrete](out/catalog/building_concrete.png)
-
-Parámetros:
-```json
-{
- "base": "#8f8c86",
- "trim": "#cfc9bd",
- "dark": "#43403d"
-}
-```
-
-### building_mustard  _( edificio )_
-
-Fachada de mustard con ventanas, cornisa, escalera de incendio.
-
-![building_mustard](out/catalog/building_mustard.png)
-
-Parámetros:
-```json
-{
- "base": "#b8883a",
- "trim": "#e8dcb4",
- "dark": "#59401a"
-}
-```
-
-### tower_far  _( skyline )_
-
-Rascacielos de fondo con ventanas encendidas y coronas.
-
-![tower_far](out/catalog/tower_far.png)
-
-Parámetros:
-```json
-{
- "lit": 0.35
-}
-```
-
-### tree_plane  _( naturaleza )_
-
-Plátano urbano con follaje que se mece (viento simplex).
-
-![tree_plane](out/catalog/tree_plane.png)
-
-Parámetros:
-```json
-{
- "h": 760,
- "season": "green"
-}
-```
-
-### lamp_post  _( mobiliario )_
-
-Farola de globo estilo GTA IV con halo y cono de luz.
-
-![lamp_post](out/catalog/lamp_post.png)
-
-Parámetros:
-```json
-{
- "h": 560
-}
-```
-
-### hydrant_trash_mail  _( mobiliario )_
-
-Hidrante, cesto desbordado, buzón.
-
-![hydrant_trash_mail](out/catalog/hydrant_trash_mail.png)
-
-Parámetros:
-```json
-{}
-```
-
-### fx_litter_pigeon  _( fx )_
-
-Basura al viento (papel, bolsa, vaso, hojas) y palomas.
-
-![fx_litter_pigeon](out/catalog/fx_litter_pigeon.png)
-
-Parámetros:
-```json
-{}
-```
-
-## Guion de animación (hero_timeline)
+### Guion (10 s)
 
 | t0 | t1 | acción | datos |
 |---|---|---|---|
@@ -415,20 +52,96 @@ Parámetros:
 | 2.0 | 2.5 | turn | {'to': 76.0, 'frm': 0.0} |
 | 2.5 | 4.1 | look | {'face': 76.0, 'who': 0} |
 | 4.1 | 4.6 | turn | {'to': 0.0, 'frm': 76.0} |
-| 4.6 | 7.6 | walk | {'x1': 1745.0} |
+| 4.6 | 7.6 | walk | {'x1': 1940.0} |
 | 7.6 | 8.1 | turn | {'to': 76.0, 'frm': 0.0} |
 | 8.1 | 9.2 | look | {'face': 76.0, 'who': 1} |
 | 9.2 | 9.7 | turn | {'to': 0.0, 'frm': 76.0} |
-| 9.7 | 10.1 | walk | {'x1': 1860.0} |
+| 9.7 | 10.1 | walk | {'x1': 2030.0} |
 
-## Peatones y tráfico
+## Tiendas (blender/city.py::SHOPS)
 
-- Peatón x0=2100.0 v=-52.0 escala=0.6 jacket=#2a6f86
-- Peatón x0=1250.0 v=40.0 escala=0.58 jacket=#a83a4a
-- Peatón x0=2950.0 v=-44.0 escala=0.6 jacket=#d8a82a
-- Peatón x0=1650.0 v=28.0 escala=0.56 jacket=#5a7a4a
-- Auto taxi #f2c21a carril=near x0=1500.0 bocina=[(5.35, 5.85), (6.15, 6.45)]
-- Auto suv #3a4250 carril=far x0=2400.0 bocina=[]
-- Auto sedan #8aa4b8 carril=near x0=380.0 bocina=[]
-- Auto van #d8d0c0 carril=far x0=700.0 bocina=[(3.0, 3.35)]
-- Auto taxi #f2c21a carril=near x0=3100.0 bocina=[(7.9, 8.4)]
+| tipo | nombre | neón | toldo |
+|---|---|---|---|
+| deli | 24H DELI & GROCERY | #ff9a2e | ('#2f8a4a', '#f0e6c8') |
+| sneakers | KICKS & CO. | #ff3d8b | ('#d4402e', '#f2e6c8') |
+| electronics | LIBERTY ELECTRONICS | #2ee6d6 | ('#1f5fae', '#e8eef2') |
+| boutique | URBAN THREADS | #ffd23d | ('#1a1a22', '#c9a74a') |
+| pawn | GOLD & PAWN | #ffd23d | ('#8a2a2a', '#e8d9a8') |
+| barber | BROKER BARBERS | #4aa8ff | ('#b8283a', '#f0f0f0') |
+
+## Edificios izquierda (fachadas con tienda)
+
+| x0 | ancho | alto | paleta | tienda | seed |
+|---|---|---|---|---|---|
+| 0.0 | 4.0 | 22 | red | sneakers | 100 |
+| 4.0 | 4.0 | 26 | teal | electronics | 101 |
+| 8.0 | 4.0 | 16 | cream | boutique | 102 |
+| 12.0 | 4.0 | 22 | yellow | barber | 103 |
+| 16.0 | 4.6 | 16 | mustard | deli | 104 |
+| 20.6 | 6.0 | 16 | brown | sneakers | 105 |
+| 26.6 | 6.0 | 16 | grey | electronics | 106 |
+| 32.6 | 4.0 | 19 | red | boutique | 107 |
+| 36.6 | 4.0 | 30 | teal | pawn | 108 |
+| 40.6 | 4.0 | 19 | cream | barber | 109 |
+| 44.6 | 4.6 | 22 | yellow | deli | 110 |
+| 49.2 | 4.0 | 30 | mustard | sneakers | 111 |
+| 53.2 | 4.6 | 16 | brown | electronics | 112 |
+| 57.8 | 4.6 | 22 | grey | boutique | 113 |
+| 62.4 | 4.0 | 30 | red | pawn | 114 |
+| 66.4 | 4.6 | 26 | teal | barber | 115 |
+| 71.0 | 6.0 | 22 | cream | deli | 116 |
+| 77.0 | 6.0 | 22 | yellow | sneakers | 117 |
+| 83.0 | 4.6 | 19 | mustard | electronics | 118 |
+| 87.6 | 5.2 | 30 | brown | boutique | 119 |
+| 92.8 | 5.2 | 26 | grey | pawn | 120 |
+| 98.0 | 4.0 | 16 | red | barber | 121 |
+| 102.0 | 4.6 | 22 | teal | deli | 122 |
+| 106.6 | 6.0 | 26 | cream | sneakers | 123 |
+| 112.6 | 4.0 | 30 | yellow | electronics | 124 |
+| 116.6 | 5.2 | 22 | mustard | boutique | 125 |
+| 121.8 | 6.0 | 30 | brown | pawn | 126 |
+| 127.8 | 4.0 | 16 | grey | barber | 127 |
+| 131.8 | 6.0 | 16 | red | deli | 128 |
+| 137.8 | 5.2 | 30 | teal | sneakers | 129 |
+| 143.0 | 6.0 | 22 | cream | electronics | 130 |
+| 149.0 | 5.2 | 16 | yellow | boutique | 131 |
+| -4.6 | 4.6 | 16 | yellow | deli | 300 |
+| -9.8 | 5.2 | 16 | red | pawn | 301 |
+| -14.4 | 4.6 | 16 | mustard | barber | 302 |
+| -18.4 | 4.0 | 20 | teal | deli | 303 |
+| -22.4 | 4.0 | 24 | brown | sneakers | 304 |
+| -26.4 | 4.0 | 20 | cream | electronics | 305 |
+| -31.0 | 4.6 | 20 | grey | boutique | 306 |
+
+Edificios opuestos: 21 · farolas: 24 · árboles: 6
+
+## Vehículos
+
+- **taxi**: {'L': 4.7, 'W': 1.85, 'H': 1.45, 'color': '#f2c21a', 'cab': (0.1, 0.55)}
+- **sedan**: {'L': 4.6, 'W': 1.8, 'H': 1.42, 'color': '#7a94a8', 'cab': (0.1, 0.55)}
+- **suv**: {'L': 4.9, 'W': 2.0, 'H': 1.8, 'color': '#2a2f38', 'cab': (0.0, 0.75)}
+- **van**: {'L': 5.4, 'W': 2.0, 'H': 2.2, 'color': '#d8d0c0', 'cab': (0.25, 0.4)}
+
+### Tráfico
+
+- taxi y=-3.0 x0=15.0 cara=1 bocina=[(5.35, 5.85), (6.15, 6.45)]
+- suv y=-8.3 x0=48.0 cara=-1 bocina=[]
+- van y=-3.1 x0=28.0 cara=1 bocina=[(3.0, 3.35)]
+- sedan y=-8.4 x0=30.0 cara=-1 bocina=[]
+- taxi y=-3.2 x0=-6.0 cara=1 bocina=[(7.9, 8.4)]
+
+## Peatones
+
+- x0=9.5 y=3.0 v=-0.5 jacket=#2a6f86
+- x0=-6.0 y=3.3 v=0.55 jacket=#a83a4a
+- x0=15.0 y=3.4 v=-0.45 jacket=#d8a82a
+- x0=3.0 y=-0.4 v=0.6 jacket=#5a7a4a
+
+## Props / FX
+
+farolas de globo con luz puntual, árboles (troncos + racimos de hojas), hidrantes, cestos desbordados, buzón, bolardos, semáforo, polvo (70 motas), papeles al viento (14), skyline de 90 torres con ventanas encendidas, puente elevado.
+
+## Miniaturas
+
+![still](out/v2_tests/still_a.png)
+

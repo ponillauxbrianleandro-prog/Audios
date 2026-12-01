@@ -1,126 +1,7 @@
 {
- "version": "1.0",
- "resolution": [
-  1920,
-  1080
- ],
- "world": {
-  "width": 4300,
-  "base_y": 742,
-  "perspective_k": 0.2,
-  "horizon_y": 400,
-  "layout": [
-   {
-    "x": 0,
-    "w": 560,
-    "h": 760,
-    "pal": "red_brick",
-    "shop": "deli",
-    "seed": 11,
-    "tank": false
-   },
-   {
-    "x": 800,
-    "w": 660,
-    "h": 840,
-    "pal": "brownstone",
-    "shop": "sneakers",
-    "seed": 12,
-    "tank": true
-   },
-   {
-    "x": 1500,
-    "w": 700,
-    "h": 720,
-    "pal": "yellow_brick",
-    "shop": "electronics",
-    "seed": 13,
-    "tank": false
-   },
-   {
-    "x": 2520,
-    "w": 620,
-    "h": 880,
-    "pal": "teal_brick",
-    "shop": "boutique",
-    "seed": 14,
-    "tank": true
-   },
-   {
-    "x": 3180,
-    "w": 660,
-    "h": 700,
-    "pal": "mustard",
-    "shop": "pawn",
-    "seed": 15,
-    "tank": false
-   },
-   {
-    "x": 3960,
-    "w": 420,
-    "h": 800,
-    "pal": "grey_stone",
-    "shop": "barber",
-    "seed": 16,
-    "tank": false
-   }
-  ],
-  "lamps": [
-   420,
-   1500,
-   2640,
-   3700
-  ],
-  "trees": [
-   [
-    300,
-    8
-   ],
-   [
-    2060,
-    9
-   ],
-   [
-    2480,
-    10
-   ],
-   [
-    3420,
-    11
-   ]
-  ],
-  "hydrants": [
-   660,
-   2200,
-   3560
-  ],
-  "trash": [
-   [
-    690,
-    3
-   ],
-   [
-    2480,
-    5
-   ]
-  ],
-  "mailbox": [
-   1880
-  ],
-  "newsboxes": [
-   300,
-   3060
-  ],
-  "bollards": [
-   1330,
-   1370,
-   2750,
-   2790
-  ],
-  "bench": [
-   2960
-  ]
- },
+ "version": "2.0",
+ "engine": "bpy 5.3 Cycles CPU + compositor pictórico",
+ "coords": "+X marcha, +Y tiendas, +Z arriba; metros",
  "hero_params": {
   "height": 420,
   "skin": "#d9a37a",
@@ -179,7 +60,7 @@
    "t0": 4.6,
    "t1": 7.6,
    "kind": "walk",
-   "x1": 1745.0
+   "x1": 1940.0
   },
   {
    "t0": 7.6,
@@ -206,94 +87,144 @@
    "t0": 9.7,
    "t1": 10.1,
    "kind": "walk",
-   "x1": 1860.0
+   "x1": 2030.0
   }
  ],
- "npcs": [
-  {
-   "x0": 2100.0,
-   "v": -52.0,
-   "y": 802.0,
-   "scale": 0.6,
-   "params": {
-    "jacket": "#2a6f86",
-    "jeans": "#3a3a44",
-    "shirt": "#d8d0c0",
-    "shirt2": "#b0a898",
-    "hair_root": "#2a1a14",
-    "hair_tip": "#4a2a1e",
-    "skin": "#8a5a3a",
-    "boots": "#2a2a30",
-    "quiff": 0.0,
-    "glasses": false,
-    "chain_on": false
-   }
+ "hero_y": 2.35,
+ "shops": {
+  "deli": {
+   "name": "24H DELI & GROCERY",
+   "neon": "#ff9a2e",
+   "aw": [
+    "#2f8a4a",
+    "#f0e6c8"
+   ],
+   "glow": "#ffd9a0"
   },
-  {
-   "x0": 1250.0,
-   "v": 40.0,
-   "y": 794.0,
-   "scale": 0.58,
-   "params": {
-    "jacket": "#a83a4a",
-    "jeans": "#1f2a44",
-    "shirt": "#e8e0d0",
-    "shirt2": "#cfc4b0",
-    "hair_root": "#3a2a20",
-    "hair_tip": "#6a4a30",
-    "skin": "#f0c8a0",
-    "boots": "#4a3a30",
-    "quiff": 0.2,
-    "glasses": false,
-    "chain_on": false
-   }
+  "sneakers": {
+   "name": "KICKS & CO.",
+   "neon": "#ff3d8b",
+   "aw": [
+    "#d4402e",
+    "#f2e6c8"
+   ],
+   "glow": "#ffc8e0"
   },
-  {
-   "x0": 2950.0,
-   "v": -44.0,
-   "y": 798.0,
-   "scale": 0.6,
-   "params": {
-    "jacket": "#d8a82a",
-    "jeans": "#4a4a52",
-    "shirt": "#2a2a30",
-    "shirt2": "#4a4a52",
-    "hair_root": "#1a1210",
-    "hair_tip": "#1a1210",
-    "skin": "#5a3a28",
-    "boots": "#1a1a1e",
-    "quiff": 0.0,
-    "glasses": true,
-    "chain_on": false
-   }
+  "electronics": {
+   "name": "LIBERTY ELECTRONICS",
+   "neon": "#2ee6d6",
+   "aw": [
+    "#1f5fae",
+    "#e8eef2"
+   ],
+   "glow": "#c8f4ff"
   },
-  {
-   "x0": 1650.0,
-   "v": 28.0,
-   "y": 790.0,
-   "scale": 0.56,
-   "params": {
-    "jacket": "#5a7a4a",
-    "jeans": "#6a6a74",
-    "shirt": "#c8c0b0",
-    "shirt2": "#a89880",
-    "hair_root": "#c8a05a",
-    "hair_tip": "#c8a05a",
-    "skin": "#e8b890",
-    "boots": "#3a2a22",
-    "quiff": 0.4,
-    "glasses": false,
-    "chain_on": false
-   }
+  "boutique": {
+   "name": "URBAN THREADS",
+   "neon": "#ffd23d",
+   "aw": [
+    "#1a1a22",
+    "#c9a74a"
+   ],
+   "glow": "#ffe8b0"
+  },
+  "pawn": {
+   "name": "GOLD & PAWN",
+   "neon": "#ffd23d",
+   "aw": [
+    "#8a2a2a",
+    "#e8d9a8"
+   ],
+   "glow": "#ffe0a0"
+  },
+  "barber": {
+   "name": "BROKER BARBERS",
+   "neon": "#4aa8ff",
+   "aw": [
+    "#b8283a",
+    "#f0f0f0"
+   ],
+   "glow": "#d0e4ff"
   }
- ],
- "cars": [
+ },
+ "palettes": {
+  "red": [
+   "#8a3a2c",
+   "#6a2a20"
+  ],
+  "brown": [
+   "#7a5040",
+   "#5a382c"
+  ],
+  "yellow": [
+   "#b0904e",
+   "#8a6c38"
+  ],
+  "teal": [
+   "#3f6f72",
+   "#2c5256"
+  ],
+  "grey": [
+   "#7a8088",
+   "#5a6068"
+  ],
+  "mustard": [
+   "#b07a2e",
+   "#8a5c20"
+  ],
+  "cream": [
+   "#b8a888",
+   "#988868"
+  ]
+ },
+ "cars_specs": {
+  "taxi": {
+   "L": 4.7,
+   "W": 1.85,
+   "H": 1.45,
+   "color": "#f2c21a",
+   "cab": [
+    0.1,
+    0.55
+   ]
+  },
+  "sedan": {
+   "L": 4.6,
+   "W": 1.8,
+   "H": 1.42,
+   "color": "#7a94a8",
+   "cab": [
+    0.1,
+    0.55
+   ]
+  },
+  "suv": {
+   "L": 4.9,
+   "W": 2.0,
+   "H": 1.8,
+   "color": "#2a2f38",
+   "cab": [
+    0.0,
+    0.75
+   ]
+  },
+  "van": {
+   "L": 5.4,
+   "W": 2.0,
+   "H": 2.2,
+   "color": "#d8d0c0",
+   "cab": [
+    0.25,
+    0.4
+   ]
+  }
+ },
+ "traffic": [
   {
    "kind": "taxi",
-   "color": "#f2c21a",
-   "lane": "near",
-   "x0": 1500.0,
-   "scale": 1.12,
+   "y": -3.0,
+   "x0": 15.0,
+   "face": 1,
    "honk": [
     [
      5.35,
@@ -303,452 +234,1132 @@
      6.15,
      6.45
     ]
-   ],
-   "face": 1
+   ]
   },
   {
    "kind": "suv",
-   "color": "#3a4250",
-   "lane": "far",
-   "x0": 2400.0,
-   "scale": 0.64,
-   "honk": [],
-   "face": -1
-  },
-  {
-   "kind": "sedan",
-   "color": "#8aa4b8",
-   "lane": "near",
-   "x0": 380.0,
-   "scale": 1.12,
-   "honk": [],
-   "face": 1
+   "y": -8.3,
+   "x0": 48.0,
+   "face": -1,
+   "honk": []
   },
   {
    "kind": "van",
-   "color": "#d8d0c0",
-   "lane": "far",
-   "x0": 700.0,
-   "scale": 0.64,
+   "y": -3.1,
+   "x0": 28.0,
+   "face": 1,
    "honk": [
     [
      3.0,
      3.35
     ]
-   ],
-   "face": 1
+   ]
+  },
+  {
+   "kind": "sedan",
+   "y": -8.4,
+   "x0": 30.0,
+   "face": -1,
+   "honk": []
   },
   {
    "kind": "taxi",
-   "color": "#f2c21a",
-   "lane": "near",
-   "x0": 3100.0,
-   "scale": 1.12,
+   "y": -3.2,
+   "x0": -6.0,
+   "face": 1,
    "honk": [
     [
      7.9,
      8.4
     ]
-   ],
-   "face": -1
+   ]
   }
  ],
- "shops": {
-  "sneakers": {
-   "name": "KICKS & CO.",
-   "neon": "#ff3d8b",
-   "awning": [
-    "#d4402e",
-    "#f2e6c8"
-   ],
-   "wall": "#2a2236"
-  },
-  "electronics": {
-   "name": "LIBERTY ELECTRONICS",
-   "neon": "#2ee6d6",
-   "awning": [
-    "#1f5fae",
-    "#e8eef2"
-   ],
-   "wall": "#1d2a38"
-  },
-  "boutique": {
-   "name": "URBAN THREADS",
-   "neon": "#ffd23d",
-   "awning": [
-    "#1a1a22",
-    "#c9a74a"
-   ],
-   "wall": "#2e2024"
-  },
-  "deli": {
-   "name": "24H DELI & GROCERY",
-   "neon": "#ff9a2e",
-   "awning": [
-    "#2f8a4a",
-    "#f2e6c8"
-   ],
-   "wall": "#2a2a1e"
-  },
-  "pawn": {
-   "name": "GOLD & PAWN",
-   "neon": "#ffd23d",
-   "awning": [
-    "#8a2a2a",
-    "#e8d9a8"
-   ],
-   "wall": "#2a1e1a"
-  },
-  "barber": {
-   "name": "BROKER BARBERS",
-   "neon": "#4aa8ff",
-   "awning": [
-    "#b8283a",
-    "#f0f0f0"
-   ],
-   "wall": "#1e2430"
-  }
- },
- "registry": [
+ "npcs": [
   {
-   "name": "hero_nico",
-   "kind": "character",
-   "tags": [
-    "hero",
-    "rig3d",
-    "gta4"
-   ],
-   "module": "assets.character",
+   "x0": 9.5,
+   "y": 3.0,
+   "v": -0.5,
    "params": {
-    "height": 420,
-    "skin": "#d9a37a",
-    "jacket": "#8c7a2c",
-    "jacket_lining": "#d9622b",
-    "jacket_rib": "#4a4632",
-    "jacket_stripe": "#efe6c8",
-    "shirt": "#b83a35",
-    "shirt2": "#20475a",
-    "jeans": "#2b4777",
-    "jeans_wear": "#5f86b8",
-    "boots": "#b06a30",
-    "boot_sole": "#e8dcc0",
-    "hair_root": "#e8c36a",
-    "hair_tip": "#ff3d8b",
-    "hair_side": "#2b2320",
-    "chain": "#f2c94c",
-    "glasses_frame": "#14121a",
-    "lens_a": "#2a6f86",
-    "lens_b": "#0b1e2c",
-    "quiff": 1.35,
-    "glasses": true,
-    "chain_on": true,
-    "hair_style": "pompadour",
-    "pitch": 11.0
+    "jacket": "#2a6f86",
+    "jeans": "#3a3a44",
+    "shirt": "#d8d0c0",
+    "hair_root": "#2a1a14",
+    "hair_tip": "#2a1a14",
+    "skin": "#8a5a3a",
+    "quiff": 0.0,
+    "glasses": false,
+    "chain_on": false
    }
   },
   {
-   "name": "vehicle_car",
-   "kind": "vehicle",
-   "tags": [
-    "taxi",
-    "sedan",
-    "suv",
-    "van"
-   ],
-   "module": "assets.vehicles",
+   "x0": -6.0,
+   "y": 3.3,
+   "v": 0.55,
    "params": {
-    "kind": "taxi",
-    "color": "#f2c21a",
-    "scale": 0.55,
-    "face": 1
+    "jacket": "#a83a4a",
+    "jeans": "#1f2a44",
+    "shirt": "#e8e0d0",
+    "hair_root": "#3a2a20",
+    "hair_tip": "#6a4a30",
+    "skin": "#f0c8a0",
+    "quiff": 0.0,
+    "glasses": false,
+    "chain_on": false
+   }
+  },
+  {
+   "x0": 15.0,
+   "y": 3.4,
+   "v": -0.45,
+   "params": {
+    "jacket": "#d8a82a",
+    "jeans": "#4a4a52",
+    "shirt": "#2a2a30",
+    "hair_root": "#1a1210",
+    "hair_tip": "#1a1210",
+    "skin": "#5a3a28",
+    "quiff": 0.0,
+    "glasses": true,
+    "chain_on": false
+   }
+  },
+  {
+   "x0": 3.0,
+   "y": -0.4,
+   "v": 0.6,
+   "params": {
+    "jacket": "#5a7a4a",
+    "jeans": "#6a6a74",
+    "shirt": "#c8c0b0",
+    "hair_root": "#c8a05a",
+    "hair_tip": "#c8a05a",
+    "skin": "#e8b890",
+    "quiff": 0.0,
+    "glasses": false,
+    "chain_on": false
    }
   }
  ],
- "items": [
-  {
-   "name": "hero_nico",
-   "kind": "personaje",
-   "doc": "Héroe: bomber robusta, franela, jeans, botas, cadena, lentes, jopo teñido (rig 2.5D 3D→2D).",
-   "params": {
-    "height": 420,
-    "skin": "#d9a37a",
-    "jacket": "#8c7a2c",
-    "jacket_lining": "#d9622b",
-    "jacket_rib": "#4a4632",
-    "jacket_stripe": "#efe6c8",
-    "shirt": "#b83a35",
-    "shirt2": "#20475a",
-    "jeans": "#2b4777",
-    "jeans_wear": "#5f86b8",
-    "boots": "#b06a30",
-    "boot_sole": "#e8dcc0",
-    "hair_root": "#e8c36a",
-    "hair_tip": "#ff3d8b",
-    "hair_side": "#2b2320",
-    "chain": "#f2c94c",
-    "glasses_frame": "#14121a",
-    "lens_a": "#2a6f86",
-    "lens_b": "#0b1e2c",
-    "quiff": 1.35,
-    "glasses": true,
-    "chain_on": true,
-    "hair_style": "pompadour",
-    "pitch": 11.0
-   },
-   "preview": "out/catalog/hero_nico.png"
-  },
-  {
-   "name": "car_sedan",
-   "kind": "vehículo",
-   "doc": "sedan: ruedas giratorias, faros, luces de freno, bocina visual.",
-   "params": {
-    "kind": "sedan",
-    "color": "#8aa4b8",
-    "scale": 0.9
-   },
-   "preview": "out/catalog/car_sedan.png"
-  },
-  {
-   "name": "car_taxi",
-   "kind": "vehículo",
-   "doc": "taxi: ruedas giratorias, faros, luces de freno, bocina visual.",
-   "params": {
-    "kind": "taxi",
-    "color": "#f2c21a",
-    "scale": 0.9
-   },
-   "preview": "out/catalog/car_taxi.png"
-  },
-  {
-   "name": "car_suv",
-   "kind": "vehículo",
-   "doc": "suv: ruedas giratorias, faros, luces de freno, bocina visual.",
-   "params": {
-    "kind": "suv",
-    "color": "#3a4250",
-    "scale": 0.9
-   },
-   "preview": "out/catalog/car_suv.png"
-  },
-  {
-   "name": "car_van",
-   "kind": "vehículo",
-   "doc": "van: ruedas giratorias, faros, luces de freno, bocina visual.",
-   "params": {
-    "kind": "van",
-    "color": "#d8d0c0",
-    "scale": 0.9
-   },
-   "preview": "out/catalog/car_van.png"
-  },
-  {
-   "name": "shop_sneakers",
-   "kind": "tienda",
-   "doc": "Planta baja 'KICKS & CO.' con productos, toldo y neón.",
-   "params": {
+ "world": {
+  "shops": [
+   {
+    "kind": "sneakers",
     "name": "KICKS & CO.",
-    "neon": "#ff3d8b",
-    "awning": [
-     "#d4402e",
-     "#f2e6c8"
+    "x0": 0.0,
+    "w": 4.0,
+    "window": [
+     0.3500000000000001,
+     2.85
     ],
-    "wall": "#2a2236"
+    "seed": 100
    },
-   "preview": "out/catalog/shop_sneakers.png"
-  },
-  {
-   "name": "shop_electronics",
-   "kind": "tienda",
-   "doc": "Planta baja 'LIBERTY ELECTRONICS' con productos, toldo y neón.",
-   "params": {
+   {
+    "kind": "electronics",
     "name": "LIBERTY ELECTRONICS",
-    "neon": "#2ee6d6",
-    "awning": [
-     "#1f5fae",
-     "#e8eef2"
+    "x0": 4.0,
+    "w": 4.0,
+    "window": [
+     4.35,
+     6.85
     ],
-    "wall": "#1d2a38"
+    "seed": 101
    },
-   "preview": "out/catalog/shop_electronics.png"
-  },
-  {
-   "name": "shop_boutique",
-   "kind": "tienda",
-   "doc": "Planta baja 'URBAN THREADS' con productos, toldo y neón.",
-   "params": {
+   {
+    "kind": "boutique",
     "name": "URBAN THREADS",
-    "neon": "#ffd23d",
-    "awning": [
-     "#1a1a22",
-     "#c9a74a"
+    "x0": 8.0,
+    "w": 4.0,
+    "window": [
+     8.35,
+     10.85
     ],
-    "wall": "#2e2024"
+    "seed": 102
    },
-   "preview": "out/catalog/shop_boutique.png"
-  },
-  {
-   "name": "shop_deli",
-   "kind": "tienda",
-   "doc": "Planta baja '24H DELI & GROCERY' con productos, toldo y neón.",
-   "params": {
-    "name": "24H DELI & GROCERY",
-    "neon": "#ff9a2e",
-    "awning": [
-     "#2f8a4a",
-     "#f2e6c8"
-    ],
-    "wall": "#2a2a1e"
-   },
-   "preview": "out/catalog/shop_deli.png"
-  },
-  {
-   "name": "shop_pawn",
-   "kind": "tienda",
-   "doc": "Planta baja 'GOLD & PAWN' con productos, toldo y neón.",
-   "params": {
-    "name": "GOLD & PAWN",
-    "neon": "#ffd23d",
-    "awning": [
-     "#8a2a2a",
-     "#e8d9a8"
-    ],
-    "wall": "#2a1e1a"
-   },
-   "preview": "out/catalog/shop_pawn.png"
-  },
-  {
-   "name": "shop_barber",
-   "kind": "tienda",
-   "doc": "Planta baja 'BROKER BARBERS' con productos, toldo y neón.",
-   "params": {
+   {
+    "kind": "barber",
     "name": "BROKER BARBERS",
-    "neon": "#4aa8ff",
-    "awning": [
-     "#b8283a",
-     "#f0f0f0"
+    "x0": 12.0,
+    "w": 4.0,
+    "window": [
+     12.35,
+     14.85
     ],
-    "wall": "#1e2430"
+    "seed": 103
    },
-   "preview": "out/catalog/shop_barber.png"
-  },
-  {
-   "name": "building_brownstone",
-   "kind": "edificio",
-   "doc": "Fachada de brownstone con ventanas, cornisa, escalera de incendio.",
-   "params": {
-    "base": "#8a5a48",
-    "trim": "#c9b49a",
-    "dark": "#4a2e2a"
+   {
+    "kind": "deli",
+    "name": "24H DELI & GROCERY",
+    "x0": 16.0,
+    "w": 4.6,
+    "window": [
+     16.35,
+     19.450000000000003
+    ],
+    "seed": 104
    },
-   "preview": "out/catalog/building_brownstone.png"
-  },
-  {
-   "name": "building_red_brick",
-   "kind": "edificio",
-   "doc": "Fachada de red_brick con ventanas, cornisa, escalera de incendio.",
-   "params": {
-    "base": "#9a4a3a",
-    "trim": "#d6c7a8",
-    "dark": "#4d2420"
+   {
+    "kind": "sneakers",
+    "name": "KICKS & CO.",
+    "x0": 20.6,
+    "w": 6.0,
+    "window": [
+     20.950000000000003,
+     25.450000000000003
+    ],
+    "seed": 105
    },
-   "preview": "out/catalog/building_red_brick.png"
-  },
-  {
-   "name": "building_yellow_brick",
-   "kind": "edificio",
-   "doc": "Fachada de yellow_brick con ventanas, cornisa, escalera de incendio.",
-   "params": {
-    "base": "#b99a58",
-    "trim": "#e6d9b0",
-    "dark": "#5a4524"
+   {
+    "kind": "electronics",
+    "name": "LIBERTY ELECTRONICS",
+    "x0": 26.6,
+    "w": 6.0,
+    "window": [
+     26.950000000000003,
+     31.450000000000003
+    ],
+    "seed": 106
    },
-   "preview": "out/catalog/building_yellow_brick.png"
-  },
-  {
-   "name": "building_grey_stone",
-   "kind": "edificio",
-   "doc": "Fachada de grey_stone con ventanas, cornisa, escalera de incendio.",
-   "params": {
-    "base": "#7f868c",
-    "trim": "#cfd3d2",
-    "dark": "#383f48"
+   {
+    "kind": "boutique",
+    "name": "URBAN THREADS",
+    "x0": 32.6,
+    "w": 4.0,
+    "window": [
+     32.95,
+     35.45
+    ],
+    "seed": 107
    },
-   "preview": "out/catalog/building_grey_stone.png"
-  },
-  {
-   "name": "building_teal_brick",
-   "kind": "edificio",
-   "doc": "Fachada de teal_brick con ventanas, cornisa, escalera de incendio.",
-   "params": {
-    "base": "#4f7d80",
-    "trim": "#c8d3c4",
-    "dark": "#223f45"
+   {
+    "kind": "pawn",
+    "name": "GOLD & PAWN",
+    "x0": 36.6,
+    "w": 4.0,
+    "window": [
+     36.95,
+     39.45
+    ],
+    "seed": 108
    },
-   "preview": "out/catalog/building_teal_brick.png"
-  },
-  {
-   "name": "building_concrete",
-   "kind": "edificio",
-   "doc": "Fachada de concrete con ventanas, cornisa, escalera de incendio.",
-   "params": {
-    "base": "#8f8c86",
-    "trim": "#cfc9bd",
-    "dark": "#43403d"
+   {
+    "kind": "barber",
+    "name": "BROKER BARBERS",
+    "x0": 40.6,
+    "w": 4.0,
+    "window": [
+     40.95,
+     43.45
+    ],
+    "seed": 109
    },
-   "preview": "out/catalog/building_concrete.png"
-  },
-  {
-   "name": "building_mustard",
-   "kind": "edificio",
-   "doc": "Fachada de mustard con ventanas, cornisa, escalera de incendio.",
-   "params": {
-    "base": "#b8883a",
-    "trim": "#e8dcb4",
-    "dark": "#59401a"
+   {
+    "kind": "deli",
+    "name": "24H DELI & GROCERY",
+    "x0": 44.6,
+    "w": 4.6,
+    "window": [
+     44.95,
+     48.05
+    ],
+    "seed": 110
    },
-   "preview": "out/catalog/building_mustard.png"
-  },
-  {
-   "name": "tower_far",
-   "kind": "skyline",
-   "doc": "Rascacielos de fondo con ventanas encendidas y coronas.",
-   "params": {
-    "lit": 0.35
+   {
+    "kind": "sneakers",
+    "name": "KICKS & CO.",
+    "x0": 49.2,
+    "w": 4.0,
+    "window": [
+     49.550000000000004,
+     52.050000000000004
+    ],
+    "seed": 111
    },
-   "preview": "out/catalog/tower_far.png"
-  },
-  {
-   "name": "tree_plane",
-   "kind": "naturaleza",
-   "doc": "Plátano urbano con follaje que se mece (viento simplex).",
-   "params": {
-    "h": 760,
-    "season": "green"
+   {
+    "kind": "electronics",
+    "name": "LIBERTY ELECTRONICS",
+    "x0": 53.2,
+    "w": 4.6,
+    "window": [
+     53.550000000000004,
+     56.65
+    ],
+    "seed": 112
    },
-   "preview": "out/catalog/tree_plane.png"
-  },
-  {
-   "name": "lamp_post",
-   "kind": "mobiliario",
-   "doc": "Farola de globo estilo GTA IV con halo y cono de luz.",
-   "params": {
-    "h": 560
+   {
+    "kind": "boutique",
+    "name": "URBAN THREADS",
+    "x0": 57.800000000000004,
+    "w": 4.6,
+    "window": [
+     58.150000000000006,
+     61.25
+    ],
+    "seed": 113
    },
-   "preview": "out/catalog/lamp_post.png"
-  },
-  {
-   "name": "hydrant_trash_mail",
-   "kind": "mobiliario",
-   "doc": "Hidrante, cesto desbordado, buzón.",
-   "params": {},
-   "preview": "out/catalog/hydrant_trash_mail.png"
-  },
-  {
-   "name": "fx_litter_pigeon",
-   "kind": "fx",
-   "doc": "Basura al viento (papel, bolsa, vaso, hojas) y palomas.",
-   "params": {},
-   "preview": "out/catalog/fx_litter_pigeon.png"
-  }
- ]
+   {
+    "kind": "pawn",
+    "name": "GOLD & PAWN",
+    "x0": 62.400000000000006,
+    "w": 4.0,
+    "window": [
+     62.75,
+     65.25
+    ],
+    "seed": 114
+   },
+   {
+    "kind": "barber",
+    "name": "BROKER BARBERS",
+    "x0": 66.4,
+    "w": 4.6,
+    "window": [
+     66.75,
+     69.85
+    ],
+    "seed": 115
+   },
+   {
+    "kind": "deli",
+    "name": "24H DELI & GROCERY",
+    "x0": 71.0,
+    "w": 6.0,
+    "window": [
+     71.35,
+     75.85
+    ],
+    "seed": 116
+   },
+   {
+    "kind": "sneakers",
+    "name": "KICKS & CO.",
+    "x0": 77.0,
+    "w": 6.0,
+    "window": [
+     77.35,
+     81.85
+    ],
+    "seed": 117
+   },
+   {
+    "kind": "electronics",
+    "name": "LIBERTY ELECTRONICS",
+    "x0": 83.0,
+    "w": 4.6,
+    "window": [
+     83.35,
+     86.44999999999999
+    ],
+    "seed": 118
+   },
+   {
+    "kind": "boutique",
+    "name": "URBAN THREADS",
+    "x0": 87.6,
+    "w": 5.2,
+    "window": [
+     87.94999999999999,
+     91.64999999999998
+    ],
+    "seed": 119
+   },
+   {
+    "kind": "pawn",
+    "name": "GOLD & PAWN",
+    "x0": 92.8,
+    "w": 5.2,
+    "window": [
+     93.14999999999999,
+     96.84999999999998
+    ],
+    "seed": 120
+   },
+   {
+    "kind": "barber",
+    "name": "BROKER BARBERS",
+    "x0": 98.0,
+    "w": 4.0,
+    "window": [
+     98.35,
+     100.85
+    ],
+    "seed": 121
+   },
+   {
+    "kind": "deli",
+    "name": "24H DELI & GROCERY",
+    "x0": 102.0,
+    "w": 4.6,
+    "window": [
+     102.35,
+     105.44999999999999
+    ],
+    "seed": 122
+   },
+   {
+    "kind": "sneakers",
+    "name": "KICKS & CO.",
+    "x0": 106.6,
+    "w": 6.0,
+    "window": [
+     106.94999999999999,
+     111.44999999999999
+    ],
+    "seed": 123
+   },
+   {
+    "kind": "electronics",
+    "name": "LIBERTY ELECTRONICS",
+    "x0": 112.6,
+    "w": 4.0,
+    "window": [
+     112.94999999999999,
+     115.44999999999999
+    ],
+    "seed": 124
+   },
+   {
+    "kind": "boutique",
+    "name": "URBAN THREADS",
+    "x0": 116.6,
+    "w": 5.2,
+    "window": [
+     116.94999999999999,
+     120.64999999999998
+    ],
+    "seed": 125
+   },
+   {
+    "kind": "pawn",
+    "name": "GOLD & PAWN",
+    "x0": 121.8,
+    "w": 6.0,
+    "window": [
+     122.14999999999999,
+     126.64999999999999
+    ],
+    "seed": 126
+   },
+   {
+    "kind": "barber",
+    "name": "BROKER BARBERS",
+    "x0": 127.8,
+    "w": 4.0,
+    "window": [
+     128.15,
+     130.65
+    ],
+    "seed": 127
+   },
+   {
+    "kind": "deli",
+    "name": "24H DELI & GROCERY",
+    "x0": 131.8,
+    "w": 6.0,
+    "window": [
+     132.15,
+     136.65
+    ],
+    "seed": 128
+   },
+   {
+    "kind": "sneakers",
+    "name": "KICKS & CO.",
+    "x0": 137.8,
+    "w": 5.2,
+    "window": [
+     138.15,
+     141.85
+    ],
+    "seed": 129
+   },
+   {
+    "kind": "electronics",
+    "name": "LIBERTY ELECTRONICS",
+    "x0": 143.0,
+    "w": 6.0,
+    "window": [
+     143.35,
+     147.85
+    ],
+    "seed": 130
+   },
+   {
+    "kind": "boutique",
+    "name": "URBAN THREADS",
+    "x0": 149.0,
+    "w": 5.2,
+    "window": [
+     149.35,
+     153.04999999999998
+    ],
+    "seed": 131
+   },
+   {
+    "kind": "deli",
+    "name": "24H DELI & GROCERY",
+    "x0": -4.6,
+    "w": 4.6,
+    "window": [
+     -4.25,
+     -1.1500000000000004
+    ],
+    "seed": 300
+   },
+   {
+    "kind": "pawn",
+    "name": "GOLD & PAWN",
+    "x0": -9.8,
+    "w": 5.2,
+    "window": [
+     -9.450000000000001,
+     -5.750000000000002
+    ],
+    "seed": 301
+   },
+   {
+    "kind": "barber",
+    "name": "BROKER BARBERS",
+    "x0": -14.4,
+    "w": 4.6,
+    "window": [
+     -14.05,
+     -10.95
+    ],
+    "seed": 302
+   },
+   {
+    "kind": "deli",
+    "name": "24H DELI & GROCERY",
+    "x0": -18.4,
+    "w": 4.0,
+    "window": [
+     -18.049999999999997,
+     -15.549999999999997
+    ],
+    "seed": 303
+   },
+   {
+    "kind": "sneakers",
+    "name": "KICKS & CO.",
+    "x0": -22.4,
+    "w": 4.0,
+    "window": [
+     -22.049999999999997,
+     -19.549999999999997
+    ],
+    "seed": 304
+   },
+   {
+    "kind": "electronics",
+    "name": "LIBERTY ELECTRONICS",
+    "x0": -26.4,
+    "w": 4.0,
+    "window": [
+     -26.049999999999997,
+     -23.549999999999997
+    ],
+    "seed": 305
+   },
+   {
+    "kind": "boutique",
+    "name": "URBAN THREADS",
+    "x0": -31.0,
+    "w": 4.6,
+    "window": [
+     -30.65,
+     -27.549999999999997
+    ],
+    "seed": 306
+   }
+  ],
+  "buildings_left": [
+   {
+    "x0": 0.0,
+    "w": 4.0,
+    "h": 22,
+    "pal": "red",
+    "kind": "sneakers",
+    "seed": 100
+   },
+   {
+    "x0": 4.0,
+    "w": 4.0,
+    "h": 26,
+    "pal": "teal",
+    "kind": "electronics",
+    "seed": 101
+   },
+   {
+    "x0": 8.0,
+    "w": 4.0,
+    "h": 16,
+    "pal": "cream",
+    "kind": "boutique",
+    "seed": 102
+   },
+   {
+    "x0": 12.0,
+    "w": 4.0,
+    "h": 22,
+    "pal": "yellow",
+    "kind": "barber",
+    "seed": 103
+   },
+   {
+    "x0": 16.0,
+    "w": 4.6,
+    "h": 16,
+    "pal": "mustard",
+    "kind": "deli",
+    "seed": 104
+   },
+   {
+    "x0": 20.6,
+    "w": 6.0,
+    "h": 16,
+    "pal": "brown",
+    "kind": "sneakers",
+    "seed": 105
+   },
+   {
+    "x0": 26.6,
+    "w": 6.0,
+    "h": 16,
+    "pal": "grey",
+    "kind": "electronics",
+    "seed": 106
+   },
+   {
+    "x0": 32.6,
+    "w": 4.0,
+    "h": 19,
+    "pal": "red",
+    "kind": "boutique",
+    "seed": 107
+   },
+   {
+    "x0": 36.6,
+    "w": 4.0,
+    "h": 30,
+    "pal": "teal",
+    "kind": "pawn",
+    "seed": 108
+   },
+   {
+    "x0": 40.6,
+    "w": 4.0,
+    "h": 19,
+    "pal": "cream",
+    "kind": "barber",
+    "seed": 109
+   },
+   {
+    "x0": 44.6,
+    "w": 4.6,
+    "h": 22,
+    "pal": "yellow",
+    "kind": "deli",
+    "seed": 110
+   },
+   {
+    "x0": 49.2,
+    "w": 4.0,
+    "h": 30,
+    "pal": "mustard",
+    "kind": "sneakers",
+    "seed": 111
+   },
+   {
+    "x0": 53.2,
+    "w": 4.6,
+    "h": 16,
+    "pal": "brown",
+    "kind": "electronics",
+    "seed": 112
+   },
+   {
+    "x0": 57.800000000000004,
+    "w": 4.6,
+    "h": 22,
+    "pal": "grey",
+    "kind": "boutique",
+    "seed": 113
+   },
+   {
+    "x0": 62.400000000000006,
+    "w": 4.0,
+    "h": 30,
+    "pal": "red",
+    "kind": "pawn",
+    "seed": 114
+   },
+   {
+    "x0": 66.4,
+    "w": 4.6,
+    "h": 26,
+    "pal": "teal",
+    "kind": "barber",
+    "seed": 115
+   },
+   {
+    "x0": 71.0,
+    "w": 6.0,
+    "h": 22,
+    "pal": "cream",
+    "kind": "deli",
+    "seed": 116
+   },
+   {
+    "x0": 77.0,
+    "w": 6.0,
+    "h": 22,
+    "pal": "yellow",
+    "kind": "sneakers",
+    "seed": 117
+   },
+   {
+    "x0": 83.0,
+    "w": 4.6,
+    "h": 19,
+    "pal": "mustard",
+    "kind": "electronics",
+    "seed": 118
+   },
+   {
+    "x0": 87.6,
+    "w": 5.2,
+    "h": 30,
+    "pal": "brown",
+    "kind": "boutique",
+    "seed": 119
+   },
+   {
+    "x0": 92.8,
+    "w": 5.2,
+    "h": 26,
+    "pal": "grey",
+    "kind": "pawn",
+    "seed": 120
+   },
+   {
+    "x0": 98.0,
+    "w": 4.0,
+    "h": 16,
+    "pal": "red",
+    "kind": "barber",
+    "seed": 121
+   },
+   {
+    "x0": 102.0,
+    "w": 4.6,
+    "h": 22,
+    "pal": "teal",
+    "kind": "deli",
+    "seed": 122
+   },
+   {
+    "x0": 106.6,
+    "w": 6.0,
+    "h": 26,
+    "pal": "cream",
+    "kind": "sneakers",
+    "seed": 123
+   },
+   {
+    "x0": 112.6,
+    "w": 4.0,
+    "h": 30,
+    "pal": "yellow",
+    "kind": "electronics",
+    "seed": 124
+   },
+   {
+    "x0": 116.6,
+    "w": 5.2,
+    "h": 22,
+    "pal": "mustard",
+    "kind": "boutique",
+    "seed": 125
+   },
+   {
+    "x0": 121.8,
+    "w": 6.0,
+    "h": 30,
+    "pal": "brown",
+    "kind": "pawn",
+    "seed": 126
+   },
+   {
+    "x0": 127.8,
+    "w": 4.0,
+    "h": 16,
+    "pal": "grey",
+    "kind": "barber",
+    "seed": 127
+   },
+   {
+    "x0": 131.8,
+    "w": 6.0,
+    "h": 16,
+    "pal": "red",
+    "kind": "deli",
+    "seed": 128
+   },
+   {
+    "x0": 137.8,
+    "w": 5.2,
+    "h": 30,
+    "pal": "teal",
+    "kind": "sneakers",
+    "seed": 129
+   },
+   {
+    "x0": 143.0,
+    "w": 6.0,
+    "h": 22,
+    "pal": "cream",
+    "kind": "electronics",
+    "seed": 130
+   },
+   {
+    "x0": 149.0,
+    "w": 5.2,
+    "h": 16,
+    "pal": "yellow",
+    "kind": "boutique",
+    "seed": 131
+   },
+   {
+    "x0": -4.6,
+    "w": 4.6,
+    "h": 16,
+    "pal": "yellow",
+    "kind": "deli",
+    "seed": 300
+   },
+   {
+    "x0": -9.8,
+    "w": 5.2,
+    "h": 16,
+    "pal": "red",
+    "kind": "pawn",
+    "seed": 301
+   },
+   {
+    "x0": -14.4,
+    "w": 4.6,
+    "h": 16,
+    "pal": "mustard",
+    "kind": "barber",
+    "seed": 302
+   },
+   {
+    "x0": -18.4,
+    "w": 4.0,
+    "h": 20,
+    "pal": "teal",
+    "kind": "deli",
+    "seed": 303
+   },
+   {
+    "x0": -22.4,
+    "w": 4.0,
+    "h": 24,
+    "pal": "brown",
+    "kind": "sneakers",
+    "seed": 304
+   },
+   {
+    "x0": -26.4,
+    "w": 4.0,
+    "h": 20,
+    "pal": "cream",
+    "kind": "electronics",
+    "seed": 305
+   },
+   {
+    "x0": -31.0,
+    "w": 4.6,
+    "h": 20,
+    "pal": "grey",
+    "kind": "boutique",
+    "seed": 306
+   }
+  ],
+  "buildings_right": [
+   {
+    "x0": -27.0,
+    "w": 6.0,
+    "h": 22,
+    "pal": "brown",
+    "seed": 500
+   },
+   {
+    "x0": -21.0,
+    "w": 11.0,
+    "h": 34,
+    "pal": "teal",
+    "seed": 501
+   },
+   {
+    "x0": -10.0,
+    "w": 9.0,
+    "h": 22,
+    "pal": "mustard",
+    "seed": 502
+   },
+   {
+    "x0": -1.0,
+    "w": 11.0,
+    "h": 40,
+    "pal": "red",
+    "seed": 503
+   },
+   {
+    "x0": 10.0,
+    "w": 9.0,
+    "h": 34,
+    "pal": "yellow",
+    "seed": 504
+   },
+   {
+    "x0": 19.0,
+    "w": 9.0,
+    "h": 34,
+    "pal": "grey",
+    "seed": 505
+   },
+   {
+    "x0": 28.0,
+    "w": 7.5,
+    "h": 22,
+    "pal": "cream",
+    "seed": 506
+   },
+   {
+    "x0": 35.5,
+    "w": 6.0,
+    "h": 22,
+    "pal": "brown",
+    "seed": 507
+   },
+   {
+    "x0": 41.5,
+    "w": 7.5,
+    "h": 22,
+    "pal": "teal",
+    "seed": 508
+   },
+   {
+    "x0": 49.0,
+    "w": 7.5,
+    "h": 18,
+    "pal": "mustard",
+    "seed": 509
+   },
+   {
+    "x0": 56.5,
+    "w": 11.0,
+    "h": 40,
+    "pal": "red",
+    "seed": 510
+   },
+   {
+    "x0": 67.5,
+    "w": 7.5,
+    "h": 28,
+    "pal": "yellow",
+    "seed": 511
+   },
+   {
+    "x0": 75.0,
+    "w": 9.0,
+    "h": 18,
+    "pal": "grey",
+    "seed": 512
+   },
+   {
+    "x0": 84.0,
+    "w": 7.5,
+    "h": 34,
+    "pal": "cream",
+    "seed": 513
+   },
+   {
+    "x0": 91.5,
+    "w": 9.0,
+    "h": 40,
+    "pal": "brown",
+    "seed": 514
+   },
+   {
+    "x0": 100.5,
+    "w": 9.0,
+    "h": 22,
+    "pal": "teal",
+    "seed": 515
+   },
+   {
+    "x0": 109.5,
+    "w": 6.0,
+    "h": 34,
+    "pal": "mustard",
+    "seed": 516
+   },
+   {
+    "x0": 115.5,
+    "w": 11.0,
+    "h": 34,
+    "pal": "red",
+    "seed": 517
+   },
+   {
+    "x0": 126.5,
+    "w": 11.0,
+    "h": 34,
+    "pal": "yellow",
+    "seed": 518
+   },
+   {
+    "x0": 137.5,
+    "w": 6.0,
+    "h": 34,
+    "pal": "grey",
+    "seed": 519
+   },
+   {
+    "x0": 143.5,
+    "w": 11.0,
+    "h": 18,
+    "pal": "cream",
+    "seed": 520
+   }
+  ],
+  "lamps": [
+   [
+    -15.0,
+    -0.7
+   ],
+   [
+    -1.0,
+    -0.7
+   ],
+   [
+    13.0,
+    -0.7
+   ],
+   [
+    27.0,
+    -0.7
+   ],
+   [
+    41.0,
+    -0.7
+   ],
+   [
+    55.0,
+    -0.7
+   ],
+   [
+    69.0,
+    -0.7
+   ],
+   [
+    83.0,
+    -0.7
+   ],
+   [
+    97.0,
+    -0.7
+   ],
+   [
+    111.0,
+    -0.7
+   ],
+   [
+    125.0,
+    -0.7
+   ],
+   [
+    139.0,
+    -0.7
+   ],
+   [
+    -14,
+    -11.0
+   ],
+   [
+    0,
+    -11.0
+   ],
+   [
+    14,
+    -11.0
+   ],
+   [
+    28,
+    -11.0
+   ],
+   [
+    42,
+    -11.0
+   ],
+   [
+    56,
+    -11.0
+   ],
+   [
+    70,
+    -11.0
+   ],
+   [
+    84,
+    -11.0
+   ],
+   [
+    98,
+    -11.0
+   ],
+   [
+    112,
+    -11.0
+   ],
+   [
+    126,
+    -11.0
+   ],
+   [
+    140,
+    -11.0
+   ]
+  ],
+  "trees": [
+   [
+    9.2,
+    -0.3999999999999999
+   ],
+   [
+    24.5,
+    -0.3999999999999999
+   ],
+   [
+    40.0,
+    -0.3999999999999999
+   ],
+   [
+    57.0,
+    -0.3999999999999999
+   ],
+   [
+    -9.0,
+    -0.3999999999999999
+   ],
+   [
+    4.8,
+    -12.4
+   ]
+  ],
+  "props": []
+ }
 }
