@@ -32,46 +32,59 @@ def owl(canvas, t, cam):
     y = OWL_LAYER[1] + 4
     wx = float(wind_x(x, t))
     wind = (wx * 0.6, 0)
-    sway = 1.2 * math.sin(t * 0.8)
-    soft_ellipse(canvas, x, y + 38, 30, 6, col(10, 10, 6, 120), 5)
+    sway = 1.0 * math.sin(t * 0.8)
+    soft_ellipse(canvas, x, y + 40, 30, 6, col(10, 10, 6, 120), 5)
     A, B = (x + sway * .3, y - 44), (x, y + 38)
     OWL_BODY.fill(canvas, A, B, 1.0, col(120, 92, 66), col(56, 42, 30), 0.85)
     OWL_BODY.render(canvas, A, B, 1.0, wind, (0, 0), t, brightness=0.95)
-    # barras del pecho
     r = np.random.default_rng(4)
-    for i in range(26):
+    for i in range(26):                      # barras del pecho
         xx = x + r.uniform(-22, 22); yy = y - 10 + r.uniform(-14, 40)
         canvas.drawLine(xx, yy, xx + r.normal(0, 1), yy + r.uniform(5, 11), skia.Paint(AntiAlias=True, StrokeWidth=1.8, Color=col(60, 42, 30, 170)))
-    hx, hy = x + sway * .5, y - 52
-    look = -0.5 + 1.6 * smooth(t, 3.35, 3.7) - 1.8 * smooth(t, 5.4, 5.9) + 0.0 * t
-    look += 0.55 * smooth(t, 8.2, 8.5)
-    hx += look * 3
+    # mirada: hacia la zarigüeya, luego hacia la roca cuando cae la piedrita, luego otra vez
+    look = -0.6 + 1.5 * smooth(t, 3.35, 3.7) - 1.5 * smooth(t, 5.4, 5.9) + 0.5 * smooth(t, 8.2, 8.5)
+    hx, hy = x + sway * .5 + look * 2.0, y - 52
     HA, HB = (hx, hy - 36), (hx, hy + 24)
     OWL_HEAD.fill(canvas, HA, HB, 1.0, col(150, 120, 90), col(80, 60, 44), 0.85)
     OWL_HEAD.render(canvas, HA, HB, 1.0, wind, (0, 0), t, brightness=1.0)
-    # disco facial
-    dp = skia.Paint(AntiAlias=True)
-    dp.setShader(rad(hx + look * 4, hy - 2, 30, [col(232, 214, 178, 235), col(188, 160, 120, 200), col(120, 96, 70, 0)], [0, .7, 1]))
-    canvas.drawOval(skia.Rect(hx - 29 + look * 3, hy - 22, hx + 29 + look * 3, hy + 22), dp)
-    # ojos grandes y oscuros con brillo
-    blink = 1 - 0.92 * (math.exp(-((t - 2.4) / 0.06) ** 2) + math.exp(-((t - 7.1) / 0.06) ** 2) + math.exp(-((t - 5.7) / 0.06) ** 2))
+    # mechones de las orejas
     for side in (-1, 1):
-        ex, ey = hx + side * 12 + look * 5, hy - 5
-        canvas.drawOval(skia.Rect(ex - 9, ey - 9 * blink - 1, ex + 9, ey + 9 * blink + 1), skia.Paint(AntiAlias=True, Color=col(60, 44, 32, 230)))
+        tp = skia.Path()
+        tp.moveTo(hx + side * 16, hy - 24); tp.quadTo(hx + side * 22, hy - 36, hx + side * 21 + wx * 2, hy - 42)
+        tp.quadTo(hx + side * 14, hy - 32, hx + side * 8, hy - 26); tp.close()
+        canvas.drawPath(tp, skia.Paint(AntiAlias=True, Color=col(96, 72, 52)))
+    # disco facial: dos lóbulos claros con borde oscuro
+    cxs = hx + look * 2.5
+    for side in (-1, 1):
+        dp = skia.Paint(AntiAlias=True)
+        dp.setShader(rad(cxs + side * 11, hy - 2, 20, [col(222, 204, 172), col(184, 156, 118), col(130, 102, 74)], [0, .65, 1]))
+        canvas.drawOval(skia.Rect(cxs + side * 11 - 15, hy - 17, cxs + side * 11 + 15, hy + 16), dp)
+        canvas.drawOval(skia.Rect(cxs + side * 11 - 15, hy - 17, cxs + side * 11 + 15, hy + 16), skia.Paint(
+            AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=1.6, Color=col(86, 62, 44, 190)))
+    # ojos pequeños: aro oscuro + iris + brillo (parpadea)
+    blink = 1 - 0.95 * (math.exp(-((t - 2.4) / 0.06) ** 2) + math.exp(-((t - 7.1) / 0.06) ** 2) + math.exp(-((t - 5.7) / 0.06) ** 2))
+    for side in (-1, 1):
+        ex, ey = cxs + side * 11 + look * 1.5, hy - 2
+        canvas.drawOval(skia.Rect(ex - 6.0, ey - 6.0 * blink - .5, ex + 6.0, ey + 6.0 * blink + .5), skia.Paint(AntiAlias=True, Color=col(38, 26, 20, 235)))
         ep = skia.Paint(AntiAlias=True)
-        ep.setShader(rad(ex - 2, ey - 3, 11, [col(70, 52, 40), col(6, 4, 4)], [0, 1]))
-        canvas.drawOval(skia.Rect(ex - 7.2, ey - 7.2 * blink, ex + 7.2, ey + 7.2 * blink), ep)
+        ep.setShader(rad(ex - 1.2, ey - 1.8, 7, [col(86, 62, 44), col(10, 6, 6)], [0, 1]))
+        canvas.drawOval(skia.Rect(ex - 4.8, ey - 4.8 * blink, ex + 4.8, ey + 4.8 * blink), ep)
         if blink > .4:
-            canvas.drawCircle(ex - 3, ey - 3.2, 2.5, skia.Paint(AntiAlias=True, Color=col(255, 255, 255, 235)))
-            canvas.drawCircle(ex + 2.6, ey + 3, 1.1, skia.Paint(AntiAlias=True, Color=col(190, 210, 255, 150)))
+            canvas.drawCircle(ex - 1.8, ey - 1.8, 1.5, skia.Paint(AntiAlias=True, Color=col(255, 255, 255, 240)))
+    # pico ganchudo, bien visible
+    bx, by = cxs + look * 1.2, hy + 1
     bk = skia.Path()
-    bx, by = hx + look * 5, hy + 4
-    bk.moveTo(bx - 4, by - 2); bk.quadTo(bx, by + 10, bx + 4, by - 2); bk.close()
-    canvas.drawPath(bk, skia.Paint(AntiAlias=True, Color=col(224, 184, 76)))
-    # garras sobre la rama
-    for side in (-1, 1):
+    bk.moveTo(bx - 6.5, by - 3); bk.quadTo(bx - 7, by + 8, bx, by + 17); bk.quadTo(bx + 7, by + 8, bx + 6.5, by - 3)
+    bk.quadTo(bx, by - 7, bx - 6.5, by - 3); bk.close()
+    bp = skia.Paint(AntiAlias=True)
+    bp.setShader(lin(bx - 7, by - 6, bx + 7, by + 16, [col(248, 214, 110), col(214, 160, 56), col(138, 98, 36)], [0, .55, 1]))
+    canvas.drawPath(bk, bp)
+    canvas.drawPath(bk, skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=1.0, Color=col(90, 60, 24, 200)))
+    canvas.drawLine(bx, by - 3, bx, by + 13, skia.Paint(AntiAlias=True, StrokeWidth=0.8, Color=col(80, 52, 20, 190)))
+    canvas.drawCircle(bx - 2.4, by - 1.6, 1.2, skia.Paint(AntiAlias=True, Color=col(255, 250, 220, 220)))
+    for side in (-1, 1):                     # garras sobre la rama
         for k in range(3):
-            canvas.drawLine(x + side * 12 + k * 3 * side, y + 38, x + side * 14 + k * 4 * side, y + 46, skia.Paint(AntiAlias=True, StrokeWidth=2.2, Color=col(40, 32, 26)))
+            canvas.drawLine(x + side * 12 + k * 3 * side, y + 38, x + side * 14 + k * 4 * side, y + 47, skia.Paint(AntiAlias=True, StrokeWidth=2.4, Color=col(46, 36, 28)))
 
 
 # ------------------------------------------------------------------ mapache
@@ -101,22 +114,34 @@ RC_T.set_rest((76, 0), (-76, 0)); RC_H.set_rest((66, 0), (0, 0)); RC_TAIL.set_re
 for a_, b_ in RC_L.values():
     a_.set_rest((0, 0), (0, 30)); b_.set_rest((0, 0), (0, 30))
 
-RAC_T0, RAC_X0, RAC_SPEED = 2.9, 1380.0, 175.0
+RAC_T0, RAC_X0, RAC_XS = 2.9, 1400.0, 990.0
 RAC_Y = 506.0
 
 
+def rac_state(t):
+    """(x, facing(-1 izq / +1 der), distancia recorrida, caminando 0..1)."""
+    D = RAC_X0 - RAC_XS
+    a = smooth((t - RAC_T0) / 1.7)
+    b = smooth((t - 6.6) / 1.8)
+    x = RAC_X0 - D * a + D * b
+    dist = D * a + D * b
+    v = abs(D * (smooth((t + .02 - RAC_T0) / 1.7) - smooth((t - .02 - RAC_T0) / 1.7)) / .04
+            + D * (smooth((t + .02 - 6.6) / 1.8) - smooth((t - .02 - 6.6) / 1.8)) / .04)
+    return x, (-1 if t < 6.6 else 1), dist, float(np.clip(v / 60, 0, 1))
+
+
 def raccoon(canvas, t, cam):
-    if t < RAC_T0 - 0.3:
+    if t < RAC_T0 - 0.3 or t > 8.6:
         return
     sc = 0.62
-    x = RAC_X0 - RAC_SPEED * (t - RAC_T0) - (cam - opossum.cam_at(10.0)) * 0.8
-    if x < -260 or x > W + 260:
-        return
-    ph = 0.95 * (t - RAC_T0)
-    wx = -float(wind_x(x, t)) * 0.9
+    x, face, dist, m = rac_state(t)
+    x -= (cam - opossum.cam_at(10.0)) * 0.8
+    ph = dist / 62.0
+    wx = float(wind_x(x, t)) * 0.9 * (-face)
     wind = (wx, 0)
     canvas.save()
-    canvas.translate(x, 0); canvas.scale(-1, 1); canvas.translate(-x, 0)     # camina hacia la izquierda
+    if face < 0:
+        canvas.translate(x, 0); canvas.scale(-1, 1); canvas.translate(-x, 0)
     soft_ellipse(canvas, x, RAC_Y + 4, 85 * sc, 8, col(8, 10, 6, 110), 6)
     bob = 2.0 * math.sin(2 * math.pi * 2 * ph)
     root = np.array([x, RAC_Y - 62 * sc + bob])
@@ -125,9 +150,9 @@ def raccoon(canvas, t, cam):
     def foot(hx, off):
         p = (ph + off) % 1.0
         if p < 0.6:
-            o = 40 * (0.5 - p / 0.6); lift = 0
+            o = 40 * (0.5 - p / 0.6) * m; lift = 0
         else:
-            q = (p - 0.6) / 0.4; o = -20 + 40 * q * q * (3 - 2 * q); lift = 14 * math.sin(math.pi * q)
+            q = (p - 0.6) / 0.4; o = (-20 + 40 * q * q * (3 - 2 * q)) * m; lift = 14 * m * math.sin(math.pi * q)
         return np.array([hx + o * sc * 0.5 + 6 * sc, RAC_Y - lift * sc])
 
     # cola anillada
@@ -157,7 +182,7 @@ def raccoon(canvas, t, cam):
         RC_L[k][0].render(canvas, hx, kn, sc, wind, (0, 0), t, brightness=0.92)
         RC_L[k][1].render(canvas, kn, ft, sc, wind, (0, 0), t, brightness=0.92)
     # cabeza con antifaz
-    sniff = 0.08 * math.sin(t * 7) if 5 < t < 6.5 else 0
+    sniff = (0.30 + 0.08 * math.sin(t * 9)) * smooth(t, 4.5, 4.9) * (1 - smooth(t, 6.2, 6.6))
     neck = T((72, -12))
     hang = 0.28 + 0.1 * math.sin(2 * math.pi * 2 * ph) + sniff
     u = np.array([math.cos(hang), math.sin(hang)])

@@ -84,6 +84,12 @@ def build_far():
     q = skia.Paint(AntiAlias=True)
     q.setShader(rad(820, 250, 460, [col(255, 244, 200, 235), col(255, 230, 170, 90), col(255, 220, 150, 0)], [0, 0.4, 1]))
     c.drawRect(skia.Rect(0, 0, LW, H), q)
+    for k, (y0, amp, colr) in enumerate([(300, 80, (170, 190, 166, 190)), (345, 60, (132, 160, 134, 215)), (388, 44, (100, 130, 104, 235))]):
+        rp_ = skia.Path(); rp_.moveTo(0, H)
+        for xx in range(0, LW + 24, 24):
+            rp_.lineTo(xx, y0 - amp * float(vnoise(xx * 0.004 + k * 9, k * 3.7, k + 2)))
+        rp_.lineTo(LW, H); rp_.close()
+        c.drawPath(rp_, skia.Paint(AntiAlias=True, Color=col(*colr)))
     rng = np.random.default_rng(5)
     for i in range(11):                    # troncos lejanos
         x = rng.uniform(0, LW); w = rng.uniform(26, 62)
@@ -160,7 +166,7 @@ def build_mid():
 
 
 # ===================================================================== SUELO
-LOG_LAYER = (150, 470)            # x inicial, y de la línea de contacto
+LOG_LAYER = (-190, 462)            # x inicial, y de la línea de contacto
 
 
 def build_ground():
@@ -212,7 +218,7 @@ def build_ground():
             sh.quadTo(xx, yy + 5 * sz, xx - 22 * sz, yy)
             g = skia.Paint(AntiAlias=True); g.setShader(lin(0, yy - 14, 0, yy + 4, [col(242, 214, 160), col(160, 112, 66)]))
             c.drawPath(sh, g)
-    ex = lx + L                          # extremo cortado con anillos
+    ex = lx                              # extremo cortado con anillos (fuera de cuadro)
     c.drawOval(skia.Rect(ex - 20, ly - 70, ex + 20, ly + 6), skia.Paint(AntiAlias=True, Color=col(196, 164, 110)))
     for k in range(1, 6):
         c.drawOval(skia.Rect(ex - 20 + k * 3.4, ly - 70 + k * 6.2, ex + 20 - k * 3.4, ly + 6 - k * 6.2),
@@ -238,7 +244,7 @@ def build_ground():
         c.drawLine(x, y, x + math.cos(a) * ln, y + math.sin(a) * ln, skia.Paint(AntiAlias=True, StrokeWidth=rng.uniform(1.4, 3.2), Color=col(56, 40, 26)))
         c.drawLine(x, y - 1, x + math.cos(a) * ln, y + math.sin(a) * ln - 1, skia.Paint(AntiAlias=True, StrokeWidth=.9, Color=col(140, 108, 70, 160)))
     # hongos de piso
-    for mx, my, sz in [(430, 600, 1.15), (1260, 636, 1.5), (880, 520, .8)]:
+    for mx, my, sz in [(90, 640, 1.3), (1260, 636, 1.5), (1560, 560, 1.0)]:
         for j, (dx, dy, k) in enumerate([(0, 0, 1.0), (28, 6, .7), (-22, 8, .55)]):
             xx, yy, z = mx + dx * sz, my + dy * sz, sz * k
             c.drawOval(skia.Rect(xx - 20 * z, yy - 3 * z, xx + 28 * z, yy + 9 * z), blur_paint(4, Color=col(6, 6, 2, 150)))
@@ -258,6 +264,7 @@ def build_ground():
 def layers():
     if not _cache:
         _cache['far'], _cache['mid'], _cache['gnd'] = build_far(), build_mid(), build_ground()
+        _cache['mid2'], _cache['fg'] = build_mid2(), build_fg()
     return _cache
 
 
@@ -310,7 +317,7 @@ def draw_grass(canvas, t, cam, front=False):
         blade(canvas, x, g['y'][i], g['h'][i], g['w'][i], lean, c0, c1, sig)
 
 
-FERNS = [(120, 560, 1.15), (760, 520, 0.85), (1500, 600, 1.3), (1180, 505, 0.7)]
+FERNS = [(60, 575, 1.15), (1110, 515, 0.85), (1500, 600, 1.3), (1290, 505, 0.7)]
 
 
 def draw_ferns(canvas, t, cam):
@@ -351,3 +358,61 @@ def draw_ferns(canvas, t, cam):
                     lp.quadTo((px + ex) / 2 - math.cos(a) * 2, (py + ey) / 2 - math.sin(a) * 2 + 3, px, py)
                     shade = 0.55 + 0.6 * f + (0.25 if side < 0 else 0)
                     canvas.drawPath(lp, skia.Paint(AntiAlias=True, Color=col(min(255, 54 * shade + 20), min(255, 108 * shade + 24), min(255, 38 * shade))))
+
+
+# ===================================================================== MÁS CAPAS DE PROFUNDIDAD
+F_MID2, F_FG = 0.30, 1.9
+
+
+def build_mid2():
+    """Troncos delgados a media distancia (entre el fondo y el bosque principal)."""
+    s, c = new_layer()
+    rng = np.random.default_rng(14)
+    for x in np.sort(rng.uniform(40, LW - 40, 9)):
+        w = rng.uniform(34, 62)
+        tp = skia.Paint(AntiAlias=True)
+        tp.setShader(lin(x - w / 2, 0, x + w / 2, 0, [col(112, 128, 98, 235), col(64, 84, 66, 235), col(40, 58, 48, 235)], [0, .5, 1]))
+        c.drawRect(skia.Rect(x - w / 2, -10, x + w / 2, HORIZON + 30), tp)
+        for k in range(22):
+            bx = x + rng.uniform(-.45, .45) * w; y0 = rng.uniform(0, HORIZON)
+            c.drawLine(bx, y0, bx, y0 + rng.uniform(20, 80), skia.Paint(AntiAlias=True, StrokeWidth=1.2, Color=col(26, 36, 28, 90)))
+    for i in range(30):
+        x = rng.uniform(0, LW); y = rng.uniform(HORIZON - 20, HORIZON + 20); r = rng.uniform(30, 70)
+        c.drawOval(skia.Rect(x - r, y - r * .5, x + r, y + r * .35), blur_paint(9, Color=col(64, 96, 54, 200)))
+    c.drawRect(skia.Rect(0, HORIZON - 80, LW, H), skia.Paint(Shader=lin(0, HORIZON - 80, 0, HORIZON + 50, [col(214, 210, 160, 0), col(190, 196, 148, 150)])))
+    return blurred(s.makeImageSnapshot(), 2.2)
+
+
+def build_fg():
+    """Primer plano muy desenfocado: troncos de borde, follaje colgante y enredaderas (enmarcan, no tapan a los animales)."""
+    s, c = new_layer()
+    rng = np.random.default_rng(31)
+    for x, w in ((10, 190), (1585, 200)):
+        tp = skia.Paint(AntiAlias=True)
+        tp.setShader(lin(x - w / 2, 0, x + w / 2, 0, [col(92, 74, 48), col(40, 34, 24), col(14, 14, 10)], [0, .45, 1]) if x < 800 else
+                     lin(x - w / 2, 0, x + w / 2, 0, [col(16, 16, 12), col(46, 40, 28), col(110, 88, 56)], [0, .55, 1]))
+        c.drawRect(skia.Rect(x - w / 2, -20, x + w / 2, H + 20), tp)
+        for k in range(40):
+            bx = x + rng.uniform(-.45, .45) * w; y0 = rng.uniform(0, H)
+            c.drawLine(bx, y0, bx + rng.normal(0, 4), y0 + rng.uniform(40, 160), skia.Paint(AntiAlias=True, StrokeWidth=rng.uniform(2, 5), Color=col(10, 8, 6, 110)))
+    for cx0, sgn in ((200, 1), (1380, -1)):        # follaje y ramas colgando desde arriba
+        for i in range(70):
+            x = cx0 + sgn * rng.uniform(-60, 260); y = rng.uniform(-30, 120)
+            ll = rng.uniform(26, 58); a = rng.uniform(0.9, 2.2)
+            c.save(); c.translate(x, y); c.rotate(math.degrees(a))
+            p = leaf_path(ll, 0.34)
+            pt = skia.Paint(AntiAlias=True); pt.setShader(lin(-ll, 0, ll, 0, [col(22, 46, 20), col(86, 122, 40)]))
+            c.drawPath(p, pt); c.restore()
+    for x in (330, 1500, 1160):                      # enredaderas
+        vp = skia.Path(); vp.moveTo(x, -10)
+        for k in range(1, 9):
+            vp.lineTo(x + 14 * math.sin(k * 1.3 + x), k * 34)
+        c.drawPath(vp, skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=4, Color=col(26, 40, 20)))
+    return blurred(s.makeImageSnapshot(), 7.5)
+
+
+def fog_bands(canvas, t, cam):
+    for i in range(6):
+        x = (i * 330 + 22 * t - cam * 0.6) % 1900 - 300
+        y = HORIZON - 10 + 30 * math.sin(i * 1.9)
+        canvas.drawOval(skia.Rect(x - 260, y - 26, x + 260, y + 26), blur_paint(24, Color=col(236, 226, 176, 52)))

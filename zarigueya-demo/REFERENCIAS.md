@@ -34,11 +34,11 @@ Usalo junto con `PROMPT_ESTILO.md`.
 | Imagen | Qué muestra |
 |---|---|
 | ![](frames_animacion/anim_t1.0s_camina.jpg) **t = 1,0 s** | Camina de izquierda a derecha. Parallax: troncos, pasto trasero, helechos, hongos, hojarasca. Pelaje con ráfaga suave. Se ve la manzana en el suelo. |
-| ![](frames_animacion/anim_t3.7s_piedrita.jpg) **t = 3,7 s** | Se detiene a olfatear. La **piedrita** se desprende de la saliente de la roca (arriba a la derecha). Búho observando; el mapache cruza al fondo. |
+| ![](frames_animacion/anim_t3.7s_piedrita.jpg) **t = 3,7 s** | Se detiene a olfatear. La **piedrita** se desprende de la saliente de la roca (arriba a la derecha). Búho (con pico y ojos corregidos) observando; el mapache entra por la derecha y olfatea lejos de la zarigüeya (sin superponerse). |
 | ![](frames_animacion/anim_t5.5s_comiendo.jpg) **t = 5,5 s** | Sentada comiendo (pose erguida con pivote en la cadera trasera, manzana mordida, bocados que van consumiendo la fruta). Aparece un **escarabajo** que sale del suelo. |
 | ![](frames_animacion/anim_t8.3s_rafaga.jpg) **t = 8,3 s** | **Ráfaga fuerte** (la mayor del clip): el pelaje y la cola se curvan con el viento, la zarigüeya levanta la cabeza, la **lombriz** asoma del montículo. |
 | ![](frames_animacion/detalle_pelaje.jpg) **Detalle de pelaje** (recorte 1:1) | Mechones agrupados, pelos guardianes con punta clara, borde difuso, ojito negro con brillo, bigotes. |
-| ![](frames_animacion/detalle_buho.jpg) **Detalle del búho** | Mismo motor de hebras aplicado a plumaje (reutilizable para otros animales). |
+| ![](frames_animacion/detalle_buho.jpg) **Detalle del búho** | Mismo motor de hebras aplicado a plumaje: disco facial de dos lóbulos, ojos chicos con aro, pico ganchudo visible. |
 
 ---
 
@@ -54,7 +54,7 @@ Usalo junto con `PROMPT_ESTILO.md`.
 5. **Piel desnuda** (cola, orejas, patas): falta subsurface (translucidez rosada en orejas a contraluz) y escamas con relieve.
 6. **Interacción pelo–entorno** (referencias 7 y 8): faltan partículas pegadas al pelo (polvo, hojitas), pelo que se aplasta al sentarse, sombras proyectadas del pelo sobre el suelo.
 7. **Entorno**: el borde del horizonte es algo plano; faltan troncos con mejor corteza 3D, hojas con transparencia, rayos de luz más volumétricos y sombras proyectadas de ramas sobre el suelo.
-8. **Fauna**: el búho y el mapache usan el mismo motor de pelo pero están muy pequeños; mejorar anatomía del mapache (cabeza), y agregar el conejo y más aves.
+8. **Fauna**: (ya corregido: búho con pico y ojos, sin solapamientos; mundo con ~8 capas de profundidad y primer plano desenfocado). El búho y el mapache usan el mismo motor de pelo pero están muy pequeños; mejorar anatomía del mapache (cabeza), y agregar el conejo y más aves.
 9. **Opcional (post)**: pasada en **Blender** (luz volumétrica, profundidad de campo real, pelo con partículas) **solo después** de mejorar todo lo anterior por código.
 
 **Prioridad sugerida de trabajo:** 1 → 2 → 3 → 6 → 4 → 5 → 7 → 8 → 9.
