@@ -44,7 +44,7 @@ input{width:100%;padding:15px 16px;border-radius:12px;border:1px solid var(--lin
     </div>
     <div id="feedback" class="feedback hidden" aria-live="polite"></div>
     <div class="buttons hidden" id="nextWrap"><button id="nextBtn">Siguiente palabra →</button></div>
-    <div class="footer">Cada palabra vale 3 puntos. Una letra fijada resta 0,5. Una pista descriptiva resta 1. No hay penalización por intentar respuestas.</div>
+    <div class="footer">Cada palabra vale 3 puntos. Cada letra fijada resta 0,5 (hasta 6 veces) y cada pista resta 1 (hasta 3 veces). El valor nunca baja de 0. No hay penalización por intentar respuestas.</div>
   </section>
 
   <section class="card hidden" id="finish">
@@ -102,7 +102,27 @@ const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Mat
 const rand = (min,max) => Math.floor(Math.random()*(max-min+1))+min;
 
 let rounds=[], level=0, index=0, score=0, solvedTotal=0, current=null;
-let fixed=false, hinted=false, locked=false, usedAnswers=new Set();
+const MAX_FIX=6, MAX_HINTS=3;
+let fixedPos=new Set(), fixCount=0, hintCount=0, hintLog=[], locked=false, usedAnswers=new Set();
+const fmt = n => n.toFixed(1).replace(".0","");
+const currentValue = () => Math.max(0, 3 - 0.5*fixCount - 1*hintCount);
+function renderScramble(){
+ $("scramble").innerHTML=[...current.scramble].map((c,i)=>fixedPos.has(i)?`<span style="color:var(--accent);text-decoration:underline">${c}</span>`:c).join("");
+}
+function updateButtons(){
+ $("value").textContent=fmt(currentValue());
+ $("letterBtn").textContent=`Fijar una letra · −0,5 (${fixCount}/${MAX_FIX})`;
+ $("hintBtn").textContent=`Pista · −1 (${hintCount}/${MAX_HINTS})`;
+ $("letterBtn").disabled=locked||fixCount>=MAX_FIX||current.noMoreFix===true;
+ $("hintBtn").disabled=locked||hintCount>=MAX_HINTS;
+}
+function hintText(n){
+ const a=current.answer;
+ if(n===0)return current.hint;
+ if(n===1)return `Empieza con ${a[0]} y tiene ${a.length} letras.`;
+ const vowels=[...a].filter(c=>"AEIOU".includes(c)).length;
+ return `Termina con ${a[a.length-1]} y tiene ${vowels} vocales.`;
+}
 
 function makeScramble(word, randomMode=false){
  const chars=[...word]; if(chars.length<2)return {text:word,rate:0};
@@ -133,10 +153,9 @@ function render(){
  $("wordCounter").textContent=`Palabra ${index+1}/7`;
  $("score").textContent=score.toFixed(1).replace(".0","");
  $("solvedCount").textContent=`${solvedTotal}/35`;
- $("value").textContent=(3-(fixed?.5:0)-(hinted?1:0)).toFixed(1).replace(".0","");
  $("progressBar").style.width=`${(solvedTotal/35)*100}%`;
  $("levelDots").innerHTML=LEVELS.map((x,i)=>`<span class="dot ${i<level?"done":""}"></span>`).join("");
- $("scramble").textContent=current.scramble;
+ renderScramble();
  $("scrambleInfo").textContent=current.randomMode?`Porcentaje de alteración sorteado: ${current.rate}%`:"Letras desordenadas";
  $("guess").value="";
  $("guess").disabled=false;
@@ -144,17 +163,14 @@ function render(){
  $("feedback").textContent="";
  $("nextWrap").classList.add("hidden");
  $("submitBtn").disabled=false;
- $("letterBtn").disabled=false;
- $("hintBtn").disabled=false;
  $("skipBtn").disabled=false;
- $("letterBtn").textContent="Fijar una letra · −0,5";
- $("hintBtn").textContent="Pista leve · −1";
+ updateButtons();
 }
 function startWord(){
  const entry=rounds[level][index];
  const mixed=makeScramble(entry.answer,entry.randomMode);
  current={...entry,scramble:mixed.text,rate:mixed.rate};
- fixed=false;hinted=false;locked=false;
+ fixedPos=new Set();fixCount=0;hintCount=0;hintLog=[];locked=false;
  render();
  $("guess").focus();
 }
@@ -178,41 +194,41 @@ function submit(){
  const guess=normalize($("guess").value);
  if(!guess){showFeedback("Escribí alguna respuesta primero.","hint");return;}
  if(guess===current.answer){
-  const earned=3-(fixed?.5:0)-(hinted?1:0);
+  const earned=currentValue();
   score+=Math.max(0,earned);solvedTotal++;
   usedAnswers.add(current.answer);
   finishWord(`¡Correcto! Era ${current.display}. Sumaste ${Math.max(0,earned).toFixed(1)} puntos.`,"good");
  }else showFeedback("Todavía no. Probá otra combinación.","bad");
 }
 function fixLetter(){
- if(fixed||locked)return;
- fixed=true;
+ if(locked||fixCount>=MAX_FIX)return;
  const word=[...current.answer], mixed=[...current.scramble];
- // Elegir al azar una posición que todavía no tenga su letra correcta.
- let candidates=word.map((c,i)=>i).filter(i=>mixed[i]!==word[i]);
- if(!candidates.length){showFeedback("No queda ninguna letra desplazada para fijar.","hint");return;}
+ // Posición no fijada que todavía tiene una letra equivocada.
+ const candidates=word.map((c,i)=>i).filter(i=>!fixedPos.has(i)&&mixed[i]!==word[i]);
+ if(!candidates.length){current.noMoreFix=true;updateButtons();showFeedback("No queda ninguna letra para fijar.","hint");return;}
  const pos=candidates[rand(0,candidates.length-1)];
- mixed[pos]=word[pos];
- // Reorganizar las letras restantes sin tocar la letra fijada.
- const remainingPositions=word.map((c,i)=>i).filter(i=>i!==pos);
- const remainingLetters=shuffle(remainingPositions.map(i=>mixed[i]));
- remainingPositions.forEach((p,i)=>mixed[p]=remainingLetters[i]);
- if(mixed.join("")===current.answer){ // Evita revelar la solución por accidente.
-   const p2=remainingPositions.length>1?remainingPositions[0]:-1;
-   if(p2>=0){const p3=remainingPositions[1];[mixed[p2],mixed[p3]]=[mixed[p3],mixed[p2]];}
+ // Se toma la letra correcta de otra posición libre y se INTERCAMBIA: nunca se agregan ni se pierden letras.
+ const sources=word.map((c,i)=>i).filter(j=>j!==pos&&!fixedPos.has(j)&&mixed[j]===word[pos]);
+ const j=sources.find(k=>mixed[k]!==word[k])??sources[0];
+ [mixed[pos],mixed[j]]=[mixed[j],mixed[pos]];
+ if(mixed.join("")===current.answer){ // Evita regalar la palabra completa.
+  current.noMoreFix=true;updateButtons();
+  showFeedback("Ya no puedo fijar más letras sin resolverte la palabra.","hint");return;
  }
  current.scramble=mixed.join("");
- $("scramble").textContent=current.scramble;
- $("value").textContent=(3-(fixed?.5:0)-(hinted?1:0)).toFixed(1).replace(".0","");
- $("letterBtn").disabled=true;
- showFeedback(`Una letra quedó fijada en su posición correcta. La pista te costó 0,5 puntos.`,"hint");
+ fixedPos.add(pos);fixCount++;
+ renderScramble();
+ // Si queda una sola letra mal posicionada no se puede fijar más.
+ if(!word.some((c,i)=>!fixedPos.has(i)&&mixed[i]!==c))current.noMoreFix=true;
+ updateButtons();
+ showFeedback(`Fijaste la letra ${word[pos]} en la posición ${pos+1}. (−0,5 puntos)`,"hint");
 }
 function hint(){
- if(hinted||locked)return;
- hinted=true;
- $("value").textContent=(3-(fixed?.5:0)-1).toFixed(1).replace(".0","");
- $("hintBtn").disabled=true;
- showFeedback(`Pista: ${current.hint} (−1 punto).`,"hint");
+ if(locked||hintCount>=MAX_HINTS)return;
+ hintLog.push(hintText(hintCount));
+ hintCount++;
+ updateButtons();
+ showFeedback(hintLog.map((h,i)=>`Pista ${i+1}: ${h}`).join("  ·  ")+` (−${hintCount} ${hintCount===1?"punto":"puntos"} en total)`,"hint");
 }
 function next(){
  if(!locked)return;
