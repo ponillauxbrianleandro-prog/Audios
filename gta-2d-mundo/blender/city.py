@@ -15,16 +15,16 @@ X0, X1 = -22.0, 150.0
 CITY_DATA = dict(shops=[], buildings_left=[], buildings_right=[], lamps=[], trees=[], props=[])
 
 PALS = {
-    'red':    ('#8a3a2c', '#6a2a20'), 'brown': ('#7a5040', '#5a382c'), 'yellow': ('#b0904e', '#8a6c38'),
-    'teal':   ('#3f6f72', '#2c5256'), 'grey': ('#7a8088', '#5a6068'), 'mustard': ('#b07a2e', '#8a5c20'), 'cream': ('#b8a888', '#988868'),
+    'red':    ('#7a4034', '#5a2c24'), 'brown': ('#6e5444', '#4e3a2e'), 'yellow': ('#9a8458', '#76643e'),
+    'teal':   ('#4a6460', '#34484a'), 'grey': ('#74787a', '#54585c'), 'mustard': ('#9a7a42', '#785c2c'), 'cream': ('#a89c84', '#887c64'),
 }
 SHOPS = {
-    'deli':        dict(name='24H DELI & GROCERY', neon='#ff9a2e', aw=('#2f8a4a', '#f0e6c8'), glow='#ffd9a0'),
-    'sneakers':    dict(name='KICKS & CO.', neon='#ff3d8b', aw=('#d4402e', '#f2e6c8'), glow='#ffc8e0'),
-    'electronics': dict(name='LIBERTY ELECTRONICS', neon='#2ee6d6', aw=('#1f5fae', '#e8eef2'), glow='#c8f4ff'),
+    'deli':        dict(name='24H DELI & GROCERY', neon='#ff9a2e', aw=('#3a6a46', '#d8d0b8'), glow='#ffd9a0'),
+    'sneakers':    dict(name='KICKS & CO.', neon='#ff3d8b', aw=('#a8402e', '#d8d0b8'), glow='#ffc8e0'),
+    'electronics': dict(name='LIBERTY ELECTRONICS', neon='#2ee6d6', aw=('#2c4f7e', '#d8dde0'), glow='#c8f4ff'),
     'boutique':    dict(name='URBAN THREADS', neon='#ffd23d', aw=('#1a1a22', '#c9a74a'), glow='#ffe8b0'),
-    'pawn':        dict(name='GOLD & PAWN', neon='#ffd23d', aw=('#8a2a2a', '#e8d9a8'), glow='#ffe0a0'),
-    'barber':      dict(name='BROKER BARBERS', neon='#4aa8ff', aw=('#b8283a', '#f0f0f0'), glow='#d0e4ff'),
+    'pawn':        dict(name='GOLD & PAWN', neon='#ffd23d', aw=('#6e2a2a', '#d8cba0'), glow='#ffe0a0'),
+    'barber':      dict(name='BROKER BARBERS', neon='#4aa8ff', aw=('#8e2a38', '#dcdcdc'), glow='#d0e4ff'),
 }
 KINDS = ['deli', 'sneakers', 'electronics', 'boutique', 'pawn', 'barber']
 
@@ -63,7 +63,7 @@ def city_materials():
         m['brick_' + k] = brick_material('brick_' + k, c1, c2, '#b8a98e', scale=2.0)
     m['concrete'] = noise_material('concrete', '#6e6e70', '#9a9a9c', scale=1.5, rough=0.9, bump=0.2)
     m['sidewalk'] = noise_material('sidewalk', '#6c6c72', '#9a9aa2', scale=1.2, rough=0.9, bump=0.3)
-    m['asphalt'] = noise_material('asphalt', '#2a2c32', '#4a4c54', scale=2.0, rough=0.55, bump=0.35, detail=10)
+    m['asphalt'] = wet_asphalt()
     m['trim'] = M_('#cfc3a8', 0.8)
     m['trimdark'] = M_('#3a2e2a', 0.8)
     m['iron'] = M_('#1c1b20', 0.6, 0.6)
@@ -163,7 +163,11 @@ def shopfront(mb, M, x0, w, kind, seed):
     H = 4.4
     y = WALL_Y
     # marco/zócalo
-    mb.box(M['trimdark'], (x0 + w / 2, y - 0.15, H / 2), (w, 0.3, H))
+    mb.box(M['trimdark'], (x0 + 0.17, y - 0.15, H / 2), (0.34, 0.3, H)); mb.box(M['trimdark'], (x0 + w - 0.17, y - 0.15, H / 2), (0.34, 0.3, H))
+    mb.box(M['trimdark'], (x0 + w / 2, y - 0.15, 3.7), (w, 0.3, 1.4))
+    mb.box(M['brick_' + 'grey'], (x0 + w / 2, y + 2.0, 2.2), (w, 0.2, 4.4))            # fondo del local
+    mb.box(M['brick_' + 'grey'], (x0 + 0.02, y + 1.0, 2.2), (0.12, 2.0, 4.4)); mb.box(M['brick_' + 'grey'], (x0 + w - 0.02, y + 1.0, 2.2), (0.12, 2.0, 4.4))
+    mb.box(M_('#2a221c', 0.9), (x0 + w / 2, y + 1.0, 0.03), (w, 2.0, 0.06)); mb.box(M_('#1a1612', 0.9), (x0 + w / 2, y + 1.0, 4.37), (w, 2.0, 0.06))
     # vitrina
     ww = w - 1.5
     wx = x0 + 0.35 + ww / 2
@@ -171,7 +175,6 @@ def shopfront(mb, M, x0, w, kind, seed):
     mb.box(M['stone'], (wx, y - 0.2, 0.3), (ww + 0.3, 0.4, 0.6))                                   # zócalo
     mb.box(M['glass'], (wx, y - 0.32, (wz0 + wz1) / 2), (ww, 0.04, wz1 - wz0))
     # interior emisivo cálido + estantes
-    mb.box(E_(sp['glow'], 2.4), (wx, y + 0.35, (wz0 + wz1) / 2), (ww - 0.1, 0.05, wz1 - wz0 - 0.1))
     mb.box(E_('#fff0cc', 14.0), (wx, y - 0.1, wz1 - 0.1), (ww - 0.4, 0.1, 0.05))
     for sz in (1.0, 1.7, 2.4):
         mb.box(M['frame'], (wx, y - 0.1, sz), (ww - 0.3, 0.3, 0.04))
@@ -186,7 +189,7 @@ def shopfront(mb, M, x0, w, kind, seed):
     dx = x0 + w - 0.65
     mb.box(M['frame'], (dx, y - 0.3, 1.5), (0.95, 0.12, 3.0))
     mb.box(M['glass'], (dx, y - 0.34, 1.5), (0.8, 0.04, 2.85))
-    mb.box(E_(sp['glow'], 1.6), (dx, y + 0.3, 1.5), (0.75, 0.05, 2.8))
+    mb.box(E_(sp['glow'], 1.2), (dx, y + 0.6, 1.5), (0.75, 0.05, 2.8))
     mb.box(M_('#c8c8d0', 0.3, 1.0), (dx + 0.35, y - 0.4, 1.3), (0.03, 0.04, 0.4))
     mb.box(E_('#ff3a3a', 6.0), (dx, y - 0.4, 2.35), (0.35, 0.02, 0.14))                            # OPEN
     # toldo (rayas)
@@ -198,17 +201,63 @@ def shopfront(mb, M, x0, w, kind, seed):
     # cartel neón
     sign = M_('#14121a', 0.6)
     mb.box(sign, (x0 + w / 2, y - 0.2, 4.75), (w - 0.3, 0.2, 0.85))
-    t = text_obj(sp['name'], (x0 + w / 2, y - 0.34, 4.75), 0.42 if len(sp['name']) < 14 else 0.32, E_(sp['neon'], 9.0), rot=(math.pi / 2, 0, math.pi))
-    t.scale.x = 1.0
     area_light((x0 + w / 2, y - 0.7, 4.7), w * 0.8, sp['neon'], 40, rot=(math.pi / 2 + 0.1, 0, 0), sx=0.5)
-    area_light((wx, y - 0.9, 2.0), ww * 0.9, sp['glow'], 60, rot=(math.pi / 2 + 0.05, 0, 0), sx=2.0)
-    CITY_DATA['shops'].append(dict(kind=kind, name=sp['name'], x0=x0, w=w, window=[wx - ww / 2, wx + ww / 2], seed=seed))
+    interior(mb, M, kind, x0, w, wx, ww, rnd, y)
+    point_light((wx, y + 0.9, 2.7), sp['glow'], 260, 0.3)
+    CITY_DATA['shops'].append(dict(kind=kind, name=sp['name'], x0=x0, w=w, window=[wx - ww / 2, wx + ww / 2], seed=seed, neon=sp['neon']))
     return dict(window=(wx - ww / 2, wx + ww / 2), center=wx)
+
+
+def interior(mb, M, kind, x0, w, wx, ww, rnd, y):
+    """Interior lleno de cosas: fondo con carteles, luces colgantes, mostrador y decoración propia de cada comercio."""
+    from blender import detail as D
+    ceil_z = 3.0
+    for i in range(3):
+        px = wx - ww / 2 + (i + 0.5) * ww / 3
+        mb.cyl(E_('#fff0cc', 18.0), (px, y + 0.5, ceil_z - 0.25), 0.18, 0.06, seg=12)
+        mb.cyl(M['frame'], (px, y + 0.5, ceil_z - 0.12), 0.01, 0.24, seg=6)
+    mb.box(M_('#2a2420', 0.8), (wx, y + 1.1, 0.45), (ww - 0.2, 0.5, 0.9))                          # mostrador
+    mb.box(M_('#6a5a48', 0.5), (wx, y + 1.1, 0.92), (ww - 0.15, 0.55, 0.06))
+    mb.box(M_('#4a3c30', 0.9), (wx, y + 1.85, 1.9), (ww - 0.1, 0.06, 2.6))                           # pared de fondo
+    n = max(2, int(ww / 1.1))
+    for i in range(n):                                                                              # carteles/pósters
+        led = D.image_material(f'led{rnd.randrange(6)}', D.TEXP[f'led{rnd.randrange(6)}'], 1.2, rough=0.5)
+        D.uv_quad('poster', (wx - ww / 2 + (i + 0.5) * ww / n, y + 1.8, 2.0 + rnd.uniform(-0.1, 0.25)), 0.7, 0.9, led, rot=(math.pi / 2, 0, 0))
+    if kind == 'electronics':
+        for i in range(4):
+            tv = D.image_material(f'tv{i % 4}', D.TEXP[f'tv{i % 4}'], 3.5, rough=0.3)
+            D.uv_quad('tv', (wx - ww / 2 + (i + 0.5) * ww / 4, y + 0.9, 1.65 if i % 2 else 2.2), 0.62, 0.35, tv, rot=(math.pi / 2, 0, 0))
+        mb.box(M['frame'], (wx - ww / 2 + 0.3, y + 0.2, 0.7), (0.4, 0.4, 0.9)); mb.box(M['frame'], (wx + ww / 2 - 0.3, y + 0.2, 0.7), (0.4, 0.4, 0.9))
+    elif kind == 'boutique':
+        for i in range(max(2, int(ww / 0.9))):
+            mx = wx - ww / 2 + (i + 0.5) * ww / max(2, int(ww / 0.9))
+            col = rnd.choice(['#7a3a32', '#2a5a64', '#a88a3a', '#3a3a5a', '#5a5a52'])
+            mb.cyl(M_(col, 0.8), (mx, y + 0.05, 1.25), 0.2, 0.8, seg=12, r2=0.15); mb.sphere(M_('#cfc8bc', 0.5), (mx, y + 0.05, 1.8), 0.1)
+            mb.cyl(M_('#2a2c34', 0.8), (mx, y + 0.05, 0.5), 0.14, 0.7, seg=10); mb.cyl(M['frame'], (mx, y + 0.05, 0.02), 0.2, 0.04, seg=12)
+    elif kind == 'deli':
+        for i in range(max(2, int(ww / 0.8))):
+            fx = wx - ww / 2 + (i + 0.5) * ww / max(2, int(ww / 0.8))
+            mb.box(M['wood'], (fx, y - 0.25, 0.3), (0.6, 0.45, 0.28))
+            for k in range(6): mb.sphere(M_(rnd.choice(['#a83a2a', '#c88a2a', '#5a8a34', '#c8b034']), 0.5), (fx + rnd.uniform(-0.22, 0.22), y - 0.25 + rnd.uniform(-0.15, 0.15), 0.5), 0.085)
+        for i in range(10): mb.cyl(M_('#7a3a30', 0.6), (wx - ww / 2 + 0.2 + i * (ww - 0.4) / 9, y + 0.1, 2.5), 0.045, 0.4, seg=8)
+    elif kind == 'pawn':
+        for i in range(3):
+            gx = wx - ww / 2 + (i + 0.5) * ww / 3
+            mb.box(M_('#6a3a1a', 0.35, 0.0, coat=0.8), (gx, y + 0.5, 1.5), (0.35, 0.05, 0.6)); mb.cyl(M_('#6a3a1a', 0.35), (gx, y + 0.5, 1.95), 0.025, 0.5, seg=8)
+        for i in range(5): mb.cyl(M['gold'], (wx - ww / 2 + 0.3 + i * 0.5, y + 0.1, 2.2), 0.012, 0.5, seg=6)
+    elif kind == 'barber':
+        for i in range(2):
+            bx = wx - ww / 2 + (i + 0.5) * ww / 2
+            mb.cyl(M_('#1a1a1e', 0.4), (bx, y + 0.15, 0.5), 0.3, 0.12, seg=14); mb.box(M_('#7a2a2a', 0.45, 0.0, coat=0.5), (bx, y + 0.15, 0.85), (0.5, 0.5, 0.18)); mb.box(M_('#7a2a2a', 0.45), (bx, y + 0.4, 1.25), (0.5, 0.12, 0.7))
+            mb.box(M_('#c8d4dc', 0.05, 0.9), (bx, y + 0.85, 1.7), (0.7, 0.04, 0.9))
+    else:  # sneakers
+        for i in range(max(2, int(ww / 0.7))):
+            mb.box(M_('#d8d4c8', 0.6), (wx - ww / 2 + (i + 0.5) * ww / max(2, int(ww / 0.7)), y + 0.1, 0.55), (0.28, 0.28, 0.22))
 
 def building_left(mb, M, x0, w, h, pal, kind, seed, tank=False):
     rnd = random.Random(seed)
     top = h
-    mb.box(M['brick_' + pal], (x0 + w / 2, WALL_Y + 0.5, top / 2), (w, 1.0, top))
+    mb.box(M['brick_' + pal], (x0 + w / 2, WALL_Y + 0.5, (top + 4.4) / 2), (w, 1.0, top - 4.4))
     shopfront(mb, M, x0, w, kind, seed)
     # separación y cornisas
     mb.box(M['trim'], (x0 + w / 2, WALL_Y - 0.25, 4.4), (w + 0.2, 0.5, 0.25))
@@ -392,8 +441,6 @@ def build_city(seed=7):
         lamp(mp, M, lx + 3.0, CURB_Y + 0.5, lx)
     for lx in range(-14, 150, 14):
         lamp(mp, M, lx, OPP_Y + 3.0, lx + 1)
-    for tx, ty_ in ((9.2, CURB_Y + 0.8), (24.5, CURB_Y + 0.8), (40.0, CURB_Y + 0.8), (57.0, CURB_Y + 0.8), (-9.0, CURB_Y + 0.8), (4.8, OPP_Y + 1.6)):
-        tree(mp, M, tx, ty_, int(tx * 10))
     for hx_ in (-3.0, 12.5, 33.0):
         hydrant(mp, M, hx_, CURB_Y + 0.55)
     for tx, sd in ((-0.9, 1), (11.0, 2), (27.0, 3)):
@@ -403,6 +450,8 @@ def build_city(seed=7):
         bollard(mp, M, bx, CURB_Y + 0.4)
     traffic_light(mp, M, 29.0, CURB_Y + 0.4, True)
     mp.finish(smooth=False)
+    from blender import detail
+    detail.add_all(M, rnd)
     # rascacielos de fondo con bruma
     mt = MB('towers')
     rr = random.Random(11)

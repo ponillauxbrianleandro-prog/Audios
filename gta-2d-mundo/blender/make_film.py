@@ -37,8 +37,8 @@ def cam_track():
         hs, hx = hero_world(t)
         yaw = hs['pose'].get('yaw', 0.0)
         f = max(0.0, min(1.0, yaw / 76.0))
-        want_p = Vector((hx - 5.2 + 1.6 * f, HERO_Y - 5.4 - 0.4 * f, 2.4 - 0.3 * f))
-        want_t = Vector((hx + 7.0 - 5.6 * f, HERO_Y + 0.9 + 1.2 * f, 2.5 - 0.8 * f))
+        want_p = Vector((hx - 5.0 + 1.4 * f, HERO_Y - 4.6 - 0.5 * f, 2.2 - 0.3 * f))
+        want_t = Vector((hx + 11.0 - 8.6 * f, HERO_Y - 2.0 + 2.6 * f, 2.3 - 0.8 * f))
         wn = 3.0
         for (cur, vel, want) in ((pos, vp, want_p), (tgt, vt, want_t)):
             acc = (want - cur) * wn * wn - vel * 2 * wn
@@ -84,27 +84,27 @@ class Film:
     def __init__(self, res=(960, 540), spp=24):
         self.sc = reset(res, spp)
         sc = self.sc
-        sc.view_settings.exposure = 0.1
+        sc.view_settings.exposure = -0.1
         # cielo físico: sol bajo delante-izquierda -> contraluz dorado como la ref. 3d_1
         az, el = math.radians(38), math.radians(9)
         sd = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
-        w = sky_world(9, 0, 1.7)
+        w = sky_world(9, 0, 1.2)
         try:
             for n in w.node_tree.nodes:
                 if n.type == 'TEX_SKY':
                     n.sun_rotation = math.atan2(sd.x, sd.y) if False else (math.pi / 2 - az); n.sun_elevation = el
         except Exception as e:
             print('sun', e)
-        ld = bpy.data.lights.new('Sun', 'SUN'); ld.energy = 7.0; ld.color = hexc('#ffc98a')[:3]; ld.angle = math.radians(1.6)
+        ld = bpy.data.lights.new('Sun', 'SUN'); ld.energy = 6.0; ld.color = hexc('#ffb878')[:3]; ld.angle = math.radians(1.6)
         sun = bpy.data.objects.new('Sun', ld); sun.rotation_euler = sd.to_track_quat('Z', 'Y').to_euler(); sc.collection.objects.link(sun)
         self.M = city.build_city()
-        self.hero = Hero()
+        self.hero = Hero(dict(jacket='#4e2e1a', jacket_rib='#2a2420', jeans='#2a3a56', shirt='#6a3a30', hair_root='#bfa06a', hair_tip='#7a4a30', skin='#c89070', boots='#6a4228'))
         self.npcs = []
         for n in NPCS:
             self.npcs.append((n, Hero(n['params'], tag=f"n{len(self.npcs)}_")))
         self.cars = [city.build_car(c['kind']) for c in CARS]
         cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
-        cam.data.lens = 24; cam.data.clip_end = 1500
+        cam.data.lens = 22; cam.data.clip_end = 1500
         cam.data.dof.use_dof = True; cam.data.dof.aperture_fstop = 5.6
         self.cam = cam
         self.fx = self._build_fx()

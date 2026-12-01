@@ -58,7 +58,7 @@ class Hero:
         tag = self.tag
         M = {}
         M['skin'] = principled(tag + 'skin', P['skin'], rough=0.52, sss=0.12, spec=0.45)
-        M['jacket'] = noise_material(tag + 'jacket', _dk(P['jacket'], 0.72), P['jacket'], scale=40, rough=0.78, bump=0.5, detail=4)
+        M['jacket'] = leather(tag + 'jacket', _dk(P['jacket'], 0.8))
         M['rib'] = principled(tag + 'rib', P['jacket_rib'], rough=0.9)
         M['stripe'] = principled(tag + 'stripe', P['jacket_stripe'], rough=0.8)
         M['lining'] = principled(tag + 'lining', P['jacket_lining'], rough=0.95)
@@ -108,7 +108,7 @@ class Hero:
             return ob
         for s in ('L', 'R'):
             self.parts['cuff' + s] = prim('cuff' + s, M['rib'], 'cyl', r=0.082, h=0.075)
-            self.parts['hand' + s] = prim('hand' + s, M['skin'], 'sphere', r=0.052, sy=0.85, sz=1.25)
+            self.parts['hand' + s] = prim('hand' + s, principled(tag + 'glove', '#1c1a1a', rough=0.5), 'sphere', r=0.055, sy=0.85, sz=1.25)
             self.parts['boot' + s] = prim('boot' + s, M['boots'], 'box', dims=(0.285, 0.115, 0.13), smooth=False)
             self.parts['sole' + s] = prim('sole' + s, M['sole'], 'box', dims=(0.30, 0.122, 0.032), smooth=False)
             self.parts['shaft' + s] = prim('shaft' + s, M['boots'], 'cyl', r=0.082, h=0.19)

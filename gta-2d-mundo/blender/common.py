@@ -213,3 +213,84 @@ def sky_world(sun_elev=8.0, sun_rot=235.0, strength=1.0, air=1.0, dust=2.5):
     bg = nt.nodes.get('Background'); bg.inputs['Strength'].default_value = strength
     nt.links.new(sky.outputs[0], bg.inputs['Color'])
     return w
+
+# ------------------------------------------------------------------ v3: materiales con imagen / mojado / cuero
+def image_material(name, path, emission=0.0, rough=0.7, alpha_cut=False, interp='Linear', tint=None, metal=0.0, extension='CLIP'):
+    """Material con textura de imagen: emisión (letreros/pantallas) o difuso con recorte alfa (hojas/decals)."""
+    key = f"img_{name}"
+    if key in _mats: return _mats[key]
+    m = bpy.data.materials.new(key); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); bs = nt.nodes.new('ShaderNodeBsdfPrincipled')
+    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(path); tex.interpolation = interp; tex.extension = extension
+    uv = nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(uv.outputs['UV'], tex.inputs['Vector'])
+    nt.links.new(tex.outputs['Color'], bs.inputs['Base Color'])
+    bs.inputs['Roughness'].default_value = rough; bs.inputs['Metallic'].default_value = metal
+    if emission > 0:
+        nt.links.new(tex.outputs['Color'], bs.inputs['Emission Color']); bs.inputs['Emission Strength'].default_value = emission
+    if alpha_cut:
+        nt.links.new(tex.outputs['Alpha'], bs.inputs['Alpha'])
+        if hasattr(m, 'blend_method'): m.blend_method = 'HASHED'
+    nt.links.new(bs.outputs['BSDF'], out.inputs['Surface'])
+    _mats[key] = m
+    return m
+
+def wet_asphalt(name='wet_asphalt', puddle=0.45, scale=1.4):
+    if name in _mats: return _mats[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); bs = nt.nodes.new('ShaderNodeBsdfPrincipled')
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    n1 = nt.nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = scale; n1.inputs['Detail'].default_value = 8
+    n2 = nt.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 0.35; n2.inputs['Detail'].default_value = 4
+    n3 = nt.nodes.new('ShaderNodeTexNoise'); n3.inputs['Scale'].default_value = 60; n3.inputs['Detail'].default_value = 2
+    for n in (n1, n2, n3): nt.links.new(geo.outputs['Position'], n.inputs['Vector'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].color = hexc('#1c1d22'); ramp.color_ramp.elements[1].color = hexc('#4a4a50')
+    nt.links.new(n1.outputs['Fac'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], bs.inputs['Base Color'])
+    # charcos: ruido grande -> rugosidad baja
+    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = puddle - 0.06; mr.inputs['From Max'].default_value = puddle + 0.06
+    mr.inputs['To Min'].default_value = 0.70; mr.inputs['To Max'].default_value = 0.06
+    nt.links.new(n2.outputs['Fac'], mr.inputs['Value']); nt.links.new(mr.outputs['Result'], bs.inputs['Roughness'])
+    bm = nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = 0.3; nt.links.new(n3.outputs['Fac'], bm.inputs['Height']); nt.links.new(bm.outputs['Normal'], bs.inputs['Normal'])
+    if 'Specular IOR Level' in bs.inputs: bs.inputs['Specular IOR Level'].default_value = 0.8
+    nt.links.new(bs.outputs['BSDF'], out.inputs['Surface'])
+    _mats[name] = m
+    return m
+
+def leather(name, color='#4a2c18', rough=0.42, bump=0.6):
+    if name in _mats: return _mats[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); bs = nt.nodes.new('ShaderNodeBsdfPrincipled')
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    n1 = nt.nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 7; n1.inputs['Detail'].default_value = 6          # arrugas anchas
+    n2 = nt.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 220; n2.inputs['Detail'].default_value = 2        # grano de cuero
+    for n in (n1, n2): nt.links.new(geo.outputs['Position'], n.inputs['Vector'])
+    add = nt.nodes.new('ShaderNodeMath'); add.operation = 'ADD'; nt.links.new(n1.outputs['Fac'], add.inputs[0]); nt.links.new(n2.outputs['Fac'], add.inputs[1]); add.inputs[1].default_value = 0.0
+    nt.links.new(n2.outputs['Fac'], add.inputs[1])
+    bm = nt.nodes.new('ShaderNodeBump'); bm.inputs['Strength'].default_value = bump; bm.inputs['Distance'].default_value = 0.02
+    nt.links.new(add.outputs[0], bm.inputs['Height']); nt.links.new(bm.outputs['Normal'], bs.inputs['Normal'])
+    ramp = nt.nodes.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].color = hexc(color); ramp.color_ramp.elements[1].color = hexc('#7a5030')
+    nt.links.new(n1.outputs['Fac'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], bs.inputs['Base Color'])
+    bs.inputs['Roughness'].default_value = rough
+    if 'Coat Weight' in bs.inputs: bs.inputs['Coat Weight'].default_value = 0.25
+    nt.links.new(bs.outputs['BSDF'], out.inputs['Surface'])
+    _mats[name] = m
+    return m
+
+def wire_curve(name, pts, radius=0.012, mat=None):
+    """Cable como curva con bisel (catenaria entre puntos)."""
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = radius; cu.bevel_resolution = 1
+    sp = cu.splines.new('POLY'); sp.points.add(len(pts) - 1)
+    for i, p in enumerate(pts): sp.points[i].co = (p[0], p[1], p[2], 1.0)
+    ob = bpy.data.objects.new(name, cu)
+    if mat: ob.data.materials.append(mat)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+def catenary(a, b, sag=0.5, n=14):
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        pts.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t - 4 * sag * t * (1 - t)))
+    return pts
