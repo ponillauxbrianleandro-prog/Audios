@@ -14,12 +14,13 @@ LIGHT /= np.linalg.norm(LIGHT)
 class FurRegion:
     def __init__(self, seed, n, profile, length, width=(1.0, 1.8), stops=None, gk=0.4,
                  curl=0.35, edge=0.28, under=0.40, outward=0.7, rest_down=(0.0, 1.0),
-                 rest_axis=None, flex=1.0, ttrange=(0, 1)):
+                 rest_axis=None, flex=1.0, ttrange=(0, 1), radial=None):
         rng = np.random.default_rng(seed)
         self.n = n
         self.profile = profile
         self.stops = np.array(stops, dtype=float)
         self.gk, self.outward, self.flex = gk, outward, flex
+        self.radial = radial          # None, o t del eje desde el cual el pelo sale en forma radial (caras de frente)
         self.t = rng.uniform(ttrange[0], ttrange[1], n)
         s = rng.uniform(-1, 1, n)
         e = rng.random(n) < edge
@@ -81,6 +82,11 @@ class FurRegion:
         w = self.profile(t) * scale
         base = A + np.outer(t, ax) + np.outer(s * w, nv)
         d = u[None, :] + nv[None, :] * ((0.0 + self.gk * (0.35 + 0.5 * s)) + self.jit * 0.5)[:, None]
+        if self.radial is not None:
+            rd = base - (A + ax * self.radial)
+            rd = rd / np.maximum(np.linalg.norm(rd, axis=1), 1e-6)[:, None]
+            d = d * 0.25 + rd * 0.75
+            d = d / np.linalg.norm(d, axis=1)[:, None]
         clump = vnoise(base[:, 0] / 13.0, base[:, 1] / 13.0, 3) - 0.5
         clump2 = vnoise(base[:, 0] / 38.0 + 7, base[:, 1] / 38.0, 5) - 0.5
         d = d + nv[None, :] * (clump * 0.9 + clump2 * 0.6)[:, None]
