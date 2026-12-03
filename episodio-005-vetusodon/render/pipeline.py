@@ -126,7 +126,10 @@ class Pipeline:
         pl = self.planos[i]
         img = self._crudo(pl, t)
         fz = FUERZA_LIB if pl["modo"] in ("libreta", "info") else gradiente.FUERZA
-        return gradiente.grade(img, pl["paleta"], pl["luz"], pl["clima"], t=pl["t0"] + t, fuerza=fz, norm=self._norma(i))
+        pal, luz = pl["paleta"], pl["luz"]
+        if pl["esc"] == "03" and self._mod("intro") and pl["t_rel"] + t >= self._mod("intro").T_COLOR:   # corte seco del gris del libro al color pleno
+            pal, luz = "verde", "mañana"
+        return gradiente.grade(img, pal, luz, pl["clima"], t=pl["t0"] + t, fuerza=fz, norm=self._norma(i))
 
     # ------------------------------------------------------------------ cuadro final
     def _grande(self, img):
@@ -170,6 +173,8 @@ class Pipeline:
         if pl["modo"] == "gag" and self._mod("gag_v5"):
             ga = self._mod("gag_v5")
             img = ga.superponer(img, t_esc - ga.T_INICIO_ESC(esc), self)
+        if pl["modo"] == "intro" and self._mod("intro"):
+            img = self._mod("intro").superponer(img, pl, t_esc, self)
         ov = self._mod("overlays")
         if ov and esc["globos"]:
             n = len(esc["globos"])
