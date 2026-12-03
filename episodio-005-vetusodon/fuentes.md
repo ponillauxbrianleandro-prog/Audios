@@ -78,3 +78,13 @@ Todo lo marcado **[C]** se verificó contra fuente en esta pasada (resúmenes/ab
 - **[I] Clima/latitud:** la cuenca estaba en latitudes altas del sur; paleosuelos de la parte alta de la zona sugieren clima estacional, frío y húmedo (Gastaldo y col.), aunque estudios de 2020 discuten la tendencia a aridez. El guion dice «estaciones bien marcadas»; se retira la «escarcha».
 - **Política de globos (decisión del autor, 03/12/2026):** los científicos vivos muestran solo `DATO[...]` (datos reales o paráfrasis de lo que publicaron) con sello «recreación ilustrada» o `CITA[...]` textual real; las bromas inventadas (`GLOBO[...]`) son solo de Owen (†1892).
 - **Pendiente antes de publicar:** cotejar el PDF completo de Abdala et al. 2019 (medidas, formaciones), el área de la provincia de Buenos Aires, y la lista de autores de PNAS 2021 para la atribución en pantalla.
+
+---
+## Adenda v5 · láminas, intro y escenas nuevas (03/12/2026)
+- **[C] Burj Khalifa:** 828 m (comparación de altura en lámina). **[C] Dimetrodon:** ~290 Ma (rótulo de lámina; mismo dato que la adenda v4).
+- **[I] Intro (esc. 01–03):** «252.000.000 de años» = fin del Pérmico (252 Ma, estándar); territorio de la cuenca como polígono comparado con Argentina y «un kilómetro de lava» = cuenta propia de la adenda v4. Se rotulan como comparación, no como medición.
+- **[C] «6.700 especies»** de mamíferos actuales → 6.791 (Mammal Diversity Database), redondeado hacia abajo en la voz.
+- **[C] Provincia de Buenos Aires ≈ 307.571 km²** (dato oficial común; cotejar con IGN) → 600.000 km² ≈ 2 veces.
+- **Científicos en el hotel final:** caricaturas **ficticias** (sin parecido facial calcado); cada globo/rótulo es dato real o paráfrasis de lo publicado; las bromas se limitan a Owen (†1892), con sello «recreación ilustrada».
+- **Narrador humano:** personaje original (asset guardado, no aparece en este episodio).
+- **Pendiente antes de publicar:** igual que en la adenda v4 (PDF completo Abdala et al. 2019, área de Buenos Aires, autores de PNAS 2021).
