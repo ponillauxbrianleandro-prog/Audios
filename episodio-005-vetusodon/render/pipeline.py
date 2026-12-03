@@ -31,7 +31,7 @@ NORM_LIB = (0.05, 0.92)
 CAPITULOS = {"04": (1, "Lo que quedó en el cajón"), "08": (2, "Quién era Vetusodon"), "11": (3, "Un día en el Karoo"),
              "17": (4, "Lo que dicen los huesos"), "25": (5, "Los vecinos del valle"), "28": (6, "El peor día de la historia"),
              "33": (7, "Lo que nos dejó")}
-GLOBO_DUR = 4.4
+GLOBO_DUR = 5.4
 NORM_JSON = AQUI / "norm_planos.json"
 
 

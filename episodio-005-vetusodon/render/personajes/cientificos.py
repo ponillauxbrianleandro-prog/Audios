@@ -412,7 +412,8 @@ def busto(quien, expr="neutral", fase=0.0, h_px=420, hab=0.0, pal=None, espejo=F
     if quien == "Owen":
         import owen as OW
         from PIL import Image
-        im = OW.owen("sorprendido" if expr == "asombro" else ("pensativo" if expr == "concentrado" else "neutral"), "busto", fase, pal or "ambar", h_px, hab)
+        ex = expr if expr in OW.NOMBRES else ("sorprendido" if expr == "asombro" else ("pensativo" if expr == "concentrado" else "neutral"))
+        im = OW.owen(ex, "busto", fase, pal or "ambar", h_px, hab)
         a = np.array(im.convert("RGBA"))
         return a[:, ::-1].copy() if espejo else a
     surf = _surf(1000, 1250)
