@@ -339,15 +339,15 @@ def cabeza(c, quien, expr="neutral", fase=0.0, hab=0.0, mirada=None):
 
 
 # ------------------------------------------------------------------ ropa (busto y cuerpo)
-def _torso_pts(P, ancho=1.0, y0=240):
+def _torso_pts(P, ancho=1.0, y0=240, largo=420):
     a = ancho
-    return [(-250 * a, y0 + 40), (-230 * a, y0 - 10), (-150 * a, y0 - 40), (-60, y0 - 30), (100, y0 - 28), (200 * a, y0 - 36), (268 * a, y0 + 10), (292 * a, y0 + 110), (300 * a, y0 + 420), (-300 * a, y0 + 420), (-280 * a, y0 + 120)]
+    return [(-250 * a, y0 + 40), (-230 * a, y0 - 10), (-150 * a, y0 - 40), (-60, y0 - 30), (100, y0 - 28), (200 * a, y0 - 36), (268 * a, y0 + 10), (292 * a, y0 + 110), (300 * a, y0 + largo), (-300 * a, y0 + largo), (-280 * a, y0 + 120)]
 
 
-def _ropa(c, quien, resp=0.0, y0=240, ancho=1.0):
+def _ropa(c, quien, resp=0.0, y0=240, ancho=1.0, largo=420):
     P = PERSONAS[quien]
     cam, rp, rp2 = P["camisa"], P["ropa"], P["ropa2"]
-    torso = path_de(_torso_pts(P, ancho, y0), n=8)
+    torso = path_de(_torso_pts(P, ancho, y0, largo), n=8)
     _vol(c, torso, rp, r=520, borde=6.0, centro=(-120, y0 + 20), osc=0.5)
     # cuello de camisa y V
     v = path_de([(-62, y0 - 30), (-10, y0 + 90), (36, y0 + 44), (100, y0 - 30)], closed=True, n=6)

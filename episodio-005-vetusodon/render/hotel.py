@@ -1,0 +1,665 @@
+#!/usr/bin/env python3
+"""Escena final (36): el hotel de los científicos, en corte, de noche temprano.
+
+Edificio escalonado de 5 habitaciones sobre pasto; un científico por cuarto con su reposo propio:
+  0 Rubidge  lee con los pies sobre una silla junto a la fogata (hogar de piedra)
+  1 Smith    las manos sobre una mesa mirando un mapa; la bolsa de explorador a la derecha de su pierna derecha
+  2 Abdala   dibuja y descarta hojas (el trazo del lápiz sigue el dibujo, apenas visible)
+  3 Gaetano  mide un cráneo con calibre
+  4 Owen     anota y gruñe (asset pintado de biblioteca/owen.py)
+y, abajo a la derecha, la casita del perro con la mascota durmiendo. Cada plano es un recorrido de cámara ≤ 4 s.
+
+  frame(pl, t, W, H, pipe) -> float32 RGB (H, W, 3)
+"""
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import skia
+
+AQUI = Path(__file__).resolve().parent
+sys.path.insert(0, str(AQUI))
+sys.path.insert(0, str(AQUI / "personajes"))
+sys.path.insert(0, str(AQUI.parent / "biblioteca"))
+import cientificos as CI  # noqa: E402
+
+CW, CH = 2560, 1440
+RW, RH = 380, 300
+SX, SY = 400, 150
+X0, YB0 = 200, 1110
+SUELO = 1135                                           # línea del pasto
+S = 0.28                                               # escala del científico (unidades de cabeza → px)
+LINEA = (40, 24, 20)
+ROOMS = [dict(x=X0 + k * SX, yb=YB0 - k * SY) for k in range(5)]
+PUERTO = (2290, SUELO)                                 # casita del perro
+
+# cámara por plano de la escena 36: (cx, cy, zoom) inicio → fin
+def _centro(k):
+    r = ROOMS[k]
+    return (r["x"] + RW / 2, r["yb"] - RH / 2 + 5)
+
+
+CAMARAS = [
+    ((1230, 740, 1.06), (1260, 730, 1.12)),                                            # 0 gran angular del hotel
+    ((_centro(0)[0] - 40, _centro(0)[1], 3.00), (_centro(0)[0] + 10, _centro(0)[1], 3.35)),   # 1 Rubidge
+    ((_centro(1)[0] + 30, _centro(1)[1], 3.30), (_centro(1)[0] - 20, _centro(1)[1], 3.00)),   # 2 Smith
+    ((_centro(2)[0], _centro(2)[1], 3.05), (_centro(2)[0] + 30, _centro(2)[1], 3.40)),        # 3 Abdala
+    ((_centro(3)[0] - 20, _centro(3)[1], 3.30), (_centro(3)[0] + 30, _centro(3)[1], 3.05)),   # 4 Gaetano
+    ((_centro(4)[0], _centro(4)[1], 3.00), (_centro(4)[0] - 30, _centro(4)[1], 3.30)),        # 5 Owen
+    ((PUERTO[0] - 60, PUERTO[1] - 70, 3.40), (PUERTO[0] - 20, PUERTO[1] - 80, 3.10)),         # 6 casita del perro
+    ((1450, 800, 1.38), (1150, 740, 1.12)),                                            # 7 plano general final (se aleja)
+]
+
+
+def _p(col, a=255, **kw):
+    return skia.Paint(AntiAlias=True, Color=skia.Color(int(col[0]), int(col[1]), int(col[2]), int(a)), **kw)
+
+
+def _tr(w, col=LINEA, a=255):
+    return skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=w, Color=skia.Color(int(col[0]), int(col[1]), int(col[2]), int(a)),
+                      StrokeCap=skia.Paint.kRound_Cap, StrokeJoin=skia.Paint.kRound_Join)
+
+
+def caja(c, x, y, w, h, col, r=0, borde=3.0, sombra=False):
+    rr = skia.Rect(x, y, x + w, y + h)
+    if r:
+        c.drawRoundRect(rr, r, r, _p(col))
+        if borde:
+            c.drawRoundRect(rr, r, r, _tr(borde))
+    else:
+        c.drawRect(rr, _p(col))
+        if borde:
+            c.drawRect(rr, _tr(borde))
+
+
+def degrade(c, x, y, w, h, c0, c1, horizontal=False):
+    sh = skia.GradientShader.MakeLinear([skia.Point(x, y), skia.Point(x + (w if horizontal else 0), y + (0 if horizontal else h))],
+                                        [skia.Color(*c0), skia.Color(*c1)], [0.0, 1.0])
+    c.drawRect(skia.Rect(x, y, x + w, y + h), skia.Paint(AntiAlias=True, Shader=sh))
+
+
+def brillo(c, x, y, r, col, a, a2=0):
+    sh = skia.GradientShader.MakeRadial(skia.Point(x, y), r, [skia.Color(col[0], col[1], col[2], int(a)), skia.Color(col[0], col[1], col[2], int(a2))], [0.0, 1.0])
+    c.drawCircle(x, y, r, skia.Paint(AntiAlias=True, Shader=sh))
+
+
+# =================================================================== fondo estático (se graba una vez)
+def _fondo():
+    rec = skia.PictureRecorder()
+    c = rec.beginRecording(CW, CH)
+    degrade(c, 0, 0, CW, SUELO, (30, 24, 62), (232, 138, 84))                       # cielo de atardecer
+    rng = np.random.default_rng(3)
+    for _ in range(70):                                                              # estrellas
+        c.drawCircle(rng.uniform(0, CW), rng.uniform(0, 520), rng.uniform(1.2, 2.8), _p((255, 244, 214), rng.integers(120, 240)))
+    brillo(c, 2000, 1060, 640, (255, 170, 96), 120)
+    for i, (hx, hh, col) in enumerate([(300, 220, (66, 46, 82)), (1100, 300, (58, 40, 76)), (1900, 240, (62, 44, 80))]):   # colinas lejanas
+        p = skia.Path()
+        p.moveTo(hx - 900, SUELO)
+        p.cubicTo(hx - 500, SUELO - hh * 1.3, hx + 500, SUELO - hh * 1.3, hx + 900, SUELO)
+        c.drawPath(p, _p(col))
+    degrade(c, 0, SUELO - 40, CW, CH - SUELO + 40, (76, 104, 58), (28, 52, 36))        # pasto
+    for _ in range(420):
+        x, y = rng.uniform(0, CW), rng.uniform(SUELO, CH)
+        c.drawLine(x, y, x + rng.uniform(-6, 6), y - rng.uniform(10, 26), _tr(2.4, (96 + rng.integers(0, 40), 140 + rng.integers(0, 40), 70), 200))
+    # --- edificio escalonado: base de ladrillo bajo cada cuarto (la parte que no da a la vista) y cuerpo de cada habitación
+    for k, r in enumerate(ROOMS):
+        x, yb = r["x"], r["yb"]
+        if yb < SUELO - 10:
+            caja(c, x - 10, yb, RW + 20, SUELO - yb + 12, (122, 82, 66), borde=3.5)
+            for j in range(int((SUELO - yb) // 26) + 1):
+                yy = yb + 26 * (j + 1)
+                c.drawLine(x - 10, yy, x + RW + 10, yy, _tr(2.2, (80, 52, 42), 180))
+                for q in range(int(RW // 52) + 1):
+                    off = 26 if j % 2 else 0
+                    c.drawLine(x + off + q * 52, yy - 26, x + off + q * 52, yy, _tr(2.2, (80, 52, 42), 150))
+    for k, r in enumerate(ROOMS):
+        _cuarto(c, k, r)
+    # techo y letrero sobre el cuarto más alto
+    r = ROOMS[4]
+    tech = skia.Path()
+    tech.moveTo(r["x"] - 30, r["yb"] - RH)
+    tech.lineTo(r["x"] + RW / 2, r["yb"] - RH - 110)
+    tech.lineTo(r["x"] + RW + 30, r["yb"] - RH)
+    tech.close()
+    c.drawPath(tech, _p((120, 54, 52)))
+    c.drawPath(tech, _tr(4))
+    caja(c, r["x"] + RW / 2 - 120, r["yb"] - RH - 210, 240, 70, (232, 214, 170), r=8, borde=4)
+    f = skia.Font(skia.Typeface.MakeFromFile(str(AQUI / "fuentes" / "Caveat.ttf")), 62)
+    f.setEmbolden(True)
+    w = f.measureText("HOTEL")
+    c.drawString("HOTEL", r["x"] + RW / 2 - w / 2, r["yb"] - RH - 158, f, _p((60, 30, 28)))
+    for k in range(4):                                                               # cornisas entre cuartos
+        r = ROOMS[k]
+        caja(c, r["x"] - 12, r["yb"] - RH - 14, RW + 24, 16, (112, 78, 64), borde=3)
+    _casita(c)
+    return rec.finishRecordingAsPicture()
+
+
+def _cuarto(c, k, r):
+    x, yb = r["x"], r["yb"]
+    y = yb - RH
+    paleta = [((196, 168, 128), (150, 112, 82)), ((178, 188, 160), (132, 118, 84)), ((200, 170, 160), (140, 100, 80)), ((172, 186, 196), (120, 108, 92)),
+              ((206, 186, 150), (146, 106, 78))][k]
+    caja(c, x, y, RW, RH, paleta[0], borde=5)
+    for q in range(0, RW, 38):                                                       # papel pintado a rayas
+        c.drawRect(skia.Rect(x + q, y, x + q + 16, yb), _p(oscuro(paleta[0], 0.93), 255))
+    degrade(c, x, y, RW, RH * 0.7, (0, 0, 0, 60), (0, 0, 0, 0))
+    caja(c, x, yb - 26, RW, 26, paleta[1], borde=3.5)                                # piso
+    for q in range(0, RW, 64):
+        c.drawLine(x + q, yb - 26, x + q, yb, _tr(2, (70, 48, 36), 160))
+    caja(c, x, yb - 36, RW, 12, oscuro(paleta[1], 0.8), borde=2.5)                   # zócalo
+    # ventana (el cielo de atardecer entra por ella)
+    wx, wy, ww, wh = x + (RW - 120 if k % 2 == 0 else 28), y + 36, 92, 108
+    degrade(c, wx, wy, ww, wh, (44, 36, 86), (244, 150, 90))
+    c.drawLine(wx + ww / 2, wy, wx + ww / 2, wy + wh, _tr(4))
+    c.drawLine(wx, wy + wh / 2, wx + ww, wy + wh / 2, _tr(4))
+    c.drawRect(skia.Rect(wx, wy, wx + ww, wy + wh), _tr(5))
+    cort = skia.Path()
+    cort.moveTo(wx - 16, wy - 8)
+    cort.cubicTo(wx + 22, wy + 40, wx + 12, wy + 80, wx - 12, wy + wh + 14)
+    cort.lineTo(wx - 22, wy + wh + 14)
+    cort.close()
+    c.drawPath(cort, _p((142, 56, 62)))
+    c.drawPath(cort, _tr(3))
+    # lámpara colgante con luz tibia
+    lx = x + RW * (0.5 if k not in (1,) else 0.62)
+    c.drawLine(lx, y, lx, y + 52, _tr(3))
+    pan = skia.Path()
+    pan.moveTo(lx - 28, y + 76)
+    pan.lineTo(lx - 12, y + 52)
+    pan.lineTo(lx + 12, y + 52)
+    pan.lineTo(lx + 28, y + 76)
+    pan.close()
+    c.drawPath(pan, _p((226, 190, 96)))
+    c.drawPath(pan, _tr(3))
+    brillo(c, lx, y + 90, 210, (255, 214, 130), 150)
+    _muebles_fondo(c, k, r)
+
+
+def oscuro(a, k=0.62):
+    return tuple(v * k for v in a)
+
+
+def _muebles_fondo(c, k, r):
+    x, yb = r["x"], r["yb"]
+    if k == 0:                                                                       # hogar de piedra a la derecha, estante con libros a la izquierda, banquito
+        caja(c, x + 262, yb - 150, 110, 124, (126, 118, 110), r=6, borde=4)
+        for q in range(3):
+            for j in range(4):
+                c.drawLine(x + 262 + j * 28, yb - 150 + q * 40, x + 262 + j * 28, yb - 110 + q * 40, _tr(2, (70, 66, 62), 160))
+        c.drawRoundRect(skia.Rect(x + 284, yb - 126, x + 350, yb - 30), 30, 30, _p((24, 16, 14)))
+        c.drawRect(skia.Rect(x + 256, yb - 158, x + 380, yb - 144), _p((96, 76, 62)))
+        caja(c, x + 30, yb - 250, 120, 14, (100, 70, 52), borde=3)
+        for q in range(7):
+            caja(c, x + 36 + q * 15, yb - 250 - 38 - (q % 3) * 6, 12, 38 + (q % 3) * 6, [(150, 60, 56), (60, 90, 120), (190, 160, 70), (80, 110, 70)][q % 4], borde=2)
+        caja(c, x + 196, yb - 62, 70, 36, (116, 74, 58), r=5, borde=3.5)             # banco para los pies
+    elif k == 1:                                                                     # mesa con mapa a la derecha; sombrero en una percha
+        caja(c, x + 308, yb - 260, 12, 12, (120, 90, 60), borde=2)
+        hat = skia.Path()
+        hat.addOval(skia.Rect(x + 290, yb - 252, x + 346, yb - 238))
+        c.drawPath(hat, _p((176, 150, 96)))
+        c.drawPath(hat, _tr(3))
+        c.drawRoundRect(skia.Rect(x + 302, yb - 276, x + 334, yb - 246), 10, 10, _p((190, 164, 108)))
+        c.drawRoundRect(skia.Rect(x + 302, yb - 276, x + 334, yb - 246), 10, 10, _tr(3))
+    elif k == 2:                                                                     # tintero y cuadros de dibujos en la pared
+        caja(c, x + 24, yb - 250, 78, 58, (236, 226, 196), borde=3)
+        c.drawLine(x + 36, yb - 206, x + 90, yb - 236, _tr(3, (60, 50, 50)))
+        caja(c, x + 112, yb - 262, 54, 66, (236, 226, 196), borde=3)
+        c.drawCircle(x + 139, yb - 230, 14, _tr(3, (60, 50, 50)))
+    elif k == 3:                                                                     # estantería con frascos y huesos
+        caja(c, x + 24, yb - 250, 124, 12, (100, 70, 52), borde=3)
+        caja(c, x + 24, yb - 190, 124, 12, (100, 70, 52), borde=3)
+        for q in range(4):
+            caja(c, x + 34 + q * 28, yb - 288 + 38, 20, 44, (180, 210, 196), r=6, borde=2.5)
+            CIHueso(c, x + 40 + q * 28, yb - 205, 44, 16 * (q - 1.5))
+    elif k == 4:                                                                     # biblioteca grande y reloj
+        caja(c, x + 22, yb - 290, 120, 262, (96, 66, 52), borde=4)
+        for j in range(4):
+            c.drawLine(x + 22, yb - 290 + 66 * j, x + 142, yb - 290 + 66 * j, _tr(3))
+            for q in range(7):
+                caja(c, x + 28 + q * 16, yb - 290 + 66 * j + 14, 13, 50 - (q % 3) * 6, [(150, 60, 56), (60, 80, 100), (190, 160, 70), (90, 110, 70)][q % 4], borde=2)
+        c.drawCircle(x + 330, yb - 240, 30, _p((236, 226, 196)))
+        c.drawCircle(x + 330, yb - 240, 30, _tr(4))
+        c.drawLine(x + 330, yb - 240, x + 330, yb - 262, _tr(3))
+        c.drawLine(x + 330, yb - 240, x + 344, yb - 236, _tr(3))
+
+
+def CIHueso(c, x, y, L, rot):
+    c.save()
+    c.translate(x, y)
+    c.rotate(rot)
+    c.drawLine(-L / 2, 0, L / 2, 0, _tr(9))
+    c.drawLine(-L / 2, 0, L / 2, 0, _tr(5.5, (240, 232, 208)))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            c.drawCircle(sx * L / 2, sy * 4, 5, _p((240, 232, 208)))
+    c.restore()
+
+
+def _casita(c):
+    x, y = PUERTO
+    # sombra y casita de madera
+    brillo(c, x, y + 8, 200, (0, 0, 0), 100)
+    caja(c, x - 130, y - 150, 260, 150, (150, 104, 66), borde=5)
+    for q in range(1, 6):
+        c.drawLine(x - 130 + q * 43, y - 150, x - 130 + q * 43, y, _tr(2.4, (90, 60, 40), 170))
+    tech = skia.Path()
+    tech.moveTo(x - 160, y - 150)
+    tech.lineTo(x, y - 250)
+    tech.lineTo(x + 160, y - 150)
+    tech.close()
+    c.drawPath(tech, _p((140, 52, 50)))
+    c.drawPath(tech, _tr(5))
+    for q in range(1, 5):
+        c.drawLine(x - 160 + q * 32 + 20, y - 150 - q * 4, x - 20 + q * 5, y - 235 + q * 8, _tr(2.4, (90, 36, 34), 150))
+    arco = skia.Path()
+    arco.moveTo(x - 70, y)
+    arco.lineTo(x - 70, y - 84)
+    arco.cubicTo(x - 70, y - 150, x + 70, y - 150, x + 70, y - 84)
+    arco.lineTo(x + 70, y)
+    arco.close()
+    c.drawPath(arco, _p((30, 20, 18)))
+    c.drawPath(arco, _tr(5))
+    f = skia.Font(skia.Typeface.MakeFromFile(str(AQUI / "fuentes" / "Caveat.ttf")), 38)
+    f.setEmbolden(True)
+    c.drawString("dulce hogar", x - f.measureText("dulce hogar") / 2, y - 158, f, _p((236, 220, 180)))
+
+
+_FONDO = None
+
+
+# =================================================================== figuras y utilería animada
+def _brazo(c, P, hombro, mano, lado, w=(82, 64)):
+    codo = CI._ik(hombro, mano, 190, 205, lado)
+    CI._tubo(c, hombro, tuple(codo), w[0], w[1] * 1.02, P["ropa"], borde=5)
+    CI._tubo(c, tuple(codo), mano, w[1] * 1.02, w[1] * 0.78, P["ropa"], borde=5)
+    pm = skia.Path()
+    pm.addOval(skia.Rect(mano[0] - 44, mano[1] - 36, mano[0] + 44, mano[1] + 38))
+    CI._vol(c, pm, P["piel"], r=90, borde=5)
+
+
+def _cientifico(c, quien, x, y, fase, t, pose, expr="neutral", hab=0.0, rot=0.0, esc=S, espejo=False, largo=420):
+    """Dibuja a la persona con la cabeza en (x, y) (px del mundo). `pose` trae mano_i/mano_d en COORDENADAS DEL MUNDO (px) y la mirada."""
+    P = CI.PERSONAS[quien]
+    resp = math.sin(2 * math.pi * fase)
+    ca, sa = math.cos(math.radians(-rot)), math.sin(math.radians(-rot))
+
+    def local(w):
+        dx, dy = (w[0] - x) / esc, (w[1] - y) / esc
+        return (dx * ca - dy * sa, dx * sa + dy * ca)
+
+    c.save()
+    c.translate(x, y)
+    c.scale(esc * (-1 if espejo else 1), esc)
+    c.rotate(rot)
+    c.save()
+    c.translate(0, 4 * resp)
+    CI._ropa(c, quien, resp, y0=240, largo=largo)
+    for lado, k in ((-1, "mano_i"), (1, "mano_d")):
+        if pose.get(k) is not None:
+            hombro = (-195, 280) if lado < 0 else (178, 280)
+            _brazo(c, P, hombro, local(pose[k]), lado)
+    c.restore()
+    CI.cabeza(c, quien, expr, fase, hab, pose.get("mirada"))
+    c.restore()
+
+
+def _llama(c, x, y, t, s=1.0):
+    brillo(c, x, y - 30 * s, 190 * s, (255, 150, 60), 140)
+    for q, (wd, hh, col) in enumerate([(46, 74, (240, 90, 40)), (34, 58, (252, 160, 50)), (20, 40, (255, 232, 130))]):
+        ph = t * (7.0 + q * 2.3) + q * 1.7
+        c.save()
+        c.translate(x, y)
+        c.scale(s, s)
+        p = skia.Path()
+        h = hh * (1 + 0.14 * math.sin(ph))
+        p.moveTo(-wd / 2, 0)
+        p.cubicTo(-wd * 0.6 + 6 * math.sin(ph * 1.3), -h * 0.55, -wd * 0.1, -h * 0.7, 6 * math.sin(ph), -h)
+        p.cubicTo(wd * 0.2, -h * 0.7, wd * 0.6 + 6 * math.sin(ph * 1.1), -h * 0.5, wd / 2, 0)
+        p.close()
+        c.drawPath(p, _p(col, 235))
+        c.restore()
+    rng = np.random.default_rng(int(t * 6) % 97)
+    for _ in range(3):                                                              # chispas
+        u = (t * 1.3 + rng.random()) % 1.0
+        c.drawCircle(x + rng.uniform(-30, 30) * s, y - 40 * s - u * 120 * s, 3.2 * (1 - u), _p((255, 214, 120), int(255 * (1 - u))))
+
+
+def _hoja_papel(c, x, y, w, h, rot=0.0, a=255, rayas=True):
+    c.save()
+    c.translate(x, y)
+    c.rotate(rot)
+    c.drawRect(skia.Rect(-w / 2, -h / 2, w / 2, h / 2), _p((244, 236, 212), a))
+    c.drawRect(skia.Rect(-w / 2, -h / 2, w / 2, h / 2), _tr(2.4, LINEA, a))
+    if rayas:
+        for q in range(1, 5):
+            c.drawLine(-w / 2 + 4, -h / 2 + q * h / 5, w / 2 - 4, -h / 2 + q * h / 5, _tr(1.2, (160, 140, 110), int(a * 0.6)))
+    c.restore()
+
+
+def _mesa(c, x0, x1, ytop, alto=96, col=(128, 86, 62)):
+    caja(c, x0, ytop, x1 - x0, 14, oscuro(col, 1.12), borde=3.5)
+    caja(c, x0 + 10, ytop + 14, 10, alto - 14, col, borde=3)
+    caja(c, x1 - 20, ytop + 14, 10, alto - 14, col, borde=3)
+
+
+# ---- cuarto 0: Rubidge
+def _r0(c, t):
+    r = ROOMS[0]
+    x, yb = r["x"], r["yb"]
+    fase = (t / 2.8) % 1.0
+    _llama(c, x + 317, yb - 34, t, 1.05)
+    # sillón (cuerpo) y respaldo
+    caja(c, x + 18, yb - 140, 104, 118, (136, 70, 66), r=16, borde=4)
+    caja(c, x + 28, yb - 70, 150, 44, (150, 80, 74), r=14, borde=4)
+    c.save()
+    c.translate(x + 82, yb - 160)
+    P = CI.PERSONAS["Rubidge"]
+    # cuerpo: tronco inclinado hacia atrás, muslo horizontal, pierna estirada hasta el banquito
+    s = S
+    hip = (x + 90, yb - 78)
+    knee = (x + 190, yb - 82)
+    foot = (x + 240, yb - 66)
+    c.restore()
+    CI._tubo(c, hip, knee, 40, 34, (92, 74, 60), borde=4)
+    CI._tubo(c, knee, foot, 34, 28, (92, 74, 60), borde=4)
+    zap = skia.Path()
+    zap.addRoundRect(skia.Rect(foot[0] - 6, foot[1] - 18, foot[0] + 40, foot[1] + 10), 8, 8)
+    c.drawPath(zap, _p((54, 38, 32)))
+    c.drawPath(zap, _tr(3.5))
+    # libro abierto sostenido con ambas manos
+    pose = dict(mano_i=(x + 92, yb - 126), mano_d=(x + 170, yb - 126), mirada=(0.2, 0.55))
+    _cientifico(c, "Rubidge", x + 108, yb - 218, fase, t, pose, "concentrado", rot=-3, esc=S)
+    bx, by = x + 128, yb - 142
+    c.save()
+    c.translate(bx, by)
+    c.rotate(-14)
+    c.drawRoundRect(skia.Rect(-44, -28, 44, 28), 3, 3, _p((120, 56, 54)))
+    c.drawRoundRect(skia.Rect(-44, -28, 44, 28), 3, 3, _tr(3))
+    giro = (t % 4.2) / 4.2
+    c.drawRect(skia.Rect(-40, -24, -1, 24), _p((244, 236, 212)))
+    c.drawRect(skia.Rect(1, -24, 40, 24), _p((244, 236, 212)))
+    for q in range(1, 5):
+        c.drawLine(-36, -24 + q * 9, -6, -24 + q * 9, _tr(1.4, (150, 130, 100), 170))
+        c.drawLine(6, -24 + q * 9, 36, -24 + q * 9, _tr(1.4, (150, 130, 100), 170))
+    if giro > 0.88:                                                                 # pasa la hoja
+        u = (giro - 0.88) / 0.12
+        w = 38 * math.cos(u * math.pi)
+        c.drawRect(skia.Rect(min(0, w), -24, max(0, w), 24), _p((250, 244, 224)))
+        c.drawRect(skia.Rect(min(0, w), -24, max(0, w), 24), _tr(1.6, LINEA))
+    c.restore()
+    # mano del libro encima
+    for xx in (bx - 38, bx + 38):
+        pm = skia.Path()
+        pm.addOval(skia.Rect(xx - 11, by + 4, xx + 11, by + 26))
+        CI._vol(c, pm, P["piel"], r=40, borde=3)
+
+
+# ---- cuarto 1: Smith
+def _r1(c, t):
+    r = ROOMS[1]
+    x, yb = r["x"], r["yb"]
+    fase = (t / 3.0 + 0.2) % 1.0
+    P = CI.PERSONAS["Smith"]
+    # bolsa de explorador (a la derecha de la pierna derecha: queda entre sus piernas y la mesa)
+    px_, hy = x + 156, yb - 26
+    # piernas (el tronco termina en la cintura; los pantalones y las botas se ven)
+    cin = yb - 86
+    CI._tubo(c, (x + 100, cin), (x + 96, yb - 26), 34, 28, (106, 90, 62), borde=4)
+    CI._tubo(c, (x + 134, cin), (x + 142, yb - 26), 34, 28, (122, 104, 72), borde=4)
+    for xx in (x + 96, x + 142):
+        bt = skia.Path()
+        bt.addRoundRect(skia.Rect(xx - 16, yb - 38, xx + 28, yb - 22), 6, 6)
+        c.drawPath(bt, _p((66, 44, 32)))
+        c.drawPath(bt, _tr(3.5))
+    bolsa = skia.Path()
+    bolsa.addRoundRect(skia.Rect(px_ + 8, hy - 62, px_ + 78, hy + 4), 14, 14)
+    c.drawPath(bolsa, _p((146, 96, 56)))
+    c.drawPath(bolsa, _tr(4))
+    c.drawRoundRect(skia.Rect(px_ + 14, hy - 62, px_ + 72, hy - 36), 10, 10, _p((124, 80, 46)))
+    c.drawRoundRect(skia.Rect(px_ + 14, hy - 62, px_ + 72, hy - 36), 10, 10, _tr(3))
+    c.drawLine(px_ + 43, hy - 44, px_ + 43, hy - 28, _tr(5, (220, 190, 100)))
+    c.drawLine(px_ + 22, hy - 62, px_ + 24, hy - 78, _tr(5, (80, 56, 36)))
+    c.drawLine(px_ + 66, hy - 62, px_ + 62, hy - 78, _tr(5, (80, 56, 36)))
+    c.drawLine(px_ + 24, hy - 78, px_ + 62, hy - 78, _tr(5, (80, 56, 36)))
+    # tronco inclinado hacia la mesa; manos apoyadas sobre el mapa
+    lean = 16 + 1.4 * math.sin(2 * math.pi * fase)
+    pose = dict(mano_i=(x + 206, yb - 110), mano_d=(x + 252, yb - 110), mirada=(0.3, 0.75))
+    _cientifico(c, "Smith", x + 134, yb - 190, fase, t, pose, "concentrado", rot=lean, esc=S * 0.9, largo=250)
+    # mesa del mapa, delante
+    _mesa(c, x + 190, x + 372, yb - 110, 110)
+    hoja = skia.Path()
+    hoja.moveTo(x + 196, yb - 112)
+    hoja.lineTo(x + 366, yb - 112)
+    hoja.lineTo(x + 358, yb - 100)
+    hoja.lineTo(x + 204, yb - 100)
+    hoja.close()
+    c.drawPath(hoja, _p((236, 220, 176)))
+    c.drawPath(hoja, _tr(2.6))
+    c.drawLine(x + 214, yb - 106, x + 262, yb - 108, _tr(1.8, (150, 70, 60)))
+    c.drawLine(x + 262, yb - 108, x + 330, yb - 104, _tr(1.8, (60, 90, 130)))
+    c.drawCircle(x + 300, yb - 107, 4, _p((196, 46, 46)))
+    # el dedo recorre el mapa: punto brillante que se mueve despacio
+    u = (t * 0.25) % 1.0
+    c.drawCircle(x + 214 + 140 * u, yb - 106 + 2 * math.sin(u * 9), 3.0, _p((255, 236, 150, 180)))
+
+
+# ---- cuarto 2: Abdala
+def _r2(c, t):
+    r = ROOMS[2]
+    x, yb = r["x"], r["yb"]
+    P = CI.PERSONAS["Abdala"]
+    fase = (t / 2.7 + 0.35) % 1.0
+    ciclo = 3.4
+    u = (t % ciclo) / ciclo
+    # papelera a la izquierda con bollos
+    caja(c, x + 54, yb - 62, 52, 50, (120, 98, 76), r=6, borde=3.5)
+    for j, (dx, dy) in enumerate([(14, -64), (32, -66), (24, -74)]):
+        c.drawCircle(x + 54 + dx, yb - 62 + dy + 62 - 62, 11, _p((240, 232, 210)))
+        c.drawCircle(x + 54 + dx, yb - 62 + dy + 62 - 62, 11, _tr(2.2))
+    # silla
+    caja(c, x + 170, yb - 150, 14, 120, (116, 76, 58), borde=3)
+    # dibujante: mano con lápiz sigue el dibujo
+    ang = 2 * math.pi * (t / 0.9)
+    stroke_u = min(1.0, u / 0.72)
+    tx, ty = x + 262 + 14 * math.sin(ang), yb - 102 + 3 * math.cos(ang * 2)
+    if u >= 0.72:
+        v = min(1.0, (u - 0.72) / 0.14)
+        tx, ty = x + 262 - 150 * v, yb - 102 - 56 * math.sin(v * math.pi)
+        if u >= 0.86:                                                               # vuelve al dibujo
+            v2 = min(1.0, (u - 0.86) / 0.14)
+            tx, ty = x + 112 + 150 * v2, yb - 102
+    pose = dict(mano_i=(x + 214, yb - 104), mano_d=(tx, ty), mirada=(0.3, 0.7))
+    _cientifico(c, "Abdala", x + 214, yb - 214, fase, t, pose, "concentrado", rot=2, esc=S)
+    _mesa(c, x + 130, x + 330, yb - 94, 94)
+    # hoja en la mesa con el dibujo que va apareciendo
+    c.save()
+    c.translate(x + 262, yb - 100)
+    c.rotate(-4)
+    if u < 0.86:
+        _hoja_papel(c, 0, 0, 82, 16, 0, 255, rayas=False)
+        n = int(24 * stroke_u)
+        rng = np.random.default_rng(11)
+        for q in range(n):
+            a0 = rng.uniform(0, 2 * math.pi)
+            c.drawLine(-34 + 68 * q / 24, rng.uniform(-3, 3), -34 + 68 * q / 24 + rng.uniform(2, 7), rng.uniform(-3, 3), _tr(1.4, (60, 50, 60), 190))
+    c.restore()
+    # hoja arrugada volando a la papelera
+    if 0.72 <= u < 0.90:
+        v = (u - 0.72) / 0.18
+        hx = x + 262 - (262 - 74) * v
+        hy = yb - 100 - 90 * math.sin(v * math.pi) + 60 * v * v
+        c.drawCircle(hx, hy, 11, _p((240, 232, 210)))
+        c.drawCircle(hx, hy, 11, _tr(2.2))
+        c.drawLine(hx - 6, hy - 2, hx + 6, hy + 3, _tr(1.4, (150, 130, 100)))
+    # lápiz en la mano
+    c.drawLine(x + 214 + (tx - 0) * S * 0.0 + 0, yb - 100, x + 214, yb - 100, _tr(0.1))
+
+
+# ---- cuarto 3: Gaetano
+def _r3(c, t):
+    r = ROOMS[3]
+    x, yb = r["x"], r["yb"]
+    fase = (t / 2.6 + 0.6) % 1.0
+    ab = 0.5 + 0.5 * math.sin(2 * math.pi * t / 3.2)                                 # el calibre se abre y se cierra despacio
+    pose = dict(mano_i=(x + 146 - 4 * ab, yb - 132), mano_d=(x + 240 + 4 * ab, yb - 132), mirada=(0.35, 0.7))
+    _cientifico(c, "Gaetano", x + 160, yb - 214, fase, t, pose, "concentrado", rot=-2, esc=S)
+    _mesa(c, x + 76, x + 300, yb - 92, 92)
+    # cráneo sobre la mesa y calibre
+    CI_craneo(c, x + 188, yb - 122, 78)
+    c.drawLine(x + 150 - 4 * ab, yb - 144, x + 150 - 4 * ab, yb - 108, _tr(3.2, (200, 200, 206)))
+    c.drawLine(x + 232 + 4 * ab, yb - 144, x + 232 + 4 * ab, yb - 108, _tr(3.2, (200, 200, 206)))
+    c.drawLine(x + 146 - 4 * ab, yb - 144, x + 236 + 4 * ab, yb - 144, _tr(3.6, (200, 200, 206)))
+    # libreta con cifras
+    _hoja_papel(c, x + 280, yb - 98, 44, 12, 4)
+    for q in range(3):
+        c.drawLine(x + 262 + q * 12, yb - 100, x + 268 + q * 12, yb - 98, _tr(1.4, (60, 50, 60)))
+
+
+def CI_craneo(c, x, y, L):
+    c.save()
+    c.translate(x, y)
+    c.scale(L / 100.0, L / 100.0)
+    p = skia.Path()
+    p.moveTo(-50, 8)
+    p.cubicTo(-50, -10, -30, -16, -10, -18)
+    p.cubicTo(10, -34, 38, -32, 48, -8)
+    p.cubicTo(52, 6, 44, 18, 30, 20)
+    p.lineTo(-6, 22)
+    p.lineTo(-18, 26)
+    p.lineTo(-24, 20)
+    p.lineTo(-46, 22)
+    p.close()
+    c.drawPath(p, _p((236, 226, 196)))
+    c.drawPath(p, _tr(3.6))
+    c.drawCircle(10, -8, 9, _p((30, 22, 20)))
+    for q in range(5):
+        xx = -44 + q * 6.5
+        c.drawLine(xx, 22, xx + 3, 31, _tr(2.6))
+        c.drawLine(xx + 3, 31, xx + 6, 22, _tr(2.6))
+    c.restore()
+
+
+# ---- cuarto 4: Owen
+def _r4(c, t, owen_img):
+    r = ROOMS[4]
+    x, yb = r["x"], r["yb"]
+    h, w = owen_img.shape[:2]
+    # Owen: asset pintado (3/4 a la derecha), sentado detrás del escritorio
+    sc = 232.0 / h
+    c.save()
+    c.translate(x + 150 - w * sc / 2, yb - 70 - h * sc)
+    c.scale(sc, sc)
+    im = skia.Image.fromarray(np.ascontiguousarray(owen_img), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType)
+    c.drawImage(im, 0, 0, skia.SamplingOptions(skia.FilterMode.kLinear), None)
+    c.restore()
+    _mesa(c, x + 70, x + 340, yb - 94, 94)
+    # libreta y tintero
+    _hoja_papel(c, x + 214, yb - 100, 70, 12, -3)
+    for q in range(4):
+        c.drawLine(x + 184 + q * 14, yb - 102, x + 190 + q * 14, yb - 99, _tr(1.4, (60, 50, 60)))
+    c.drawRoundRect(skia.Rect(x + 290, yb - 118, x + 312, yb - 96), 4, 4, _p((40, 36, 56)))
+    c.drawRoundRect(skia.Rect(x + 290, yb - 118, x + 312, yb - 96), 4, 4, _tr(2.6))
+
+
+_OWEN = {}
+
+
+def _owen_frame(t):
+    key = int((t / 2.4 % 1.0) * 16)
+    if key not in _OWEN:
+        import owen as OW
+        im = OW.owen("severo", "busto_anotando", key / 16.0, "ambar", 620, 0.0)
+        _OWEN[key] = np.array(im.convert("RGBA"))
+    return _OWEN[key]
+
+
+# ---- casita del perro: la mascota duerme
+def _perro(c, t):
+    import mascota_v5 as MV
+    x, y = PUERTO
+    resp = 0.5 + 0.5 * math.sin(2 * math.pi * t / 3.6)
+    pose = dict(ojos="cerrados", boil=int(t * 8) % 7 + 1, sombra=0.0, espejo=True, squash=(1 + 0.012 * resp, 1 - 0.018 * resp), rot=(0, 0, 0), cam=(8.0, 62.0))
+    PXM = 120
+    spr, piv = MV.render(pose, px=PXM)
+    im = skia.Image.fromarray(np.ascontiguousarray(spr), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType)
+    c.save()
+    arco = skia.Path()
+    arco.moveTo(x - 70, y)
+    arco.lineTo(x - 70, y - 84)
+    arco.cubicTo(x - 70, y - 150, x + 70, y - 150, x + 70, y - 84)
+    arco.lineTo(x + 70, y)
+    arco.close()
+    c.clipPath(arco, skia.ClipOp.kIntersect, True)
+    c.drawImage(im, x - piv[0] + 4, y - piv[1] - 18, skia.SamplingOptions(skia.FilterMode.kLinear), None)
+    c.restore()
+    c.drawPath(arco, _tr(5))
+    f = skia.Font(skia.Typeface.MakeFromFile(str(AQUI / "fuentes" / "Caveat.ttf")), 54)
+    f.setEmbolden(True)
+    for q in range(3):                                                                # z z z
+        u = ((t * 0.42) + q / 3.0) % 1.0
+        a = int(255 * math.sin(math.pi * u))
+        c.save()
+        c.translate(x + 60 + 30 * u + 14 * q, y - 190 - 120 * u)
+        c.scale(0.5 + 0.8 * u, 0.5 + 0.8 * u)
+        c.drawString("z", -10, 0, f, _tr(9, (24, 16, 24), a))
+        c.drawString("z", -10, 0, f, _p((246, 240, 224), a))
+        c.restore()
+
+
+# =================================================================== fotograma
+def _cam(k, u):
+    a, b = CAMARAS[k]
+    u = u * u * (3 - 2 * u)
+    return tuple(a[i] * (1 - u) + b[i] * u for i in range(3))
+
+
+def frame(pl, t, W, H, pipe):
+    global _FONDO
+    if _FONDO is None:
+        _FONDO = _fondo()
+    k = min(pl["k"], len(CAMARAS) - 1)
+    cx, cy, z = _cam(k, min(1.0, max(0.0, t / max(pl["dur"], 1e-3))))
+    cx = min(max(cx, CW / (2 * z)), CW - CW / (2 * z))                        # la cámara nunca sale del cuadro pintado
+    cy = min(max(cy, CH / (2 * z)), CH - CH / (2 * z))
+    ts = pl["t_rel"] + t
+    surf = skia.Surface.MakeRaster(skia.ImageInfo.Make(W, H, skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kPremul_AlphaType))
+    c = surf.getCanvas()
+    c.clear(skia.Color(20, 16, 40))
+    esc = W / CW * z
+    c.translate(W / 2, H / 2)
+    c.scale(esc, esc)
+    c.translate(-cx, -cy)
+    c.drawPicture(_FONDO)
+    _r0(c, ts)
+    _r1(c, ts)
+    _r2(c, ts)
+    _r3(c, ts)
+    _r4(c, ts, _owen_frame(ts))
+    _perro(c, ts)
+    # luciérnagas / polen de atardecer
+    rng = np.random.default_rng(5)
+    for q in range(26):
+        ph = rng.uniform(0, 6.28)
+        px_ = rng.uniform(0, CW) + 40 * math.sin(ts * 0.7 + ph)
+        py_ = rng.uniform(SUELO - 400, CH - 80) + 30 * math.cos(ts * 0.9 + ph)
+        a = 120 + 120 * math.sin(ts * 2.4 + ph)
+        c.drawCircle(px_, py_, 3.6, _p((255, 236, 150), max(0, a)))
+    arr = np.array(surf.makeImageSnapshot().toarray())
+    return arr[..., :3].astype(np.float32) / 255.0
+
+
+if __name__ == "__main__":
+    import cv2
+    out = sys.argv[1] if len(sys.argv) > 1 else "/tmp/hotel.jpg"
+    tl = []
+    t0 = 0.0
+    shots = [(0, 0.0, 2.1), (1, 2.1, 3.13), (2, 5.23, 3.34), (3, 8.57, 1.94), (4, 10.51, 2.98), (5, 13.49, 3.08), (6, 16.57, 2.02), (7, 18.59, 2.45)]
+    for k, ta, du in shots:
+        pl = dict(k=k, t_rel=ta, dur=du)
+        for f in (0.15, 0.75):
+            im = frame(pl, du * f, 1280, 720, None)
+            im = cv2.resize((np.clip(im, 0, 1) * 255).astype(np.uint8), (640, 360), interpolation=cv2.INTER_AREA)[..., ::-1].copy()
+            tl.append(im)
+    cv2.imwrite(out, np.vstack([np.hstack(tl[i:i + 4]) for i in range(0, len(tl), 4)]))
