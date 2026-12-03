@@ -47,3 +47,16 @@ Verificación hecha en esta pasada con Wikipedia (Vetusodon, Daptocephalus Assem
 1. Formación geológica exacta de cada espécimen (solo se confirma Grupo Beaufort/Daptocephalus AZ).
 2. Fecha exacta del hocico K10596 (1958 o 1959): el guion dice «hacia 1958».
 3. El perfil «~perro mediano» es una estimación a partir del cráneo de 18 cm, no un dato publicado.
+
+---
+## Adenda v3 · nota de CONICET (11/06/2019, J. Martínez Grau) «Vetusodon elikhulu: cuando lo antiguo tiene algo de moderno»
+- [C] Autores: Abdala (UEL CONICET-Fundación Miguel Lillo / Wits), Gaetano (IDEAN CONICET-UBA / Wits; se sumó en 2011), Smith y Rubidge (Wits). Abdala vivió 14 años en Sudáfrica.
+- [C] Hacia 2017, cuatro ejemplares: de uno se conservó solo el hocico, de otro la parte posterior; dos estaban completos (uno con mandíbula completa sin paladar visible, otro con paladar visible sin mandíbula).
+- [C] Cráneo de 18 cm; el animal pudo medir **hasta ~1 m** (reemplaza «perro mediano» como dato central; sigue siendo estimación). Hocico muy masivo. Más grande que los cinodontes de inicios del Triásico.
+- [C] Postcaninos simples, en forma de conos (único cinodonte con esa dentición); postcaninos mucho más chicos que incisivos y caninos.
+- [C] Paladar: parte posterior casi cerrada, parte anterior abierta (inesperado); el dentario es grande y los huesos posteriores de la mandíbula, chicos (Gaetano: terminan siendo huesecillos del oído).
+- [C] Único cinodonte hallado en niveles muy cercanos previos a la extinción; al menos otras cuatro especies de cinodontes vivían entonces. ~251 Ma; los primeros dinosaurios, ~230 Ma (Gaetano).
+- [C, cita real] Abdala: «yo me lo imagino carnívoro; capaz de arrancar un pedazo de carne con su fuerte mordida». Se muestra solo como cita en pantalla atribuida (<125 caracteres).
+- [C] La nota cita extinción: 95 % de fauna acuática y 70 % de la terrestre (otras fuentes: ~81 % de especies marinas). El guion dice «más del 80 % marinas» y «cerca del 70 % terrestres».
+- [C] Probainognathus (cinodonte) y Chiniquodon: Triásico medio de La Rioja/San Juan, Argentina → gancho argentino para el próximo video.
+- ⚠ A verificar antes de publicar: ~700.000 km² de la cuenca principal del Karoo; «más del 90 % de los fósiles de vertebrados en algunos yacimientos del Triásico inicial son Lystrosaurus»; duración del evento marino «decenas de miles de años».
