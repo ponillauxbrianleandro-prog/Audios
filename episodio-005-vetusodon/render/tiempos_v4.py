@@ -27,11 +27,14 @@ FPS = 24
 
 
 def _durs():
-    for nombre in ("durs_v4.json", "durs_pre.json"):
+    """durs_pre.json (exacta, antes de la conversión) completada con durs_v4.json (voz final) donde ya exista."""
+    d, fuente = {}, "estimación"
+    for nombre in ("durs_pre.json", "durs_v4.json"):
         f = NAR / nombre
         if f.exists():
-            return json.loads(f.read_text()), nombre
-    return {}, "estimación"
+            d.update(json.loads(f.read_text()))
+            fuente = nombre if fuente == "estimación" else f"{fuente}+{nombre}"
+    return d, fuente
 
 
 def escenas_texto():
