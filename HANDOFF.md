@@ -1,57 +1,44 @@
-# HANDOFF · Documental Vetusodon v2 (para el chat nuevo)
+# HANDOFF · Documental Vetusodon v5 (rediseño) — estado y cómo retomar
 
-Rama de trabajo: `ccr-f39b9549-g46tbu`. Aquí está todo lo necesario para continuar sin repetir lo hecho. Leer primero este archivo, después `episodio-005-vetusodon/guion_v3.md`.
+Rama de trabajo: `claude/vetusodont-documentary-redesign-4iv0bj` (partió de `ccr-f39b9549-g46tbu`). Leer primero este archivo, después `episodio-005-vetusodon/guion_v4.md`.
 
 ## Preferencias del autor (respetar)
 - Mantener siempre el modo plan activo antes de implementar.
-- Voz: **grave y profunda**, sin agudos altos; entonación irregular y humana, rioplatense, de narrador. No usar Qwen3-TTS ni F5-TTS ni el «humanizador» viejo: el autor los rechazó («el resultado fue horrible»).
-- Entrega de video: grabación final en 4–5 partes < 95 MB (≈ 300 MB en total) + `unir.sh`. Nunca objetos sueltos.
-- El autor no lee código ni escucha archivos del repo: los audios/videos se le envían al chat (SendUserFile).
+- Voz **grave y profunda**, humana, rioplatense; no usar Qwen3-TTS, F5-TTS ni el «humanizador» viejo.
+- Entrega: grabación final en **4–5 partes < 95 MB** (≈ 300–400 MB en total) + `unir.sh` + `.srt` aparte (no quemado). Se envían al chat con SendUserFile (el autor no lee el repo). Nunca objetos sueltos.
+- Duración ≥ 21:00, 1080p/24. Reglas duras: ningún plano > 4 s, evento nuevo ≤ ~2 s, ningún animal «solo caminando» > 5 s, un color dominante por escena.
 
-## Qué ya está hecho
-| Qué | Dónde |
+## Qué hay (todo en `episodio-005-vetusodon/`)
+| Pieza | Archivo |
 |---|---|
-| Documental VIEJO (4 partes × 5 min, 1080p, sin voz) + gag de la mascota (inicio y final) | `episodio-005-vetusodon/video_entregas/` |
-| Motor 2.5D viejo + bibliotecas de arte (plantas 21 especies, terreno, Vetusodon, Owen, mascota, paletas) | `episodio-005-vetusodon/render/`, `biblioteca/` |
-| Guion v3 (50 escenas, ≈ 3.400 palabras ≈ 21–22 min de voz, estilo Golombek) | `episodio-005-vetusodon/guion_v3.md`, `estilo_narrador.md` |
-| Fuentes y estado de cada dato ([C]/[I]/[H]/[E]) + adenda CONICET 2019 | `episodio-005-vetusodon/fuentes.md` |
-| **Voz final (aprobada)** | ver abajo |
-| Imágenes de referencia (portada, contraportada, libro con hojas, boceto mascota, Vetusodon) | `assets/ref/` |
-| Tango de referencia que pidió el autor (tranquilo, bajo, de fondo) | `episodio-005-vetusodon/musica/ref/tango_referencia.mp3` |
-| Plan aprobado de todo el trabajo | sección «Plan» al final |
+| Guion v4 (47 escenas, 154 líneas, datos verificados) | `guion_v4.md`, `fuentes.md` (adendas v4/v5), `estilo_narrador.md` |
+| Línea de tiempo con duraciones reales de voz | `render/tiempos_v4.py` → `render/planos.json` (558 planos, 25,0 min) |
+| Motor: paisaje 2.5D, libreta, intro, gag, hotel, identidad (marco de diario, papel rasgado, pasar página) | `render/pipeline.py` (+ `engine/world/capas/escenario/cuaderno/laminas/intro/hotel/identidad/gradiente`) |
+| Mascota v5 (libro gordo con pata de oso, patas negras) | `render/personajes/mascota_v5.py` |
+| Gag de suscripción (19 s, superpuesto en la escena 24) | `render/gag_v5.py` (`--check` valida contacto/campana/ladrido) |
+| Científicos (caricaturas) + busto/hotel; narrador humano (asset, no se usa) | `render/personajes/cientificos.py`, `assets/personajes/NARRADOR.md` |
+| Cameos de la mascota (≤ 4 s, 5 escenas) | `render/cameos.py` (`--check`) |
+| Voz | `voice_ai/generar_narracion_v4.py` (Kokoro em_alex → Seed-VC F0, −3,5 st), salida `voice_ai/narracion/linea/<id>.wav` |
+| Música | `musica/tango_v9.py` (tango original), stems `musica/wav_full/` (no versionado), `musica/forma.json` |
+| SFX | procedurales: `sfx/foley_v5.py` + `render/mezcla_v11.py` |
+| Mezcla final −16 LUFS | `render/mezcla_v11.py` → `video/audio/vetusodon_v11.wav` |
+| Render por planos (reanudable) | `render/render_planos.py` → `video/cache/v5/shots/shot_NNNN.mkv` |
+| QA de encuadre (¿se ve el animal?) | `render/qa_visibilidad.py` |
+| Ensamblado en partes + `unir.sh` + SRT | `render/ensamblar_v5.py`, `render/srt_v5.py` → `video/entrega_v5/` |
+| Reglas duras sobre los planos | `render/validar_reglas.py` |
+| Créditos/licencias | `creditos.md` |
 
-## VOZ FINAL (aprobada por el autor: «el segundo es perfecto»)
-Muestra aprobada: `voice_ai/muestras_nueva/v4_grave_m35.mp3` (tono medio ≈ 99 Hz, agudos ≤ 137 Hz, parecido con la voz objetivo 0,90).
-Cadena:
-1. **Kokoro-82M** (Apache-2.0, voz `em_alex`) con fonemas espeak `es-419` + sheísmo rioplatense (ll/y → ʃ) → `voice_ai/tts_base.py`. Velocidad por línea irregular (normal 0,97 ± 0,04).
-2. **Seed-VC** (Plachta, GPL-3.0; código bajado del Space de Hugging Face a `voice_ai/tools/seed-vc`, ignorado por git) en **modo F0**: tono ajustado a la mediana de la voz objetivo y **−3,5 semitonos**, 20 pasos → `voice_ai/vc_convert.py`.
-3. Voz objetivo (timbre): `voice_ai/voces/voz_final_referencia_t22.mp3` (22 s de `voice_ai/ref_nueva/voz_nueva2.mp3`, la grabación que mandó el autor).
-Generar toda la narración (reanudable, ≈ 24× tiempo real en CPU medido: unas 8 h para ≈ 21 min; con `--pasos 15` baja a ≈ 6 h):
-```
-cd voice_ai
-python3.11 -m venv .venv_vc && .venv_vc/bin/pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-.venv_vc/bin/pip install "numpy<2" scipy librosa einops munch pydub "transformers==4.46.3" soundfile hydra-core pyyaml huggingface-hub \
-    praat-parselmouth resemblyzer pyloudnorm "kokoro>=0.9.4" misaki espeakng-loader matplotlib python-dotenv faster-whisper
-# código de Seed-VC: snapshot_download("Plachta/Seed-VC", repo_type="space", local_dir="tools/seed-vc"); luego dejar dac/__init__.py solo con __version__ y dac/nn/__init__.py vacío (sin audiotools)
-VC_F0=1 .venv_vc/bin/python generar_narracion.py          # escribe voice_ai/narracion/<escena>_<n>.wav y durs.json
-.venv_vc/bin/python medir_voz.py narracion/1_0.wav        # parecido y tono de una toma
-```
-Notas: los pesos de Seed-VC, Kokoro, rmvpe y bigvgan se bajan solos de Hugging Face. `github.com` por git clone no anda en el entorno; usar Hugging Face o `gh api` del repo propio.
+## Cómo retomar (en este orden)
+1. **Narración** (≈ 24 s de cómputo por línea; 154 líneas, ~2–3 h en 4 CPU). Reanudable por línea; tandas ≤ 100 min:
+   `cd voice_ai && ./.venv_vc/bin/python generar_narracion_v4.py --pasos 12 --cfg 0.0 --tanda 100 > /tmp/narr.log` hasta ver `== NARRACION: COMPLETA`.
+   ⚠ No correr nada pesado a la vez: la narración (torch) se vuelve ~10× más lenta si compite por CPU.
+2. QA de encuadre y arreglo de planos marcados: `/home/user/Audios/.venv_render/bin/python render/qa_visibilidad.py --solo 0-139` (4 procesos con rangos distintos y `--salida qa_N.json`).
+3. Render: `.venv_render/bin/python render/render_planos.py --workers 4 --nice 10` (reanudable; `--rehacer --solo 12,13` para rehacer planos). Estado en `video/cache/v5/shots/ESTADO_RENDER.json`.
+4. Mezcla: `.venv_render/bin/python render/mezcla_v11.py`; validar con `render/validar_audio.py`.
+5. Ensamblado: `.venv_render/bin/python render/ensamblar_v5.py --verificar` y luego sin flags (5 partes < 92 MB). Probar `unir.sh`.
+6. Enviar partes + `unir.sh` + `vetusodon.srt` al autor con SendUserFile.
 
-## Lo que FALTA (en este orden)
-1. Generar la narración completa con `generar_narracion.py` y revisar 3–4 tomas con el autor.
-2. Mezcla: tango de fondo (ducking bajo la voz), SFX naturales (fuego, masticar carne, frutos, plantas y ramas pisadas, viento, insectos, campana, ladrido SIN solaparse con la campana), −16 LUFS (`render/sonido_v10.py`, `render/validar_audio.py` del motor viejo).
-3. Motor visual nuevo (plan abajo) con las reglas duras: ningún plano > 4 s sin cambio, evento nuevo cada ≤ 2 s, ningún animal «solo caminando» > 5 s, un color dominante por escena, paleta del libro (crema, púrpura-marrón, amarillo/ocre, blanco).
-4. Gag de suscripción (descripción exacta en «Plan») y animación inicial de posicionamiento (paleta del libro: blanco, gris, negro, amarillo).
-5. Escena final del hotel con los científicos (Owen, Abdala, Gaetano, Smith, Rubidge), mascota durmiendo en casita, fogata sonora, frase genérica de otros videos (sin nombrarlos).
-6. Render y ensamblado 1080p/24 fps en 4–5 partes < 95 MB + `unir.sh` + subtítulos `.srt`. Duración total ≥ 21:00.
-
-## Pendientes de verificación antes de publicar
-`fuentes.md` (sección «A verificar»): ≈ 700.000 km² del Karoo; «> 90 % Lystrosaurus en algunos yacimientos del Triásico inicial»; duración del evento marino. Las frases de científicos en globos son ficción [E]; la única cita real es la de Abdala (CONICET 2019) atribuida en pantalla.
-
-## Equipo/entorno que se usó
-CPU 4 núcleos, 15 GB RAM, sin GPU; ffmpeg disponible; Python 3.11 para la voz (venv `.venv_vc`), Python 3.13 del sistema para lo demás. Outputs pesados (`narracion/`, caches, wav) están en `.gitignore`.
-
-## Plan (resumen del aprobado)
-Capas de profundidad con parallax y desenfoque atmosférico; cámara cinematográfica (empuje, paneo, grúa, travelling, rack focus); eventos ambientales con semilla (viento, insectos que salen de la tierra, fauna pérmica de fondo, polvo/ceniza/lluvia); colorgrading por escena según bioma/clima/luz; personajes (Vetusodon con pelaje, fauna, científicos caricatura realista con animaciones de reposo); mascota = libro gordo con 4 patitas y pata de oso en lugar de la mano (mismas formas/colores del libro real, ver `assets/ref/`); narrador humano del canal (personaje nuevo, aparecerá en otros videos).
-**Gag de suscripción** (`render/gag_suscripcion.py` como base): la mascota entra por la esquina inferior derecha caminando con saltitos estilo años 30–90 (Mickey/Cuphead), tropieza con una piedra y cae sobre el botón (contacto real: el botón se comprime y rebota), cae boca abajo a la izquierda del botón; el botón pasa de rojo a gris; una hoja del libro (misma forma/tamaño que las páginas) cae sobre la campanita y la activa; la campana y el ladrido NO suenan a la vez; la mascota se levanta, le ladra al botón (abre tapa superior e inferior como hocico) y se va ofendida con la misma animación clásica; cierra con una transición de deslizado que saca el gag de pantalla (sin fundido). Aparece sobre el documental.
+## Decisiones abiertas / avisos para el autor
+- Voz: se usó la variante B2 (Kokoro `em_alex` → Seed-VC) por defecto; tango: semilla 1. El autor no llegó a elegir entre los candidatos; es remezclable sin re-renderizar el video (solo `mezcla_v11.py` + remux).
+- SFX 100 % procedurales (sin muestras de terceros).
+- Antes de publicar: cotejar PDF completo de Abdala et al. 2019, área de la provincia de Buenos Aires y autores de PNAS 2021 (`fuentes.md`).

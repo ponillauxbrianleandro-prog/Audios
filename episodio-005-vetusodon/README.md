@@ -1,23 +1,14 @@
-# Episodio 005 · VETUSODON «El grande» (≈ 9 min 22 s)
+# Episodio 005 · VETUSODON «El grande» — documental v5 (≈ 25 min)
 
-Documental 2D con aspecto 3D: un color dominante por escena, plantas exóticas del Pérmico, *Vetusodon elikhulu* con pelaje [inferencia],
-montaje de carteles de calle (cortes < 1 s con clic de cámara y marco rojo que se expande), cuaderno del científico animado,
-voz narradora diseñada (no clonada), tango original sin violín (sol menor, 120 BPM, acordeón y bandoneón) y efectos sintetizados.
+Pintura cinematográfica dentro de un **marco de diario** (esquineros dorados, borde burdeos, papel rasgado entre escenas, página que se da vuelta en cada capítulo), un color dominante por escena
+(tritono con la paleta del libro), motor 2.5D en Python, científicos-personaje, mascota (libro con pata de oso), voz narradora diseñada (no clonada), tango original y SFX procedurales.
 
 | Carpeta | Contenido |
 |---|---|
-| `guion.md`, `fuentes.md` | guion y estado de cada afirmación ([C]onfirmado / [I]nferencia) |
-| `render/` | motor 2.5D: `episodio.py` (escenas), `montaje.py`, `cuaderno.py`, `plants.py`, `biomes.py`, `creature.py`, `sonido8.py` |
-| `musica/tango_v8.py` | tango por código; recupera golpes secos de la grabación de referencia |
-| `previa/` | previa 360p y hoja de contactos (el 1080p pesa ≈ 470 MiB y no se versiona) |
+| `guion_v4.md`, `fuentes.md`, `creditos.md` | guion, estado de cada dato ([C]/[I]/[H]/[E]) y licencias |
+| `render/` | motor, personajes (`personajes/`), gag, intro, hotel, cameos, mezcla, render por planos, ensamblado |
+| `musica/` | tango original (`tango_v9.py`), formas y stems |
+| `sfx/` | foley procedural |
+| `assets/` | referencias y hojas de personaje |
 
-## Regenerar
-```
-pip install numpy scipy pillow opencv-python-headless
-python3 musica/tango_v8.py <tango_de_referencia.wav>        # stems en musica/wav
-(cd ../voice_ai && python v8_voz.py 4)                       # voz (Qwen3-TTS, CPU, ~1 h)
-python3 render/sonido8.py --voz                              # procesa la voz y escribe durs.json
-./render/run_v8a.sh                                          # planos (reanudable); ESC="0 1 5 11" JOBS=1 ./render/run_v8a.sh en paralelo
-python3 render/sonido8.py --mezcla                           # audio final -16 LUFS
-./render/ensamblar.sh                                        # 2 pasadas, tope de tamaño (MAXMB=470 por defecto)
-```
+Cómo regenerar todo: ver `/HANDOFF.md` (sección «Cómo retomar»). Entrega: 5 partes < 95 MB + `unir.sh` + `vetusodon.srt`.
