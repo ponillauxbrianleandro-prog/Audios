@@ -57,7 +57,7 @@ def envolvente_voz(v, atk=0.12, rel=0.55, umbral_db=-42):
     """Envolvente 0..1 de actividad de la voz (suavizada) para el ducking."""
     e = np.abs(v)
     b, a = signal.butter(2, 8 / (SR / 2))
-    e = signal.filtfilt(b, a, e)
+    e = np.clip(signal.filtfilt(b, a, e), 0, None)
     act = (20 * np.log10(e + 1e-9) > umbral_db).astype(np.float32)
     k = int(0.35 * SR)                                                         # rellena huecos < 0,35 s (entre palabras)
     act = np.convolve(act, np.ones(k, np.float32), mode="same").clip(0, 1)
@@ -77,7 +77,7 @@ def mezcla_final(musica, voz=None, lufs_musica=-27.0, lufs_voz=-17.0, duck_db=-9
     if voz is None:
         return musica
     v = voz if voz.ndim == 1 else voz.mean(1)
-    Lv = meter.integrated_loudness(v.astype(np.float64))
+    Lv = meter.integrated_loudness(np.stack([v, v], 1).astype(np.float64))      # se mide como estéreo (se duplica al mezclar)
     v = v * 10 ** ((lufs_voz - Lv) / 20)
     n = max(len(v), len(musica))
     ev = np.zeros(n, np.float32)
