@@ -28,6 +28,13 @@ Rama de trabajo: `claude/vetusodont-documentary-redesign-4iv0bj` (partió de `cc
 | Reglas duras sobre los planos | `render/validar_reglas.py` |
 | Créditos/licencias | `creditos.md` |
 
+## Estado actual (actualizado en cada hito)
+- ✔ Narración completa (154/154, `voice_ai/narracion/linea/`, respaldo opus en `narracion/respaldo/`).
+- ✔ QA de encuadre: 226 planos de paisaje sin marcados (`render/encuadres.json` guarda los ajustes de cámara por plano; `render/afinar_encuadres.py` los recalcula).
+- ✔ Mezcla final (`video/audio/vetusodon_v11.wav`, 25,01 min, −16,0 LUFS, pico −1,5 dBFS; campana→ladrido 1,30 s) y `validar_reglas.py` OK.
+- ⏳ Render de los 558 planos (`render_planos.py --workers 4 --nice 10`, reanudable) — ver `video/cache/v5/shots/ESTADO_RENDER.json`.
+- ☐ Ensamblado en partes, prueba de `unir.sh`, envío al autor.
+
 ## Cómo retomar (en este orden)
 1. **Narración** (≈ 24 s de cómputo por línea; 154 líneas, ~2–3 h en 4 CPU). Reanudable por línea; tandas ≤ 100 min:
    `cd voice_ai && ./.venv_vc/bin/python generar_narracion_v4.py --pasos 12 --cfg 0.0 --tanda 100 > /tmp/narr.log` hasta ver `== NARRACION: COMPLETA`.
