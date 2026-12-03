@@ -175,6 +175,11 @@ class Pipeline:
             img = ga.superponer(img, t_esc - ga.T_INICIO_ESC(esc), self)
         if pl["modo"] == "intro" and self._mod("intro"):
             img = self._mod("intro").superponer(img, pl, t_esc, self)
+        cam = self._mod("cameos")
+        if cam:
+            c, tc = cam.buscar(pl["esc"], t_esc)
+            if c is not None:
+                img = cam.superponer(img, c, tc)
         ov = self._mod("overlays")
         if ov and esc["globos"]:
             n = len(esc["globos"])

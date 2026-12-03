@@ -6,7 +6,7 @@ distintivos (pelo, barba, anteojos, sombrero, ropa) pensadas para que el especta
   figura(quien, pose, fase=0.0, h_px=700, espejo=False)                            -> (RGBA uint8, anclas dict)   cuerpo entero/medio para el hotel
   PERSONAS                                                                          dict con los parámetros de cada uno
 
-quien ∈ {"Abdala", "Gaetano", "Smith", "Rubidge", "Owen"} (Owen usa el asset pintado de biblioteca/owen.py).
+quien ∈ {"Abdala", "Gaetano", "Smith", "Rubidge", "Owen", "Narrador"} (Owen usa el asset pintado de biblioteca/owen.py).
 Cara de 3/4 mirando a la DERECHA (espejo=True la gira). fase 0..1 cíclica (~2,6 s): respiración, parpadeo a ~0,82, deriva de la mirada.
 Todo se dibuja con línea marrón cálida y volumen por degradado (luz arriba-izquierda), como el resto de los personajes.
 """
@@ -54,6 +54,10 @@ PERSONAS = {
     "Rubidge": dict(piel=(232, 184, 154), pelo=(238, 236, 232), pelo_estilo="calvo_flequillo", barba=None, bigote=(226, 224, 220), anteojos="rectos",
                     ropa=(108, 64, 62), ropa2=(70, 40, 42), camisa=(222, 232, 238), accesorio="cardigan", cara=1.02, mandibula=0.92, nariz=1.04, edad=0.9,
                     sombrero=None, cejas=(200, 198, 194)),
+    # Narrador humano (voz del canal): asset guardado para otros videos; NO aparece en este documental.
+    "Narrador": dict(piel=(222, 170, 134), pelo=(62, 44, 34), pelo_estilo="corto_raya", barba=(70, 52, 42), barba_tipo="corta", bigote=None, anteojos=None,
+                     ropa=(196, 150, 62), ropa2=(150, 108, 44), camisa=(240, 232, 208), accesorio="buzo", cara=1.0, mandibula=1.0, nariz=1.0, edad=0.40,
+                     sombrero=None, cejas=(52, 38, 30)),
 }
 
 EXPR = {   # ojos(abierto 0..1), ceja(arco, inclinación interior), boca(curva sonrisa -1..1, apertura)

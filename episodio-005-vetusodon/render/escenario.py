@@ -122,6 +122,9 @@ def _grua(bioma, a, dur, f=2000, alto=4.5, lado=3.2, atras=3.0):
                 wx={}, fg_spec=(), through=False, actors=(a,), life_at=p, rot=None)
 
 
+SIL_CAM = (1.6, -2.8, 0.22, 2600)                                     # cámara del plano «silueta» (lado, adelante, altura, focal)
+
+
 def construir(pl, extra_actores=(), wx_extra=None):
     """pl: un plano de planos.json. Devuelve el shot listo (con finalize y duración)."""
     rng = _rng("esc", pl["esc"], pl["k"])
@@ -169,7 +172,7 @@ def construir(pl, extra_actores=(), wx_extra=None):
     else:
         cfg = dict(medio=dict(cam=(1.9 * lado, -2.4, 0.55), f=3000, tgt=(0.0, 0.34)), travelling=dict(cam=(2.4 * lado, 2.2, 0.50), f=2800, tgt=(0.3, 0.36)),
                    contrapicado=dict(cam=(1.0 * lado, -1.6, 0.12), f=2600, tgt=(0.0, 0.55)), primerisimo=dict(cam=(1.3 * lado, 1.6, 0.42), f=3200, tgt=(0.78, ALTURA_CABEZA.get(accion, 0.46))),
-                   silueta=dict(cam=(1.6 * lado, -2.8, 0.22), f=2600, tgt=(0.0, 0.50)))[tipo]
+                   silueta=dict(cam=(SIL_CAM[0] * lado, SIL_CAM[1], SIL_CAM[2]), f=SIL_CAM[3], tgt=(0.0, 0.50)))[tipo]
         sh = track(bioma, a, cam=cfg["cam"], f=cfg["f"], v=0.58 if tipo != "contrapicado" else 0.40, u=0.5, tgt=cfg["tgt"], ap=0.006, wx=wx, fg=fg, extra=extras, tnom=dur * 0.5,
                    pan=1.0 if tipo != "travelling" else 0.4)
         if tipo == "primerisimo" and accion in ("caminar", "olfatear"):
