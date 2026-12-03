@@ -79,7 +79,7 @@ def fuego(dur=8.0, intensidad=1.0, seed=1, lazo=True):
     while t < dur - 0.2:
         t += rng.exponential(0.10 / max(intensidad, 0.2))
         i = int(t * SR)
-        if i + 2000 >= n:
+        if i + 6000 >= n:
             break
         f = rng.uniform(900, 4800)
         a = rng.uniform(0.15, 1.0) ** 2 * (0.35 if rng.random() < 0.82 else 1.0)
