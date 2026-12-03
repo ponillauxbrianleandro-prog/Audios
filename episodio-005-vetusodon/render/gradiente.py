@@ -101,14 +101,21 @@ def _lut(par):
     return out
 
 
-def grade(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=FUERZA):
-    """Aplica el tritono. Devuelve float32 RGB [0,1]."""
+def norma(img):
+    """(lo, hi) de luminancia (percentiles 1 y 99) de un cuadro: se fija una vez por plano para que el degradé no parpadee."""
+    lum = np.clip(img, 0, 1) @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    lo, hi = np.percentile(lum[::4, ::4], [1.0, 99.0])
+    return float(lo), float(hi)
+
+
+def grade(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=FUERZA, norm=None):
+    """Aplica el tritono. Devuelve float32 RGB [0,1]. `norm` = (lo, hi) fijo del plano (si no, se mide en este cuadro)."""
     par = params(paleta, luz, clima)
     lut = _lut(par)
     img = np.clip(img, 0, 1)
     lum = img @ np.array([0.2126, 0.7152, 0.0722], np.float32)
     # curva de contraste (S suave) centrada en el gris medio, y normalización por percentiles para aprovechar todo el rango del tritono
-    lo, hi = np.percentile(lum[::4, ::4], [1.0, 99.0])
+    lo, hi = norm if norm is not None else np.percentile(lum[::4, ::4], [1.0, 99.0])
     y = np.clip((lum - lo) / max(hi - lo, 0.12), 0, 1)
     c = par["contraste"]
     y = np.clip(0.5 + (y - 0.5) * c, 0, 1)
