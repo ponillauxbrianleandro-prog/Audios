@@ -3,7 +3,7 @@
 
 Para cada plano con animal renderiza (a baja resolución) 3 instantes con y sin animales y mide el área que cambia.
   python qa_visibilidad.py [--solo 100-200] [--salida qa_vis.json]
-Un plano falla si el animal se ve (área ≥ 1,2 % del cuadro) en menos de 2 de los 3 instantes.
+Un plano falla si el animal se ve (área ≥ 1,2 % del cuadro; 0,7 % en gran angular) en menos de 2 de los 3 instantes.
 """
 import argparse
 import json
@@ -17,6 +17,11 @@ AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 W, H = 480, 270
 INSERTOS = ("inserto_insecto", "inserto_flora")
+
+
+def umbral(tipo):
+    """Área mínima visible: el gran angular muestra al animal chico a propósito (pero presente)."""
+    return 0.007 if tipo == "gran_angular" else 0.012
 
 
 def medir(P, esc, pl, fr=(0.15, 0.5, 0.85)):
@@ -61,7 +66,7 @@ def main():
             print(len(res), "planos", f"{time.time() - t0:.0f}s", flush=True)
             Path(a.salida).write_text(json.dumps(res))
     Path(a.salida).write_text(json.dumps(res))
-    malos = [i for i, v in res.items() if sum(x >= 0.012 for x in v) < 2]
+    malos = [i for i, v in res.items() if sum(x >= umbral(pl[i]["tipo"]) for x in v) < 2]
     print("MALOS:", len(malos), "de", len(res), malos)
 
 

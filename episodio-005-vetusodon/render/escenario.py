@@ -4,6 +4,7 @@
   construir(plano) → shot (dict compatible con capas.frame) con: cam, animals, focus, aperture, wx, fg, keep, seed, dur, eventos
 """
 import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -37,6 +38,18 @@ LUZ_WX = {"noche": biomes.NIGHT, "atardecer": biomes.DUSK, "mediodía": biomes.N
 CLIMA_WX = {"polen": dict(motes=1.5, mote_col=(1.0, 0.95, 0.60)), "polvo": dict(dust=0.9, motes=1.1, mote_col=(0.9, 0.82, 0.66)),
             "ceniza": dict(motes=1.8, mote_col=(0.62, 0.60, 0.60), dust=0.5, plume=1.0, dust_col=(0.55, 0.52, 0.50)), "lluvia": biomes.RAIN,
             "nieve": dict(flurry=0.4, mist=0.5), "calor": dict(dust=0.5, wind=1.4)}
+
+
+_ENC = None
+
+
+def encuadre(pl):
+    """Ajustes de cámara por plano calculados por afinar_encuadres.py (encuadres.json): lado, h, dist, fg0."""
+    global _ENC
+    if _ENC is None:
+        r = Path(__file__).resolve().parent / "encuadres.json"
+        _ENC = json.loads(r.read_text()) if r.exists() else {}
+    return _ENC.get("%s_%s" % (pl["esc"], pl["k"]), {})
 
 
 def _rng(*c):
@@ -122,6 +135,8 @@ def _grua(bioma, a, dur, f=2000, alto=4.5, lado=3.2, atras=3.0):
                 wx={}, fg_spec=(), through=False, actors=(a,), life_at=p, rot=None)
 
 
+GA_DIST = (6.0, 8.0)                                                   # distancia de la cámara del gran angular al animal (m)
+GA_F = 1300
 SIL_CAM = (1.6, -2.8, 0.22, 2600)                                     # cámara del plano «silueta» (lado, adelante, altura, focal)
 
 
@@ -136,6 +151,10 @@ def construir(pl, extra_actores=(), wx_extra=None):
     ang = float(rng.choice([0.0, np.pi]) + rng.uniform(-0.25, 0.25))
     fg = FG_POR_BIOMA[bioma][int(rng.integers(0, len(FG_POR_BIOMA[bioma])))]
     wx = wx_de(bioma, pl["clima"], pl["luz"], wx_extra)
+    ov = encuadre(pl)
+    lado = float(ov.get("lado", lado))
+    if ov.get("fg0"):
+        fg = ()
     if tipo == "silueta":
         wx.update(light=dict(sun=(0.30, 0.26, 0.22), amb=(0.20, 0.22, 0.28), fog=(0.92, 0.90, 0.86)), plant_tint=(0.45, 0.45, 0.48), shadow=0.2)
     sin_animal = tipo in ("inserto_insecto", "inserto_flora")
@@ -143,14 +162,16 @@ def construir(pl, extra_actores=(), wx_extra=None):
     extras = tuple(extra_actores) if extra_actores else ()
     acts = (a,) + extras
     if tipo == "gran_angular":
-        cp = np.array([ax - 2.5 * lado, 1.05, az - float(rng.uniform(8.0, 10.5))])
-        yaw0 = float(np.arctan2(ax + 0.6 * np.cos(ang) * 2 - cp[0], az - cp[2]) - 0.10 * lado)
-        sh = land(bioma, tuple(cp), yaw0, f=1250, pitch=0.01, move=(0.30 * lado, 0.0, 0.10), dyaw=0.0, zf=float(np.hypot(ax - cp[0], az - cp[2])), ap=0.0025, wx=wx, fg=fg, actors=acts)
+        mx, mz = (float(v) for v in a.pos(dur * 0.5)[[0, 2]])                # encuadra el punto medio del recorrido (así el animal no se sale ni queda diminuto)
+        dist = float(ov.get("dist", rng.uniform(GA_DIST[0], GA_DIST[1])))
+        h = float(ov.get("h", 1.05))
+        cp = np.array([mx - 2.2 * lado, h, mz - dist])
+        yaw0 = float(np.arctan2(mx - cp[0], mz - cp[2]) - 0.05 * lado)
+        pit = float(np.arctan((h - 0.35) / dist)) * 0.85 if h > 1.2 else 0.01
+        sh = land(bioma, tuple(cp), yaw0, f=GA_F, pitch=pit, move=(0.30 * lado, 0.0, 0.10), dyaw=0.0, zf=float(np.hypot(mx - cp[0], mz - cp[2])), ap=0.0025, wx=wx, fg=fg, actors=acts)
     elif tipo == "picado":
-        cp = np.array([ax - 2.0 * lado, 6.0, az - 6.5])
-        d_h = float(np.hypot(ax - cp[0], az - cp[2]))
-        sh = land(bioma, tuple(cp), float(np.arctan2(ax - cp[0], az - cp[2])), f=1500, pitch=float(np.arctan((cp[1] - 0.3) / d_h)) - 0.12, move=(0.25 * lado, 0.15, 0.1),
-                  zf=d_h, ap=0.003, wx=wx, fg=None, actors=acts)
+        sh = track(bioma, a, cam=(float(ov.get("dist", 6.0)) * lado, -1.0, float(ov.get("h", 5.5))), f=1700, v=0.55, u=0.5, tgt=(0.0, 0.30), ap=0.003, wx=wx, fg=None, extra=extras,
+                   tnom=dur * 0.5, pan=0.5)
     elif tipo == "grua":
         sh = _grua(bioma, a, dur, f=2200, alto=float(rng.uniform(3.5, 5.0)), lado=2.8 * lado, atras=2.5)
         sh["wx"] = wx
@@ -172,7 +193,7 @@ def construir(pl, extra_actores=(), wx_extra=None):
     else:
         cfg = dict(medio=dict(cam=(1.9 * lado, -2.4, 0.55), f=3000, tgt=(0.0, 0.34)), travelling=dict(cam=(2.4 * lado, 2.2, 0.50), f=2800, tgt=(0.3, 0.36)),
                    contrapicado=dict(cam=(1.0 * lado, -1.6, 0.12), f=2600, tgt=(0.0, 0.55)), primerisimo=dict(cam=(1.3 * lado, 1.6, 0.42), f=3200, tgt=(0.78, ALTURA_CABEZA.get(accion, 0.46))),
-                   silueta=dict(cam=(SIL_CAM[0] * lado, SIL_CAM[1], SIL_CAM[2]), f=SIL_CAM[3], tgt=(0.0, 0.50)))[tipo]
+                   silueta=dict(cam=((ov.get("sil") or SIL_CAM)[0] * lado, (ov.get("sil") or SIL_CAM)[1], (ov.get("sil") or SIL_CAM)[2]), f=SIL_CAM[3], tgt=(0.0, 0.50)))[tipo]
         sh = track(bioma, a, cam=cfg["cam"], f=cfg["f"], v=0.58 if tipo != "contrapicado" else 0.40, u=0.5, tgt=cfg["tgt"], ap=0.006, wx=wx, fg=fg, extra=extras, tnom=dur * 0.5,
                    pan=1.0 if tipo != "travelling" else 0.4)
         if tipo == "primerisimo" and accion in ("caminar", "olfatear"):
