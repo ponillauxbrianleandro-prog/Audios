@@ -26,7 +26,7 @@ Cadena:
 1. **Kokoro-82M** (Apache-2.0, voz `em_alex`) con fonemas espeak `es-419` + sheísmo rioplatense (ll/y → ʃ) → `voice_ai/tts_base.py`. Velocidad por línea irregular (normal 0,97 ± 0,04).
 2. **Seed-VC** (Plachta, GPL-3.0; código bajado del Space de Hugging Face a `voice_ai/tools/seed-vc`, ignorado por git) en **modo F0**: tono ajustado a la mediana de la voz objetivo y **−3,5 semitonos**, 20 pasos → `voice_ai/vc_convert.py`.
 3. Voz objetivo (timbre): `voice_ai/voces/voz_final_referencia_t22.mp3` (22 s de `voice_ai/ref_nueva/voz_nueva2.mp3`, la grabación que mandó el autor).
-Generar toda la narración (reanudable, ≈ 17× tiempo real en CPU: unas 5–6 h para ≈ 21 min):
+Generar toda la narración (reanudable, ≈ 24× tiempo real en CPU medido: unas 8 h para ≈ 21 min; con `--pasos 15` baja a ≈ 6 h):
 ```
 cd voice_ai
 python3.11 -m venv .venv_vc && .venv_vc/bin/pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
