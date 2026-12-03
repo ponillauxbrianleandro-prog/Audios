@@ -21,3 +21,8 @@ voice_ai/tools/
 voice_ai/narracion/
 episodio-005-vetusodon/musica/sf2/
 .venv_render/
+
+episodio-005-vetusodon/entregas_hitos/
+voice_ai/muestras/c2/
+episodio-005-vetusodon/render/linea_tiempo.json
+episodio-005-vetusodon/musica/forma.json

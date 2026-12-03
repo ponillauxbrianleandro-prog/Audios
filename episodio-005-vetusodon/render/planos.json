@@ -1,0 +1,10851 @@
+[
+ {
+  "esc": "01",
+  "k": 0,
+  "t0": 0.0,
+  "t_rel": 0.0,
+  "dur": 2.24,
+  "modo": "intro",
+  "tipo": "picado",
+  "bioma": "ribera",
+  "accion": "beber",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.2,
+    "polvo_aire"
+   ],
+   [
+    1.52,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "01",
+  "k": 1,
+  "t0": 2.24,
+  "t_rel": 2.24,
+  "dur": 2.149,
+  "modo": "intro",
+  "tipo": "inserto_flora",
+  "bioma": "ribera",
+  "accion": "alerta",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.28,
+    "anfibio_orilla"
+   ],
+   [
+    1.81,
+    "ondas_agua"
+   ]
+  ]
+ },
+ {
+  "esc": "01",
+  "k": 2,
+  "t0": 4.389,
+  "t_rel": 4.389,
+  "dur": 2.311,
+  "modo": "intro",
+  "tipo": "inserto_insecto",
+  "bioma": "ribera",
+  "accion": "caminar",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.48,
+    "insecto_tierra"
+   ],
+   [
+    1.93,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "01",
+  "k": 3,
+  "t0": 6.7,
+  "t_rel": 6.7,
+  "dur": 2.587,
+  "modo": "intro",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "cavar",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.87,
+    "viento_hojas"
+   ],
+   [
+    2.38,
+    "libelula"
+   ]
+  ]
+ },
+ {
+  "esc": "01",
+  "k": 4,
+  "t0": 9.287,
+  "t_rel": 9.287,
+  "dur": 2.902,
+  "modo": "intro",
+  "tipo": "grua",
+  "bioma": "ribera",
+  "accion": "caminar",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.16,
+    "hoja_cae"
+   ],
+   [
+    1.76,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "01",
+  "k": 5,
+  "t0": 12.189,
+  "t_rel": 12.189,
+  "dur": 2.456,
+  "modo": "intro",
+  "tipo": "gran_angular",
+  "bioma": "ribera",
+  "accion": "bostezar",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.56,
+    "hoja_cae"
+   ],
+   [
+    2.16,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "01",
+  "k": 6,
+  "t0": 14.645,
+  "t_rel": 14.645,
+  "dur": 2.068,
+  "modo": "intro",
+  "tipo": "medio",
+  "bioma": "ribera",
+  "accion": "descansar",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.83,
+    "ondas_agua"
+   ]
+  ]
+ },
+ {
+  "esc": "01",
+  "k": 7,
+  "t0": 16.712,
+  "t_rel": 16.712,
+  "dur": 2.594,
+  "modo": "intro",
+  "tipo": "silueta",
+  "bioma": "ribera",
+  "accion": "mirar_camara",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.34,
+    "insecto_vuelo"
+   ],
+   [
+    1.97,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "01",
+  "k": 8,
+  "t0": 19.307,
+  "t_rel": 19.307,
+  "dur": 1.943,
+  "modo": "intro",
+  "tipo": "inserto_insecto",
+  "bioma": "ribera",
+  "accion": "alerta",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.42,
+    "cucaracha"
+   ]
+  ]
+ },
+ {
+  "esc": "02",
+  "k": 0,
+  "t0": 21.25,
+  "t_rel": 0.0,
+  "dur": 3.253,
+  "modo": "intro",
+  "tipo": "inserto_insecto",
+  "bioma": "ribera",
+  "accion": "mirar_camara",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.54,
+    "cucaracha"
+   ],
+   [
+    2.09,
+    "ondas_agua"
+   ]
+  ]
+ },
+ {
+  "esc": "02",
+  "k": 1,
+  "t0": 24.503,
+  "t_rel": 3.253,
+  "dur": 2.837,
+  "modo": "intro",
+  "tipo": "gran_angular",
+  "bioma": "ribera",
+  "accion": "beber",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.72,
+    "insecto_tierra"
+   ],
+   [
+    2.16,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "02",
+  "k": 2,
+  "t0": 27.34,
+  "t_rel": 6.09,
+  "dur": 2.469,
+  "modo": "intro",
+  "tipo": "medio",
+  "bioma": "ribera",
+  "accion": "caminar",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.17,
+    "anfibio_orilla"
+   ],
+   [
+    1.44,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "02",
+  "k": 3,
+  "t0": 29.809,
+  "t_rel": 8.559,
+  "dur": 1.741,
+  "modo": "intro",
+  "tipo": "contrapicado",
+  "bioma": "ribera",
+  "accion": "bostezar",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.43,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "02",
+  "k": 4,
+  "t0": 31.55,
+  "t_rel": 10.3,
+  "dur": 3.397,
+  "modo": "intro",
+  "tipo": "gran_angular",
+  "bioma": "ribera",
+  "accion": "rascarse",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.46,
+    "polvo_aire"
+   ],
+   [
+    1.73,
+    "insecto_vuelo"
+   ],
+   [
+    3.15,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "02",
+  "k": 5,
+  "t0": 34.947,
+  "t_rel": 13.697,
+  "dur": 2.192,
+  "modo": "intro",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "mirar_camara",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.18,
+    "anfibio_orilla"
+   ],
+   [
+    1.65,
+    "libelula"
+   ]
+  ]
+ },
+ {
+  "esc": "02",
+  "k": 6,
+  "t0": 37.139,
+  "t_rel": 15.889,
+  "dur": 3.35,
+  "modo": "intro",
+  "tipo": "inserto_insecto",
+  "bioma": "ribera",
+  "accion": "descansar",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.15,
+    "hoja_cae"
+   ],
+   [
+    1.61,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "02",
+  "k": 7,
+  "t0": 40.489,
+  "t_rel": 19.239,
+  "dur": 2.847,
+  "modo": "intro",
+  "tipo": "inserto_flora",
+  "bioma": "ribera",
+  "accion": "mirar_camara",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.68,
+    "insecto_tierra"
+   ],
+   [
+    2.2,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "02",
+  "k": 8,
+  "t0": 43.336,
+  "t_rel": 22.086,
+  "dur": 2.904,
+  "modo": "intro",
+  "tipo": "medio",
+  "bioma": "ribera",
+  "accion": "descansar",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.62,
+    "polvo_aire"
+   ],
+   [
+    1.62,
+    "cucaracha"
+   ],
+   [
+    2.64,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "02",
+  "k": 9,
+  "t0": 46.241,
+  "t_rel": 24.991,
+  "dur": 3.459,
+  "modo": "intro",
+  "tipo": "inserto_insecto",
+  "bioma": "ribera",
+  "accion": "caminar",
+  "clima": "ninguno",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.8,
+    "libelula"
+   ],
+   [
+    2.06,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "03",
+  "k": 0,
+  "t0": 49.7,
+  "t_rel": 0.0,
+  "dur": 3.038,
+  "modo": "intro",
+  "tipo": "silueta",
+  "bioma": "ribera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.33,
+    "insecto_tierra"
+   ],
+   [
+    1.55,
+    "viento_hojas"
+   ],
+   [
+    2.82,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "03",
+  "k": 1,
+  "t0": 52.738,
+  "t_rel": 3.038,
+  "dur": 2.22,
+  "modo": "intro",
+  "tipo": "grua",
+  "bioma": "ribera",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.7,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "03",
+  "k": 2,
+  "t0": 54.958,
+  "t_rel": 5.258,
+  "dur": 3.142,
+  "modo": "intro",
+  "tipo": "gran_angular",
+  "bioma": "ribera",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.34,
+    "cucaracha"
+   ],
+   [
+    1.63,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "03",
+  "k": 3,
+  "t0": 58.1,
+  "t_rel": 8.4,
+  "dur": 2.631,
+  "modo": "intro",
+  "tipo": "inserto_flora",
+  "bioma": "ribera",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.82,
+    "esporas"
+   ],
+   [
+    2.04,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "03",
+  "k": 4,
+  "t0": 60.731,
+  "t_rel": 11.031,
+  "dur": 2.9,
+  "modo": "intro",
+  "tipo": "inserto_insecto",
+  "bioma": "ribera",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.79,
+    "ondas_agua"
+   ],
+   [
+    1.88,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "03",
+  "k": 5,
+  "t0": 63.631,
+  "t_rel": 13.931,
+  "dur": 2.95,
+  "modo": "intro",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.63,
+    "insecto_vuelo"
+   ],
+   [
+    1.9,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "03",
+  "k": 6,
+  "t0": 66.581,
+  "t_rel": 16.881,
+  "dur": 3.342,
+  "modo": "intro",
+  "tipo": "medio",
+  "bioma": "ribera",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.29,
+    "libelula"
+   ],
+   [
+    1.58,
+    "anfibio_orilla"
+   ],
+   [
+    3.12,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "03",
+  "k": 7,
+  "t0": 69.922,
+  "t_rel": 20.222,
+  "dur": 2.17,
+  "modo": "intro",
+  "tipo": "picado",
+  "bioma": "ribera",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.23,
+    "esporas"
+   ],
+   [
+    1.63,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "03",
+  "k": 8,
+  "t0": 72.092,
+  "t_rel": 22.392,
+  "dur": 1.658,
+  "modo": "intro",
+  "tipo": "medio",
+  "bioma": "ribera",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "libro",
+  "luz": "blanca",
+  "evento": [
+   [
+    0.55,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "04",
+  "k": 0,
+  "t0": 73.75,
+  "t_rel": 0.0,
+  "dur": 2.435,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.49,
+    "insecto_vuelo"
+   ],
+   [
+    2.03,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "04",
+  "k": 1,
+  "t0": 76.185,
+  "t_rel": 2.435,
+  "dur": 2.019,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.46,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "04",
+  "k": 2,
+  "t0": 78.204,
+  "t_rel": 4.454,
+  "dur": 3.546,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.33,
+    "esporas"
+   ],
+   [
+    1.84,
+    "hoja_cae"
+   ],
+   [
+    3.07,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "04",
+  "k": 3,
+  "t0": 81.75,
+  "t_rel": 8.0,
+  "dur": 2.582,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.49,
+    "polvo_aire"
+   ],
+   [
+    1.94,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "04",
+  "k": 4,
+  "t0": 84.332,
+  "t_rel": 10.582,
+  "dur": 3.618,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.8,
+    "esporas"
+   ],
+   [
+    1.99,
+    "polvo_aire"
+   ],
+   [
+    3.17,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "04",
+  "k": 5,
+  "t0": 87.95,
+  "t_rel": 14.2,
+  "dur": 2.422,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.62,
+    "hoja_cae"
+   ],
+   [
+    2.06,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "04",
+  "k": 6,
+  "t0": 90.372,
+  "t_rel": 16.622,
+  "dur": 2.437,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.61,
+    "viento_hojas"
+   ],
+   [
+    1.66,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "04",
+  "k": 7,
+  "t0": 92.809,
+  "t_rel": 19.059,
+  "dur": 2.191,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.67,
+    "viento_hojas"
+   ],
+   [
+    1.81,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "04b",
+  "k": 0,
+  "t0": 95.0,
+  "t_rel": 0.0,
+  "dur": 2.25,
+  "modo": "info",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 1,
+  "t0": 97.25,
+  "t_rel": 2.25,
+  "dur": 2.097,
+  "modo": "info",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "rascarse",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 2,
+  "t0": 99.346,
+  "t_rel": 4.346,
+  "dur": 3.395,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 3,
+  "t0": 102.741,
+  "t_rel": 7.741,
+  "dur": 2.959,
+  "modo": "info",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 4,
+  "t0": 105.7,
+  "t_rel": 10.7,
+  "dur": 2.668,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 5,
+  "t0": 108.368,
+  "t_rel": 13.368,
+  "dur": 3.379,
+  "modo": "info",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "cavar",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 6,
+  "t0": 111.746,
+  "t_rel": 16.746,
+  "dur": 2.838,
+  "modo": "info",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 7,
+  "t0": 114.584,
+  "t_rel": 19.584,
+  "dur": 2.216,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 8,
+  "t0": 116.8,
+  "t_rel": 21.8,
+  "dur": 2.009,
+  "modo": "info",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "cavar",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 9,
+  "t0": 118.809,
+  "t_rel": 23.809,
+  "dur": 2.352,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 10,
+  "t0": 121.161,
+  "t_rel": 26.161,
+  "dur": 2.901,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 11,
+  "t0": 124.062,
+  "t_rel": 29.062,
+  "dur": 2.938,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 12,
+  "t0": 127.0,
+  "t_rel": 32.0,
+  "dur": 2.372,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 13,
+  "t0": 129.372,
+  "t_rel": 34.372,
+  "dur": 3.159,
+  "modo": "info",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 14,
+  "t0": 132.531,
+  "t_rel": 37.531,
+  "dur": 2.108,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "04b",
+  "k": 15,
+  "t0": 134.639,
+  "t_rel": 39.639,
+  "dur": 2.211,
+  "modo": "info",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "ninguno",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "calendario"
+ },
+ {
+  "esc": "05",
+  "k": 0,
+  "t0": 136.85,
+  "t_rel": 0.0,
+  "dur": 3.396,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "seco",
+  "accion": "olfatear",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.16,
+    "polvo_aire"
+   ],
+   [
+    1.55,
+    "polvo_aire"
+   ],
+   [
+    2.56,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "05",
+  "k": 1,
+  "t0": 140.246,
+  "t_rel": 3.396,
+  "dur": 2.244,
+  "modo": "libreta",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "cajon"
+ },
+ {
+  "esc": "05",
+  "k": 2,
+  "t0": 142.491,
+  "t_rel": 5.641,
+  "dur": 3.206,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.4,
+    "remolino"
+   ],
+   [
+    2.0,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "05",
+  "k": 3,
+  "t0": 145.697,
+  "t_rel": 8.847,
+  "dur": 2.385,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.59,
+    "hoja_cae"
+   ],
+   [
+    2.07,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "05",
+  "k": 4,
+  "t0": 148.082,
+  "t_rel": 11.232,
+  "dur": 2.86,
+  "modo": "libreta",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "cajon"
+ },
+ {
+  "esc": "05",
+  "k": 5,
+  "t0": 150.941,
+  "t_rel": 14.091,
+  "dur": 2.707,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.81,
+    "polvo_aire"
+   ],
+   [
+    1.94,
+    "diictodon_asoma"
+   ]
+  ]
+ },
+ {
+  "esc": "05",
+  "k": 6,
+  "t0": 153.648,
+  "t_rel": 16.798,
+  "dur": 2.602,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.69,
+    "polvo_aire"
+   ],
+   [
+    2.13,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "05",
+  "k": 7,
+  "t0": 156.25,
+  "t_rel": 19.4,
+  "dur": 2.94,
+  "modo": "libreta",
+  "tipo": "travelling",
+  "bioma": "seco",
+  "accion": "alerta",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "cajon"
+ },
+ {
+  "esc": "05",
+  "k": 8,
+  "t0": 159.19,
+  "t_rel": 22.34,
+  "dur": 3.285,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "olfatear",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.81,
+    "manada_lejana"
+   ],
+   [
+    1.85,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "05",
+  "k": 9,
+  "t0": 162.475,
+  "t_rel": 25.625,
+  "dur": 2.337,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "seco",
+  "accion": "alerta",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.68,
+    "manada_lejana"
+   ]
+  ]
+ },
+ {
+  "esc": "05",
+  "k": 10,
+  "t0": 164.811,
+  "t_rel": 27.961,
+  "dur": 3.289,
+  "modo": "libreta",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "bostezar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "cajon"
+ },
+ {
+  "esc": "05b",
+  "k": 0,
+  "t0": 168.1,
+  "t_rel": 0.0,
+  "dur": 2.177,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 1,
+  "t0": 170.277,
+  "t_rel": 2.177,
+  "dur": 3.394,
+  "modo": "info",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "rascarse",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 2,
+  "t0": 173.672,
+  "t_rel": 5.572,
+  "dur": 2.328,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "seco",
+  "accion": "beber",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 3,
+  "t0": 176.0,
+  "t_rel": 7.9,
+  "dur": 2.626,
+  "modo": "info",
+  "tipo": "picado",
+  "bioma": "seco",
+  "accion": "alerta",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 4,
+  "t0": 178.626,
+  "t_rel": 10.526,
+  "dur": 3.261,
+  "modo": "info",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 5,
+  "t0": 181.888,
+  "t_rel": 13.788,
+  "dur": 2.886,
+  "modo": "info",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "mirar_camara",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 6,
+  "t0": 184.774,
+  "t_rel": 16.674,
+  "dur": 3.388,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 7,
+  "t0": 188.162,
+  "t_rel": 20.062,
+  "dur": 2.822,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 8,
+  "t0": 190.984,
+  "t_rel": 22.884,
+  "dur": 2.821,
+  "modo": "info",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 9,
+  "t0": 193.804,
+  "t_rel": 25.704,
+  "dur": 2.519,
+  "modo": "info",
+  "tipo": "inserto_flora",
+  "bioma": "seco",
+  "accion": "rascarse",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 10,
+  "t0": 196.324,
+  "t_rel": 28.224,
+  "dur": 2.204,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 11,
+  "t0": 198.528,
+  "t_rel": 30.428,
+  "dur": 2.372,
+  "modo": "info",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "alerta",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 12,
+  "t0": 200.9,
+  "t_rel": 32.8,
+  "dur": 2.612,
+  "modo": "info",
+  "tipo": "picado",
+  "bioma": "seco",
+  "accion": "mirar_camara",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 13,
+  "t0": 203.512,
+  "t_rel": 35.412,
+  "dur": 2.718,
+  "modo": "info",
+  "tipo": "inserto_flora",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 14,
+  "t0": 206.23,
+  "t_rel": 38.13,
+  "dur": 2.547,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "seco",
+  "accion": "beber",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05b",
+  "k": 15,
+  "t0": 208.777,
+  "t_rel": 40.677,
+  "dur": 1.973,
+  "modo": "info",
+  "tipo": "travelling",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "info": "datacion"
+ },
+ {
+  "esc": "05c",
+  "k": 0,
+  "t0": 210.75,
+  "t_rel": 0.0,
+  "dur": 2.728,
+  "modo": "libreta",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "alerta",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "boceto"
+ },
+ {
+  "esc": "05c",
+  "k": 1,
+  "t0": 213.478,
+  "t_rel": 2.728,
+  "dur": 3.139,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "boceto"
+ },
+ {
+  "esc": "05c",
+  "k": 2,
+  "t0": 216.617,
+  "t_rel": 5.867,
+  "dur": 2.542,
+  "modo": "libreta",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "rascarse",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "boceto"
+ },
+ {
+  "esc": "05c",
+  "k": 3,
+  "t0": 219.158,
+  "t_rel": 8.408,
+  "dur": 2.713,
+  "modo": "libreta",
+  "tipo": "travelling",
+  "bioma": "seco",
+  "accion": "olfatear",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "boceto"
+ },
+ {
+  "esc": "05c",
+  "k": 4,
+  "t0": 221.871,
+  "t_rel": 11.121,
+  "dur": 2.481,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "seco",
+  "accion": "bostezar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "boceto"
+ },
+ {
+  "esc": "05c",
+  "k": 5,
+  "t0": 224.352,
+  "t_rel": 13.602,
+  "dur": 2.591,
+  "modo": "libreta",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "boceto"
+ },
+ {
+  "esc": "05c",
+  "k": 6,
+  "t0": 226.943,
+  "t_rel": 16.193,
+  "dur": 3.207,
+  "modo": "libreta",
+  "tipo": "travelling",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "boceto"
+ },
+ {
+  "esc": "05c",
+  "k": 7,
+  "t0": 230.15,
+  "t_rel": 19.4,
+  "dur": 2.7,
+  "modo": "libreta",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "boceto"
+ },
+ {
+  "esc": "05c",
+  "k": 8,
+  "t0": 232.85,
+  "t_rel": 22.1,
+  "dur": 2.876,
+  "modo": "libreta",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "alerta",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "boceto"
+ },
+ {
+  "esc": "05c",
+  "k": 9,
+  "t0": 235.726,
+  "t_rel": 24.976,
+  "dur": 2.626,
+  "modo": "libreta",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "mirar_camara",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "boceto"
+ },
+ {
+  "esc": "05c",
+  "k": 10,
+  "t0": 238.352,
+  "t_rel": 27.602,
+  "dur": 3.064,
+  "modo": "libreta",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "boceto"
+ },
+ {
+  "esc": "05c",
+  "k": 11,
+  "t0": 241.415,
+  "t_rel": 30.665,
+  "dur": 1.785,
+  "modo": "libreta",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "bostezar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "boceto"
+ },
+ {
+  "esc": "06",
+  "k": 0,
+  "t0": 243.2,
+  "t_rel": 0.0,
+  "dur": 2.011,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.63,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "06",
+  "k": 1,
+  "t0": 245.211,
+  "t_rel": 2.011,
+  "dur": 2.462,
+  "modo": "libreta",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "libreta": null
+ },
+ {
+  "esc": "06",
+  "k": 2,
+  "t0": 247.672,
+  "t_rel": 4.472,
+  "dur": 2.987,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "cavar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "info": "escala"
+ },
+ {
+  "esc": "06",
+  "k": 3,
+  "t0": 250.659,
+  "t_rel": 7.459,
+  "dur": 2.378,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.41,
+    "cucaracha"
+   ],
+   [
+    1.57,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "06",
+  "k": 4,
+  "t0": 253.037,
+  "t_rel": 9.837,
+  "dur": 2.658,
+  "modo": "libreta",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "rascarse",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "libreta": null
+ },
+ {
+  "esc": "06",
+  "k": 5,
+  "t0": 255.695,
+  "t_rel": 12.495,
+  "dur": 2.898,
+  "modo": "info",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "info": "escala"
+ },
+ {
+  "esc": "06",
+  "k": 6,
+  "t0": 258.593,
+  "t_rel": 15.393,
+  "dur": 2.088,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.19,
+    "hoja_cae"
+   ],
+   [
+    1.38,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "06",
+  "k": 7,
+  "t0": 260.681,
+  "t_rel": 17.481,
+  "dur": 2.719,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "libreta": null
+ },
+ {
+  "esc": "06",
+  "k": 8,
+  "t0": 263.4,
+  "t_rel": 20.2,
+  "dur": 2.947,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "info": "escala"
+ },
+ {
+  "esc": "06",
+  "k": 9,
+  "t0": 266.347,
+  "t_rel": 23.147,
+  "dur": 2.523,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.66,
+    "cucaracha"
+   ],
+   [
+    2.1,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "06",
+  "k": 10,
+  "t0": 268.87,
+  "t_rel": 25.67,
+  "dur": 2.5,
+  "modo": "libreta",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "libreta": null
+ },
+ {
+  "esc": "06",
+  "k": 11,
+  "t0": 271.37,
+  "t_rel": 28.17,
+  "dur": 3.08,
+  "modo": "info",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "info": "escala"
+ },
+ {
+  "esc": "07",
+  "k": 0,
+  "t0": 274.45,
+  "t_rel": 0.0,
+  "dur": 2.186,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "ladera",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "evento": [
+   [
+    0.58,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "07",
+  "k": 1,
+  "t0": 276.636,
+  "t_rel": 2.186,
+  "dur": 2.106,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "ladera",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "dientes"
+ },
+ {
+  "esc": "07",
+  "k": 2,
+  "t0": 278.743,
+  "t_rel": 4.293,
+  "dur": 2.907,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "ladera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "evento": [
+   [
+    0.36,
+    "polvo_aire"
+   ],
+   [
+    1.54,
+    "cucaracha"
+   ],
+   [
+    2.66,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "07",
+  "k": 3,
+  "t0": 281.65,
+  "t_rel": 7.2,
+  "dur": 2.217,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "ladera",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "evento": [
+   [
+    0.84,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "07",
+  "k": 4,
+  "t0": 283.867,
+  "t_rel": 9.417,
+  "dur": 2.077,
+  "modo": "libreta",
+  "tipo": "grua",
+  "bioma": "ladera",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "dientes"
+ },
+ {
+  "esc": "07",
+  "k": 5,
+  "t0": 285.944,
+  "t_rel": 11.494,
+  "dur": 2.054,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "ladera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "evento": [
+   [
+    0.29,
+    "esporas"
+   ],
+   [
+    1.34,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "07",
+  "k": 6,
+  "t0": 287.998,
+  "t_rel": 13.548,
+  "dur": 3.138,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "ladera",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "evento": [
+   [
+    0.53,
+    "polvo_aire"
+   ],
+   [
+    1.59,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "07",
+  "k": 7,
+  "t0": 291.136,
+  "t_rel": 16.686,
+  "dur": 3.075,
+  "modo": "libreta",
+  "tipo": "travelling",
+  "bioma": "ladera",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "dientes"
+ },
+ {
+  "esc": "07",
+  "k": 8,
+  "t0": 294.212,
+  "t_rel": 19.762,
+  "dur": 3.251,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "ladera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "evento": [
+   [
+    0.64,
+    "polvo_aire"
+   ],
+   [
+    2.14,
+    "diictodon_asoma"
+   ]
+  ]
+ },
+ {
+  "esc": "07",
+  "k": 9,
+  "t0": 297.462,
+  "t_rel": 23.012,
+  "dur": 2.985,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "ladera",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "evento": [
+   [
+    0.78,
+    "insecto_vuelo"
+   ],
+   [
+    1.82,
+    "manada_lejana"
+   ]
+  ]
+ },
+ {
+  "esc": "07",
+  "k": 10,
+  "t0": 300.447,
+  "t_rel": 25.997,
+  "dur": 1.653,
+  "modo": "libreta",
+  "tipo": "medio",
+  "bioma": "ladera",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "dientes"
+ },
+ {
+  "esc": "08",
+  "k": 0,
+  "t0": 302.1,
+  "t_rel": 0.0,
+  "dur": 3.074,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.81,
+    "esporas"
+   ],
+   [
+    1.91,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "08",
+  "k": 1,
+  "t0": 305.174,
+  "t_rel": 3.074,
+  "dur": 2.381,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "ribera",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.71,
+    "libelula"
+   ]
+  ]
+ },
+ {
+  "esc": "08",
+  "k": 2,
+  "t0": 307.554,
+  "t_rel": 5.454,
+  "dur": 3.324,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "ribera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.76,
+    "esporas"
+   ],
+   [
+    1.84,
+    "insecto_vuelo"
+   ],
+   [
+    2.97,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "08",
+  "k": 3,
+  "t0": 310.878,
+  "t_rel": 8.778,
+  "dur": 3.389,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.46,
+    "viento_hojas"
+   ],
+   [
+    1.86,
+    "ondas_agua"
+   ],
+   [
+    2.89,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "08",
+  "k": 4,
+  "t0": 314.267,
+  "t_rel": 12.167,
+  "dur": 2.038,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "ribera",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.23,
+    "hoja_cae"
+   ],
+   [
+    1.43,
+    "libelula"
+   ]
+  ]
+ },
+ {
+  "esc": "08",
+  "k": 5,
+  "t0": 316.305,
+  "t_rel": 14.205,
+  "dur": 2.076,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "ribera",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.75,
+    "libelula"
+   ]
+  ]
+ },
+ {
+  "esc": "08",
+  "k": 6,
+  "t0": 318.381,
+  "t_rel": 16.281,
+  "dur": 2.551,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "ribera",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.18,
+    "esporas"
+   ],
+   [
+    1.85,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "08",
+  "k": 7,
+  "t0": 320.932,
+  "t_rel": 18.832,
+  "dur": 2.975,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "ribera",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.68,
+    "esporas"
+   ],
+   [
+    1.88,
+    "libelula"
+   ]
+  ]
+ },
+ {
+  "esc": "08",
+  "k": 8,
+  "t0": 323.906,
+  "t_rel": 21.806,
+  "dur": 2.416,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "ribera",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.57,
+    "anfibio_orilla"
+   ],
+   [
+    1.65,
+    "cucaracha"
+   ]
+  ]
+ },
+ {
+  "esc": "08",
+  "k": 9,
+  "t0": 326.323,
+  "t_rel": 24.223,
+  "dur": 2.977,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "ribera",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.69,
+    "viento_hojas"
+   ],
+   [
+    1.69,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "08",
+  "k": 10,
+  "t0": 329.3,
+  "t_rel": 27.2,
+  "dur": 2.991,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.38,
+    "esporas"
+   ],
+   [
+    1.93,
+    "cucaracha"
+   ]
+  ]
+ },
+ {
+  "esc": "08",
+  "k": 11,
+  "t0": 332.291,
+  "t_rel": 30.191,
+  "dur": 3.659,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "ribera",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.84,
+    "anfibio_orilla"
+   ],
+   [
+    2.15,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "08b",
+  "k": 0,
+  "t0": 335.95,
+  "t_rel": 0.0,
+  "dur": 2.483,
+  "modo": "libreta",
+  "tipo": "grua",
+  "bioma": "ladera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 1,
+  "t0": 338.433,
+  "t_rel": 2.483,
+  "dur": 2.121,
+  "modo": "libreta",
+  "tipo": "picado",
+  "bioma": "ladera",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 2,
+  "t0": 340.554,
+  "t_rel": 4.604,
+  "dur": 3.338,
+  "modo": "libreta",
+  "tipo": "medio",
+  "bioma": "ladera",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 3,
+  "t0": 343.892,
+  "t_rel": 7.942,
+  "dur": 2.358,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "ladera",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 4,
+  "t0": 346.25,
+  "t_rel": 10.3,
+  "dur": 2.986,
+  "modo": "libreta",
+  "tipo": "silueta",
+  "bioma": "ladera",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 5,
+  "t0": 349.236,
+  "t_rel": 13.286,
+  "dur": 3.131,
+  "modo": "libreta",
+  "tipo": "travelling",
+  "bioma": "ladera",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 6,
+  "t0": 352.367,
+  "t_rel": 16.417,
+  "dur": 2.689,
+  "modo": "libreta",
+  "tipo": "gran_angular",
+  "bioma": "ladera",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 7,
+  "t0": 355.056,
+  "t_rel": 19.106,
+  "dur": 2.294,
+  "modo": "libreta",
+  "tipo": "medio",
+  "bioma": "ladera",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 8,
+  "t0": 357.35,
+  "t_rel": 21.4,
+  "dur": 2.348,
+  "modo": "libreta",
+  "tipo": "silueta",
+  "bioma": "ladera",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 9,
+  "t0": 359.698,
+  "t_rel": 23.748,
+  "dur": 2.636,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "ladera",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 10,
+  "t0": 362.334,
+  "t_rel": 26.384,
+  "dur": 3.325,
+  "modo": "libreta",
+  "tipo": "travelling",
+  "bioma": "ladera",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 11,
+  "t0": 365.659,
+  "t_rel": 29.709,
+  "dur": 3.334,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "ladera",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 12,
+  "t0": 368.993,
+  "t_rel": 33.043,
+  "dur": 2.252,
+  "modo": "libreta",
+  "tipo": "picado",
+  "bioma": "ladera",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 13,
+  "t0": 371.246,
+  "t_rel": 35.296,
+  "dur": 3.069,
+  "modo": "libreta",
+  "tipo": "gran_angular",
+  "bioma": "ladera",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 14,
+  "t0": 374.315,
+  "t_rel": 38.365,
+  "dur": 2.297,
+  "modo": "libreta",
+  "tipo": "primerisimo",
+  "bioma": "ladera",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 15,
+  "t0": 376.612,
+  "t_rel": 40.662,
+  "dur": 2.068,
+  "modo": "libreta",
+  "tipo": "medio",
+  "bioma": "ladera",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "08b",
+  "k": 16,
+  "t0": 378.68,
+  "t_rel": 42.73,
+  "dur": 1.92,
+  "modo": "libreta",
+  "tipo": "travelling",
+  "bioma": "ladera",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "mañana",
+  "libreta": "sinapsido"
+ },
+ {
+  "esc": "09",
+  "k": 0,
+  "t0": 380.6,
+  "t_rel": 0.0,
+  "dur": 2.8,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "olfatear",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.9,
+    "polvo_aire"
+   ],
+   [
+    2.09,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "09",
+  "k": 1,
+  "t0": 383.4,
+  "t_rel": 2.8,
+  "dur": 2.142,
+  "modo": "libreta",
+  "tipo": "picado",
+  "bioma": "seco",
+  "accion": "bostezar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "contraluz",
+  "libreta": "pelaje"
+ },
+ {
+  "esc": "09",
+  "k": 2,
+  "t0": 385.542,
+  "t_rel": 4.942,
+  "dur": 3.026,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "rascarse",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.76,
+    "hoja_cae"
+   ],
+   [
+    1.87,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "09",
+  "k": 3,
+  "t0": 388.569,
+  "t_rel": 7.969,
+  "dur": 2.794,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.24,
+    "polvo_aire"
+   ],
+   [
+    1.3,
+    "manada_lejana"
+   ],
+   [
+    2.43,
+    "diictodon_asoma"
+   ]
+  ]
+ },
+ {
+  "esc": "09",
+  "k": 4,
+  "t0": 391.363,
+  "t_rel": 10.763,
+  "dur": 2.611,
+  "modo": "libreta",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "beber",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "contraluz",
+  "libreta": "pelaje"
+ },
+ {
+  "esc": "09",
+  "k": 5,
+  "t0": 393.974,
+  "t_rel": 13.374,
+  "dur": 2.872,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "seco",
+  "accion": "bostezar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.41,
+    "viento_hojas"
+   ],
+   [
+    2.05,
+    "diictodon_asoma"
+   ]
+  ]
+ },
+ {
+  "esc": "09",
+  "k": 6,
+  "t0": 396.845,
+  "t_rel": 16.245,
+  "dur": 2.818,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "mirar_camara",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.86,
+    "diictodon_asoma"
+   ],
+   [
+    2.1,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "09",
+  "k": 7,
+  "t0": 399.663,
+  "t_rel": 19.063,
+  "dur": 3.357,
+  "modo": "libreta",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "contraluz",
+  "libreta": "pelaje"
+ },
+ {
+  "esc": "09",
+  "k": 8,
+  "t0": 403.02,
+  "t_rel": 22.42,
+  "dur": 2.037,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.74,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "09",
+  "k": 9,
+  "t0": 405.057,
+  "t_rel": 24.457,
+  "dur": 2.433,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "seco",
+  "accion": "alerta",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.77,
+    "remolino"
+   ],
+   [
+    1.83,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "09",
+  "k": 10,
+  "t0": 407.49,
+  "t_rel": 26.89,
+  "dur": 3.324,
+  "modo": "libreta",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "contraluz",
+  "libreta": "pelaje"
+ },
+ {
+  "esc": "09",
+  "k": 11,
+  "t0": 410.814,
+  "t_rel": 30.214,
+  "dur": 2.137,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.49,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "09",
+  "k": 12,
+  "t0": 412.951,
+  "t_rel": 32.351,
+  "dur": 2.699,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "contraluz",
+  "evento": [
+   [
+    0.77,
+    "diictodon_asoma"
+   ],
+   [
+    2.45,
+    "manada_lejana"
+   ]
+  ]
+ },
+ {
+  "esc": "10",
+  "k": 0,
+  "t0": 415.65,
+  "t_rel": 0.0,
+  "dur": 2.127,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.65,
+    "esporas"
+   ],
+   [
+    1.71,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "10",
+  "k": 1,
+  "t0": 417.777,
+  "t_rel": 2.127,
+  "dur": 2.148,
+  "modo": "libreta",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "libreta": "paladar"
+ },
+ {
+  "esc": "10",
+  "k": 2,
+  "t0": 419.925,
+  "t_rel": 4.275,
+  "dur": 2.049,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.43,
+    "esporas"
+   ],
+   [
+    1.56,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "10",
+  "k": 3,
+  "t0": 421.974,
+  "t_rel": 6.324,
+  "dur": 2.376,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.64,
+    "polvo_aire"
+   ],
+   [
+    2.08,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "10",
+  "k": 4,
+  "t0": 424.35,
+  "t_rel": 8.7,
+  "dur": 3.132,
+  "modo": "libreta",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "libreta": "paladar"
+ },
+ {
+  "esc": "10",
+  "k": 5,
+  "t0": 427.482,
+  "t_rel": 11.832,
+  "dur": 2.347,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.45,
+    "viento_hojas"
+   ],
+   [
+    1.84,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "10",
+  "k": 6,
+  "t0": 429.829,
+  "t_rel": 14.179,
+  "dur": 2.896,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.56,
+    "insecto_vuelo"
+   ],
+   [
+    1.64,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "10",
+  "k": 7,
+  "t0": 432.725,
+  "t_rel": 17.075,
+  "dur": 2.727,
+  "modo": "libreta",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "libreta": "paladar"
+ },
+ {
+  "esc": "10",
+  "k": 8,
+  "t0": 435.452,
+  "t_rel": 19.802,
+  "dur": 3.065,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.8,
+    "polvo_aire"
+   ],
+   [
+    2.13,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "10",
+  "k": 9,
+  "t0": 438.517,
+  "t_rel": 22.867,
+  "dur": 2.898,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.29,
+    "polvo_aire"
+   ],
+   [
+    1.56,
+    "cucaracha"
+   ]
+  ]
+ },
+ {
+  "esc": "10",
+  "k": 10,
+  "t0": 441.415,
+  "t_rel": 25.765,
+  "dur": 2.855,
+  "modo": "libreta",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "libreta": "paladar"
+ },
+ {
+  "esc": "10",
+  "k": 11,
+  "t0": 444.27,
+  "t_rel": 28.62,
+  "dur": 3.214,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.26,
+    "esporas"
+   ],
+   [
+    1.53,
+    "cucaracha"
+   ],
+   [
+    2.73,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "10",
+  "k": 12,
+  "t0": 447.484,
+  "t_rel": 31.834,
+  "dur": 2.374,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.77,
+    "hoja_cae"
+   ],
+   [
+    2.04,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "10",
+  "k": 13,
+  "t0": 449.858,
+  "t_rel": 34.208,
+  "dur": 2.842,
+  "modo": "libreta",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "libreta": "paladar"
+ },
+ {
+  "esc": "11",
+  "k": 0,
+  "t0": 452.7,
+  "t_rel": 0.0,
+  "dur": 2.329,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.38,
+    "viento_hojas"
+   ],
+   [
+    1.78,
+    "cinodonte_pequeno"
+   ]
+  ]
+ },
+ {
+  "esc": "11",
+  "k": 1,
+  "t0": 455.029,
+  "t_rel": 2.329,
+  "dur": 3.031,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.34,
+    "viento_hojas"
+   ],
+   [
+    1.63,
+    "cinodonte_pequeno"
+   ]
+  ]
+ },
+ {
+  "esc": "11",
+  "k": 2,
+  "t0": 458.06,
+  "t_rel": 5.36,
+  "dur": 3.44,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.64,
+    "cinodonte_pequeno"
+   ],
+   [
+    1.69,
+    "esporas"
+   ],
+   [
+    2.81,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "11",
+  "k": 3,
+  "t0": 461.5,
+  "t_rel": 8.8,
+  "dur": 2.103,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.79,
+    "polvo_aire"
+   ],
+   [
+    1.9,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "11",
+  "k": 4,
+  "t0": 463.603,
+  "t_rel": 10.903,
+  "dur": 2.201,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.68,
+    "hoja_cae"
+   ],
+   [
+    1.7,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "11",
+  "k": 5,
+  "t0": 465.804,
+  "t_rel": 13.104,
+  "dur": 2.696,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.19,
+    "insecto_vuelo"
+   ],
+   [
+    1.33,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "11",
+  "k": 6,
+  "t0": 468.5,
+  "t_rel": 15.8,
+  "dur": 2.761,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.67,
+    "polvo_aire"
+   ],
+   [
+    2.17,
+    "cucaracha"
+   ]
+  ]
+ },
+ {
+  "esc": "11",
+  "k": 7,
+  "t0": 471.261,
+  "t_rel": 18.561,
+  "dur": 2.284,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.44,
+    "hoja_cae"
+   ],
+   [
+    1.92,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "11",
+  "k": 8,
+  "t0": 473.545,
+  "t_rel": 20.845,
+  "dur": 3.205,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.64,
+    "cucaracha"
+   ],
+   [
+    2.14,
+    "cinodonte_pequeno"
+   ]
+  ]
+ },
+ {
+  "esc": "11b",
+  "k": 0,
+  "t0": 476.75,
+  "t_rel": 0.0,
+  "dur": 2.459,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.51,
+    "esporas"
+   ],
+   [
+    2.12,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "11b",
+  "k": 1,
+  "t0": 479.209,
+  "t_rel": 2.459,
+  "dur": 2.643,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "ribera",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.89,
+    "esporas"
+   ],
+   [
+    1.91,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "11b",
+  "k": 2,
+  "t0": 481.852,
+  "t_rel": 5.102,
+  "dur": 3.216,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.39,
+    "insecto_vuelo"
+   ],
+   [
+    1.97,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "11b",
+  "k": 3,
+  "t0": 485.068,
+  "t_rel": 8.318,
+  "dur": 3.053,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "ribera",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.62,
+    "esporas"
+   ],
+   [
+    1.63,
+    "esporas"
+   ],
+   [
+    2.84,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "11b",
+  "k": 4,
+  "t0": 488.12,
+  "t_rel": 11.37,
+  "dur": 2.493,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "ribera",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.81,
+    "anfibio_orilla"
+   ],
+   [
+    1.93,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "11b",
+  "k": 5,
+  "t0": 490.613,
+  "t_rel": 13.863,
+  "dur": 3.249,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.82,
+    "esporas"
+   ],
+   [
+    2.48,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "11b",
+  "k": 6,
+  "t0": 493.862,
+  "t_rel": 17.112,
+  "dur": 3.092,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "ribera",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.58,
+    "esporas"
+   ],
+   [
+    1.88,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "11b",
+  "k": 7,
+  "t0": 496.953,
+  "t_rel": 20.203,
+  "dur": 2.923,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "ribera",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.7,
+    "viento_hojas"
+   ],
+   [
+    2.11,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "11b",
+  "k": 8,
+  "t0": 499.876,
+  "t_rel": 23.126,
+  "dur": 3.324,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "ribera",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.47,
+    "anfibio_orilla"
+   ],
+   [
+    1.49,
+    "esporas"
+   ],
+   [
+    2.72,
+    "libelula"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 0,
+  "t0": 503.2,
+  "t_rel": 0.0,
+  "dur": 2.726,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "ladera",
+  "accion": "beber",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.19,
+    "viento_hojas"
+   ],
+   [
+    1.33,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 1,
+  "t0": 505.926,
+  "t_rel": 2.726,
+  "dur": 3.209,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "ladera",
+  "accion": "olfatear",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.63,
+    "polvo_aire"
+   ],
+   [
+    1.99,
+    "diictodon_asoma"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 2,
+  "t0": 509.135,
+  "t_rel": 5.935,
+  "dur": 2.944,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "ladera",
+  "accion": "bostezar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.39,
+    "diictodon_asoma"
+   ],
+   [
+    1.48,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 3,
+  "t0": 512.079,
+  "t_rel": 8.879,
+  "dur": 2.721,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "ladera",
+  "accion": "olfatear",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.62,
+    "hoja_cae"
+   ],
+   [
+    2.17,
+    "manada_lejana"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 4,
+  "t0": 514.8,
+  "t_rel": 11.6,
+  "dur": 2.023,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "ladera",
+  "accion": "beber",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.66,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 5,
+  "t0": 516.823,
+  "t_rel": 13.623,
+  "dur": 2.101,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "ladera",
+  "accion": "bostezar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.19,
+    "polvo_aire"
+   ],
+   [
+    1.62,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 6,
+  "t0": 518.924,
+  "t_rel": 15.724,
+  "dur": 2.189,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "ladera",
+  "accion": "cavar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.56,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 7,
+  "t0": 521.113,
+  "t_rel": 17.913,
+  "dur": 3.34,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "ladera",
+  "accion": "beber",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.27,
+    "polvo_aire"
+   ],
+   [
+    1.48,
+    "viento_hojas"
+   ],
+   [
+    2.5,
+    "cucaracha"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 8,
+  "t0": 524.453,
+  "t_rel": 21.253,
+  "dur": 2.147,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "ladera",
+  "accion": "olfatear",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.58,
+    "diictodon_asoma"
+   ],
+   [
+    1.77,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 9,
+  "t0": 526.6,
+  "t_rel": 23.4,
+  "dur": 2.641,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "ladera",
+  "accion": "caminar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.44,
+    "polvo_aire"
+   ],
+   [
+    1.79,
+    "diictodon_asoma"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 10,
+  "t0": 529.241,
+  "t_rel": 26.041,
+  "dur": 2.063,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "ladera",
+  "accion": "comer",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.4,
+    "insecto_vuelo"
+   ],
+   [
+    1.85,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 11,
+  "t0": 531.304,
+  "t_rel": 28.104,
+  "dur": 2.15,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "ladera",
+  "accion": "alerta",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.75,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 12,
+  "t0": 533.453,
+  "t_rel": 30.253,
+  "dur": 2.43,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "ladera",
+  "accion": "mirar_camara",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.69,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "12",
+  "k": 13,
+  "t0": 535.884,
+  "t_rel": 32.684,
+  "dur": 1.766,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "ladera",
+  "accion": "caminar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.38,
+    "polvo_aire"
+   ],
+   [
+    1.47,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "13",
+  "k": 0,
+  "t0": 537.65,
+  "t_rel": 0.0,
+  "dur": 2.703,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "ladera",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.36,
+    "manada_lejana"
+   ],
+   [
+    2.05,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "13",
+  "k": 1,
+  "t0": 540.353,
+  "t_rel": 2.703,
+  "dur": 3.195,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "ladera",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.85,
+    "polvo_aire"
+   ],
+   [
+    1.91,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "13",
+  "k": 2,
+  "t0": 543.547,
+  "t_rel": 5.897,
+  "dur": 2.003,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "ladera",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.2,
+    "polvo_aire"
+   ],
+   [
+    1.57,
+    "manada_lejana"
+   ]
+  ]
+ },
+ {
+  "esc": "13",
+  "k": 3,
+  "t0": 545.55,
+  "t_rel": 7.9,
+  "dur": 3.035,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "ladera",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.33,
+    "esporas"
+   ],
+   [
+    1.7,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "13",
+  "k": 4,
+  "t0": 548.585,
+  "t_rel": 10.935,
+  "dur": 2.523,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "ladera",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.61,
+    "insecto_vuelo"
+   ],
+   [
+    1.66,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "13",
+  "k": 5,
+  "t0": 551.108,
+  "t_rel": 13.458,
+  "dur": 3.357,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "ladera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.19,
+    "insecto_vuelo"
+   ],
+   [
+    1.81,
+    "polvo_aire"
+   ],
+   [
+    2.81,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "13",
+  "k": 6,
+  "t0": 554.465,
+  "t_rel": 16.815,
+  "dur": 3.299,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "ladera",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.83,
+    "manada_lejana"
+   ],
+   [
+    1.99,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "13",
+  "k": 7,
+  "t0": 557.765,
+  "t_rel": 20.115,
+  "dur": 2.951,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "ladera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.5,
+    "hoja_cae"
+   ],
+   [
+    1.7,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "13",
+  "k": 8,
+  "t0": 560.715,
+  "t_rel": 23.065,
+  "dur": 3.281,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "ladera",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.54,
+    "polvo_aire"
+   ],
+   [
+    1.77,
+    "diictodon_asoma"
+   ],
+   [
+    3.04,
+    "cucaracha"
+   ]
+  ]
+ },
+ {
+  "esc": "13",
+  "k": 9,
+  "t0": 563.996,
+  "t_rel": 26.346,
+  "dur": 2.504,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "ladera",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.61,
+    "polvo_aire"
+   ],
+   [
+    2.26,
+    "diictodon_asoma"
+   ]
+  ]
+ },
+ {
+  "esc": "14",
+  "k": 0,
+  "t0": 566.5,
+  "t_rel": 0.0,
+  "dur": 2.892,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "beber",
+  "clima": "calor",
+  "paleta": "ocre",
+  "luz": "amanecer→mediodía",
+  "evento": [
+   [
+    0.37,
+    "diictodon_asoma"
+   ],
+   [
+    2.02,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "14",
+  "k": 1,
+  "t0": 569.392,
+  "t_rel": 2.892,
+  "dur": 3.044,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "mirar_camara",
+  "clima": "calor",
+  "paleta": "ocre",
+  "luz": "amanecer→mediodía",
+  "evento": [
+   [
+    0.85,
+    "diictodon_asoma"
+   ],
+   [
+    2.13,
+    "manada_lejana"
+   ]
+  ]
+ },
+ {
+  "esc": "14",
+  "k": 2,
+  "t0": 572.436,
+  "t_rel": 5.936,
+  "dur": 2.555,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "calor",
+  "paleta": "ocre",
+  "luz": "amanecer→mediodía",
+  "evento": [
+   [
+    0.44,
+    "diictodon_asoma"
+   ],
+   [
+    1.89,
+    "espejismo"
+   ]
+  ]
+ },
+ {
+  "esc": "14",
+  "k": 3,
+  "t0": 574.991,
+  "t_rel": 8.491,
+  "dur": 2.465,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "seco",
+  "accion": "olfatear",
+  "clima": "calor",
+  "paleta": "ocre",
+  "luz": "amanecer→mediodía",
+  "evento": [
+   [
+    0.61,
+    "espejismo"
+   ],
+   [
+    1.94,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "14",
+  "k": 4,
+  "t0": 577.455,
+  "t_rel": 10.955,
+  "dur": 2.901,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "mirar_camara",
+  "clima": "calor",
+  "paleta": "ocre",
+  "luz": "amanecer→mediodía",
+  "evento": [
+   [
+    0.26,
+    "insecto_tierra"
+   ],
+   [
+    1.3,
+    "polvo_aire"
+   ],
+   [
+    2.31,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "14",
+  "k": 5,
+  "t0": 580.356,
+  "t_rel": 13.856,
+  "dur": 3.166,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "calor",
+  "paleta": "ocre",
+  "luz": "amanecer→mediodía",
+  "evento": [
+   [
+    0.77,
+    "espejismo"
+   ],
+   [
+    2.03,
+    "espejismo"
+   ]
+  ]
+ },
+ {
+  "esc": "14",
+  "k": 6,
+  "t0": 583.522,
+  "t_rel": 17.022,
+  "dur": 3.578,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "calor",
+  "paleta": "ocre",
+  "luz": "amanecer→mediodía",
+  "evento": [
+   [
+    0.62,
+    "diictodon_asoma"
+   ],
+   [
+    2.09,
+    "hoja_cae"
+   ],
+   [
+    3.09,
+    "manada_lejana"
+   ]
+  ]
+ },
+ {
+  "esc": "14",
+  "k": 7,
+  "t0": 587.1,
+  "t_rel": 20.6,
+  "dur": 3.014,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "seco",
+  "accion": "rascarse",
+  "clima": "calor",
+  "paleta": "ocre",
+  "luz": "amanecer→mediodía",
+  "evento": [
+   [
+    0.82,
+    "espejismo"
+   ],
+   [
+    2.28,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "14",
+  "k": 8,
+  "t0": 590.114,
+  "t_rel": 23.614,
+  "dur": 2.55,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "calor",
+  "paleta": "ocre",
+  "luz": "amanecer→mediodía",
+  "evento": [
+   [
+    0.42,
+    "polvo_aire"
+   ],
+   [
+    1.7,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "14",
+  "k": 9,
+  "t0": 592.664,
+  "t_rel": 26.164,
+  "dur": 2.031,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "calor",
+  "paleta": "ocre",
+  "luz": "amanecer→mediodía",
+  "evento": [
+   [
+    0.48,
+    "diictodon_asoma"
+   ],
+   [
+    1.67,
+    "espejismo"
+   ]
+  ]
+ },
+ {
+  "esc": "14",
+  "k": 10,
+  "t0": 594.695,
+  "t_rel": 28.195,
+  "dur": 2.505,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "calor",
+  "paleta": "ocre",
+  "luz": "amanecer→mediodía",
+  "evento": [
+   [
+    0.28,
+    "hoja_cae"
+   ],
+   [
+    1.62,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "14",
+  "k": 11,
+  "t0": 597.2,
+  "t_rel": 30.7,
+  "dur": 2.769,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "calor",
+  "paleta": "ocre",
+  "luz": "amanecer→mediodía",
+  "evento": [
+   [
+    0.71,
+    "hoja_cae"
+   ],
+   [
+    1.96,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "14",
+  "k": 12,
+  "t0": 599.969,
+  "t_rel": 33.469,
+  "dur": 3.181,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "calor",
+  "paleta": "ocre",
+  "luz": "amanecer→mediodía",
+  "evento": [
+   [
+    0.7,
+    "insecto_vuelo"
+   ],
+   [
+    1.96,
+    "diictodon_asoma"
+   ]
+  ]
+ },
+ {
+  "esc": "14b",
+  "k": 0,
+  "t0": 603.15,
+  "t_rel": 0.0,
+  "dur": 3.257,
+  "modo": "info",
+  "tipo": "picado",
+  "bioma": "ribera",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "info": "pangea"
+ },
+ {
+  "esc": "14b",
+  "k": 1,
+  "t0": 606.407,
+  "t_rel": 3.257,
+  "dur": 2.024,
+  "modo": "info",
+  "tipo": "inserto_insecto",
+  "bioma": "ribera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "info": "pangea"
+ },
+ {
+  "esc": "14b",
+  "k": 2,
+  "t0": 608.431,
+  "t_rel": 5.281,
+  "dur": 2.434,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "ribera",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "info": "pangea"
+ },
+ {
+  "esc": "14b",
+  "k": 3,
+  "t0": 610.864,
+  "t_rel": 7.714,
+  "dur": 3.223,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "ribera",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "info": "pangea"
+ },
+ {
+  "esc": "14b",
+  "k": 4,
+  "t0": 614.088,
+  "t_rel": 10.938,
+  "dur": 3.083,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "info": "pangea"
+ },
+ {
+  "esc": "14b",
+  "k": 5,
+  "t0": 617.171,
+  "t_rel": 14.021,
+  "dur": 2.173,
+  "modo": "info",
+  "tipo": "travelling",
+  "bioma": "ribera",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "info": "pangea"
+ },
+ {
+  "esc": "14b",
+  "k": 6,
+  "t0": 619.343,
+  "t_rel": 16.193,
+  "dur": 2.067,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "info": "pangea"
+ },
+ {
+  "esc": "14b",
+  "k": 7,
+  "t0": 621.41,
+  "t_rel": 18.26,
+  "dur": 3.332,
+  "modo": "info",
+  "tipo": "inserto_flora",
+  "bioma": "ribera",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "info": "pangea"
+ },
+ {
+  "esc": "14b",
+  "k": 8,
+  "t0": 624.742,
+  "t_rel": 21.592,
+  "dur": 2.783,
+  "modo": "info",
+  "tipo": "travelling",
+  "bioma": "ribera",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "info": "pangea"
+ },
+ {
+  "esc": "14b",
+  "k": 9,
+  "t0": 627.525,
+  "t_rel": 24.375,
+  "dur": 3.247,
+  "modo": "info",
+  "tipo": "inserto_insecto",
+  "bioma": "ribera",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "info": "pangea"
+ },
+ {
+  "esc": "14b",
+  "k": 10,
+  "t0": 630.771,
+  "t_rel": 27.621,
+  "dur": 3.286,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "ribera",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "info": "pangea"
+ },
+ {
+  "esc": "14b",
+  "k": 11,
+  "t0": 634.057,
+  "t_rel": 30.907,
+  "dur": 3.543,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "ribera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "info": "pangea"
+ },
+ {
+  "esc": "15",
+  "k": 0,
+  "t0": 637.6,
+  "t_rel": 0.0,
+  "dur": 3.2,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "descansar",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "tormenta",
+  "evento": [
+   [
+    0.24,
+    "ceniza"
+   ],
+   [
+    1.38,
+    "polvo_aire"
+   ],
+   [
+    2.5,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "15",
+  "k": 1,
+  "t0": 640.8,
+  "t_rel": 3.2,
+  "dur": 2.545,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "extincion",
+  "accion": "comer",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "tormenta",
+  "evento": [
+   [
+    0.22,
+    "ceniza"
+   ],
+   [
+    1.53,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "15",
+  "k": 2,
+  "t0": 643.345,
+  "t_rel": 5.745,
+  "dur": 2.781,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "extincion",
+  "accion": "bostezar",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "tormenta",
+  "evento": [
+   [
+    0.69,
+    "esporas"
+   ],
+   [
+    2.06,
+    "rayo_lejano"
+   ]
+  ]
+ },
+ {
+  "esc": "15",
+  "k": 3,
+  "t0": 646.126,
+  "t_rel": 8.526,
+  "dur": 3.164,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "extincion",
+  "accion": "alerta",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "tormenta",
+  "evento": [
+   [
+    0.8,
+    "viento_hojas"
+   ],
+   [
+    2.11,
+    "humo"
+   ]
+  ]
+ },
+ {
+  "esc": "15",
+  "k": 4,
+  "t0": 649.29,
+  "t_rel": 11.69,
+  "dur": 2.812,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "extincion",
+  "accion": "comer",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "tormenta",
+  "evento": [
+   [
+    0.32,
+    "esporas"
+   ],
+   [
+    1.8,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "15",
+  "k": 5,
+  "t0": 652.103,
+  "t_rel": 14.503,
+  "dur": 2.7,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "extincion",
+  "accion": "beber",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "tormenta",
+  "evento": [
+   [
+    0.45,
+    "ceniza"
+   ],
+   [
+    2.13,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "15",
+  "k": 6,
+  "t0": 654.803,
+  "t_rel": 17.203,
+  "dur": 2.578,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "extincion",
+  "accion": "rascarse",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "tormenta",
+  "evento": [
+   [
+    0.4,
+    "ceniza"
+   ],
+   [
+    2.06,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "15",
+  "k": 7,
+  "t0": 657.38,
+  "t_rel": 19.78,
+  "dur": 3.269,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "extincion",
+  "accion": "beber",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "tormenta",
+  "evento": [
+   [
+    0.18,
+    "rayo_lejano"
+   ],
+   [
+    1.39,
+    "ceniza"
+   ],
+   [
+    2.63,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "15",
+  "k": 8,
+  "t0": 660.65,
+  "t_rel": 23.05,
+  "dur": 2.253,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "extincion",
+  "accion": "alerta",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "tormenta",
+  "evento": [
+   [
+    0.69,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "15",
+  "k": 9,
+  "t0": 662.902,
+  "t_rel": 25.302,
+  "dur": 2.364,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "extincion",
+  "accion": "comer",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "tormenta",
+  "evento": [
+   [
+    0.66,
+    "humo"
+   ],
+   [
+    2.05,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "15",
+  "k": 10,
+  "t0": 665.267,
+  "t_rel": 27.667,
+  "dur": 2.511,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "extincion",
+  "accion": "bostezar",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "tormenta",
+  "evento": [
+   [
+    0.41,
+    "esporas"
+   ],
+   [
+    1.5,
+    "humo"
+   ]
+  ]
+ },
+ {
+  "esc": "15",
+  "k": 11,
+  "t0": 667.778,
+  "t_rel": 30.178,
+  "dur": 2.872,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "extincion",
+  "accion": "comer",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "tormenta",
+  "evento": [
+   [
+    0.41,
+    "polvo_aire"
+   ],
+   [
+    1.79,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "16",
+  "k": 0,
+  "t0": 670.65,
+  "t_rel": 0.0,
+  "dur": 2.744,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "ladera",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.83,
+    "hoja_cae"
+   ],
+   [
+    2.35,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "16",
+  "k": 1,
+  "t0": 673.394,
+  "t_rel": 2.744,
+  "dur": 2.722,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "ladera",
+  "accion": "beber",
+  "clima": "polvo",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.89,
+    "insecto_tierra"
+   ],
+   [
+    1.96,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "16",
+  "k": 2,
+  "t0": 676.116,
+  "t_rel": 5.466,
+  "dur": 1.634,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "ladera",
+  "accion": "alerta",
+  "clima": "polvo",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.52,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "16",
+  "k": 3,
+  "t0": 677.75,
+  "t_rel": 7.1,
+  "dur": 3.266,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "ladera",
+  "accion": "caminar",
+  "clima": "polvo",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.78,
+    "manada_lejana"
+   ],
+   [
+    2.16,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "16",
+  "k": 4,
+  "t0": 681.016,
+  "t_rel": 10.366,
+  "dur": 2.832,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "ladera",
+  "accion": "olfatear",
+  "clima": "polvo",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.34,
+    "polvo_aire"
+   ],
+   [
+    1.67,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "16",
+  "k": 5,
+  "t0": 683.848,
+  "t_rel": 13.198,
+  "dur": 2.298,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "ladera",
+  "accion": "alerta",
+  "clima": "polvo",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.36,
+    "insecto_vuelo"
+   ],
+   [
+    1.51,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "16",
+  "k": 6,
+  "t0": 686.146,
+  "t_rel": 15.496,
+  "dur": 2.931,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "ladera",
+  "accion": "mirar_camara",
+  "clima": "polvo",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.3,
+    "insecto_tierra"
+   ],
+   [
+    1.55,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "16",
+  "k": 7,
+  "t0": 689.077,
+  "t_rel": 18.427,
+  "dur": 2.103,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "ladera",
+  "accion": "caminar",
+  "clima": "polvo",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.69,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "16",
+  "k": 8,
+  "t0": 691.18,
+  "t_rel": 20.53,
+  "dur": 1.92,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "ladera",
+  "accion": "mirar_camara",
+  "clima": "polvo",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.3,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "17",
+  "k": 0,
+  "t0": 693.1,
+  "t_rel": 0.0,
+  "dur": 2.802,
+  "modo": "libreta",
+  "tipo": "medio",
+  "bioma": "ladera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "mandibula"
+ },
+ {
+  "esc": "17",
+  "k": 1,
+  "t0": 695.902,
+  "t_rel": 2.802,
+  "dur": 2.076,
+  "modo": "libreta",
+  "tipo": "gran_angular",
+  "bioma": "ladera",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "mandibula"
+ },
+ {
+  "esc": "17",
+  "k": 2,
+  "t0": 697.978,
+  "t_rel": 4.878,
+  "dur": 2.267,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "ladera",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "mandibula"
+ },
+ {
+  "esc": "17",
+  "k": 3,
+  "t0": 700.245,
+  "t_rel": 7.145,
+  "dur": 2.993,
+  "modo": "libreta",
+  "tipo": "travelling",
+  "bioma": "ladera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "mandibula"
+ },
+ {
+  "esc": "17",
+  "k": 4,
+  "t0": 703.238,
+  "t_rel": 10.138,
+  "dur": 3.341,
+  "modo": "libreta",
+  "tipo": "picado",
+  "bioma": "ladera",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "mandibula"
+ },
+ {
+  "esc": "17",
+  "k": 5,
+  "t0": 706.58,
+  "t_rel": 13.48,
+  "dur": 2.323,
+  "modo": "libreta",
+  "tipo": "inserto_flora",
+  "bioma": "ladera",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "mandibula"
+ },
+ {
+  "esc": "17",
+  "k": 6,
+  "t0": 708.903,
+  "t_rel": 15.803,
+  "dur": 2.156,
+  "modo": "libreta",
+  "tipo": "grua",
+  "bioma": "ladera",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "mandibula"
+ },
+ {
+  "esc": "17",
+  "k": 7,
+  "t0": 711.059,
+  "t_rel": 17.959,
+  "dur": 2.163,
+  "modo": "libreta",
+  "tipo": "gran_angular",
+  "bioma": "ladera",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "mandibula"
+ },
+ {
+  "esc": "17",
+  "k": 8,
+  "t0": 713.222,
+  "t_rel": 20.122,
+  "dur": 2.067,
+  "modo": "libreta",
+  "tipo": "inserto_insecto",
+  "bioma": "ladera",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "mandibula"
+ },
+ {
+  "esc": "17",
+  "k": 9,
+  "t0": 715.29,
+  "t_rel": 22.19,
+  "dur": 2.41,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "ladera",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "mandibula"
+ },
+ {
+  "esc": "17",
+  "k": 10,
+  "t0": 717.7,
+  "t_rel": 24.6,
+  "dur": 3.131,
+  "modo": "libreta",
+  "tipo": "picado",
+  "bioma": "ladera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "mandibula"
+ },
+ {
+  "esc": "17",
+  "k": 11,
+  "t0": 720.831,
+  "t_rel": 27.731,
+  "dur": 2.127,
+  "modo": "libreta",
+  "tipo": "gran_angular",
+  "bioma": "ladera",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "mandibula"
+ },
+ {
+  "esc": "17",
+  "k": 12,
+  "t0": 722.957,
+  "t_rel": 29.857,
+  "dur": 3.793,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "ladera",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "mandibula"
+ },
+ {
+  "esc": "19",
+  "k": 0,
+  "t0": 726.75,
+  "t_rel": 0.0,
+  "dur": 2.452,
+  "modo": "libreta",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "mirar_camara",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "owen"
+ },
+ {
+  "esc": "19",
+  "k": 1,
+  "t0": 729.202,
+  "t_rel": 2.452,
+  "dur": 2.39,
+  "modo": "libreta",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "owen"
+ },
+ {
+  "esc": "19",
+  "k": 2,
+  "t0": 731.592,
+  "t_rel": 4.842,
+  "dur": 2.392,
+  "modo": "libreta",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "owen"
+ },
+ {
+  "esc": "19",
+  "k": 3,
+  "t0": 733.984,
+  "t_rel": 7.234,
+  "dur": 3.215,
+  "modo": "libreta",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "owen"
+ },
+ {
+  "esc": "19",
+  "k": 4,
+  "t0": 737.199,
+  "t_rel": 10.449,
+  "dur": 2.264,
+  "modo": "libreta",
+  "tipo": "inserto_flora",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "owen"
+ },
+ {
+  "esc": "19",
+  "k": 5,
+  "t0": 739.463,
+  "t_rel": 12.713,
+  "dur": 2.507,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "owen"
+ },
+ {
+  "esc": "19",
+  "k": 6,
+  "t0": 741.97,
+  "t_rel": 15.22,
+  "dur": 2.744,
+  "modo": "libreta",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "owen"
+ },
+ {
+  "esc": "19",
+  "k": 7,
+  "t0": 744.714,
+  "t_rel": 17.964,
+  "dur": 2.504,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "owen"
+ },
+ {
+  "esc": "19",
+  "k": 8,
+  "t0": 747.218,
+  "t_rel": 20.468,
+  "dur": 2.842,
+  "modo": "libreta",
+  "tipo": "picado",
+  "bioma": "seco",
+  "accion": "olfatear",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "owen"
+ },
+ {
+  "esc": "19",
+  "k": 9,
+  "t0": 750.059,
+  "t_rel": 23.309,
+  "dur": 2.972,
+  "modo": "libreta",
+  "tipo": "inserto_flora",
+  "bioma": "seco",
+  "accion": "alerta",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "owen"
+ },
+ {
+  "esc": "19",
+  "k": 10,
+  "t0": 753.032,
+  "t_rel": 26.282,
+  "dur": 2.974,
+  "modo": "libreta",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "owen"
+ },
+ {
+  "esc": "19",
+  "k": 11,
+  "t0": 756.006,
+  "t_rel": 29.256,
+  "dur": 3.194,
+  "modo": "libreta",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "libreta": "owen"
+ },
+ {
+  "esc": "20",
+  "k": 0,
+  "t0": 759.2,
+  "t_rel": 0.0,
+  "dur": 2.52,
+  "modo": "libreta",
+  "tipo": "inserto_flora",
+  "bioma": "ladera",
+  "accion": "caminar",
+  "clima": "ninguno",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "owen_huxley"
+ },
+ {
+  "esc": "20",
+  "k": 1,
+  "t0": 761.72,
+  "t_rel": 2.52,
+  "dur": 2.338,
+  "modo": "libreta",
+  "tipo": "grua",
+  "bioma": "ladera",
+  "accion": "alerta",
+  "clima": "ninguno",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "owen_huxley"
+ },
+ {
+  "esc": "20",
+  "k": 2,
+  "t0": 764.057,
+  "t_rel": 4.857,
+  "dur": 3.143,
+  "modo": "libreta",
+  "tipo": "medio",
+  "bioma": "ladera",
+  "accion": "descansar",
+  "clima": "ninguno",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "owen_huxley"
+ },
+ {
+  "esc": "20",
+  "k": 3,
+  "t0": 767.2,
+  "t_rel": 8.0,
+  "dur": 2.796,
+  "modo": "libreta",
+  "tipo": "picado",
+  "bioma": "ladera",
+  "accion": "rascarse",
+  "clima": "ninguno",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "owen_huxley"
+ },
+ {
+  "esc": "20",
+  "k": 4,
+  "t0": 769.996,
+  "t_rel": 10.796,
+  "dur": 3.31,
+  "modo": "libreta",
+  "tipo": "grua",
+  "bioma": "ladera",
+  "accion": "mirar_camara",
+  "clima": "ninguno",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "owen_huxley"
+ },
+ {
+  "esc": "20",
+  "k": 5,
+  "t0": 773.306,
+  "t_rel": 14.106,
+  "dur": 2.025,
+  "modo": "libreta",
+  "tipo": "inserto_insecto",
+  "bioma": "ladera",
+  "accion": "bostezar",
+  "clima": "ninguno",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "owen_huxley"
+ },
+ {
+  "esc": "20",
+  "k": 6,
+  "t0": 775.331,
+  "t_rel": 16.131,
+  "dur": 2.769,
+  "modo": "libreta",
+  "tipo": "gran_angular",
+  "bioma": "ladera",
+  "accion": "cavar",
+  "clima": "ninguno",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "owen_huxley"
+ },
+ {
+  "esc": "20",
+  "k": 7,
+  "t0": 778.1,
+  "t_rel": 18.9,
+  "dur": 2.046,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "ladera",
+  "accion": "caminar",
+  "clima": "ninguno",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "owen_huxley"
+ },
+ {
+  "esc": "20",
+  "k": 8,
+  "t0": 780.146,
+  "t_rel": 20.946,
+  "dur": 1.984,
+  "modo": "libreta",
+  "tipo": "primerisimo",
+  "bioma": "ladera",
+  "accion": "cavar",
+  "clima": "ninguno",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "owen_huxley"
+ },
+ {
+  "esc": "20",
+  "k": 9,
+  "t0": 782.13,
+  "t_rel": 22.93,
+  "dur": 1.92,
+  "modo": "libreta",
+  "tipo": "inserto_insecto",
+  "bioma": "ladera",
+  "accion": "caminar",
+  "clima": "ninguno",
+  "paleta": "violeta",
+  "luz": "sombra fría",
+  "libreta": "owen_huxley"
+ },
+ {
+  "esc": "20b",
+  "k": 0,
+  "t0": 784.05,
+  "t_rel": 0.0,
+  "dur": 3.358,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "ribera",
+  "accion": "beber",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.38,
+    "hoja_cae"
+   ],
+   [
+    1.49,
+    "libelula"
+   ],
+   [
+    3.13,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "20b",
+  "k": 1,
+  "t0": 787.408,
+  "t_rel": 3.358,
+  "dur": 3.044,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "ribera",
+  "accion": "mirar_camara",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.46,
+    "cucaracha"
+   ],
+   [
+    1.66,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "20b",
+  "k": 2,
+  "t0": 790.451,
+  "t_rel": 6.401,
+  "dur": 2.799,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "ribera",
+  "accion": "descansar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.88,
+    "insecto_tierra"
+   ],
+   [
+    2.34,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "20b",
+  "k": 3,
+  "t0": 793.25,
+  "t_rel": 9.2,
+  "dur": 2.049,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "ribera",
+  "accion": "rascarse",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.37,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "20b",
+  "k": 4,
+  "t0": 795.299,
+  "t_rel": 11.249,
+  "dur": 2.599,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "ribera",
+  "accion": "alerta",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.43,
+    "polvo_aire"
+   ],
+   [
+    1.64,
+    "anfibio_orilla"
+   ]
+  ]
+ },
+ {
+  "esc": "20b",
+  "k": 5,
+  "t0": 797.899,
+  "t_rel": 13.849,
+  "dur": 3.183,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "bostezar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.71,
+    "insecto_tierra"
+   ],
+   [
+    2.0,
+    "libelula"
+   ]
+  ]
+ },
+ {
+  "esc": "20b",
+  "k": 6,
+  "t0": 801.082,
+  "t_rel": 17.032,
+  "dur": 3.15,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "ribera",
+  "accion": "alerta",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.87,
+    "viento_hojas"
+   ],
+   [
+    2.45,
+    "ondas_agua"
+   ]
+  ]
+ },
+ {
+  "esc": "20b",
+  "k": 7,
+  "t0": 804.232,
+  "t_rel": 20.182,
+  "dur": 2.423,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "ribera",
+  "accion": "bostezar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.71,
+    "anfibio_orilla"
+   ]
+  ]
+ },
+ {
+  "esc": "20b",
+  "k": 8,
+  "t0": 806.655,
+  "t_rel": 22.605,
+  "dur": 3.077,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "ribera",
+  "accion": "cavar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.21,
+    "cucaracha"
+   ],
+   [
+    1.53,
+    "ondas_agua"
+   ]
+  ]
+ },
+ {
+  "esc": "20b",
+  "k": 9,
+  "t0": 809.733,
+  "t_rel": 25.683,
+  "dur": 2.967,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "ribera",
+  "accion": "comer",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.28,
+    "cucaracha"
+   ],
+   [
+    1.4,
+    "hoja_cae"
+   ],
+   [
+    2.47,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "20b",
+  "k": 10,
+  "t0": 812.699,
+  "t_rel": 28.649,
+  "dur": 3.161,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "bostezar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.47,
+    "hoja_cae"
+   ],
+   [
+    1.97,
+    "anfibio_orilla"
+   ]
+  ]
+ },
+ {
+  "esc": "20b",
+  "k": 11,
+  "t0": 815.861,
+  "t_rel": 31.811,
+  "dur": 2.189,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "ribera",
+  "accion": "cavar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.49,
+    "hoja_cae"
+   ],
+   [
+    1.98,
+    "ondas_agua"
+   ]
+  ]
+ },
+ {
+  "esc": "20b",
+  "k": 12,
+  "t0": 818.049,
+  "t_rel": 33.999,
+  "dur": 3.051,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "ribera",
+  "accion": "rascarse",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mediodía",
+  "evento": [
+   [
+    0.65,
+    "libelula"
+   ],
+   [
+    1.9,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "21",
+  "k": 0,
+  "t0": 821.1,
+  "t_rel": 0.0,
+  "dur": 2.347,
+  "modo": "libreta",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "21",
+  "k": 1,
+  "t0": 823.447,
+  "t_rel": 2.347,
+  "dur": 2.27,
+  "modo": "libreta",
+  "tipo": "travelling",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "21",
+  "k": 2,
+  "t0": 825.717,
+  "t_rel": 4.617,
+  "dur": 2.316,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "21",
+  "k": 3,
+  "t0": 828.033,
+  "t_rel": 6.933,
+  "dur": 2.567,
+  "modo": "libreta",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "21",
+  "k": 4,
+  "t0": 830.6,
+  "t_rel": 9.5,
+  "dur": 3.221,
+  "modo": "libreta",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "21",
+  "k": 5,
+  "t0": 833.821,
+  "t_rel": 12.721,
+  "dur": 2.207,
+  "modo": "libreta",
+  "tipo": "travelling",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "21",
+  "k": 6,
+  "t0": 836.028,
+  "t_rel": 14.928,
+  "dur": 2.702,
+  "modo": "libreta",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "21",
+  "k": 7,
+  "t0": 838.731,
+  "t_rel": 17.631,
+  "dur": 2.417,
+  "modo": "libreta",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "21",
+  "k": 8,
+  "t0": 841.148,
+  "t_rel": 20.048,
+  "dur": 2.108,
+  "modo": "libreta",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "21",
+  "k": 9,
+  "t0": 843.255,
+  "t_rel": 22.155,
+  "dur": 2.447,
+  "modo": "libreta",
+  "tipo": "inserto_flora",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "21",
+  "k": 10,
+  "t0": 845.703,
+  "t_rel": 24.603,
+  "dur": 2.288,
+  "modo": "libreta",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "21",
+  "k": 11,
+  "t0": 847.991,
+  "t_rel": 26.891,
+  "dur": 2.1,
+  "modo": "libreta",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "21",
+  "k": 12,
+  "t0": 850.091,
+  "t_rel": 28.991,
+  "dur": 2.362,
+  "modo": "libreta",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "21",
+  "k": 13,
+  "t0": 852.453,
+  "t_rel": 31.353,
+  "dur": 3.497,
+  "modo": "libreta",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mediodía",
+  "libreta": "boca"
+ },
+ {
+  "esc": "24",
+  "k": 0,
+  "t0": 855.95,
+  "t_rel": 0.0,
+  "dur": 2.483,
+  "modo": "gag",
+  "tipo": "grua",
+  "bioma": "pantano",
+  "accion": "descansar",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.79,
+    "anfibio_orilla"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 1,
+  "t0": 858.433,
+  "t_rel": 2.483,
+  "dur": 2.89,
+  "modo": "gag",
+  "tipo": "primerisimo",
+  "bioma": "pantano",
+  "accion": "mirar_camara",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.66,
+    "cucaracha"
+   ],
+   [
+    2.23,
+    "lluvia"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 2,
+  "t0": 861.323,
+  "t_rel": 5.373,
+  "dur": 2.4,
+  "modo": "gag",
+  "tipo": "inserto_insecto",
+  "bioma": "pantano",
+  "accion": "cavar",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.88,
+    "lluvia"
+   ],
+   [
+    1.91,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 3,
+  "t0": 863.723,
+  "t_rel": 7.773,
+  "dur": 2.227,
+  "modo": "gag",
+  "tipo": "primerisimo",
+  "bioma": "pantano",
+  "accion": "descansar",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.3,
+    "hoja_cae"
+   ],
+   [
+    1.8,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 4,
+  "t0": 865.95,
+  "t_rel": 10.0,
+  "dur": 2.082,
+  "modo": "gag",
+  "tipo": "medio",
+  "bioma": "pantano",
+  "accion": "beber",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.54,
+    "insecto_vuelo"
+   ],
+   [
+    1.73,
+    "libelula"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 5,
+  "t0": 868.032,
+  "t_rel": 12.082,
+  "dur": 3.161,
+  "modo": "gag",
+  "tipo": "primerisimo",
+  "bioma": "pantano",
+  "accion": "descansar",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.57,
+    "lluvia"
+   ],
+   [
+    2.26,
+    "lluvia"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 6,
+  "t0": 871.193,
+  "t_rel": 15.243,
+  "dur": 2.957,
+  "modo": "gag",
+  "tipo": "inserto_insecto",
+  "bioma": "pantano",
+  "accion": "bostezar",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.53,
+    "ondas_agua"
+   ],
+   [
+    1.65,
+    "burbujas"
+   ],
+   [
+    2.72,
+    "libelula"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 7,
+  "t0": 874.15,
+  "t_rel": 18.2,
+  "dur": 2.906,
+  "modo": "gag",
+  "tipo": "primerisimo",
+  "bioma": "pantano",
+  "accion": "rascarse",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.83,
+    "cucaracha"
+   ],
+   [
+    2.23,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 8,
+  "t0": 877.056,
+  "t_rel": 21.106,
+  "dur": 2.771,
+  "modo": "gag",
+  "tipo": "grua",
+  "bioma": "pantano",
+  "accion": "descansar",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.8,
+    "viento_hojas"
+   ],
+   [
+    2.29,
+    "anfibio_orilla"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 9,
+  "t0": 879.826,
+  "t_rel": 23.876,
+  "dur": 2.645,
+  "modo": "gag",
+  "tipo": "inserto_insecto",
+  "bioma": "pantano",
+  "accion": "comer",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.48,
+    "viento_hojas"
+   ],
+   [
+    1.54,
+    "lluvia"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 10,
+  "t0": 882.472,
+  "t_rel": 26.522,
+  "dur": 2.528,
+  "modo": "gag",
+  "tipo": "gran_angular",
+  "bioma": "pantano",
+  "accion": "olfatear",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.55,
+    "anfibio_orilla"
+   ],
+   [
+    2.13,
+    "burbujas"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 11,
+  "t0": 884.999,
+  "t_rel": 29.049,
+  "dur": 2.989,
+  "modo": "gag",
+  "tipo": "travelling",
+  "bioma": "pantano",
+  "accion": "alerta",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.78,
+    "viento_hojas"
+   ],
+   [
+    2.22,
+    "ondas_agua"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 12,
+  "t0": 887.988,
+  "t_rel": 32.038,
+  "dur": 2.825,
+  "modo": "gag",
+  "tipo": "primerisimo",
+  "bioma": "pantano",
+  "accion": "mirar_camara",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.67,
+    "lluvia"
+   ],
+   [
+    2.18,
+    "anfibio_orilla"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 13,
+  "t0": 890.813,
+  "t_rel": 34.863,
+  "dur": 3.394,
+  "modo": "gag",
+  "tipo": "gran_angular",
+  "bioma": "pantano",
+  "accion": "descansar",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.56,
+    "burbujas"
+   ],
+   [
+    1.88,
+    "cucaracha"
+   ],
+   [
+    3.04,
+    "lluvia"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 14,
+  "t0": 894.207,
+  "t_rel": 38.257,
+  "dur": 2.148,
+  "modo": "gag",
+  "tipo": "grua",
+  "bioma": "pantano",
+  "accion": "beber",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.63,
+    "lluvia"
+   ],
+   [
+    1.89,
+    "lluvia"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 15,
+  "t0": 896.355,
+  "t_rel": 40.405,
+  "dur": 2.629,
+  "modo": "gag",
+  "tipo": "primerisimo",
+  "bioma": "pantano",
+  "accion": "descansar",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.83,
+    "ondas_agua"
+   ],
+   [
+    1.9,
+    "lluvia"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 16,
+  "t0": 898.984,
+  "t_rel": 43.034,
+  "dur": 2.721,
+  "modo": "gag",
+  "tipo": "contrapicado",
+  "bioma": "pantano",
+  "accion": "olfatear",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.5,
+    "lluvia"
+   ],
+   [
+    1.84,
+    "lluvia"
+   ]
+  ]
+ },
+ {
+  "esc": "24",
+  "k": 17,
+  "t0": 901.705,
+  "t_rel": 45.755,
+  "dur": 3.195,
+  "modo": "gag",
+  "tipo": "picado",
+  "bioma": "pantano",
+  "accion": "alerta",
+  "clima": "lluvia",
+  "paleta": "azul",
+  "luz": "nublado",
+  "evento": [
+   [
+    0.18,
+    "libelula"
+   ],
+   [
+    1.41,
+    "polvo_aire"
+   ],
+   [
+    2.75,
+    "ondas_agua"
+   ]
+  ]
+ },
+ {
+  "esc": "25",
+  "k": 0,
+  "t0": 904.9,
+  "t_rel": 0.0,
+  "dur": 3.023,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.35,
+    "insecto_vuelo"
+   ],
+   [
+    2.05,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "25",
+  "k": 1,
+  "t0": 907.923,
+  "t_rel": 3.023,
+  "dur": 2.288,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.83,
+    "cucaracha"
+   ]
+  ]
+ },
+ {
+  "esc": "25",
+  "k": 2,
+  "t0": 910.211,
+  "t_rel": 5.311,
+  "dur": 3.489,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.46,
+    "esporas"
+   ],
+   [
+    1.66,
+    "cucaracha"
+   ],
+   [
+    3.1,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "25",
+  "k": 3,
+  "t0": 913.7,
+  "t_rel": 8.8,
+  "dur": 2.31,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.54,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "25",
+  "k": 4,
+  "t0": 916.01,
+  "t_rel": 11.11,
+  "dur": 3.046,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.75,
+    "esporas"
+   ],
+   [
+    1.92,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "25",
+  "k": 5,
+  "t0": 919.057,
+  "t_rel": 14.157,
+  "dur": 3.342,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.31,
+    "esporas"
+   ],
+   [
+    1.62,
+    "esporas"
+   ],
+   [
+    2.84,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "25",
+  "k": 6,
+  "t0": 922.399,
+  "t_rel": 17.499,
+  "dur": 3.058,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.58,
+    "esporas"
+   ],
+   [
+    1.85,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "25",
+  "k": 7,
+  "t0": 925.457,
+  "t_rel": 20.557,
+  "dur": 3.129,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.72,
+    "cucaracha"
+   ],
+   [
+    2.19,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "25",
+  "k": 8,
+  "t0": 928.586,
+  "t_rel": 23.686,
+  "dur": 2.027,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.79,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "25",
+  "k": 9,
+  "t0": 930.613,
+  "t_rel": 25.713,
+  "dur": 2.486,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.43,
+    "insecto_vuelo"
+   ],
+   [
+    1.55,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "25",
+  "k": 10,
+  "t0": 933.1,
+  "t_rel": 28.2,
+  "dur": 3.232,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.75,
+    "esporas"
+   ],
+   [
+    1.85,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "25",
+  "k": 11,
+  "t0": 936.332,
+  "t_rel": 31.432,
+  "dur": 2.475,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.8,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "25",
+  "k": 12,
+  "t0": 938.807,
+  "t_rel": 33.907,
+  "dur": 1.943,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.74,
+    "insecto_tierra"
+   ],
+   [
+    1.74,
+    "cucaracha"
+   ]
+  ]
+ },
+ {
+  "esc": "25b",
+  "k": 0,
+  "t0": 940.75,
+  "t_rel": 0.0,
+  "dur": 2.188,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.86,
+    "cinodonte_pequeno"
+   ]
+  ]
+ },
+ {
+  "esc": "25b",
+  "k": 1,
+  "t0": 942.938,
+  "t_rel": 2.188,
+  "dur": 3.238,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.63,
+    "hoja_cae"
+   ],
+   [
+    1.87,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "25b",
+  "k": 2,
+  "t0": 946.176,
+  "t_rel": 5.426,
+  "dur": 3.303,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.59,
+    "esporas"
+   ],
+   [
+    1.59,
+    "cucaracha"
+   ],
+   [
+    2.69,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "25b",
+  "k": 3,
+  "t0": 949.479,
+  "t_rel": 8.729,
+  "dur": 3.171,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.17,
+    "esporas"
+   ],
+   [
+    1.71,
+    "insecto_vuelo"
+   ],
+   [
+    2.88,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "25b",
+  "k": 4,
+  "t0": 952.65,
+  "t_rel": 11.9,
+  "dur": 3.326,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.81,
+    "insecto_tierra"
+   ],
+   [
+    2.29,
+    "cinodonte_pequeno"
+   ]
+  ]
+ },
+ {
+  "esc": "25b",
+  "k": 5,
+  "t0": 955.976,
+  "t_rel": 15.226,
+  "dur": 2.715,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.19,
+    "viento_hojas"
+   ],
+   [
+    1.82,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "25b",
+  "k": 6,
+  "t0": 958.691,
+  "t_rel": 17.941,
+  "dur": 1.909,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.61,
+    "cinodonte_pequeno"
+   ]
+  ]
+ },
+ {
+  "esc": "26",
+  "k": 0,
+  "t0": 960.6,
+  "t_rel": 0.0,
+  "dur": 3.246,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.4,
+    "hoja_cae"
+   ],
+   [
+    1.54,
+    "polvo_aire"
+   ],
+   [
+    2.71,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "26",
+  "k": 1,
+  "t0": 963.846,
+  "t_rel": 3.246,
+  "dur": 2.054,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "seco",
+  "accion": "beber",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.32,
+    "insecto_vuelo"
+   ],
+   [
+    1.63,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "26",
+  "k": 2,
+  "t0": 965.9,
+  "t_rel": 5.3,
+  "dur": 1.8,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.29,
+    "manada_lejana"
+   ],
+   [
+    1.4,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "26",
+  "k": 3,
+  "t0": 967.7,
+  "t_rel": 7.1,
+  "dur": 2.435,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "rascarse",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.61,
+    "viento_hojas"
+   ],
+   [
+    1.65,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "26",
+  "k": 4,
+  "t0": 970.135,
+  "t_rel": 9.535,
+  "dur": 3.369,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "bostezar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.63,
+    "insecto_vuelo"
+   ],
+   [
+    1.63,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "26",
+  "k": 5,
+  "t0": 973.504,
+  "t_rel": 12.904,
+  "dur": 3.256,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.51,
+    "polvo_aire"
+   ],
+   [
+    2.04,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "26",
+  "k": 6,
+  "t0": 976.76,
+  "t_rel": 16.16,
+  "dur": 2.818,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "beber",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.23,
+    "polvo_aire"
+   ],
+   [
+    1.81,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "26",
+  "k": 7,
+  "t0": 979.578,
+  "t_rel": 18.978,
+  "dur": 2.716,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.2,
+    "polvo_aire"
+   ],
+   [
+    1.85,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "26",
+  "k": 8,
+  "t0": 982.295,
+  "t_rel": 21.695,
+  "dur": 2.035,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "seco",
+  "accion": "bostezar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.35,
+    "polvo_aire"
+   ],
+   [
+    1.59,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "26",
+  "k": 9,
+  "t0": 984.33,
+  "t_rel": 23.73,
+  "dur": 1.92,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.78,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "27",
+  "k": 0,
+  "t0": 986.25,
+  "t_rel": 0.0,
+  "dur": 3.275,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "seco",
+  "accion": "bostezar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.27,
+    "manada_lejana"
+   ],
+   [
+    1.57,
+    "remolino"
+   ],
+   [
+    2.75,
+    "diictodon_asoma"
+   ]
+  ]
+ },
+ {
+  "esc": "27",
+  "k": 1,
+  "t0": 989.525,
+  "t_rel": 3.275,
+  "dur": 3.173,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "alerta",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.54,
+    "polvo_aire"
+   ],
+   [
+    1.79,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "27",
+  "k": 2,
+  "t0": 992.698,
+  "t_rel": 6.448,
+  "dur": 2.508,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.19,
+    "insecto_vuelo"
+   ],
+   [
+    1.83,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "27",
+  "k": 3,
+  "t0": 995.206,
+  "t_rel": 8.956,
+  "dur": 3.286,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.53,
+    "manada_lejana"
+   ],
+   [
+    2.0,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "27",
+  "k": 4,
+  "t0": 998.492,
+  "t_rel": 12.242,
+  "dur": 2.579,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "seco",
+  "accion": "olfatear",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.89,
+    "polvo_aire"
+   ],
+   [
+    1.94,
+    "remolino"
+   ]
+  ]
+ },
+ {
+  "esc": "27",
+  "k": 5,
+  "t0": 1001.071,
+  "t_rel": 14.821,
+  "dur": 2.232,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.79,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "27",
+  "k": 6,
+  "t0": 1003.304,
+  "t_rel": 17.054,
+  "dur": 3.305,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.55,
+    "viento_hojas"
+   ],
+   [
+    2.2,
+    "diictodon_asoma"
+   ]
+  ]
+ },
+ {
+  "esc": "27",
+  "k": 7,
+  "t0": 1006.609,
+  "t_rel": 20.359,
+  "dur": 2.091,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "alerta",
+  "clima": "ninguno",
+  "paleta": "verde",
+  "luz": "mañana",
+  "evento": [
+   [
+    0.74,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "28",
+  "k": 0,
+  "t0": 1008.7,
+  "t_rel": 0.0,
+  "dur": 3.091,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "seco",
+  "accion": "olfatear",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.59,
+    "manada_lejana"
+   ],
+   [
+    1.87,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "28",
+  "k": 1,
+  "t0": 1011.791,
+  "t_rel": 3.091,
+  "dur": 2.884,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.6,
+    "insecto_tierra"
+   ],
+   [
+    2.11,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "28",
+  "k": 2,
+  "t0": 1014.675,
+  "t_rel": 5.975,
+  "dur": 3.364,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "seco",
+  "accion": "beber",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.34,
+    "hoja_cae"
+   ],
+   [
+    1.39,
+    "diictodon_asoma"
+   ],
+   [
+    2.76,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "28",
+  "k": 3,
+  "t0": 1018.039,
+  "t_rel": 9.339,
+  "dur": 2.197,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "rascarse",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.28,
+    "polvo_aire"
+   ],
+   [
+    1.87,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "28",
+  "k": 4,
+  "t0": 1020.236,
+  "t_rel": 11.536,
+  "dur": 3.514,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "polvo",
+  "paleta": "ocre",
+  "luz": "tarde",
+  "evento": [
+   [
+    0.32,
+    "viento_hojas"
+   ],
+   [
+    1.36,
+    "polvo_aire"
+   ],
+   [
+    2.71,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "28b",
+  "k": 0,
+  "t0": 1023.75,
+  "t_rel": 0.0,
+  "dur": 2.205,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "alerta",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "barras"
+ },
+ {
+  "esc": "28b",
+  "k": 1,
+  "t0": 1025.955,
+  "t_rel": 2.205,
+  "dur": 2.095,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "extincion",
+  "accion": "rascarse",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "barras"
+ },
+ {
+  "esc": "28b",
+  "k": 2,
+  "t0": 1028.05,
+  "t_rel": 4.3,
+  "dur": 2.631,
+  "modo": "info",
+  "tipo": "inserto_flora",
+  "bioma": "extincion",
+  "accion": "cavar",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "barras"
+ },
+ {
+  "esc": "28b",
+  "k": 3,
+  "t0": 1030.681,
+  "t_rel": 6.931,
+  "dur": 3.101,
+  "modo": "info",
+  "tipo": "medio",
+  "bioma": "extincion",
+  "accion": "comer",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "barras"
+ },
+ {
+  "esc": "28b",
+  "k": 4,
+  "t0": 1033.783,
+  "t_rel": 10.033,
+  "dur": 2.211,
+  "modo": "info",
+  "tipo": "picado",
+  "bioma": "extincion",
+  "accion": "bostezar",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "barras"
+ },
+ {
+  "esc": "28b",
+  "k": 5,
+  "t0": 1035.994,
+  "t_rel": 12.244,
+  "dur": 2.365,
+  "modo": "info",
+  "tipo": "travelling",
+  "bioma": "extincion",
+  "accion": "rascarse",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "barras"
+ },
+ {
+  "esc": "28b",
+  "k": 6,
+  "t0": 1038.358,
+  "t_rel": 14.608,
+  "dur": 3.3,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "extincion",
+  "accion": "mirar_camara",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "barras"
+ },
+ {
+  "esc": "28b",
+  "k": 7,
+  "t0": 1041.658,
+  "t_rel": 17.908,
+  "dur": 3.354,
+  "modo": "info",
+  "tipo": "medio",
+  "bioma": "extincion",
+  "accion": "beber",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "barras"
+ },
+ {
+  "esc": "28b",
+  "k": 8,
+  "t0": 1045.012,
+  "t_rel": 21.262,
+  "dur": 2.667,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "mirar_camara",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "barras"
+ },
+ {
+  "esc": "28b",
+  "k": 9,
+  "t0": 1047.679,
+  "t_rel": 23.929,
+  "dur": 3.721,
+  "modo": "info",
+  "tipo": "medio",
+  "bioma": "extincion",
+  "accion": "rascarse",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "barras"
+ },
+ {
+  "esc": "29",
+  "k": 0,
+  "t0": 1051.4,
+  "t_rel": 0.0,
+  "dur": 2.332,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "cavar",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 1,
+  "t0": 1053.732,
+  "t_rel": 2.332,
+  "dur": 2.126,
+  "modo": "info",
+  "tipo": "travelling",
+  "bioma": "extincion",
+  "accion": "olfatear",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 2,
+  "t0": 1055.859,
+  "t_rel": 4.459,
+  "dur": 3.285,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "extincion",
+  "accion": "beber",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 3,
+  "t0": 1059.143,
+  "t_rel": 7.743,
+  "dur": 2.657,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "extincion",
+  "accion": "mirar_camara",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 4,
+  "t0": 1061.8,
+  "t_rel": 10.4,
+  "dur": 3.275,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "extincion",
+  "accion": "olfatear",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 5,
+  "t0": 1065.075,
+  "t_rel": 13.675,
+  "dur": 2.31,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "extincion",
+  "accion": "comer",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 6,
+  "t0": 1067.385,
+  "t_rel": 15.985,
+  "dur": 2.227,
+  "modo": "info",
+  "tipo": "inserto_flora",
+  "bioma": "extincion",
+  "accion": "olfatear",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 7,
+  "t0": 1069.612,
+  "t_rel": 18.212,
+  "dur": 3.12,
+  "modo": "info",
+  "tipo": "medio",
+  "bioma": "extincion",
+  "accion": "mirar_camara",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 8,
+  "t0": 1072.732,
+  "t_rel": 21.332,
+  "dur": 3.195,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "olfatear",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 9,
+  "t0": 1075.927,
+  "t_rel": 24.527,
+  "dur": 3.228,
+  "modo": "info",
+  "tipo": "travelling",
+  "bioma": "extincion",
+  "accion": "cavar",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 10,
+  "t0": 1079.154,
+  "t_rel": 27.754,
+  "dur": 2.212,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "rascarse",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 11,
+  "t0": 1081.366,
+  "t_rel": 29.966,
+  "dur": 2.595,
+  "modo": "info",
+  "tipo": "inserto_insecto",
+  "bioma": "extincion",
+  "accion": "bostezar",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 12,
+  "t0": 1083.961,
+  "t_rel": 32.561,
+  "dur": 3.314,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "extincion",
+  "accion": "caminar",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 13,
+  "t0": 1087.275,
+  "t_rel": 35.875,
+  "dur": 2.231,
+  "modo": "info",
+  "tipo": "picado",
+  "bioma": "extincion",
+  "accion": "comer",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 14,
+  "t0": 1089.506,
+  "t_rel": 38.106,
+  "dur": 3.188,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "cavar",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29",
+  "k": 15,
+  "t0": 1092.694,
+  "t_rel": 41.294,
+  "dur": 2.556,
+  "modo": "info",
+  "tipo": "inserto_insecto",
+  "bioma": "extincion",
+  "accion": "descansar",
+  "clima": "ceniza",
+  "paleta": "rojo",
+  "luz": "fuego",
+  "info": "argentina_lava"
+ },
+ {
+  "esc": "29b",
+  "k": 0,
+  "t0": 1095.25,
+  "t_rel": 0.0,
+  "dur": 3.194,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "extincion",
+  "accion": "caminar",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.59,
+    "ramas_quiebran"
+   ],
+   [
+    1.85,
+    "polvo_aire"
+   ],
+   [
+    2.99,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "29b",
+  "k": 1,
+  "t0": 1098.444,
+  "t_rel": 3.194,
+  "dur": 3.323,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "extincion",
+  "accion": "mirar_camara",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.45,
+    "ramas_quiebran"
+   ],
+   [
+    1.97,
+    "humo"
+   ]
+  ]
+ },
+ {
+  "esc": "29b",
+  "k": 2,
+  "t0": 1101.767,
+  "t_rel": 6.517,
+  "dur": 2.608,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "extincion",
+  "accion": "cavar",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.65,
+    "insecto_vuelo"
+   ],
+   [
+    1.68,
+    "humo"
+   ]
+  ]
+ },
+ {
+  "esc": "29b",
+  "k": 3,
+  "t0": 1104.375,
+  "t_rel": 9.125,
+  "dur": 2.898,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "beber",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.35,
+    "ceniza"
+   ],
+   [
+    1.73,
+    "rayo_lejano"
+   ]
+  ]
+ },
+ {
+  "esc": "29b",
+  "k": 4,
+  "t0": 1107.273,
+  "t_rel": 12.023,
+  "dur": 3.133,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "extincion",
+  "accion": "rascarse",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.46,
+    "rayo_lejano"
+   ],
+   [
+    1.47,
+    "esporas"
+   ],
+   [
+    2.59,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "29b",
+  "k": 5,
+  "t0": 1110.406,
+  "t_rel": 15.156,
+  "dur": 2.705,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "extincion",
+  "accion": "olfatear",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.52,
+    "rayo_lejano"
+   ],
+   [
+    1.86,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "29b",
+  "k": 6,
+  "t0": 1113.111,
+  "t_rel": 17.861,
+  "dur": 2.339,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "beber",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.84,
+    "ceniza"
+   ],
+   [
+    1.85,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "29b",
+  "k": 7,
+  "t0": 1115.45,
+  "t_rel": 20.2,
+  "dur": 2.86,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "extincion",
+  "accion": "descansar",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.23,
+    "ceniza"
+   ],
+   [
+    1.36,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "29b",
+  "k": 8,
+  "t0": 1118.31,
+  "t_rel": 23.06,
+  "dur": 2.99,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "extincion",
+  "accion": "rascarse",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.47,
+    "viento_hojas"
+   ],
+   [
+    1.64,
+    "humo"
+   ]
+  ]
+ },
+ {
+  "esc": "30",
+  "k": 0,
+  "t0": 1121.3,
+  "t_rel": 0.0,
+  "dur": 2.867,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "descansar",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.4,
+    "ceniza"
+   ],
+   [
+    1.71,
+    "humo"
+   ]
+  ]
+ },
+ {
+  "esc": "30",
+  "k": 1,
+  "t0": 1124.167,
+  "t_rel": 2.867,
+  "dur": 2.233,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "extincion",
+  "accion": "alerta",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.85,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "30",
+  "k": 2,
+  "t0": 1126.4,
+  "t_rel": 5.1,
+  "dur": 2.983,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "extincion",
+  "accion": "descansar",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.74,
+    "rayo_lejano"
+   ],
+   [
+    1.82,
+    "ramas_quiebran"
+   ]
+  ]
+ },
+ {
+  "esc": "30",
+  "k": 3,
+  "t0": 1129.383,
+  "t_rel": 8.083,
+  "dur": 2.994,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "extincion",
+  "accion": "mirar_camara",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.84,
+    "humo"
+   ],
+   [
+    1.89,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "30",
+  "k": 4,
+  "t0": 1132.377,
+  "t_rel": 11.077,
+  "dur": 2.715,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "extincion",
+  "accion": "descansar",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.44,
+    "humo"
+   ],
+   [
+    1.92,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "30",
+  "k": 5,
+  "t0": 1135.092,
+  "t_rel": 13.792,
+  "dur": 2.42,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "extincion",
+  "accion": "mirar_camara",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.41,
+    "ceniza"
+   ],
+   [
+    1.86,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "30",
+  "k": 6,
+  "t0": 1137.512,
+  "t_rel": 16.212,
+  "dur": 1.918,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "extincion",
+  "accion": "caminar",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.63,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "30",
+  "k": 7,
+  "t0": 1139.43,
+  "t_rel": 18.13,
+  "dur": 1.92,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "extincion",
+  "accion": "bostezar",
+  "clima": "ceniza",
+  "paleta": "ceniza",
+  "luz": "gris",
+  "evento": [
+   [
+    0.47,
+    "polvo_aire"
+   ],
+   [
+    1.57,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "30b",
+  "k": 0,
+  "t0": 1141.35,
+  "t_rel": 0.0,
+  "dur": 2.371,
+  "modo": "info",
+  "tipo": "inserto_insecto",
+  "bioma": "extincion",
+  "accion": "cavar",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "info": "trilobite"
+ },
+ {
+  "esc": "30b",
+  "k": 1,
+  "t0": 1143.721,
+  "t_rel": 2.371,
+  "dur": 2.511,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "olfatear",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "info": "trilobite"
+ },
+ {
+  "esc": "30b",
+  "k": 2,
+  "t0": 1146.232,
+  "t_rel": 4.882,
+  "dur": 2.495,
+  "modo": "info",
+  "tipo": "inserto_insecto",
+  "bioma": "extincion",
+  "accion": "descansar",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "info": "trilobite"
+ },
+ {
+  "esc": "30b",
+  "k": 3,
+  "t0": 1148.727,
+  "t_rel": 7.377,
+  "dur": 3.423,
+  "modo": "info",
+  "tipo": "grua",
+  "bioma": "extincion",
+  "accion": "mirar_camara",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "info": "trilobite"
+ },
+ {
+  "esc": "30b",
+  "k": 4,
+  "t0": 1152.15,
+  "t_rel": 10.8,
+  "dur": 2.941,
+  "modo": "info",
+  "tipo": "inserto_flora",
+  "bioma": "extincion",
+  "accion": "rascarse",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "info": "trilobite"
+ },
+ {
+  "esc": "30b",
+  "k": 5,
+  "t0": 1155.091,
+  "t_rel": 13.741,
+  "dur": 2.433,
+  "modo": "info",
+  "tipo": "travelling",
+  "bioma": "extincion",
+  "accion": "beber",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "info": "trilobite"
+ },
+ {
+  "esc": "30b",
+  "k": 6,
+  "t0": 1157.524,
+  "t_rel": 16.174,
+  "dur": 2.556,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "extincion",
+  "accion": "descansar",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "info": "trilobite"
+ },
+ {
+  "esc": "30b",
+  "k": 7,
+  "t0": 1160.08,
+  "t_rel": 18.73,
+  "dur": 1.92,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "rascarse",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "info": "trilobite"
+ },
+ {
+  "esc": "31",
+  "k": 0,
+  "t0": 1162.0,
+  "t_rel": 0.0,
+  "dur": 2.822,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "extincion",
+  "accion": "cavar",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.64,
+    "ramas_quiebran"
+   ],
+   [
+    2.15,
+    "rayo_lejano"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 1,
+  "t0": 1164.822,
+  "t_rel": 2.822,
+  "dur": 2.145,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "extincion",
+  "accion": "comer",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.69,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 2,
+  "t0": 1166.967,
+  "t_rel": 4.967,
+  "dur": 2.797,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "mirar_camara",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.73,
+    "humo"
+   ],
+   [
+    1.81,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 3,
+  "t0": 1169.764,
+  "t_rel": 7.764,
+  "dur": 3.066,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "extincion",
+  "accion": "beber",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.67,
+    "ceniza"
+   ],
+   [
+    2.06,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 4,
+  "t0": 1172.83,
+  "t_rel": 10.83,
+  "dur": 3.385,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "extincion",
+  "accion": "caminar",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.28,
+    "ramas_quiebran"
+   ],
+   [
+    1.97,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 5,
+  "t0": 1176.215,
+  "t_rel": 14.215,
+  "dur": 2.685,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "extincion",
+  "accion": "cavar",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.26,
+    "insecto_vuelo"
+   ],
+   [
+    1.31,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 6,
+  "t0": 1178.9,
+  "t_rel": 16.9,
+  "dur": 2.094,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "extincion",
+  "accion": "alerta",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.83,
+    "ramas_quiebran"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 7,
+  "t0": 1180.994,
+  "t_rel": 18.994,
+  "dur": 3.238,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "extincion",
+  "accion": "beber",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.84,
+    "ceniza"
+   ],
+   [
+    2.51,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 8,
+  "t0": 1184.232,
+  "t_rel": 22.232,
+  "dur": 2.056,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "extincion",
+  "accion": "olfatear",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.43,
+    "esporas"
+   ],
+   [
+    1.7,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 9,
+  "t0": 1186.289,
+  "t_rel": 24.289,
+  "dur": 2.63,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "extincion",
+  "accion": "mirar_camara",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.68,
+    "ceniza"
+   ],
+   [
+    2.13,
+    "humo"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 10,
+  "t0": 1188.918,
+  "t_rel": 26.918,
+  "dur": 3.319,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "extincion",
+  "accion": "rascarse",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.7,
+    "rayo_lejano"
+   ],
+   [
+    1.88,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 11,
+  "t0": 1192.237,
+  "t_rel": 30.237,
+  "dur": 3.286,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "extincion",
+  "accion": "caminar",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.6,
+    "ramas_quiebran"
+   ],
+   [
+    1.62,
+    "humo"
+   ],
+   [
+    2.69,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 12,
+  "t0": 1195.523,
+  "t_rel": 33.523,
+  "dur": 2.571,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "extincion",
+  "accion": "mirar_camara",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.39,
+    "polvo_aire"
+   ],
+   [
+    1.98,
+    "rayo_lejano"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 13,
+  "t0": 1198.094,
+  "t_rel": 36.094,
+  "dur": 2.21,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "extincion",
+  "accion": "bostezar",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.74,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 14,
+  "t0": 1200.304,
+  "t_rel": 38.304,
+  "dur": 2.146,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "extincion",
+  "accion": "cavar",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.51,
+    "humo"
+   ]
+  ]
+ },
+ {
+  "esc": "31",
+  "k": 15,
+  "t0": 1202.449,
+  "t_rel": 40.449,
+  "dur": 3.401,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "extincion",
+  "accion": "beber",
+  "clima": "ceniza",
+  "paleta": "azul",
+  "luz": "noche",
+  "evento": [
+   [
+    0.3,
+    "hoja_cae"
+   ],
+   [
+    1.31,
+    "insecto_vuelo"
+   ],
+   [
+    2.61,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "31b",
+  "k": 0,
+  "t0": 1205.85,
+  "t_rel": 0.0,
+  "dur": 2.301,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "nieve",
+  "paleta": "ambar",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.38,
+    "insecto_vuelo"
+   ],
+   [
+    1.56,
+    "manada_lejana"
+   ]
+  ]
+ },
+ {
+  "esc": "31b",
+  "k": 1,
+  "t0": 1208.151,
+  "t_rel": 2.301,
+  "dur": 3.005,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "seco",
+  "accion": "bostezar",
+  "clima": "nieve",
+  "paleta": "ambar",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.75,
+    "diictodon_asoma"
+   ],
+   [
+    2.36,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "31b",
+  "k": 2,
+  "t0": 1211.157,
+  "t_rel": 5.307,
+  "dur": 2.783,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "rascarse",
+  "clima": "nieve",
+  "paleta": "ambar",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.73,
+    "ceniza"
+   ],
+   [
+    2.4,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "31b",
+  "k": 3,
+  "t0": 1213.94,
+  "t_rel": 8.09,
+  "dur": 3.357,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "nieve",
+  "paleta": "ambar",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.75,
+    "remolino"
+   ],
+   [
+    2.41,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "31b",
+  "k": 4,
+  "t0": 1217.296,
+  "t_rel": 11.446,
+  "dur": 3.049,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "seco",
+  "accion": "bostezar",
+  "clima": "nieve",
+  "paleta": "ambar",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.82,
+    "ceniza"
+   ],
+   [
+    2.38,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "31b",
+  "k": 5,
+  "t0": 1220.345,
+  "t_rel": 14.495,
+  "dur": 3.305,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "seco",
+  "accion": "olfatear",
+  "clima": "nieve",
+  "paleta": "ambar",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.77,
+    "insecto_vuelo"
+   ],
+   [
+    2.07,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "31b",
+  "k": 6,
+  "t0": 1223.65,
+  "t_rel": 17.8,
+  "dur": 2.943,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "seco",
+  "accion": "rascarse",
+  "clima": "nieve",
+  "paleta": "ambar",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.61,
+    "ceniza"
+   ],
+   [
+    1.87,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "31b",
+  "k": 7,
+  "t0": 1226.593,
+  "t_rel": 20.743,
+  "dur": 2.685,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "seco",
+  "accion": "alerta",
+  "clima": "nieve",
+  "paleta": "ambar",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.17,
+    "insecto_vuelo"
+   ],
+   [
+    1.8,
+    "diictodon_asoma"
+   ]
+  ]
+ },
+ {
+  "esc": "31b",
+  "k": 8,
+  "t0": 1229.277,
+  "t_rel": 23.427,
+  "dur": 2.141,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "beber",
+  "clima": "nieve",
+  "paleta": "ambar",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.44,
+    "ceniza"
+   ],
+   [
+    1.88,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "31b",
+  "k": 9,
+  "t0": 1231.418,
+  "t_rel": 25.568,
+  "dur": 2.082,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "nieve",
+  "paleta": "ambar",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.6,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "32",
+  "k": 0,
+  "t0": 1233.5,
+  "t_rel": 0.0,
+  "dur": 2.417,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "seco",
+  "accion": "descansar",
+  "clima": "nieve",
+  "paleta": "verde",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.26,
+    "polvo_aire"
+   ],
+   [
+    1.3,
+    "diictodon_asoma"
+   ]
+  ]
+ },
+ {
+  "esc": "32",
+  "k": 1,
+  "t0": 1235.917,
+  "t_rel": 2.417,
+  "dur": 2.857,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "seco",
+  "accion": "olfatear",
+  "clima": "nieve",
+  "paleta": "verde",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.65,
+    "insecto_tierra"
+   ],
+   [
+    2.3,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "32",
+  "k": 2,
+  "t0": 1238.773,
+  "t_rel": 5.273,
+  "dur": 3.015,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "seco",
+  "accion": "cavar",
+  "clima": "nieve",
+  "paleta": "verde",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.59,
+    "diictodon_asoma"
+   ],
+   [
+    2.05,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "32",
+  "k": 3,
+  "t0": 1241.788,
+  "t_rel": 8.288,
+  "dur": 2.354,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "nieve",
+  "paleta": "verde",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.16,
+    "polvo_aire"
+   ],
+   [
+    1.76,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "32",
+  "k": 4,
+  "t0": 1244.142,
+  "t_rel": 10.642,
+  "dur": 2.116,
+  "modo": "paisaje",
+  "tipo": "contrapicado",
+  "bioma": "seco",
+  "accion": "beber",
+  "clima": "nieve",
+  "paleta": "verde",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.36,
+    "remolino"
+   ],
+   [
+    1.66,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "32",
+  "k": 5,
+  "t0": 1246.258,
+  "t_rel": 12.758,
+  "dur": 3.642,
+  "modo": "paisaje",
+  "tipo": "primerisimo",
+  "bioma": "seco",
+  "accion": "caminar",
+  "clima": "nieve",
+  "paleta": "verde",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.49,
+    "ceniza"
+   ],
+   [
+    1.75,
+    "ceniza"
+   ],
+   [
+    3.03,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "32",
+  "k": 6,
+  "t0": 1249.9,
+  "t_rel": 16.4,
+  "dur": 2.261,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "seco",
+  "accion": "comer",
+  "clima": "nieve",
+  "paleta": "verde",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.45,
+    "viento_hojas"
+   ],
+   [
+    1.62,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "32",
+  "k": 7,
+  "t0": 1252.161,
+  "t_rel": 18.661,
+  "dur": 2.952,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "beber",
+  "clima": "nieve",
+  "paleta": "verde",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.41,
+    "polvo_aire"
+   ],
+   [
+    1.49,
+    "ceniza"
+   ],
+   [
+    2.64,
+    "viento_hojas"
+   ]
+  ]
+ },
+ {
+  "esc": "32",
+  "k": 8,
+  "t0": 1255.112,
+  "t_rel": 21.612,
+  "dur": 2.888,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "seco",
+  "accion": "olfatear",
+  "clima": "nieve",
+  "paleta": "verde",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.16,
+    "hoja_cae"
+   ],
+   [
+    1.17,
+    "polvo_aire"
+   ],
+   [
+    2.58,
+    "diictodon_asoma"
+   ]
+  ]
+ },
+ {
+  "esc": "32",
+  "k": 9,
+  "t0": 1258.0,
+  "t_rel": 24.5,
+  "dur": 2.054,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "seco",
+  "accion": "rascarse",
+  "clima": "nieve",
+  "paleta": "verde",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.8,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "32",
+  "k": 10,
+  "t0": 1260.054,
+  "t_rel": 26.554,
+  "dur": 2.526,
+  "modo": "paisaje",
+  "tipo": "silueta",
+  "bioma": "seco",
+  "accion": "beber",
+  "clima": "nieve",
+  "paleta": "verde",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.6,
+    "polvo_aire"
+   ],
+   [
+    2.22,
+    "ceniza"
+   ]
+  ]
+ },
+ {
+  "esc": "32",
+  "k": 11,
+  "t0": 1262.58,
+  "t_rel": 29.08,
+  "dur": 1.77,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "seco",
+  "accion": "olfatear",
+  "clima": "nieve",
+  "paleta": "verde",
+  "luz": "pálida",
+  "evento": [
+   [
+    0.32,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "33",
+  "k": 0,
+  "t0": 1264.35,
+  "t_rel": 0.0,
+  "dur": 3.312,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "arbol"
+ },
+ {
+  "esc": "33",
+  "k": 1,
+  "t0": 1267.662,
+  "t_rel": 3.312,
+  "dur": 2.52,
+  "modo": "info",
+  "tipo": "travelling",
+  "bioma": "bosque",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "arbol"
+ },
+ {
+  "esc": "33",
+  "k": 2,
+  "t0": 1270.182,
+  "t_rel": 5.832,
+  "dur": 2.568,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "arbol"
+ },
+ {
+  "esc": "33",
+  "k": 3,
+  "t0": 1272.75,
+  "t_rel": 8.4,
+  "dur": 2.203,
+  "modo": "info",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "arbol"
+ },
+ {
+  "esc": "33",
+  "k": 4,
+  "t0": 1274.953,
+  "t_rel": 10.603,
+  "dur": 2.353,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "arbol"
+ },
+ {
+  "esc": "33",
+  "k": 5,
+  "t0": 1277.306,
+  "t_rel": 12.956,
+  "dur": 2.307,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "arbol"
+ },
+ {
+  "esc": "33",
+  "k": 6,
+  "t0": 1279.613,
+  "t_rel": 15.263,
+  "dur": 2.937,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "arbol"
+ },
+ {
+  "esc": "33",
+  "k": 7,
+  "t0": 1282.55,
+  "t_rel": 18.2,
+  "dur": 2.06,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "arbol"
+ },
+ {
+  "esc": "33",
+  "k": 8,
+  "t0": 1284.61,
+  "t_rel": 20.26,
+  "dur": 2.173,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "arbol"
+ },
+ {
+  "esc": "33",
+  "k": 9,
+  "t0": 1286.783,
+  "t_rel": 22.433,
+  "dur": 2.137,
+  "modo": "info",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "arbol"
+ },
+ {
+  "esc": "33",
+  "k": 10,
+  "t0": 1288.92,
+  "t_rel": 24.57,
+  "dur": 3.152,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "arbol"
+ },
+ {
+  "esc": "33",
+  "k": 11,
+  "t0": 1292.073,
+  "t_rel": 27.723,
+  "dur": 2.727,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "mañana",
+  "info": "arbol"
+ },
+ {
+  "esc": "33b",
+  "k": 0,
+  "t0": 1294.8,
+  "t_rel": 0.0,
+  "dur": 2.974,
+  "modo": "info",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "hueso_oido"
+ },
+ {
+  "esc": "33b",
+  "k": 1,
+  "t0": 1297.774,
+  "t_rel": 2.974,
+  "dur": 2.726,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "hueso_oido"
+ },
+ {
+  "esc": "33b",
+  "k": 2,
+  "t0": 1300.5,
+  "t_rel": 5.7,
+  "dur": 3.1,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "hueso_oido"
+ },
+ {
+  "esc": "33b",
+  "k": 3,
+  "t0": 1303.6,
+  "t_rel": 8.8,
+  "dur": 3.211,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "hueso_oido"
+ },
+ {
+  "esc": "33b",
+  "k": 4,
+  "t0": 1306.811,
+  "t_rel": 12.011,
+  "dur": 3.268,
+  "modo": "info",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "hueso_oido"
+ },
+ {
+  "esc": "33b",
+  "k": 5,
+  "t0": 1310.079,
+  "t_rel": 15.279,
+  "dur": 2.921,
+  "modo": "info",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "hueso_oido"
+ },
+ {
+  "esc": "33b",
+  "k": 6,
+  "t0": 1313.0,
+  "t_rel": 18.2,
+  "dur": 2.661,
+  "modo": "info",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "hueso_oido"
+ },
+ {
+  "esc": "33b",
+  "k": 7,
+  "t0": 1315.661,
+  "t_rel": 20.861,
+  "dur": 2.854,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "hueso_oido"
+ },
+ {
+  "esc": "33b",
+  "k": 8,
+  "t0": 1318.514,
+  "t_rel": 23.714,
+  "dur": 2.736,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "hueso_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 0,
+  "t0": 1321.25,
+  "t_rel": 0.0,
+  "dur": 3.097,
+  "modo": "info",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 1,
+  "t0": 1324.347,
+  "t_rel": 3.097,
+  "dur": 2.482,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 2,
+  "t0": 1326.829,
+  "t_rel": 5.579,
+  "dur": 3.024,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 3,
+  "t0": 1329.853,
+  "t_rel": 8.603,
+  "dur": 2.849,
+  "modo": "info",
+  "tipo": "travelling",
+  "bioma": "bosque",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 4,
+  "t0": 1332.702,
+  "t_rel": 11.452,
+  "dur": 3.284,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 5,
+  "t0": 1335.986,
+  "t_rel": 14.736,
+  "dur": 2.634,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 6,
+  "t0": 1338.62,
+  "t_rel": 17.37,
+  "dur": 3.047,
+  "modo": "info",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 7,
+  "t0": 1341.667,
+  "t_rel": 20.417,
+  "dur": 2.958,
+  "modo": "info",
+  "tipo": "inserto_flora",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 8,
+  "t0": 1344.626,
+  "t_rel": 23.376,
+  "dur": 2.821,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 9,
+  "t0": 1347.446,
+  "t_rel": 26.196,
+  "dur": 2.604,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 10,
+  "t0": 1350.05,
+  "t_rel": 28.8,
+  "dur": 2.037,
+  "modo": "info",
+  "tipo": "travelling",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 11,
+  "t0": 1352.087,
+  "t_rel": 30.837,
+  "dur": 2.008,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 12,
+  "t0": 1354.095,
+  "t_rel": 32.845,
+  "dur": 2.555,
+  "modo": "info",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 13,
+  "t0": 1356.65,
+  "t_rel": 35.4,
+  "dur": 2.398,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 14,
+  "t0": 1359.048,
+  "t_rel": 37.798,
+  "dur": 2.505,
+  "modo": "info",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 15,
+  "t0": 1361.553,
+  "t_rel": 40.303,
+  "dur": 2.579,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 16,
+  "t0": 1364.132,
+  "t_rel": 42.882,
+  "dur": 3.11,
+  "modo": "info",
+  "tipo": "contrapicado",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 17,
+  "t0": 1367.242,
+  "t_rel": 45.992,
+  "dur": 2.708,
+  "modo": "info",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 18,
+  "t0": 1369.95,
+  "t_rel": 48.7,
+  "dur": 3.197,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 19,
+  "t0": 1373.147,
+  "t_rel": 51.897,
+  "dur": 3.28,
+  "modo": "info",
+  "tipo": "inserto_flora",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 20,
+  "t0": 1376.427,
+  "t_rel": 55.177,
+  "dur": 2.549,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34a",
+  "k": 21,
+  "t0": 1378.976,
+  "t_rel": 57.726,
+  "dur": 1.724,
+  "modo": "info",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mandibula_oido"
+ },
+ {
+  "esc": "34",
+  "k": 0,
+  "t0": 1380.7,
+  "t_rel": 0.0,
+  "dur": 2.024,
+  "modo": "info",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mosaico"
+ },
+ {
+  "esc": "34",
+  "k": 1,
+  "t0": 1382.724,
+  "t_rel": 2.024,
+  "dur": 3.267,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mosaico"
+ },
+ {
+  "esc": "34",
+  "k": 2,
+  "t0": 1385.991,
+  "t_rel": 5.291,
+  "dur": 2.696,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mosaico"
+ },
+ {
+  "esc": "34",
+  "k": 3,
+  "t0": 1388.687,
+  "t_rel": 7.987,
+  "dur": 2.773,
+  "modo": "info",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mosaico"
+ },
+ {
+  "esc": "34",
+  "k": 4,
+  "t0": 1391.46,
+  "t_rel": 10.76,
+  "dur": 2.222,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mosaico"
+ },
+ {
+  "esc": "34",
+  "k": 5,
+  "t0": 1393.682,
+  "t_rel": 12.982,
+  "dur": 2.952,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "caminar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mosaico"
+ },
+ {
+  "esc": "34",
+  "k": 6,
+  "t0": 1396.633,
+  "t_rel": 15.933,
+  "dur": 3.09,
+  "modo": "info",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mosaico"
+ },
+ {
+  "esc": "34",
+  "k": 7,
+  "t0": 1399.723,
+  "t_rel": 19.023,
+  "dur": 2.677,
+  "modo": "info",
+  "tipo": "inserto_flora",
+  "bioma": "bosque",
+  "accion": "bostezar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mosaico"
+ },
+ {
+  "esc": "34",
+  "k": 8,
+  "t0": 1402.4,
+  "t_rel": 21.7,
+  "dur": 2.484,
+  "modo": "info",
+  "tipo": "silueta",
+  "bioma": "bosque",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mosaico"
+ },
+ {
+  "esc": "34",
+  "k": 9,
+  "t0": 1404.884,
+  "t_rel": 24.184,
+  "dur": 1.946,
+  "modo": "info",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mosaico"
+ },
+ {
+  "esc": "34",
+  "k": 10,
+  "t0": 1406.83,
+  "t_rel": 26.13,
+  "dur": 1.92,
+  "modo": "info",
+  "tipo": "primerisimo",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "violeta",
+  "luz": "atardecer",
+  "info": "mosaico"
+ },
+ {
+  "esc": "35",
+  "k": 0,
+  "t0": 1408.75,
+  "t_rel": 0.0,
+  "dur": 3.179,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.83,
+    "viento_hojas"
+   ],
+   [
+    2.39,
+    "cucaracha"
+   ]
+  ]
+ },
+ {
+  "esc": "35",
+  "k": 1,
+  "t0": 1411.929,
+  "t_rel": 3.179,
+  "dur": 3.011,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.68,
+    "esporas"
+   ],
+   [
+    1.81,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "35",
+  "k": 2,
+  "t0": 1414.94,
+  "t_rel": 6.19,
+  "dur": 2.11,
+  "modo": "paisaje",
+  "tipo": "medio",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.74,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "35",
+  "k": 3,
+  "t0": 1417.05,
+  "t_rel": 8.3,
+  "dur": 2.835,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.87,
+    "viento_hojas"
+   ],
+   [
+    2.42,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "35",
+  "k": 4,
+  "t0": 1419.885,
+  "t_rel": 11.135,
+  "dur": 2.024,
+  "modo": "paisaje",
+  "tipo": "inserto_flora",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.83,
+    "hoja_cae"
+   ]
+  ]
+ },
+ {
+  "esc": "35",
+  "k": 5,
+  "t0": 1421.909,
+  "t_rel": 13.159,
+  "dur": 3.041,
+  "modo": "paisaje",
+  "tipo": "inserto_insecto",
+  "bioma": "bosque",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.76,
+    "esporas"
+   ],
+   [
+    2.09,
+    "insecto_vuelo"
+   ]
+  ]
+ },
+ {
+  "esc": "35",
+  "k": 6,
+  "t0": 1424.95,
+  "t_rel": 16.2,
+  "dur": 2.804,
+  "modo": "paisaje",
+  "tipo": "picado",
+  "bioma": "bosque",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.89,
+    "insecto_tierra"
+   ],
+   [
+    2.47,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "35",
+  "k": 7,
+  "t0": 1427.754,
+  "t_rel": 19.004,
+  "dur": 3.113,
+  "modo": "paisaje",
+  "tipo": "travelling",
+  "bioma": "bosque",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.66,
+    "cucaracha"
+   ],
+   [
+    2.08,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "35",
+  "k": 8,
+  "t0": 1430.867,
+  "t_rel": 22.117,
+  "dur": 2.413,
+  "modo": "paisaje",
+  "tipo": "gran_angular",
+  "bioma": "bosque",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.61,
+    "viento_hojas"
+   ],
+   [
+    1.61,
+    "insecto_tierra"
+   ]
+  ]
+ },
+ {
+  "esc": "35",
+  "k": 9,
+  "t0": 1433.28,
+  "t_rel": 24.53,
+  "dur": 1.92,
+  "modo": "paisaje",
+  "tipo": "grua",
+  "bioma": "bosque",
+  "accion": "descansar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.77,
+    "polvo_aire"
+   ]
+  ]
+ },
+ {
+  "esc": "36",
+  "k": 0,
+  "t0": 1435.2,
+  "t_rel": 0.0,
+  "dur": 2.102,
+  "modo": "hotel",
+  "tipo": "picado",
+  "bioma": "ribera",
+  "accion": "alerta",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.7,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "36",
+  "k": 1,
+  "t0": 1437.302,
+  "t_rel": 2.102,
+  "dur": 3.128,
+  "modo": "hotel",
+  "tipo": "grua",
+  "bioma": "ribera",
+  "accion": "olfatear",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.55,
+    "hoja_cae"
+   ],
+   [
+    2.07,
+    "anfibio_orilla"
+   ]
+  ]
+ },
+ {
+  "esc": "36",
+  "k": 2,
+  "t0": 1440.43,
+  "t_rel": 5.23,
+  "dur": 3.344,
+  "modo": "hotel",
+  "tipo": "primerisimo",
+  "bioma": "ribera",
+  "accion": "rascarse",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.67,
+    "esporas"
+   ],
+   [
+    1.9,
+    "cucaracha"
+   ]
+  ]
+ },
+ {
+  "esc": "36",
+  "k": 3,
+  "t0": 1443.774,
+  "t_rel": 8.574,
+  "dur": 2.309,
+  "modo": "hotel",
+  "tipo": "grua",
+  "bioma": "ribera",
+  "accion": "beber",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.9,
+    "libelula"
+   ],
+   [
+    1.95,
+    "ondas_agua"
+   ]
+  ]
+ },
+ {
+  "esc": "36",
+  "k": 4,
+  "t0": 1446.083,
+  "t_rel": 10.883,
+  "dur": 2.982,
+  "modo": "hotel",
+  "tipo": "picado",
+  "bioma": "ribera",
+  "accion": "cavar",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.9,
+    "insecto_tierra"
+   ],
+   [
+    2.25,
+    "esporas"
+   ]
+  ]
+ },
+ {
+  "esc": "36",
+  "k": 5,
+  "t0": 1449.066,
+  "t_rel": 13.866,
+  "dur": 3.034,
+  "modo": "hotel",
+  "tipo": "contrapicado",
+  "bioma": "ribera",
+  "accion": "comer",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.53,
+    "hoja_cae"
+   ],
+   [
+    1.69,
+    "libelula"
+   ]
+  ]
+ },
+ {
+  "esc": "36",
+  "k": 6,
+  "t0": 1452.1,
+  "t_rel": 16.9,
+  "dur": 2.75,
+  "modo": "hotel",
+  "tipo": "grua",
+  "bioma": "ribera",
+  "accion": "mirar_camara",
+  "clima": "polen",
+  "paleta": "ambar",
+  "luz": "atardecer",
+  "evento": [
+   [
+    0.61,
+    "insecto_tierra"
+   ],
+   [
+    1.77,
+    "viento_hojas"
+   ]
+  ]
+ }
+]
