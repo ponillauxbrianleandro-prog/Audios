@@ -29,7 +29,9 @@ FPS = 24
 def _durs():
     """durs_pre.json (exacta, antes de la conversión) completada con durs_v4.json (voz final) donde ya exista."""
     d, fuente = {}, "estimación"
-    for nombre in ("durs_pre.json", "durs_v4.json"):
+    # La línea de tiempo se FIJA con durs_pre.json (exacta antes de la conversión; la conversión cambia ≤ 12 ms por línea). Así el video ya
+    # renderizado y la mezcla comparten siempre los mismos tiempos aunque la narración final se siga generando.
+    for nombre in (("durs_pre.json",) if (NAR / "durs_pre.json").exists() else ("durs_v4.json",)):
         f = NAR / nombre
         if f.exists():
             d.update(json.loads(f.read_text()))
