@@ -203,11 +203,11 @@ def sintetizar(evs, instr, fin_s):
     for (n, _, fn) in acciones:
         n = min(n, total)
         if n > cur:
-            out[cur:n] = np.asarray(sy.generate(n - cur)).reshape(-1, 2)
+            out[cur:n] = np.frombuffer(bytes(sy.generate(n - cur)), np.float32).reshape(-1, 2)
             cur = n
         fn()
     if cur < total:
-        out[cur:] = np.asarray(sy.generate(total - cur)).reshape(-1, 2)
+        out[cur:] = np.frombuffer(bytes(sy.generate(total - cur)), np.float32).reshape(-1, 2)
     return out
 
 
