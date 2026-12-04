@@ -1,0 +1,52 @@
+[
+ {
+  "parte": 1,
+  "t0": 0.0,
+  "dur": 313.208,
+  "planos": [
+   0,
+   116
+  ],
+  "archivo": "vetusodon_parte1.mp4"
+ },
+ {
+  "parte": 2,
+  "t0": 313.208,
+  "dur": 274.958,
+  "planos": [
+   117,
+   218
+  ],
+  "archivo": "vetusodon_parte2.mp4"
+ },
+ {
+  "parte": 3,
+  "t0": 588.167,
+  "dur": 342.542,
+  "planos": [
+   219,
+   347
+  ],
+  "archivo": "vetusodon_parte3.mp4"
+ },
+ {
+  "parte": 4,
+  "t0": 930.708,
+  "dur": 266.542,
+  "planos": [
+   348,
+   444
+  ],
+  "archivo": "vetusodon_parte4.mp4"
+ },
+ {
+  "parte": 5,
+  "t0": 1197.25,
+  "dur": 303.375,
+  "planos": [
+   445,
+   557
+  ],
+  "archivo": "vetusodon_parte5.mp4"
+ }
+]

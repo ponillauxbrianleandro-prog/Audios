@@ -32,8 +32,10 @@ Rama de trabajo: `claude/vetusodont-documentary-redesign-4iv0bj` (partió de `cc
 - ✔ Narración completa (154/154, `voice_ai/narracion/linea/`, respaldo opus en `narracion/respaldo/`).
 - ✔ QA de encuadre: 226 planos de paisaje sin marcados (`render/encuadres.json` guarda los ajustes de cámara por plano; `render/afinar_encuadres.py` los recalcula).
 - ✔ Mezcla final (`video/audio/vetusodon_v11.wav`, 25,01 min, −16,0 LUFS, pico −1,5 dBFS; campana→ladrido 1,30 s) y `validar_reglas.py` OK.
-- ⏳ Render de los 558 planos (`render_planos.py --workers 4 --nice 10`, reanudable) — ver `video/cache/v5/shots/ESTADO_RENDER.json`.
-- ☐ Ensamblado en partes, prueba de `unir.sh`, envío al autor.
+- ✔ Render de los 558 planos (36.016 cuadros, todos con su cantidad exacta; ~13 h de CPU en 4 núcleos, reanudable).
+- ✔ Ensamblado: 5 partes en `video/entrega_v5/` (87,2 · 77,2 · 89,0 · 74,5 · 84,1 MB = 412 MB; 1080p/24, 25:00,7), `unir.sh`/`unir.bat` probados (concat = suma de partes), `vetusodon.srt` (329 cues, + uno por parte), audio −16,0 LUFS verificado sobre el .mp4. Los .mp4 no se versionan (`.gitignore`): se entregan por el chat.
+- ✔ Revisión visual de fotogramas: gag (botón, caída, hoja sobre campana, ¡GUAU!, salida), hotel final, capítulos y láminas.
+- Para rehacer el audio (otra voz/tango): `render/mezcla_v11.py` y luego `ensamblar_v5.py` (recodifica; si solo cambia el audio basta con remuxar).
 
 ## Cómo retomar (en este orden)
 1. **Narración** (≈ 24 s de cómputo por línea; 154 líneas, ~2–3 h en 4 CPU). Reanudable por línea; tandas ≤ 100 min:
