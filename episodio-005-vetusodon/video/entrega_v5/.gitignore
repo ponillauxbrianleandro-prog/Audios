@@ -1,0 +1,5 @@
+*.mp4
+x264_*
+*.log
+*.mbtree
+lista_parte*.txt
