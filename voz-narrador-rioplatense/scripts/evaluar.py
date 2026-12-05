@@ -42,6 +42,20 @@ def utmos(señal, sr):
                             sampling_rate=sr).scores[0])
 
 
+def utmos_ventanas(señal, sr, ventana=10.0):
+    """UTMOS22 promediado en ventanas de ~10 s. Sobre un audio largo entero UTMOS baja solo por el largo
+    (86 s dieron 2,0 donde las ventanas de 10 s daban 2,5), así que así se compara con clips cortos."""
+    n = int(ventana * sr)
+    if len(señal) <= 1.5 * n:
+        u = utmos(señal, sr)
+        return u, [round(u, 2)]
+    trozos = [señal[i:i + n] for i in range(0, len(señal), n)]
+    if len(trozos[-1]) < n // 2:  # el resto corto se une al trozo anterior
+        trozos[-2] = np.concatenate([trozos[-2], trozos.pop()])
+    valores = [utmos(t, sr) for t in trozos]
+    return float(np.mean(valores)), [round(v, 2) for v in valores]
+
+
 def dnsmos(señal, sr):
     """DNSMOS P.835: calidad de la señal de voz, del fondo y global (1 a 5)."""
     import librosa
@@ -72,7 +86,8 @@ def evaluar(ruta, texto_ref=None, original=None, referencias=(), hasta=None, asr
         r.update(sonoridad(ruta))  # LUFS y pico real, solo cuando se mide el archivo entero
     out = {"medidas": {k: v for k, v in r.items() if k != "pausas"}}
 
-    out["naturalidad"] = {"utmos22": round(utmos(x, sr), 2), "dnsmos": dnsmos(x, sr)}
+    u_medio, u_ventanas = utmos_ventanas(x, sr)
+    out["naturalidad"] = {"utmos22": round(u_medio, 2), "utmos22_ventanas_10s": u_ventanas, "dnsmos": dnsmos(x, sr)}
 
     if asr:
         from transcribir import transcribir

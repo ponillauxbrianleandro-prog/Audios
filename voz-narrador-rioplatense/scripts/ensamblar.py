@@ -10,7 +10,7 @@ convirtieron por separado. Todo queda registrado en el .sitios.json.
 El silencio que se agrega sale de los propios tramos callados de la voz convertida, así que tiene
 el mismo nivel y el mismo carácter que el resto.
 
-Uso: python3 ensamblar.py plan.json carpeta_convertida pausas.json salida.wav
+Uso: python3 ensamblar.py plan.json carpeta_convertida pausas.json salida.wav [--alineado alineado.json]
 Salida: salida.wav (22,05 kHz) y salida.sitios.json con el detalle de cada costura.
 """
 import argparse
@@ -26,10 +26,15 @@ HOP = 0.0025
 VENTANA = 0.010
 BUSQUEDA = (0.12, 0.20)  # radios (s) alrededor de la frontera; el segundo se prueba si el primero no da valle
 MIN_PROFUNDIDAD = 12.0  # dB entre el habla vecina y el valle
+MAX_SOBRE_PISO = 22.0  # dB: un valle así de bajo es silencio o cierre de consonante real
+CIERRE_PROFUNDIDAD, CIERRE_SOBRE_PISO = 20.0, 28.0  # o bien un valle muy marcado (cierre sonoro: b, d, g), algo más alto
 PENALIZACION = 6.0  # dB que "cuesta" alejarse todo el radio de búsqueda de la frontera
 CONSERVAR = 0.05  # s de silencio real que se conserva a cada lado de un corte
 FADE_SALIDA, FADE_ENTRADA = 0.020, 0.010
+FADE_SALIDA_FORZADO, FADE_ENTRADA_FORZADO = 0.035, 0.025  # cortes sin silencio real: fundidos más largos
 CRUCE = 0.020
+MARGEN_CTC = 0.04  # s: la alineación CTC tiene 20 ms de resolución; se busca el valle en el hueco ± este margen
+CONTEXTO_BORDE = 0.20  # s: en un borde de frase solo hay una palabra alineada; se mira hasta el contexto agregado
 
 
 # ------------------------------------------------------------------ energía y cortes
@@ -48,15 +53,26 @@ def i_de(t, n):
     return int(np.clip(round((t - VENTANA / 2) / HOP), 0, n - 1))
 
 
-def buscar_corte(db, p):
-    """Mejor punto de corte cerca de p (s). Devuelve (tiempo, profundidad_db)."""
+def buscar_corte(db, p, ventana=None):
+    """Mejor punto de corte cerca de p (s). Devuelve (tiempo, profundidad_db).
+
+    Con `ventana` = (desde, hasta) solo se busca ahí dentro (el hueco entre dos palabras alineadas);
+    sin ella, a ±BUSQUEDA alrededor de p.
+    """
+    local = db[i_de(p - 0.6, len(db)):i_de(p + 0.6, len(db)) + 1]
+    if ventana is not None:
+        a, b = i_de(ventana[0], len(db)), i_de(ventana[1], len(db))
+        idx = np.arange(a, b + 1)
+        semi = max((ventana[1] - ventana[0]) / 2, 0.05)
+        costo = db[idx] + PENALIZACION * np.abs(t_de(idx) - p) / semi
+        k = idx[np.argmin(costo)]
+        return t_de(k), float(np.percentile(local, 90) - db[k])
     mejor = (p, 0.0)
     for radio in BUSQUEDA:
         a, b = i_de(p - radio, len(db)), i_de(p + radio, len(db))
         idx = np.arange(a, b + 1)
         costo = db[idx] + PENALIZACION * np.abs(t_de(idx) - p) / radio
         k = idx[np.argmin(costo)]
-        local = db[i_de(p - 0.6, len(db)):i_de(p + 0.6, len(db)) + 1]
         profundidad = float(np.percentile(local, 90) - db[k])
         mejor = (t_de(k), profundidad)
         if profundidad >= MIN_PROFUNDIDAD:
@@ -136,25 +152,58 @@ def fundido(x, largo, entrada):
 
 
 # ------------------------------------------------------------------ ensamblado
-def resolver_sitio(db, p, rol, piso):
-    tc, prof = buscar_corte(db, p)
-    ok = prof >= MIN_PROFUNDIDAD
+def resolver_sitio(db, frontera, rol, piso, tipo=None):
+    """Decide dónde y cómo cortar en un sitio de pausa.
+
+    "ok": hay un silencio o un cierre de consonante real en el hueco entre las dos palabras: un valle a no
+    más de MAX_SOBRE_PISO dB del piso de ruido y al menos MIN_PROFUNDIDAD dB bajo el habla vecina, o uno
+    muy marcado (CIERRE_PROFUNDIDAD) y algo más alto (CIERRE_SOBRE_PISO).
+    Si no lo hay, las palabras se pronunciaron pegadas y cualquier "valle" es parte de un sonido
+    (una /s/, una nasal). Entonces: los sitios menores ("c") se saltan, y los demás (fin de oración, coma
+    mayor, borde entre frases) se cortan en el límite fonético que da la alineación, con fundidos
+    más largos; estado "forzado".
+    """
+    p, ventana = frontera
+    tc, prof = buscar_corte(db, p, ventana)
+    nivel = float(db[i_de(tc, len(db))])
+    ok = ((prof >= MIN_PROFUNDIDAD and nivel <= piso + MAX_SOBRE_PISO)
+          or (prof >= CIERRE_PROFUNDIDAD and nivel <= piso + CIERRE_SOBRE_PISO))
     if ok:
-        te, ts = region_callada(db, tc, max(float(db[i_de(tc, len(db))]) + 6.0, piso + 12.0))
+        te, ts = region_callada(db, tc, max(nivel + 6.0, piso + 12.0))
         conserva = min(CONSERVAR, max(ts - te, 0.0) / 2)
         salida_y, entrada_y = te + conserva, ts - conserva
+        estado = "ok"
     else:
+        if ventana is not None:  # el límite fonético: el punto de menor energía a ±20 ms de la frontera alineada
+            a, b = i_de(p - 0.02, len(db)), i_de(p + 0.02, len(db))
+            k = a + int(np.argmin(db[a:b + 1]))
+            tc = t_de(k)
         te = ts = salida_y = entrada_y = tc
         conserva = 0.0
-    estado = "ok" if ok else ("saltado" if rol == "interno" else "forzado")
-    return {"tc": tc, "prof": prof, "salida_y": salida_y, "entrada_y": entrada_y, "conserva": conserva,
-            "estado": estado}
+        estado = "saltado" if (rol == "interno" and tipo == "c") else "forzado"
+    return {"tc": tc, "prof": prof, "nivel": nivel, "salida_y": salida_y, "entrada_y": entrada_y,
+            "conserva": conserva, "estado": estado}
 
 
-def piezas_de_frase(f, y, db, fronteras, piso):
-    """Devuelve (lista de piezas, sitios_saltados). Cada pieza: dict con y, kept_ini, kept_fin y sitios de borde."""
+def piezas_de_frase(f, y, db, fronteras, piso, alineado=None):
+    """Devuelve (lista de piezas, sitios_saltados). Cada pieza: dict con y, kept_ini, kept_fin y sitios de borde.
+
+    `alineado`: fronteras medidas sobre la voz convertida (alinear.py). Si falta, se usan los tiempos
+    de Whisper del original, escalados a la duración de la frase convertida.
+    """
     escala = (len(y) / SR) / (f["t_audio_fin"] - f["t_audio_inicio"])
-    pos = lambda idx: (fronteras[str(idx)] - f["t_audio_inicio"]) * escala  # noqa: E731
+
+    def pos(idx):
+        """(instante de referencia, ventana de búsqueda) de la frontera después de la palabra idx."""
+        if alineado is not None and str(idx) in alineado:
+            a = alineado[str(idx)]
+            fp, sg = a["fin_previa"], a["inicio_siguiente"]
+            if fp is not None and sg is not None:  # hueco entre dos palabras de la misma frase
+                return (fp + sg) / 2, (min(fp, sg) - MARGEN_CTC, max(fp, sg) + MARGEN_CTC)
+            if fp is not None:  # borde final: el contexto de la frase siguiente no tiene texto alineado
+                return fp + 0.05, (fp - MARGEN_CTC, fp + CONTEXTO_BORDE)
+            return max(sg - 0.08, 0.0), (max(sg - CONTEXTO_BORDE, 0.0), sg + MARGEN_CTC)
+        return (fronteras[str(idx)] - f["t_audio_inicio"]) * escala, None
 
     nivel = np.percentile(db, 95)
     hablando = np.where(db > nivel - 35)[0]
@@ -172,9 +221,9 @@ def piezas_de_frase(f, y, db, fronteras, piso):
 
     internos, saltados = [], []
     for s in f["internos"]:
-        r = resolver_sitio(db, pos(s["idx"]), "interno", piso)
+        r = resolver_sitio(db, pos(s["idx"]), "interno", piso, s["tipo"])
         r.update(idx=s["idx"], tipo=s["tipo"])
-        (internos if r["estado"] == "ok" else saltados).append(r)
+        (saltados if r["estado"] == "saltado" else internos).append(r)
     internos.sort(key=lambda r: r["tc"])
 
     limites = [(inicio, None)]
@@ -188,17 +237,24 @@ def piezas_de_frase(f, y, db, fronteras, piso):
         primera, ultima = m == 0, m == len(limites) - 2
         corte_ini = (r_ini is not None) or (primera and ini_borde is not None)
         corte_fin = (r_fin is not None) or (ultima and fin_borde is not None)
+        sitio_ini = r_ini or (ini_borde if primera else None)
+        sitio_fin = r_fin or (fin_borde if ultima else None)
         if corte_ini:
-            seg = fundido(seg, FADE_ENTRADA, True)
+            seg = fundido(seg, FADE_ENTRADA if sitio_ini["estado"] == "ok" else FADE_ENTRADA_FORZADO, True)
         if corte_fin:
-            seg = fundido(seg, FADE_SALIDA, False)
+            seg = fundido(seg, FADE_SALIDA if sitio_fin["estado"] == "ok" else FADE_SALIDA_FORZADO, False)
         piezas.append({
             "y": seg,
             "kept_ini": (r_ini or (ini_borde if primera else None) or {"conserva": 0.0})["conserva"],
             "kept_fin": (r_fin or (fin_borde if ultima else None) or {"conserva": 0.0})["conserva"],
             "sitio_ini": r_ini if r_ini is not None else None,
         })
-    return piezas, saltados, ini_borde, fin_borde
+    cortes = []
+    for r in ([ini_borde] if ini_borde else []) + internos + ([fin_borde] if fin_borde else []):
+        idx = r["idx"] if "idx" in r else (f["sitio_inicio"]["idx"] if r is ini_borde else f["sitio_fin"]["idx"])
+        cortes.append({"idx": idx, "frase": f["archivo"], "corte_s": round(r["tc"], 3), "estado": r["estado"],
+                       "profundidad_db": round(r["prof"], 1)})
+    return piezas, saltados, ini_borde, fin_borde, cortes
 
 
 def main():
@@ -207,6 +263,7 @@ def main():
     ap.add_argument("convertidas")
     ap.add_argument("pausas")
     ap.add_argument("salida")
+    ap.add_argument("--alineado", help="JSON de alinear.py con las fronteras medidas sobre la voz convertida")
     a = ap.parse_args()
     plan = json.loads(Path(a.plan).read_text(encoding="utf-8"))
     datos = json.loads(Path(a.pausas).read_text(encoding="utf-8"))
@@ -217,6 +274,8 @@ def main():
                 for s in sorted(datos["sitios"], key=lambda s: s["idx"])}
 
     frases = plan["frases"]
+    alineado = ([f["fronteras"] for f in json.loads(Path(a.alineado).read_text(encoding="utf-8"))["frases"]]
+                if a.alineado else [None] * len(frases))
     ys, dbs = [], []
     for f in frases:
         y, sr = sf.read(str(Path(a.convertidas) / f["archivo"]), dtype="float32")
@@ -230,21 +289,22 @@ def main():
     rng = random.Random(datos["semilla"] + 1)
 
     # secuencia global: pieza, pausa, pieza, pausa...
-    secuencia, info_saltados = [], []
+    secuencia, info_saltados, cortes = [], [], []
     for k, f in enumerate(frases):
-        piezas, saltados, ini_borde, fin_borde = piezas_de_frase(f, ys[k], dbs[k], fronteras, piso)
+        piezas, saltados, ini_borde, fin_borde, cortes_f = piezas_de_frase(f, ys[k], dbs[k], fronteras, piso, alineado[k])
+        cortes += cortes_f
         for q, p in enumerate(piezas):
             if q == 0 and f["sitio_inicio"]:
                 p["pausa_previa"] = {"idx": f["sitio_inicio"]["idx"], "estado": ini_borde["estado"],
-                                     "prof": ini_borde["prof"]}
+                                     "prof": ini_borde["prof"], "nivel": ini_borde["nivel"]}
             elif q > 0:
                 r = p["sitio_ini"]
-                p["pausa_previa"] = {"idx": r["idx"], "estado": "ok", "prof": r["prof"]}
+                p["pausa_previa"] = {"idx": r["idx"], "estado": r["estado"], "prof": r["prof"], "nivel": r["nivel"]}
             else:
                 p["pausa_previa"] = None
             secuencia.append(p)
         info_saltados += [{"idx": r["idx"], "tipo": r["tipo"], "estado": "saltado",
-                           "profundidad_db": round(r["prof"], 1), "pausa_s": 0.0} for r in saltados]
+                           "profundidad_db": round(r["prof"], 1), "nivel_dbfs": round(r["nivel"], 1), "pausa_s": 0.0} for r in saltados]
 
     salida = np.zeros(0, dtype="float32")
     sitios = list(info_saltados)
@@ -257,8 +317,10 @@ def main():
             ini_pausa = len(salida) / SR
             salida = unir(salida, silencio(relleno, banco, rng), int(CRUCE * SR))
             sitios.append({"idx": pp["idx"], "tipo": tipo_de[pp["idx"]], "estado": pp["estado"],
-                           "profundidad_db": round(pp["prof"], 1), "pausa_s": round(d, 3),
-                           "inicio_pausa_s": round(ini_pausa - previa["kept_fin"], 3)})
+                           "profundidad_db": round(pp["prof"], 1), "nivel_dbfs": round(pp["nivel"], 1),
+                           "pausa_s": round(d, 3),
+                           "inicio_pausa_s": round(ini_pausa - previa["kept_fin"], 3),
+                           "silencio_agregado_s": [round(ini_pausa, 3), round(ini_pausa + relleno, 3)]})
         salida = unir(salida, p["y"], int(CRUCE * SR))
         previa = p
 
@@ -266,7 +328,8 @@ def main():
     sf.write(a.salida, salida, SR)
     sitios.sort(key=lambda s: s["idx"])
     Path(a.salida).with_suffix(".sitios.json").write_text(
-        json.dumps({"duracion_s": round(len(salida) / SR, 2), "piso_dbfs": round(piso, 1), "sitios": sitios},
+        json.dumps({"duracion_s": round(len(salida) / SR, 2), "piso_dbfs": round(piso, 1), "sitios": sitios,
+                    "cortes": cortes},
                    indent=1), encoding="utf-8")
     cuenta = {}
     for s in sitios:
