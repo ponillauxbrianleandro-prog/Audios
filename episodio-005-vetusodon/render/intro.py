@@ -19,7 +19,8 @@ AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 
 FUENTE = str(AQUI / "fuentes" / "Caveat.ttf")
-AMARILLO, NEGRO, CREMA, GRIS = (246, 206, 48), (24, 20, 22), (248, 242, 224), (150, 150, 152)
+# colores del libro (v2): oro-oliva de la mano, burdeos de la tapa, crema de las hojas, oliva medio (sin gris, sin blanco, sin negro)
+AMARILLO, NEGRO, CREMA, GRIS = (214, 192, 78), (74, 28, 34), (240, 224, 184), (126, 120, 58)
 T_COLOR = 7.66
 _F = {}
 

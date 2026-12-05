@@ -19,6 +19,7 @@ Lo que pidió el autor, hecho método:
   norma(img)                                       (lo, hi) de L OKLab del cuadro (se fija una vez por plano)
   analizar(img)                                    estadísticas para el validador (fracción gris, matiz dominante, roles, mín/máx de luminancia)
 """
+import cv2
 import numpy as np
 
 FUERZA = 0.90          # cuánto manda la paleta frente al color de origen (el resto conserva un poco de materia)
@@ -124,8 +125,9 @@ LUCES = {
     "gris":        (0.14, 0.68, 0.95, 1.05, 0.0, 0.92),      # nombre heredado: ahora es «humo»: burdeos apagado, nunca gris
     "pálida":      (0.22, 0.96, 0.90, 0.92, 0.0, 0.80),
 }
-CROMA_MIN = 0.034
-L_SOMBRA, L_LUZ = 0.14, 0.95
+CROMA_MIN = 0.055
+L_SOMBRA, L_LUZ = 0.24, 0.95
+GANANCIA_CROMA = 1.15      # las rampas medidas salen apagadas en pantalla; esto las acerca al aspecto de las referencias
 
 
 def _norm(s):
@@ -155,11 +157,13 @@ def _rampa(paleta, luz, clima):
         Ls, Cs, Hs = stops[:, 0], stops[:, 1], np.unwrap(np.radians(stops[:, 2]))
         # posición de cada parada = su luminancia normalizada (A y B recorren todo el rango; C solo la mitad clara)
         pos = (Ls - Ls[0]) / max(Ls[-1] - Ls[0], 1e-3)
-        C = np.interp(x, pos, Cs) * ksat * k_clima
+        C = np.interp(x, pos, Cs) * ksat * k_clima * GANANCIA_CROMA
         H = np.interp(x, pos, Hs) + np.radians(dh)
         # la luminancia de salida es la misma para los tres roles (la forma la da el valor; la composición, el color de cada rol)
         Lout = np.clip(lmin + (lmax - lmin) * x, L_SOMBRA, L_LUZ)
-        C = np.maximum(C, CROMA_MIN + 0.012 * np.clip((0.2 - Lout) / 0.1, 0, 1))      # sombras y luces: croma mínimo (nada de negro/blanco/gris)
+        Lc = np.clip(lmin + (lmax - lmin) * x, L_SOMBRA, L_LUZ)
+        C = C * (1 - 0.50 * _suave(Lc, 0.70, 0.95))                                      # las luces son pálidas (crema, rosa, menta), no neón
+        C = np.maximum(C, CROMA_MIN + 0.030 * np.clip((0.34 - Lout) / 0.12, 0, 1))      # sombras y luces: croma mínimo (nada de negro/blanco/gris)
         out[r] = np.stack([Lout, C * np.cos(H), C * np.sin(H)], -1)
     _RAMP[key] = out
     return out
@@ -184,8 +188,8 @@ def roles(lab_src, y):
     c = np.hypot(a, b)
     h = (np.degrees(np.arctan2(b, a)) + 360) % 360
     verde = _suave(h, 85, 115) * (1 - _suave(h, 175, 205)) * _suave(c, 0.018, 0.05)
-    calido = (1 - _suave(h, 90, 125)) * _suave(h, 5, 25) * _suave(c, 0.02, 0.06)
-    wC = calido * _suave(y, 0.60, 0.84) * (1 - verde)
+    calido = (1 - _suave(h, 108, 130)) * _suave(h, 2, 22) * _suave(c, 0.008, 0.03)      # incluye el crema del papel (matiz ~90°, croma bajo)
+    wC = calido * _suave(y, 0.52, 0.78) * (1 - verde)
     wB = verde * (1 - wC)
     wA = np.clip(1 - wB - wC, 0, 1)
     return wA, wB, wC
@@ -205,6 +209,8 @@ def grade(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=FUERZA, norm
     idx = np.clip((y * 1023).astype(np.int32), 0, 1023)
     R = _rampa(paleta, luz, clima)
     wA, wB, wC = roles(lab, y)
+    sg = max(img.shape[1] / 128.0, 1.0)                  # los roles cambian por manchas (hojas, pelaje), no por píxel: sin «sal y pimienta»
+    wA, wB, wC = (cv2.GaussianBlur(w, (0, 0), sg) for w in (wA, wB, wC))
     # mezcla suave de roles (el borde entre hojas y suelo no tiene escalones)
     q = np.stack([wA, wB, wC], 0)
     q = q / np.maximum(q.sum(0, keepdims=True), 1e-4)

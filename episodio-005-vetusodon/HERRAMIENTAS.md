@@ -11,8 +11,8 @@ Entornos (todos ignorados por git; se recrean con los scripts indicados):
 | `.venv_vision` | 3.11 | mediapipe 0.10 + OpenCV contrib + scikit-image/learn + colour-science (caras de referencia, paletas) | `uv pip install mediapipe opencv-contrib-python-headless …` |
 | `voice_ai/.venv_vc` | 3.11 | Kokoro (habla base) + **Seed-VC** (conversión de timbre) | preexistente |
 | `voice_ai/.venv_eval` | 3.11 | «oídos» por métricas: ECAPA, openSMILE, Audiobox, UTMOSv2, DNSMOS, SQUIM, Parselmouth, WORLD, Whisper, jiwer | `voice_ai/instalar_herramientas_voz.sh eval` |
-| `voice_ai/.venv_enh` / `.venv_enh2` | 3.11 | limpieza: Resemble-Enhance / ClearVoice | `… enh` / `… enh2` |
-| `voice_ai/.venv_tts` | 3.11 | fuente expresiva alternativa: Chatterbox | `… tts` |
+| `voice_ai/.venv_enh` / `.venv_enh2` | 3.11 | limpieza: Resemble-Enhance (**borrado tras la prueba para liberar disco; se recrea con `… enh`**) / ClearVoice | `… enh` / `… enh2` |
+| `voice_ai/.venv_tts` | 3.11 | fuente expresiva alternativa: Chatterbox (**borrado sin usarlo: Kokoro + Praat rindió; se recrea con `… tts`**) | `… tts` |
 
 ## 1 · Voz (reconocer, escuchar, entender, humanizar)
 

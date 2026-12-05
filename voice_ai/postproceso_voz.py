@@ -21,8 +21,8 @@ def _cadena(gain_db):
     return Pedalboard([
         HighpassFilter(cutoff_frequency_hz=75),
         LowShelfFilter(cutoff_frequency_hz=170, gain_db=2.0, q=0.7),      # proximidad: cuerpo de «locutor»
-        PeakFilter(cutoff_frequency_hz=3200, gain_db=-1.5, q=0.9),         # baja la dureza de la presencia
-        HighShelfFilter(cutoff_frequency_hz=7000, gain_db=-2.5, q=0.7),    # sibilancia y hiss más suaves
+        PeakFilter(cutoff_frequency_hz=3200, gain_db=-1.0, q=0.9),         # baja la dureza de la presencia
+        HighShelfFilter(cutoff_frequency_hz=7000, gain_db=-1.5, q=0.7),    # sibilancia y hiss más suaves (menos recorte que la v4: más aire)
         Compressor(threshold_db=-24, ratio=2.2, attack_ms=12, release_ms=140),
         Reverb(room_size=0.10, damping=0.75, wet_level=0.035, dry_level=0.965, width=0.6),
         Gain(gain_db=gain_db),

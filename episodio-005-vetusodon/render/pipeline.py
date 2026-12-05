@@ -6,8 +6,9 @@
   img = P.final(i, t)              # i = índice del plano en planos.json, t = segundos desde el inicio del plano → uint8 (1080, 1920, 3)
 
 Cada plano se dibuja a 1280×720 con su motor (paisaje multiplano · libreta/infografía · intro · gag sobre paisaje · hotel), pasa por el
-tritono de un solo matiz de la escena, se escala a 1080p y recibe la identidad de canal: transición de papel rasgado (o pasar de página en
-cambio de capítulo) al entrar en una escena, globos/datos/citas de científicos, marco de diario y pestaña de capítulo.
+color script de la escena (`color_script.py`: dominante · hojas/luz · amarillo, sin gris/blanco/negro), se escala a 1080p y recibe la identidad
+de canal: transición de papel rasgado en colores del libro (o pasar de página en cambio de capítulo) al entrar en una escena y globos/datos/citas
+de científicos. SIN marco de diario ni pestaña de capítulo (el marco queda solo en las animaciones de la mascota: gag y cameos).
 """
 import json
 import sys
@@ -18,7 +19,7 @@ import numpy as np
 
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
-import gradiente  # noqa: E402
+import color_script as CS  # noqa: E402  (3 roles de color por escena; reemplaza el tritono de gradiente.py)
 import identidad  # noqa: E402
 import tiempos_v4 as TV  # noqa: E402
 
@@ -26,13 +27,13 @@ FPS = 24
 W0, H0 = 1280, 720
 OW, OH = 1920, 1080
 TR_DUR = 0.50                      # transición de entrada de escena (coincide con LEAD_ESC de la línea de tiempo)
-FUERZA_LIB = 0.60                  # el cuaderno conserva parte de la tinta de colores
-NORM_LIB = (0.05, 0.92)
+FUERZA_LIB = 0.86                  # el cuaderno/infografía también usa los 3 roles (menos fuerza: conserva algo de la tinta)
+NORM_LIB = (0.26, 0.93)               # L OKLab: tinta oscura → papel claro (fijo: las láminas se dibujan con el tiempo)
 CAPITULOS = {"04": (1, "Lo que quedó en el cajón"), "08": (2, "Quién era Vetusodon"), "11": (3, "Un día en el Karoo"),
              "17": (4, "Lo que dicen los huesos"), "25": (5, "Los vecinos del valle"), "28": (6, "El peor día de la historia"),
              "33": (7, "Lo que nos dejó")}
 GLOBO_DUR = 5.4
-NORM_JSON = AQUI / "norm_planos.json"
+NORM_JSON = AQUI / "norm_planos_v2.json"      # caché propia del color script v2
 
 
 def _suave(u):
@@ -114,7 +115,7 @@ class Pipeline:
             return NORM_LIB
         k = f"{pl['esc']}_{pl['k']}"
         if k not in self._norm:
-            n = gradiente.norma(self._crudo(pl, 0.0))
+            n = CS.norma(self._crudo(pl, 0.0))
             self._norm[k] = list(n)
             try:
                 NORM_JSON.write_text(json.dumps(self._norm))
@@ -125,11 +126,13 @@ class Pipeline:
     def base(self, i, t):
         pl = self.planos[i]
         img = self._crudo(pl, t)
-        fz = FUERZA_LIB if pl["modo"] in ("libreta", "info") else gradiente.FUERZA
+        fz = FUERZA_LIB if pl["modo"] in ("libreta", "info") else CS.FUERZA
         pal, luz = pl["paleta"], pl["luz"]
-        if pl["esc"] == "03" and self._mod("intro") and pl["t_rel"] + t >= self._mod("intro").T_COLOR:   # corte seco del gris del libro al color pleno
+        if pl["esc"] == "03" and self._mod("intro") and pl["t_rel"] + t >= self._mod("intro").T_COLOR:   # corte seco de los colores del libro al valle
             pal, luz = "verde", "mañana"
-        return gradiente.grade(img, pal, luz, pl["clima"], t=pl["t0"] + t, fuerza=fz, norm=self._norma(i))
+        if pl["modo"] == "hotel":                                                   # el cierre vuelve a los colores del libro
+            pal, luz = "libro", "dorada"
+        return CS.grade(img, pal, luz, pl["clima"], t=pl["t0"] + t, fuerza=fz, norm=self._norma(i))
 
     # ------------------------------------------------------------------ cuadro final
     def _grande(self, img):
@@ -146,7 +149,6 @@ class Pipeline:
     def final(self, i, t):
         pl = self.planos[i]
         img = self._grande(self.base(i, t))
-        t_abs = pl["t0"] + t
         # transición de entrada de escena
         j = self._previo(i)
         t_esc = pl["t_rel"] + t
@@ -159,10 +161,6 @@ class Pipeline:
                 img = identidad.papel_rasgado(a, img, p, seed=int(pl["esc"][:2]) * 3 + 1, vertical=(int(pl["esc"][:2]) % 2 == 1))
         # superposiciones de contenido
         img = self._superponer(i, t, img)
-        img = identidad.marco_diario(img, t=t_abs)
-        if pl["esc"] in CAPITULOS and pl["k"] <= 6:
-            n, nombre = CAPITULOS[pl["esc"]]
-            img = identidad.pestana_capitulo(img, t_esc - 0.4, 3.0, n, nombre)
         return (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
 
     # ------------------------------------------------------------------ gag / globos
