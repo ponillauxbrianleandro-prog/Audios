@@ -1,0 +1,146 @@
+{
+ "voz": "V2-Y",
+ "receta": {
+  "motor": "Seed-VC f0 44,1 kHz (DiT_seed_v2_uvit_whisper_base_f0_44k_bigvgan_pruned_ft_ema_v2)",
+  "referencia": "mezcla2 (g8784:1 22e4dbfb1dfd:0 g8784:3 22e4dbfb1dfd:1 22e4dbfb1dfd:2)",
+  "pasos": 25,
+  "cfg": 0.7,
+  "semitonos": -3,
+  "gamma": 1.25,
+  "ajuste_duracion": 1.0,
+  "master": "ganancia fija a -18 LUFS + limitador de pico suave (techo -1,5 dBTP)"
+ },
+ "evaluar": {
+  "medidas": {
+   "archivo": "Y_m2_s3_g125.wav",
+   "duracion_s": 66.86,
+   "frecuencia_hz": 48000,
+   "f0_mediana_hz": 102.1,
+   "f0_p5_hz": 76.7,
+   "f0_p95_hz": 178.1,
+   "f0_rango_p5_p95_st": 14.58,
+   "f0_desvio_st": 4.41,
+   "f0_saltos_mayores_7st": 44,
+   "sonoridad_fraccion": 0.569,
+   "hnr_db": 7.8,
+   "jitter_local_pct": 3.13,
+   "shimmer_local_pct": 12.94,
+   "nivel_voz_db": 80.4,
+   "piso_ruido_db": 42.0,
+   "relacion_voz_ruido_db": 38.5,
+   "pausas_n": 22,
+   "pausas_por_minuto": 19.8,
+   "pausas_duracion_media_s": 0.26,
+   "pausas_duracion_max_s": 0.48,
+   "pausas_fraccion_tiempo": 0.086,
+   "silabas_detectadas": 247,
+   "ritmo_articulacion_sil_s": 4.06,
+   "ritmo_global_sil_s": 3.71,
+   "energia_sobre_4khz_pct": 2.97,
+   "frecuencia_95pct_energia_hz": 2471,
+   "pico_muestra_dbfs": -1.5,
+   "inicio_voz_s": 0.095,
+   "silencio_final_s": 0.265,
+   "lufs": -18.1,
+   "rango_lu": 3.2,
+   "pico_real_dbtp": -1.5
+  },
+  "naturalidad": {
+   "utmos22": 2.46,
+   "utmos22_ventanas_10s": [
+    2.47,
+    2.47,
+    2.25,
+    2.52,
+    2.52,
+    2.41,
+    2.56
+   ],
+   "dnsmos": {
+    "sig": 3.59,
+    "bak": 4.09,
+    "ovrl": 3.34
+   }
+  },
+  "inteligibilidad": {
+   "palabras": 231,
+   "silabas": 433,
+   "ritmo_global_sil_s": 6.51,
+   "ritmo_articulacion_sil_s": 7.12,
+   "confianza_media_asr": 0.962,
+   "wer_vs_original": 0.034,
+   "cer_vs_original": 0.014
+  },
+  "parecido_timbre": {
+   "con_original": 0.439,
+   "con_ref_mezcla2": 0.803
+  },
+  "edad_genero": {
+   "edad_mediana": 54.5,
+   "p_hombre": 0.999,
+   "p_mujer": 0.001,
+   "p_nino": 0.0,
+   "ventanas": 8
+  }
+ },
+ "oir": {
+  "archivo": "Y_m2_s3_g125.wav",
+  "duracion_s": 66.86,
+  "entonacion": {
+   "f0_mediana_hz": 102.1,
+   "f0_p5_hz": 76.7,
+   "f0_p95_hz": 178.1,
+   "f0_rango_p5_p95_st": 14.58,
+   "f0_desvio_st": 4.41,
+   "f0_saltos_mayores_7st": 44,
+   "ritmo_articulacion_sil_s": 4.06,
+   "pausas_por_minuto": 19.8,
+   "pausas_fraccion_tiempo": 0.086
+  },
+  "espectro": {
+   "cuerpo_100_300": 43.59,
+   "calidez_300_800": 43.07,
+   "voz_800_2000": 5.79,
+   "presencia_2000_4000": 2.95,
+   "brillo_4000_8000": 2.06,
+   "aire_8000_16000": 0.79,
+   "pendiente_db_octava": -5.77,
+   "ltas_db_por_octava": {
+    "125Hz": 29.5,
+    "250Hz": 33.5,
+    "500Hz": 28.8,
+    "1000Hz": 18.1,
+    "2000Hz": 13.3,
+    "4000Hz": 8.3,
+    "8000Hz": 4.2
+   }
+  },
+  "energia": {
+   "activacion": 0.642,
+   "dominancia": 0.651,
+   "valencia": 0.653
+  },
+  "voz_generada": {
+   "p_sintetica_media": 0.003,
+   "p_sintetica_ventanas": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.01,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.02,
+    0.0,
+    0.01
+   ],
+   "etiquetas": {
+    "0": "fake",
+    "1": "real"
+   }
+  }
+ }
+}
