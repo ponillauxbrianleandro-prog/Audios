@@ -26,3 +26,18 @@ episodio-005-vetusodon/entregas_hitos/
 voice_ai/muestras/c2/
 episodio-005-vetusodon/render/linea_tiempo.json
 episodio-005-vetusodon/musica/forma.json
+
+# referencias de terceros solo para extraer paletas (no se versionan)
+episodio-005-vetusodon/assets/ref_local/
+voice_ai/trabajo_v2/
+voice_ai/.venv_eval/
+voice_ai/.venv_enh/
+voice_ai/.venv_enh2/
+voice_ai/.venv_tts/
+.venv_bpy/
+voice_ai/kit_voz_v2y/**/*.flac
+.venv_vision/
+episodio-005-vetusodon/sfx/cc0/
+voice_ai/checkpoints/
+voice_ai/kit_voz_v2y/
+voice_ai/tools/
