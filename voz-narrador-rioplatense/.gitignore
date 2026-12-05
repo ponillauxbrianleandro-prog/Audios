@@ -1,0 +1,8 @@
+# borradores: solo se versionan los MP3; los WAV de 24 bits pesan 12 MB cada uno
+borradores/*.wav
+# nunca versionar la grabación original, pesos de modelos ni datasets descargados
+*.safetensors
+*.ckpt
+*.pth
+*.bin
+__pycache__/
