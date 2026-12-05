@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Lector único del guion (guion_v4.md) para toda la cadena de voz, subtítulos y tiempos.
+"""Lector único del guion (guion_v5.md; variable GUION_MD para otro) para toda la cadena de voz, subtítulos y tiempos.
 
 Cada línea `V:` devuelve un dict:
   id          "<escena>_<n>"   (p. ej. "34a_3")
   esc, n      escena y número de línea dentro de la escena
-  marcas      lista de marcas de actuación: pausa, pausa_larga, lento, rapido, grave, aparte, suspiro
+  marcas      lista de marcas de actuación: pausa, pausa_larga, lento, rapido, grave, aparte, suspiro, energia, ironia, ternura
   enfasis     palabras marcadas con *asteriscos* (en minúsculas, sin acentos de más)
   pantalla    texto limpio (subtítulos): sin marcas ni asteriscos, grafía original
   tts         texto para el sintetizador: igual que pantalla pero con la respelling de pronunciacion.json
@@ -15,11 +15,13 @@ import sys
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
-GUION = AQUI.parent / "episodio-005-vetusodon" / "guion_v4.md"
+import os
+GUION = AQUI.parent / "episodio-005-vetusodon" / os.environ.get("GUION_MD", "guion_v5.md")
 PRON = json.loads((AQUI / "pronunciacion.json").read_text(encoding="utf-8"))
 PRON = {k: v for k, v in PRON.items() if not k.startswith("_")}
 MARCAS = {"pausa": "pausa", "pausa larga": "pausa_larga", "lento": "lento", "rápido": "rapido", "rapido": "rapido",
-          "grave": "grave", "aparte": "aparte", "suspiro": "suspiro"}
+          "grave": "grave", "aparte": "aparte", "suspiro": "suspiro",
+          "energía": "energia", "energia": "energia", "ironía": "ironia", "ironia": "ironia", "ternura": "ternura"}
 
 
 def respelling(texto):

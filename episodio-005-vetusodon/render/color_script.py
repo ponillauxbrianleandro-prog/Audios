@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Color script v2 — reemplaza el tritono de un solo matiz de `gradiente.py`.
+
+Lo que pidió el autor, hecho método:
+  · «El color más abundante de la escena es el color más abundante de la imagen de referencia; el segundo es el color de las hojas / de la luz;
+    el último es el amarillo (pelaje más claro, ojos). No existe gris, no existe blanco, no existe negro.»
+  · Cada paleta (verde, ámbar, ocre, violeta, rojo, azul, ceniza, libro) son TRES RAMPAS de color (sombra → luz) medidas con K-means en OKLab sobre las
+    imágenes de referencia del autor (assets/ref_local/*.jpg; ver `paleta_refs` en HERRAMIENTAS.md):
+        A = dominante (suelo, troncos, sombras, cielo)           B = hojas / luz (follaje iluminado, rayos, bordes de luz)         C = amarillo (pelaje claro, ojos, destellos)
+    El matiz CAMBIA con la luminancia, como en las referencias (el bosque verde va de verde-azulado en la sombra a verde-limón en la luz; el
+    otoño, de rojo oscuro a naranja y amarillo; el bosque rojo, de burdeos a coral).
+  · Qué píxel usa qué rampa lo decide el color de origen que dibuja el motor (follaje verde → B; cosas cálidas y claras → C; el resto → A),
+    así aparece COMPOSICIÓN y no un solo matiz.
+  · Pisos: la sombra nunca baja de L 0,14 con croma ≥ 0,04 (burdeos, ciruela o verde-noche saturados, jamás negro) y la luz nunca pasa de L 0,95
+    con croma ≥ 0,035 (crema, rosa o amarillo pálido, jamás blanco). Croma mínimo global 0,03: ningún píxel es gris.
+  · El «libro» (escenas 01-03, opening y final) usa los colores del libro de Gravity Falls: burdeos de la tapa, oliva-dorado de la mano, crema de las hojas.
+
+  grade(img, paleta, luz, clima, t, fuerza, norm)   img float32 RGB [0,1] (H,W,3) → float32 RGB [0,1]
+  norma(img)                                       (lo, hi) de L OKLab del cuadro (se fija una vez por plano)
+  analizar(img)                                    estadísticas para el validador (fracción gris, matiz dominante, roles, mín/máx de luminancia)
+"""
+import numpy as np
+
+FUERZA = 0.90          # cuánto manda la paleta frente al color de origen (el resto conserva un poco de materia)
+
+# ---------------------------------------------------------------- OKLab
+_M1 = np.array([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]], np.float32)
+_M2 = np.array([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099], [0.0259040371, 0.7827717662, -0.8086757660]], np.float32)
+_M1I, _M2I = np.linalg.inv(_M1).astype(np.float32), np.linalg.inv(_M2).astype(np.float32)
+
+
+def _s2l(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def _l2s(c):
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.clip(c, 0, None) ** (1 / 2.4) - 0.055)
+
+
+def a_oklab(rgb):
+    lin = _s2l(np.clip(rgb, 0, 1).astype(np.float32))
+    return np.cbrt(lin @ _M1.T) @ _M2.T
+
+
+def de_oklab(lab, mapear_gama=True):
+    """OKLab → sRGB; si algo queda fuera de gama se baja el croma (no se recorta el color: se desatura apenas)."""
+    lab = lab.astype(np.float32)
+    for _ in range(5 if mapear_gama else 1):
+        rgb = (lab @ _M2I.T) ** 3 @ _M1I.T
+        if not mapear_gama:
+            break
+        fuera = ((rgb < -0.002) | (rgb > 1.002)).any(-1)
+        if not fuera.any():
+            break
+        lab = np.where(fuera[..., None], np.concatenate([lab[..., :1], lab[..., 1:] * 0.88], -1), lab)
+    return np.clip(_l2s(np.clip(rgb, 0, 1)), 0, 1).astype(np.float32)
+
+
+def lch(L, C, h):
+    h = np.radians(h)
+    return (L, C * np.cos(h), C * np.sin(h))
+
+
+# ---------------------------------------------------------------- paletas: 3 rampas (L, C, h°) de sombra a luz
+# Medidas con K-means (7 grupos, OKLab) sobre las referencias del autor y afinadas a mano; ver docstring.
+PALETAS = {
+    # bosque verde con arco: verde-azulado profundo → verde medio → verde-limón en la luz
+    "verde": dict(
+        A=[(0.17, 0.045, 190), (0.27, 0.050, 178), (0.40, 0.060, 160), (0.54, 0.072, 148), (0.68, 0.090, 138), (0.80, 0.108, 128)],
+        B=[(0.30, 0.070, 160), (0.52, 0.110, 140), (0.72, 0.135, 126), (0.88, 0.125, 114)],
+        C=[(0.50, 0.110, 92), (0.72, 0.150, 94), (0.88, 0.150, 97), (0.95, 0.080, 100)]),
+    # bosque otoñal con bote: rojo oscuro → naranja → ámbar → amarillo-crema
+    "ambar": dict(
+        A=[(0.20, 0.060, 24), (0.30, 0.075, 26), (0.42, 0.105, 36), (0.54, 0.138, 44), (0.66, 0.126, 62), (0.76, 0.140, 74)],
+        B=[(0.46, 0.120, 58), (0.62, 0.140, 68), (0.76, 0.150, 78), (0.88, 0.150, 92)],
+        C=[(0.60, 0.140, 86), (0.80, 0.160, 92), (0.94, 0.085, 99)]),
+    # entre otoño y bosque: tierra ocre, oliva y dorado
+    "ocre": dict(
+        A=[(0.20, 0.050, 30), (0.34, 0.075, 40), (0.48, 0.100, 52), (0.62, 0.115, 64), (0.76, 0.115, 76)],
+        B=[(0.34, 0.060, 112), (0.52, 0.088, 104), (0.72, 0.118, 96), (0.86, 0.120, 92)],
+        C=[(0.56, 0.130, 86), (0.78, 0.155, 91), (0.94, 0.085, 98)]),
+    # cerezos junto al agua: ciruela → rosa → rosa pálido y verde-menta pálido en la luz
+    "violeta": dict(
+        A=[(0.19, 0.064, 357), (0.32, 0.103, 358), (0.47, 0.117, 352), (0.62, 0.100, 353), (0.74, 0.070, 350), (0.84, 0.045, 355)],
+        B=[(0.62, 0.060, 330), (0.80, 0.050, 150), (0.92, 0.055, 138)],
+        C=[(0.60, 0.120, 80), (0.82, 0.140, 92), (0.94, 0.085, 98)]),
+    # bosque rojo: burdeos profundo → rojo → coral
+    "rojo": dict(
+        A=[(0.17, 0.045, 22), (0.25, 0.062, 21), (0.32, 0.081, 20), (0.38, 0.104, 21), (0.45, 0.131, 23), (0.54, 0.142, 21), (0.66, 0.126, 19)],
+        B=[(0.44, 0.120, 30), (0.62, 0.135, 36), (0.76, 0.130, 48)],
+        C=[(0.58, 0.140, 70), (0.80, 0.150, 86), (0.94, 0.085, 96)]),
+    # noche azul con meteoros: azul marino → cobalto → azur; los meteoros y la luna son el amarillo
+    "azul": dict(
+        A=[(0.18, 0.050, 278), (0.24, 0.065, 274), (0.31, 0.088, 268), (0.39, 0.115, 266), (0.47, 0.135, 263), (0.56, 0.150, 258), (0.68, 0.140, 252)],
+        B=[(0.46, 0.110, 238), (0.64, 0.140, 252), (0.80, 0.100, 228)],
+        C=[(0.68, 0.140, 92), (0.86, 0.160, 98), (0.95, 0.085, 100)]),
+    # ceniza/extinción: nada de gris; burdeos y rojo-brasa con luz ámbar
+    "ceniza": dict(
+        A=[(0.15, 0.050, 14), (0.23, 0.070, 16), (0.32, 0.092, 18), (0.42, 0.118, 22), (0.52, 0.130, 24)],
+        B=[(0.40, 0.120, 30), (0.58, 0.150, 40), (0.72, 0.150, 58)],
+        C=[(0.60, 0.140, 70), (0.82, 0.150, 85), (0.94, 0.085, 96)]),
+    # libro de Gravity Falls: burdeos de la tapa · oliva-dorado de la mano · crema de las hojas
+    "libro": dict(
+        A=[(0.16, 0.060, 8), (0.24, 0.085, 10), (0.33, 0.115, 12), (0.42, 0.135, 14), (0.52, 0.140, 16)],
+        B=[(0.38, 0.080, 102), (0.56, 0.108, 98), (0.72, 0.125, 95), (0.82, 0.120, 93)],
+        C=[(0.62, 0.075, 92), (0.78, 0.082, 90), (0.88, 0.078, 88), (0.95, 0.050, 90)]),
+}
+
+# luz → (L mín de salida, L máx de salida, contraste, exponente de la curva, desplazamiento de matiz hacia el cálido, factor de croma)
+LUCES = {
+    "blanca":      (0.17, 0.95, 1.00, 1.00, 0.0, 1.00),
+    "dorada":      (0.16, 0.95, 1.05, 0.96, 6.0, 1.05),      # el libro iluminado
+    "mañana":      (0.16, 0.95, 1.00, 0.98, 4.0, 1.00),
+    "amanecer":    (0.15, 0.94, 1.03, 0.95, 8.0, 1.04),
+    "mediodía":    (0.20, 0.96, 0.96, 0.92, -2.0, 0.95),
+    "tarde":       (0.15, 0.94, 1.06, 0.98, 6.0, 1.06),
+    "atardecer":   (0.14, 0.92, 1.12, 1.00, 10.0, 1.10),
+    "contraluz":   (0.13, 0.96, 1.22, 1.05, 6.0, 1.02),
+    "sombra fría": (0.14, 0.84, 1.05, 1.05, -6.0, 0.95),
+    "nublado":     (0.16, 0.86, 0.92, 1.00, 0.0, 0.85),
+    "tormenta":    (0.13, 0.82, 1.25, 1.10, 0.0, 0.92),
+    "noche":       (0.13, 0.78, 1.10, 1.10, -4.0, 0.98),
+    "fuego":       (0.14, 0.92, 1.30, 1.00, 14.0, 1.15),
+    "gris":        (0.14, 0.68, 0.95, 1.05, 0.0, 0.92),      # nombre heredado: ahora es «humo»: burdeos apagado, nunca gris
+    "pálida":      (0.22, 0.96, 0.90, 0.92, 0.0, 0.80),
+}
+CROMA_MIN = 0.034
+L_SOMBRA, L_LUZ = 0.14, 0.95
+
+
+def _norm(s):
+    return s.strip().lower().replace("→", ">")
+
+
+def luz_clave(luz):
+    l = _norm(luz).split(">")[0].strip()
+    return l if l in LUCES else "blanca"
+
+
+_RAMP = {}
+
+
+def _rampa(paleta, luz, clima):
+    """LUT (3 roles, 1024, 3) en OKLab para (paleta, luz, clima)."""
+    key = (paleta, luz, clima)
+    if key in _RAMP:
+        return _RAMP[key]
+    P = PALETAS.get(paleta, PALETAS["libro"])
+    lmin, lmax, _c, _g, dh, ksat = LUCES[luz]
+    k_clima = {"ceniza": 0.90, "nieve": 0.80, "lluvia": 0.90, "calor": 1.08}.get(clima, 1.0)
+    x = np.linspace(0, 1, 1024, dtype=np.float32)
+    out = np.zeros((3, 1024, 3), np.float32)
+    for r, nombre in enumerate("ABC"):
+        stops = np.array(P[nombre], np.float32)
+        Ls, Cs, Hs = stops[:, 0], stops[:, 1], np.unwrap(np.radians(stops[:, 2]))
+        # posición de cada parada = su luminancia normalizada (A y B recorren todo el rango; C solo la mitad clara)
+        pos = (Ls - Ls[0]) / max(Ls[-1] - Ls[0], 1e-3)
+        C = np.interp(x, pos, Cs) * ksat * k_clima
+        H = np.interp(x, pos, Hs) + np.radians(dh)
+        # la luminancia de salida es la misma para los tres roles (la forma la da el valor; la composición, el color de cada rol)
+        Lout = np.clip(lmin + (lmax - lmin) * x, L_SOMBRA, L_LUZ)
+        C = np.maximum(C, CROMA_MIN + 0.012 * np.clip((0.2 - Lout) / 0.1, 0, 1))      # sombras y luces: croma mínimo (nada de negro/blanco/gris)
+        out[r] = np.stack([Lout, C * np.cos(H), C * np.sin(H)], -1)
+    _RAMP[key] = out
+    return out
+
+
+def _suave(x, a, b):
+    u = np.clip((x - a) / max(b - a, 1e-6), 0, 1)
+    return u * u * (3 - 2 * u)
+
+
+def norma(img):
+    """(lo, hi): percentiles 1 y 99 de L OKLab del cuadro; se fijan una vez por plano para que el degradé no parpadee."""
+    L = a_oklab(img[::4, ::4])[..., 0]
+    lo, hi = np.percentile(L, [1.0, 99.0])
+    return float(lo), float(hi)
+
+
+def roles(lab_src, y):
+    """Pesos (wA, wB, wC) por píxel a partir del color de ORIGEN que dibuja el motor.
+    B: follaje (matices verdes del motor) · C: cosas cálidas y claras (pelaje claro, destellos) · A: todo lo demás."""
+    a, b = lab_src[..., 1], lab_src[..., 2]
+    c = np.hypot(a, b)
+    h = (np.degrees(np.arctan2(b, a)) + 360) % 360
+    verde = _suave(h, 85, 115) * (1 - _suave(h, 175, 205)) * _suave(c, 0.018, 0.05)
+    calido = (1 - _suave(h, 90, 125)) * _suave(h, 5, 25) * _suave(c, 0.02, 0.06)
+    wC = calido * _suave(y, 0.60, 0.84) * (1 - verde)
+    wB = verde * (1 - wC)
+    wA = np.clip(1 - wB - wC, 0, 1)
+    return wA, wB, wC
+
+
+def grade(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=FUERZA, norm=None):
+    paleta, clima = _norm(paleta), _norm(clima)
+    luz = luz_clave(luz)
+    img = np.clip(img.astype(np.float32), 0, 1)
+    lab = a_oklab(img)
+    lo, hi = norm if norm is not None else norma(img)
+    y = np.clip((lab[..., 0] - lo) / max(hi - lo, 0.14), 0, 1)
+    lmin, lmax, contraste, gam, _dh, _k = LUCES[luz]
+    y = np.clip(0.5 + (y - 0.5) * contraste, 0, 1)
+    y = y * y * (3 - 2 * y) * 0.30 + y * 0.70
+    y = y ** gam
+    idx = np.clip((y * 1023).astype(np.int32), 0, 1023)
+    R = _rampa(paleta, luz, clima)
+    wA, wB, wC = roles(lab, y)
+    # mezcla suave de roles (el borde entre hojas y suelo no tiene escalones)
+    q = np.stack([wA, wB, wC], 0)
+    q = q / np.maximum(q.sum(0, keepdims=True), 1e-4)
+    out = q[0, ..., None] * R[0][idx] + q[1, ..., None] * R[1][idx] + q[2, ..., None] * R[2][idx]
+    # un poco del color de origen (materia: pelo, hojas) sin que reaparezca el matiz equivocado ni el gris
+    mix = fuerza * out + (1 - fuerza) * np.concatenate([out[..., :1], lab[..., 1:]], -1)
+    # piso de croma: ningún píxel puede ser gris
+    cm = np.hypot(mix[..., 1], mix[..., 2])
+    ref = out[..., 1:]
+    ref_c = np.hypot(ref[..., 0], ref[..., 1]) + 1e-6
+    escala = np.where(cm < CROMA_MIN, (CROMA_MIN / (cm + 1e-6)), 1.0)
+    rescate = cm < 1e-4
+    mix[..., 1:] = np.where(rescate[..., None], ref / ref_c[..., None] * CROMA_MIN, mix[..., 1:] * escala[..., None])
+    mix[..., 0] = np.clip(mix[..., 0], L_SOMBRA, L_LUZ)
+    return de_oklab(mix)
+
+
+def analizar(img):
+    """Estadísticas para `validar_color.py` (img float32/uint8 RGB)."""
+    if img.dtype == np.uint8:
+        img = img.astype(np.float32) / 255
+    lab = a_oklab(img[::2, ::2])
+    L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
+    c = np.hypot(a, b)
+    h = (np.degrees(np.arctan2(b, a)) + 360) % 360
+    rgb = np.clip(img[::2, ::2], 0, 1)
+    mx, mn = rgb.max(-1), rgb.min(-1)
+    gris = c < 0.018
+    hist = np.bincount((h[~gris] // 10).astype(np.int32) % 36, minlength=36).astype(np.float64)
+    hist = np.convolve(np.r_[hist[-3:], hist, hist[:3]], np.ones(7), mode="same")[3:-3]
+    dom = (int(np.argmax(hist)) * 10 + 5) % 360
+    d = np.abs(((h - dom + 180) % 360) - 180)
+    frac_dom = float(((d < 30) & ~gris).sum() / max((~gris).sum(), 1))
+    return dict(gris=float(gris.mean()), blanco=float(((mn > 0.93)).mean()), negro=float(((mx < 0.06)).mean()),
+                matiz_dominante=dom, fraccion_dominante=frac_dom, L_p1=float(np.percentile(L, 1)), L_p99=float(np.percentile(L, 99)),
+                croma_medio=float(c.mean()))
+
+
+if __name__ == "__main__":
+    import sys
+    import cv2
+    if len(sys.argv) < 3:
+        sys.exit("uso: color_script.py entrada.png salida.png [paleta] [luz] [clima]")
+    im = cv2.cvtColor(cv2.imread(sys.argv[1]), cv2.COLOR_BGR2RGB).astype(np.float32) / 255
+    r = grade(im, sys.argv[3] if len(sys.argv) > 3 else "verde", sys.argv[4] if len(sys.argv) > 4 else "mañana", sys.argv[5] if len(sys.argv) > 5 else "ninguno")
+    cv2.imwrite(sys.argv[2], cv2.cvtColor((r * 255 + .5).astype(np.uint8), cv2.COLOR_RGB2BGR))
+    print(analizar(r))
