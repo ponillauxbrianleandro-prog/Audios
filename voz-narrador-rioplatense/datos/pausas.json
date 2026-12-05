@@ -1,0 +1,22 @@
+{
+  "descripcion": "Dónde y cuánto pausar. Los sitios salen de la sintaxis de la transcripción (Whisper large-v3) porque en la grabación original NO hay señal acústica de pausa en los límites de frase (caída de intensidad de 2 a 10 dB, igual que dentro de una palabra). idx es el índice de la palabra después de la cual va la pausa, contado desde 0 en original.palabras.json. La puntuación de las palabras 96 a 215 la agregó quien arma el audio, a partir de la sintaxis; no está en el original.",
+  "clases": {
+    "P": {"significa": "fin de oración", "segundos": [0.85, 1.10],
+          "fuente": "narradores masculinos de Educ.ar: pausa tras punto, p25 0,85 s, mediana 1,17 s, p75 1,47 s"},
+    "C": {"significa": "coma mayor, límite de cláusula", "segundos": [0.38, 0.55],
+          "fuente": "narradores masculinos de Educ.ar: pausa tras coma, p25 0,36 s, mediana 0,51 s, p75 0,73 s"},
+    "c": {"significa": "coma menor: vocativo, adverbio inicial o elemento de lista", "segundos": [0.22, 0.32],
+          "fuente": "narradores masculinos de Educ.ar: pausas sin signo (respiro), p25 0,30 s, mediana 0,38 s"}
+  },
+  "semilla": 20261205,
+  "sitios": [
+    {"idx": 9, "tipo": "C"}, {"idx": 18, "tipo": "P"}, {"idx": 26, "tipo": "C"}, {"idx": 39, "tipo": "P"},
+    {"idx": 41, "tipo": "c"}, {"idx": 44, "tipo": "c"}, {"idx": 47, "tipo": "P"}, {"idx": 49, "tipo": "c"},
+    {"idx": 51, "tipo": "c"}, {"idx": 64, "tipo": "P"}, {"idx": 67, "tipo": "c"}, {"idx": 69, "tipo": "c"},
+    {"idx": 77, "tipo": "P"}, {"idx": 78, "tipo": "c"}, {"idx": 90, "tipo": "C"}, {"idx": 95, "tipo": "P"},
+    {"idx": 96, "tipo": "c"}, {"idx": 99, "tipo": "C"}, {"idx": 117, "tipo": "C"}, {"idx": 135, "tipo": "C"},
+    {"idx": 146, "tipo": "c"}, {"idx": 156, "tipo": "P"}, {"idx": 168, "tipo": "P"}, {"idx": 178, "tipo": "c"},
+    {"idx": 181, "tipo": "c"}, {"idx": 187, "tipo": "C"}, {"idx": 196, "tipo": "P"}, {"idx": 205, "tipo": "C"},
+    {"idx": 216, "tipo": "P"}, {"idx": 218, "tipo": "c"}, {"idx": 228, "tipo": "C"}
+  ]
+}
