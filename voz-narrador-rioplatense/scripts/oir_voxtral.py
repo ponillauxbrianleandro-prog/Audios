@@ -7,6 +7,7 @@ se calibran siempre contra un audio humano real y contra el original, y no reemp
 
 Corre en un venv aparte con transformers >= 4.54 y mistral-common (ver guia-para-chat-nuevo.md):
   python oir_voxtral.py a.wav b.wav --inicio 5 --duracion 20 --salida ficha.json
+  python oir_voxtral.py --preguntas natural_o_robotica --pares original.wav,narrador.wav Y.wav,narrador.wav   (A/B, ambos órdenes)
 Necesita $VOZ_TRABAJO/modelos/Voxtral-Mini-3B-2507 y ~10 GB de RAM; en CPU tarda ~1-3 min por pregunta.
 """
 import argparse
@@ -31,6 +32,11 @@ PREGUNTAS = {
 }
 
 
+PREGUNTA_PAR = ("Vas a escuchar dos grabaciones, el Audio 1 y el Audio 2, del mismo tipo de texto. Una de las dos puede ser una voz "
+                "generada por computadora. Respondé en máximo 3 frases: ¿en cuál la voz suena más humana y natural, en cuál más "
+                "artificial o robótica, y cuál tiene la voz más gruesa y grave?")
+
+
 def tramo(ruta, inicio, duracion):
     x, sr = sf.read(str(ruta), dtype="float32", always_2d=True)
     x = librosa.resample(x.mean(axis=1), orig_sr=sr, target_sr=16000)
@@ -40,11 +46,13 @@ def tramo(ruta, inicio, duracion):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("audios", nargs="+")
+    ap.add_argument("audios", nargs="*", default=[])
     ap.add_argument("--inicio", type=float, default=0.0)
     ap.add_argument("--duracion", type=float, default=20.0)
     ap.add_argument("--preguntas", nargs="*", default=list(PREGUNTAS), choices=list(PREGUNTAS))
     ap.add_argument("--max-tokens", type=int, default=90)
+    ap.add_argument("--pares", nargs="*", default=[],
+                    help="comparaciones A/B: 'uno.wav,dos.wav' (cada par se pregunta en los dos órdenes, por el sesgo de posición)")
     ap.add_argument("--salida")
     a = ap.parse_args()
 
@@ -72,6 +80,24 @@ def main():
                 texto = procesador.batch_decode(salida[:, entrada.input_ids.shape[1]:], skip_special_tokens=True)[0].strip()
                 resultado[audio][nombre] = texto
                 print(f"[{Path(audio).name}] {nombre} ({time.time() - t:.0f} s): {texto}", flush=True)
+        for par in a.pares:
+            for x, y in (par.split(","), par.split(",")[::-1]):
+                wavs = []
+                for k, audio in enumerate((x, y)):
+                    wav = Path(tmp, f"par{k}_" + Path(audio).stem + ".wav")
+                    sf.write(str(wav), tramo(audio, a.inicio, a.duracion), 16000)
+                    wavs.append(wav)
+                conversacion = [{"role": "user", "content": [{"type": "audio", "path": str(wavs[0])},
+                                                             {"type": "audio", "path": str(wavs[1])},
+                                                             {"type": "text", "text": PREGUNTA_PAR}]}]
+                entrada = procesador.apply_chat_template(conversacion).to(modelo.device, dtype=torch.bfloat16)
+                t = time.time()
+                with torch.inference_mode():
+                    salida = modelo.generate(**entrada, max_new_tokens=a.max_tokens, do_sample=False)
+                texto = procesador.batch_decode(salida[:, entrada.input_ids.shape[1]:], skip_special_tokens=True)[0].strip()
+                clave = f"AUDIO1={Path(x).stem} | AUDIO2={Path(y).stem}"
+                resultado.setdefault("pares", {})[clave] = texto
+                print(f"[{clave}] ({time.time() - t:.0f} s): {texto}", flush=True)
     if a.salida:
         Path(a.salida).write_text(json.dumps(resultado, indent=1, ensure_ascii=False), encoding="utf-8")
 
