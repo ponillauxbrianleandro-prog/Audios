@@ -17,8 +17,8 @@ RAIZ = AQUI.parents[1]
 sys.path.insert(0, str(RAIZ / "voice_ai"))
 import guion_lineas  # noqa: E402
 
-GUION = AQUI.parent / "guion_v4.md"
-NAR = RAIZ / "voice_ai" / "narracion"
+GUION = AQUI.parent / "guion_v5.md"
+NAR = RAIZ / "voice_ai" / "narracion_v5"
 GAP_LINEA = 0.30            # silencio entre líneas de una escena
 LEAD_ESC = 0.50             # arranque de escena (coincide con la transición de papel rasgado)
 COLA_ESC = 0.45

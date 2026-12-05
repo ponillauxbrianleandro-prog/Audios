@@ -27,6 +27,9 @@ AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 sys.path.insert(0, str(AQUI / "personajes"))
 import mascota_v5 as MV  # noqa: E402
+import sprites3d as S3D  # noqa: E402
+
+PX_POR_M = 437.0                             # escala del sprite 3D: el libro de 0,8 m mide ~350 px
 
 W, H = 1920, 1080
 DUR = 19.0
@@ -149,7 +152,7 @@ def estado(t):
         else:
             sq = (0.95, 1.07)
         pose.update(altura=alt, squash=sq, rot=(0, 0, -8 + 16 * v if 0.25 <= u < 0.70 else 0.0),
-                    patas=_pose_en_aire(v) if 0.25 <= u < 0.70 else None, boil=int(t * 12) % 7 + 1)
+                    patas=_pose_en_aire(v) if 0.25 <= u < 0.70 else None, gait="aire" if 0.25 <= u < 0.70 else None, boil=int(t * 12) % 7 + 1)
         pose["mirada"] = (-0.5, 0.0)
     elif T_TROPIEZA - 0.35 <= t < T_TROPIEZA:                              # --- se acerca mirando para otro lado
         x = X_TROPIEZO
@@ -158,7 +161,7 @@ def estado(t):
         v = ease(seg(t, T_TROPIEZA, T_VUELO))
         x = X_TROPIEZO - 38 * v
         pose.update(rot=(0, 0, 38 * v), altura=0.0, squash=(1 - 0.05 * v, 1 + 0.04 * v), ojos="grandes", boil=int(t * 12) % 7 + 1,
-                    patas=[[(-0.06 + 0.10 * v, 0.0, 0.10)], [(0.16 * v, 0.14 * v, -0.10)], [(-0.06 + 0.10 * v, 0.0, 0.10)], [(0.16 * v, 0.16 * v, -0.10)]])
+                    patas=[[(-0.06 + 0.10 * v, 0.0, 0.10)], [(0.16 * v, 0.14 * v, -0.10)], [(-0.06 + 0.10 * v, 0.0, 0.10)], [(0.16 * v, 0.16 * v, -0.10)]], gait="asustada" if v > 0.35 else None)
         piedra_dx = -26 * ease(seg(t, T_TROPIEZA + 0.30, T_VUELO + 0.2))
     elif T_VUELO <= t < T_CONTACTO:                                         # --- vuelo hacia el botón, girando boca abajo
         v = seg(t, T_VUELO, T_CONTACTO)
@@ -167,20 +170,20 @@ def estado(t):
         yp = base - 250 * 4 * v * (1 - v)
         rx = 180 * ease(seg(v, 0.05, 0.92))
         pose.update(rot=(rx, 0, lerp(38, -12, ease(v)) * (1 - ease(seg(v, 0.5, 1.0))) + 14 * math.sin(math.pi * v)), y=-0.40 * ease(rx / 180.0), altura=0.0,
-                    ojos="grandes", patas=_patalear(t) if v > 0.3 else None, boil=int(t * 12) % 7 + 1)
+                    ojos="grandes", patas=_patalear(t) if v > 0.3 else None, gait="patalear" if v > 0.3 else None, boil=int(t * 12) % 7 + 1)
         piedra_dx = -26
     elif T_CONTACTO <= t < T_REBOTE:                                        # --- sobre la tapa del botón (contacto real)
         x = BX + 6
         yp = cap_top
         sq = (1.0 + 0.10 * comp / 0.45, 1.0 - 0.14 * comp / 0.45)
-        pose.update(rot=(180, 0, 0), y=-0.40, squash=sq, ojos="mareados", patas=_patalear(t), boil=int(t * 12) % 7 + 1)
+        pose.update(rot=(180, 0, 0), y=-0.40, squash=sq, ojos="mareados", patas=_patalear(t), gait="patalear", boil=int(t * 12) % 7 + 1)
         piedra_dx = -26
     elif T_REBOTE <= t < T_SUELO:                                           # --- rebote: lo lanza a la izquierda
         v = seg(t, T_REBOTE, T_SUELO)
         x = lerp(BX + 6, X_REBOTE, ease(v) * 0.4 + 0.6 * v)
         h0 = GY - cap_top                                                  # altura inicial sobre el suelo
         yp = GY - (h0 * (1 - v) + 210 * 4 * v * (1 - v))
-        pose.update(rot=(180, 0, 22 * math.sin(2 * math.pi * v)), y=-0.40, ojos="mareados", patas=_patalear(t), boil=int(t * 12) % 7 + 1)
+        pose.update(rot=(180, 0, 22 * math.sin(2 * math.pi * v)), y=-0.40, ojos="mareados", patas=_patalear(t), gait="patalear", boil=int(t * 12) % 7 + 1)
         piedra_dx = -26
     elif T_SUELO <= t < T_VUELTA0:                                          # --- boca abajo, pataleando
         tt = t - T_SUELO
@@ -188,14 +191,14 @@ def estado(t):
         s = max(0.0, 1 - tt / 0.25) ** 2
         x = X_REBOTE + 22 * seg(tt, 0.0, 0.45)
         pose.update(rot=(180, 0, 9 * math.sin(2 * math.pi * tt / 0.95)), y=-0.40, altura=rebote, squash=(1 + 0.16 * s, 1 - 0.22 * s), ojos="tristes",
-                    patas=_patalear(t), boil=int(t * 12) % 7 + 1)
+                    patas=_patalear(t), gait="patalear", boil=int(t * 12) % 7 + 1)
         piedra_dx = -26
     elif T_VUELTA0 <= t < T_VUELTA1:                                        # --- se da vuelta de un salto
         v = seg(t, T_VUELTA0, T_VUELTA1)
         x = X_REBOTE + 22 + 10 * v
         rx = 180 + 180 * ease(seg(v, 0.15, 0.85))
         pose.update(rot=(rx, 0, 0), y=-0.40 * (1 - ease(seg(v, 0.15, 0.7))), altura=0.30 * 4 * seg(v, 0.2, 0.8) * (1 - seg(v, 0.2, 0.8)),
-                    ojos="mareados", patas=_patalear(t) if v < 0.8 else None, boil=int(t * 12) % 7 + 1)
+                    ojos="mareados", patas=_patalear(t) if v < 0.8 else None, gait="patalear" if v < 0.8 else None, boil=int(t * 12) % 7 + 1)
         if v > 0.85:
             s = (1 - (v - 0.85) / 0.15)
             pose.update(squash=(1 + 0.16 * s, 1 - 0.20 * s))
@@ -209,7 +212,7 @@ def estado(t):
         x = X_REBOTE + 32
         gi = seg(t, T_GIRO, T_GIRO + 0.4)
         sqx = abs(math.cos(gi * math.pi)) if gi < 1 else 1.0               # media vuelta aplastándose
-        pose.update(espejo=(gi > 0.5), squash=(max(sqx, 0.25), 1.0), ojos="enojados", boil=int(t * 12) % 7 + 1)
+        pose.update(espejo=(gi > 0.5), yaw=180.0 + 180.0 * gi, squash=(max(sqx, 0.25), 1.0), ojos="enojados", boil=int(t * 12) % 7 + 1)
         boca, rz, sx = 0.0, 0.0, 1.0
         for tb in LADRIDOS:
             tt = t - tb
@@ -224,13 +227,13 @@ def estado(t):
         v = seg(t, T_OFENDE, T_OFENDE + 0.45)
         x = X_REBOTE + 32
         sqx = abs(math.cos(v * math.pi)) if v < 1 else 1.0
-        pose.update(espejo=(v < 0.5), squash=(max(sqx, 0.25), 1.0), rot=(0, 0, -14 * ease(seg(t, T_OFENDE + 0.3, T_VA))), ojos="entornados", boil=int(t * 12) % 7 + 1)
+        pose.update(espejo=(v < 0.5), yaw=360.0 - 180.0 * v, squash=(max(sqx, 0.25), 1.0), rot=(0, 0, -14 * ease(seg(t, T_OFENDE + 0.3, T_VA))), ojos="entornados", boil=int(t * 12) % 7 + 1)
         piedra_dx = -26
     else:                                                                   # --- se va caminando, ofendida (la misma marcha de siempre)
         v = seg(t, T_VA, T_SLIDE1)
         x = lerp(X_REBOTE + 32, X_SALIDA, v)
         tt = t - T_VA
-        pose.update(patas=_caminar(tt), rot=(0, 0, -12 + 2 * math.sin(2 * math.pi * tt / 0.70)), altura=0.025 * abs(math.sin(2 * math.pi * tt / 0.70)), ojos="entornados",
+        pose.update(patas=_caminar(tt), gait="caminar", rot=(0, 0, -12 + 2 * math.sin(2 * math.pi * tt / 0.70)), altura=0.025 * abs(math.sin(2 * math.pi * tt / 0.70)), ojos="entornados",
                     boil=int(t * 12) % 7 + 1)
         piedra_dx = -26
     P.update(x=x, yv=yp, pose=pose, vis=P["vis"] or t >= T_ENTRA)
@@ -442,9 +445,15 @@ def _layer(S, t):
         ancho = (330.0 if abs(math.sin(math.radians(ang[0]))) < 0.9 else 360.0) / (1 + alt / 500.0)
         if T_CONTACTO <= t < T_REBOTE or alt < 400:
             _sombra(c, m["x"], suelo - 4, ancho, 34, 150 / (1 + alt / 260.0))
-        spr, piv = MV.render(pose, px=PX)
-        sp = skia.Image.fromarray(np.ascontiguousarray(spr), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType)
-        c.drawImage(sp, m["x"] - piv[0], m["yv"] - piv[1] - FOOT, skia.SamplingOptions(skia.FilterMode.kLinear), None)
+        s3 = S3D.capa("gag", t, PX_POR_M) if S3D.disponible("gag") else None
+        if s3 is not None:                                                # mascota 3D (Cycles) ya renderizada
+            pre, ax, ay = s3
+            sp = skia.Image.fromarray(np.ascontiguousarray((np.clip(pre, 0, 1) * 255 + 0.5).astype(np.uint8)), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kPremul_AlphaType)
+            c.drawImage(sp, m["x"] - ax, m["yv"] - ay, skia.SamplingOptions(skia.FilterMode.kLinear), None)
+        else:
+            spr, piv = MV.render(pose, px=PX)
+            sp = skia.Image.fromarray(np.ascontiguousarray(spr), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType)
+            c.drawImage(sp, m["x"] - piv[0], m["yv"] - piv[1] - FOOT, skia.SamplingOptions(skia.FilterMode.kLinear), None)
         _guau(c, S, t)
     c.restore()
     img = np.array(surf.makeImageSnapshot().toarray())

@@ -11,6 +11,7 @@ de canal: transición de papel rasgado en colores del libro (o pasar de página 
 de científicos. SIN marco de diario ni pestaña de capítulo (el marco queda solo en las animaciones de la mascota: gag y cameos).
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -41,6 +42,11 @@ def _suave(u):
     return u * u * (3 - 2 * u)
 
 
+def _rampa_marco(t, dur, fade=0.45):
+    """0→1 al empezar la animación de la mascota y 1→0 al terminar (el marco no existe fuera de ellas)."""
+    return _suave(t / fade) * _suave((dur - t) / fade)
+
+
 class Pipeline:
     def __init__(self, W=W0, H=H0):
         self.W, self.H = W, H
@@ -51,6 +57,8 @@ class Pipeline:
         self._norm = json.loads(NORM_JSON.read_text()) if NORM_JSON.exists() else {}
         self._cam = {}
         self._mods = {}
+        for i, p in enumerate(self.planos):
+            p["_i"] = i
 
     # ------------------------------------------------------------------ módulos opcionales (se agregan al ir terminándolos)
     def _mod(self, nombre):
@@ -80,6 +88,10 @@ class Pipeline:
                 self._shot.clear()
             self._shot[k] = escenario.construir(pl)
         sh = self._shot[k]
+        if os.environ.get("CRIATURA3D"):                                  # animales 3D (sprites de Cycles): se piden por (plano, cuadro)
+            import criatura_3d_cache as K3
+            K3.activar()
+            K3.contexto(pl["_i"], K3.cuadro_de(pl, min(t, pl["dur"])))
         return escenario.fotograma(sh, min(t, pl["dur"]), self.W, self.H)
 
     def _libreta(self, pl, t):
@@ -168,9 +180,12 @@ class Pipeline:
         pl = self.planos[i]
         esc = self.escenas[pl["esc"]]
         t_esc = pl["t_rel"] + t
+        marco = 0.0                                                     # el marco de diario solo acompaña a las animaciones de la mascota
         if pl["modo"] == "gag" and self._mod("gag_v5"):
             ga = self._mod("gag_v5")
-            img = ga.superponer(img, t_esc - ga.T_INICIO_ESC(esc), self)
+            tg = t_esc - ga.T_INICIO_ESC(esc)
+            img = ga.superponer(img, tg, self)
+            marco = max(marco, _rampa_marco(tg, ga.DUR))
         if pl["modo"] == "intro" and self._mod("intro"):
             img = self._mod("intro").superponer(img, pl, t_esc, self)
         cam = self._mod("cameos")
@@ -178,6 +193,7 @@ class Pipeline:
             c, tc = cam.buscar(pl["esc"], t_esc)
             if c is not None:
                 img = cam.superponer(img, c, tc)
+                marco = max(marco, _rampa_marco(tc, c["dur"]))
         ov = self._mod("overlays")
         if ov and esc["globos"]:
             n = len(esc["globos"])
@@ -185,6 +201,8 @@ class Pipeline:
                 t0 = esc["dur"] * (0.30 + 0.30 * q / max(n, 1)) if esc["esc"] not in ("34a",) else esc["lineas"][4]["t"] + 5.0
                 if t0 <= t_esc <= t0 + GLOBO_DUR:
                     img = ov.globo(img, g, t_esc - t0, GLOBO_DUR)
+        if marco > 0.002:
+            img = identidad.marco_diario(img, t=pl["t0"] + t, fuerza=marco)
         return img
 
 

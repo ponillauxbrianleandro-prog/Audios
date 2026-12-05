@@ -44,3 +44,7 @@ voice_ai/tools/
 voice_ai/narracion_v5/fuente/
 voice_ai/narracion_v5/fuente_lenta/
 voice_ai/narracion_v5/vc/
+
+episodio-005-vetusodon/assets/criatura3d/spr/
+episodio-005-vetusodon/assets/criatura3d/spr_faltantes.log
+episodio-005-vetusodon/assets/criatura3d/reposo_*.npz

@@ -58,6 +58,7 @@ POSE0 = dict(
     cam=(24.0, 20.0, 3.2, 70.0),    # (elevación°, giro°, distancia, focal mm)
     luz=((255, 214, 150), (150, 160, 210), 4.5),   # (color del sol, color del cielo, energía del sol)
     ancho=1.0,                      # factor de ancho (para siluetas de pasillo)
+    ojo_esc=1.0,                    # tamaño de los ojos (1 = normal, 1.3 = asustada/contenta)
 )
 HIP_LOCAL = [(+0.255, -0.165), (+0.255, +0.165), (-0.255, -0.165), (-0.255, +0.165)]   # (x, y): delantera cerca de la cámara/lejos, trasera cerca/lejos
 
@@ -344,7 +345,7 @@ def rodilla(cadera, pie, polo):
 
 # ------------------------------------------------------------------ la mascota
 class Mascota:
-    def __init__(self, px=640, muestras=24, hebras=False):
+    def __init__(self, px=640, muestras=24, hebras=False, sombra=True):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         self.px = px
         sc = bpy.context.scene
@@ -419,6 +420,7 @@ class Mascota:
         bpy.ops.mesh.primitive_plane_add(size=14, location=(0, 0, 0))
         suelo = bpy.context.object
         suelo.is_shadow_catcher = True
+        suelo.hide_render = not sombra            # en las secuencias del gag/cameos la sombra la pone el compositor (queda en el suelo real aunque el cuerpo vuele)
         # --- cámara y luces
         self.cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(self.cam); sc.camera = self.cam
         self.cam.data.sensor_width = 36
@@ -449,7 +451,8 @@ class Mascota:
         for ojo, lid, ceja, sy_ in zip(self.ojos, self.parpados, self.cejas, (-1, 1)):
             ojo.location = (HX + 0.036, sy_ * 0.125 + 0.007 * mx, 0.012 + 0.010 * mz)
             cierre = P["parpadeo"]
-            ojo.scale = (0.040 + 0.006 * cierre, 0.046 + 0.010 * cierre, 0.054 * (1 - 0.86 * cierre))
+            oe = P["ojo_esc"]
+            ojo.scale = ((0.040 + 0.006 * cierre) * oe, (0.046 + 0.010 * cierre) * oe, 0.054 * oe * (1 - 0.86 * cierre))
             lid.hide_render = True
             ang = P["cejas"] * 24 * (1 if sy_ > 0 else -1)          # + = tristes (inclinadas hacia adentro-arriba), − = enojadas
             ceja.location = (HX + 0.036, sy_ * 0.125, 0.085 + 0.020 * max(P["cejas_alt"], -0.5))
@@ -519,6 +522,35 @@ class Mascota:
         bpy.ops.render.render(write_still=True)
         self.t_render.append(time.time() - t)
         return self.t_render[-1]
+
+
+    def ancla(self, pose):
+        """Pixel (x, y desde arriba) donde cae el punto del suelo bajo el libro, para colocar el sprite en el cuadro."""
+        from bpy_extras.object_utils import world_to_camera_view
+        P = dict(POSE0); P.update(pose)
+        bpy.context.view_layer.update()
+        v = world_to_camera_view(self.sc, self.cam, mu.Vector((P["pos"][0], P["pos"][1], 0.0)))
+        return float(v.x * self.px), float((1.0 - v.y) * self.px)
+
+
+def render_serie(m, poses, carpeta, prefijo, log=True):
+    """Renderiza una lista de poses a PNG RGBA (reanudable) y devuelve [{png, ax, ay}] con el punto de apoyo en píxeles."""
+    carpeta = Path(carpeta); carpeta.mkdir(parents=True, exist_ok=True)
+    out = []
+    t0 = time.time()
+    for i, pose in enumerate(poses):
+        f = carpeta / ("%s_%04d.png" % (prefijo, i))
+        if pose.get("vis", True) is False:
+            out.append(dict(png=None, ax=0.0, ay=0.0)); continue
+        if not f.exists():
+            m.render(pose, f)
+        else:
+            m.poner(pose)
+        ax, ay = m.ancla(pose)
+        out.append(dict(png=f.name, ax=round(ax, 2), ay=round(ay, 2)))
+        if log and i % 25 == 0:
+            print("%s %d/%d  %.0fs" % (prefijo, i, len(poses), time.time() - t0), flush=True)
+    return out
 
 
 # ------------------------------------------------------------------ hoja de contacto de poses base

@@ -60,6 +60,8 @@ def _trabajo(args):
             from pipeline import Pipeline
             _P = Pipeline()
         pl = _P.planos[i]
+        if os.environ.get("CRIATURA3D") and pl["modo"] in ("paisaje", "gag"):
+            esperar_sprites(i)
         ff = _abrir_ffmpeg(tmp)
         for f in range(f0, f1):
             t = max(0.0, min(pl["dur"], f / FPS - pl["t0"]))
@@ -70,10 +72,32 @@ def _trabajo(args):
         if ff.returncode != 0:
             raise RuntimeError("ffmpeg falló")
         tmp.rename(destino)
+        if os.environ.get("CRIATURA3D"):
+            limpiar_sprites(i)
         return i, True, time.time() - t_ini, f1 - f0, ""
     except Exception as e:  # noqa: BLE001
         import traceback
         return i, False, time.time() - t_ini, f1 - f0, traceback.format_exc()[-600:]
+
+
+def esperar_sprites(i, limite=6 * 3600):
+    """El productor 3D (criatura_3d_cola.py) escribe spr/<plano>.ok al terminar los sprites de un plano; si no corre, se avisa y se sigue con el respaldo 2.5D."""
+    import criatura_3d_cache as K3
+    t0 = time.time()
+    ok = K3.SPR / ("%04d.ok" % i)
+    while not ok.exists():
+        if time.time() - t0 > limite:
+            return
+        time.sleep(15)
+
+
+def limpiar_sprites(i):
+    import criatura_3d_cache as K3
+    for f in K3.SPR.glob("%04d_*.npz" % i):
+        f.unlink()
+    ok = K3.SPR / ("%04d.ok" % i)
+    if ok.exists():
+        ok.unlink()
 
 
 def parsear(sel):

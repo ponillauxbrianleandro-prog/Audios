@@ -1005,8 +1005,59 @@ def lam_mosaico(e):
     return it
 
 
+# ------------------------------------------------------------------ 06b · tu gato ya lo sabe (analogía)
+def lam_analogia(e):
+    it = titulo("Tu gato ya lo sabe", e)
+    x1, x2 = 330, 1560
+    it.append(T("animal de hoy", x1, 520, 84, _t(e, 1, 0.2), _t(e, 1, 1.4), col=AZUL, rot=-1))
+    it.append(SU(x1, x1 + 640, 560, _t(e, 1, 1.0), _t(e, 1, 1.6), w=6, col=AZUL))
+    it.append(T("pariente fósil", x2, 520, 84, _t(e, 1, 1.2), _t(e, 1, 2.4), col=ROJO, rot=-1))
+    it.append(SU(x2, x2 + 640, 560, _t(e, 1, 2.0), _t(e, 1, 2.6), w=6, col=ROJO))
+    it.append(GL("\U0001F408", 520, 860, 330, _t(e, 1, 0.8), _t(e, 1, 2.4), col=INK))
+    it.append(GL("\U0001F415", 980, 880, 330, _t(e, 1, 1.4), _t(e, 1, 3.0), col=INK, flip=True))
+    it.append(AN("vetusodon", 1900, 900, 760, _t(e, 1, 2.0), _t(e, 1, 4.5), frame=5, rellenar=False, w=6))
+    it.append(FL((1180, 850), (1480, 850), _t(e, 1, 3.2), _t(e, 1, 4.0), w=9, col=GRIS))
+    it.append(FL((1480, 850), (1180, 850), _t(e, 1, 3.4), _t(e, 1, 4.2), w=9, col=GRIS))
+    sello = [(300, 1090), (1180, 1070), (1200, 1250), (320, 1270)]
+    it.append(S(sello, _t(e, 2, 0.6), _t(e, 2, 1.4), w=12, col=ROJO, cerrado=True, jit=2))
+    it.append(T("ANALOGÍA, NO PRUEBA", 360, 1210, 92, _t(e, 2, 0.9), _t(e, 2, 2.2), col=ROJO, rot=-2))
+    it.append(T("es adivinar la receta mirando la torta", 1260, 1190, 64, _t(e, 2, 2.6), _t(e, 2, 5.4), col=INK, rot=-1))
+    esp = [(2000 + (14 + 7 * k) * np.cos(k * 0.9), 1180 + (14 + 7 * k) * np.sin(k * 0.9)) for k in range(0, 24)]    # espiral: «girar tres veces»
+    it.append(S(esp, _t(e, 3, 0.8), _t(e, 3, 3.4), w=7, col=VERDE, jit=1))
+    it.append(T("giro", 2090, 1330, 58, _t(e, 3, 2.4), _t(e, 3, 3.8), col=VERDE, rot=-3))
+    return it
+
+
+# ------------------------------------------------------------------ 09b · pelo y leche
+def lam_coprolito(e):
+    it = titulo("Pelo y leche", e)
+    it.append(E(620, 800, 330, 190, _t(e, 0, 0.4), _t(e, 0, 2.0), w=9, col=OCRE))                     # coprolito
+    rng = np.random.default_rng(9)
+    for k in range(26):                                                                                # fibras huecas
+        x, y = rng.uniform(430, 800), rng.uniform(700, 900)
+        a = rng.uniform(-0.8, 0.8)
+        it.append(S([(x, y), (x + 60 * np.cos(a), y + 60 * np.sin(a))], _t(e, 0, 2.0 + k * 0.07), _t(e, 0, 2.2 + k * 0.07), w=4, col=INK, jit=0))
+    it.append(E(1050, 560, 130, 130, _t(e, 0, 3.0), _t(e, 0, 3.8), w=10, col=AZUL))                   # lupa
+    it.append(S([(1140, 650), (1260, 790)], _t(e, 0, 3.6), _t(e, 0, 4.2), w=14, col=AZUL))
+    it.append(T("coprolitos rusos: fibras huecas", 250, 1130, 66, _t(e, 0, 3.6), _t(e, 0, 6.0), col=INK, rot=-1))
+    it.append(T("¿pelos? posible…", 250, 1230, 66, _t(e, 1, 0.8), _t(e, 1, 2.6), col=ROJO, rot=-2))
+    # glándula → folículo
+    it.append(E(1780, 700, 190, 120, _t(e, 2, 0.8), _t(e, 2, 2.2), w=8, col=VERDE))
+    it.append(S([(1780, 580), (1780, 330)], _t(e, 2, 1.8), _t(e, 2, 2.8), w=10, col=VERDE))
+    it.append(T("glándula de la piel", 1560, 860, 62, _t(e, 2, 2.2), _t(e, 2, 4.0), col=VERDE, rot=-1))
+    it.append(T("folículo del pelo", 1900, 320, 58, _t(e, 2, 3.0), _t(e, 2, 4.6), col=VERDE, rot=-1))
+    it.append(FL((2100, 720), (2250, 720), _t(e, 2, 4.4), _t(e, 2, 5.0), w=8, col=ROJO))
+    it.append(GL("\U0001F95B", 2400, 720, 190, _t(e, 2, 5.0), _t(e, 2, 6.0), col=INK))
+    # el gato amasando
+    it.append(GL("\U0001F408", 1250, 1180, 300, _t(e, 3, 1.2), _t(e, 3, 3.0), col=INK))
+    for k in range(3):
+        it.append(S([(1140 + 60 * k, 1250), (1160 + 60 * k, 1300)], _t(e, 3, 3.0 + 0.6 * k), _t(e, 3, 3.4 + 0.6 * k), w=9, col=OCRE, jit=1))
+    it.append(T("amasar = pedir leche (inferencia, no prueba)", 1490, 1260, 60, _t(e, 3, 3.4), _t(e, 3, 7.0), col=ROJO, rot=-1))
+    return it
+
+
 # ------------------------------------------------------------------ registro
-LAMINAS = {"04b": lam_calendario, "05": lam_cajon, "05b": lam_datacion, "05c": lam_boceto, "06": lam_escala, "07": lam_dientes,
+LAMINAS = {"04b": lam_calendario, "05": lam_cajon, "05b": lam_datacion, "05c": lam_boceto, "06": lam_escala, "06b": lam_analogia, "09b": lam_coprolito, "07": lam_dientes,
            "08b": lam_sinapsido, "09": lam_pelaje, "10": lam_paladar, "14b": lam_pangea, "17": lam_mandibula, "19": lam_owen,
            "20": lam_owen_huxley, "21": lam_boca, "28b": lam_barras, "29": lam_lava, "30b": lam_trilobite, "33": lam_arbol,
            "33b": lam_tiempo_oido, "34a": lam_oido, "34": lam_mosaico}

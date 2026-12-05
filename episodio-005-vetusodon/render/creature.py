@@ -17,6 +17,7 @@ import world
 import fur as FUR
 
 SKIN, TOOTH, EYE, DARK, CLAW, MOUTH = 0, 1, 2, 3, 4, 5
+JAW = 6                     # solo con Builder.FIJO (render 3D): esferas de piel de la mandíbula inferior, que forman su propia malla
 
 _NOISE = None
 
@@ -122,6 +123,8 @@ LYSTRO = dict(
 
 
 class Builder:
+    FIJO = False            # True: la cantidad de esferas de cada cadena sale de la pose de REPOSO → mismo número en toda pose (lo necesita el «skinning» 3D)
+
     def __init__(self):
         self.c, self.r, self.rest, self.cid = [], [], [], []
 
@@ -130,7 +133,7 @@ class Builder:
         rad = np.asarray(rad, np.float64)
         rest = pts if rest is None else np.asarray(rest, np.float64)
         for i in range(len(pts) - 1):
-            L = np.linalg.norm(pts[i + 1] - pts[i])
+            L = np.linalg.norm((rest if Builder.FIJO else pts)[i + 1] - (rest if Builder.FIJO else pts)[i])
             n = max(1, int(np.ceil(L / (k * max(1e-4, min(rad[i], rad[i + 1]))))))
             t = np.linspace(0, 1, n, endpoint=False)[:, None]
             self.c.append(pts[i] + (pts[i + 1] - pts[i]) * t)
@@ -173,7 +176,7 @@ STAND = dict(LH=-0.05, LF=0.07, RH=0.06, RF=-0.06)
 
 
 def build(spec, phase=0.0, walk=1.0, t=0.0, head_pitch=0.0, head_yaw=0.0, head_dx=0.0, head_dy=0.0,
-          drop=0.0, gape=0.0, tail_amp=1.0, crouch=0.0, curl=0.0, bob=1.0):
+          drop=0.0, gape=0.0, tail_amp=1.0, crouch=0.0, curl=0.0, bob=1.0, knead=0.0, kphase=0.0, air=0.0):
     """Devuelve esferas en el sistema del animal (x adelante, y arriba, z derecha)."""
     b = Builder()
     tw = 2 * np.pi * phase
@@ -238,7 +241,7 @@ def build(spec, phase=0.0, walk=1.0, t=0.0, head_pitch=0.0, head_yaw=0.0, head_d
         return np.atleast_2d(np.asarray(p, np.float64)) * hs + np.array([0.60, 0.49, 0])
 
     def hchain(p, r, cid=SKIN, jaw=False, k=0.42):
-        b.chain(hd(p, jaw), np.asarray(r) * hs, hrest(p), cid, k)
+        b.chain(hd(p, jaw), np.asarray(r) * hs, hrest(p), JAW if (jaw and cid == SKIN and Builder.FIJO) else cid, k)
 
     # bóveda craneal y hocico alto y estrecho
     hchain([(0.00, 0.000, 0), (0.08, 0.010, 0), (0.16, 0.004, 0), (0.24, -0.004, 0), (0.295, -0.014, 0)],
@@ -315,6 +318,15 @@ def build(spec, phase=0.0, walk=1.0, t=0.0, head_pitch=0.0, head_yaw=0.0, head_d
         fx = lerp(fxs, fx, walk)
         ay = lerp(0.05, ay, walk)
         ty = ty * walk
+        if knead and fore:                                   # amasar: las manos delanteras presionan y levantan, una y otra
+            kp = np.sin(2 * np.pi * (kphase + off))
+            fx = fx + knead * 0.05 * kp
+            ay = ay + knead * (0.04 + 0.08 * max(kp, 0.0))
+            ty = ty + knead * 0.05 * max(kp, 0.0)
+        if air:                                              # salto: las patas se recogen bajo el cuerpo
+            ay = ay + air * 0.12
+            fx = lerp(fx, x0 * 0.6, 0.35 * air)
+            ty = ty + air * 0.07
         A = np.array([fx, ay * lg, zf])
         K, A = _ik(J, A, l1, l2, pole)
         Ar = np.array([x0, 0.05, zf])
@@ -341,8 +353,15 @@ def build(spec, phase=0.0, walk=1.0, t=0.0, head_pitch=0.0, head_yaw=0.0, head_d
     return c * s, r * s, rest_, cid
 
 
+HOOK3D = None               # lo pone criatura_3d_cache.activar(): devuelve el sprite 3D (Cycles), None o NotImplemented (→ este respaldo 2.5D)
+
+
 def render(spec, cam, pos, heading, pose, ss=1.6, fogk=1.0):
     """Sprite del animal. Devuelve dict(rgb premult, a, x0, y0, zc, shadow_pts)."""
+    if HOOK3D is not None:
+        r3 = HOOK3D(spec, cam, pos, heading, pose)
+        if r3 is not NotImplemented:
+            return r3
     c, r, rest, cid = spec.get('builder', build)(spec, **pose)
     ch, shh = np.cos(heading), np.sin(heading)
     # animal -> mundo (x adelante gira hacia 'heading' medido desde +X hacia +Z)

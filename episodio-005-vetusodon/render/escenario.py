@@ -105,14 +105,108 @@ def p_mirar(lado=1.0):
     return f
 
 
+def _sm(x):
+    x = float(np.clip(x, 0, 1))
+    return x * x * (3 - 2 * x)
+
+
+def p_amasar():
+    """Amasar con las manos delanteras (como el gato con la frazada); el cuerpo apoyado, la cabeza gacha, los ojos entornados por el gusto."""
+    def f(t, d):
+        return dict(phase=0.0, walk=0.0, t=t, knead=1.0, kphase=t * 1.15, crouch=0.40, drop=0.02, head_dy=-0.10, head_pitch=0.34 + 0.04 * np.sin(t * 1.15),
+                    head_yaw=0.06 * np.sin(t * 0.6), tail_amp=0.6)
+    return f
+
+
+def p_rastro():
+    """Sigue un rastro con el hocico pegado al suelo: avanza despacio, olfatea a golpecitos, zigzaguea."""
+    def f(t, d):
+        return dict(phase=d / (VET["speed"] * VET["period"]), walk=0.8, t=t, drop=0.07, head_dy=-0.15, head_pitch=0.50 + 0.07 * np.sin(t * 11),
+                    head_yaw=0.30 * np.sin(t * 2.0), bob=0.5, tail_amp=0.8)
+    return f
+
+
+def actor_libre(spec, p0, ang, estado, ss=1.6):
+    """Actor con rumbo y altura que cambian en el tiempo. estado(t) → dict(pose, dx, dy, dz, dh): desplazamiento (m), altura (m) y giro (rad) respecto del inicio."""
+    def pos(t):
+        s = estado(t)
+        return np.array([p0[0] + s.get("dx", 0.0), s.get("dy", 0.0), p0[1] + s.get("dz", 0.0)])
+
+    def f(t):
+        s = estado(t)
+        return dict(spec=spec, pos=pos(t), heading=ang + s.get("dh", 0.0), pose=s["pose"], ss=ss)
+    f.pos, f.spec, f.ang, f.vel = pos, spec, ang, 0.0
+    return f
+
+
+def actor_girar(spec, p0, ang):
+    """Una vuelta completa en el lugar antes de acomodarse (el «girar tres veces» del perro, en versión de un giro)."""
+    D = np.array([np.cos(ang), np.sin(ang)])
+
+    def e(t):
+        u = _sm((t - 0.35) / 2.3)
+        gt = 2 * np.pi * u
+        walk = 1.0 if 0.0 < u < 1.0 else 0.0
+        return dict(dh=gt, dx=0.10 * np.sin(gt) * D[0], dz=0.10 * np.sin(gt) * D[1], pose=dict(phase=1.3 * t, walk=0.75 * walk, t=t, curl=0.45 * walk, bob=0.5, head_pitch=0.15,
+                                                                                         head_yaw=0.25 * np.sin(t * 1.5), tail_amp=1.2))
+    return actor_libre(spec, p0, ang, e)
+
+
+def actor_cavar_girar_echarse(spec, p0, ang):
+    """Escarba (0–1,2 s), gira (1,2–2,6 s) y se deja caer con el hocico sobre las patas."""
+    cav = p_cavar()
+
+    def e(t):
+        g = _sm((t - 1.2) / 1.4)
+        lie = _sm((t - 2.6) / 0.9)
+        base = cav(t, 0.0)
+        pose = dict(base)
+        pose["walk"] = base["walk"] * (1 - _sm((t - 1.0) / 0.4)) + 0.7 * (1 if 1.2 < t < 2.6 else 0)
+        pose["phase"] = 2.4 * t if t < 1.2 else 1.5 * t
+        pose["curl"] = 0.5 * g * (1 - lie)
+        pose["crouch"] = 1.0 * lie
+        pose["head_dy"] = base["head_dy"] * (1 - lie) + (-0.20) * lie
+        pose["head_pitch"] = base["head_pitch"] * (1 - lie) + 0.14 * lie
+        return dict(dh=2 * np.pi * g, pose=pose)
+    return actor_libre(spec, p0, ang, e)
+
+
+def actor_jugar(spec, p0, ang):
+    """Saltitos tras una pelusa: agacha, salta, a veces no llega y cae sentado; vuelve a intentar."""
+    D = np.array([np.cos(ang), np.sin(ang)])
+
+    def e(t):
+        ph = (t % 1.25) / 1.25
+        n = int(t // 1.25)
+        crouch = 0.55 * _sm(ph / 0.22) * (1 - _sm((ph - 0.24) / 0.06))
+        u = (ph - 0.26) / 0.34
+        air = float(np.sin(np.pi * np.clip(u, 0, 1))) if 0 < u < 1 else 0.0
+        fallo = (n == 1)                                                    # el segundo salto no llega: cae sentado
+        alt = 0.30 * air * (0.6 if fallo else 1.0)
+        sit = _sm((ph - 0.62) / 0.12) * (1 - _sm((ph - 0.92) / 0.08)) if fallo else 0.0
+        dist = 0.22 * n + 0.22 * _sm(u)
+        pose = dict(phase=0.0, walk=0.0, t=t, crouch=crouch, air=air, drop=-0.12 * sit + 0.03 * air, head_pitch=-0.10 * air - 0.05, head_dy=0.05 * air - 0.10 * crouch + 0.03 * sit,
+                    tail_amp=1.8)
+        return dict(dx=dist * D[0], dz=dist * D[1], dy=alt, pose=pose)
+    return actor_libre(spec, p0, ang, e)
+
+
 def accion_actor(spec, accion, p0, ang, rng, lado=1.0):
     """Actor del Vetusodon con la acción pedida (nunca solo camina: arranca la acción casi de inmediato)."""
     if accion == "caminar":
         return actor(spec, p0, ang, speed=float(rng.uniform(0.6, 0.95)), ss=1.6)
     if accion == "olfatear":
         return actor(spec, p0, ang, speed=0.7, stop=float(rng.uniform(0.5, 1.0)), go=float(rng.uniform(2.6, 3.4)), ss=1.6)
+    if accion == "girar":
+        return actor_girar(spec, p0, ang)
+    if accion == "cavar_echarse":
+        return actor_cavar_girar_echarse(spec, p0, ang)
+    if accion == "jugar":
+        return actor_jugar(spec, p0, ang)
+    if accion == "rastrear":
+        return actor(spec, p0, ang, speed=0.40, pose=p_rastro(), ss=1.6)
     pose = dict(comer=p_eat(), alerta=p_alerta(spec, 0.1 * lado), descansar=p_lie(), cavar=p_cavar(), beber=p_drink(t_up=2.4, t_in=0.2), bostezar=p_yawn(0.4),
-                mirar_camara=p_mirar(lado), rascarse=p_rascar(lado))[accion]
+                mirar_camara=p_mirar(lado), rascarse=p_rascar(lado), amasar=p_amasar())[accion]
     return actor(spec, p0, ang, speed=0.0, pose=pose, ss=1.6)
 
 

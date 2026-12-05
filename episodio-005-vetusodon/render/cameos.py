@@ -88,9 +88,9 @@ def estado(c, t):
         pausa = min(max(t - 1.3, 0.0), 0.6)                                # se detiene 0,6 s a mirar el paisaje
         x = -170 + (t - pausa) / (d - 0.6) * (W + 340)
         ph = 2 * math.pi * t / 0.70
-        pose.update(patas=g._caminar(t), rot=(0, 0, -10 + 2 * math.sin(ph)), altura=0.03 * abs(math.sin(ph)), mirada=(0.35, 0.0))
+        pose.update(patas=g._caminar(t), gait="trote", rot=(0, 0, -10 + 2 * math.sin(ph)), altura=0.03 * abs(math.sin(ph)), mirada=(0.35, 0.0))
         if 1.3 < t < 1.9:
-            pose.update(patas=None, mirada=(-0.2, -0.3), altura=0.0, rot=(0, 0, 0))
+            pose.update(patas=None, gait=None, mirada=(-0.2, -0.3), altura=0.0, rot=(0, 0, 0))
         return x, SUELO, pose
     if tipo == "asoma":
         u = ease(seg(t, 0.0, 0.5)) * (1 - ease(seg(t, d - 0.5, d)))
@@ -108,20 +108,27 @@ def estado(c, t):
         u = ease(seg(t, 0.0, 0.5)) * (1 - ease(seg(t, d - 0.5, d)))
         x = 250 - (1 - u) * 330
         sal = abs(math.sin(math.pi * t / 0.62))
-        pose.update(ojos="grandes", mirada=(0.3, -0.2), altura=0.22 * sal, rot=(0, 0, 5 * math.sin(2 * math.pi * t / 1.24)),
+        pose.update(ojos="grandes", gait="aire" if sal > 0.18 else None, mirada=(0.3, -0.2), altura=0.22 * sal, rot=(0, 0, 5 * math.sin(2 * math.pi * t / 1.24)),
                     squash=(1 + 0.10 * (1 - sal) * (u > 0.9), 1 - 0.12 * (1 - sal) * (u > 0.9)))
         return x, SUELO, pose
     raise ValueError(tipo)
 
 
-def _capa(x, y, pose):
+def _capa(x, y, pose, tag=None, t=0.0):
     """Sprite + sombra → (rgb premultiplicado, alfa) del tamaño del cuadro (recortado a una ventana para ir rápido)."""
     import skia
+    import sprites3d as S3D
     g = _util()
     MV = _mv()
     pose = dict(pose)
     pose["sombra"] = 0.0
-    spr, piv = MV.render(pose, px=PX)
+    s3 = S3D.capa(tag, t, 437.0 * PX / 320.0) if (tag and S3D.disponible(tag)) else None
+    if s3 is not None:
+        pre, ax, ay = s3
+        spr = (np.clip(pre, 0, 1) * 255 + 0.5).astype(np.uint8)
+        piv = (ax, ay - FOOT)                                              # el ancla 3D es el apoyo en el suelo; abajo se resta FOOT como en el 2D
+    else:
+        spr, piv = MV.render(pose, px=PX)
     wv, hv = spr.shape[1] + 120, spr.shape[0] + 120
     x0, y0 = int(round(x - piv[0])) - 60, int(round(y - piv[1] - FOOT)) - 60
     surf = skia.Surface.MakeRaster(skia.ImageInfo.Make(wv, hv, skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kPremul_AlphaType))
@@ -130,7 +137,7 @@ def _capa(x, y, pose):
     alt = max(0.0, SUELO - y) + pose.get("altura", 0.0) * PX
     if alt < 400:
         g._sombra(c, x - x0, SUELO - 4 - y0 + (y - SUELO if y > SUELO else 0), 190.0 / (1 + alt / 500.0), 20, 140 / (1 + alt / 260.0))
-    sp = skia.Image.fromarray(np.ascontiguousarray(spr), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType)
+    sp = skia.Image.fromarray(np.ascontiguousarray(spr), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kPremul_AlphaType if s3 is not None else skia.AlphaType.kUnpremul_AlphaType)
     c.drawImage(sp, 60, 60, skia.SamplingOptions(skia.FilterMode.kLinear), None)
     out = np.array(surf.makeImageSnapshot().toarray())
     return x0, y0, out[..., :3].astype(np.float32) / 255.0, out[..., 3:4].astype(np.float32) / 255.0
@@ -141,7 +148,7 @@ def superponer(img, c, t):
     if t < 0 or t > c["dur"]:
         return img
     x, y, pose = estado(c, t)
-    x0, y0, rgb, a = _capa(x, y, pose)
+    x0, y0, rgb, a = _capa(x, y, pose, "cameo_" + c["esc"], t)
     h, w = img.shape[:2]
     k = w / float(W)
     if abs(k - 1.0) > 1e-3:                                                # (el pipeline trabaja a 1920×1080; por si acaso)
