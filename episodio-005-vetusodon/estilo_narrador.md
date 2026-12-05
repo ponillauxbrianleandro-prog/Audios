@@ -29,3 +29,11 @@ Owen (ya existe, `biblioteca/owen.py`), Abdala, Leandro Gaetano, Roger Smith, Br
 **Dato vs. suposición:** siempre se dice en voz cuál es cuál («no está demostrado», «es una hipótesis», «pura inferencia»). Las cifras van en palabras y con «según algunas estimaciones» cuando son rangos.
 
 **Globos:** `GLOBO[Owen]` = broma (†1892). Los vivos solo dicen `DATO[...]` o `CITA[...]` (ver `fuentes.md`, política de globos).
+
+---
+## Adenda v5 (voz y guion)
+- **Energía:** voz levemente enérgica, irregular y viva (ritmo ≈ 165–175 palabras por minuto, no los 140 de la v4), ironía puntual, nunca monótona. El ritmo sale del guion (frases cortas / una larga que remata, preguntas, interjecciones) y de las marcas.
+- **Marcas nuevas:** `[energía]` (tempo ×1,06, más salto de tono), `[ironía]` (leve bajada de tono y remate seco con micro-pausa antes de la última frase), `[ternura]` (ritmo ×0,92, −2 dB, más suave). Las demás siguen igual (ver guion_v5.md).
+- **Persona natural:** primera, segunda y tercera persona mezcladas sin avisar; el espectador es parte del video.
+- **Cada dato duro** (cifra, término) lleva una bajada afectiva/cotidiana: el gordo pelusón, tu gato que amasa, tu perro que gira antes de echarse.
+- **Vida, sociabilidad y amor** (escenas 09b, 12, 12b, 13b, 32): leche, cuidado de crías, juego, convivencia. Siempre con etiqueta [C]/[I]/[H] dicha en voz.

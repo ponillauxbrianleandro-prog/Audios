@@ -88,3 +88,27 @@ Todo lo marcado **[C]** se verificó contra fuente en esta pasada (resúmenes/ab
 - **Científicos en el hotel final:** caricaturas **ficticias** (sin parecido facial calcado); cada globo/rótulo es dato real o paráfrasis de lo publicado; las bromas se limitan a Owen (†1892), con sello «recreación ilustrada».
 - **Narrador humano:** personaje original (asset guardado, no aparece en este episodio).
 - **Pendiente antes de publicar:** igual que en la adenda v4 (PDF completo Abdala et al. 2019, área de Buenos Aires, autores de PNAS 2021).
+
+---
+# Adenda guion v5 (05/12/2026): etología cotidiana + vida social
+
+Búsquedas hechas el 05/12/2026 (resúmenes y páginas secundarias; **no pude leer los PDF de los papers**: revisar contra el original antes de publicar).
+
+## Comportamiento de animales actuales (analogías: se dicen como analogía en voz, escena 06b)
+- [C] Gatos: las crías amasan contra la panza de la madre mientras maman, y eso estimula el flujo de leche; el amasado adulto persiste, pero **por qué** es discutido (no se afirma). Fuentes: Scientific American «Why Do Cats Knead…», Live Science, The Conversation, VCA Hospitals, AAHA.
+- [I] Perros: cavan pozos para enfriarse (la tierra profunda está más fresca que el aire) y giran antes de echarse: la explicación más aceptada es herencia de los lobos (aplastar el pasto, espantar bichos, vigilar); **la evidencia es explicativa, no experimental**. Fuentes: AKC, VCA Hospitals, Mental Floss, Britannica.
+- [C, cifra citada] Perros: hasta ~300 millones de receptores olfativos frente a ~6 millones humanos (NOVA/PBS); la sensibilidad «decenas de miles a 100 000 veces» es **estimación** (NOVA, AKC) y los receptores extra no significan «más olores distintos» (Horowitz). El guion dice «según el cálculo» y «hasta».
+- [I] Gato enroscado para conservar calor: fisiología térmica básica (superficie expuesta menor). Se dice como analogía.
+- [I] Juego: hoy es muy común en mamíferos y se da en pocas aves y reptiles; el juego **no fosiliza**: lo de Vetusodon jugando es [H]/[E] declarado.
+
+## Animales del Pérmico/Triásico
+- [C] *Diictodon*: madrigueras fósiles con restos de adultos y crías, interpretadas como cámaras de cría (Wikipedia «Diictodon» y notas de divulgación; paper «Neonate aggregation in the Permian dicynodont *Diictodon*… Evidence for a reproductive function for burrows?», *Palaeogeography, Palaeoclimatology, Palaeoecology* 569 — **verificar año y autores**).
+- [I, tentativo, fuente secundaria] Estudio con sincrotrón (colmillos y oído interno) sugiere que los adultos hallados con crías eran machos → posible cuidado paterno. Todas las fuentes lo califican de tentativo. El guion dice «un estudio con escáner sugiere… interpretación tentativa». **Verificar autoría antes de nombrarla.**
+- [C] *Thrinaxodon* + *Broomistega* (Fernandez et al. 2013, *PLoS ONE* 8(6): e64978, Triásico temprano, Karoo): dos esqueletos en una madriguera; el *Thrinaxodon* probablemente dormía (estivación) en clima estacional árido; el anfibio (con costillas fracturadas en sanación) entró después para refugiarse; sin señales de depredación. Solo se menciona en voz (Triásico: no se dibuja el anfibio).
+- [C] Hipótesis de Oftedal 2002 (*J. Mammary Gland Biol. Neoplasia* 7: 253–266) y revisión 2011/2012 (*Animal*): la lactación nació en sinápsidos como secreción de la piel que mantenía húmedos y protegía los huevos de cáscara blanda; las glándulas mamarias derivan de glándulas apocrinas ligadas a folículos pilosos; los componentes principales de la leche son anteriores a los mamíferos. **No hay fósil directo de glándulas mamarias**: se presenta como hipótesis bien respaldada, no como hecho.
+- [C, discutido] Bajdek et al. 2016, *Lethaia* 49(4): 455–477: coprolitos del Pérmico tardío de Vyazniki (Rusia) con estructuras huecas parecidas a pelos; el título dice «posible evidencia». Se dice «posible» y «se discute». Convive con la afirmación [C] de que el pelo claramente conservado más antiguo es del Jurásico.
+- [I] Turbinales/ endotermia en parientes pérmicos: indicios y discusión (Hillenius 1994; Crompton et al. 2017; isótopos de Rey et al. 2017): el guion no afirma nada sobre Vetusodon.
+
+## Qué se evitó de forma deliberada
+- Atribuir frases a personas vivas que no las dijeron (se quitó el `DATO[Gaetano]` sobre leche y pelo que aparecía en el borrador).
+- Decir que el amasado del gato «viene de» Vetusodon: se dice «puede tener más de doscientos millones de años… inferencia, no prueba» (el amasado se asocia a la lactancia de mamíferos).
