@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lector único del guion (guion_v5.md; variable GUION_MD para otro) para toda la cadena de voz, subtítulos y tiempos.
+"""Lector único del guion (guion_v6.md; variable GUION_MD para otro) para toda la cadena de voz, subtítulos y tiempos.
 
 Cada línea `V:` devuelve un dict:
   id          "<escena>_<n>"   (p. ej. "34a_3")
@@ -16,7 +16,7 @@ from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
 import os
-GUION = AQUI.parent / "episodio-005-vetusodon" / os.environ.get("GUION_MD", "guion_v5.md")
+GUION = AQUI.parent / "episodio-005-vetusodon" / os.environ.get("GUION_MD", "guion_v6.md")
 PRON = json.loads((AQUI / "pronunciacion.json").read_text(encoding="utf-8"))
 PRON = {k: v for k, v in PRON.items() if not k.startswith("_")}
 MARCAS = {"pausa": "pausa", "pausa larga": "pausa_larga", "lento": "lento", "rápido": "rapido", "rapido": "rapido",

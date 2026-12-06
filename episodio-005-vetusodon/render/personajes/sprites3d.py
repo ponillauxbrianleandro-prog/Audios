@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 
 AQUI = Path(__file__).resolve().parent
-CARPETA = AQUI.parent.parent / "assets" / "mascota3d"
+CARPETA = AQUI.parent.parent / "assets" / "mascota_proc"          # v3: mascota dibujada por código (pintura/mascota_proc.py); la de Cycles queda en assets/mascota3d
 ANCHO_VISTA_M = 3.1 * 36.0 / 70.0
 _MAN = None
 _IMG = {}

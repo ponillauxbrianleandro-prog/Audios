@@ -1,0 +1,23 @@
+{
+ "dur_s": 65.88,
+ "pico": 0.846,
+ "rms_db": -17.8,
+ "cresta_db": 16.3,
+ "recorte_pct": 0.0,
+ "f0_mediana": 101.2,
+ "f0_rango_st": 14.4,
+ "hnr_db": 4.24,
+ "jitter_pct": 3.19,
+ "shimmer_pct": 13.19,
+ "centroide_hz": 644,
+ "planitud_4k": 0.6162,
+ "bandas_db": {
+  "b50_200": -7.2,
+  "b200_500": -2.5,
+  "b500_1k": -8.8,
+  "b1k_2k": -13.1,
+  "b2k_4k": -15.2,
+  "b4k_8k": -16.7,
+  "b8k_12k": -20.9
+ }
+}
