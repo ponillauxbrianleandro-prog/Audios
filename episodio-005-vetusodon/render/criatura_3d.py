@@ -29,7 +29,7 @@ from util import smoothstep, lerp  # noqa: E402
 C.Builder.FIJO = True       # misma cantidad de esferas en toda pose (en este proceso; el respaldo 2.5D del proceso principal no se toca)
 CACHE = AQUI.parent / "assets" / "criatura3d"
 VOX = 0.0065                # tamaño de voxel del campo de distancia (unidades de reposo ≈ metros)
-LOD = {"cerca": 140000, "medio": 60000, "lejos": 22000}
+LOD = {"cerca": 100000, "medio": 52000, "lejos": 22000}
 P_HEBRA = 5                 # puntos por hebra
 
 
@@ -275,8 +275,13 @@ class Escena:
         self.nombre = nombre
         self.D = preparar(spec, nombre)
         self.muestras = muestras
-        bpy.ops.wm.read_factory_settings(use_empty=True)
-        sc = bpy.context.scene
+        global _BPY_INIT
+        if not _BPY_INIT:                                                  # la primera especie parte de una escena vacía; las demás, de escenas nuevas (no se pisan)
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            sc = bpy.context.scene
+            _BPY_INIT = True
+        else:
+            sc = bpy.data.scenes.new("esc_" + nombre)
         self.sc = sc
         sc.render.engine = "CYCLES"
         cy = sc.cycles
@@ -284,7 +289,7 @@ class Escena:
         cy.max_bounces = 4; cy.diffuse_bounces = 2; cy.glossy_bounces = 3; cy.transmission_bounces = 1
         cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.03
         try:
-            sc.cycles_curves.shape = "THICK"; sc.cycles_curves.subdivisions = 2; sc.cycles_curves.minimum_width = 0.0
+            sc.cycles_curves.shape = "RIBBONS"; sc.cycles_curves.subdivisions = 1; sc.cycles_curves.minimum_width = 0.0
         except Exception:                                                 # noqa: BLE001
             pass
         sc.render.threads_mode = "FIXED"; sc.render.threads = 4
@@ -301,8 +306,7 @@ class Escena:
         sc.collection.objects.link(self.cam); sc.camera = self.cam
         self.sol = bpy.data.objects.new("sol", bpy.data.lights.new("sol", "SUN")); sc.collection.objects.link(self.sol)
         self.sol.data.angle = math.radians(3.0)
-        bpy.ops.mesh.primitive_plane_add(size=60, location=(0, 0, 0))
-        self.suelo = bpy.context.object
+        self.suelo = self._malla("suelo", np.array([[-30, -30, 0], [30, -30, 0], [30, 30, 0], [-30, 30, 0]], np.float32), np.array([[0, 1, 2], [0, 2, 3]], np.int32), [], suave=False)
         self.suelo.visible_camera = False                                  # solo rebota luz (verdosa/cálida) sobre el vientre y las patas
         self.mundo = bpy.data.worlds.new("mundo"); self.mundo.use_nodes = True; sc.world = self.mundo
         self.t_render = []
@@ -536,7 +540,7 @@ class Escena:
         self.sc.cycles.samples = self.muestras
         r_.filepath = str(ruta)
         t0 = time.time()
-        self.bpy.ops.render.render(write_still=True)
+        self.bpy.ops.render.render(write_still=True, scene=self.sc.name)
         self.t_render.append(time.time() - t0)
         return x0, y0, x1 - x0, y1 - y0
 
@@ -554,6 +558,9 @@ def leer_exr(ruta):
 
 # =============================================================================================== interfaz con el motor (sprite RGBA como `creature.render`)
 _ESCENAS = {}
+_BPY_INIT = False
+GAIN_RGB = np.array([1.38, 1.28, 1.15], np.float32)
+GAIN_LOD = {"cerca": 1.35, "medio": 1.0, "lejos": 1.0}
 MUESTRAS = {"cerca": 8, "medio": 12, "lejos": 16}
 SIZE_LOD = (900.0, 330.0)         # px de largo del animal en pantalla: > 900 «cerca», > 330 «medio», si no «lejos»
 ANCHO_REF = 1.9                   # largo aproximado (m, a escala 1) para estimar el tamaño en pantalla
@@ -627,7 +634,7 @@ def sprite(spec, cam, pos, heading, pose, lod=None, muestras=None, t=0.0, ruta_t
     if box is None:
         return None
     im = leer_exr(ruta_tmp)
-    rgb, a = im[..., :3], im[..., 3]
+    rgb, a = im[..., :3] * (GAIN_RGB * GAIN_LOD[lod]), im[..., 3]        # calibración de exposición/calidez frente al 2.5D (ver cr3d_cal en el cuaderno de trabajo)
     sel = r > 0.012 * spec["scale"]
     h, w = a.shape
     return dict(rgb=rgb.astype(np.float32), a=a.astype(np.float32), kind=np.full((h, w), 255, np.uint8), x0=float(box[0]), y0=float(box[1]), zc=z0,

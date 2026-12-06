@@ -1,0 +1,94 @@
+{
+ "bpm": 68.0,
+ "beat": 0.8823529411764706,
+ "compas": 3.5294117647058822,
+ "niveles": {
+  "0": [
+   "bandoneon",
+   "bajo"
+  ],
+  "1": [
+   "bandoneon",
+   "bajo",
+   "piano"
+  ],
+  "2": [
+   "bandoneon",
+   "bajo",
+   "piano",
+   "cuerdas"
+  ],
+  "3": [
+   "bandoneon",
+   "bajo",
+   "piano",
+   "cuerdas"
+  ]
+ },
+ "secciones": [
+  {
+   "nombre": "A0",
+   "tipo": "A",
+   "compas0": 0,
+   "compases": 16,
+   "t0": 0.0,
+   "dur": 56.470588235294116
+  },
+  {
+   "nombre": "B1",
+   "tipo": "B",
+   "compas0": 16,
+   "compases": 16,
+   "t0": 56.470588235294116,
+   "dur": 56.470588235294116
+  },
+  {
+   "nombre": "A2",
+   "tipo": "A",
+   "compas0": 32,
+   "compases": 16,
+   "t0": 112.94117647058823,
+   "dur": 56.470588235294116
+  },
+  {
+   "nombre": "B3",
+   "tipo": "B",
+   "compas0": 48,
+   "compases": 16,
+   "t0": 169.41176470588235,
+   "dur": 56.470588235294116
+  },
+  {
+   "nombre": "C4",
+   "tipo": "C",
+   "compas0": 64,
+   "compases": 16,
+   "t0": 225.88235294117646,
+   "dur": 56.470588235294116
+  },
+  {
+   "nombre": "A5",
+   "tipo": "A",
+   "compas0": 80,
+   "compases": 16,
+   "t0": 282.3529411764706,
+   "dur": 56.470588235294116
+  },
+  {
+   "nombre": "C6",
+   "tipo": "C",
+   "compas0": 96,
+   "compases": 16,
+   "t0": 338.8235294117647,
+   "dur": 56.470588235294116
+  },
+  {
+   "nombre": "A7",
+   "tipo": "A",
+   "compas0": 112,
+   "compases": 16,
+   "t0": 395.2941176470588,
+   "dur": 56.470588235294116
+  }
+ ]
+}

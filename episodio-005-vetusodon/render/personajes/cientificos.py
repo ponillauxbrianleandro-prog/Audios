@@ -412,7 +412,78 @@ def _a_np(surf):
     return np.array(surf.makeImageSnapshot().toarray())
 
 
+# ---- bustos 3D (atlas de sprites de Cycles hechos por `cientificos_3d.py atlas`) ------------------------------------------------
+ATLAS_DIR = Path(__file__).resolve().parents[2] / "assets" / "cientificos3d"
+EXPR_3D = {   # nombre de expresión del guion/overlays → expresión del atlas
+    "neutral": "neutral", "sonrisa": "sonrisa", "serio": "serio", "concentrado": "concentrado", "asombro": "asombro", "duda": "duda",
+    "severo": "serio", "indignado": "indignado", "orgulloso": "sonrisa", "sorprendido": "asombro", "pensativo": "concentrado",
+    "burlon": "burlon", "anotando": "concentrado",
+}
+BLINK_PASO = {"Abdala": 11, "Gaetano": 6, "Smith": 14, "Rubidge": 9, "Owen": 12}     # cada uno parpadea en otro instante del ciclo (0..17)
+_SPR, _CAJA = {}, {}
+
+
+def _sprite3d(quien, expr, nb, parp):
+    clave = (quien, expr, nb, parp)
+    if clave not in _SPR:
+        import cv2
+        f = ATLAS_DIR / ("%s_%s_%d_%d.png" % (quien, expr, nb, int(parp)))
+        if not f.exists() and parp:
+            f = ATLAS_DIR / ("%s_%s_%d_0.png" % (quien, expr, nb))
+        im = cv2.imread(str(f), cv2.IMREAD_UNCHANGED) if f.exists() else None
+        _SPR[clave] = None if im is None else im[..., [2, 1, 0, 3]].copy()
+    return _SPR[clave]
+
+
+def _caja_persona(quien):
+    """Caja de recorte común a todos los sprites de la persona (así el busto no «salta» al cambiar de expresión)."""
+    if quien not in _CAJA:
+        ys0 = xs0 = 10 ** 6
+        ys1 = xs1 = -1
+        for f in ATLAS_DIR.glob(quien + "_*_0_0.png"):
+            import cv2
+            a = cv2.imread(str(f), cv2.IMREAD_UNCHANGED)[..., 3] > 8
+            ys, xs = np.where(a)
+            if len(ys):
+                ys0, ys1, xs0, xs1 = min(ys0, ys.min()), max(ys1, ys.max()), min(xs0, xs.min()), max(xs1, xs.max())
+        _CAJA[quien] = (ys0, ys1 + 1, xs0, xs1 + 1) if ys1 >= 0 else None
+    return _CAJA[quien]
+
+
+def hay_3d(quien):
+    return ATLAS_DIR.exists() and any(ATLAS_DIR.glob(quien + "_neutral_0_0.png"))
+
+
+def busto_3d(quien, expr="neutral", fase=0.0, h_px=420, hab=0.0, espejo=False):
+    import cv2
+    ex = EXPR_3D.get(expr, "neutral")
+    nb = 0 if hab < 0.12 else (1 if hab < 0.28 else 2)
+    paso = int(round(fase * 18)) % 18
+    parp = nb == 0 and paso == BLINK_PASO.get(quien, 11)
+    im = _sprite3d(quien, ex, nb, parp)
+    if im is None:
+        im = _sprite3d(quien, "neutral", nb, False)
+    ys0, ys1, xs0, xs1 = _caja_persona(quien)
+    # premultiplicar para remuestrear sin halos
+    a = im[..., 3:4].astype(np.float32) / 255
+    pm = np.concatenate([im[..., :3].astype(np.float32) * a, a * 255], axis=-1)
+    resp = math.sin(2 * math.pi * fase)
+    H, W = pm.shape[:2]
+    ang = 0.8 * math.sin(2 * math.pi * fase * 0.5)
+    M = cv2.getRotationMatrix2D((W / 2, H), -ang, 1.0 + 0.006 * resp)           # respiración (escala) y giro lento, anclados a la base
+    pm = cv2.warpAffine(pm, M, (W, H), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0, 0))
+    pm = pm[ys0:ys1, xs0:xs1]
+    s = h_px / pm.shape[0]
+    pm = cv2.resize(pm, (max(1, int(pm.shape[1] * s)), int(h_px)), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+    al = np.clip(pm[..., 3:4], 0, 255)
+    rgb = np.where(al > 0.5, pm[..., :3] / np.maximum(al / 255, 1e-3), 0)
+    out = np.concatenate([np.clip(rgb, 0, 255), al], axis=-1).astype(np.uint8)
+    return out[:, ::-1].copy() if espejo else out
+
+
 def busto(quien, expr="neutral", fase=0.0, h_px=420, hab=0.0, pal=None, espejo=False, mirada=None):
+    if hay_3d(quien):
+        return busto_3d(quien, expr, fase, h_px, hab, espejo)
     if quien == "Owen":
         import owen as OW
         from PIL import Image
