@@ -64,13 +64,48 @@ def ajustar(y, n):
     return np.pad(y, (0, max(0, n - len(y))))[:n]
 
 
+def lufs_bajo_memoria(x, sr=SR):
+    """Sonoridad integrada (ITU-R BS.1770-4: filtro K, bloques de 400 ms con 75 % de solape, compuerta absoluta −70 y relativa −10 LU) calculada por trozos.
+    Es la misma medida que `pyloudnorm.Meter.integrated_loudness`, pero sin copiar toda la mezcla a float64 (≈ 1,3 GB + copias internas): así cabe junto al render."""
+    from scipy.signal import lfilter
+    filtros = list(pyln.Meter(sr)._filters.values())
+    x = x if x.ndim == 2 else x[:, None]
+    hop = int(round(0.1 * sr))
+    ne = len(x) // hop
+    E = np.zeros((x.shape[1], ne))
+    paso = 20 * sr // hop * hop                                          # trozos de 20 s alineados a un salto
+    for ch in range(x.shape[1]):
+        zi = [np.zeros(max(len(f.a), len(f.b)) - 1) for f in filtros]
+        for s0 in range(0, ne * hop, paso):
+            seg = x[s0:min(s0 + paso, ne * hop), ch].astype(np.float64)
+            for k, f in enumerate(filtros):
+                seg, zi[k] = lfilter(f.b, f.a, seg, zi=zi[k])
+                seg *= f.passband_gain
+            E[ch, s0 // hop: s0 // hop + len(seg) // hop] = (seg.reshape(-1, hop) ** 2).sum(1)
+    if ne < 4:
+        return -70.0
+    blk = 4 * hop
+    z = (E[:, 0:ne - 3] + E[:, 1:ne - 2] + E[:, 2:ne - 1] + E[:, 3:ne]) / blk
+    G = np.array([1.0, 1.0, 1.0, 1.41, 1.41])[: x.shape[1], None]
+    with np.errstate(divide="ignore"):
+        l = -0.691 + 10 * np.log10((G * z).sum(0))
+        ok = l >= -70.0
+        if not ok.any():
+            return -70.0
+        gr = -0.691 + 10 * np.log10((G[:, 0] * z[:, ok].mean(1)).sum()) - 10.0
+        ok2 = (l > gr) & (l > -70.0)
+        if not ok2.any():
+            return -70.0
+        return float(-0.691 + 10 * np.log10((G[:, 0] * z[:, ok2].mean(1)).sum()))
+
+
 def limitar(x, umbral=0.72, techo=0.84):
     """Limitador suave sin ganancia de compensación: por debajo del umbral no toca nada; encima comprime con tanh hasta el techo (≈ −1,5 dBFS)."""
-    a = np.abs(x)
-    m = a > umbral
-    y = x.copy()
-    y[m] = np.sign(x[m]) * (umbral + (techo - umbral) * np.tanh((a[m] - umbral) / (techo - umbral)))
-    return y
+    m = np.abs(x) > umbral
+    xm = x[m]
+    am = np.abs(xm)
+    x[m] = np.sign(xm) * (umbral + (techo - umbral) * np.tanh((am - umbral) / (techo - umbral)))
+    return x
 
 
 def db(x):
@@ -554,7 +589,7 @@ def capa_sfx(ev, N):
 # =================================================================== principal
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--salida", default=str(EP / "video" / "cache" / "v5" / "audio" / "mezcla_v11.wav"))
+    ap.add_argument("--salida", default=str(EP / "video" / "cache" / "v5" / "audio" / "mezcla_v12.wav"))
     ap.add_argument("--sin-voz", action="store_true")
     ap.add_argument("--max-min", type=float, default=0)
     a = ap.parse_args()
@@ -589,7 +624,7 @@ def main():
     meter = pyln.Meter(SR)
     v = voz
     if np.abs(v).max() > 0:
-        Lv = meter.integrated_loudness(np.stack([v, v], 1).astype(np.float64))
+        Lv = lufs_bajo_memoria(np.stack([v, v], 1))
         v = v * db(-17.0 - Lv)
     # diagnóstico de audibilidad: música frente a voz mientras se habla y en las pausas (frames de 50 ms)
     nb = int(0.05 * SR)
@@ -599,14 +634,18 @@ def main():
     hab = 20 * np.log10(rv) > -46
     if hab.sum() > 20 and (~hab).sum() > 20:
         print(f"audibilidad: música − voz = {20*np.log10(rm[hab].mean()/rv[hab].mean()):.1f} dB mientras habla · música en pausas = {20*np.log10(rm[~hab].mean()+1e-9):.1f} dBFS (rms)", flush=True)
-    mezcla = mus + sfx + amb
+    pk = [20 * np.log10(np.abs(c).max() + 1e-9) for c in (v, mus, sfx, amb)]
+    mezcla = mus + sfx
+    del mus, sfx
+    mezcla += amb
+    del amb
     mezcla[:, 0] += v
     mezcla[:, 1] += v
-    L = meter.integrated_loudness(mezcla.astype(np.float64))
-    print(f"sonoridad previa {L:.1f} LUFS · capas: voz {20*np.log10(np.abs(v).max()+1e-9):.1f} música {20*np.log10(np.abs(mus).max()+1e-9):.1f} foley {20*np.log10(np.abs(sfx).max()+1e-9):.1f} ambiente {20*np.log10(np.abs(amb).max()+1e-9):.1f} dBFS pico", flush=True)
+    L = lufs_bajo_memoria(mezcla)
+    print(f"sonoridad previa {L:.1f} LUFS · capas: voz {pk[0]:.1f} música {pk[1]:.1f} foley {pk[2]:.1f} ambiente {pk[3]:.1f} dBFS pico", flush=True)
     mezcla *= db(LUFS_FINAL - L)
     mezcla = limitar(mezcla)
-    L2 = meter.integrated_loudness(mezcla.astype(np.float64))
+    L2 = lufs_bajo_memoria(mezcla)
     sf.write(a.salida, np.clip(mezcla, -0.99, 0.99)[: int((tot + 0.5) * SR)], SR, subtype="PCM_16")
     print(f"MEZCLA: {a.salida}  {tot / 60:.2f} min  {L2:.1f} LUFS  pico {20 * np.log10(np.abs(mezcla).max()):.1f} dBFS  ({time.time() - t_ini:.0f}s)", flush=True)
 
