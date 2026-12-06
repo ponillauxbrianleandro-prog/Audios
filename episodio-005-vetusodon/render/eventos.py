@@ -201,18 +201,41 @@ def ev_insecto_tierra(img, cam, t, a, ctx, e, r, camE, cucaracha=False):
     nrm = np.array([-d[1], d[0]])
     sg = 0.4 + _sig(cam, z0, ctx) * 0.7
     c = np.array([u0, v0])
-    col = (0.22, 0.12, 0.06) if cucaracha else (0.07, 0.07, 0.09)
-    for k in range(3):                                           # patas que se mueven
-        for sd in (-1, 1):
-            ph = np.sin(a * (26 if cucaracha else 14) + k * 2.1 + (0 if sd > 0 else 3.1))
-            base = c + d * s * (0.28 - 0.28 * k) + nrm * sd * s * 0.10
-            _linea(img, tuple(base), tuple(base + nrm * sd * s * 0.36 + d * s * 0.16 * ph), max(1.0, s * 0.045), (0.05, 0.04, 0.04), 0.9, sg)
-    if cucaracha:
-        for sd in (-1, 1):                                      # antenas
-            _linea(img, tuple(c + d * s * 0.50), tuple(c + d * s * 0.95 + nrm * sd * s * 0.30 + nrm * sd * s * 0.1 * np.sin(a * 9)), max(1.0, s * 0.03), (0.15, 0.10, 0.06), 0.9, sg)
-    _elipse(img, u0, v0, s * 0.50, s * 0.30, np.arctan2(d[1], d[0]), col, 0.97, sg)
-    _elipse(img, *(c + d * s * 0.50), s * 0.16, s * 0.15, 0, (0.12, 0.08, 0.05), 0.97, sg)
-    _elipse(img, *(c - nrm * s * 0.10), s * 0.34, s * 0.07, np.arctan2(d[1], d[0]), (0.75, 0.70, 0.60), 0.35, sg)       # brillo del caparazón
+    # --- bicho del suelo con volumen: sombra, 6 patas de dos tramos (pisada en trípode), cuerpo en tres partes con brillo y antenas ---
+    # (los tamaños y la marcha no cambian; en los insertos el bicho llena buena parte del cuadro y el dibujo plano de antes se veía tosco)
+    abajo = np.array([0.0, 1.0])
+    if d[0] < 0:                                                 # el cuerpo se dibuja siempre con la cabeza en el sentido de la marcha
+        pass
+    chit = np.array([0.30, 0.15, 0.07]) if cucaracha else np.array([0.12, 0.09, 0.07])
+    luz = np.array([0.62, 0.38, 0.16]) if cucaracha else np.array([0.36, 0.28, 0.16])
+    pata = (0.07, 0.04, 0.03)
+    _elipse(img, c[0], c[1] + s * 0.34, s * 0.72, s * 0.14, 0.0, (0.04, 0.025, 0.02), 0.34, sg + 1.2)                    # sombra en el suelo
+    fase = a * (26 if cucaracha else 14)
+    for lado, grosor, alfa in ((-1, 0.040, 0.70), (1, 0.052, 0.96)):                                                     # patas lejanas (más tenues) y cercanas
+        for k in range(3):
+            ph = np.sin(fase + k * 2.1 + (0.0 if lado > 0 else np.pi))
+            sep = (1 - k) * 0.20
+            cadera = c + d * s * (0.30 - 0.30 * k) + abajo * s * (0.10 + 0.03 * lado)
+            rodilla = cadera + d * s * (sep * 1.2 + 0.07 * ph) + abajo * s * (-0.06 - 0.07 * max(ph, 0.0))
+            pie = rodilla + d * s * (sep * 0.5 + 0.13 * ph) + abajo * s * (0.40 - 0.09 * max(ph, 0.0))
+            _linea(img, tuple(cadera), tuple(rodilla), max(1.0, s * grosor), pata, alfa, sg)
+            _linea(img, tuple(rodilla), tuple(pie), max(1.0, s * grosor * 0.8), pata, alfa, sg)
+    ang = np.arctan2(d[1], d[0])
+    _elipse(img, *(c - d * s * 0.30), s * 0.34, s * 0.25, ang, tuple(chit), 0.98, sg)                                    # abdomen
+    _elipse(img, *(c + d * s * 0.04), s * 0.27, s * 0.22, ang, tuple(chit * 0.85), 0.98, sg)                           # tórax
+    _elipse(img, *(c + d * s * 0.40), s * 0.15, s * 0.13, ang, tuple(chit * 0.75), 0.98, sg)                            # cabeza
+    for ctr, rx, ry in ((c - d * s * 0.30, 0.30, 0.17), (c + d * s * 0.04, 0.22, 0.12)):                                # lomo iluminado
+        _elipse(img, *(ctr - abajo * s * 0.07), s * rx, s * ry, ang, tuple(luz), 0.70, sg + 0.6)
+    _linea(img, tuple(c - d * s * 0.62 - abajo * s * 0.03), tuple(c + d * s * 0.06 - abajo * s * 0.03), max(1.0, s * 0.020), (0.05, 0.03, 0.02), 0.75, sg)   # línea entre élitros
+    _elipse(img, *(c - d * s * 0.34 - abajo * s * 0.13), s * 0.12, s * 0.035, ang, (0.96, 0.86, 0.62), 0.55, sg + 0.4)                                  # brillo
+    for sd in (-1, 1):                                                                                                    # antenas (con codo)
+        ant0 = c + d * s * 0.50 - abajo * s * 0.04
+        ant1 = ant0 + d * s * (0.34 if cucaracha else 0.20) + abajo * s * (-0.20 * sd) + abajo * s * 0.03 * np.sin(a * 9 + sd)
+        ant2 = ant1 + d * s * (0.34 if cucaracha else 0.16) + abajo * s * (-0.10 * sd) + abajo * s * 0.05 * np.sin(a * 11 + 2 * sd)
+        _linea(img, tuple(ant0), tuple(ant1), max(1.0, s * 0.026), (0.10, 0.06, 0.04), 0.9, sg)
+        _linea(img, tuple(ant1), tuple(ant2), max(1.0, s * 0.020), (0.10, 0.06, 0.04), 0.9, sg)
+    ojo = c + d * s * 0.46 - abajo * s * 0.05
+    _disco(img, ojo[0], ojo[1], max(1.0, s * 0.035), (0.02, 0.02, 0.02), 0.95, 0.0)                                       # ojo negro
 
 
 def ev_hoja_cae(img, cam, t, a, ctx, e, r, camE):

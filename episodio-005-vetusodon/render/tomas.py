@@ -135,6 +135,31 @@ def _eventos(rng, dur, pool, clima):
     return ev
 
 
+INSECTOS = ("insecto_tierra", "cucaracha", "insecto_vuelo", "libelula")
+FLORA_VIVA = ("viento_hojas", "hoja_cae", "esporas")
+
+
+def _forzar_insertos(planos):
+    """El «inserto_insecto» existe para mostrar bichos del suelo y el «inserto_flora» para mostrar plantas que se mueven. El sorteo de eventos (`_eventos`) no mira el tipo
+    de plano y dejaba 30 de 41 insertos de insecto sin ningún bicho y 25 de 30 de flora sin viento (≈ 140 s de plano vacío). Aquí se sustituyen, sin tocar los instantes:
+    el primer evento (≤ 1,2 s) pasa a ser un bicho que sale del suelo y, de los siguientes, uno de cada dos."""
+    for p in planos:
+        ev = p.get("evento")
+        if not ev:
+            continue
+        rng = _rng("insertos", p["esc"], p["k"])
+        if p["tipo"] == "inserto_insecto" and not any(n in INSECTOS for _, n in ev):
+            suelo = ["insecto_tierra", "cucaracha"]
+            aire = ["libelula"] if p["bioma"] in ("ribera", "pantano") else ["insecto_vuelo"]
+            for j in range(0, len(ev), 2):
+                ev[j] = (ev[j][0], str(rng.choice(suelo if j == 0 else suelo + aire)))
+        elif p["tipo"] == "inserto_flora" and not any(n in FLORA_VIVA for _, n in ev):
+            ev[0] = (ev[0][0], "viento_hojas")
+            if len(ev) > 2:
+                ev[2] = (ev[2][0], str(rng.choice(["hoja_cae", "esporas"])))
+    return planos
+
+
 def _modo_plano(cfg, k, rng):
     m = cfg["modo"]
     if m == "mixto":
@@ -167,7 +192,7 @@ def planificar():
                 sh["info"] = cfg.get("info")
             planos.append(sh)
             tipo_prev, prev_acc, k = tipo, acc, k + 1
-    return planos
+    return _forzar_insertos(planos)
 
 
 if __name__ == "__main__":
