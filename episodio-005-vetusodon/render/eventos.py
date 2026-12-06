@@ -262,12 +262,12 @@ def ev_polvo_aire(img, cam, t, a, ctx, e, r, camE):
     sgn = r.choice([-1, 1])
     cx = cam.W * (0.5 + sgn * (-0.55 + 1.1 * w))
     cy = cam.H * r.uniform(0.55, 0.78)
-    col = np.array(ctx["wx"].get("dust_col", (0.78, 0.70, 0.60)), np.float32)
+    col = np.array(ctx["wx"].get("dust_col", (0.78, 0.70, 0.60)), np.float32) * 0.74     # polvo ambarino, no un blanco: sobre suelo oscuro 7 manchas al 34 % se apilaban en un resplandor quemado
     for i in range(7):
         rr = np.random.default_rng(e["seed"] + i)
         ox, oy = rr.normal(0, cam.W * 0.09), rr.normal(0, cam.H * 0.035)
         rad = rr.uniform(0.07, 0.16) * cam.W
-        _elipse(img, cx + ox, cy + oy - 18 * w * ctx["k"] * 20, rad * 1.3, rad * 0.55, 0, col, 0.34 * env, rad * 0.30)
+        _elipse(img, cx + ox, cy + oy - 18 * w * ctx["k"] * 20, rad * 1.3, rad * 0.55, 0, col, 0.17 * env, rad * 0.30)
 
 
 def ev_esporas(img, cam, t, a, ctx, e, r, camE):
