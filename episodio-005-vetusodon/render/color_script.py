@@ -102,7 +102,8 @@ PALETAS = {
         C=[(0.60, 0.140, 70), (0.82, 0.150, 85), (0.94, 0.085, 96)]),
     # libro de Gravity Falls: burdeos de la tapa · oliva-dorado de la mano · crema de las hojas
     "libro": dict(
-        A=[(0.16, 0.060, 8), (0.24, 0.085, 10), (0.33, 0.115, 12), (0.42, 0.135, 14), (0.52, 0.140, 16)],
+        # A: burdeos de la tapa en la sombra y el medio tono; hacia la luz pasa a terracota y a la crema de las hojas (antes terminaba en rosa: cielo «chicle»)
+        A=[(0.16, 0.060, 8), (0.24, 0.085, 10), (0.33, 0.115, 12), (0.42, 0.135, 14), (0.54, 0.125, 24), (0.68, 0.100, 52), (0.80, 0.085, 80), (0.90, 0.070, 90)],
         B=[(0.38, 0.080, 102), (0.56, 0.108, 98), (0.72, 0.125, 95), (0.82, 0.120, 93)],
         C=[(0.62, 0.075, 92), (0.78, 0.082, 90), (0.88, 0.078, 88), (0.95, 0.050, 90)]),
 }
