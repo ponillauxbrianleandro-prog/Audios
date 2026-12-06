@@ -1,1579 +1,1907 @@
 1
-00:00:00,500 --> 00:00:06,260
+00:00:00,500 --> 00:00:05,271
 Doscientos cincuenta y dos millones de
 años. Un cráneo de dieciocho
 
 2
-00:00:06,300 --> 00:00:08,911
-centímetros. Cuatro fósiles.
+00:00:05,311 --> 00:00:09,669
+centímetros, que te cabe entre las dos
+manos. Cuatro fósiles.
 
 3
-00:00:09,251 --> 00:00:12,810
-Y una pregunta que todavía nadie sabe
-contestar.
+00:00:10,009 --> 00:00:13,447
+Y un bicho que, si lo tuvieras
+enfrente, te haría acordar a alguien
 
 4
-00:00:13,150 --> 00:00:18,807
+00:00:13,487 --> 00:00:14,192
+de tu casa.
+
+5
+00:00:14,532 --> 00:00:19,337
 Con eso arrancamos. Porque la historia
 de este animal cabe en un cajón. Pero
 
-5
-00:00:18,847 --> 00:00:22,629
+6
+00:00:19,377 --> 00:00:22,588
 lo que vino después de él, no cabe en
 ningún lado.
 
-6
-00:00:23,619 --> 00:00:30,537
+7
+00:00:23,578 --> 00:00:28,891
 Era: Paleozoico. Período: Pérmico, el
 último de esa era. Fecha: doscientos
 
-7
-00:00:30,577 --> 00:00:36,411
-cincuenta y dos millones de años antes
-de Cristo, más o menos.
-
 8
-00:00:36,751 --> 00:00:42,521
+00:00:28,931 --> 00:00:34,384
+cincuenta y dos millones de años antes
+de Cristo, más o menos. «Más o menos»
+
+9
+00:00:34,424 --> 00:00:38,416
+en geología es medio millón arriba,
+medio millón abajo.
+
+10
+00:00:38,756 --> 00:00:44,024
 Lugar: Sudáfrica, en la cuenca del
 Karoo. Seiscientos mil kilómetros
 
-9
-00:00:42,561 --> 00:00:47,267
+11
+00:00:44,064 --> 00:00:48,360
 cuadrados: casi dos veces la provincia
 de Buenos Aires.
 
-10
-00:00:47,607 --> 00:00:52,962
+12
+00:00:48,700 --> 00:00:53,540
 Todavía no existía el Atlántico. Todos
 los continentes eran uno solo, Pangea,
 
-11
-00:00:53,002 --> 00:00:56,536
+13
+00:00:53,580 --> 00:00:58,115
 y esto quedaba mucho más al sur de
-donde está hoy.
+donde está hoy. Imaginate el mapa del
 
-12
-00:00:57,526 --> 00:01:01,822
+14
+00:00:58,155 --> 00:01:00,555
+colegio, pero pegado con plasticola.
+
+15
+00:01:01,545 --> 00:01:05,541
 Y es ahí, entre rocas rojizas y ríos
 que cambian de lugar, donde unos
 
-13
-00:01:01,862 --> 00:01:04,351
+16
+00:01:05,581 --> 00:01:07,896
 paleontólogos encontraron a este
 bicho.
 
-14
-00:01:04,691 --> 00:01:09,924
+17
+00:01:08,236 --> 00:01:13,094
 Se llama Vetusodon. Robusto, de hocico
 ancho, patas cortas y una boca con más
 
-15
-00:01:09,964 --> 00:01:11,506
+18
+00:01:13,134 --> 00:01:14,564
 carácter que cuerpo.
 
-16
-00:01:11,846 --> 00:01:17,261
+19
+00:01:14,904 --> 00:01:19,815
 Quedate hasta el final. Su mandíbula
 guarda algo que vas a estar usando,
 
-17
-00:01:17,301 --> 00:01:20,025
+20
+00:01:19,855 --> 00:01:22,324
 ahora mismo, mientras me escuchás.
 
-18
-00:01:21,015 --> 00:01:27,122
+21
+00:01:23,314 --> 00:01:28,473
 Vetusodon elikhulu. Vetus es «viejo»
 en latín. Odontos es «diente» en
 
-19
-00:01:27,162 --> 00:01:30,707
+22
+00:01:28,513 --> 00:01:31,506
 griego. Y elikhulu es «grande» en
 zulú.
 
-20
-00:01:31,047 --> 00:01:36,797
+23
+00:01:31,846 --> 00:01:37,554
 O sea: el diente viejo grande. Los
 paleontólogos serán muchas cosas, pero
 
-21
-00:01:36,837 --> 00:01:38,016
+24
+00:01:37,594 --> 00:01:38,764
 poéticos no.
 
-22
-00:01:38,356 --> 00:01:43,981
+25
+00:01:39,104 --> 00:01:44,220
 Eso sí: es honesto. Y en ciencia, la
 honestidad es un buen punto de
 
-23
-00:01:44,021 --> 00:01:44,952
+26
+00:01:44,260 --> 00:01:45,104
 partida.
 
-24
-00:01:45,942 --> 00:01:50,437
+27
+00:01:46,094 --> 00:01:50,136
 Para entender cuándo vivió, hagamos un
 truco. Comprimí los cuatro mil
 
-25
-00:01:50,477 --> 00:01:54,909
+28
+00:01:50,176 --> 00:01:54,161
 quinientos millones de años de
 historia de la Tierra en un solo año.
 
-26
-00:01:55,249 --> 00:02:00,265
+29
+00:01:54,501 --> 00:01:59,104
 La Tierra nace el primero de enero.
 Los primeros animales llegan recién a
 
-27
-00:02:00,305 --> 00:02:05,320
+30
+00:01:59,144 --> 00:02:03,747
 mediados de noviembre. Y Vetusodon
 camina por el Karoo alrededor del once
 
-28
-00:02:05,360 --> 00:02:06,451
-de diciembre.
+31
+00:02:03,787 --> 00:02:05,641
+de diciembre. Casi Navidad.
 
-29
-00:02:06,791 --> 00:02:11,774
+32
+00:02:05,981 --> 00:02:10,430
 Los dinosaurios aparecen dos días
 después. Y toda nuestra especie, toda,
 
-30
-00:02:11,814 --> 00:02:16,126
+33
+00:02:10,470 --> 00:02:14,320
 ocupa los últimos treinta y cinco
 minutos del treinta y uno de
 
-31
-00:02:16,166 --> 00:02:17,064
+34
+00:02:14,360 --> 00:02:15,158
 diciembre.
 
-32
-00:02:17,404 --> 00:02:22,818
+35
+00:02:15,498 --> 00:02:20,301
 La historia escrita entera, los
 últimos treinta segundos. Para vos,
 
-33
-00:02:22,858 --> 00:02:28,195
+36
+00:02:20,341 --> 00:02:25,075
 Vetusodon es antiquísimo. Para la
 Tierra, es casi ayer a la noche.
 
-34
-00:02:29,185 --> 00:02:34,675
+37
+00:02:26,065 --> 00:02:30,809
 Todo lo que sabemos de Vetusodon cabe
 en cuatro fósiles. De uno solo quedó
 
-35
-00:02:34,715 --> 00:02:37,691
+38
+00:02:30,849 --> 00:02:33,418
 el hocico. De otro, la parte de atrás.
 
-36
-00:02:38,031 --> 00:02:42,669
+39
+00:02:33,758 --> 00:02:37,930
 Otros dos estaban más completos, pero
 cada uno tenía lo que al otro le
 
-37
-00:02:42,709 --> 00:02:46,899
+40
+00:02:37,970 --> 00:02:41,739
 faltaba: mandíbula entera sin paladar,
 y paladar sin mandíbula.
 
-38
-00:02:47,239 --> 00:02:52,671
+41
+00:02:42,079 --> 00:02:47,845
 Hacía falta alguien con paciencia para
 armar el rompecabezas. Entre otros,
 
-39
-00:02:52,711 --> 00:02:57,716
+42
+00:02:47,885 --> 00:02:53,199
 Fernando Abdala: un paleontólogo
 argentino que vivió catorce años en
 
-40
-00:02:57,756 --> 00:03:00,772
+43
+00:02:53,239 --> 00:02:58,478
 Sudáfrica, rodeado de cajones de
-huesos.
+huesos. Catorce años. Con cajones.
 
-41
-00:03:01,762 --> 00:03:07,769
+44
+00:02:59,468 --> 00:03:04,883
 Pregunta justa: ¿cómo sabés que tiene
 doscientos cincuenta y dos millones de
 
-42
-00:03:07,809 --> 00:03:10,677
+45
+00:03:04,923 --> 00:03:07,507
 años? ¿Traía fecha de vencimiento?
 
-43
-00:03:11,017 --> 00:03:16,100
+46
+00:03:07,847 --> 00:03:12,574
 Más o menos. En esas rocas hay capas
 de ceniza volcánica con cristalitos
 
-44
-00:03:16,140 --> 00:03:20,881
+47
+00:03:12,614 --> 00:03:17,023
 llamados circones. Cuando se forman,
 atrapan uranio, y el uranio se
 
-45
-00:03:20,921 --> 00:03:23,818
+48
+00:03:17,063 --> 00:03:19,756
 convierte en plomo a un ritmo
 constante.
 
-46
-00:03:24,158 --> 00:03:28,832
+49
+00:03:20,096 --> 00:03:24,320
 Es un reloj que no se atrasa. Medís
 cuánto plomo hay y sabés cuánto tiempo
 
-47
-00:03:28,872 --> 00:03:33,178
+50
+00:03:24,360 --> 00:03:28,252
 pasó, con un margen de error de unos
 pocos cientos de miles de años.
 
-48
-00:03:33,518 --> 00:03:38,336
-La ceniza de un volcán que murió hace
-un cuarto de millar de millones de
+51
+00:03:28,592 --> 00:03:33,228
+Un error de unos días, en una torta
+con doscientos cincuenta millones de
 
-49
-00:03:38,376 --> 00:03:41,122
-años nos dice la hora exacta.
-Increíble.
+52
+00:03:33,268 --> 00:03:34,600
+velitas. Yo firmo.
 
-50
-00:03:42,112 --> 00:03:46,712
+53
+00:03:35,590 --> 00:03:39,735
 Con un cráneo y unos pedazos, ¿cómo se
 dibuja el animal entero? Con
 
-51
-00:03:46,752 --> 00:03:50,954
+54
+00:03:39,775 --> 00:03:43,562
 comparaciones, con paciencia y con un
 poquito de imaginación.
 
-52
-00:03:51,294 --> 00:03:55,696
+55
+00:03:43,902 --> 00:03:47,969
 Se mira cómo eran los parientes de los
 que sí hay esqueletos casi completos,
 
-53
-00:03:55,736 --> 00:03:58,789
+56
+00:03:48,009 --> 00:03:50,829
 y se estiran las proporciones hasta
 que todo cierra.
 
-54
-00:03:59,129 --> 00:04:04,200
+57
+00:03:51,169 --> 00:03:55,648
 Es cocinar con la mitad de los
 ingredientes: el plato se parece, pero
 
-55
-00:04:04,240 --> 00:04:09,523
+58
+00:03:55,688 --> 00:04:00,355
 nunca es idéntico. Si mañana aparece
 un fósil nuevo, alguien dibuja otro
 
-56
-00:04:09,563 --> 00:04:11,440
+59
+00:04:00,395 --> 00:04:02,049
 animal. Y no hay drama.
 
-57
-00:04:12,430 --> 00:04:17,722
+60
+00:04:03,039 --> 00:04:07,806
 Un cráneo de dieciocho centímetros
 parece poco. Pero para el Pérmico, es
 
-58
-00:04:17,762 --> 00:04:20,708
+61
+00:04:07,846 --> 00:04:10,498
 el cinodonte más grande que se conoce.
 
-59
-00:04:21,048 --> 00:04:26,784
+62
+00:04:10,838 --> 00:04:15,684
 El animal entero pudo medir hasta un
 metro. Más que un gato, menos que un
 
-60
-00:04:26,824 --> 00:04:32,560
-lobo. Un pelusón fornido, si es que
-había pelusa. Eso lo vemos enseguida.
+63
+00:04:15,724 --> 00:04:20,441
+lobo: el largo de tu perro mediano,
+cuando se estira al sol. Un pelusón
 
-61
-00:04:32,900 --> 00:04:37,866
+64
+00:04:20,481 --> 00:04:24,234
+fornido, si es que había pelusa. Eso
+lo vemos enseguida.
+
+65
+00:04:24,574 --> 00:04:29,010
 Casi todos sus parientes tenían el
 tamaño de una rata o de un conejo. Al
 
-62
-00:04:37,906 --> 00:04:42,005
+66
+00:04:29,050 --> 00:04:32,711
 lado de ellos, Vetusodon era el vecino
 grandote del barrio.
 
-63
-00:04:42,995 --> 00:04:48,645
+67
+00:04:33,701 --> 00:04:39,318
+Una aclaración antes de seguir. No
+existe ni un video del Pérmico. Ni una
+
+68
+00:04:39,358 --> 00:04:44,008
+foto. Ni una huella de pata que diga
+«acá se echó a dormir».
+
+69
+00:04:44,348 --> 00:04:48,541
+Pero hay un truco que usan los
+paleontólogos: mirar a los que viven
+
+70
+00:04:48,581 --> 00:04:52,774
+hoy. Tu gato, tu perro, y todos esos
+mamíferos que se parecen en el
+
+71
+00:04:52,814 --> 00:04:55,072
+esqueleto y en el apuro por comer.
+
+72
+00:04:55,412 --> 00:04:59,905
+Ojo, que esto es analogía, no prueba.
+Es como adivinar la receta mirando la
+
+73
+00:04:59,945 --> 00:05:04,263
+torta. Pero sirve para imaginar, y a
+veces imaginar bien es la mitad del
+
+74
+00:05:04,303 --> 00:05:04,960
+trabajo.
+
+75
+00:05:05,300 --> 00:05:10,146
+Entonces: cuando veas a tu perro girar
+tres veces antes de echarse, o a tu
+
+76
+00:05:10,186 --> 00:05:14,650
+gato amasar la frazada, quedate
+mirando. Puede que estés viendo algo
+
+77
+00:05:14,690 --> 00:05:15,856
+muy, muy viejo.
+
+78
+00:05:16,846 --> 00:05:21,714
 Mirá la boca. Incisivos grandes
 adelante. Caninos largos. Y atrás,
 
-64
-00:04:48,685 --> 00:04:52,686
+79
+00:05:21,754 --> 00:05:25,200
 unos dientes diminutos, simples, como
 conitos.
 
-65
-00:04:53,026 --> 00:04:58,729
+80
+00:05:25,540 --> 00:05:30,897
 Es el único cinodonte conocido con esa
 dentadura. Casi todos los demás tenían
 
-66
-00:04:58,769 --> 00:05:01,098
+81
+00:05:30,937 --> 00:05:33,123
 molares mucho más trabajados.
 
-67
-00:05:01,438 --> 00:05:06,652
+82
+00:05:33,463 --> 00:05:38,157
 Un cuchillo, una pinza y poco más.
 Para qué servía eso es una pregunta
 
-68
-00:05:06,692 --> 00:05:11,906
+83
+00:05:38,197 --> 00:05:42,892
 abierta. Y no es la única rareza. Hay
 otra, en el paladar, que da para
 
-69
-00:05:11,946 --> 00:05:12,698
+84
+00:05:42,932 --> 00:05:43,605
 pensar.
 
-70
-00:05:13,688 --> 00:05:19,837
-Imaginá el paisaje. Colas de caballo
-gigantes en la orilla del río. Árboles
+85
+00:05:44,595 --> 00:05:50,018
+Cerrá los ojos un segundo. Colas de
+caballo gigantes en la orilla del río.
 
-71
-00:05:19,877 --> 00:05:25,074
-de hojas como lenguas, las
+86
+00:05:50,058 --> 00:05:55,268
+Árboles de hojas como lenguas, las
 Glossopteris. Helechos con semillas.
 
-72
-00:05:25,414 --> 00:05:31,756
+87
+00:05:55,608 --> 00:06:01,075
 Ni una flor. Ni una brizna de pasto.
 Ni un pájaro. Ni un solo dinosaurio:
 
-73
-00:05:31,796 --> 00:05:36,710
+88
+00:06:01,115 --> 00:06:05,350
 faltaban unos veinte millones de años
 para los primeros.
 
-74
-00:05:37,050 --> 00:05:42,542
+89
+00:06:05,690 --> 00:06:10,610
 El silencio era raro. Solo viento,
 insectos y el chasquido de algo que
 
-75
-00:05:42,582 --> 00:05:44,891
+90
+00:06:10,650 --> 00:06:12,717
 caminaba entre las plantas.
 
-76
-00:05:45,231 --> 00:05:49,980
+91
+00:06:13,057 --> 00:06:17,219
 Y mandaban unos animales que, aunque
 no lo parezca, son parientes tuyos:
 
-77
-00:05:50,020 --> 00:05:51,193
+92
+00:06:17,259 --> 00:06:18,283
 los sinápsidos.
 
-78
-00:05:52,183 --> 00:05:57,747
+93
+00:06:19,273 --> 00:06:24,484
 Te dije que mandaban los sinápsidos.
 ¿Qué es un sinápsido? Un animal con
 
-79
-00:05:57,787 --> 00:06:01,708
+94
+00:06:24,524 --> 00:06:28,194
 una sola ventana detrás de cada ojo,
 en el cráneo.
 
-80
-00:06:02,048 --> 00:06:07,357
+95
+00:06:28,534 --> 00:06:33,318
 Los reptiles, los dinosaurios y las
 aves tienen otras ventanas. Nosotros,
 
-81
-00:06:07,397 --> 00:06:12,213
+96
+00:06:33,358 --> 00:06:37,698
 los mamíferos, tenemos una. Esa es
 nuestra firma desde hace más de
 
-82
-00:06:12,253 --> 00:06:14,535
+97
+00:06:37,738 --> 00:06:39,793
 trescientos millones de años.
 
-83
-00:06:14,875 --> 00:06:20,202
+98
+00:06:40,133 --> 00:06:44,917
 Ojo: el Dimetrodon, el de la vela en
 el lomo, tampoco es un dinosaurio. Es
 
-84
-00:06:20,242 --> 00:06:25,498
+99
+00:06:44,957 --> 00:06:49,678
 un sinápsido, y vivió muchísimo antes,
 veinte o cuarenta millones de años
 
-85
-00:06:25,538 --> 00:06:30,168
+100
+00:06:49,718 --> 00:06:53,875
 antes de Vetusodon. Mucho más pariente
 tuyo que de un cocodrilo.
 
-86
-00:06:30,508 --> 00:06:35,309
+101
+00:06:54,215 --> 00:06:58,485
 Dicho de otra forma: antes de que los
 reptiles gobernaran el mundo, ya
 
-87
-00:06:35,349 --> 00:06:37,099
+102
+00:06:58,525 --> 00:07:00,079
 gobernaba nuestra rama.
 
-88
-00:06:38,089 --> 00:06:41,444
+103
+00:07:01,069 --> 00:07:03,941
 La pregunta incómoda: ¿tenía pelo?
 
-89
-00:06:41,784 --> 00:06:47,085
+104
+00:07:04,281 --> 00:07:09,016
 Nadie lo sabe. No hay un solo fósil de
 Vetusodon que conserve la piel. El
 
-90
-00:06:47,125 --> 00:06:52,356
+105
+00:07:09,056 --> 00:07:13,728
 pelo más antiguo que se ve claro es de
 mamíferos del Jurásico, muchísimo
 
-91
-00:06:52,396 --> 00:06:53,199
+106
+00:07:13,768 --> 00:07:14,482
 después.
 
-92
-00:06:53,539 --> 00:06:58,303
+107
+00:07:14,822 --> 00:07:19,046
 Algunos estudios sugieren que ciertos
 sinápsidos de la época ya eran más
 
-93
-00:06:58,343 --> 00:07:03,172
+108
+00:07:19,086 --> 00:07:23,366
 activos, quizás más calientes. Pero
 eso es una hipótesis, no un hallazgo.
 
-94
-00:07:03,512 --> 00:07:08,631
+109
+00:07:23,706 --> 00:07:28,275
 Así que la versión con pelusa que ves
 es una suposición con buena cara. Si
 
-95
-00:07:08,671 --> 00:07:11,780
+110
+00:07:28,315 --> 00:07:31,089
 aparece una piel fósil, reeditamos el
 video.
 
-96
-00:07:12,770 --> 00:07:18,063
+111
+00:07:32,079 --> 00:07:36,457
+Aunque, a favor de la pelusa, hay una
+pista curiosa. En rocas rusas del
+
+112
+00:07:36,497 --> 00:07:40,576
+Pérmico tardío aparecieron cacas
+fosilizadas, coprolitos, con unas
+
+113
+00:07:40,616 --> 00:07:42,845
+fibritas huecas que parecen pelos.
+
+114
+00:07:43,185 --> 00:07:49,052
+Sí: la prueba más antigua es caca. La
+ciencia, a veces, no tiene glamour. Y
+
+115
+00:07:49,092 --> 00:07:52,839
+ojo, el autor mismo dice «posible»: se
+discute.
+
+116
+00:07:53,179 --> 00:07:57,509
+Y después está la leche. Una hipótesis
+muy bien armada, del biólogo Olav
+
+117
+00:07:57,549 --> 00:08:01,530
+Oftedal, dice que las glándulas
+mamarias vienen de glándulas de la
+
+118
+00:08:01,570 --> 00:08:05,726
+piel, ligadas a los folículos del
+pelo. Primero servían para mantener
+
+119
+00:08:05,766 --> 00:08:08,115
+húmedos los huevos de cáscara blanda.
+
+120
+00:08:08,455 --> 00:08:13,348
+O sea que la leche es más vieja que
+los mamíferos. Cuando tu gato amasa la
+
+121
+00:08:13,388 --> 00:08:18,281
+frazada con las patitas, repite lo que
+hace una cría contra la panza de la
+
+122
+00:08:18,321 --> 00:08:23,086
+madre para que salga la leche. Un
+gesto que, en su versión básica, puede
+
+123
+00:08:23,126 --> 00:08:27,379
+tener más de doscientos millones de
+años. Inferencia, no prueba.
+
+124
+00:08:28,369 --> 00:08:33,143
 Un animal así se guiaba más por la
 nariz que por los ojos. Y acá hay un
 
-97
-00:07:18,103 --> 00:07:19,720
+125
+00:08:33,183 --> 00:08:34,639
 detalle fascinante.
 
-98
-00:07:20,060 --> 00:07:24,877
+126
+00:08:34,979 --> 00:08:39,344
 En los cinodontes más antiguos no
 había paladar secundario: ese techo de
 
-99
-00:07:24,917 --> 00:07:29,604
+127
+00:08:39,384 --> 00:08:43,632
 hueso que separa la boca de la nariz,
 para respirar mientras masticás.
 
-100
-00:07:29,944 --> 00:07:34,933
+128
+00:08:43,972 --> 00:08:48,491
 En Vetusodon, la parte de atrás del
 paladar está casi cerrada, y la de
 
-101
-00:07:34,973 --> 00:07:39,342
+129
+00:08:48,531 --> 00:08:52,488
 adelante, abierta. Los investigadores
 esperaban lo contrario.
 
-102
-00:07:39,682 --> 00:07:45,179
+130
+00:08:52,828 --> 00:08:57,657
 Es una casa con el techo terminado en
 el fondo y el frente todavía sin
 
-103
-00:07:45,219 --> 00:07:48,365
+131
+00:08:57,697 --> 00:09:00,458
 hacer. Algo se estaba construyendo
 ahí.
 
-104
-00:07:49,355 --> 00:07:54,835
+132
+00:09:01,448 --> 00:09:06,462
+Pensá en tu perro en la vereda. No
+mira: huele. Un perro puede tener
+
+133
+00:09:06,502 --> 00:09:11,375
+hasta trescientos millones de
+receptores olfativos. Vos, unos seis
+
+134
+00:09:11,415 --> 00:09:12,300
+millones.
+
+135
+00:09:12,640 --> 00:09:17,156
+Según el cálculo, su nariz es decenas
+de miles de veces más fina que la
+
+136
+00:09:17,196 --> 00:09:19,988
+tuya. Por eso lee la vereda como un
+diario.
+
+137
+00:09:20,328 --> 00:09:24,392
+De Vetusodon no sabemos cuántos
+receptores tenía. Pero un hocico
+
+138
+00:09:24,432 --> 00:09:29,046
+ancho, un paladar a medio cerrar y esa
+tendencia a ir con el hocico en la
+
+139
+00:09:29,086 --> 00:09:32,660
+tierra sugieren un animal de nariz.
+Hipótesis, otra vez.
+
+140
+00:09:33,000 --> 00:09:37,715
+Imaginá al gordo pelusón siguiendo el
+rastro de una cucaracha con el hocico
+
+141
+00:09:37,755 --> 00:09:41,068
+pegado al suelo, tan concentrado que
+ni te registra.
+
+142
+00:09:42,058 --> 00:09:47,038
 ¿Qué comía? Misterio con pistas.
 Dientes de adelante grandes, de atrás
 
-105
-00:07:54,875 --> 00:07:59,146
+143
+00:09:47,078 --> 00:09:50,958
 simples: algo de carne, algo de
 bichos, quizás raíces.
 
-106
-00:07:59,486 --> 00:08:04,490
+144
+00:09:51,298 --> 00:09:55,742
 Eso opina Abdala. Es una inferencia
 razonable, pero nadie encontró un
 
-107
-00:08:04,530 --> 00:08:07,082
+145
+00:09:55,782 --> 00:09:58,047
 estómago con el almuerzo adentro.
 
-108
-00:08:07,422 --> 00:08:12,039
+146
+00:09:58,387 --> 00:10:02,558
 Lo que sí había: cucarachas,
 escarabajos, libélulas primitivas,
 
-109
-00:08:12,079 --> 00:08:16,838
+147
+00:10:02,598 --> 00:10:06,896
 anfibios. Una cadena alimentaria
 completa en un valle sin flores.
 
-110
-00:08:17,828 --> 00:08:22,111
+148
+00:10:07,886 --> 00:10:11,737
 Del otro lado del río, una manada
 enorme de herbívoros: los
 
-111
-00:08:22,151 --> 00:08:27,480
+149
+00:10:11,777 --> 00:10:16,569
 dicinodontes. Sinápsidos también, con
 un pico sin dientes y dos colmillos.
 
-112
-00:08:27,820 --> 00:08:32,806
+150
+00:10:16,909 --> 00:10:21,564
 Eran tan abundantes que mandaban en el
 valle. Algunos del tamaño de una
 
-113
-00:08:32,846 --> 00:08:35,047
+151
+00:10:21,604 --> 00:10:23,657
 oveja, otros del de una vaca.
 
-114
-00:08:35,387 --> 00:08:39,969
+152
+00:10:23,997 --> 00:10:27,994
 Si el Karoo hubiera tenido ganado,
 hubieran sido ellos. Y Vetusodon, el
 
-115
-00:08:40,009 --> 00:08:42,467
+153
+00:10:28,034 --> 00:10:30,176
 vecino que miraba el campo de lejos.
 
-116
-00:08:43,457 --> 00:08:48,206
+154
+00:10:31,166 --> 00:10:35,541
 Al lado vive un Diictodon, que cava
 como un campeón. Era tan común que
 
-117
-00:08:48,246 --> 00:08:52,799
+155
+00:10:35,581 --> 00:10:39,774
 casi la mitad de los fósiles de
 vertebrados de ese valle son suyos.
 
-118
-00:08:53,139 --> 00:08:57,719
+156
+00:10:40,114 --> 00:10:44,321
 Se encontraron madrigueras de hasta
 medio metro de profundidad para
 
-119
-00:08:57,759 --> 00:09:02,670
-escapar del calor. Y en una, crías en
-una cámara. Cuidado parental, hace
+157
+00:10:44,361 --> 00:10:48,325
+escapar del calor. Y en algunas,
+adultos con crías adentro. Los
 
-120
-00:09:02,710 --> 00:09:05,442
+158
+00:10:48,365 --> 00:10:51,662
+investigadores las interpretan como
+cámaras de cría.
+
+159
+00:10:52,002 --> 00:10:57,173
+Un estudio con escáner sugiere que los
+adultos eran machos. Si es así, hay un
+
+160
+00:10:57,213 --> 00:11:01,862
+papá cuidando a sus crías hace
 doscientos cincuenta millones de años.
 
-121
-00:09:05,782 --> 00:09:10,804
+161
+00:11:01,902 --> 00:11:04,533
+Ojo: es una interpretación tentativa.
+
+162
+00:11:04,873 --> 00:11:09,551
 Si el vecino tiene una casa fresca,
 ¿por qué el grande no iba a querer
 
-122
-00:09:10,844 --> 00:09:14,895
+163
+00:11:09,591 --> 00:11:13,364
 una? Pura inferencia: nadie vio a un
 Vetusodon con pala.
 
-123
-00:09:15,885 --> 00:09:21,540
+164
+00:11:14,354 --> 00:11:19,218
+Cuando hace calor, tu perro cava un
+pozo en el jardín y se tira adentro.
+
+165
+00:11:19,258 --> 00:11:24,122
+La tierra de abajo está más fresca que
+el aire. Eso no lo inventó él: es
+
+166
+00:11:24,162 --> 00:11:25,953
+sabiduría de madriguera.
+
+167
+00:11:26,293 --> 00:11:31,193
+Y antes de echarse, da vueltas. Se
+explica por sus parientes lobos: pisar
+
+168
+00:11:31,233 --> 00:11:36,262
+el pasto, espantar bichos, mirar para
+todos lados. Es un ritual heredado. Y
+
+169
+00:11:36,302 --> 00:11:38,472
+se acepta que no está probado.
+
+170
+00:11:38,812 --> 00:11:42,685
+Ahora imaginá a Vetusodon, con sus
+patas cortas y esas garras de
+
+171
+00:11:42,725 --> 00:11:47,356
+escarbar: raspa, gira una vez, otra, y
+se deja caer en la fosa fresca, con el
+
+172
+00:11:47,396 --> 00:11:48,933
+hocico sobre las patas.
+
+173
+00:11:49,273 --> 00:11:53,855
+Ciencia dura: acá no hay ni una sola
+evidencia. Pero si tuviera que
+
+174
+00:11:53,895 --> 00:11:55,770
+apostar, apuesto al giro.
+
+175
+00:11:56,760 --> 00:12:01,955
 ¿Vivían en grupo? No hay pruebas. Con
 cuatro fósiles, ni siquiera sabemos
 
-124
-00:09:21,580 --> 00:09:24,613
+176
+00:12:01,995 --> 00:12:04,779
 cuántos había por kilómetro cuadrado.
 
-125
-00:09:24,953 --> 00:09:30,364
+177
+00:12:05,119 --> 00:12:09,845
 Lo que sigue es reconstrucción pura.
 Imaginá una reunión de consorcio donde
 
-126
-00:09:30,404 --> 00:09:34,907
+178
+00:12:09,885 --> 00:12:13,817
 nadie sabe de qué se trata: tres
 adultos, tres opiniones y una
 
-127
-00:09:34,947 --> 00:09:36,584
+179
+00:12:13,857 --> 00:12:15,283
 cucaracha sin dueño.
 
-128
-00:09:36,924 --> 00:09:42,429
+180
+00:12:15,623 --> 00:12:20,478
 Se pelean por la cucaracha. La
 anatomía permite la pelea; el motivo
 
-129
-00:09:42,469 --> 00:09:47,658
+181
+00:12:20,518 --> 00:12:25,094
 lo inventamos nosotros. La cucaracha,
 que sabe todo, se escapa.
 
-130
-00:09:48,648 --> 00:09:53,921
+182
+00:12:26,084 --> 00:12:31,972
+La pregunta más tierna de todo el
+video: ¿jugaban? Respuesta corta: el
+
+183
+00:12:32,012 --> 00:12:34,083
+juego no deja fósiles.
+
+184
+00:12:34,423 --> 00:12:39,606
+Lo que sí sabemos es que hoy juegan
+sobre todo los mamíferos, y unas pocas
+
+185
+00:12:39,646 --> 00:12:44,694
+aves y reptiles. Tu gato y una hojita
+seca: una cacería en miniatura. Tu
+
+186
+00:12:44,734 --> 00:12:47,814
+perro y una pelota: lo mismo, con
+ladridos.
+
+187
+00:12:48,154 --> 00:12:52,965
+Entonces, hipótesis: si el juego ya
+existía, no me sorprende. Un gordo
+
+188
+00:12:53,005 --> 00:12:57,750
+pelusón, una pelusa de esporas
+flotando en el aire, y un salto que no
+
+189
+00:12:57,790 --> 00:13:00,209
+llega. Otro salto. Y un tropezón.
+
+190
+00:13:00,549 --> 00:13:05,686
+Nadie va a poder demostrarlo. Pero si
+tu perro persigue una pelusa, mirá
+
+191
+00:13:05,726 --> 00:13:09,827
+cómo se divierte. A lo mejor eso viene
+de muy, muy lejos.
+
+192
+00:13:10,817 --> 00:13:15,650
 ¿Cómo era un día ahí? Empezaba con
 frío, porque estaban muy al sur, y las
 
-131
-00:09:53,961 --> 00:09:57,417
+193
+00:13:15,690 --> 00:13:18,856
 rocas dicen que había estaciones bien
 marcadas.
 
-132
-00:09:57,757 --> 00:10:02,865
+194
+00:13:19,196 --> 00:13:23,773
 Al mediodía el aire temblaba por el
 calor, y los animales buscaban sombra,
 
-133
-00:10:02,905 --> 00:10:07,611
+195
+00:13:23,813 --> 00:13:28,031
 agua o un buen pozo. Los ríos
 cambiaban de curso con cada temporada.
 
-134
-00:10:07,951 --> 00:10:12,911
+196
+00:13:28,371 --> 00:13:32,790
 De noche, el cielo era oscuro de
 verdad. Sin ciudades, sin humo, sin
 
-135
-00:10:12,951 --> 00:10:16,996
+197
+00:13:32,830 --> 00:13:37,123
 luces. Una cantidad de estrellas que
-hoy casi no vemos.
+hoy casi no vemos. Y un bicho
 
-136
-00:10:17,336 --> 00:10:23,082
+198
+00:13:37,163 --> 00:13:41,644
+enroscado, con la cola sobre el
+hocico, como tu gato en invierno: así
+
+199
+00:13:41,684 --> 00:13:43,968
+se conserva calor. Pura analogía.
+
+200
+00:13:44,308 --> 00:13:49,703
 Y de fondo, un zumbido constante:
 insectos, viento, ramas. Una orquesta
 
-137
-00:10:23,122 --> 00:10:24,411
+201
+00:13:49,743 --> 00:13:50,951
 sin cantores.
 
-138
-00:10:25,401 --> 00:10:29,909
+202
+00:13:51,941 --> 00:13:56,111
 Hoy, para ir de Sudáfrica a la
 Antártida, necesitás un barco y un
 
-139
-00:10:29,949 --> 00:10:33,387
+203
+00:13:56,151 --> 00:13:59,330
 buen abrigo. En esa época, se podía ir
 caminando.
 
-140
-00:10:33,727 --> 00:10:38,062
+204
+00:13:59,670 --> 00:14:03,644
 Los mismos fósiles de plantas y
 animales aparecen en Sudáfrica, en la
 
-141
-00:10:38,102 --> 00:10:42,134
+205
+00:14:03,684 --> 00:14:07,379
 India, en la Antártida y en
 Sudamérica: un mismo bicho repartido
 
-142
-00:10:42,174 --> 00:10:45,415
+206
+00:14:07,419 --> 00:14:10,390
 en continentes que hoy están a miles
 de kilómetros.
 
-143
-00:10:45,755 --> 00:10:50,447
+207
+00:14:10,730 --> 00:14:14,958
 Fue una de las pruebas más fuertes de
 que los continentes se mueven. Y de
 
-144
-00:10:50,487 --> 00:10:54,121
+208
+00:14:14,998 --> 00:14:18,272
 que Vetusodon vivía en un mundo sin
 océanos en el medio.
 
-145
-00:10:55,111 --> 00:10:57,694
+209
+00:14:19,262 --> 00:14:21,696
 Pero este valle tiene un dueño.
 
-146
-00:10:58,034 --> 00:11:04,040
+210
+00:14:22,036 --> 00:14:27,415
 Un gorgonopsio: un sinápsido carnívoro
 con caninos como sables. Podía abrir
 
-147
-00:11:04,080 --> 00:11:09,233
+211
+00:14:27,455 --> 00:14:32,070
 la boca más allá de noventa grados. El
 más grande que conocemos,
 
-148
-00:11:09,273 --> 00:11:12,644
+212
+00:14:32,110 --> 00:14:35,127
 Inostrancevia, medía tres metros y
 medio.
 
-149
-00:11:12,984 --> 00:11:17,219
+213
+00:14:35,467 --> 00:14:39,381
 Para un bicho de dieciocho centímetros
 de cráneo, una boca que se abre
 
-150
-00:11:17,259 --> 00:11:19,503
+214
+00:14:39,421 --> 00:14:41,493
 noventa grados es una mala noticia.
 
-151
-00:11:19,843 --> 00:11:26,748
+215
+00:14:41,833 --> 00:14:47,895
 Vetusodon huele. Vetusodon entiende. Y
 no tiene sables ni garras de cazador.
 
-152
-00:11:26,788 --> 00:11:31,407
+216
+00:14:47,935 --> 00:14:51,988
 Tiene patas cortas y un buen lugar
 adonde meterse.
 
-153
-00:11:32,397 --> 00:11:38,415
+217
+00:14:52,978 --> 00:14:58,262
 Corre. Se esconde. Es lo único que
 puede hacer un gordo pelusón contra un
 
-154
-00:11:38,455 --> 00:11:39,212
+218
+00:14:58,302 --> 00:14:58,962
 sable.
 
-155
-00:11:39,552 --> 00:11:42,879
+219
+00:14:59,302 --> 00:15:02,400
 El gorgonopsio raspa la tierra, se
 cansa y se va.
 
-156
-00:11:43,219 --> 00:11:48,488
+220
+00:15:02,740 --> 00:15:07,421
 Esta escena no está demostrada. Es lo
 que dice la lógica: si tenés patas
 
-157
-00:11:48,528 --> 00:11:52,947
+221
+00:15:07,461 --> 00:15:11,386
 cortas y garras para escarbar, el
 refugio es tu mejor amigo.
 
-158
-00:11:53,937 --> 00:11:59,300
+222
+00:15:12,376 --> 00:15:17,080
 Ahora, la parte que más me gusta. En
 Vetusodon, el hueso de adelante de la
 
-159
-00:11:59,340 --> 00:12:04,564
+223
+00:15:17,120 --> 00:15:21,701
 mandíbula, el dentario, es grande. Y
 los de atrás son chicos. Más chicos
 
-160
-00:12:04,604 --> 00:12:07,160
+224
+00:15:21,741 --> 00:15:23,981
 que en los cinodontes más viejos.
 
-161
-00:12:07,500 --> 00:12:12,444
+225
+00:15:24,321 --> 00:15:28,799
 Esos huesitos de atrás son la clave de
 todo. Gaetano, otro investigador del
 
-162
-00:12:12,484 --> 00:12:16,661
+226
+00:15:28,839 --> 00:15:32,622
 CONICET en el equipo, explica para qué
 sirven en los mamíferos.
 
-163
-00:12:17,001 --> 00:12:22,379
+227
+00:15:32,962 --> 00:15:37,770
 No te lo voy a decir ahora. Es lo
 mejor que tengo, y lo voy a guardar
 
-164
-00:12:22,419 --> 00:12:23,733
+228
+00:15:37,810 --> 00:15:38,982
 para el final.
 
-165
-00:12:24,723 --> 00:12:29,420
+229
+00:15:39,972 --> 00:15:44,160
 Richard Owen conoció el Karoo sin
 pisarlo. En mil ochocientos cuarenta y
 
-166
-00:12:29,460 --> 00:12:34,030
+230
+00:15:44,200 --> 00:15:48,276
 cinco describió el Dicynodon con
 cráneos que le mandó un geólogo desde
 
-167
-00:12:34,070 --> 00:12:34,788
+231
+00:15:48,315 --> 00:15:48,952
 el Cabo.
 
-168
-00:12:35,128 --> 00:12:40,291
+232
+00:15:49,292 --> 00:15:54,026
 En mil ochocientos sesenta y uno le
 puso nombre a los cinodontes: dientes
 
-169
-00:12:40,331 --> 00:12:45,632
+233
+00:15:54,066 --> 00:15:58,925
 de perro. Y en mil ochocientos setenta
 y seis catalogó los reptiles fósiles
 
-170
-00:12:45,672 --> 00:12:48,165
+234
+00:15:58,965 --> 00:16:01,249
 de Sudáfrica del Museo Británico.
 
-171
-00:12:48,505 --> 00:12:54,045
+235
+00:16:01,589 --> 00:16:06,398
 Para Owen, todos eran reptiles. No se
 le puede reprochar: nadie sabía
 
-172
-00:12:54,085 --> 00:12:57,145
+236
+00:16:06,438 --> 00:16:09,092
 todavía que había una rama distinta.
 
-173
-00:12:58,135 --> 00:13:02,946
+237
+00:16:10,082 --> 00:16:14,537
 Owen fue un anatomista descomunal.
 Inventó la palabra Dinosauria e
 
-174
-00:13:02,986 --> 00:13:06,531
+238
+00:16:14,577 --> 00:16:17,859
 impulsó el Museo de Historia Natural
 de Londres.
 
-175
-00:13:06,871 --> 00:13:11,753
+239
+00:16:18,199 --> 00:16:22,395
 Pero también fue rival de Darwin y de
 Huxley. Se peleó con Huxley por una
 
-176
-00:13:11,793 --> 00:13:16,027
+240
+00:16:22,435 --> 00:16:26,074
 estructura del cerebro, el hipocampo
 menor, y perdió esa pelea.
 
-177
-00:13:16,367 --> 00:13:22,560
+241
+00:16:26,414 --> 00:16:32,450
 De estos bichos, Darwin nunca habló.
 Owen sí. Aunque sea para clasificarlos
 
-178
-00:13:22,600 --> 00:13:23,199
+242
+00:16:32,490 --> 00:16:33,073
 mal.
 
-179
-00:13:24,189 --> 00:13:29,567
+243
+00:16:34,063 --> 00:16:38,881
 Un juego. ¿Qué pasaría si Vetusodon
 viviera hoy, en tu casa? Primero,
 
-180
-00:13:29,607 --> 00:13:33,329
+244
+00:16:38,921 --> 00:16:42,255
 sería el terror de las cucarachas de
 la cocina.
 
-181
-00:13:33,669 --> 00:13:39,076
+245
+00:16:42,595 --> 00:16:47,464
 Segundo, no le interesaría el pasto
 del patio, porque no existía cuando él
 
-182
-00:13:39,116 --> 00:13:41,976
+246
+00:16:47,504 --> 00:16:50,078
 vivió. Ni los pájaros. Ni las flores.
 
-183
-00:13:42,316 --> 00:13:47,816
+247
+00:16:50,418 --> 00:16:54,863
 Tercero, seguramente se llevaría mal
-con tu perro. Y cuarto, se escondería
+con tu perro. Y cuarto, amasaría el
 
-184
-00:13:47,856 --> 00:13:51,630
-debajo de la cama. Por instinto, no
-por vergüenza.
+248
+00:16:54,903 --> 00:16:58,930
+sillón, giraría tres veces y se
+escondería debajo de la cama. Por
 
-185
-00:13:51,970 --> 00:13:57,045
+249
+00:16:58,970 --> 00:17:00,784
+instinto, no por vergüenza.
+
+250
+00:17:01,124 --> 00:17:05,431
 Es un juego, claro. Pero sirve para
 ver algo: el mundo que conocía no
 
-186
-00:13:57,085 --> 00:14:00,028
+251
+00:17:05,471 --> 00:17:07,967
 tenía casi nada de lo que hoy te
 rodea.
 
-187
-00:14:01,018 --> 00:14:05,740
+252
+00:17:08,957 --> 00:17:13,381
 Sabemos que tenía dientes
 diferenciados: incisivos, caninos,
 
-188
-00:14:05,780 --> 00:14:11,635
+253
+00:17:13,421 --> 00:17:18,907
 postcaninos. Como vos. Los reptiles,
 en general, tenían una fila de dientes
 
-189
-00:14:11,675 --> 00:14:13,147
+254
+00:17:18,947 --> 00:17:20,324
 todos parecidos.
 
-190
-00:14:13,487 --> 00:14:18,422
+255
+00:17:20,664 --> 00:17:25,140
 Sabemos que tenía ventanas enormes
 detrás de los ojos, por donde pasaban
 
-191
-00:14:18,462 --> 00:14:23,331
+256
+00:17:25,180 --> 00:17:29,595
 los músculos de la mordida. Cuanto más
 grande la ventana, más fuerte el
 
-192
-00:14:23,371 --> 00:14:26,781
+257
+00:17:29,635 --> 00:17:32,726
 mordisco: un hocico serio en un cuerpo
 simpático.
 
-193
-00:14:27,121 --> 00:14:32,434
+258
+00:17:33,066 --> 00:17:37,840
 Y sabemos que sus parientes ya iban
 camino al calor propio. De Vetusodon
 
-194
-00:14:32,474 --> 00:14:37,929
+259
+00:17:37,880 --> 00:17:42,782
 específicamente, no hay estudios. En
 paleontología, lo que falta suele ser
 
-195
-00:14:37,969 --> 00:14:39,571
+260
+00:17:42,822 --> 00:17:44,258
 lo más interesante.
 
-196
-00:14:40,561 --> 00:14:46,860
+261
+00:17:45,248 --> 00:17:50,728
 Un dato general, para cambiar de aire.
 A estos animales se los llamaba antes
 
-197
-00:14:46,900 --> 00:14:51,996
+262
+00:17:50,768 --> 00:17:55,199
 «reptiles mamiferoides». Es un nombre
 malo: no eran reptiles.
 
-198
-00:14:52,336 --> 00:14:57,701
+263
+00:17:55,539 --> 00:18:00,363
 Eran sinápsidos. Nuestra rama. Hoy se
 los llama parientes de los mamíferos,
 
-199
-00:14:57,741 --> 00:15:00,819
+264
+00:18:00,403 --> 00:18:03,169
 según qué tan prolijo sea el
 paleontólogo.
 
-200
-00:15:01,159 --> 00:15:06,142
+265
+00:18:03,509 --> 00:18:08,008
 Si te gusta ver cómo se corrigen estas
 cosas en tiempo real, suscribite al
 
-201
-00:15:06,182 --> 00:15:09,338
+266
+00:18:08,048 --> 00:18:10,897
 canal. Es gratis, y la mascota te lo
 agradece.
 
-202
-00:15:28,678 --> 00:15:30,200
+267
+00:18:30,237 --> 00:18:31,586
 Seguimos.
 
-203
-00:15:31,190 --> 00:15:37,277
+268
+00:18:32,576 --> 00:18:38,011
 Un detalle importante: Vetusodon no
 era el único cinodonte del valle. Al
 
-204
-00:15:37,317 --> 00:15:41,443
+269
+00:18:38,051 --> 00:18:41,734
 menos otras cuatro especies vivían en
 esa época.
 
-205
-00:15:41,783 --> 00:15:46,802
+270
+00:18:42,074 --> 00:18:46,594
 Y, en realidad, ni siquiera es el
 famoso antepasado de los mamíferos.
 
-206
-00:15:46,842 --> 00:15:49,824
+271
+00:18:46,634 --> 00:18:49,318
 Esa historia tiene muchos
 protagonistas.
 
-207
-00:15:50,164 --> 00:15:54,031
+272
+00:18:49,658 --> 00:18:53,269
 Más adelante en el tiempo aparecen
 Thrinaxodon, Cynognathus y
 
-208
-00:15:54,071 --> 00:15:58,488
+273
+00:18:53,309 --> 00:18:57,433
 Probainognathus, que se encontró en La
 Rioja, acá nomás, en Argentina.
 
-209
-00:15:58,828 --> 00:16:03,676
+274
+00:18:57,773 --> 00:19:02,120
 Si te interesa alguno de ellos, o
 algún otro bicho de esta época, dejalo
 
-210
-00:16:03,716 --> 00:16:07,978
+275
+00:19:02,160 --> 00:19:05,980
 en los comentarios. Lo tenemos en
 cuenta para el próximo video.
 
-211
-00:16:08,968 --> 00:16:14,546
+276
+00:19:06,970 --> 00:19:11,973
 Mientras tanto, otros cinodontes del
 valle vivían a su manera: más chicos,
 
-212
-00:16:14,586 --> 00:16:20,310
+277
+00:19:12,013 --> 00:19:17,147
 más ágiles, más discretos. Cynosaurus,
 Nanictosaurus. Nombres difíciles para
 
-213
-00:16:20,349 --> 00:16:22,936
+278
+00:19:17,187 --> 00:19:19,505
 animales del tamaño de una rata.
 
-214
-00:16:23,276 --> 00:16:29,379
+279
+00:19:19,845 --> 00:19:25,600
 Para ellos, un Vetusodon era como una
 pared con patas. No era mala persona.
 
-215
-00:16:29,419 --> 00:16:31,190
+280
+00:19:25,640 --> 00:19:27,309
 Era solo una pared.
 
-216
-00:16:32,180 --> 00:16:37,738
+281
+00:19:28,299 --> 00:19:33,213
 Vetusodon vivió en una época que no se
 repitió. Y el valle empezaba a
 
-217
-00:16:37,778 --> 00:16:38,671
+282
+00:19:33,253 --> 00:19:34,039
 secarse.
 
-218
-00:16:39,011 --> 00:16:44,219
+283
+00:19:34,379 --> 00:19:38,997
 En la parte alta de las rocas del
 Karoo aparecen más arenas y ríos que
 
-219
-00:16:44,259 --> 00:16:49,396
+284
+00:19:39,037 --> 00:19:43,591
 cambian de curso. Los geólogos lo
 interpretan como señal de clima más
 
-220
-00:16:49,436 --> 00:16:52,703
+285
+00:19:43,631 --> 00:19:46,526
 seco. Algunos estudios discuten el
 detalle.
 
-221
-00:16:53,043 --> 00:16:56,577
+286
+00:19:46,866 --> 00:19:50,140
 La ciencia, cuando no está de acuerdo,
 es más divertida.
 
-222
-00:16:57,567 --> 00:17:02,360
+287
+00:19:51,130 --> 00:19:55,270
 Ahí aparece un vecino que va a hacerse
 famoso: Lystrosaurus.
 
-223
-00:17:02,700 --> 00:17:07,672
+288
+00:19:55,610 --> 00:20:00,042
 Un dicinodonte rechoncho, con dos
 colmillos, y con una habilidad que le
 
-224
-00:17:07,712 --> 00:17:10,720
+289
+00:20:00,082 --> 00:20:02,762
 va a salvar la vida: ser mediocre en
 todo.
 
-225
-00:17:11,060 --> 00:17:17,286
+290
+00:20:03,102 --> 00:20:08,785
 Vetusodon y Lystrosaurus se cruzan en
 el valle. Uno va a desaparecer. El
 
-226
-00:17:17,326 --> 00:17:19,959
+291
+00:20:08,825 --> 00:20:11,227
 otro va a heredar la Tierra.
 
-227
-00:17:20,949 --> 00:17:26,444
+292
+00:20:12,217 --> 00:20:17,281
 El calor sube. El agua baja. Los ríos
 se angostan.
 
-228
-00:17:26,784 --> 00:17:31,468
+293
+00:20:17,621 --> 00:20:22,003
 Lo que viene no es una sequía
 cualquiera. A miles de kilómetros, en
 
-229
-00:17:31,508 --> 00:17:35,045
+294
+00:20:22,043 --> 00:20:25,351
 lo que hoy es Siberia, la tierra se
 está abriendo.
 
-230
-00:17:36,035 --> 00:17:40,982
+295
+00:20:26,341 --> 00:20:30,762
 Pongamos números. La peor extinción de
 la historia.
 
-231
-00:17:41,322 --> 00:17:46,263
+296
+00:20:31,102 --> 00:20:35,687
 De las especies del mar, desaparecen
 entre ocho y nueve de cada diez, según
 
-232
-00:17:46,303 --> 00:17:50,925
+297
+00:20:35,727 --> 00:20:40,015
 quién cuente. De las familias de
 vertebrados terrestres, siete de cada
 
-233
-00:17:50,965 --> 00:17:55,076
+298
+00:20:40,055 --> 00:20:43,869
 diez. Y más del ochenta por ciento de
 los géneros de insectos.
 
-234
-00:17:55,416 --> 00:18:00,974
+299
+00:20:44,209 --> 00:20:49,081
 Si viajás en un colectivo con diez
 familias de bichos, bajan siete. Y no
 
-235
-00:18:01,014 --> 00:18:02,467
+300
+00:20:49,121 --> 00:20:50,391
 es la hora pico.
 
-236
-00:18:03,457 --> 00:18:08,279
+301
+00:20:51,381 --> 00:20:55,809
 Las Trampas Siberianas. Durante
 cientos de miles de años, la tierra
 
-237
-00:18:08,319 --> 00:18:13,210
+302
+00:20:55,849 --> 00:21:00,341
 escupe lava. Entre dos y siete
 millones de kilómetros cúbicos, según
 
-238
-00:18:13,250 --> 00:18:14,252
+303
+00:21:00,381 --> 00:21:01,298
 el cálculo.
 
-239
-00:18:14,592 --> 00:18:19,555
+304
+00:21:01,638 --> 00:21:06,014
 Con tres millones, taparías toda la
 Argentina con más de un kilómetro de
 
-240
-00:18:19,595 --> 00:18:22,090
+305
+00:21:06,054 --> 00:21:08,251
 lava. De Jujuy a Tierra del Fuego.
 
-241
-00:18:22,430 --> 00:18:26,957
+306
+00:21:08,591 --> 00:21:12,729
 Y con la lava, gases: dióxido de
 carbono, azufre, metano. Las aguas
 
-242
-00:18:26,997 --> 00:18:32,176
+307
+00:21:12,769 --> 00:21:17,503
 tropicales del mar se calentaron entre
 seis y ocho grados, según los isótopos
 
-243
-00:18:32,216 --> 00:18:36,808
+308
+00:21:17,543 --> 00:21:21,741
 guardados en unos dientecitos marinos
 llamados conodontes. Cuál vino
 
-244
-00:18:36,848 --> 00:18:40,266
+309
+00:21:21,781 --> 00:21:24,904
 primero, la muerte o el calor, todavía
 se discute.
 
-245
-00:18:40,606 --> 00:18:45,638
+310
+00:21:25,244 --> 00:21:29,851
 Para un animal, eso es un cambio de
 clima. Para el Karoo, es el final.
 
-246
-00:18:46,628 --> 00:18:51,639
+311
+00:21:30,841 --> 00:21:35,381
 Cuando mueren los bosques, algo se
 alegra: los hongos. En esos años de
 
-247
-00:18:51,679 --> 00:18:56,551
+312
+00:21:35,421 --> 00:21:39,835
 colapso, algunos registros muestran un
 pico de esporas en las rocas.
 
-248
-00:18:56,891 --> 00:19:01,551
+313
+00:21:40,175 --> 00:21:44,432
 Hay discusión sobre si fueron
 realmente hongos o algas. Pero la
 
-249
-00:19:01,591 --> 00:19:06,678
+314
+00:21:44,472 --> 00:21:49,120
 imagen es potente: árboles caídos,
 ríos secos y moho por todos lados.
 
-250
-00:19:07,018 --> 00:19:10,858
+315
+00:21:49,460 --> 00:21:52,982
 Un mundo que se pudre más rápido de lo
 que se reconstruye.
 
-251
-00:19:11,848 --> 00:19:17,588
+316
+00:21:53,972 --> 00:21:59,037
 Llegan las cenizas. Cae lluvia ácida.
 Las plantas se queman.
 
-252
-00:19:17,928 --> 00:19:23,525
+317
+00:21:59,377 --> 00:22:04,282
 Los herbívoros grandes se quedan sin
 comida. Los carnívoros grandes, sin
 
-253
-00:19:23,565 --> 00:19:26,983
+318
+00:22:04,322 --> 00:22:07,315
 herbívoros. Y los gorgonopsios
 desaparecen.
 
-254
-00:19:27,323 --> 00:19:32,767
+319
+00:22:07,655 --> 00:22:12,525
 Es el final de un mundo entero. Y el
 cielo, durante años, es del color de
 
-255
-00:19:32,807 --> 00:19:33,777
+320
+00:22:12,565 --> 00:22:13,429
 la ceniza.
 
-256
-00:19:34,767 --> 00:19:39,651
+321
+00:22:14,419 --> 00:22:18,708
 En el mar, la cosa era peor. Los
 trilobites, esos bichos con forma de
 
-257
-00:19:39,691 --> 00:19:44,575
+322
+00:22:18,748 --> 00:22:23,037
 cochinilla gigante, llevaban casi
 trescientos millones de años en los
 
-258
-00:19:44,615 --> 00:19:45,396
+323
+00:22:23,077 --> 00:22:23,759
 océanos.
 
-259
-00:19:45,736 --> 00:19:51,694
+324
+00:22:24,099 --> 00:22:29,536
 En esta extinción, se acabaron. Para
 siempre. Y con ellos, corales enteros,
 
-260
-00:19:51,734 --> 00:19:56,769
+325
+00:22:29,576 --> 00:22:34,170
 moluscos, peces. Zonas enormes del mar
 se quedaron sin oxígeno.
 
-261
-00:19:57,759 --> 00:20:03,351
+326
+00:22:35,160 --> 00:22:40,168
 ¿Y Vetusodon? Los fósiles de este
 momento se parecen a una foto movida:
 
-262
-00:20:03,391 --> 00:20:06,623
+327
+00:22:40,208 --> 00:22:43,102
 se ve que pasó algo, pero no el
 detalle.
 
-263
-00:20:06,963 --> 00:20:11,861
+328
+00:22:43,442 --> 00:22:47,810
 Abdala lo resume así: es el único
 cinodonte hallado en niveles tan
 
-264
-00:20:11,901 --> 00:20:13,865
+329
+00:22:47,850 --> 00:22:49,599
 cercanos a la extinción.
 
-265
-00:20:14,205 --> 00:20:19,864
+330
+00:22:49,939 --> 00:22:54,936
 Si cavaba, bajo tierra el aire es más
 fresco. Si no, quizás se escondió en
 
-266
-00:20:19,904 --> 00:20:25,118
+331
+00:22:54,976 --> 00:22:59,581
 grietas, en troncos caídos o cerca del
 agua. O quizás no sobrevivió.
 
-267
-00:20:25,458 --> 00:20:30,924
+332
+00:22:59,921 --> 00:23:04,785
 Lo más honesto que se puede decir es
 que el registro nos muestra a un
 
-268
-00:20:30,964 --> 00:20:36,889
+333
+00:23:04,825 --> 00:23:10,098
 animal grande, poco antes del final...
 y después, silencio. Y ese silencio,
 
-269
-00:20:36,929 --> 00:20:40,713
+334
+00:23:10,138 --> 00:23:13,504
 en ciencia, no es ausencia de dato. Es
 el dato.
 
-270
-00:20:41,703 --> 00:20:46,860
+335
+00:23:14,494 --> 00:23:19,157
 Después de la extinción, el mundo no
 se arregló de golpe. Tardó entre cinco
 
-271
-00:20:46,900 --> 00:20:49,658
+336
+00:23:19,197 --> 00:23:21,689
 y diez millones de años en
 recuperarse.
 
-272
-00:20:49,998 --> 00:20:54,804
+337
+00:23:22,029 --> 00:23:26,596
 Diez millones de años de ecosistemas
 pobres, con muy pocas especies
 
-273
-00:20:54,844 --> 00:20:59,235
+338
+00:23:26,636 --> 00:23:30,809
 repetidas por todas partes. Un mundo
 en reconstrucción lenta.
 
-274
-00:20:59,575 --> 00:21:04,553
+339
+00:23:31,149 --> 00:23:35,766
 Es lo que pasa cuando se rompe algo
 muy grande: no se arregla con un
 
-275
-00:21:04,593 --> 00:21:07,522
+340
+00:23:35,806 --> 00:23:38,521
 parche. Se arregla con tiempo, y
 mucho.
 
-276
-00:21:08,512 --> 00:21:12,894
+341
+00:23:39,511 --> 00:23:43,464
 Entre los sobrevivientes está
 Lystrosaurus. Un estudio reciente, con
 
-277
-00:21:12,934 --> 00:21:17,690
+342
+00:23:43,504 --> 00:23:47,795
 casi seiscientos fósiles de la cuenca
 del Karoo, calculó que ya era más de
 
-278
-00:21:17,730 --> 00:21:22,611
+343
+00:23:47,835 --> 00:23:52,238
 la mitad de los hallazgos antes de la
 extinción, y alrededor del setenta por
 
-279
-00:21:22,651 --> 00:21:23,794
+344
+00:23:52,278 --> 00:23:53,307
 ciento después.
 
-280
-00:21:24,134 --> 00:21:28,828
+345
+00:23:53,647 --> 00:23:58,043
 Y también sobreviven cinodontes
 pequeños. Thrinaxodon, que aparece en
 
-281
-00:21:28,868 --> 00:21:32,312
+346
+00:23:58,083 --> 00:24:01,308
 el Triásico temprano, es uno de los
 más conocidos.
 
-282
-00:21:32,652 --> 00:21:38,805
+347
+00:24:01,648 --> 00:24:06,207
+De Thrinaxodon hay una madriguera
+fósil que parece cuento: él, dormido
+
+348
+00:24:06,247 --> 00:24:10,490
+para pasar la sequía, y a su lado un
+anfibio herido que se coló a
+
+349
+00:24:10,530 --> 00:24:15,215
+refugiarse. Dos vecinos, una cueva y
+cero almuerzos. Eso también es vida
+
+350
+00:24:15,255 --> 00:24:17,546
+social, aunque sea de casualidad.
+
+351
+00:24:17,886 --> 00:24:23,180
 Vetusodon, en cambio, no vuelve a
 aparecer. Su rama se corta. Su
 
-283
-00:21:38,845 --> 00:21:40,284
+352
+00:24:23,220 --> 00:24:24,454
 familia, no.
 
-284
-00:21:41,274 --> 00:21:47,261
+353
+00:24:25,444 --> 00:24:30,623
 Importante: Vetusodon no es tu abuelo.
 Es un primo, de una rama cercana a la
 
-285
-00:21:47,301 --> 00:21:49,474
+354
+00:24:30,663 --> 00:24:32,539
 que llegó hasta nosotros.
 
-286
-00:21:49,814 --> 00:21:54,975
+355
+00:24:32,879 --> 00:24:37,569
 La ciencia discute dónde exactamente
 va en el árbol. Y eso, lejos de ser un
 
-287
-00:21:55,015 --> 00:21:57,976
+356
+00:24:37,609 --> 00:24:40,298
 problema, es lo que mantiene vivo el
 tema.
 
-288
-00:21:58,316 --> 00:22:02,828
+357
+00:24:40,638 --> 00:24:44,578
 La evolución hacia los mamíferos no
 fue una escalera. Fue un arbusto con
 
-289
-00:22:02,868 --> 00:22:07,563
+358
+00:24:44,618 --> 00:24:48,717
 ramas que crecieron, se cortaron y, a
 veces, se parecían demasiado a lo que
 
-290
-00:22:07,603 --> 00:22:08,291
+359
+00:24:48,757 --> 00:24:49,354
 vendría.
 
-291
-00:22:09,281 --> 00:22:14,179
+360
+00:24:50,344 --> 00:24:54,618
 Pensá en esto. Entre el último
 Vetusodon y los primeros mamíferos
 
-292
-00:22:14,219 --> 00:22:18,827
+361
+00:24:54,658 --> 00:24:58,679
 verdaderos pasaron unos treinta o
 cincuenta millones de años.
 
-293
-00:22:19,167 --> 00:22:24,285
+362
+00:24:59,019 --> 00:25:03,628
 Treinta millones de años de pequeños
 cambios. Un diente que se achica, un
 
-294
-00:22:24,325 --> 00:22:27,678
+363
+00:25:03,668 --> 00:25:06,687
 hueso que se acomoda, un paladar que
 se cierra.
 
-295
-00:22:28,018 --> 00:22:34,730
+364
+00:25:07,027 --> 00:25:12,775
 Nadie lo planeó. Nadie lo supo. Y hoy,
 cada vez que escuchás una canción,
 
-296
-00:22:34,770 --> 00:22:37,395
+365
+00:25:12,815 --> 00:25:15,060
 estás usando el resultado.
 
-297
-00:22:38,385 --> 00:22:43,976
+366
+00:25:16,050 --> 00:25:21,127
 Llegó el momento. Lo que te vengo
 guardando.
 
-298
-00:22:44,316 --> 00:22:48,656
+367
+00:25:21,467 --> 00:25:25,428
 En los primeros sinápsidos, la
 mandíbula de abajo tenía varios
 
-299
-00:22:48,696 --> 00:22:53,778
+368
+00:25:25,468 --> 00:25:30,106
 huesos. Dos de ellos, el articular y
 el cuadrado, eran la bisagra: lo que
 
-300
-00:22:53,818 --> 00:22:55,665
+369
+00:25:30,146 --> 00:25:31,829
 abría y cerraba la boca.
 
-301
-00:22:56,005 --> 00:23:01,884
+370
+00:25:32,169 --> 00:25:37,586
 Con los millones de años, en esta
 familia, la bisagra se mudó. Se armó
 
-302
-00:23:01,924 --> 00:23:07,235
+371
+00:25:37,626 --> 00:25:42,520
 una articulación nueva, y esos dos
 huesitos quedaron libres. Se
 
-303
-00:23:07,275 --> 00:23:10,073
+372
+00:25:42,560 --> 00:25:45,137
 achicaron. Y se fueron al oído.
 
-304
-00:23:10,413 --> 00:23:15,437
+373
+00:25:45,477 --> 00:25:49,928
 Hoy se llaman martillo y yunque. El
 tercero, el estribo, ya estaba ahí
 
-305
-00:23:15,477 --> 00:23:16,547
+374
+00:25:49,968 --> 00:25:50,912
 desde antes.
 
-306
-00:23:16,887 --> 00:23:21,431
+375
+00:25:51,252 --> 00:25:55,313
 Mientras escuchás mi voz, el sonido
 hace vibrar tu tímpano. El tímpano
 
-307
-00:23:21,471 --> 00:23:26,328
+376
+00:25:55,353 --> 00:25:59,695
 mueve el martillo, el martillo mueve
 el yunque, el yunque mueve el estribo,
 
-308
-00:23:26,368 --> 00:23:28,463
+377
+00:25:59,735 --> 00:26:01,605
 y el estribo llega al cerebro.
 
-309
-00:23:28,803 --> 00:23:33,829
+378
+00:26:01,945 --> 00:26:06,383
 Dos de esos huesos fueron la bisagra
 de una mandíbula, hace doscientos
 
-310
-00:23:33,869 --> 00:23:38,825
+379
+00:26:06,423 --> 00:26:10,800
 cincuenta millones de años. Estás
 escuchando con pedazos de un animal
 
-311
-00:23:38,865 --> 00:23:40,144
+380
+00:26:10,840 --> 00:26:11,965
 como Vetusodon.
 
-312
-00:23:41,134 --> 00:23:46,668
+381
+00:26:12,955 --> 00:26:17,974
 Mirá lo que viene de esa familia. De
 aquellos cinodontes nacieron los
 
-313
-00:23:46,708 --> 00:23:51,236
+382
+00:26:18,014 --> 00:26:22,119
 mamíferos. Hoy hay más de seis mil
 setecientas especies.
 
-314
-00:23:51,576 --> 00:23:56,509
+383
+00:26:22,459 --> 00:26:26,961
 Perros, murciélagos, ballenas,
 elefantes. Y vos. Todos con pelo,
 
-315
-00:23:56,549 --> 00:24:02,150
+384
+00:26:27,001 --> 00:26:32,114
 todos con leche, todos con un corazón
 que genera su propio calor. Y todos
 
-316
-00:24:02,190 --> 00:24:04,600
+385
+00:26:32,154 --> 00:26:34,351
 con esos huesitos en el oído.
 
-317
-00:24:04,940 --> 00:24:09,948
+386
+00:26:34,691 --> 00:26:39,210
 Es una herencia que no se ve: oír,
 masticar con cuidado, respirar
 
-318
-00:24:09,988 --> 00:24:11,507
+387
+00:26:39,250 --> 00:26:40,618
 mientras comemos.
 
-319
-00:24:12,497 --> 00:24:18,977
+388
+00:26:41,608 --> 00:26:47,664
 Y Vetusodon, en todo esto, no sabía
 nada. Nunca supo que su familia iba a
 
-320
-00:24:19,017 --> 00:24:20,779
+389
+00:26:47,704 --> 00:26:49,348
 cambiar el mundo.
 
-321
-00:24:21,119 --> 00:24:26,677
+390
+00:26:49,688 --> 00:26:54,808
 No supo que su mandíbula sería nuestro
 oído. No supo que dejaría un cajón de
 
-322
-00:24:26,717 --> 00:24:28,520
+391
+00:26:54,848 --> 00:26:56,506
 huesos y una pregunta.
 
-323
-00:24:28,860 --> 00:24:34,811
+392
+00:26:56,846 --> 00:27:02,136
 Fue, simplemente, un animal pequeño.
 Un pelusón. Que vivió su día, comió su
 
-324
-00:24:34,851 --> 00:24:39,112
+393
+00:27:02,176 --> 00:27:05,962
 cucaracha y murió sin saber todo lo
 que nos regalaba.
 
-325
-00:24:40,102 --> 00:24:46,592
+394
+00:27:06,952 --> 00:27:12,592
 Vetusodon elikhulu. El grande. El
 pariente. Un animal pequeño que nunca
 
-326
-00:24:46,632 --> 00:24:49,769
+395
+00:27:12,632 --> 00:27:15,355
 imaginó cuánto iba a significar.
 
-327
-00:24:50,109 --> 00:24:54,562
+396
+00:27:15,695 --> 00:27:19,689
 Si te interesan más criaturas de este
 período, podés ver alguno de estos
 
-328
-00:24:54,602 --> 00:24:57,857
+397
+00:27:19,729 --> 00:27:22,648
 videos para enterarte de más cosas
 sobre esta época.
 
-329
-00:24:58,197 --> 00:25:00,155
+398
+00:27:22,988 --> 00:27:24,743
 Nos vemos en el próximo.
 
