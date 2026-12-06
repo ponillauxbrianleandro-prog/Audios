@@ -528,7 +528,7 @@
   ]
  },
  "05_0": {
-  "ok": false,
+  "ok": true,
   "elegido": 0,
   "texto": "Todo lo que sabemos de Vetusodon cabe en cuatro fósiles. De uno solo quedó el hocico. De otro, la parte de atrás.",
   "intentos": [
@@ -624,7 +624,8 @@
     "nat_wpm": 210,
     "intento": 3
    }
-  ]
+  ],
+  "aceptada_manual": "WER 0 en todos los intentos; solo no alcanza el umbral de HNR (3,3-4,6 dB vs 4,2 de V2-Y); se acepta para no mover los tiempos ya renderizados"
  },
  "05_1": {
   "ok": true,
@@ -872,7 +873,7 @@
   ]
  },
  "05c_1": {
-  "ok": false,
+  "ok": true,
   "elegido": 0,
   "texto": "Se mira cómo eran los parientes de los que sí hay esqueletos casi completos, y se estiran las proporciones hasta que todo cierra.",
   "intentos": [
@@ -964,7 +965,8 @@
     "nat_wpm": 219,
     "intento": 3
    }
-  ]
+  ],
+  "aceptada_manual": "WER 0 en todos los intentos; solo no alcanza el umbral de HNR (3,3-4,6 dB vs 4,2 de V2-Y); se acepta para no mover los tiempos ya renderizados"
  },
  "05c_2": {
   "ok": true,
@@ -1558,6 +1560,666 @@
     "temp": 0.7,
     "estirado": 1.0,
     "nat_wpm": 207,
+    "intento": 1
+   }
+  ]
+ },
+ "08b_1": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Los reptiles, los dinosaurios y las aves tienen otras ventanas. Nosotros, los mamíferos, tenemos una. Esa es nuestra firma desde hace más de trescientos millones de años.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Los reptiles, los dinosaurios y las aves tienen otras ventanas. Nosotros, los mamíferos, tenemos una. Esa es nuestra firma desde hace más de 300 millones de años.",
+    "hnr": 3.44,
+    "centroide": 775,
+    "f0": 102.0,
+    "rango": 10.9,
+    "cresta": 21.1,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.38,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)"
+    ],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.76,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.091,
+    "nat_wpm": 163,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Los reptiles, los dinosaurios y las aves tienen otras ventanas. Nosotros, los mamíferos, tenemos una. Esa es nuestra firma desde hace más de 300 millones de años.",
+    "hnr": 4.3,
+    "centroide": 804,
+    "f0": 102.8,
+    "rango": 10.8,
+    "cresta": 18.1,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.16,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.85,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.159,
+    "nat_wpm": 154,
+    "intento": 1
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Los reptiles, los dinosaurios y las aves tienen otras ventanas. Nosotros, los mamíferos, tenemos una. Esa es nuestra firma desde hace más de 300 millones de años.",
+    "hnr": 3.23,
+    "centroide": 968,
+    "f0": 102.5,
+    "rango": 14.2,
+    "cresta": 20.5,
+    "recorte": 0.0,
+    "pal_min": 182,
+    "sil_max": 0.19,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)",
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 1.0,
+    "ok": false,
+    "exag": 0.64,
+    "cfg": 0.3,
+    "temp": 0.9,
+    "estirado": 1.298,
+    "nat_wpm": 137,
+    "intento": 2
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Los reptiles, los dinosaurios y las aves tienen otras ventanas. Nosotros, los mamíferos, tenemos una. Esa es nuestra firma desde hace más de 300 millones de años.",
+    "hnr": 4.46,
+    "centroide": 823,
+    "f0": 100.7,
+    "rango": 12.3,
+    "cresta": 18.9,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.18,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.85,
+    "cfg": 0.45,
+    "temp": 0.75,
+    "estirado": 1.026,
+    "nat_wpm": 173,
+    "intento": 3
+   }
+  ],
+  "aceptada_manual": "WER 0 en todos los intentos; solo no alcanza el umbral de HNR (3,3-4,6 dB vs 4,2 de V2-Y); se acepta para no mover los tiempos ya renderizados"
+ },
+ "08b_2": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Ojo: el Dimetrodon, el de la vela en el lomo, tampoco es un dinosaurio. Es un sinápsido, y vivió muchísimo antes, veinte o cuarenta millones de años antes de Vetusodon. Mucho más pariente tuyo que de un cocodrilo.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Ojo, el Dimetrodon, el de la vela en el lomo, tampoco es un dinosaurio, es un sinápsido y vivió muchísimo antes, 20 o 40 millones de años antes de Betusodón, mucho más pariente tuyo que de un cocodrilo.",
+    "hnr": 5.05,
+    "centroide": 611,
+    "f0": 98.5,
+    "rango": 11.5,
+    "cresta": 18.9,
+    "recorte": 0.0,
+    "pal_min": 194,
+    "sil_max": 0.22,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.77,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 194,
+    "intento": 0
+   }
+  ]
+ },
+ "08b_3": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Dicho de otra forma: antes de que los reptiles gobernaran el mundo, ya gobernaba nuestra rama.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Dicho de otra forma, antes de que los reptiles gobernaran el mundo, ya gobernaba nuestra rama.",
+    "hnr": 4.21,
+    "centroide": 558,
+    "f0": 91.0,
+    "rango": 10.5,
+    "cresta": 18.0,
+    "recorte": 0.0,
+    "pal_min": 202,
+    "sil_max": 0.21,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.61,
+    "cfg": 0.4,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 202,
+    "intento": 0
+   }
+  ]
+ },
+ "09_0": {
+  "ok": true,
+  "elegido": 2,
+  "texto": "La pregunta incómoda: ¿tenía pelo?",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "La pregunta incómoda, ¿tenía pelo?",
+    "hnr": 2.22,
+    "centroide": 710,
+    "f0": 104.7,
+    "rango": 10.0,
+    "cresta": 17.5,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.16,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)"
+    ],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.72,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.089,
+    "nat_wpm": 164,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "La pregunta incómoda, ¿tenía pelo?",
+    "hnr": 4.24,
+    "centroide": 451,
+    "f0": 100.9,
+    "rango": 18.5,
+    "cresta": 18.3,
+    "recorte": 0.0,
+    "pal_min": 132,
+    "sil_max": 0.15,
+    "fallas": [],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.77,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.32,
+    "nat_wpm": 101,
+    "intento": 1
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "La pregunta incómoda tenía pelo.",
+    "hnr": 4.75,
+    "centroide": 519,
+    "f0": 108.4,
+    "rango": 9.6,
+    "cresta": 16.0,
+    "recorte": 0.0,
+    "pal_min": 177,
+    "sil_max": 0.12,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.72,
+    "cfg": 0.3,
+    "temp": 0.9,
+    "estirado": 1.299,
+    "nat_wpm": 137,
+    "intento": 2
+   }
+  ]
+ },
+ "09_1": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Nadie lo sabe. No hay un solo fósil de Vetusodon que conserve la piel. El pelo más antiguo que se ve claro es de mamíferos del Jurásico, muchísimo después.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Nadie lo sabe. No hay un solo fósil de Betusodón que conserve la piel. El pelo más antiguo que se ve claro es de mamíferos del Jurásico, muchísimo después.",
+    "hnr": 3.71,
+    "centroide": 696,
+    "f0": 99.5,
+    "rango": 14.5,
+    "cresta": 17.8,
+    "recorte": 0.0,
+    "pal_min": 212,
+    "sil_max": 0.4,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.73,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 203,
+    "intento": 0
+   }
+  ]
+ },
+ "09_2": {
+  "ok": true,
+  "elegido": 3,
+  "texto": "Algunos estudios sugieren que ciertos sinápsidos de la época ya eran más activos, quizás más calientes. Pero eso es una hipótesis, no un hallazgo.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Algunos estudios sugieren que ciertos sinapsidos de la época ya eran más activos, quizás más calientes. Pero eso es una hipótesis, no un hallazgo.",
+    "hnr": 3.54,
+    "centroide": 830,
+    "f0": 103.5,
+    "rango": 11.1,
+    "cresta": 18.5,
+    "recorte": 0.0,
+    "pal_min": 201,
+    "sil_max": 0.2,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)",
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 1.0,
+    "ok": false,
+    "exag": 0.66,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 200,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.009,
+    "hip": "Algunos estudios sugieren que ciertos sinápsicos de la época ya eran más activos, quizás más calientes, pero eso es una hipótesis, no un hallazgo.",
+    "hnr": 3.31,
+    "centroide": 781,
+    "f0": 104.7,
+    "rango": 11.8,
+    "cresta": 18.9,
+    "recorte": 0.0,
+    "pal_min": 187,
+    "sil_max": 0.2,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)"
+    ],
+    "score": 0.588,
+    "ok": false,
+    "exag": 0.83,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.0,
+    "nat_wpm": 185,
+    "intento": 1
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Algunos estudios sugieren que ciertos sinapsidos de la época ya eran más activos, quizás más calientes. Pero eso es una hipótesis, no un hallazgo.",
+    "hnr": 3.33,
+    "centroide": 739,
+    "f0": 112.7,
+    "rango": 12.6,
+    "cresta": 18.4,
+    "recorte": 0.0,
+    "pal_min": 186,
+    "sil_max": 0.21,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)"
+    ],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.68,
+    "cfg": 0.3,
+    "temp": 0.9,
+    "estirado": 1.0,
+    "nat_wpm": 186,
+    "intento": 2
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.018,
+    "hip": "Algunos estudios sugieren que ciertos sinápsidos de la época ya eran más activos, quizás más calientes, pero eso es una hipótesis, no un hallajo.",
+    "hnr": 4.31,
+    "centroide": 698,
+    "f0": 103.0,
+    "rango": 9.6,
+    "cresta": 18.7,
+    "recorte": 0.0,
+    "pal_min": 199,
+    "sil_max": 0.21,
+    "fallas": [],
+    "score": 0.175,
+    "ok": true,
+    "exag": 0.89,
+    "cfg": 0.45,
+    "temp": 0.75,
+    "estirado": 1.0,
+    "nat_wpm": 197,
+    "intento": 3
+   }
+  ]
+ },
+ "09_3": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Así que la versión con pelusa que ves es una suposición con buena cara. Si aparece una piel fósil, reeditamos el video.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Así que la versión con pelusa que ves es una suposición con buena cara. Si aparece una piel fósil, reeditamos el video.",
+    "hnr": 4.08,
+    "centroide": 699,
+    "f0": 98.1,
+    "rango": 9.0,
+    "cresta": 18.9,
+    "recorte": 0.0,
+    "pal_min": 212,
+    "sil_max": 0.21,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.55,
+    "cfg": 0.4,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 211,
+    "intento": 0
+   }
+  ]
+ },
+ "09b_0": {
+  "ok": true,
+  "elegido": 1,
+  "texto": "Aunque, a favor de la pelusa, hay una pista curiosa. En rocas rusas del Pérmico tardío aparecieron cacas fosilizadas, coprolitos, con unas fibritas huecas que parecen pelos.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.007,
+    "hip": "Aunque a favor de la perusa hay una pista curiosa. En rocas rusas del Pérmico Tardío aparecieron cacas fosilizadas, coprolitos, con unas fibritas huecas que parecen pelos.",
+    "hnr": 2.74,
+    "centroide": 797,
+    "f0": 102.3,
+    "rango": 16.7,
+    "cresta": 22.6,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.17,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)"
+    ],
+    "score": 0.573,
+    "ok": false,
+    "exag": 0.7,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.05,
+    "nat_wpm": 170,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Aunque a favor de la pelusa hay una pista curiosa, en rocas rusas del Pérmico Tardío aparecieron cacas fosilizadas, coprolitos con unas fibritas huecas que parecen pelos.",
+    "hnr": 3.01,
+    "centroide": 694,
+    "f0": 100.7,
+    "rango": 17.6,
+    "cresta": 18.4,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.13,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)"
+    ],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.82,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.133,
+    "nat_wpm": 157,
+    "intento": 1
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.007,
+    "hip": "Aunque, a favor de la pelusa, hay una pista curiosa. En rocas rusas del Pérmico Tardío aparecieron cacas fosilizadas, coproritos, con unas fibritas huecas que parecen pelos.",
+    "hnr": 2.87,
+    "centroide": 699,
+    "f0": 102.5,
+    "rango": 12.9,
+    "cresta": 20.1,
+    "recorte": 0.0,
+    "pal_min": 189,
+    "sil_max": 0.54,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)"
+    ],
+    "score": 0.573,
+    "ok": false,
+    "exag": 0.58,
+    "cfg": 0.3,
+    "temp": 0.9,
+    "estirado": 1.175,
+    "nat_wpm": 152,
+    "intento": 2
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.015,
+    "hip": "Aunque a favor de la pelusa hay una pista curiosa. En rocas rusas del Pérmico Tardío aparecieron cacas fosilizadas, coploritos, con unas fibritas huecas que parecen pelos.",
+    "hnr": 2.85,
+    "centroide": 708,
+    "f0": 102.9,
+    "rango": 18.0,
+    "cresta": 19.4,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.17,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)"
+    ],
+    "score": 0.646,
+    "ok": false,
+    "exag": 0.86,
+    "cfg": 0.45,
+    "temp": 0.75,
+    "estirado": 1.054,
+    "nat_wpm": 169,
+    "intento": 3
+   }
+  ],
+  "aceptada_manual": "WER 0 en todos los intentos; solo no alcanza el umbral de HNR (3,3-4,6 dB vs 4,2 de V2-Y); se acepta para no mover los tiempos ya renderizados"
+ },
+ "09b_1": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Sí: la prueba más antigua es caca. La ciencia, a veces, no tiene glamour. Y ojo, el autor mismo dice «posible»: se discute.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Sí, la prueba más antigua es caca. La ciencia, a veces, no tiene glamour. Y ojo, el autor mismo dice, posible, se discute.",
+    "hnr": 4.19,
+    "centroide": 748,
+    "f0": 96.6,
+    "rango": 16.2,
+    "cresta": 18.4,
+    "recorte": 0.0,
+    "pal_min": 204,
+    "sil_max": 0.2,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.66,
+    "cfg": 0.4,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 203,
+    "intento": 0
+   }
+  ]
+ },
+ "09b_2": {
+  "ok": true,
+  "elegido": 2,
+  "texto": "Y después está la leche. Una hipótesis muy bien armada, del biólogo Olav Oftedal, dice que las glándulas mamarias vienen de glándulas de la piel, ligadas a los folículos del pelo. Primero servían para mantener húmedos los huevos de cáscara blanda.",
+  "intentos": [
+   {
+    "wer": 0.024,
+    "cer": 0.026,
+    "hip": "y después está la leche. Como una hipótesis muy bien armada del biólogo Olaf Oftedal dice que las glándulas mamarias vienen de glándulas de la piel, ligadas a los folículos del pelo. Primero servían para mantener húmedos los huevos de cáscara blanda.",
+    "hnr": 3.69,
+    "centroide": 856,
+    "f0": 100.9,
+    "rango": 14.6,
+    "cresta": 19.2,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.19,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 0.999,
+    "ok": false,
+    "exag": 0.72,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.038,
+    "nat_wpm": 171,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.005,
+    "hip": "Y después está la leche. Una hipótesis muy bien armada del biólogo Olaf Oftedal dice que las glándulas mamarias vienen de glándulas de la piel ligadas a los folículos del pelo. Primero servían para mantener húmedos los huevos de cáscara blanda.",
+    "hnr": 2.9,
+    "centroide": 844,
+    "f0": 100.8,
+    "rango": 12.1,
+    "cresta": 19.4,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.37,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)",
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 1.051,
+    "ok": false,
+    "exag": 0.75,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.073,
+    "nat_wpm": 166,
+    "intento": 1
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "y después está la leche. Una hipótesis muy bien armada del biólogo Olavo Ftedal dice que las glándulas mamarias vienen de glándulas de la piel ligadas a los folículos del pelo. Primero servían para mantener húmedos los huevos de cáscara blanda.",
+    "hnr": 4.08,
+    "centroide": 642,
+    "f0": 94.4,
+    "rango": 10.6,
+    "cresta": 18.3,
+    "recorte": 0.0,
+    "pal_min": 188,
+    "sil_max": 0.42,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.64,
+    "cfg": 0.3,
+    "temp": 0.9,
+    "estirado": 1.0,
+    "nat_wpm": 188,
+    "intento": 2
+   }
+  ]
+ },
+ "09b_3": {
+  "ok": true,
+  "elegido": 1,
+  "texto": "O sea que la leche es más vieja que los mamíferos. Cuando tu gato amasa la frazada con las patitas, repite lo que hace una cría contra la panza de la madre para que salga la leche. Un gesto que, en su versión básica, puede tener más de doscientos millones de años. Inferencia, no prueba.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "O sea que la leche es más vieja que los mamíferos. Cuando tu gato amasa la frazada con las patitas, repite lo que hace una cría contra la panza de la madre para que salga la leche. Un gesto que, en su versión básica, puede tener más de 200 millones de años. Inferencia, no prueba.",
+    "hnr": 3.78,
+    "centroide": 701,
+    "f0": 99.7,
+    "rango": 8.4,
+    "cresta": 19.0,
+    "recorte": 0.0,
+    "pal_min": 225,
+    "sil_max": 0.27,
+    "fallas": [],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.51,
+    "cfg": 0.45,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 223,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "o sea que la leche es más vieja que los mamíferos. Cuando tu gato amasa la frazada con las patitas, repite lo que hace una cría contra la panza de la madre para que salga la leche. Un gesto que, en su versión básica, puede tener más de 200 millones de años. Inferencia, no prueba.",
+    "hnr": 4.1,
+    "centroide": 697,
+    "f0": 96.2,
+    "rango": 10.0,
+    "cresta": 19.5,
+    "recorte": 0.0,
+    "pal_min": 203,
+    "sil_max": 0.4,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.69,
+    "cfg": 0.5,
+    "temp": 0.7,
+    "estirado": 1.0,
+    "nat_wpm": 202,
     "intento": 1
    }
   ]

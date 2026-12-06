@@ -45,7 +45,7 @@ WAV_TANGO = EP / "musica" / "wav_v11"
 FORMA = json.loads((EP / "musica" / "forma.json").read_text())
 GANANCIA_DB = {"bandoneon": 0.0, "bajo": -4.0, "piano": -9.0, "cuerdas": -9.0, "perc": -6.0}      # cada stem de tango_v11 viene a −22 dBFS RMS (perc: pico −10 dBFS)
 MUS_BAJO_VOZ_DB = -16.0                                                              # música − voz (RMS) mientras se habla
-AMB_EXTRA_DB, FOLEY_EXTRA_DB = 9.0, 5.0
+AMB_EXTRA_DB, FOLEY_EXTRA_DB = 14.0, 9.0
 LUFS_FINAL = -16.0
 # (nivel de instrumentos 0..3, dB de la música en la escena) — curva de tensión: I números/gancho · II mundo · III peligro/humor · IV fin del mundo · V revelación y calma
 MUSICA = {
@@ -108,11 +108,31 @@ def lufs_bajo_memoria(x, sr=SR):
         return float(-0.691 + 10 * np.log10((G[:, 0] * z[:, ok2].mean(1)).sum()))
 
 
-def limitar(x, techo_db=-1.5):
-    """Limitador de pico REAL (con anticipación, sin saturación tanh): ningún muestreo pasa de `techo_db`."""
-    lim = Pedalboard([Limiter(threshold_db=techo_db, release_ms=120.0)])
-    y = lim(x.T.copy(), SR).T
-    return np.clip(y, -(10 ** (techo_db / 20)), 10 ** (techo_db / 20)).astype(np.float32)
+def limitar(x, techo_db=-1.5, anticipo_ms=5.0, liberacion_ms=120.0):
+    """Limitador de pico con anticipación (sin saturación tanh y SIN ganancia de compensación: pedalboard.Limiter subía la sonoridad ~4 dB y se descartó).
+    Ganancia = mínimo del pico en una ventana de ±anticipo, liberación exponencial y suavizado: garantiza que ningún muestreo pasa de `techo_db`."""
+    from numba import njit
+    from scipy.ndimage import minimum_filter1d, uniform_filter1d
+
+    @njit(cache=True)
+    def _liberar(g, alfa):
+        out = np.empty_like(g)
+        prev = 1.0
+        for n in range(g.shape[0]):
+            v = g[n]
+            prev = v if v < prev + (1.0 - prev) * alfa else prev + (1.0 - prev) * alfa
+            out[n] = prev
+        return out
+
+    techo = 10 ** (techo_db / 20)
+    pico = np.abs(x).max(axis=1) if x.ndim == 2 else np.abs(x)
+    greq = np.minimum(1.0, techo / np.maximum(pico, 1e-9)).astype(np.float64)
+    la = max(2, int(anticipo_ms * 1e-3 * SR))
+    gmin = minimum_filter1d(greq, size=2 * la - 1, mode="nearest")
+    g = _liberar(gmin, 1.0 - np.exp(-1.0 / (liberacion_ms * 1e-3 * SR)))
+    g = uniform_filter1d(g, size=la, mode="nearest")
+    y = x * (g[:, None] if x.ndim == 2 else g)
+    return np.clip(y, -techo, techo).astype(np.float32)
 
 
 def db(x):
@@ -427,11 +447,15 @@ def eventos_sfx(E, planos):
                 ev.append((e["t0"] + 0.05, "papel", dict(dur=0.9, seed=3), -22, 0.0, "pasar_pagina"))
             else:
                 ev.append((e["t0"] + 0.02, "rasgar", dict(dur=0.55, seed=int(e["esc"][:2]) + 5), -26, 0.0, "papel_rasgado"))
-    # intro: rótulos que brotan
-    import intro as IN
-    for esc_id, items in IN.ESCENAS.items():
-        for (a, b, fn) in items:
-            ev.append((esc[esc_id]["t0"] + a, "papel", dict(dur=0.45, seed=int(a * 10)), -28, 0.0, "rotulo"))
+    # intro de ráfaga: un roce de papel en cada corte y un golpe seco cada dos cortes (las cifras «golpean»)
+    import intro_libro as IL
+    e01 = esc["01"]
+    for q, (nom, a, b) in enumerate(IL.plan(e01["lineas"], e01["dur"])):
+        if a <= 0.0:
+            continue
+        ev.append((e01["t0"] + a, "papel", dict(dur=0.35, seed=int(a * 10) + 1), -26, float(rng.uniform(-0.3, 0.3)), "rotulo"))
+        if q % 2 == 1:
+            ev.append((e01["t0"] + a + 0.04, "thud", dict(seed=q + 40), -25, 0.0, "intro:golpe"))
     # globos de científicos
     for e in E:
         n = len(e["globos"])
@@ -580,15 +604,16 @@ def camas(E, planos, N):
         if e["esc"] == "36":
             y += ajustar(F.fuego(dur=dur, intensidad=1.0, seed=3), len(y)) * db(-27) / 0.55
             y += ajustar(B.cama("fuego_cama", dur, seed=2), len(y)) * db(-27)
-            y += ajustar(grillos(dur=dur, seed=4), len(y)) * db(-34)
+            y += ajustar(B.cama("grillos", dur, seed=4), len(y)) * db(-36)
         else:
-            y += ajustar(viento_bed(dur, 0.2 if bio in ("bosque", "ribera", "pantano") else 0.4, seed=int(e["t0"]) % 90), len(y)) * db(-40)
-            y += ajustar(B.cama("viento" if bio != "seco" else "viento2", dur, seed=int(e["t0"]) % 50), len(y)) * db(-36 if bio != "extincion" else -33)
-            if bio in ("bosque", "ribera", "pantano") and cli not in ("ceniza", "nieve"):
-                y += ajustar(grillos(dur=dur, seed=int(e["t0"]) % 80 + 1), len(y)) * db(-40)
+            # Solo grabaciones reales CC0 que PANNs lee como lo que son (viento «Wind» 0,10 · grillos «Cricket» 0,85 / «Insect» 0,83 · río «Stream» 0,48).
+            # Se descartaron: el viento sintético (se leía como ruido blanco/explosión), los grillos sintéticos (como sintetizador), `park_ambience_wind` (tiene aves,
+            # que no existían en el Pérmico) y el agua sintética (ruido rosa).
+            y += ajustar(B.cama("viento", dur, seed=int(e["t0"]) % 50), len(y)) * db(-36 if bio != "extincion" else -33)
+            if bio in ("bosque", "ribera", "pantano", "ladera") and cli not in ("ceniza", "nieve", "tormenta"):
+                y += ajustar(B.cama("grillos", dur, seed=int(e["t0"]) % 17 + 1), len(y)) * db(-37 if bio == "ladera" else -34)
             if bio in ("ribera", "pantano"):
-                y += ajustar(agua_bed(dur, seed=int(e["t0"]) % 70), len(y)) * db(-44)
-                y += ajustar(B.cama("rio", dur, seed=int(e["t0"]) % 40), len(y)) * db(-38)
+                y += ajustar(B.cama("rio", dur, seed=int(e["t0"]) % 40), len(y)) * db(-35)
             if cli == "lluvia" or bio == "extincion":
                 y += ajustar(B.cama("tormenta", dur, seed=int(e["t0"]) % 30), len(y)) * db(-35 if cli == "lluvia" else -37)
             if cli == "lluvia":
@@ -664,6 +689,8 @@ def main():
         mus *= db(MUS_BAJO_VOZ_DB - dif)
         print(f"música nivelada: {dif:.1f} dB → {MUS_BAJO_VOZ_DB:.1f} dB bajo la voz mientras habla", flush=True)
     pk = [20 * np.log10(np.abs(c).max() + 1e-9) for c in (v, mus, sfx, amb)]
+    rms_ = [20 * np.log10(np.sqrt((np.asarray(c, np.float64) ** 2).mean()) + 1e-9) for c in (v, mus, sfx, amb)]
+    print(f"RMS (dBFS) de cada capa antes de la ganancia final: voz {rms_[0]:.1f} · música {rms_[1]:.1f} · foley {rms_[2]:.1f} · ambiente {rms_[3]:.1f}  (ambiente = voz {rms_[3] - rms_[0]:+.1f} dB)", flush=True)
     mezcla = mus + sfx
     del mus, sfx
     mezcla += amb
@@ -672,9 +699,16 @@ def main():
     mezcla[:, 1] += v
     L = lufs_bajo_memoria(mezcla)
     print(f"sonoridad previa {L:.1f} LUFS · capas: voz {pk[0]:.1f} música {pk[1]:.1f} foley {pk[2]:.1f} ambiente {pk[3]:.1f} dBFS pico", flush=True)
-    mezcla *= db(LUFS_FINAL - L)
-    mezcla = limitar(mezcla)
-    L2 = lufs_bajo_memoria(mezcla)
+    ganancia = LUFS_FINAL - L
+    base = mezcla
+    for it in range(4):                                  # el limitador quita algo de sonoridad: se corrige hasta quedar en −16 ± 0,15 LUFS
+        mezcla = limitar(base * db(ganancia))
+        L2 = lufs_bajo_memoria(mezcla)
+        print(f"  pasada {it + 1}: ganancia {ganancia:+.2f} dB → {L2:.2f} LUFS · pico {20 * np.log10(np.abs(mezcla).max()):.2f} dBFS", flush=True)
+        if abs(L2 - LUFS_FINAL) < 0.15:
+            break
+        ganancia += LUFS_FINAL - L2
+    del base
     sf.write(a.salida, np.clip(mezcla, -0.99, 0.99)[: int((tot + 0.5) * SR)], SR, subtype="PCM_16")
     print(f"MEZCLA: {a.salida}  {tot / 60:.2f} min  {L2:.1f} LUFS  pico {20 * np.log10(np.abs(mezcla).max()):.1f} dBFS  ({time.time() - t_ini:.0f}s)", flush=True)
 
