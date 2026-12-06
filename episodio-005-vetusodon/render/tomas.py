@@ -160,10 +160,17 @@ def _forzar_insertos(planos):
     return planos
 
 
-def _modo_plano(cfg, k, rng):
+# Escenas donde la página de la libreta/infografía es protagonista: ahí 1 de cada 3 planos es la página completa (≤ 12 % del metraje en total);
+# en todas las demás escenas «libreta/info/mixto» el contenido va en una TARJETA flotante sobre el paisaje vivo (modo paisaje + campo `tarjeta`).
+PAGINAS = {"04b", "14b", "28b", "33b", "34a", "34", "05b", "30b", "29", "33", "17", "21"}
+
+
+def _modo_plano(cfg, k, esc):
     m = cfg["modo"]
-    if m == "mixto":
-        return "libreta" if k % 3 == 1 else ("info" if cfg.get("info") and k % 3 == 2 else "paisaje")
+    if m in ("mixto", "libreta", "info"):
+        if esc in PAGINAS and k % 3 == 1:
+            return "libreta" if (cfg.get("libreta") and m != "info") else "info"
+        return "paisaje"
     return m
 
 
@@ -173,12 +180,12 @@ def planificar():
     for e in escenas:
         cfg = ESC.get(e["esc"], dict(modo="paisaje", bioma="ribera"))
         rng = _rng("tomas", e["esc"])
-        cortes = _cortes(e["esc"], e["lineas"], e["dur"], rng)
+        cortes = [0.0, e["dur"]] if cfg["modo"] == "intro" else _cortes(e["esc"], e["lineas"], e["dur"], rng)   # la intro es UN plano con sus propios cortes
         bioma = cfg.get("bioma", "ribera")
         pool = EVENTOS["base"] + EVENTOS.get(bioma, [])
         tipo_prev, k = None, 0
         for a, b in zip(cortes[:-1], cortes[1:]):
-            modo = _modo_plano(cfg, k, rng)
+            modo = _modo_plano(cfg, k, e["esc"])
             libre = [t for t in TIPOS if t != tipo_prev]
             tipo = str(rng.choice(libre))
             acc = cfg.get("accion_fija") or str(rng.choice([x for x in ACCIONES if x != prev_acc and not (x == "caminar" and prev_acc == "caminar")]))
@@ -186,6 +193,8 @@ def planificar():
                       accion=acc, clima=e["clima"], paleta=e["paleta"], luz=e["luz"])
             if modo in ("paisaje", "gag", "intro", "hotel"):
                 sh["evento"] = _eventos(rng, b - a, pool, e["clima"])
+            if modo == "paisaje" and cfg["modo"] in ("mixto", "libreta", "info"):
+                sh["tarjeta"] = cfg.get("libreta") or cfg.get("info")
             if modo == "libreta":
                 sh["libreta"] = cfg.get("libreta")
             if modo == "info":

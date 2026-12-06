@@ -18,7 +18,7 @@ sys.path.insert(0, str(RAIZ / "voice_ai"))
 import guion_lineas  # noqa: E402
 
 GUION = AQUI.parent / "guion_v6.md"
-NAR = RAIZ / "voice_ai" / "narracion_v5"
+NAR = RAIZ / "voice_ai" / "narracion_v6"
 GAP_LINEA = 0.30            # silencio entre líneas de una escena
 LEAD_ESC = 0.50             # arranque de escena (coincide con la transición de papel rasgado)
 COLA_ESC = 0.45
@@ -31,7 +31,7 @@ def _durs():
     d, fuente = {}, "estimación"
     # La línea de tiempo se FIJA con durs_pre.json (exacta antes de la conversión; la conversión cambia ≤ 12 ms por línea). Así el video ya
     # renderizado y la mezcla comparten siempre los mismos tiempos aunque la narración final se siga generando.
-    for nombre in (("durs_pre.json",) if (NAR / "durs_pre.json").exists() else ("durs_v4.json",)):
+    for nombre in ("durs_v6.json",):
         f = NAR / nombre
         if f.exists():
             d.update(json.loads(f.read_text()))

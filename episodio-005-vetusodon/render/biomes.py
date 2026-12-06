@@ -93,10 +93,11 @@ BIOMES = {
             dict(kind="log", p=0.006, box=FOREST_BOX),
             dict(kind="rock", p=0.004, box=FOREST_BOX),
         ] + _BASE,
-        wx=dict(mist=0.35, leaves=7, litter=0.85, moss=1.2, plant_tint=(0.93, 0.97, 0.92), moss_bias=0.15, cloud_shadow=0.55, cloud=0.6, shadow=0.6, insects=6,
+        wx=dict(mist=0.35, leaves=7, litter=0.85, moss=1.2, plant_tint=(0.93, 0.97, 0.92), moss_bias=0.15, cloud_shadow=0.32, cloud=0.6, shadow=0.45, insects=6,
                 plume=0.0, soil_a=(0.50, 0.45, 0.38), soil_b=(0.33, 0.29, 0.25),
-                light=dict(sun=(0.86, 0.86, 0.76), amb=(0.52, 0.64, 0.66), fog=(0.70, 0.80, 0.80)),
-                grade=dict(expo=1.06)),
+                zenith=(0.30, 0.46, 0.50), horizon=(0.50, 0.62, 0.58),
+                light=dict(sun=(0.82, 0.82, 0.70), amb=(0.46, 0.58, 0.60), fog=(0.46, 0.58, 0.58)),
+                grade=dict(expo=0.98)),
     ),
 
     # ladera alta y seca: coníferas dispersas, roca, vista sobre la llanura

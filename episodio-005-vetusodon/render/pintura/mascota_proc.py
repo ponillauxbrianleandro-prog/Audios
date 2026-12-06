@@ -410,6 +410,72 @@ class MascotaProc:
         return np.clip(pre, 0, 1), float(ax), float(ay)
 
 
+    def libro_solo(self, W, H, R, centro, cam_pos, cam_tgt, f_px, boca=0.0, ssaa=1, luz=None):
+        """Solo el libro (sin patas ni ojos) en cualquier orientación, para la intro: R = rotación cuerpo→mundo (3×3), centro en el mundo, cámara mirando a cam_tgt (arriba = +y).
+        Devuelve RGBA premultiplicado (H, W, 4)."""
+        S = ssaa
+        Wd, Hd = W * S, H * S
+        col = np.zeros((Hd, Wd, 4), np.float32)
+        zb = np.zeros((Hd, Wd), np.float32)
+        pos = np.array(cam_pos, float)
+        fw = np.array(cam_tgt, float) - pos
+        fw /= np.linalg.norm(fw)
+        rt = np.cross(fw, [0, 1.0, 0])
+        if np.linalg.norm(rt) < 1e-6:
+            rt = np.array([1.0, 0, 0])
+        rt /= np.linalg.norm(rt)
+        up = np.cross(rt, fw)
+        Mcam = np.stack([rt, up, fw])
+        P = dict(POSE0)
+        if luz is not None:
+            P["luz"] = luz
+        lz = self._luz(P, rt, up, fw)
+        # la luz de la intro viene de arriba a la izquierda de la cámara: se reemplaza la dirección del sol
+        sol = np.array([-0.45, 0.55, -0.70])
+        sol /= np.linalg.norm(sol)
+        lz[0:3] = (-sol) @ Mcam.T
+        lz[12:15] = np.array([0, 1.0, 0]) @ Mcam.T
+        lz[18:21] = np.array([0.5, 0.3, -0.8]) @ Mcam.T
+        M = np.asarray(R, float)
+        raiz = np.asarray(centro, float)
+        cx, cy = Wd / 2.0, Hd / 2.0
+        f = f_px * S
+
+        def dibuja(malla, tex, kd=1.0, ks=0.0, brillo=20.0, dobl=0.0, krim=0.0, local=None):
+            V, N, UV, F = malla
+            if local is not None:
+                V, N = local(V, N)
+            Vw = V @ M.T + raiz
+            Nw = N @ M.T
+            Vc = (Vw - pos) @ Mcam.T
+            Nc = Nw @ Mcam.T
+            mat = np.array([kd, ks, brillo, 0.0, dobl, 1, 1, 1, 0, krim, 0, 0], np.float32)
+            R3.malla(col, zb, np.ascontiguousarray(Vc, np.float32), np.ascontiguousarray(Nc, np.float32), np.ascontiguousarray(UV, np.float32),
+                     np.ascontiguousarray(F, np.int32), self.T[tex], mat, lz, f, cx, cy)
+
+        th = math.radians(62.0 * boca)
+        yh, zh = -(HY + SOBRE) + 0.004, float(esp(0, HY)) * 0.6
+        ch, sh = math.cos(th), math.sin(th)
+        Rh = np.array([[1, 0, 0], [0, ch, -sh], [0, sh, ch]])
+
+        def gira(V, N):
+            if abs(th) < 1e-6:
+                return V, N
+            o = np.array([0.0, yh, zh])
+            return (V - o) @ Rh.T + o, N @ Rh.T
+
+        dibuja(self.m_top, "top", 1.05, 0.22, 16.0, krim=0.14, local=gira)
+        dibuja(self.m_guarda, "guarda", 0.9, 0.0, local=gira, dobl=1.0)
+        dibuja(self.m_rim_top, "rim", 0.9, 0.06, 12.0, local=gira, dobl=1.0)
+        dibuja(self.m_bot, "bot", 1.0, 0.10, 14.0, krim=0.12)
+        dibuja(self.m_rim_bot, "rim", 0.9, 0.06, 12.0, dobl=1.0)
+        dibuja(self.m_paginas, "canto", 0.95, 0.03, 10.0, krim=0.10)
+        dibuja(self.m_lomo, "lomo", 0.95, 0.14, 12.0, krim=0.12)
+        dibuja(self.m_hojas_arriba, "hojas", 0.95, 0.0)
+        out = cv2.resize(col, (W, H), interpolation=cv2.INTER_AREA) if S > 1 else col
+        return np.clip(out, 0, 1)
+
+
 def a_png(pre, ruta):
     a = pre[..., 3:4]
     rgb = np.where(a > 1e-4, pre[..., :3] / np.maximum(a, 1e-4), 0.0)

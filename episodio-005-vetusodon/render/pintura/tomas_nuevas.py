@@ -42,6 +42,10 @@ def sitios(bioma, n=24):
     S = mundo.escena(bioma)
     cell = 5.0
     ok = (S["Z"] < 310) & (S["Z"] > 6)
+    # los lugares se eligen donde hay sotobosque propio del bioma (helechos, licópsidas, arbustos…), no donde solo hay árboles sueltos
+    bajos = [i for i, n in enumerate(S["names"]) if n.split("_")[0] in ("fern", "seedfern", "horsetail", "shrub", "treefern", "lycopsid", "gigantopteris", "hongo", "mossmat", "calamites")]
+    if (ok & np.isin(S["kind"], bajos)).sum() > 800:
+        ok &= np.isin(S["kind"], bajos)
     xe, ze = np.arange(-128, 128 + cell, cell), np.arange(6, 310 + cell, cell)
     Hh, _, _ = np.histogram2d(S["X"][ok], S["Z"][ok], bins=[xe, ze])
     xc, zc = 0.5 * (xe[:-1] + xe[1:]), 0.5 * (ze[:-1] + ze[1:])
@@ -100,7 +104,7 @@ def planificar(planos, semilla=11):
     por_esc = {}
     rr = {}                  # rotación de sitios por bioma
     for i, p in enumerate(planos):
-        if p.get("modo") != "paisaje":
+        if p.get("modo") not in ("paisaje", "gag"):
             continue
         esc, bioma = p["esc"], p["bioma"]
         tipo = p["tipo"]

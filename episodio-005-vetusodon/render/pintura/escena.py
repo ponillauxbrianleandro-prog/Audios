@@ -82,7 +82,7 @@ class Escena:
         vis &= S["r"] < kf
         # adelgazado propio de los árboles altos (muchísimos y casi siempre tapados por los de delante)
         tall = alt_k[S["kind"]] > 2.0
-        keep_t = np.minimum(np.clip(0.30 + (zc - 4.0) / 26.0, 0.30, 1.0), np.clip(1.15 - (zc - 20.0) / 120.0, 0.35, 1.0))     # cerca: claros; lejos: menos
+        keep_t = np.minimum(np.clip(0.08 + (zc - 3.0) / 50.0, 0.08, 0.42), np.clip(1.15 - (zc - 20.0) / 120.0, 0.35, 1.0))     # cerca: claros (pocos troncos delante de la cámara); lejos: menos
         vis &= (~tall) | (S["r"] < keep_t)
         if quitar is not None:
             alc = alc_k[S["kind"]] * S["sc"]

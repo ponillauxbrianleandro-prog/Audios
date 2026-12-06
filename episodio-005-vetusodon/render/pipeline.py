@@ -34,7 +34,7 @@ CAPITULOS = {"04": (1, "Lo que quedó en el cajón"), "08": (2, "Quién era Vetu
              "17": (4, "Lo que dicen los huesos"), "25": (5, "Los vecinos del valle"), "28": (6, "El peor día de la historia"),
              "33": (7, "Lo que nos dejó")}
 GLOBO_DUR = 5.4
-NORM_JSON = AQUI / "norm_planos_v2.json"      # caché propia del color script v2
+NORM_JSON = AQUI / "norm_planos_v3.json"      # caché propia del color script (motor v3: otra escena por plano → otra normalización)
 
 
 def _suave(u):
@@ -79,20 +79,41 @@ class Pipeline:
             engine.setup()
             self._motor_ok = True
 
+    def _nuevo(self):
+        """Motor v3 (pintura por código): escena 3D con cámara real, flora/fauna/pelo proyectados por cuadro (render/pintura/)."""
+        if getattr(self, "_nv", None) is None:
+            from pintura.escena import Escena
+            from pintura import tomas_nuevas as TN
+            cv2.setNumThreads(1)
+            self._TN = TN
+            self._E3 = Escena(self.W, self.H)
+            self._asign = TN.planificar(self.planos)           # determinista: todos los procesos asignan lo mismo a cada plano
+            self._meta = {}
+            self._nv = True
+
     def _paisaje(self, pl, t):
-        self._motor()
-        import escenario
+        self._nuevo()
         k = (pl["esc"], pl["k"])
         if k not in self._shot:
             if len(self._shot) > 2:
                 self._shot.clear()
-            self._shot[k] = escenario.construir(pl)
-        sh = self._shot[k]
-        if os.environ.get("CRIATURA3D"):                                  # animales 3D (sprites de Cycles): se piden por (plano, cuadro)
-            import criatura_3d_cache as K3
-            K3.activar()
-            K3.contexto(pl["_i"], K3.cuadro_de(pl, min(t, pl["dur"])))
-        return escenario.fotograma(sh, min(t, pl["dur"]), self.W, self.H)
+            self._shot[k], self._meta[k] = self._TN.construir(pl, self._asign[pl["_i"]], self.W, self.H)
+        return self._E3.cuadro(self._shot[k], min(t, pl["dur"]))
+
+    def meta(self, pl):
+        """Metadatos del plano del motor v3 (tipo de cámara, lugar, eventos de sonido del animal) para el foley."""
+        self._nuevo()
+        k = (pl["esc"], pl["k"])
+        if k not in self._shot:
+            self._paisaje(pl, 0.0)
+        return self._meta.get(k)
+
+    def _intro(self, pl, t):
+        import intro_libro as IL
+        if getattr(self, "_plan_intro", None) is None:
+            e = self.escenas[pl["esc"]]
+            self._plan_intro = IL.plan(e["lineas"], e["dur"])
+        return IL.frame(pl["t_rel"] + t, self._plan_intro, OW, OH)
 
     def _libreta(self, pl, t):
         import laminas
@@ -114,8 +135,8 @@ class Pipeline:
         modo = pl["modo"]
         if modo in ("libreta", "info"):
             return self._libreta(pl, t)
-        if modo == "intro" and self._mod("intro"):
-            return self._mod("intro").frame(pl, t, self.W, self.H, self)
+        if modo == "intro":
+            return self._intro(pl, t)
         if modo == "hotel" and self._mod("hotel"):
             return self._mod("hotel").frame(pl, t, self.W, self.H, self)
         return self._paisaje(pl, t)                                    # paisaje, gag (el gag se superpone luego) y respaldo
@@ -138,16 +159,18 @@ class Pipeline:
     def base(self, i, t):
         pl = self.planos[i]
         img = self._crudo(pl, t)
+        if pl["modo"] == "intro":                                                   # la intro ya está dibujada en los colores del libro (burdeos · oro-oliva · crema)
+            return img
         fz = FUERZA_LIB if pl["modo"] in ("libreta", "info") else CS.FUERZA
         pal, luz = pl["paleta"], pl["luz"]
-        if pl["esc"] == "03" and self._mod("intro") and pl["t_rel"] + t >= self._mod("intro").T_COLOR:   # corte seco de los colores del libro al valle
-            pal, luz = "verde", "mañana"
         if pl["modo"] == "hotel":                                                   # el cierre vuelve a los colores del libro
             pal, luz = "libro", "dorada"
         return CS.grade(img, pal, luz, pl["clima"], t=pl["t0"] + t, fuerza=fz, norm=self._norma(i))
 
     # ------------------------------------------------------------------ cuadro final
     def _grande(self, img):
+        if img.shape[0] == OH and img.shape[1] == OW:
+            return img
         return cv2.resize(img, (OW, OH), interpolation=cv2.INTER_CUBIC)
 
     def _previo(self, i):
@@ -175,6 +198,59 @@ class Pipeline:
         img = self._superponer(i, t, img)
         return (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
 
+    # ------------------------------------------------------------------ tarjeta flotante (libreta/infografía sobre el paisaje vivo)
+    def _tarjeta(self, img, pl, t):
+        """El contenido de la libreta/infografía de la escena va en una tarjeta de papel que entra deslizándose sobre el paisaje (ya no ocupa toda la pantalla)."""
+        import laminas
+        esc = self.escenas[pl["esc"]]
+        if laminas.lamina(esc) is None:
+            return img
+        t_esc = pl["t_rel"] + t
+        raw = self._libreta(pl, t)
+        g = CS.grade(raw, pl["paleta"], pl["luz"], pl["clima"], t=pl["t0"] + t, fuerza=FUERZA_LIB, norm=NORM_LIB)
+        cw = int(OW * 0.40)
+        ch = int(cw * g.shape[0] / g.shape[1])
+        g = cv2.resize(g, (cw, ch), interpolation=cv2.INTER_AREA)
+        b = 12
+        crema = np.array([0.95, 0.89, 0.72], np.float32)
+        card = np.empty((ch + 2 * b, cw + 2 * b, 3), np.float32)
+        card[:] = crema
+        card[b:b + ch, b:b + cw] = g
+        mask = np.zeros(card.shape[:2], np.float32)
+        cv2.rectangle(mask, (14, 14), (card.shape[1] - 15, card.shape[0] - 15), 1.0, -1)
+        for (x, y) in ((14, 14), (card.shape[1] - 15, 14), (14, card.shape[0] - 15), (card.shape[1] - 15, card.shape[0] - 15)):
+            cv2.circle(mask, (x, y), 14, 1.0, -1)
+        mask = cv2.GaussianBlur(mask, (0, 0), 1.2)
+        # la tarjeta nunca tapa al animal: va al lado opuesto de donde él está en el cuadro y arriba o abajo según su altura
+        lado, fy = (1 if int(pl["esc"][:2]) % 2 == 0 else -1), 0.30
+        k = (pl["esc"], pl["k"])
+        m = self._meta.get(k)
+        if m is not None and k in self._shot:
+            try:
+                C = m["animal"].d["espina"]["C"].mean(0)
+                cam = self._shot[k]["cam"](min(t, pl["dur"]), self.W, self.H)
+                xa, ya, za = cam.project(C)
+                lado = 1 if float(xa) / self.W < 0.5 else -1
+                fy = 0.28 if float(ya) / self.H > 0.5 else 0.70
+            except Exception:                      # noqa: BLE001  (sin animal en cuadro: queda el lado alternado)
+                pass
+        u = _suave((t_esc - 0.25) / 0.40) * _suave((esc["dur"] - t_esc) / 0.30)
+        h, w = card.shape[:2]
+        marg = 54
+        cx = (OW - w / 2 - marg) if lado > 0 else (w / 2 + marg)
+        cx += lado * (1 - u) * (w + 2 * marg)
+        cy = OH * fy + 8 * np.sin(t_esc * 0.9)
+        ang = (-1.6 if lado > 0 else 1.6) * (0.4 + 0.6 * u)
+        M = cv2.getRotationMatrix2D((w / 2, h / 2), ang, 1.0)
+        M[0, 2] += cx - w / 2
+        M[1, 2] += cy - h / 2
+        card_w = cv2.warpAffine(card, M, (OW, OH), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0))
+        m_w = cv2.warpAffine(mask, M, (OW, OH), flags=cv2.INTER_LINEAR)
+        sh = cv2.GaussianBlur(np.roll(np.roll(m_w, 14, 0), 10, 1), (0, 0), 14)
+        out = img * (1 - 0.50 * sh[..., None])
+        out = out * (1 - m_w[..., None]) + card_w * m_w[..., None]
+        return out
+
     # ------------------------------------------------------------------ gag / globos
     def _superponer(self, i, t, img):
         pl = self.planos[i]
@@ -186,8 +262,8 @@ class Pipeline:
             tg = t_esc - ga.T_INICIO_ESC(esc)
             img = ga.superponer(img, tg, self)
             marco = max(marco, _rampa_marco(tg, ga.DUR))
-        if pl["modo"] == "intro" and self._mod("intro"):
-            img = self._mod("intro").superponer(img, pl, t_esc, self)
+        if pl.get("tarjeta") and pl["modo"] == "paisaje":
+            img = self._tarjeta(img, pl, t)
         cam = self._mod("cameos")
         if cam:
             c, tc = cam.buscar(pl["esc"], t_esc)

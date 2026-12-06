@@ -377,16 +377,16 @@ def _shrub(rng, d):
 
 def _mossmat(rng, d):
     b = _B()
-    n = max(8, int(round(70 * d)))
+    n = max(16, int(round(120 * d)))
     for i in range(n):
-        r = 0.55 * np.sqrt(rng.random())
+        r = 0.50 * np.sqrt(rng.random())
         a = _u(rng, 0, 6.28)
         o = np.array([np.cos(a) * r, 0, np.sin(a) * r], np.float32)
         dirv = np.array([rng.normal(0, 0.4), 1.0, rng.normal(0, 0.4)], np.float32)
         dirv /= np.linalg.norm(dirv)
-        ll = _u(rng, 0.05, 0.11)
+        ll = _u(rng, 0.018, 0.045)
         S = np.cross(dirv, np.array([1, 0, 0.3], np.float32))
-        S = S / (np.linalg.norm(S) + 1e-6) * 0.012
+        S = S / (np.linalg.norm(S) + 1e-6) * 0.0055
         b.hoja(o, dirv * ll, S, np.array([0, -0.01, 0], np.float32), 2, 0.1, 0.4, _u(rng, 0, 6.28), 1, _verde(rng, (0.14, 0.30, 0.10)), _verde(rng, (0.50, 0.66, 0.22)), 1.0, 0)
     return b
 
@@ -402,27 +402,61 @@ def _hongo(rng, d):
     return b
 
 
+def _subdividir(V, F):
+    V = [tuple(v) for v in V]
+    cache = {}
+    out = []
+
+    def mid(i, j):
+        k = (min(i, j), max(i, j))
+        if k not in cache:
+            m = np.array(V[i], np.float32) + np.array(V[j], np.float32)
+            m /= np.linalg.norm(m)
+            V.append(tuple(m))
+            cache[k] = len(V) - 1
+        return cache[k]
+    for (a, b, c) in F:
+        ab, bc, ca = mid(a, b), mid(b, c), mid(c, a)
+        out += [(a, ab, ca), (b, bc, ab), (c, ca, bc), (ab, bc, ca)]
+    return np.array(V, np.float32), out
+
+
 def _roca(rng, d, escala=(0.5, 0.3, 0.4), n=14, col=(0.40, 0.34, 0.26), musgo=False):
-    """Roca = icosfera deformada con triángulos de color plano."""
+    """Roca = icosfera subdividida 2 veces (320 caras) con relieve de 3 octavas, base aplanada, estratos y musgo arriba. Sombreado plano por cara pequeña → se lee suave."""
     b = _B()
     phi = (1 + 5 ** 0.5) / 2
     V = np.array([(-1, phi, 0), (1, phi, 0), (-1, -phi, 0), (1, -phi, 0), (0, -1, phi), (0, 1, phi), (0, -1, -phi), (0, 1, -phi), (phi, 0, -1), (phi, 0, 1), (-phi, 0, -1), (-phi, 0, 1)], np.float32)
     V /= np.linalg.norm(V, axis=1, keepdims=True)
     F = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9),
          (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
-    V = V * (1 + rng.normal(0, 0.16, (len(V), 1))) * np.array(escala, np.float32)
+    V, F = _subdividir(V, F)
+    V, F = _subdividir(V, F)
+    rad = np.ones(len(V), np.float32)
+    for amp, frec in ((0.20, 1.6), (0.10, 3.4), (0.045, 7.5)):
+        for _ in range(4):
+            dirv = rng.normal(0, 1, 3).astype(np.float32)
+            dirv /= np.linalg.norm(dirv)
+            rad += amp / 4.0 * np.sin(frec * (V @ dirv) * 2.2 + rng.uniform(0, 6.28))
+    V = V * rad[:, None] * np.array(escala, np.float32)
     V[:, 1] = np.maximum(V[:, 1], -0.15 * escala[1]) + escala[1] * 0.75
     L = np.array([-0.5, 0.7, -0.4], np.float32)
+    L /= np.linalg.norm(L)
+    cen = np.array([0, escala[1] * 0.6, 0], np.float32)
+    fase = rng.uniform(0, 6.28)
     for f in F:
         a, bb, c = V[f[0]], V[f[1]], V[f[2]]
         nrm = np.cross(bb - a, c - a)
         nrm /= np.linalg.norm(nrm) + 1e-9
-        if nrm @ ((a + bb + c) / 3 - np.array([0, escala[1] * 0.6, 0], np.float32)) < 0:
+        ctr = (a + bb + c) / 3
+        if nrm @ (ctr - cen) < 0:
             nrm = -nrm
-        sh = 0.55 + 0.6 * max(0.0, float(nrm @ L)) + rng.normal(0, 0.04)
+        sh = 0.50 + 0.62 * max(0.0, float(nrm @ L)) + rng.normal(0, 0.025)
+        sh *= 0.93 + 0.07 * np.sin(ctr[1] / max(escala[1], 0.05) * 9.0 + fase)           # estratos
         cc = np.clip(np.array(col, np.float32) * sh, 0, 1)
-        if musgo and nrm[1] > 0.45:
-            cc = np.clip(np.array([0.20, 0.38, 0.14], np.float32) * (0.7 + 0.5 * sh), 0, 1)
+        if musgo and nrm[1] > 0.40:
+            k = min(1.0, (nrm[1] - 0.40) / 0.25)
+            mus = np.clip(np.array([0.20, 0.38, 0.14], np.float32) * (0.7 + 0.5 * sh), 0, 1)
+            cc = cc * (1 - k) + mus * k
         b.tri(a, bb, c, cc)
     return b
 
@@ -693,7 +727,7 @@ def dibujar(fb, cam, luz, viento, push, npush, inst, tab, PR, t, tint_g):
                     sgn = 1.0 if (nxs * luz[3] + nys * luz[4]) > 0 else -1.0       # lado de la luz en pantalla
                     # 4 posiciones a lo ancho: sombra (-1) · penumbra (-0.35) · luz (+0.45) · borde (+1)
                     ps = (-1.0, -0.35, 0.45, 1.0)
-                    ks = (0.52, 0.92, 1.28, 0.86)
+                    ks = (0.60, 0.95, 1.20, 0.88)
                     for j in range(3):
                         a0, a1 = ps[j] * sgn, ps[j + 1] * sgn
                         k0_, k1_ = ks[j], ks[j + 1]
@@ -718,23 +752,31 @@ def dibujar(fb, cam, luz, viento, push, npush, inst, tab, PR, t, tint_g):
                     # corteza: surcos oscuros y crestas claras (más con más ancho en pantalla), tramos de largo variable
                     h0 = (q * 2654435761) % 1000 / 1000.0
                     h1 = (q * 40503 + 17) % 1000 / 1000.0
-                    nv = int(min(18.0, 2.0 + max(r0, r1) / 5.0))
+                    nv = int(min(14.0, 2.0 + max(r0, r1) / 7.0))
                     for vv in range(nv):
                         hh = ((h0 * 977.0 + vv * 0.6180339 * 1000.0 + h1 * 311.0) % 1000.0) / 1000.0
                         hl = ((h1 * 733.0 + vv * 0.7548776 * 1000.0) % 1000.0) / 1000.0
-                        o = hh * 1.8 - 0.9
-                        ua = 0.0 if hl < 0.5 else (hl - 0.5) * 0.8
-                        ub = 1.0 - (0.8 - hl * 1.2 if hl < 0.5 else 0.0) * 0.5
-                        xa0, ya0 = us[0] + (us[1] - us[0]) * ua + nxs * (r0 + (r1 - r0) * ua) * o, vs[0] + (vs[1] - vs[0]) * ua + nys * (r0 + (r1 - r0) * ua) * o
-                        xa1, ya1 = us[0] + (us[1] - us[0]) * ub + nxs * (r0 + (r1 - r0) * ub) * o, vs[0] + (vs[1] - vs[0]) * ub + nys * (r0 + (r1 - r0) * ub) * o
-                        if vv % 3 == 2:       # cresta clara
-                            kk = 1.18
-                            ar = 0.30
-                        else:                 # surco oscuro
-                            kk = 0.50 - 0.12 * hl
-                            ar = 0.55
-                        wpx = 0.5 + 0.35 * hh * min(3.0, max(r0, r1) / 10.0)
-                        R.capsula(fb, xa0, ya0, wpx, xa1, ya1, wpx, c0r * kl * kk, c0g * kl * kk, c0b * kl * kk, c1r * kl * kk, c1g * kl * kk, c1b * kl * kk, ar * al)
+                        o0 = hh * 1.7 - 0.85
+                        npz = 2 + int(hl * 2.0)                   # 2..3 tramos cortos y descentrados (corteza agrietada, no rayas de lado a lado)
+                        crest = (vv % 3 == 2)
+                        for pz in range(npz):
+                            h2 = ((hh * 911.0 + pz * 381.9 + hl * 173.0) % 1000.0) / 1000.0
+                            ua = (pz + 0.10 + 0.30 * h2) / npz
+                            ub = min(1.0, (pz + 0.50 + 0.40 * h2) / npz)
+                            oa = o0 + (h2 - 0.5) * 0.14
+                            ob = oa + (hl - 0.5) * 0.10
+                            if oa > 0.95 or oa < -0.95 or ob > 0.95 or ob < -0.95:
+                                continue
+                            xa0, ya0 = us[0] + (us[1] - us[0]) * ua + nxs * (r0 + (r1 - r0) * ua) * oa, vs[0] + (vs[1] - vs[0]) * ua + nys * (r0 + (r1 - r0) * ua) * oa
+                            xa1, ya1 = us[0] + (us[1] - us[0]) * ub + nxs * (r0 + (r1 - r0) * ub) * ob, vs[0] + (vs[1] - vs[0]) * ub + nys * (r0 + (r1 - r0) * ub) * ob
+                            if crest:
+                                kk = 1.10
+                                ar = 0.20
+                            else:
+                                kk = 0.76 - 0.10 * hl
+                                ar = 0.30
+                            wpx = 0.5 + 0.22 * hh * min(3.0, max(r0, r1) / 10.0)
+                            R.capsula(fb, xa0, ya0, wpx, xa1, ya1, wpx * 0.7, c0r * kl * kk, c0g * kl * kk, c0b * kl * kk, c1r * kl * kk, c1g * kl * kk, c1b * kl * kk, ar * al)
                 else:
                     R.capsula(fb, us[0], vs[0], r0, us[1], vs[1], r1, c0r * kl, c0g * kl, c0b * kl, c1r * kl, c1g * kl, c1b * kl, al)
             else:

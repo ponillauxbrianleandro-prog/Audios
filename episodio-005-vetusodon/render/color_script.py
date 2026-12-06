@@ -178,7 +178,7 @@ def _suave(x, a, b):
 def norma(img):
     """(lo, hi): percentiles 1 y 99 de L OKLab del cuadro; se fijan una vez por plano para que el degradé no parpadee."""
     L = a_oklab(img[::4, ::4])[..., 0]
-    lo, hi = np.percentile(L, [1.0, 99.0])
+    lo, hi = np.percentile(L, [1.0, 95.0])
     return float(lo), float(hi)
 
 

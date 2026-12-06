@@ -1154,5 +1154,412 @@
     "intento": 0
    }
   ]
+ },
+ "06b_2": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Ojo, que esto es analogía, no prueba. Es como adivinar la receta mirando la torta. Pero sirve para imaginar, y a veces imaginar bien es la mitad del trabajo.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Ojo que esto es analogía, no prueba. Es como adivinar la receta mirando la torta. Pero sirve para imaginar, y a veces imaginar bien es la mitad del trabajo.",
+    "hnr": 3.71,
+    "centroide": 624,
+    "f0": 97.8,
+    "rango": 9.8,
+    "cresta": 18.0,
+    "recorte": 0.0,
+    "pal_min": 197,
+    "sil_max": 0.31,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.91,
+    "cfg": 0.3,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 195,
+    "intento": 0
+   }
+  ]
+ },
+ "06b_3": {
+  "ok": true,
+  "elegido": 1,
+  "texto": "Entonces: cuando veas a tu perro girar tres veces antes de echarse, o a tu gato amasar la frazada, quedate mirando. Puede que estés viendo algo muy, muy viejo.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Entonces, cuando veas a tu perro girar tres veces antes de echarse o a tu gato amasar la frazada, quédate mirando. Puede que estés viendo algo muy, muy viejo.",
+    "hnr": 4.85,
+    "centroide": 633,
+    "f0": 100.3,
+    "rango": 11.4,
+    "cresta": 18.2,
+    "recorte": 0.0,
+    "pal_min": 227,
+    "sil_max": 0.21,
+    "fallas": [],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.7,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 227,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Entonces, cuando veas a tu perro girar tres veces antes de echarse o a tu gato amasar la frazada, quédate mirando. Puede que estés viendo algo muy, muy viejo.",
+    "hnr": 4.5,
+    "centroide": 696,
+    "f0": 98.8,
+    "rango": 9.2,
+    "cresta": 18.0,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.21,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.8,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.003,
+    "nat_wpm": 178,
+    "intento": 1
+   }
+  ]
+ },
+ "07_0": {
+  "ok": true,
+  "elegido": 1,
+  "texto": "Mirá la boca. Incisivos grandes adelante. Caninos largos. Y atrás, unos dientes diminutos, simples, como conitos.",
+  "intentos": [
+   {
+    "wer": 0.125,
+    "cer": 0.066,
+    "hip": "Mira la boca. Incisivos grandes adelante, caninos largos, y atrás unos guindes y minutos simples, como conitos.",
+    "hnr": 4.2,
+    "centroide": 934,
+    "f0": 103.4,
+    "rango": 12.4,
+    "cresta": 20.4,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.14,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 2.409,
+    "ok": false,
+    "exag": 0.77,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.121,
+    "nat_wpm": 159,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Mirá la boca, incisivos grandes adelante, caninos largos, y atrás unos dientes diminutos, simples como conitos.",
+    "hnr": 3.97,
+    "centroide": 797,
+    "f0": 110.1,
+    "rango": 12.5,
+    "cresta": 20.9,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.13,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.76,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.218,
+    "nat_wpm": 146,
+    "intento": 1
+   }
+  ]
+ },
+ "07_1": {
+  "ok": true,
+  "elegido": 1,
+  "texto": "Es el único cinodonte conocido con esa dentadura. Casi todos los demás tenían molares mucho más trabajados.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Es el único sinodonte conocido con esa dentadura. Casi todos los demás tenían molares mucho más trabajados.",
+    "hnr": 3.68,
+    "centroide": 805,
+    "f0": 100.8,
+    "rango": 12.6,
+    "cresta": 19.6,
+    "recorte": 0.0,
+    "pal_min": 177,
+    "sil_max": 0.19,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.72,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.033,
+    "nat_wpm": 172,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Es el único cinodonte conocido con esa dentadura. Casi todos los demás tenían molares mucho más trabajados.",
+    "hnr": 3.97,
+    "centroide": 628,
+    "f0": 102.9,
+    "rango": 10.7,
+    "cresta": 17.7,
+    "recorte": 0.0,
+    "pal_min": 180,
+    "sil_max": 0.2,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.77,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.0,
+    "nat_wpm": 180,
+    "intento": 1
+   }
+  ]
+ },
+ "07_2": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Un cuchillo, una pinza y poco más. Para qué servía eso es una pregunta abierta. Y no es la única rareza. Hay otra, en el paladar, que da para pensar.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "un cuchillo, una pinza y poco más. ¿Para qué servía? Eso es una pregunta abierta y no es la única rareza. Hay otra, en el paladar, que da para pensar.",
+    "hnr": 3.84,
+    "centroide": 750,
+    "f0": 97.5,
+    "rango": 10.6,
+    "cresta": 17.9,
+    "recorte": 0.0,
+    "pal_min": 209,
+    "sil_max": 0.22,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.57,
+    "cfg": 0.4,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 209,
+    "intento": 0
+   }
+  ]
+ },
+ "08_0": {
+  "ok": true,
+  "elegido": 1,
+  "texto": "Cerrá los ojos un segundo. Colas de caballo gigantes en la orilla del río. Árboles de hojas como lenguas, las Glossopteris. Helechos con semillas.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.027,
+    "hip": "Cerrar los ojos, un segundo. Colas de caballo gigantes en la orilla del río. Árboles de hojas como lenguas. Las biosópteris. Elechos con semillas.",
+    "hnr": 3.28,
+    "centroide": 821,
+    "f0": 98.1,
+    "rango": 11.8,
+    "cresta": 19.9,
+    "recorte": 0.0,
+    "pal_min": 191,
+    "sil_max": 0.54,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)",
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 1.273,
+    "ok": false,
+    "exag": 0.76,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.076,
+    "nat_wpm": 165,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.027,
+    "hip": "Cerrá los ojos un segundo. Colas de caballos gigantes en la orilla del río. Árboles de hojas como lenguas. Las riosópteris. Elechos con semillas.",
+    "hnr": 3.7,
+    "centroide": 642,
+    "f0": 93.1,
+    "rango": 13.1,
+    "cresta": 18.3,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.2,
+    "fallas": [],
+    "score": 0.273,
+    "ok": true,
+    "exag": 0.8,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.001,
+    "nat_wpm": 178,
+    "intento": 1
+   }
+  ]
+ },
+ "08_1": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Ni una flor. Ni una brizna de pasto. Ni un pájaro. Ni un solo dinosaurio: faltaban unos veinte millones de años para los primeros.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Ni una flor, ni una brisna de pasto, ni un pájaro, ni un solo dinosaurio. Faltaban unos 20 millones de años para los primeros.",
+    "hnr": 5.65,
+    "centroide": 561,
+    "f0": 110.6,
+    "rango": 12.4,
+    "cresta": 17.6,
+    "recorte": 0.0,
+    "pal_min": 201,
+    "sil_max": 0.25,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.7,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 199,
+    "intento": 0
+   }
+  ]
+ },
+ "08_2": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "El silencio era raro. Solo viento, insectos y el chasquido de algo que caminaba entre las plantas.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "El silencio era raro, solo viento, insectos y el chasquido de algo que caminaba entre las plantas.",
+    "hnr": 4.25,
+    "centroide": 747,
+    "f0": 101.9,
+    "rango": 9.9,
+    "cresta": 17.8,
+    "recorte": 0.0,
+    "pal_min": 185,
+    "sil_max": 0.21,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.69,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 185,
+    "intento": 0
+   }
+  ]
+ },
+ "08_3": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Y mandaban unos animales que, aunque no lo parezca, son parientes tuyos: los sinápsidos.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Y mandaban unos animales que, aunque no lo parezca, son parientes tuyos, los sinápsidos.",
+    "hnr": 4.73,
+    "centroide": 720,
+    "f0": 99.0,
+    "rango": 10.7,
+    "cresta": 17.9,
+    "recorte": 0.0,
+    "pal_min": 191,
+    "sil_max": 0.2,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.71,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 191,
+    "intento": 0
+   }
+  ]
+ },
+ "08b_0": {
+  "ok": true,
+  "elegido": 1,
+  "texto": "Te dije que mandaban los sinápsidos. ¿Qué es un sinápsido? Un animal con una sola ventana detrás de cada ojo, en el cráneo.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Te dije que mandaban los sinápsidos. ¿Qué es un sinápsido? Un animal con una sola ventana detrás de cada ojo, en el cráneo.",
+    "hnr": 3.79,
+    "centroide": 715,
+    "f0": 95.9,
+    "rango": 12.1,
+    "cresta": 18.5,
+    "recorte": 0.0,
+    "pal_min": 239,
+    "sil_max": 0.19,
+    "fallas": [],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.69,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 238,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Te dije que mandaban los sinápsidos. ¿Qué es un sinápsido? Un animal con una sola ventana detrás de cada ojo, en el cráneo.",
+    "hnr": 4.57,
+    "centroide": 610,
+    "f0": 97.8,
+    "rango": 12.1,
+    "cresta": 19.5,
+    "recorte": 0.0,
+    "pal_min": 208,
+    "sil_max": 0.27,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.82,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.0,
+    "nat_wpm": 207,
+    "intento": 1
+   }
+  ]
  }
 }
