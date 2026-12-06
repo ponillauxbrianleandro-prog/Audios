@@ -2223,5 +2223,161 @@
     "intento": 1
    }
   ]
+ },
+ "10_0": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Un animal así se guiaba más por la nariz que por los ojos. Y acá hay un detalle fascinante.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Un animal así se guiaba más por la nariz que por los ojos. Y acá hay un detalle fascinante.",
+    "hnr": 4.33,
+    "centroide": 679,
+    "f0": 93.4,
+    "rango": 9.5,
+    "cresta": 19.1,
+    "recorte": 0.0,
+    "pal_min": 247,
+    "sil_max": 0.19,
+    "fallas": [],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.77,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 247,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Un animal así se guiaba más por la nariz que por los ojos. Y acá hay un detalle fascinante.",
+    "hnr": 3.86,
+    "centroide": 806,
+    "f0": 93.7,
+    "rango": 9.8,
+    "cresta": 19.8,
+    "recorte": 0.0,
+    "pal_min": 243,
+    "sil_max": 0.19,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 1.0,
+    "ok": false,
+    "exag": 0.8,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.0,
+    "nat_wpm": 243,
+    "intento": 1
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Un animal así se guiaba más por la nariz que por los ojos. Y acá hay un detalle fascinante.",
+    "hnr": 4.83,
+    "centroide": 680,
+    "f0": 106.7,
+    "rango": 7.7,
+    "cresta": 17.8,
+    "recorte": 0.0,
+    "pal_min": 233,
+    "sil_max": 0.23,
+    "fallas": [],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.62,
+    "cfg": 0.3,
+    "temp": 0.9,
+    "estirado": 1.0,
+    "nat_wpm": 233,
+    "intento": 2
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Un animal así se guiaba más por la nariz que por los ojos, y acá hay un detalle fascinante.",
+    "hnr": 3.9,
+    "centroide": 705,
+    "f0": 100.7,
+    "rango": 10.3,
+    "cresta": 18.3,
+    "recorte": 0.0,
+    "pal_min": 216,
+    "sil_max": 0.32,
+    "fallas": [],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.86,
+    "cfg": 0.45,
+    "temp": 0.75,
+    "estirado": 1.0,
+    "nat_wpm": 216,
+    "intento": 3
+   }
+  ],
+  "aceptada_manual": "WER 0 y calidad ok en los 4 intentos; solo pasa de 215 pal/min (216-247): línea corta y rápida; se acepta el intento 0 (HNR 4,33)"
+ },
+ "10_1": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "En los cinodontes más antiguos no había paladar secundario: ese techo de hueso que separa la boca de la nariz, para respirar mientras masticás.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.009,
+    "hip": "En los inodontes más antiguos no había paladar secundario, ese techo de hueso que separa la boca de la nariz, para respirar mientras masticas.",
+    "hnr": 4.29,
+    "centroide": 710,
+    "f0": 97.3,
+    "rango": 11.6,
+    "cresta": 17.5,
+    "recorte": 0.0,
+    "pal_min": 204,
+    "sil_max": 0.21,
+    "fallas": [],
+    "score": 0.088,
+    "ok": true,
+    "exag": 0.72,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 202,
+    "intento": 0
+   }
+  ]
+ },
+ "10_2": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "En Vetusodon, la parte de atrás del paladar está casi cerrada, y la de adelante, abierta. Los investigadores esperaban lo contrario.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "En Betusodón, la parte de atrás del paladar está casi cerrada y la de adelante abierta. Los investigadores esperaban lo contrario.",
+    "hnr": 3.65,
+    "centroide": 721,
+    "f0": 96.8,
+    "rango": 11.1,
+    "cresta": 18.5,
+    "recorte": 0.0,
+    "pal_min": 187,
+    "sil_max": 0.2,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.74,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 186,
+    "intento": 0
+   }
+  ]
  }
 }

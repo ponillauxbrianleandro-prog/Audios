@@ -114,7 +114,9 @@ def _fern(rng, d, nf=None, L=None, ancho=1.0, ptipo=4, pad=(26, 36), col=(V1, V2
     L = L or _u(rng, 0.75, 1.15)
     o = np.zeros(3, np.float32) if base is None else base
     npar0 = int(rng.integers(*pad))
-    npar = max(3 if d > 0.1 else 2, int(round(npar0 * d)))
+    npar = max(3 if d > 0.1 else 2, int(round(npar0 * d * (1.7 if d >= 0.99 else 1.0))))   # primer plano: más pínulas, más finas
+    fino = 0.72 if d >= 0.99 else 1.0
+    kk = 4 if d >= 0.99 else (2 if d > 0.4 else 1)
     for i in range(nf):
         az = 2 * np.pi * i / nf + rng.normal(0, 0.25)
         el = _u(rng, *elevr)
@@ -132,7 +134,7 @@ def _fern(rng, d, nf=None, L=None, ancho=1.0, ptipo=4, pad=(26, 36), col=(V1, V2
             tang = _interp(pts, min(1.0, u + 0.04)) - pos
             tang = tang / (np.linalg.norm(tang) + 1e-6)
             lp = l * 0.24 * np.sin(np.pi * (0.10 + 0.90 * (1 - u) ** 0.8)) * (0.55 + 0.45 * (1 - u)) * ancho + 0.025 * L
-            wp = lp * (0.36 if ptipo == 4 else 0.28)
+            wp = lp * (0.36 if ptipo == 4 else 0.28) * fino
             for sgn in (-1, 1):
                 dirp = side * sgn * 0.88 + tang * 0.48 + np.array([0, 0.10, 0], np.float32)
                 dirp = dirp / np.linalg.norm(dirp)
@@ -140,7 +142,7 @@ def _fern(rng, d, nf=None, L=None, ancho=1.0, ptipo=4, pad=(26, 36), col=(V1, V2
                 S = S / (np.linalg.norm(S) + 1e-6) * wp / max(d ** 0.4, 0.25)
                 Cc = np.array([0, -0.22 * lp, 0], np.float32) + tang * 0.05 * lp
                 cb = _verde(rng, col[0]); ct = _verde(rng, col[1])
-                b.hoja(pos, dirp * lp, S, Cc, ptipo, 0.14 + 0.3 * u, 0.22 + 0.25 * u, ph + 0.3 * j, 2 if d > 0.4 else 1, cb, ct, 0.7 + 0.35 * u, 0)
+                b.hoja(pos, dirp * lp, S, Cc, ptipo, 0.14 + 0.3 * u, 0.22 + 0.25 * u, ph + 0.3 * j, kk, cb, ct, 0.7 + 0.35 * u, 0)
     return b
 
 
@@ -431,6 +433,8 @@ def _roca(rng, d, escala=(0.5, 0.3, 0.4), n=14, col=(0.40, 0.34, 0.26), musgo=Fa
          (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
     V, F = _subdividir(V, F)
     V, F = _subdividir(V, F)
+    if escala[0] >= 0.5:                                   # rocas grandes (cerca de cámara): una subdivisión más → sin facetas
+        V, F = _subdividir(V, F)
     rad = np.ones(len(V), np.float32)
     for amp, frec in ((0.20, 1.6), (0.10, 3.4), (0.045, 7.5)):
         for _ in range(4):
@@ -443,6 +447,7 @@ def _roca(rng, d, escala=(0.5, 0.3, 0.4), n=14, col=(0.40, 0.34, 0.26), musgo=Fa
     L /= np.linalg.norm(L)
     cen = np.array([0, escala[1] * 0.6, 0], np.float32)
     fase = rng.uniform(0, 6.28)
+    cols = []
     for f in F:
         a, bb, c = V[f[0]], V[f[1]], V[f[2]]
         nrm = np.cross(bb - a, c - a)
@@ -450,14 +455,26 @@ def _roca(rng, d, escala=(0.5, 0.3, 0.4), n=14, col=(0.40, 0.34, 0.26), musgo=Fa
         ctr = (a + bb + c) / 3
         if nrm @ (ctr - cen) < 0:
             nrm = -nrm
-        sh = 0.50 + 0.62 * max(0.0, float(nrm @ L)) + rng.normal(0, 0.025)
+        sh = 0.50 + 0.62 * max(0.0, float(nrm @ L)) + rng.normal(0, 0.020)
         sh *= 0.93 + 0.07 * np.sin(ctr[1] / max(escala[1], 0.05) * 9.0 + fase)           # estratos
         cc = np.clip(np.array(col, np.float32) * sh, 0, 1)
         if musgo and nrm[1] > 0.40:
             k = min(1.0, (nrm[1] - 0.40) / 0.25)
             mus = np.clip(np.array([0.20, 0.38, 0.14], np.float32) * (0.7 + 0.5 * sh), 0, 1)
             cc = cc * (1 - k) + mus * k
-        b.tri(a, bb, c, cc)
+        cols.append(cc)
+    cols = np.array(cols, np.float32)
+    # sombreado suave: el color de cada cara se promedia con el de las caras que comparten vértices (pseudo-Gouraud), así no se ven las caras
+    vc = np.zeros((len(V), 3), np.float32)
+    vn = np.zeros(len(V), np.float32)
+    for fi, f in enumerate(F):
+        for vi in f:
+            vc[vi] += cols[fi]
+            vn[vi] += 1.0
+    vc /= np.maximum(vn, 1.0)[:, None]
+    for fi, f in enumerate(F):
+        cc = 0.35 * cols[fi] + 0.65 * (vc[f[0]] + vc[f[1]] + vc[f[2]]) / 3.0
+        b.tri(V[f[0]], V[f[1]], V[f[2]], np.clip(cc, 0, 1))
     return b
 
 
