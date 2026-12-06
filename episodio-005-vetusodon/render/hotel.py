@@ -341,7 +341,8 @@ def _busto3d(c, quien, cx, ybot, h, fase, expr="neutral", hab=0.0):
 
 
 def _mano(c, quien, x, y, r=13):
-    c.drawOval(skia.Rect(x - r, y - r * 0.8, x + r, y + r * 0.8), _p(CI.PERSONAS[quien]["piel"]))
+    piel = CI.PERSONAS[quien]["piel"] if quien in CI.PERSONAS else (232, 186, 150)       # Owen no está en PERSONAS (su cara 2D era aparte): mismo tono que su busto 3D
+    c.drawOval(skia.Rect(x - r, y - r * 0.8, x + r, y + r * 0.8), _p(piel))
     c.drawOval(skia.Rect(x - r, y - r * 0.8, x + r, y + r * 0.8), _tr(3))
 
 
