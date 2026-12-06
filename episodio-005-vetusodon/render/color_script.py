@@ -196,7 +196,8 @@ def roles(lab_src, y):
     return wA, wB, wC
 
 
-def grade(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=FUERZA, norm=None):
+def _grade_numpy(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=FUERZA, norm=None):
+    """Versión de referencia (numpy puro, ~1 s por cuadro 1080p). `grade` hace lo mismo con núcleo numba (~0,15 s)."""
     paleta, clima = _norm(paleta), _norm(clima)
     luz = luz_clave(luz)
     img = np.clip(img.astype(np.float32), 0, 1)
@@ -230,6 +231,138 @@ def grade(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=FUERZA, norm
     mix[..., 1:] = np.where(rescate[..., None], ref / ref_c[..., None] * CROMA_MIN, mix[..., 1:] * escala[..., None])
     mix[..., 0] = np.clip(mix[..., 0], L_SOMBRA, L_LUZ)
     return de_oklab(mix)
+
+
+# ---------------------------------------------------------------- versión rápida (numba): mismo algoritmo, un solo paso por píxel
+import math  # noqa: E402
+import os  # noqa: E402
+from numba import njit  # noqa: E402
+
+_xs = np.linspace(0, 1, 4097, dtype=np.float64)
+_LUT_S2L = _s2l(_xs).astype(np.float32)
+_xl = np.linspace(0, 1, 16385, dtype=np.float64)
+_LUT_L2S = _l2s(_xl).astype(np.float32)
+
+
+@njit(cache=True, fastmath=True, inline="always")
+def _lut(tab, x):
+    n = tab.shape[0] - 1
+    u = x * n
+    if u < 0.0:
+        u = 0.0
+    if u > n - 1e-4:
+        u = n - 1e-4
+    i = int(u)
+    f = u - i
+    return tab[i] * (1.0 - f) + tab[i + 1] * f
+
+
+@njit(cache=True, fastmath=True)
+def _grade_k(img, q, R, s2l, l2s, m1, m2, m1i, m2i, lo, den, contraste, gam, fuerza, croma_min, l_sombra, l_luz):
+    H, W, _ = img.shape
+    out = np.empty((H, W, 3), np.float32)
+    for yy in range(H):
+        for xx in range(W):
+            r = img[yy, xx, 0]
+            g = img[yy, xx, 1]
+            b = img[yy, xx, 2]
+            r = min(max(r, 0.0), 1.0)
+            g = min(max(g, 0.0), 1.0)
+            b = min(max(b, 0.0), 1.0)
+            r = _lut(s2l, r)
+            g = _lut(s2l, g)
+            b = _lut(s2l, b)
+            l_ = (m1[0, 0] * r + m1[0, 1] * g + m1[0, 2] * b) ** (1.0 / 3.0)
+            m_ = (m1[1, 0] * r + m1[1, 1] * g + m1[1, 2] * b) ** (1.0 / 3.0)
+            s_ = (m1[2, 0] * r + m1[2, 1] * g + m1[2, 2] * b) ** (1.0 / 3.0)
+            L = m2[0, 0] * l_ + m2[0, 1] * m_ + m2[0, 2] * s_
+            A = m2[1, 0] * l_ + m2[1, 1] * m_ + m2[1, 2] * s_
+            B = m2[2, 0] * l_ + m2[2, 1] * m_ + m2[2, 2] * s_
+            y = (L - lo) / den
+            y = min(max(y, 0.0), 1.6)
+            if y > 0.78:
+                y = 0.78 + 0.16 * math.tanh((y - 0.78) / 0.16)
+            y = min(max(0.5 + (y - 0.5) * contraste, 0.0), 0.96)
+            y = y * y * (3.0 - 2.0 * y) * 0.30 + y * 0.70
+            y = y ** gam
+            idx = int(y * 1023.0)
+            idx = min(max(idx, 0), 1023)
+            wa = q[yy, xx, 0]
+            wb = q[yy, xx, 1]
+            wc = q[yy, xx, 2]
+            sw = wa + wb + wc
+            if sw < 1e-4:
+                sw = 1e-4
+            wa /= sw
+            wb /= sw
+            wc /= sw
+            oL = wa * R[0, idx, 0] + wb * R[1, idx, 0] + wc * R[2, idx, 0]
+            oA = wa * R[0, idx, 1] + wb * R[1, idx, 1] + wc * R[2, idx, 1]
+            oB = wa * R[0, idx, 2] + wb * R[1, idx, 2] + wc * R[2, idx, 2]
+            mL = fuerza * oL + (1.0 - fuerza) * oL
+            mA = fuerza * oA + (1.0 - fuerza) * A
+            mB = fuerza * oB + (1.0 - fuerza) * B
+            cm = math.sqrt(mA * mA + mB * mB)
+            if cm < 1e-4:
+                rc = math.sqrt(oA * oA + oB * oB) + 1e-6
+                mA = oA / rc * croma_min
+                mB = oB / rc * croma_min
+            elif cm < croma_min:
+                e = croma_min / (cm + 1e-6)
+                mA *= e
+                mB *= e
+            mL = min(max(mL, l_sombra), l_luz)
+            # OKLab → sRGB con mapeo de gama (baja el croma ×0,88 hasta 4 veces)
+            rr = 0.0
+            gg = 0.0
+            bb = 0.0
+            for k in range(5):
+                l2 = mL + m2i[0, 1] * mA + m2i[0, 2] * mB
+                m2_ = mL + m2i[1, 1] * mA + m2i[1, 2] * mB
+                s2 = mL + m2i[2, 1] * mA + m2i[2, 2] * mB
+                l3 = l2 * l2 * l2
+                m3 = m2_ * m2_ * m2_
+                s3 = s2 * s2 * s2
+                rr = m1i[0, 0] * l3 + m1i[0, 1] * m3 + m1i[0, 2] * s3
+                gg = m1i[1, 0] * l3 + m1i[1, 1] * m3 + m1i[1, 2] * s3
+                bb = m1i[2, 0] * l3 + m1i[2, 1] * m3 + m1i[2, 2] * s3
+                if (rr < -0.002 or rr > 1.002 or gg < -0.002 or gg > 1.002 or bb < -0.002 or bb > 1.002) and k < 4:
+                    mA *= 0.88
+                    mB *= 0.88
+                else:
+                    break
+            out[yy, xx, 0] = _lut(l2s, min(max(rr, 0.0), 1.0))
+            out[yy, xx, 1] = _lut(l2s, min(max(gg, 0.0), 1.0))
+            out[yy, xx, 2] = _lut(l2s, min(max(bb, 0.0), 1.0))
+    return out
+
+
+def grade(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=FUERZA, norm=None):
+    """Igual que `_grade_numpy` (diferencias < 1/255 salvo manchas de rol): los roles (follaje / cálido / resto) se calculan en 1/4 de resolución, porque de todos modos se
+    desenfocan con σ = ancho/128 px, y la parte por píxel va en un solo núcleo numba. `GRADE_LENTO=1` fuerza la versión de referencia."""
+    if os.environ.get("GRADE_LENTO"):
+        return _grade_numpy(img, paleta, luz, clima, t, fuerza, norm)
+    paleta, clima = _norm(paleta), _norm(clima)
+    luz = luz_clave(luz)
+    img = np.ascontiguousarray(np.clip(img.astype(np.float32), 0, 1))
+    H, W = img.shape[:2]
+    lo, hi = norm if norm is not None else norma(img)
+    den = max(hi - lo, 0.30)
+    _lmin, _lmax, contraste, gam, _dh, _k = LUCES[luz]
+    R = _rampa(paleta, luz, clima)
+    f = max(1, W // 480)
+    chico = cv2.resize(img, (W // f, H // f), interpolation=cv2.INTER_AREA)
+    lab = a_oklab(chico)
+    y = np.clip((lab[..., 0] - lo) / den, 0, 1.6)
+    y = np.where(y > 0.78, 0.78 + 0.16 * np.tanh((y - 0.78) / 0.16), y).astype(np.float32)
+    y = np.clip(0.5 + (y - 0.5) * contraste, 0, 0.96)
+    y = y * y * (3 - 2 * y) * 0.30 + y * 0.70
+    wA, wB, wC = roles(lab, y.astype(np.float32))
+    sg = max(W / 128.0, 1.0) / f
+    q = np.stack([cv2.GaussianBlur(w.astype(np.float32), (0, 0), sg) for w in (wA, wB, wC)], -1)
+    q = cv2.resize(q, (W, H), interpolation=cv2.INTER_LINEAR)
+    return _grade_k(img, np.ascontiguousarray(q), R, _LUT_S2L, _LUT_L2S, _M1, _M2, _M1I, _M2I, float(lo), float(den), float(contraste), float(gam), float(fuerza),
+                    float(CROMA_MIN), float(L_SOMBRA), float(L_LUZ))
 
 
 def analizar(img):

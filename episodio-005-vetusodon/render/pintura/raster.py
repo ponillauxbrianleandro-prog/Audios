@@ -200,9 +200,22 @@ def componer(base, capa, y0, y1):
                 base[y, x, 3] = a + base[y, x, 3] * k
 
 
+def gauss(img, sigma):
+    """Gaussiano rápido: si sigma es grande se desenfoca una versión reducida (el resultado es igual de suave y cuesta 10–60 veces menos)."""
+    import cv2
+    if sigma < 0.3:
+        return img
+    if sigma < 5.0:
+        return cv2.GaussianBlur(img, (0, 0), float(sigma), borderType=cv2.BORDER_REPLICATE)
+    f = 2 if sigma < 10.0 else (4 if sigma < 24.0 else 8)
+    h, w = img.shape[:2]
+    ch = cv2.resize(img, (max(1, w // f), max(1, h // f)), interpolation=cv2.INTER_AREA)
+    ch = cv2.GaussianBlur(ch, (0, 0), float(sigma) / f, borderType=cv2.BORDER_REPLICATE)
+    return cv2.resize(ch, (w, h), interpolation=cv2.INTER_LINEAR)
+
+
 def desenfoque(capa, radio):
     """Desenfoque gaussiano de una capa premultiplicada (radio = sigma en px)."""
     if radio < 0.45:
         return capa
-    import cv2
-    return cv2.GaussianBlur(capa, (0, 0), float(radio), borderType=cv2.BORDER_REPLICATE)
+    return gauss(capa, radio)

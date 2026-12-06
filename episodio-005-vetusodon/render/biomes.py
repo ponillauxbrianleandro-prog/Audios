@@ -49,7 +49,7 @@ SLOPE_BOX = (52, 128, 88, 335)
 
 BIOMES = {
     # llanura aluvial al amanecer: fría, brumosa, verde junto al agua
-    "ribera": dict(flora=_BASE, wx=dict(plume=0.30, mist=0.55, insects=4, leaves=4, dust=0.12)),
+    "ribera": dict(flora=_BASE, wx=dict(plume=0.30, mist=0.55, insects=4, leaves=4, dust=0.12, refl_bosque=0.40)),
 
     # pantano: la cámara vive entre colas de caballo, helechos y licófitas
     "pantano": dict(
@@ -66,7 +66,7 @@ BIOMES = {
             dict(kind="tree", p=0.035, dmin=7.0, box=MARSH_BOX, sc=(0.7, 1.2)),
             dict(kind="log", p=0.004, dmin=0.5, box=MARSH_BOX),
         ] + _BASE,
-        wx=dict(mist=0.75, moss=1.25, moss_bias=0.22, insects=9, plume=0.2, cloud=0.55,
+        wx=dict(refl_bosque=0.60, mist=0.75, moss=1.25, moss_bias=0.22, insects=9, plume=0.2, cloud=0.55,
                 light=dict(sun=(0.95, 0.93, 0.86), amb=(0.64, 0.74, 0.84), fog=(0.79, 0.86, 0.89))),
     ),
 
@@ -93,7 +93,7 @@ BIOMES = {
             dict(kind="log", p=0.006, box=FOREST_BOX),
             dict(kind="rock", p=0.004, box=FOREST_BOX),
         ] + _BASE,
-        wx=dict(fog=2.6, mist=0.35, leaves=7, litter=0.85, moss=1.2, plant_tint=(0.93, 0.97, 0.92), moss_bias=0.15, cloud_shadow=0.32, cloud=0.6, shadow=0.45, insects=6,
+        wx=dict(fog=2.6, refl_bosque=0.70, mist=0.35, leaves=7, litter=0.85, moss=1.2, plant_tint=(0.93, 0.97, 0.92), moss_bias=0.15, cloud_shadow=0.32, cloud=0.6, shadow=0.45, insects=6,
                 plume=0.0, soil_a=(0.50, 0.45, 0.38), soil_b=(0.33, 0.29, 0.25),
                 zenith=(0.30, 0.46, 0.50), horizon=(0.50, 0.62, 0.58),
                 light=dict(sun=(0.82, 0.82, 0.70), amb=(0.46, 0.58, 0.60), fog=(0.34, 0.45, 0.43)),

@@ -157,8 +157,8 @@ class Escena:
         zm = float(np.mean(zc)) if len(zc) else 3.0
         sg = max(0.8, 0.030 * cam.f / max(zm, 0.3) * 0.8)
         sst = wx.get("shadow", 1.0)
-        shadow[:] = np.maximum(shadow, cv2.GaussianBlur(tmp, (0, 0), sg) * 0.72 * sst)
-        contact[:] = np.maximum(contact, cv2.GaussianBlur(tmp2, (0, 0), sg * 0.5) * 0.55)
+        shadow[:] = np.maximum(shadow, R.gauss(tmp, sg) * 0.72 * sst)
+        contact[:] = np.maximum(contact, R.gauss(tmp2, sg * 0.5) * 0.55)
 
     # ------------------------------------------------------------------ cuadro
     def cuadro(self, shot, t):
@@ -182,7 +182,7 @@ class Escena:
         bg = world.sky(cam, t, wx)
         cinf = float(_coc(cam, 1e9, zf, ap))
         if cinf > 0.4:
-            bg = cv2.GaussianBlur(bg, (0, 0), cinf)
+            bg = R.gauss(bg, cinf)
         t1 = time.time()
         animales = list(shot.get("animals", lambda t: ())(t))
         shadow = np.zeros((H, W), np.float32)
@@ -196,8 +196,8 @@ class Escena:
             cg = _coc(cam, tz[:, 0], zf, ap)
             if cg.max() > 0.5:
                 sub = img[y0g:]
-                b1 = cv2.GaussianBlur(sub, (0, 0), 2.5 * k)
-                b2 = cv2.GaussianBlur(sub, (0, 0), 7.0 * k)
+                b1 = R.gauss(sub, 2.5 * k)
+                b2 = R.gauss(sub, 7.0 * k)
                 w1 = np.clip(cg / (2.5 * k), 0, 1)[:, None, None]
                 w2 = np.clip((cg - 2.5 * k) / (4.5 * k), 0, 1)[:, None, None]
                 img[y0g:] = sub + (b1 - sub) * w1

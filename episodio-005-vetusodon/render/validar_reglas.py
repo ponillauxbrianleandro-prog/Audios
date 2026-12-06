@@ -19,6 +19,22 @@ MAX_PLANO, MAX_VACIO, MAX_CAMINAR, MIN_TOTAL = 4.0, 2.0, 5.0, 21 * 60.0
 def validar_planos(P):
     err = []
     for p in P:
+        if p["modo"] == "intro":
+            # la intro de ráfaga es UN plano de 17 s con 13 cortes internos (intro_libro.plan): la regla de «ningún plano > 4 s» se aplica a esos cortes
+            try:
+                sys.path.insert(0, str(AQUI))
+                import intro_libro
+                import tiempos_v4
+                esc = [e for e in tiempos_v4.cargar() if e["esc"] == p["esc"]][0]
+                cortes = intro_libro.plan(esc["lineas"], esc["dur"])
+                mx = max(b - a for _, a, b in cortes)
+                if mx > MAX_PLANO + 1e-6:
+                    err.append(f"intro: un corte dura {mx:.2f} s (> {MAX_PLANO})")
+                if len(cortes) < 8:
+                    err.append(f"intro: solo {len(cortes)} cortes (se piden ≥ 8)")
+            except Exception as ex:  # noqa: BLE001
+                err.append(f"intro: no se pudo medir sus cortes ({ex})")
+            continue
         if p["dur"] > MAX_PLANO + 1e-6:
             err.append(f"plano {p['esc']}#{p['k']} dura {p['dur']:.2f} s (> {MAX_PLANO})")
         if p["modo"] in ("paisaje", "gag", "intro", "hotel"):
@@ -51,7 +67,7 @@ def main():
     a = ap.parse_args()
     P = json.loads(Path(a.planos).read_text())
     err, total = validar_planos(P)
-    print(f"{len(P)} planos · total {total/60:.2f} min · máximo {max(p['dur'] for p in P):.2f} s")
+    print(f"{len(P)} planos · total {total/60:.2f} min · máximo (sin la intro) {max(p['dur'] for p in P if p['modo'] != 'intro'):.2f} s")
     for e in err:
         print("FALLA:", e)
     print("OK: todas las reglas de planificación se cumplen" if not err else f"{len(err)} fallas")

@@ -430,6 +430,10 @@ def ground(cam, t, bg, refl_rgba=None, shadow=None, weather=None, ripples=()):
             rr2 = cv2.remap(refl_rgba, mxr.astype(np.float32), (yy + nz * kk * 1.6).astype(np.float32),
                             cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
             refl = refl * (1 - rr2[..., 3:4]) + rr2[..., :3]
+        rb = weather.get("refl_bosque", 0.0)
+        if rb > 0:        # en un bosque el río refleja la orilla de enfrente (troncos y follaje oscuros), no solo el cielo: sin esto la franja de agua se quema a crema
+            lejos = np.exp(-np.maximum(cam.vh - myr, 0) / (0.30 * f))[..., None]
+            refl = lerp(refl, np.array([0.12, 0.19, 0.15], np.float32) * (0.6 + 0.4 * SKY_AMB), (rb * lejos).astype(np.float32))
         cosv = dd / np.sqrt(1 + dd * dd + uu * uu)
         fres = 0.30 + 0.70 * (1 - np.clip(cosv * 2.2, 0, 1)) ** 2.0
         deep = np.array([0.09, 0.30, 0.33], np.float32) * (0.85 + 0.3 * tone[..., None])
