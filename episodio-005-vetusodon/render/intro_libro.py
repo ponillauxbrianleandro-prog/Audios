@@ -231,7 +231,7 @@ def disco_tierra(c, cx, cy, R, rot=0.0, zoom=1.0, foco=(500, 500), pin=0.0, t=0.
         c.save()
         c.translate(x, y)
         c.rotate(ang)
-        texto(c, txt, 0, 0, 58 if txt != "TETIS" else 44, BURD_O if txt != "TETIS" else CREMA_O, "c", "inter", 200, trk=10)
+        texto(c, txt, 0, 0, 58 if txt != "TETIS" else 44, BURD_O if txt != "TETIS" else CREMA_O, "c", "inter", int(200 * min(1.0, max(0.0, (1.9 - zoom) / 0.6))), trk=10)   # con el zoom los rótulos se desvanecen (no se cortan en el borde)
         c.restore()
     if pin > 0:
         px, py = KAROO
@@ -618,14 +618,14 @@ def corte(c, nom, tl, dur, W, H, libro=None):
         cuenca(c, W * 0.80, H * 0.50, 3.0 * (0.8 + 0.2 * k), min(1.0, tl / 0.7), tl)
     elif nom == "H":                                                  # un solo continente: Pangea
         fondo(c, "burdeos2", W, H, 1.0 + 0.04 * u)
-        disco_tierra(c, W * 0.5, H * 0.5, 520, rot=6 * u - 4, zoom=1.0 + 0.05 * u, pin=1.0, t=tl)
+        disco_tierra(c, W * 0.5, H * 0.535, 400, rot=6 * u - 4, zoom=1.0 + 0.05 * u, pin=1.0, t=tl)
         k = golpe(min(1, tl / 0.3))
         c.save()
-        c.translate(W * 0.5, H * 0.14)
+        c.translate(W * 0.5, H * 0.115)
         c.scale(0.8 + 0.2 * k, 0.8 + 0.2 * k)
         texto_borde(c, "UN SOLO CONTINENTE", 0, 0, 84, CREMA, BURD_O, 7, (24, 4, 14), "c", "inter", trk=4)
         c.restore()
-        sello(c, "PANGEA", W * 0.5, H * 0.90, 110, min(1.0, max(0.0, (tl - 0.35) / 0.25)), 3.0, CREMA, OLIVA_O, ORO)
+        sello(c, "PANGEA", W * 0.5, H * 0.92, 100, min(1.0, max(0.0, (tl - 0.35) / 0.25)), 3.0, CREMA, OLIVA_O, ORO)
     elif nom == "I":                                                  # cajón con 4 fósiles
         fondo(c, "crema", W, H, 1.0 + 0.04 * u)
         ca = sal(min(1.0, tl / 0.35))

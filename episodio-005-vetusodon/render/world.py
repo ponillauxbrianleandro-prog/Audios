@@ -318,6 +318,15 @@ def sky(cam, t, weather):
     return img.astype(np.float32)
 
 
+def sky_rapido(cam, t, weather):
+    """Cielo a media resolución y reescalado: es degradé, nubes y cordilleras lejanas (todo suave y con calima), y cuesta 4 veces menos. Con estrellas se hace completo."""
+    if cam.W < 1280 or (weather or {}).get("stars", 0) > 0:
+        return sky(cam, t, weather)
+    c2 = Camera(cam.W // 2, cam.H // 2, cam.f / 2.0, cam.pos, cam.yaw, cam.pitch)
+    img = sky(c2, t, weather)
+    return cv2.resize(img, (cam.W, cam.H), interpolation=cv2.INTER_LINEAR)
+
+
 def ground(cam, t, bg, refl_rgba=None, shadow=None, weather=None, ripples=()):
     """Suelo y agua para las filas bajo el horizonte. Modifica y devuelve bg (copia)."""
     weather = weather or {}

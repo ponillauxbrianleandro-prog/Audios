@@ -212,10 +212,10 @@ class Pipeline:
             return img
         t_esc = pl["t_rel"] + t
         raw = self._libreta(pl, t)
-        g = CS.grade(raw, pl["paleta"], pl["luz"], pl["clima"], t=pl["t0"] + t, fuerza=FUERZA_LIB, norm=NORM_LIB)
         cw = int(OW * 0.40)
-        ch = int(cw * g.shape[0] / g.shape[1])
-        g = cv2.resize(g, (cw, ch), interpolation=cv2.INTER_AREA)
+        ch = int(cw * raw.shape[0] / raw.shape[1])
+        raw = cv2.resize(raw, (cw, ch), interpolation=cv2.INTER_AREA)        # se reduce ANTES de etalonar: la tarjeta ocupa el 40 % del ancho (6 veces menos píxeles)
+        g = CS.grade(raw, pl["paleta"], pl["luz"], pl["clima"], t=pl["t0"] + t, fuerza=FUERZA_LIB, norm=NORM_LIB)
         b = 12
         crema = np.array([0.95, 0.89, 0.72], np.float32)
         card = np.empty((ch + 2 * b, cw + 2 * b, 3), np.float32)
@@ -249,11 +249,21 @@ class Pipeline:
         M = cv2.getRotationMatrix2D((w / 2, h / 2), ang, 1.0)
         M[0, 2] += cx - w / 2
         M[1, 2] += cy - h / 2
-        card_w = cv2.warpAffine(card, M, (OW, OH), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0))
-        m_w = cv2.warpAffine(mask, M, (OW, OH), flags=cv2.INTER_LINEAR)
+        # solo se calcula el rectángulo que ocupa la tarjeta (+ su sombra): el resto del cuadro queda intacto
+        mg = 70
+        x0, x1 = int(max(0, cx - w / 2 - mg)), int(min(OW, cx + w / 2 + mg))
+        y0, y1 = int(max(0, cy - h / 2 - mg)), int(min(OH, cy + h / 2 + mg))
+        if x1 <= x0 or y1 <= y0:
+            return img
+        M[0, 2] -= x0
+        M[1, 2] -= y0
+        card_w = cv2.warpAffine(card, M, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR, borderValue=(0, 0, 0))
+        m_w = cv2.warpAffine(mask, M, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR)
         sh = cv2.GaussianBlur(np.roll(np.roll(m_w, 14, 0), 10, 1), (0, 0), 14)
-        out = img * (1 - 0.50 * sh[..., None])
-        out = out * (1 - m_w[..., None]) + card_w * m_w[..., None]
+        out = img.copy()
+        roi = out[y0:y1, x0:x1]
+        roi = roi * (1 - 0.50 * sh[..., None])
+        out[y0:y1, x0:x1] = roi * (1 - m_w[..., None]) + card_w * m_w[..., None]
         return out
 
     # ------------------------------------------------------------------ gag / globos

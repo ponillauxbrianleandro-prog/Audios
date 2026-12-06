@@ -179,7 +179,7 @@ class Escena:
         zf = shot["focus"](t)
         ap = shot.get("aperture", 0.004)
         fogd = wx.get("fog", 1.0)
-        bg = world.sky(cam, t, wx)
+        bg = world.sky_rapido(cam, t, wx)
         cinf = float(_coc(cam, 1e9, zf, ap))
         if cinf > 0.4:
             bg = R.gauss(bg, cinf)
