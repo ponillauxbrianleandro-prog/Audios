@@ -50,6 +50,35 @@ def cuadros_pares(pl, f0, f1):
     return sorted(Fs)
 
 
+def reclamar(lock):
+    """Marca el plano como «en curso» con un archivo de bloqueo creado de forma atómica (contiene el pid). Un bloqueo cuyo proceso ya no existe, o de más de 40 min, se
+    considera caído y se retoma (los cuadros ya hechos no se repiten). Devuelve False si otro productor vivo lo tiene."""
+    for _ in range(2):
+        try:
+            fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+            return True
+        except FileExistsError:
+            try:
+                pid = int(lock.read_text() or 0)
+                if pid == 0 and time.time() - lock.stat().st_mtime < 5:        # el otro acaba de crearlo y aún no escribió su pid
+                    return False
+                vivo = pid > 0 and pid != os.getpid()
+                if vivo:
+                    os.kill(pid, 0)
+                if pid == os.getpid():
+                    return True
+                if vivo and time.time() - lock.stat().st_mtime < 2400:
+                    return False
+            except (ProcessLookupError, PermissionError):
+                pass
+            except (OSError, ValueError):
+                pass
+            lock.unlink(missing_ok=True)
+    return False
+
+
 def limpiar(i):
     import criatura_3d_cache as K3
     for f in K3.SPR.glob("%04d_*.npz" % i):
@@ -97,6 +126,8 @@ def main():
                 if pend < a.adelante:
                     break
                 time.sleep(20)
+            if not reclamar(K3.SPR / ("%04d.lock" % i)):                       # otro productor ya está con este plano
+                continue
         sh = escenario.construir(pl)
         K.fijar_luz(sh)
         Fs = cuadros_pares(pl, *R[i])
@@ -130,6 +161,7 @@ def main():
                     np.savez_compressed(f, rgb=s["rgb"].astype(np.float16), a=s["a"].astype(np.float16), x0=s["x0"], y0=s["y0"], anc=np.array(s["anc"]), vacio=False)
         if a.modo == "producir":
             ok.write_text(json.dumps(dict(n=len(Fs), animales=n_an)))
+            (K3.SPR / ("%04d.lock" % i)).unlink(missing_ok=True)
             hechos += 1
             medias = np.mean(esc_t) if (esc_t := [t for e in K._ESCENAS.values() for t in e.t_render]) else 0
             print("[%d] plano %d · %d cuadros pares · %d animales · medio %.1fs/sprite · %.0f min" % (hechos, i, len(Fs), n_an, medias, (time.time() - t_ini) / 60), flush=True)
