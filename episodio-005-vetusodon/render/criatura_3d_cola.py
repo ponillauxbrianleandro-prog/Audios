@@ -115,7 +115,7 @@ def main():
     hechos = 0
     for i in sorted(sel):
         pl = planos[i]
-        if pl["modo"] not in ("paisaje", "gag"):
+        if pl["modo"] not in ("paisaje", "gag", "intro"):
             continue
         ok = K3.SPR / ("%04d.ok" % i)
         if a.modo == "producir":

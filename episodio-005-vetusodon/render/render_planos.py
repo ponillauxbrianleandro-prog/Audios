@@ -60,7 +60,7 @@ def _trabajo(args):
             from pipeline import Pipeline
             _P = Pipeline()
         pl = _P.planos[i]
-        if os.environ.get("CRIATURA3D") and pl["modo"] in ("paisaje", "gag"):
+        if os.environ.get("CRIATURA3D") and pl["modo"] in ("paisaje", "gag", "intro"):
             esperar_sprites(i)
         ff = _abrir_ffmpeg(tmp)
         for f in range(f0, f1):
