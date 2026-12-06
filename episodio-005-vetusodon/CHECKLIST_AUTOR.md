@@ -24,7 +24,7 @@ Leyenda: ✅ verificado con medición · 🟡 hecho, verificado solo a ojo de fo
 | Final del guion sin cambios; frase genérica «mirá otros videos»; Vetusodon no es el ancestro | escenas 33 y 36 | lectura | ✅ |
 | Voz algo enérgica, irregular, viva, a veces irónica, académica, no obviamente IA (≈ V2-Y) | Kokoro `em_alex` + Praat PSOLA + Seed-VC F0 44,1 kHz (ref `mezcla2`) + postproceso | `medir_lineas.py` sobre 17 líneas de muestra (1 de cada 8; `voice_ai/narracion_v5/metricas_muestra.json`): UTMOS 2,74 (meta ≥ 2,46 ✅) · rango de tono 13,2 st (meta 12–16 ✅) · ECAPA 0,79 (meta ≥ 0,80, 9/17 líneas la cumplen) · F0 mediano 107 Hz (meta 93–102, 3/17) · WER 0,095 (meta ≤ 0,05, 7/17). Narración completa de 176 líneas generada; **no se alcanzaron del todo las metas de timbre, tono y WER** (regenerar costaba 8–10 h) | 🟡 |
 | Científicos humanos, reconocibles, expresivos | 5 bustos 3D con 6–8 expresiones, 3 niveles de boca, parpadeo, respiración | globos de prueba con los 5 bustos (Abdala, Gaetano, Smith, Rubidge, Owen) y escena del hotel; atlas de 129 sprites | ✅ |
-| Colores y composición según las referencias | `color_script.py` (3 roles por escena, OKLab, K-means de las referencias) | `validar_color.py`: en 63 cuadros de muestra (1 por escena + gag/hotel/intro) 0 fuera de límite · gris medio 0,0002 · blanco máx 0,0003 · negro máx 0,0003 · dominante medio 0,86 (cuadros de papel crema/oliva bajan: es la paleta del libro). Falta la pasada final sobre los .mkv reales | ⏳ |
+| Colores y composición según las referencias | `color_script.py` (3 roles por escena, OKLab, K-means de las referencias) | `validar_color.py` sobre los **planos renderizados** (1.604 cuadros, 1 por segundo de todo el documental): gris medio 0,0005 · blanco medio 8e-6 · negro medio 8e-6 · dominante medio 0,87 · 0 cuadros fuera de límite; comparación con referencias en §4 (ΔE 4,3–6,6). Se repite sobre las partes finales al ensamblar | ✅ (planos) |
 | Mascota 3D: libro abombado, esquineros, 4 patas negras, ojos negros, tamaño de perro, varias poses, animación de calidad | `personajes/mascota_3d.py` + `mascota_secuencias.py` | hojas de contacto de gag, 5 cameos y «hotel_dormir» (1.200 cuadros 640 px); gag y hotel componen los sprites 3D | ✅ |
 | Nunca pesado ni lento: siempre pasa algo (bichos del suelo, plantas que se mueven, atmósfera y río) | catálogo de eventos por bioma en `tomas.py` (un evento nuevo ≤ 2 s) | `validar_reglas.py` | ⏳ |
 | Majestuoso e inspirador | planos amplios + música por actos + clímax de la escena 34 | revisión de fotogramas | ⏳ |
@@ -45,4 +45,21 @@ Leyenda: ✅ verificado con medición · 🟡 hecho, verificado solo a ojo de fo
 | Rama de trabajo única, sin PR | `claude/vetusodont-documentary-redesign-4iv0bj` | ✅ |
 
 ## 4 · Comparación con referencias
-Se completa al final: ΔE de paletas escena ↔ referencia, opening/final ↔ colores del libro, y declaración de qué difiere a propósito (voz y música pueden diferir de las referencias si resultan mejores).
+Medido con `render/comparar_referencias.py` sobre los planos ya renderizados (1 cuadro del medio de hasta 30 planos por tipo de escena; K-means de 6 colores en OKLab, ΔE en ambos sentidos; hoja `video/cache/v5/comparacion_referencias.jpg`, datos en `comparacion_referencias.json`, ambos en el cache no versionado).
+
+| Escena | Referencia | ΔE medio | Dif. de matiz dominante / 2.º | Amarillo ref → video | Lectura |
+|---|---|---|---|---|---|
+| verde | bosque con arco | 4,3 | 10° / 10° | 0,002 → 0,061 | ✅ mismo verde y mismo verde-luz; el video suma amarillo (pelaje, destellos) como pide el 3.er rol |
+| ámbar | bosque otoñal con bote | 6,6 | 0° / 80° | 0,29 → 0,11 | 🟡 el naranja dominante coincide; el 2.º color (luz) es más oscuro que el de la referencia y hay menos amarillo |
+| violeta | cerezos junto al agua | 6,6 | 0° / 0° | 0,002 → 0,036 | 🟡 mismo rosa, pero **más oscuro** (ciruela con verde-azulado) que el rosa claro de la referencia; es la escena que más se aleja |
+| rojo | bosque rojo | 5,8 | 20° / 20° | 0 → 0,032 | ✅ rojo/terracota coherente; el video es algo más oscuro |
+| azul | noche con meteoros | 4,3 | 20° / 20° | 0 → 0,009 | ✅ |
+| ocre | bosque otoñal (y verde) | 6,3 | 0° / 0° | 0,29 → 0,20 | 🟡 |
+| ceniza (se trató como rojo) | bosque rojo | 4,7 | 20° / 20° | 0 → 0,039 | 🟡 cielo coral-rosado en lugar de ceniza: no hay gris, a propósito |
+| **Opening y final** | libro (tapa burdeos, mano oliva-dorada, hojas crema) | ΔE 4,6 a las rampas del libro | — | cuota de rampas: dominante 59 % · hojas/luz 28 % · amarillo 13 % | ✅ los 6 colores agrupados caen en burdeos (h≈23°), oliva/dorado (h≈86–107°), terracota (h≈45°), pardo-oliva oscuro y crema (L 0,87); el cielo del opening es crema, sin gris ni blanco |
+
+Diferencias a propósito o no logradas (declaradas, no escondidas):
+- **Voz y música**: no se comparan contra la referencia más que por las métricas del kit V2-Y (ver §2); la música es un tango original, no hay archivo de música de referencia.
+- **Luminancia**: el video es en general más oscuro que las referencias (el mapeo conserva la luminancia de cada plano y la regla «sin negro» fuerza sombras burdeos/ciruela/verde-noche, no negro).
+- **Violeta/rosa** es la escena más lejana de su referencia (rosa claro y luminoso).
+- ΔE de 4–7 en OKLab×100 significa «misma familia de color y mismo reparto de roles», no copia exacta de la foto.
