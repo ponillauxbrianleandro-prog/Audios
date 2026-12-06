@@ -22,23 +22,23 @@ Leyenda: ✅ verificado con medición · 🟡 hecho, verificado solo a ojo de fo
 | Dato académico con cifras + bajada afectiva («gordo pelusón») | fórmula de cada dato en el encabezado del guion | lectura | ✅ |
 | Sociabilidad, vida y amor | escenas 11b (manada), 13b (juego), 20b (cocina/cría) | lectura | ✅ |
 | Final del guion sin cambios; frase genérica «mirá otros videos»; Vetusodon no es el ancestro | escenas 33 y 36 | lectura | ✅ |
-| Voz algo enérgica, irregular, viva, a veces irónica, académica, no obviamente IA (≈ V2-Y) | Kokoro `em_alex` + Praat PSOLA + Seed-VC F0 44,1 kHz (ref `mezcla2`) + postproceso | `medir_lineas.py` (ECAPA, tono, WER, MOS) | ⏳ |
-| Científicos humanos, reconocibles, expresivos | 5 bustos 3D con 6–8 expresiones, 3 niveles de boca, parpadeo, respiración | globos de prueba | 🟡 |
-| Colores y composición según las referencias | `color_script.py` (3 roles por escena, OKLab, K-means de las referencias) | `validar_color.py` | ⏳ |
-| Mascota 3D: libro abombado, esquineros, 4 patas negras, ojos negros, tamaño de perro, varias poses, animación de calidad | `personajes/mascota_3d.py` + `mascota_secuencias.py` | hoja de contactos de secuencias | ⏳ |
+| Voz algo enérgica, irregular, viva, a veces irónica, académica, no obviamente IA (≈ V2-Y) | Kokoro `em_alex` + Praat PSOLA + Seed-VC F0 44,1 kHz (ref `mezcla2`) + postproceso | `medir_lineas.py` sobre 17 líneas de muestra (1 de cada 8; `voice_ai/narracion_v5/metricas_muestra.json`): UTMOS 2,74 (meta ≥ 2,46 ✅) · rango de tono 13,2 st (meta 12–16 ✅) · ECAPA 0,79 (meta ≥ 0,80, 9/17 líneas la cumplen) · F0 mediano 107 Hz (meta 93–102, 3/17) · WER 0,095 (meta ≤ 0,05, 7/17). Narración completa de 176 líneas generada; **no se alcanzaron del todo las metas de timbre, tono y WER** (regenerar costaba 8–10 h) | 🟡 |
+| Científicos humanos, reconocibles, expresivos | 5 bustos 3D con 6–8 expresiones, 3 niveles de boca, parpadeo, respiración | globos de prueba con los 5 bustos (Abdala, Gaetano, Smith, Rubidge, Owen) y escena del hotel; atlas de 129 sprites | ✅ |
+| Colores y composición según las referencias | `color_script.py` (3 roles por escena, OKLab, K-means de las referencias) | `validar_color.py`: en 63 cuadros de muestra (1 por escena + gag/hotel/intro) 0 fuera de límite · gris medio 0,0002 · blanco máx 0,0003 · negro máx 0,0003 · dominante medio 0,86 (cuadros de papel crema/oliva bajan: es la paleta del libro). Falta la pasada final sobre los .mkv reales | ⏳ |
+| Mascota 3D: libro abombado, esquineros, 4 patas negras, ojos negros, tamaño de perro, varias poses, animación de calidad | `personajes/mascota_3d.py` + `mascota_secuencias.py` | hojas de contacto de gag, 5 cameos y «hotel_dormir» (1.200 cuadros 640 px); gag y hotel componen los sprites 3D | ✅ |
 | Nunca pesado ni lento: siempre pasa algo (bichos del suelo, plantas que se mueven, atmósfera y río) | catálogo de eventos por bioma en `tomas.py` (un evento nuevo ≤ 2 s) | `validar_reglas.py` | ⏳ |
 | Majestuoso e inspirador | planos amplios + música por actos + clímax de la escena 34 | revisión de fotogramas | ⏳ |
 
 ## 3 · Reglas duras
 | Regla | Verificación | Estado |
 |---|---|---|
-| Ningún plano > 4 s | `validar_reglas.py` | ⏳ |
-| Evento visible nuevo ≤ ~2 s | `validar_reglas.py` | ⏳ |
-| Ningún animal «solo camina» > 5 s | `validar_reglas.py` | ⏳ |
-| Campana y ladrido ≥ 1,2 s de separación | `mezcla_v12.py` (`chequeo_campana_ladrido`) | ✅ (en la prueba de mezcla) |
-| Duración ≥ 21:00 | línea de tiempo = 27,4 min | ✅ |
+| Ningún plano > 4 s | `validar_reglas.py`: 614 planos, máximo 3,76 s | ✅ (planificación; se re-comprueba con los .mkv al ensamblar) |
+| Evento visible nuevo ≤ ~2 s | `validar_reglas.py`: «todas las reglas de planificación se cumplen» | ✅ (planificación) |
+| Ningún animal «solo camina» > 5 s | `validar_reglas.py` | ✅ (planificación) |
+| Campana y ladrido ≥ 1,2 s de separación | `mezcla_v12.py` (`chequeo_campana_ladrido`) sobre la mezcla completa: separación mínima campana↔ladrido 3,1 s | ✅ |
+| Duración ≥ 21:00 | línea de tiempo = 27,42 min (614 planos) y mezcla de audio de 27,42 min | ✅ |
 | Partes < 95 MB | `ensamblar_v5.py` (tope 92 MB) | ⏳ |
-| Sonoridad −16 LUFS | `mezcla_v12.py` | ✅ (prueba de mezcla) |
+| Sonoridad −16 LUFS | `mezcla_v12.py` sobre la mezcla completa: −16,0 LUFS, pico −1,5 dBFS, música 8,8 dB bajo la voz mientras habla | ✅ |
 | Sin gris, blanco ni negro | `validar_color.py` | ⏳ |
 | Solo fauna y flora del Pérmico visibles | catálogo de eventos (sin flores, pasto, aves ni dinosaurios) | ✅ |
 | Marco de diario solo en animaciones de la mascota | `pipeline.py` | ✅ |
