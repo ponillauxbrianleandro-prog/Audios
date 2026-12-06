@@ -28,17 +28,13 @@ Rama de trabajo: `claude/vetusodont-documentary-redesign-4iv0bj` (partió de `cc
 | Reglas duras sobre los planos | `render/validar_reglas.py` |
 | Créditos/licencias | `creditos.md` |
 
-## Estado actual (v2: rediseño total, en producción) — actualizado en cada hito
-La entrega v5 (25:00) fue rechazada; se rehace TODO (plan aprobado: `/root/.claude/plans/compressed-seeking-wadler.md`; exigencias punto por punto: `episodio-005-vetusodon/CHECKLIST_AUTOR.md`).
-- ✔ Herramientas (`HERRAMIENTAS.md`), guion v5 (`guion_v5.md`, 176 líneas, 25,66 min de voz → línea de tiempo 27,4 min, 614 planos), color script de 3 roles (`render/color_script.py`), intro/hotel en colores del libro, sin marco de diario.
-- ✔ Código listo: criatura 3D (`render/criatura_3d*.py`, Cycles, pelo en hebras, escenas independientes por especie, calibración de exposición `GAIN_RGB/GAIN_LOD`), científicos 3D (`render/personajes/cientificos_3d.py` → atlas `assets/cientificos3d/`; `cientificos.busto()` los usa si existen), mascota 3D (`personajes/mascota_3d.py`, secuencias), tango v10 (`musica/tango_v10.py` → `musica/wav_v10/`), mezcla v12 (`render/mezcla_v12.py`, muestras CC0 de `sfx/biblioteca.py`), `validar_color.py`.
-- ⏳ En curso / pendiente (en este orden):
-  1. **Narración** (Kokoro+Praat → Seed-VC, `voice_ai/correr_narracion_v5.sh`, 176 líneas, reanudable). Corre en los núcleos 0-2: `OMP_NUM_THREADS=3 taskset -c 0-2 voice_ai/correr_narracion_v5.sh > /tmp/narracion_v5.log &`. ⚠ Se frena ~6× si algo pesado le compite: todo lo demás va en el núcleo 3 (`taskset -c 3 nice -n 19`).
-  2. Núcleo 3: atlas de científicos (`.venv_bpy/bin/python render/personajes/cientificos_3d.py atlas Abdala Gaetano Smith Rubidge Owen`) → luego `render/cola_trabajos.sh` (mascota: gag + cameos).
-  3. Con la voz lista (los 4 núcleos): `criatura_3d_cola.py producir` (`.venv_bpy`, ~9.500 sprites) **a la vez que** `CRIATURA3D=1 render_planos.py` (consumidor; borra los sprites de cada plano al terminarlo) → render de los 614 planos.
-  4. `mezcla_v12.py` (voz de `voice_ai/narracion_v5/linea`, tango v10) → `ensamblar_v5.py --audio …` (5 partes < 92 MB, `unir.sh/.bat`, `.srt`) → `validar_reglas.py`, `validar_color.py`, `validar_audio.py`.
-  5. Comparación con referencias (`assets/ref_local/`), revisión de fotogramas, completar `CHECKLIST_AUTOR.md`, enviar con SendUserFile, declarar lo que no se logró.
-- Presupuesto de cómputo (4 núcleos CPU): voz ≈ 8–10 h · sprites de criatura ≈ 12 h · render de planos ≈ 13 h · mascota ≈ 4 h · ensamblado ≈ 0,5 h. Todo reanudable; los mp4 no se versionan.
+## Estado actual (v2: rediseño total) — ENTREGA FINAL LISTA
+La entrega v5 (25:00) fue rechazada; se rehizo TODO (plan aprobado: `/root/.claude/plans/compressed-seeking-wadler.md`; exigencias punto por punto con resultados medidos: `episodio-005-vetusodon/CHECKLIST_AUTOR.md`).
+- ✔ Herramientas (`HERRAMIENTAS.md`), guion v5 (`guion_v5.md`, 176 líneas), narración completa (Kokoro+Praat → Seed-VC), color script de 3 roles (`render/color_script.py`), intro/final en colores del libro, sin marco de diario fuera de la mascota, criatura 3D (`render/criatura_3d*.py`), científicos 3D, mascota 3D, tango v10 + SFX CC0 (`render/mezcla_v12.py`).
+- ✔ Render de los 614 planos (27,42 min, 1080p/24) con la criatura 3D en paisaje/gag/intro; ensamblado en **6 partes** (80–90 MB, total 515 MB) → `video/entrega_v5/` (`vetusodon_parte1..6.mp4`, `unir.sh/.bat`, `vetusodon.srt` y un `.srt` por parte). Los mp4 no se versionan (`.gitignore`).
+- ✔ Verificado sobre las partes finales: 27:25 · −16,0 LUFS / pico −1,5 dBFS · 1.646 cuadros de color (gris medio 0,0005; 1 cuadro apenas sobre el límite de blanco: mapa crema de Sudáfrica) · `validar_reglas.py` OK · `unir.sh` probado · comparación con referencias (`render/comparar_referencias.py`, ΔE 4,3–6,6).
+- ⚠ No logrado del todo (declarado al autor): voz (ECAPA 0,79 vs ≥ 0,80; F0 mediano ~109 Hz vs 93–102; WER 0,095 vs ≤ 0,05 en la muestra de 17 líneas); escena violeta más oscura que los cerezos de referencia; amarillo menor que en la referencia ámbar/ocre; ladridos del gag a 0,6 s entre sí (campana↔ladrido ≥ 3,1 s); cielos coral-rosados en rojo/ceniza; pelo en hebras solo se aprecia en primeros planos.
+- Si hay que rehacer algo: todo es reanudable. Render por planos: `render/render_planos.py` (+ `criatura_3d_cola.py producir` para los sprites 3D, ver `render/producir_ciclico*.sh`); audio: `render/mezcla_v12.py`; ensamblado: `render/ensamblar_v5.py --audio ../video/cache/v5/audio/mezcla_v12.wav --partes 6 --total-mb 520 --preset medium --filtro hqdn3d=0.6:0.6:2:2`.
 - Ramas/commits: solo `claude/vetusodont-documentary-redesign-4iv0bj`, sin PR; los mensajes de commit terminan con las líneas de atribución de sesión.
 
 ## Decisiones abiertas / avisos para el autor
