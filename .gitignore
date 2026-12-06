@@ -48,3 +48,6 @@ voice_ai/narracion_v5/vc/
 episodio-005-vetusodon/assets/criatura3d/spr/
 episodio-005-vetusodon/assets/criatura3d/spr_faltantes.log
 episodio-005-vetusodon/assets/criatura3d/reposo_*.npz
+# cuadros renderizados de la mascota 3D (≈270 MB; se regeneran con mascota_render_seq.py; poses.json sí se versiona)
+episodio-005-vetusodon/assets/mascota3d/*.png
+episodio-005-vetusodon/assets/mascota3d/manifest.json
