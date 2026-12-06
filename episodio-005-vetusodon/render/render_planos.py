@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render por planos (reanudable): cada plano de planos.json → un .mkv intermedio 1080p/24 (x264 crf 16) en video/cache/v5/shots/.
+"""Render por planos (reanudable): cada plano de planos.json → un .mkv intermedio 1080p/24 (x264 crf 22 (intermedio: el disco es justo; la entrega final se recodifica a <92 MB por parte)) en video/cache/v5/shots/.
 
   python render_planos.py [--workers 2] [--nice 19] [--solo 12,13,40-60] [--modo paisaje,libreta] [--rehacer]
 
@@ -34,7 +34,7 @@ def ruta(i):
 
 def _abrir_ffmpeg(destino):
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1920x1080", "-r", str(FPS), "-i", "-",
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", "-threads", "1", "-f", "matroska", str(destino)]
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-threads", "1", "-f", "matroska", str(destino)]
     return subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
 
