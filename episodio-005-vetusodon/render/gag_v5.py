@@ -292,7 +292,7 @@ def _boton(c, S):
     sc = S["pop"]
     comp = S["comp"]
     g = S["gris"]
-    rojo, gris = np.array([214, 38, 40.]), np.array([142, 142, 146.])
+    rojo, gris = np.array([214, 38, 40.]), np.array([158, 138, 58.])          # «gris» = oliva dorado del libro (sin grises)
     cap_c = rojo * (1 - g) + gris * g
     base_c = np.array([120, 22, 26.]) * (1 - g) + np.array([86, 86, 92.]) * g
     cap_h = CAP_H0 * (1 - comp)
@@ -308,11 +308,11 @@ def _boton(c, S):
     c.drawRoundRect(r, 24, 24, _p(cap_c))
     c.drawRoundRect(r, 24, 24, _p((40, 14, 16), 255, Style=skia.Paint.kStroke_Style, StrokeWidth=3))
     brillo = skia.Rect(-BW / 2 + 34, -BASE_H - cap_h + 9, BW / 2 - 34, -BASE_H - cap_h + 9 + max(10.0, cap_h * 0.18))
-    c.drawRoundRect(brillo, 8, 8, _p((255, 255, 255), 70))
+    c.drawRoundRect(brillo, 8, 8, _p((250, 238, 206), 70))
     f = _font(46)
     txt = "SUSCRIBIRSE"
     w = f.measureText(txt)
-    c.drawString(txt, -w / 2, -BASE_H - cap_h * 0.5 + 15, f, _p((255, 255, 255), 255))
+    c.drawString(txt, -w / 2, -BASE_H - cap_h * 0.5 + 15, f, _p((250, 238, 206), 255))
     c.restore()
 
 
@@ -370,9 +370,9 @@ def _piedra(c, S):
     for q in pts[1:]:
         p.lineTo(*q)
     p.close()
-    c.drawPath(p, _p((120, 118, 112)))
+    c.drawPath(p, _p((134, 92, 62)))
     c.drawPath(p, _p((40, 38, 36), 255, Style=skia.Paint.kStroke_Style, StrokeWidth=4, StrokeJoin=skia.Paint.kRound_Join))
-    c.drawPath(skia.Path().moveTo(-30, -48).lineTo(6, -56).lineTo(38, -42).lineTo(0, -34).close(), _p((178, 174, 164)))
+    c.drawPath(skia.Path().moveTo(-30, -48).lineTo(6, -56).lineTo(38, -42).lineTo(0, -34).close(), _p((196, 152, 104)))
     c.restore()
 
 

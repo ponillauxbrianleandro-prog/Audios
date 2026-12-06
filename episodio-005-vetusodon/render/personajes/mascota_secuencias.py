@@ -40,6 +40,17 @@ def main():
             _x, _y, p = CA.estado(c, t)
             poses.append(MM.pose3d(dict(p), t))
         D["tags"]["cameo_" + c["esc"]] = dict(dur=c["dur"], poses=poses)
+    # hotel (escena 36): la mascota duerme en la casita; un ciclo de respiración de 3,6 s que se repite
+    import math
+    dorm = []
+    for k in range(int(3.6 * FPS)):
+        t = k / FPS
+        resp = 0.5 + 0.5 * math.sin(2 * math.pi * t / 3.6)
+        P = MM.pose3d(dict(ojos="abiertos", parpadeo=1.0, espejo=True, squash=(1 + 0.012 * resp, 1 - 0.018 * resp)), t)
+        P["pos"] = (0.0, 0.0, -0.20)                                        # echada: el cuerpo baja hasta casi tocar el suelo
+        P["patas_local"] = [(0.20, -0.17, -0.17), (0.20, 0.17, -0.17), (-0.18, -0.17, -0.17), (-0.18, 0.17, -0.17)]
+        dorm.append(P)
+    D["tags"]["hotel_dormir"] = dict(dur=3.6, poses=dorm)
     (OUT / "poses.json").write_text(json.dumps(D))
     print({k: len(v["poses"]) for k, v in D["tags"].items()})
 

@@ -23,6 +23,8 @@ sys.path.insert(0, str(AQUI))
 sys.path.insert(0, str(AQUI / "personajes"))
 sys.path.insert(0, str(AQUI.parent / "biblioteca"))
 import cientificos as CI  # noqa: E402
+import cv2  # noqa: E402
+import sprites3d as S3D  # noqa: E402
 
 CW, CH = 2560, 1440
 RW, RH = 380, 300
@@ -305,6 +307,44 @@ def _cientifico(c, quien, x, y, fase, t, pose, expr="neutral", hab=0.0, rot=0.0,
     c.restore()
 
 
+_B3 = {}
+
+
+def _busto3d(c, quien, cx, ybot, h, fase, expr="neutral", hab=0.0):
+    """Busto 3D (atlas de Cycles de `cientificos_3d.py`) con la base en (cx, ybot) y alto `h` (px del mundo), con contorno oscuro como el resto del hotel.
+    Lo que va delante (mueble, mesa con faldón, sillón) tapa la base. Devuelve False si no hay atlas (entonces se usa el dibujo plano)."""
+    if not CI.hay_3d(quien):
+        return False
+    paso = int(round(fase * 18)) % 18
+    hb = int(h * 1.5)
+    key = (quien, expr, paso, int(hab * 4), hb)
+    if key not in _B3:
+        if len(_B3) > 240:
+            _B3.clear()
+        im = CI.busto_3d(quien, expr, paso / 18.0, hb, hab, False)
+        a = im[..., 3]
+        k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+        borde = cv2.dilate(a, k)
+        out = np.zeros_like(im)
+        out[..., :3] = LINEA
+        out[..., 3] = borde
+        a3 = a[..., None].astype(np.float32) / 255
+        out[..., :3] = (out[..., :3] * (1 - a3) + im[..., :3] * a3).astype(np.uint8)
+        _B3[key] = skia.Image.fromarray(np.ascontiguousarray(out), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType), out.shape[1], out.shape[0]
+    sk, ww, hh = _B3[key]
+    c.save()
+    c.translate(cx - ww / 3.0, ybot - hh / 1.5)
+    c.scale(1 / 1.5, 1 / 1.5)
+    c.drawImage(sk, 0, 0, skia.SamplingOptions(skia.FilterMode.kLinear), None)
+    c.restore()
+    return True
+
+
+def _mano(c, quien, x, y, r=13):
+    c.drawOval(skia.Rect(x - r, y - r * 0.8, x + r, y + r * 0.8), _p(CI.PERSONAS[quien]["piel"]))
+    c.drawOval(skia.Rect(x - r, y - r * 0.8, x + r, y + r * 0.8), _tr(3))
+
+
 def _llama(c, x, y, t, s=1.0):
     brillo(c, x, y - 30 * s, 190 * s, (255, 150, 60), 140)
     for q, (wd, hh, col) in enumerate([(46, 74, (240, 90, 40)), (34, 58, (252, 160, 50)), (20, 40, (255, 232, 130))]):
@@ -338,7 +378,9 @@ def _hoja_papel(c, x, y, w, h, rot=0.0, a=255, rayas=True):
     c.restore()
 
 
-def _mesa(c, x0, x1, ytop, alto=96, col=(128, 86, 62)):
+def _mesa(c, x0, x1, ytop, alto=96, col=(128, 86, 62), faldon=True):
+    if faldon:
+        caja(c, x0 + 8, ytop + 10, x1 - x0 - 16, 58, oscuro(col, 0.92), borde=3.5)
     caja(c, x0, ytop, x1 - x0, 14, oscuro(col, 1.12), borde=3.5)
     caja(c, x0 + 10, ytop + 14, 10, alto - 14, col, borde=3)
     caja(c, x1 - 20, ytop + 14, 10, alto - 14, col, borde=3)
@@ -352,6 +394,7 @@ def _r0(c, t):
     _llama(c, x + 317, yb - 34, t, 1.05)
     # sillón (cuerpo) y respaldo
     caja(c, x + 18, yb - 140, 104, 118, (136, 70, 66), r=16, borde=4)
+    es3d = _busto3d(c, "Rubidge", x + 104, yb - 52, 236, fase, "concentrado" if (t % 7.0) < 5.0 else "neutral")
     caja(c, x + 28, yb - 70, 150, 44, (150, 80, 74), r=14, borde=4)
     c.save()
     c.translate(x + 82, yb - 160)
@@ -370,7 +413,8 @@ def _r0(c, t):
     c.drawPath(zap, _tr(3.5))
     # libro abierto sostenido con ambas manos
     pose = dict(mano_i=(x + 92, yb - 126), mano_d=(x + 170, yb - 126), mirada=(0.2, 0.55))
-    _cientifico(c, "Rubidge", x + 108, yb - 218, fase, t, pose, "concentrado", rot=-3, esc=S)
+    if not es3d:
+        _cientifico(c, "Rubidge", x + 108, yb - 218, fase, t, pose, "concentrado", rot=-3, esc=S)
     bx, by = x + 128, yb - 142
     c.save()
     c.translate(bx, by)
@@ -406,13 +450,19 @@ def _r1(c, t):
     px_, hy = x + 156, yb - 26
     # piernas (el tronco termina en la cintura; los pantalones y las botas se ven)
     cin = yb - 86
-    CI._tubo(c, (x + 100, cin), (x + 96, yb - 26), 34, 28, (106, 90, 62), borde=4)
-    CI._tubo(c, (x + 134, cin), (x + 142, yb - 26), 34, 28, (122, 104, 72), borde=4)
-    for xx in (x + 96, x + 142):
-        bt = skia.Path()
-        bt.addRoundRect(skia.Rect(xx - 16, yb - 38, xx + 28, yb - 22), 6, 6)
-        c.drawPath(bt, _p((66, 44, 32)))
-        c.drawPath(bt, _tr(3.5))
+    es3d = _busto3d(c, "Smith", x + 132, yb - 52, 236, fase, "concentrado" if (t % 6.0) < 4.2 else "sonrisa")
+    if es3d:                                                                         # cajonera de campaña delante: tapa la base del busto
+        caja(c, x + 60, yb - 84, 150, 60, (150, 104, 62), r=6, borde=4)
+        for hx in (x + 100, x + 170):
+            c.drawLine(hx - 10, yb - 56, hx + 10, yb - 56, _tr(5, (224, 196, 104)))
+    else:
+        CI._tubo(c, (x + 100, cin), (x + 96, yb - 26), 34, 28, (106, 90, 62), borde=4)
+        CI._tubo(c, (x + 134, cin), (x + 142, yb - 26), 34, 28, (122, 104, 72), borde=4)
+        for xx in (x + 96, x + 142):
+            bt = skia.Path()
+            bt.addRoundRect(skia.Rect(xx - 16, yb - 38, xx + 28, yb - 22), 6, 6)
+            c.drawPath(bt, _p((66, 44, 32)))
+            c.drawPath(bt, _tr(3.5))
     bolsa = skia.Path()
     bolsa.addRoundRect(skia.Rect(px_ + 8, hy - 62, px_ + 78, hy + 4), 14, 14)
     c.drawPath(bolsa, _p((146, 96, 56)))
@@ -426,7 +476,8 @@ def _r1(c, t):
     # tronco inclinado hacia la mesa; manos apoyadas sobre el mapa
     lean = 16 + 1.4 * math.sin(2 * math.pi * fase)
     pose = dict(mano_i=(x + 206, yb - 110), mano_d=(x + 252, yb - 110), mirada=(0.3, 0.75))
-    _cientifico(c, "Smith", x + 134, yb - 190, fase, t, pose, "concentrado", rot=lean, esc=S * 0.9, largo=250)
+    if not es3d:
+        _cientifico(c, "Smith", x + 134, yb - 190, fase, t, pose, "concentrado", rot=lean, esc=S * 0.9, largo=250)
     # mesa del mapa, delante
     _mesa(c, x + 190, x + 372, yb - 110, 110)
     hoja = skia.Path()
@@ -471,7 +522,9 @@ def _r2(c, t):
             v2 = min(1.0, (u - 0.86) / 0.14)
             tx, ty = x + 112 + 150 * v2, yb - 102
     pose = dict(mano_i=(x + 214, yb - 104), mano_d=(tx, ty), mirada=(0.3, 0.7))
-    _cientifico(c, "Abdala", x + 214, yb - 214, fase, t, pose, "concentrado", rot=2, esc=S)
+    es3d = _busto3d(c, "Abdala", x + 200, yb - 56, 236, fase, "concentrado" if u < 0.72 else ("serio" if u < 0.86 else "duda"))
+    if not es3d:
+        _cientifico(c, "Abdala", x + 214, yb - 214, fase, t, pose, "concentrado", rot=2, esc=S)
     _mesa(c, x + 130, x + 330, yb - 94, 94)
     # hoja en la mesa con el dibujo que va apareciendo
     c.save()
@@ -494,7 +547,9 @@ def _r2(c, t):
         c.drawCircle(hx, hy, 11, _tr(2.2))
         c.drawLine(hx - 6, hy - 2, hx + 6, hy + 3, _tr(1.4, (150, 130, 100)))
     # lápiz en la mano
-    c.drawLine(x + 214 + (tx - 0) * S * 0.0 + 0, yb - 100, x + 214, yb - 100, _tr(0.1))
+    if es3d:
+        c.drawLine(tx + 2, ty - 2, tx + 22, ty - 20, _tr(5, (200, 150, 60)))
+        _mano(c, "Abdala", tx, ty + 2, 12)
 
 
 # ---- cuarto 3: Gaetano
@@ -504,13 +559,18 @@ def _r3(c, t):
     fase = (t / 2.6 + 0.6) % 1.0
     ab = 0.5 + 0.5 * math.sin(2 * math.pi * t / 3.2)                                 # el calibre se abre y se cierra despacio
     pose = dict(mano_i=(x + 146 - 4 * ab, yb - 132), mano_d=(x + 240 + 4 * ab, yb - 132), mirada=(0.35, 0.7))
-    _cientifico(c, "Gaetano", x + 160, yb - 214, fase, t, pose, "concentrado", rot=-2, esc=S)
+    es3d = _busto3d(c, "Gaetano", x + 168, yb - 56, 236, fase, "concentrado" if ab > 0.35 else "asombro")
+    if not es3d:
+        _cientifico(c, "Gaetano", x + 160, yb - 214, fase, t, pose, "concentrado", rot=-2, esc=S)
     _mesa(c, x + 76, x + 300, yb - 92, 92)
     # cráneo sobre la mesa y calibre
     CI_craneo(c, x + 188, yb - 122, 78)
     c.drawLine(x + 150 - 4 * ab, yb - 144, x + 150 - 4 * ab, yb - 108, _tr(3.2, (200, 200, 206)))
     c.drawLine(x + 232 + 4 * ab, yb - 144, x + 232 + 4 * ab, yb - 108, _tr(3.2, (200, 200, 206)))
     c.drawLine(x + 146 - 4 * ab, yb - 144, x + 236 + 4 * ab, yb - 144, _tr(3.6, (200, 200, 206)))
+    if es3d:
+        _mano(c, "Gaetano", x + 146 - 4 * ab, yb - 126, 12)
+        _mano(c, "Gaetano", x + 236 + 4 * ab, yb - 126, 12)
     # libreta con cifras
     _hoja_papel(c, x + 280, yb - 98, 44, 12, 4)
     for q in range(3):
@@ -545,16 +605,22 @@ def CI_craneo(c, x, y, L):
 def _r4(c, t, owen_img):
     r = ROOMS[4]
     x, yb = r["x"], r["yb"]
-    h, w = owen_img.shape[:2]
-    # Owen: asset pintado (3/4 a la derecha), sentado detrás del escritorio
-    sc = 232.0 / h
-    c.save()
-    c.translate(x + 150 - w * sc / 2, yb - 70 - h * sc)
-    c.scale(sc, sc)
-    im = skia.Image.fromarray(np.ascontiguousarray(owen_img), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType)
-    c.drawImage(im, 0, 0, skia.SamplingOptions(skia.FilterMode.kLinear), None)
-    c.restore()
+    ta = (t / 2.4) % 1.0
+    es3d = _busto3d(c, "Owen", x + 170, yb - 58, 236, ta, "concentrado" if (t % 8.0) < 5.2 else ("burlon" if (t % 8.0) < 6.8 else "serio"))
+    if not es3d:                                                                     # respaldo: asset pintado de biblioteca/owen.py
+        h, w = owen_img.shape[:2]
+        sc = 232.0 / h
+        c.save()
+        c.translate(x + 150 - w * sc / 2, yb - 70 - h * sc)
+        c.scale(sc, sc)
+        im = skia.Image.fromarray(np.ascontiguousarray(owen_img), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType)
+        c.drawImage(im, 0, 0, skia.SamplingOptions(skia.FilterMode.kLinear), None)
+        c.restore()
     _mesa(c, x + 70, x + 340, yb - 94, 94)
+    if es3d:
+        px_ = x + 222 + 12 * math.sin(2 * math.pi * t / 1.7)                         # la mano con la pluma va y viene sobre la libreta
+        c.drawLine(px_ + 2, yb - 104, px_ + 20, yb - 126, _tr(4, (230, 220, 190)))
+        _mano(c, "Owen", px_, yb - 102, 12)
     # libreta y tintero
     _hoja_papel(c, x + 214, yb - 100, 70, 12, -3)
     for q in range(4):
@@ -577,8 +643,26 @@ def _owen_frame(t):
 
 # ---- casita del perro: la mascota duerme
 def _perro(c, t):
-    import mascota_v5 as MV
     x, y = PUERTO
+    if S3D.disponible("hotel_dormir"):                                              # mascota 3D (Cycles) dormida, un ciclo de respiración en bucle
+        capa = S3D.capa("hotel_dormir", t % 3.6, 150.0)
+        if capa is not None:
+            pre, ax, ay = capa
+            arco = skia.Path()
+            arco.moveTo(x - 70, y)
+            arco.lineTo(x - 70, y - 84)
+            arco.cubicTo(x - 70, y - 150, x + 70, y - 150, x + 70, y - 84)
+            arco.lineTo(x + 70, y)
+            arco.close()
+            c.save()
+            c.clipPath(arco, skia.ClipOp.kIntersect, True)
+            sp = skia.Image.fromarray(np.ascontiguousarray((np.clip(pre, 0, 1) * 255 + 0.5).astype(np.uint8)), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kPremul_AlphaType)
+            c.drawImage(sp, x - ax, y - 6 - ay, skia.SamplingOptions(skia.FilterMode.kLinear), None)
+            c.restore()
+            c.drawPath(arco, _tr(5))
+            _zzz(c, x, y, t)
+            return
+    import mascota_v5 as MV
     resp = 0.5 + 0.5 * math.sin(2 * math.pi * t / 3.6)
     pose = dict(ojos="cerrados", boil=int(t * 8) % 7 + 1, sombra=0.0, espejo=True, squash=(1 + 0.012 * resp, 1 - 0.018 * resp), rot=(0, 0, 0), cam=(8.0, 62.0))
     PXM = 120
@@ -595,6 +679,10 @@ def _perro(c, t):
     c.drawImage(im, x - piv[0] + 4, y - piv[1] - 18, skia.SamplingOptions(skia.FilterMode.kLinear), None)
     c.restore()
     c.drawPath(arco, _tr(5))
+    _zzz(c, x, y, t)
+
+
+def _zzz(c, x, y, t):
     f = skia.Font(skia.Typeface.MakeFromFile(str(AQUI / "fuentes" / "Caveat.ttf")), 54)
     f.setEmbolden(True)
     for q in range(3):                                                                # z z z
@@ -636,7 +724,7 @@ def frame(pl, t, W, H, pipe):
     _r1(c, ts)
     _r2(c, ts)
     _r3(c, ts)
-    _r4(c, ts, _owen_frame(ts))
+    _r4(c, ts, _owen_frame(ts) if not CI.hay_3d("Owen") else None)
     _perro(c, ts)
     # luciérnagas / polen de atardecer
     rng = np.random.default_rng(5)

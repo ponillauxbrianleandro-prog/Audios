@@ -88,7 +88,7 @@ def _sticker(rgba, borde):
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * borde + 1, 2 * borde + 1))
     d = cv2.dilate(a, k)
     out = np.zeros_like(rgba)
-    out[..., :3] = (252, 248, 236)
+    out[..., :3] = (244, 230, 196)
     out[..., 3] = d
     a3 = a[..., None].astype(np.float32) / 255
     out[..., :3] = (out[..., :3] * (1 - a3) + rgba[..., :3] * a3).astype(np.uint8)
