@@ -44,11 +44,11 @@ def _centro(k):
 
 CAMARAS = [
     ((1230, 740, 1.06), (1260, 730, 1.12)),                                            # 0 gran angular del hotel
-    ((_centro(0)[0] - 40, _centro(0)[1], 3.00), (_centro(0)[0] + 10, _centro(0)[1], 3.35)),   # 1 Rubidge
-    ((_centro(1)[0] + 30, _centro(1)[1], 3.30), (_centro(1)[0] - 20, _centro(1)[1], 3.00)),   # 2 Smith
-    ((_centro(2)[0], _centro(2)[1], 3.05), (_centro(2)[0] + 30, _centro(2)[1], 3.40)),        # 3 Abdala
-    ((_centro(3)[0] - 20, _centro(3)[1], 3.30), (_centro(3)[0] + 30, _centro(3)[1], 3.05)),   # 4 Gaetano
-    ((_centro(4)[0], _centro(4)[1], 3.00), (_centro(4)[0] - 30, _centro(4)[1], 3.30)),        # 5 Owen
+    ((_centro(0)[0] - 10, _centro(0)[1] - 2, 4.55), (_centro(0)[0] + 24, _centro(0)[1] - 2, 4.90)),   # 1 Rubidge: la habitación llena la pantalla
+    ((_centro(1)[0] + 40, _centro(1)[1] - 2, 4.90), (_centro(1)[0] + 6, _centro(1)[1] - 2, 4.55)),    # 2 Smith
+    ((_centro(2)[0] - 6, _centro(2)[1] - 2, 4.55), (_centro(2)[0] + 26, _centro(2)[1] - 2, 4.90)),    # 3 Abdala
+    ((_centro(3)[0] - 14, _centro(3)[1] - 2, 4.90), (_centro(3)[0] + 18, _centro(3)[1] - 2, 4.55)),   # 4 Gaetano
+    ((_centro(4)[0] + 4, _centro(4)[1] - 2, 4.55), (_centro(4)[0] - 22, _centro(4)[1] - 2, 4.90)),    # 5 Owen
     ((PUERTO[0] - 60, PUERTO[1] - 70, 3.40), (PUERTO[0] - 20, PUERTO[1] - 80, 3.10)),         # 6 casita del perro
     ((1450, 800, 1.38), (1150, 740, 1.12)),                                            # 7 plano general final (se aleja)
 ]
@@ -138,19 +138,29 @@ def _fondo():
     return rec.finishRecordingAsPicture()
 
 
+_PALETA = [((196, 168, 128), (150, 112, 82)), ((178, 188, 160), (132, 118, 84)), ((200, 170, 160), (140, 100, 80)), ((172, 186, 196), (120, 108, 92)),
+           ((206, 186, 150), (146, 106, 78))]
+
+
+def _pared(c, k, x, yb, w, off=0):
+    """Papel pintado a rayas + sombra superior + piso con tablones + zócalo, de ancho `w` desde `x` (`off` mantiene el compás de las rayas al extender el cuarto)."""
+    y = yb - RH
+    paleta = _PALETA[k]
+    caja(c, x, y, w, RH, paleta[0], borde=0)
+    for q in range(-(off % 38) - 38, int(w) + 38, 38):                                # papel pintado a rayas
+        c.drawRect(skia.Rect(x + q, y, x + q + 16, yb), _p(oscuro(paleta[0], 0.93), 255))
+    degrade(c, x, y, w, RH * 0.7, (0, 0, 0, 60), (0, 0, 0, 0))
+    caja(c, x, yb - 26, w, 26, paleta[1], borde=0)                                    # piso
+    for q in range(-(off % 64), int(w), 64):
+        c.drawLine(x + q, yb - 26, x + q, yb, _tr(2, (70, 48, 36), 160))
+    caja(c, x, yb - 36, w, 12, oscuro(paleta[1], 0.8), borde=2.5)                     # zócalo
+
+
 def _cuarto(c, k, r):
     x, yb = r["x"], r["yb"]
     y = yb - RH
-    paleta = [((196, 168, 128), (150, 112, 82)), ((178, 188, 160), (132, 118, 84)), ((200, 170, 160), (140, 100, 80)), ((172, 186, 196), (120, 108, 92)),
-              ((206, 186, 150), (146, 106, 78))][k]
-    caja(c, x, y, RW, RH, paleta[0], borde=5)
-    for q in range(0, RW, 38):                                                       # papel pintado a rayas
-        c.drawRect(skia.Rect(x + q, y, x + q + 16, yb), _p(oscuro(paleta[0], 0.93), 255))
-    degrade(c, x, y, RW, RH * 0.7, (0, 0, 0, 60), (0, 0, 0, 0))
-    caja(c, x, yb - 26, RW, 26, paleta[1], borde=3.5)                                # piso
-    for q in range(0, RW, 64):
-        c.drawLine(x + q, yb - 26, x + q, yb, _tr(2, (70, 48, 36), 160))
-    caja(c, x, yb - 36, RW, 12, oscuro(paleta[1], 0.8), borde=2.5)                   # zócalo
+    _pared(c, k, x, yb, RW)
+    c.drawRect(skia.Rect(x, y, x + RW, yb), _tr(5))
     # ventana (el cielo de atardecer entra por ella)
     wx, wy, ww, wh = x + (RW - 120 if k % 2 == 0 else 28), y + 36, 92, 108
     degrade(c, wx, wy, ww, wh, (44, 36, 86), (244, 150, 90))
@@ -308,6 +318,25 @@ def _cientifico(c, quien, x, y, fase, t, pose, expr="neutral", hab=0.0, rot=0.0,
 
 
 _B3 = {}
+_ESC = 2.0                                          # px de pantalla por unidad del mundo (lo fija frame())
+_ROPA = {}
+
+
+def _color_ropa(quien):
+    """Color medio de la ropa del busto 3D (parte baja del torso en el atlas) para que las mangas coincidan con el busto."""
+    if quien not in _ROPA:
+        im = cv2.imread(str(AQUI.parent / 'assets' / 'cientificos3d' / ('%s_neutral_0_0.png' % quien)), cv2.IMREAD_UNCHANGED)
+        col = (84, 70, 70)
+        if im is not None:
+            ys0, ys1, xs0, xs1 = CI._caja_persona(quien)
+            sub = im[ys0:ys1, xs0:xs1]
+            H, W = sub.shape[:2]
+            r = sub[int(H * 0.86):int(H * 0.96), int(W * 0.30):int(W * 0.70)]
+            m = r[..., 3] > 200
+            if m.any():
+                col = tuple(int(v) for v in r[..., :3][m].mean(0)[::-1])
+        _ROPA[quien] = col
+    return _ROPA[quien]
 
 
 def _busto3d(c, quien, cx, ybot, h, fase, expr="neutral", hab=0.0):
@@ -316,7 +345,7 @@ def _busto3d(c, quien, cx, ybot, h, fase, expr="neutral", hab=0.0):
     if not CI.hay_3d(quien):
         return False
     paso = int(round(fase * 18)) % 18
-    hb = int(h * 1.5)
+    hb = int(max(h * 1.5, h * _ESC * 1.05) // 48 * 48)                              # resolución según el zoom (a 4,6× el busto ocupa ~800 px de alto)
     key = (quien, expr, paso, int(hab * 4), hb)
     if key not in _B3:
         if len(_B3) > 240:
@@ -333,17 +362,53 @@ def _busto3d(c, quien, cx, ybot, h, fase, expr="neutral", hab=0.0):
         _B3[key] = skia.Image.fromarray(np.ascontiguousarray(out), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType), out.shape[1], out.shape[0]
     sk, ww, hh = _B3[key]
     c.save()
-    c.translate(cx - ww / 3.0, ybot - hh / 1.5)
-    c.scale(1 / 1.5, 1 / 1.5)
+    kf = hh / float(h)                                                               # píxeles del atlas por unidad del mundo
+    c.translate(cx - ww / (2.0 * kf), ybot - hh / kf)
+    c.scale(1 / kf, 1 / kf)
     c.drawImage(sk, 0, 0, skia.SamplingOptions(skia.FilterMode.kLinear), None)
     c.restore()
     return True
 
 
-def _mano(c, quien, x, y, r=13):
-    piel = CI.PERSONAS[quien]["piel"] if quien in CI.PERSONAS else (232, 186, 150)       # Owen no está en PERSONAS (su cara 2D era aparte): mismo tono que su busto 3D
-    c.drawOval(skia.Rect(x - r, y - r * 0.8, x + r, y + r * 0.8), _p(piel))
-    c.drawOval(skia.Rect(x - r, y - r * 0.8, x + r, y + r * 0.8), _tr(3))
+def _mano(c, quien, x, y, r=13, rot=-20.0, dedos=True):
+    """Mano: palma, cuatro dedos en abanico y pulgar (más grande y con contorno que se lee a 1080p)."""
+    piel = CI.PERSONAS[quien]["piel"] if quien in CI.PERSONAS else (232, 186, 150)       # Owen no está en PERSONAS: mismo tono que su busto 3D
+    c.save()
+    c.translate(x, y)
+    c.rotate(rot)
+    if dedos:
+        for j in range(4):
+            a = (-24 + 16 * j)
+            c.save()
+            c.rotate(a)
+            c.drawRoundRect(skia.Rect(r * 0.15, -r * 0.20, r * 1.55 - 0.08 * r * abs(j - 1.5), r * 0.26), r * 0.22, r * 0.22, _p(piel))
+            c.drawRoundRect(skia.Rect(r * 0.15, -r * 0.20, r * 1.55 - 0.08 * r * abs(j - 1.5), r * 0.26), r * 0.22, r * 0.22, _tr(2.4))
+            c.restore()
+        c.save()
+        c.rotate(-62)
+        c.drawRoundRect(skia.Rect(0, -r * 0.2, r * 1.15, r * 0.28), r * 0.22, r * 0.22, _p(piel))
+        c.drawRoundRect(skia.Rect(0, -r * 0.2, r * 1.15, r * 0.28), r * 0.22, r * 0.22, _tr(2.4))
+        c.restore()
+    c.drawOval(skia.Rect(-r, -r * 0.82, r * 0.55, r * 0.82), _p(piel))
+    c.drawOval(skia.Rect(-r, -r * 0.82, r * 0.55, r * 0.82), _tr(2.8))
+    c.restore()
+
+
+def _brazos3d(c, quien, cx, ybot, h, mi, md):
+    """Brazos con manga que salen de los hombros del busto 3D (hombros ≈ ±0,38·h de la línea central y 0,31·h sobre la base) hasta las manos.
+    Se dibujan DESPUÉS del busto y ANTES de la mesa: la mesa tapa lo que queda detrás; las manos se dibujan encima con `_mano`."""
+    ropa = _color_ropa(quien)
+    for lado, mano in ((-1, mi), (1, md)):
+        if mano is None:
+            continue
+        sh = (cx + lado * 0.375 * h, ybot - 0.30 * h)
+        c1 = CI._ik(sh, mano, 0.40 * h, 0.40 * h, lado)
+        c2 = CI._ik(sh, mano, 0.40 * h, 0.40 * h, -lado)
+        codo = c1 if (c1[1] + 0.35 * abs(c1[0] - cx)) > (c2[1] + 0.35 * abs(c2[0] - cx)) else c2          # el codo cuelga hacia abajo y afuera
+        CI._tubo(c, sh, tuple(codo), 0.150 * h, 0.125 * h, ropa, borde=4.5)
+        CI._tubo(c, tuple(codo), mano, 0.125 * h, 0.088 * h, ropa, borde=4.5)
+        c.drawCircle(codo[0], codo[1], 0.060 * h, _p(ropa))                          # codo redondeado: sin costura
+        c.drawCircle(sh[0], sh[1], 0.074 * h, _p(ropa))                              # hombrera: sin costura con el busto
 
 
 def _llama(c, x, y, t, s=1.0):
@@ -397,6 +462,8 @@ def _r0(c, t):
     caja(c, x + 18, yb - 140, 104, 118, (136, 70, 66), r=16, borde=4)
     es3d = _busto3d(c, "Rubidge", x + 104, yb - 52, 236, fase, "concentrado" if (t % 7.0) < 5.0 else "neutral")
     caja(c, x + 28, yb - 70, 150, 44, (150, 80, 74), r=14, borde=4)
+    if es3d:
+        _brazos3d(c, "Rubidge", x + 104, yb - 52, 236, (x + 92, yb - 124), (x + 168, yb - 124))
     c.save()
     c.translate(x + 82, yb - 160)
     P = CI.PERSONAS["Rubidge"]
@@ -435,10 +502,8 @@ def _r0(c, t):
         c.drawRect(skia.Rect(min(0, w), -24, max(0, w), 24), _tr(1.6, LINEA))
     c.restore()
     # mano del libro encima
-    for xx in (bx - 38, bx + 38):
-        pm = skia.Path()
-        pm.addOval(skia.Rect(xx - 11, by + 4, xx + 11, by + 26))
-        CI._vol(c, pm, P["piel"], r=40, borde=3)
+    for xx, rr in ((bx - 38, -10), (bx + 38, 190)):
+        _mano(c, "Rubidge", xx, by + 12, 12, rot=rr)
 
 
 # ---- cuarto 1: Smith
@@ -464,6 +529,8 @@ def _r1(c, t):
             bt.addRoundRect(skia.Rect(xx - 16, yb - 38, xx + 28, yb - 22), 6, 6)
             c.drawPath(bt, _p((66, 44, 32)))
             c.drawPath(bt, _tr(3.5))
+    if es3d:
+        _brazos3d(c, "Smith", x + 132, yb - 52, 236, (x + 206, yb - 112), (x + 252, yb - 112))
     bolsa = skia.Path()
     bolsa.addRoundRect(skia.Rect(px_ + 8, hy - 62, px_ + 78, hy + 4), 14, 14)
     c.drawPath(bolsa, _p((146, 96, 56)))
@@ -495,6 +562,9 @@ def _r1(c, t):
     # el dedo recorre el mapa: punto brillante que se mueve despacio
     u = (t * 0.25) % 1.0
     c.drawCircle(x + 214 + 140 * u, yb - 106 + 2 * math.sin(u * 9), 3.0, _p((255, 236, 150, 180)))
+    if es3d:
+        _mano(c, "Smith", x + 206, yb - 112, 13, rot=10)
+        _mano(c, "Smith", x + 214 + 140 * u, yb - 112 + 2 * math.sin(u * 9), 13, rot=-8)
 
 
 # ---- cuarto 2: Abdala
@@ -524,6 +594,8 @@ def _r2(c, t):
             tx, ty = x + 112 + 150 * v2, yb - 102
     pose = dict(mano_i=(x + 214, yb - 104), mano_d=(tx, ty), mirada=(0.3, 0.7))
     es3d = _busto3d(c, "Abdala", x + 200, yb - 56, 236, fase, "concentrado" if u < 0.72 else ("serio" if u < 0.86 else "duda"))
+    if es3d:
+        _brazos3d(c, "Abdala", x + 200, yb - 56, 236, (x + 214, yb - 104), (tx, ty))
     if not es3d:
         _cientifico(c, "Abdala", x + 214, yb - 214, fase, t, pose, "concentrado", rot=2, esc=S)
     _mesa(c, x + 130, x + 330, yb - 94, 94)
@@ -550,7 +622,8 @@ def _r2(c, t):
     # lápiz en la mano
     if es3d:
         c.drawLine(tx + 2, ty - 2, tx + 22, ty - 20, _tr(5, (200, 150, 60)))
-        _mano(c, "Abdala", tx, ty + 2, 12)
+        _mano(c, "Abdala", tx, ty + 2, 12, rot=-35)
+        _mano(c, "Abdala", x + 214, yb - 106, 12, rot=190)
 
 
 # ---- cuarto 3: Gaetano
@@ -561,6 +634,8 @@ def _r3(c, t):
     ab = 0.5 + 0.5 * math.sin(2 * math.pi * t / 3.2)                                 # el calibre se abre y se cierra despacio
     pose = dict(mano_i=(x + 146 - 4 * ab, yb - 132), mano_d=(x + 240 + 4 * ab, yb - 132), mirada=(0.35, 0.7))
     es3d = _busto3d(c, "Gaetano", x + 168, yb - 56, 236, fase, "concentrado" if ab > 0.35 else "asombro")
+    if es3d:
+        _brazos3d(c, "Gaetano", x + 168, yb - 56, 236, (x + 146 - 4 * ab, yb - 124), (x + 236 + 4 * ab, yb - 124))
     if not es3d:
         _cientifico(c, "Gaetano", x + 160, yb - 214, fase, t, pose, "concentrado", rot=-2, esc=S)
     _mesa(c, x + 76, x + 300, yb - 92, 92)
@@ -570,8 +645,8 @@ def _r3(c, t):
     c.drawLine(x + 232 + 4 * ab, yb - 144, x + 232 + 4 * ab, yb - 108, _tr(3.2, (200, 200, 206)))
     c.drawLine(x + 146 - 4 * ab, yb - 144, x + 236 + 4 * ab, yb - 144, _tr(3.6, (200, 200, 206)))
     if es3d:
-        _mano(c, "Gaetano", x + 146 - 4 * ab, yb - 126, 12)
-        _mano(c, "Gaetano", x + 236 + 4 * ab, yb - 126, 12)
+        _mano(c, "Gaetano", x + 146 - 4 * ab, yb - 126, 12, rot=-80)
+        _mano(c, "Gaetano", x + 236 + 4 * ab, yb - 126, 12, rot=260)
     # libreta con cifras
     _hoja_papel(c, x + 280, yb - 98, 44, 12, 4)
     for q in range(3):
@@ -617,11 +692,14 @@ def _r4(c, t, owen_img):
         im = skia.Image.fromarray(np.ascontiguousarray(owen_img), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType)
         c.drawImage(im, 0, 0, skia.SamplingOptions(skia.FilterMode.kLinear), None)
         c.restore()
+    px_ = x + 222 + 12 * math.sin(2 * math.pi * t / 1.7)                             # la mano con la pluma va y viene sobre la libreta
+    if es3d:
+        _brazos3d(c, "Owen", x + 170, yb - 58, 236, (x + 116, yb - 100), (px_, yb - 102))
     _mesa(c, x + 70, x + 340, yb - 94, 94)
     if es3d:
-        px_ = x + 222 + 12 * math.sin(2 * math.pi * t / 1.7)                         # la mano con la pluma va y viene sobre la libreta
+        _mano(c, "Owen", x + 116, yb - 102, 12, rot=200)
         c.drawLine(px_ + 2, yb - 104, px_ + 20, yb - 126, _tr(4, (230, 220, 190)))
-        _mano(c, "Owen", px_, yb - 102, 12)
+        _mano(c, "Owen", px_, yb - 102, 12, rot=-30)
     # libreta y tintero
     _hoja_papel(c, x + 214, yb - 100, 70, 12, -3)
     for q in range(4):
@@ -704,6 +782,31 @@ def _cam(k, u):
     return tuple(a[i] * (1 - u) + b[i] * u for i in range(3))
 
 
+def _extender(c, k, t, ext=130):
+    r = ROOMS[k]
+    x, yb = r["x"], r["yb"]
+    for x0, off in ((x - ext, -ext), (x + RW, RW)):
+        c.save()
+        c.clipRect(skia.Rect(x0, yb - RH - 30, x0 + ext, yb + 22))
+        _pared(c, k, x0, yb, ext, off=off)
+        c.drawRect(skia.Rect(x0, yb - RH - 30, x0 + ext, yb - RH), _p(oscuro(_PALETA[k][0], 0.55)))      # cielorraso
+        c.drawLine(x0, yb - RH, x0 + ext, yb - RH, _tr(5))
+        caja(c, x0, yb, ext, 22, (122, 82, 66), borde=0)
+        c.drawLine(x0, yb, x0 + ext, yb, _tr(4))
+        # luz del atardecer que entra por la ventana: cuña tibia sobre el piso y la pared
+        sh = skia.Path()
+        sh.moveTo(x0, yb - 120)
+        sh.lineTo(x0 + ext, yb - 70)
+        sh.lineTo(x0 + ext, yb - 26)
+        sh.lineTo(x0, yb - 26)
+        sh.close()
+        c.drawPath(sh, _p((255, 196, 120), 34))
+        c.restore()
+    # el borde del cuarto se funde con la extensión: oscurecimiento suave en los extremos del cuadro
+    for sgn, xe in ((-1, x - ext), (1, x + RW + ext)):
+        degrade(c, xe if sgn < 0 else xe - 60, yb - RH - 30, 60, RH + 52, (20, 10, 14, 90 if sgn < 0 else 0), (20, 10, 14, 0 if sgn < 0 else 90), horizontal=True)
+
+
 def frame(pl, t, W, H, pipe):
     global _FONDO
     if _FONDO is None:
@@ -717,6 +820,8 @@ def frame(pl, t, W, H, pipe):
     c = surf.getCanvas()
     c.clear(skia.Color(20, 16, 40))
     esc = W / CW * z
+    global _ESC
+    _ESC = esc * (1920.0 / W)                                                        # siempre se piensa en 1080p: el busto se prepara al tamaño final
     c.translate(W / 2, H / 2)
     c.scale(esc, esc)
     c.translate(-cx, -cy)
@@ -727,6 +832,8 @@ def frame(pl, t, W, H, pipe):
     _r3(c, ts)
     _r4(c, ts, _owen_frame(ts) if not CI.hay_3d("Owen") else None)
     _perro(c, ts)
+    if 1 <= k <= 5:                                                                  # cuarto en primer plano: la pared se extiende a los lados (sin ver los vecinos)
+        _extender(c, k - 1, ts)
     # luciérnagas / polen de atardecer
     rng = np.random.default_rng(5)
     for q in range(26):

@@ -202,7 +202,7 @@ def grade(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=FUERZA, norm
     img = np.clip(img.astype(np.float32), 0, 1)
     lab = a_oklab(img)
     lo, hi = norm if norm is not None else norma(img)
-    y = np.clip((lab[..., 0] - lo) / max(hi - lo, 0.14), 0, 1.6)
+    y = np.clip((lab[..., 0] - lo) / max(hi - lo, 0.30), 0, 1.6)
     # codo suave en los brillos: la norma se fija con el primer cuadro del plano, así que la bruma, el polvo o un tronco claro que aparecen después
     # superan `hi`; sin codo se pegan al techo (crema casi blanco, un resplandor quemado). Con el codo, nada pasa de ~0,94 de la rampa.
     y = np.where(y > 0.78, 0.78 + 0.16 * np.tanh((y - 0.78) / 0.16), y).astype(np.float32)

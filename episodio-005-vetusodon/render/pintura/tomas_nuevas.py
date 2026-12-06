@@ -128,7 +128,7 @@ def planificar(planos, semilla=11):
         for h in por_esc.get(esc, []):
             en_esc[h[0]] = en_esc.get(h[0], 0) + 1
         if tipo == "inserto_flora":                      # el inserto de flora necesita plantas pequeñas y frondosas a la vista
-            lista = [s for s in lista if s.get("peq", 99) >= 4] or lista
+            lista = [s for s in lista if s.get("peq", 99) >= 14] or [s for s in lista if s.get("peq", 99) >= 4] or lista
         libres = [s for s in lista if s["id"] not in recientes and en_esc.get(s["id"], 0) < 2]
         if not libres:
             libres = [s for s in lista if en_esc.get(s["id"], 0) < 2] or lista
@@ -254,7 +254,7 @@ def parametros_camara(tipo, rng, dur):
         P.update(d0=rng.uniform(0.22, 0.32), h0=rng.uniform(0.04, 0.08), k0=rng.uniform(1.7, 2.2), ap=0.0045, foco="insecto", orbita=rng.uniform(-0.15, 0.15))
         P.update(d1=P["d0"] - 0.03, h1=P["h0"], k1=P["k0"])
     elif tipo == "inserto_flora":
-        P.update(d0=rng.uniform(0.45, 0.70), h0=rng.uniform(0.18, 0.30), k0=rng.uniform(1.5, 2.0), ap=0.0040, foco="planta", orbita=rng.uniform(-0.15, 0.15))
+        P.update(d0=rng.uniform(0.95, 1.35), h0=rng.uniform(0.22, 0.38), k0=rng.uniform(1.15, 1.45), ap=0.0040, foco="planta", orbita=rng.uniform(-0.15, 0.15))
         P.update(d1=P["d0"], h1=P["h0"] + 0.05, k1=P["k0"])
     return P
 

@@ -84,6 +84,9 @@ class Escena:
         tall = alt_k[S["kind"]] > 2.0
         keep_t = np.minimum(np.clip(0.08 + (zc - 3.0) / 50.0, 0.08, 0.42), np.clip(1.15 - (zc - 20.0) / 120.0, 0.35, 1.0))     # cerca: claros (pocos troncos delante de la cámara); lejos: menos
         vis &= (~tall) | (S["r"] < keep_t)
+        # ningún tronco alto a menos de 4,5 m (en planta) de la cámara: no hay «pilares» colgando del borde del cuadro
+        dcam = np.hypot(X - cam.pos[0], Z - cam.pos[2])
+        vis &= (~tall) | (dcam > 4.5 * np.clip(S["sc"], 0.8, 1.3))
         if quitar is not None:
             alc = alc_k[S["kind"]] * S["sc"]
             for q in quitar:
