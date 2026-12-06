@@ -28,26 +28,20 @@ Rama de trabajo: `claude/vetusodont-documentary-redesign-4iv0bj` (partió de `cc
 | Reglas duras sobre los planos | `render/validar_reglas.py` |
 | Créditos/licencias | `creditos.md` |
 
-## Estado actual (actualizado en cada hito)
-- ✔ Narración completa (154/154, `voice_ai/narracion/linea/`, respaldo opus en `narracion/respaldo/`).
-- ✔ QA de encuadre: 226 planos de paisaje sin marcados (`render/encuadres.json` guarda los ajustes de cámara por plano; `render/afinar_encuadres.py` los recalcula).
-- ✔ Mezcla final (`video/audio/vetusodon_v11.wav`, 25,01 min, −16,0 LUFS, pico −1,5 dBFS; campana→ladrido 1,30 s) y `validar_reglas.py` OK.
-- ✔ Render de los 558 planos (36.016 cuadros, todos con su cantidad exacta; ~13 h de CPU en 4 núcleos, reanudable).
-- ✔ Ensamblado: 5 partes en `video/entrega_v5/` (87,2 · 77,2 · 89,0 · 74,5 · 84,1 MB = 412 MB; 1080p/24, 25:00,7), `unir.sh`/`unir.bat` probados (concat = suma de partes), `vetusodon.srt` (329 cues, + uno por parte), audio −16,0 LUFS verificado sobre el .mp4. Los .mp4 no se versionan (`.gitignore`): se entregan por el chat.
-- ✔ Revisión visual de fotogramas: gag (botón, caída, hoja sobre campana, ¡GUAU!, salida), hotel final, capítulos y láminas.
-- Para rehacer el audio (otra voz/tango): `render/mezcla_v11.py` y luego `ensamblar_v5.py` (recodifica; si solo cambia el audio basta con remuxar).
-
-## Cómo retomar (en este orden)
-1. **Narración** (≈ 24 s de cómputo por línea; 154 líneas, ~2–3 h en 4 CPU). Reanudable por línea; tandas ≤ 100 min:
-   `cd voice_ai && ./.venv_vc/bin/python generar_narracion_v4.py --pasos 12 --cfg 0.0 --tanda 100 > /tmp/narr.log` hasta ver `== NARRACION: COMPLETA`.
-   ⚠ No correr nada pesado a la vez: la narración (torch) se vuelve ~10× más lenta si compite por CPU.
-2. QA de encuadre y arreglo de planos marcados: `/home/user/Audios/.venv_render/bin/python render/qa_visibilidad.py --solo 0-139` (4 procesos con rangos distintos y `--salida qa_N.json`).
-3. Render: `.venv_render/bin/python render/render_planos.py --workers 4 --nice 10` (reanudable; `--rehacer --solo 12,13` para rehacer planos). Estado en `video/cache/v5/shots/ESTADO_RENDER.json`.
-4. Mezcla: `.venv_render/bin/python render/mezcla_v11.py`; validar con `render/validar_audio.py`.
-5. Ensamblado: `.venv_render/bin/python render/ensamblar_v5.py --verificar` y luego sin flags (5 partes < 92 MB). Probar `unir.sh`.
-6. Enviar partes + `unir.sh` + `vetusodon.srt` al autor con SendUserFile.
+## Estado actual (v2: rediseño total, en producción) — actualizado en cada hito
+La entrega v5 (25:00) fue rechazada; se rehace TODO (plan aprobado: `/root/.claude/plans/compressed-seeking-wadler.md`; exigencias punto por punto: `episodio-005-vetusodon/CHECKLIST_AUTOR.md`).
+- ✔ Herramientas (`HERRAMIENTAS.md`), guion v5 (`guion_v5.md`, 176 líneas, 25,66 min de voz → línea de tiempo 27,4 min, 614 planos), color script de 3 roles (`render/color_script.py`), intro/hotel en colores del libro, sin marco de diario.
+- ✔ Código listo: criatura 3D (`render/criatura_3d*.py`, Cycles, pelo en hebras, escenas independientes por especie, calibración de exposición `GAIN_RGB/GAIN_LOD`), científicos 3D (`render/personajes/cientificos_3d.py` → atlas `assets/cientificos3d/`; `cientificos.busto()` los usa si existen), mascota 3D (`personajes/mascota_3d.py`, secuencias), tango v10 (`musica/tango_v10.py` → `musica/wav_v10/`), mezcla v12 (`render/mezcla_v12.py`, muestras CC0 de `sfx/biblioteca.py`), `validar_color.py`.
+- ⏳ En curso / pendiente (en este orden):
+  1. **Narración** (Kokoro+Praat → Seed-VC, `voice_ai/correr_narracion_v5.sh`, 176 líneas, reanudable). Corre en los núcleos 0-2: `OMP_NUM_THREADS=3 taskset -c 0-2 voice_ai/correr_narracion_v5.sh > /tmp/narracion_v5.log &`. ⚠ Se frena ~6× si algo pesado le compite: todo lo demás va en el núcleo 3 (`taskset -c 3 nice -n 19`).
+  2. Núcleo 3: atlas de científicos (`.venv_bpy/bin/python render/personajes/cientificos_3d.py atlas Abdala Gaetano Smith Rubidge Owen`) → luego `render/cola_trabajos.sh` (mascota: gag + cameos).
+  3. Con la voz lista (los 4 núcleos): `criatura_3d_cola.py producir` (`.venv_bpy`, ~9.500 sprites) **a la vez que** `CRIATURA3D=1 render_planos.py` (consumidor; borra los sprites de cada plano al terminarlo) → render de los 614 planos.
+  4. `mezcla_v12.py` (voz de `voice_ai/narracion_v5/linea`, tango v10) → `ensamblar_v5.py --audio …` (5 partes < 92 MB, `unir.sh/.bat`, `.srt`) → `validar_reglas.py`, `validar_color.py`, `validar_audio.py`.
+  5. Comparación con referencias (`assets/ref_local/`), revisión de fotogramas, completar `CHECKLIST_AUTOR.md`, enviar con SendUserFile, declarar lo que no se logró.
+- Presupuesto de cómputo (4 núcleos CPU): voz ≈ 8–10 h · sprites de criatura ≈ 12 h · render de planos ≈ 13 h · mascota ≈ 4 h · ensamblado ≈ 0,5 h. Todo reanudable; los mp4 no se versionan.
+- Ramas/commits: solo `claude/vetusodont-documentary-redesign-4iv0bj`, sin PR; los mensajes de commit terminan con las líneas de atribución de sesión.
 
 ## Decisiones abiertas / avisos para el autor
-- Voz: se usó la variante B2 (Kokoro `em_alex` → Seed-VC) por defecto; tango: semilla 1. El autor no llegó a elegir entre los candidatos; es remezclable sin re-renderizar el video (solo `mezcla_v11.py` + remux).
-- SFX 100 % procedurales (sin muestras de terceros).
+- La música de referencia no llegó como archivo (solo la voz V2-Y); el tango v10 es original, inspirado en la sensación del tango de referencia del repositorio.
+- Los rostros de los científicos son caricaturas 3D realistas, no retratos; el Vetusodon con pelaje es una reconstrucción hipotética (la piel fósil no existe).
 - Antes de publicar: cotejar PDF completo de Abdala et al. 2019, área de la provincia de Buenos Aires y autores de PNAS 2021 (`fuentes.md`).

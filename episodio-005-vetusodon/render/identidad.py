@@ -37,6 +37,8 @@ ORO_OSC = _c("#806f4a")
 OCRE = _c("#9d923e")
 GRIS_VERDE = _c("#9ba6a2")   # contraportada
 GRIS_VERDE_OSC = _c("#728a93")
+OLIVA = _c("#8e8636")        # mano/tira de papel oliva-dorada del libro (sin grises)
+OLIVA_OSC = _c("#5c5326")
 TINTA = _c("#2b1f1c")
 
 _CACHE = {}
@@ -143,8 +145,8 @@ def _marco(W, H):
         pm = np.clip((ruido - rad) / 0.05 + 0.5, 0, 1) * (d < b + 0.012 * H)
         fibra = np.exp(-(((ruido - rad) / 0.05) ** 2))
         n = _fbm((H, W), 2.0, 80 + sd)[..., None]
-        pc = GRIS_VERDE[None, None] * (0.78 + 0.3 * n)
-        pc = pc * (1 - fibra[..., None] * 0.5) + np.array([0.9, 0.9, 0.84], np.float32) * fibra[..., None] * 0.5
+        pc = OLIVA[None, None] * (0.78 + 0.3 * n)
+        pc = pc * (1 - fibra[..., None] * 0.5) + CREMA[None, None] * fibra[..., None] * 0.5
         rgb = rgb * (1 - pm[..., None]) + pc * pm[..., None]
         a = np.maximum(a, pm)
     a = np.clip(a, 0, 1)
@@ -185,7 +187,7 @@ def _borde_rasgado(n, k, seed, amp=22.0):
 
 
 def papel_rasgado(a, b, p, seed=1, vertical=False):
-    """Revela `b` sobre `a` rasgando una tira de papel gris-verde (como la contraportada). p en [0,1]."""
+    """Revela `b` sobre `a` rasgando una tira de papel oliva con fibra crema (colores del libro, sin gris). p en [0,1]."""
     H, W = a.shape[:2]
     if vertical:
         return np.ascontiguousarray(np.rot90(papel_rasgado(np.rot90(a, -1), np.rot90(b, -1), p, seed), 1))
@@ -203,15 +205,15 @@ def papel_rasgado(a, b, p, seed=1, vertical=False):
     mask_b = np.clip((e2 - xs) / 1.2 + 0.5, 0, 1)
     tira = np.clip((e1 - xs) / 1.2 + 0.5, 0, 1) * (1 - mask_b)
     out = a * (1 - mask_b[..., None]) + b * mask_b[..., None]
-    # textura de la tira: papel gris-verde con fibras y manchas
+    # textura de la tira: papel oliva con fibras y manchas
     n = _fbm((H, W), 2.2, 31)[..., None]
     n2 = _fbm((H, W), 0.9, 32)[..., None]
-    papel = GRIS_VERDE[None, None] * (0.80 + 0.35 * n) * (0.94 + 0.12 * n2)
+    papel = OLIVA[None, None] * (0.80 + 0.35 * n) * (0.94 + 0.12 * n2)
     # borde blanco fibroso (el papel rasgado deja la fibra clara)
     dist1 = np.abs((e1 - xs))
     dist2 = np.abs((e2 - xs))
     fib = np.exp(-(np.minimum(dist1, dist2) / (2.8 * k + 1e-3 + 2.5 * k * n2[..., 0])) ** 2)[..., None]
-    papel = papel * (1 - fib * 0.8) + np.array([0.93, 0.92, 0.86], np.float32) * fib * 0.8
+    papel = papel * (1 - fib * 0.8) + CREMA[None, None] * fib * 0.8
     # sombra de la tira sobre lo que queda debajo
     sombra_a = np.exp(-np.clip(xs - e1, 0, None) / (14 * k)) * (xs > e1) * 0.45
     sombra_b = np.exp(-np.clip(e2 - xs, 0, None) / (12 * k)) * (xs < e2) * 0.35

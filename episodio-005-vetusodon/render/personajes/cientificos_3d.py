@@ -59,6 +59,7 @@ EXPRESIONES = {   # boca (apertura base 0..1), sonrisa (-1..1), ceja_sube, ceja_
     "duda": dict(sonrisa=-0.12, ceja_sube=0.30, ceja_frunce=0.30, parpado=0.95, mirada=(-0.25, 0.10), giro=0.22, ladeo=0.06, boca=0.0, ceja_asim=0.6),
 }
 BOCA_NIVELES = (0.0, 0.5, 1.0)
+SOLO_PERSONA = {"burlon": {"Owen"}, "indignado": {"Owen"}}          # expresiones que solo usa Owen (guion: «burlon», «indignado»)
 
 
 # ============================================================================================ campo de distancia
@@ -918,6 +919,8 @@ def atlas(personas, muestras=22):
     n = 0
     for q in personas:
         for ex in EXPRESIONES:
+            if ex in SOLO_PERSONA and q not in SOLO_PERSONA[ex]:
+                continue
             for nb, boca in enumerate(BOCA_NIVELES):
                 for parp in (False, True):
                     if parp and nb > 0:
