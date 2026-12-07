@@ -150,7 +150,10 @@ class Pipeline:
         if k not in self._norm:
             # la exposición se fija por plano, pero mirando varios instantes: en una grúa o un travelling el primer cuadro no ve el agua clara, el cielo o el claro
             # que aparecen después, y esos brillos se quemaban hasta el crema. Lo claro se toma del más claro de los instantes; lo oscuro, del promedio.
-            tipo = self._asign.get(i, {}).get("tipo", "")
+            tipo = ""
+            if pl["modo"] == "paisaje":                          # (el hotel/gag no usan el tipo de plano; así un proceso que empieza por un hotel no falla)
+                self._nuevo()
+                tipo = self._asign.get(i, {}).get("tipo", "")
             fr = (0.0, 0.5, 0.97) if (pl["modo"] == "paisaje" and tipo in ("grua", "travelling", "picado", "contrapicado", "gran_angular")) else (0.0,)
             ns = [CS.norma(self._crudo(pl, pl["dur"] * f)) for f in fr]
             n = (float(np.mean([a[0] for a in ns])), float(np.max([a[1] for a in ns])))
