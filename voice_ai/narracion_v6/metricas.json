@@ -4753,8 +4753,8 @@
   ]
  },
  "25b_0": {
-  "ok": false,
-  "elegido": 0,
+  "ok": true,
+  "elegido": 7,
   "texto": "Mientras tanto, otros cinodontes del valle vivían a su manera: más chicos, más ágiles, más discretos. Cynosaurus, Nanictosaurus. Nombres difíciles para animales del tamaño de una rata.",
   "intentos": [
    {
@@ -4828,6 +4828,126 @@
     "estirado": 1.171,
     "nat_wpm": 152,
     "intento": 2
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.014,
+    "hip": "Mientras tanto, otros sinodontes del valle vivían a su manera, más chicos, más ágiles, más discretos. Sinosaurus, Nanictosaurus, nombres difíciles para animales del tamaño de una rata.",
+    "hnr": 3.04,
+    "centroide": 931,
+    "f0": 97.8,
+    "rango": 14.0,
+    "cresta": 21.3,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.14,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)",
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 1.135,
+    "ok": false,
+    "exag": 0.87,
+    "cfg": 0.45,
+    "temp": 0.75,
+    "estirado": 1.152,
+    "nat_wpm": 155,
+    "intento": 3
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.02,
+    "hip": "Mientras tanto otros sinodontes del valle vivían a su manera. Más chicos, más ágiles, más discretos. Sinosaurus, Nanictosaurus. Nombres difíciles para animales del tamaño de una grata.",
+    "hnr": 3.82,
+    "centroide": 843,
+    "f0": 99.7,
+    "rango": 11.0,
+    "cresta": 20.4,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.23,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 0.703,
+    "ok": false,
+    "exag": 0.7,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.205,
+    "nat_wpm": 148,
+    "intento": 4
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.014,
+    "hip": "Mientras tanto, otros sinodontes del valle vivían a su manera, más chicos, más ágiles, más discretos. Sinosaurus, Nanictosaurus, nombres difíciles para animales del tamaño de una rata.",
+    "hnr": 3.06,
+    "centroide": 936,
+    "f0": 98.7,
+    "rango": 9.6,
+    "cresta": 19.7,
+    "recorte": 0.0,
+    "pal_min": 177,
+    "sil_max": 0.17,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)",
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 1.135,
+    "ok": false,
+    "exag": 0.79,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.087,
+    "nat_wpm": 164,
+    "intento": 5
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.02,
+    "hip": "Mientras tanto, otros sinodontas del valle vivían a su manera. Más chicos, más ágiles, más discretos. Sinosaurus, Nanictosaurus. Nombres difíciles para animales del tamaño de una rata.",
+    "hnr": 3.23,
+    "centroide": 907,
+    "f0": 97.2,
+    "rango": 12.9,
+    "cresta": 20.1,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.27,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 0.703,
+    "ok": false,
+    "exag": 0.66,
+    "cfg": 0.3,
+    "temp": 0.9,
+    "estirado": 1.147,
+    "nat_wpm": 155,
+    "intento": 6
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.014,
+    "hip": "Mientras tanto, otros sinodontes del valle vivían a su manera, más chicos, más ágiles, más discretos. Sinosaurus nanictosaurus, nombres difíciles para animales del tamaño de una rata.",
+    "hnr": 4.09,
+    "centroide": 751,
+    "f0": 99.3,
+    "rango": 11.3,
+    "cresta": 20.7,
+    "recorte": 0.0,
+    "pal_min": 179,
+    "sil_max": 0.49,
+    "fallas": [],
+    "score": 0.135,
+    "ok": true,
+    "exag": 0.85,
+    "cfg": 0.45,
+    "temp": 0.75,
+    "estirado": 1.105,
+    "nat_wpm": 161,
+    "intento": 7
    }
   ]
  },
@@ -5308,8 +5428,8 @@
   ]
  },
  "29_2": {
-  "ok": false,
-  "elegido": 1,
+  "ok": true,
+  "elegido": 3,
   "texto": "Y con la lava, gases: dióxido de carbono, azufre, metano. Las aguas tropicales del mar se calentaron entre seis y ocho grados, según los isótopos guardados en unos dientecitos marinos llamados conodontes. Cuál vino primero, la muerte o el calor, todavía se discute.",
   "intentos": [
    {
@@ -5384,6 +5504,28 @@
     "estirado": 1.152,
     "nat_wpm": 155,
     "intento": 2
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.005,
+    "hip": "y con la lava, gases, dióxido de carbono, azufre, metano. Las aguas tropicales del mar se calentaron entre 6 y 8 grados, según los isótopos guardados en unos dientecitos marinos llamados gonodontes. ¿Cuál vino primero, la muerte o el calor? Todavía se discute.",
+    "hnr": 3.2,
+    "centroide": 747,
+    "f0": 103.6,
+    "rango": 10.9,
+    "cresta": 20.1,
+    "recorte": 0.0,
+    "pal_min": 179,
+    "sil_max": 0.53,
+    "fallas": [],
+    "score": 0.047,
+    "ok": true,
+    "exag": 0.76,
+    "cfg": 0.5,
+    "temp": 0.75,
+    "estirado": 1.057,
+    "nat_wpm": 168,
+    "intento": 3
    }
   ]
  },
@@ -5592,8 +5734,8 @@
   ]
  },
  "30_0": {
-  "ok": false,
-  "elegido": 1,
+  "ok": true,
+  "elegido": 3,
   "texto": "Llegan las cenizas. Cae lluvia ácida. Las plantas se queman.",
   "intentos": [
    {
@@ -5668,6 +5810,28 @@
     "estirado": 1.141,
     "nat_wpm": 156,
     "intento": 2
+   },
+   {
+    "wer": 0.1,
+    "cer": 0.067,
+    "hip": "Llegan las cenizas y lluvia ácida. Las plantas se queman.",
+    "hnr": 4.93,
+    "centroide": 797,
+    "f0": 116.0,
+    "rango": 12.8,
+    "cresta": 17.2,
+    "recorte": 0.0,
+    "pal_min": 183,
+    "sil_max": 0.52,
+    "fallas": [],
+    "score": 1.667,
+    "ok": true,
+    "exag": 0.84,
+    "cfg": 0.45,
+    "temp": 0.75,
+    "estirado": 1.01,
+    "nat_wpm": 176,
+    "intento": 3
    }
   ]
  },
@@ -5783,7 +5947,7 @@
   ]
  },
  "30b_1": {
-  "ok": false,
+  "ok": true,
   "elegido": 2,
   "texto": "En esta extinción, se acabaron. Para siempre. Y con ellos, corales enteros, moluscos, peces. Zonas enormes del mar se quedaron sin oxígeno.",
   "intentos": [
@@ -5858,8 +6022,129 @@
     "estirado": 1.123,
     "nat_wpm": 158,
     "intento": 2
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "En esta extinción se acabaron, para siempre, y con ellos corales enteros, moluscos, peces, zonas enormes del mar se quedaron sin oxígeno.",
+    "hnr": 3.76,
+    "centroide": 843,
+    "f0": 112.8,
+    "rango": 14.0,
+    "cresta": 19.5,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.19,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.87,
+    "cfg": 0.45,
+    "temp": 0.75,
+    "estirado": 1.194,
+    "nat_wpm": 149,
+    "intento": 3
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "En esta extinción se acabaron para siempre y con ellos corales enteros, moluscos, peces, zonas enormes del mar se quedaron sin oxígeno.",
+    "hnr": 3.34,
+    "centroide": 877,
+    "f0": 108.8,
+    "rango": 13.3,
+    "cresta": 19.7,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.17,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.71,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.13,
+    "nat_wpm": 158,
+    "intento": 4
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.009,
+    "hip": "En esta extinción se acabaron, para siempre, y con ellos corales enteros, molucos, peces, zonas enormes del mar se quedaron sin oxígeno.",
+    "hnr": 3.25,
+    "centroide": 900,
+    "f0": 104.2,
+    "rango": 14.0,
+    "cresta": 19.0,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.18,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 0.591,
+    "ok": false,
+    "exag": 0.81,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.037,
+    "nat_wpm": 172,
+    "intento": 5
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "En esta extinción se acabaron, para siempre, y con ellos corales enteros, moluscos, peces, zonas enormes del mar, se quedaron sin oxígeno.",
+    "hnr": 3.36,
+    "centroide": 889,
+    "f0": 102.3,
+    "rango": 11.1,
+    "cresta": 17.5,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.19,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.65,
+    "cfg": 0.3,
+    "temp": 0.9,
+    "estirado": 1.157,
+    "nat_wpm": 154,
+    "intento": 6
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.009,
+    "hip": "En esta extinción se acabaron, para siempre, y con ellos corales enteros, moruscos, peces. Zonas enormes del mar se quedaron sin oxígeno.",
+    "hnr": 3.35,
+    "centroide": 972,
+    "f0": 102.8,
+    "rango": 11.7,
+    "cresta": 19.6,
+    "recorte": 0.0,
+    "pal_min": 182,
+    "sil_max": 0.71,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 0.591,
+    "ok": false,
+    "exag": 0.87,
+    "cfg": 0.45,
+    "temp": 0.75,
+    "estirado": 1.044,
+    "nat_wpm": 170,
+    "intento": 7
    }
-  ]
+  ],
+  "aceptada_manual": true
  },
  "31_0": {
   "ok": true,
@@ -6058,8 +6343,8 @@
   ]
  },
  "31b_2": {
-  "ok": false,
-  "elegido": 0,
+  "ok": true,
+  "elegido": 3,
   "texto": "Es lo que pasa cuando se rompe algo muy grande: no se arregla con un parche. Se arregla con tiempo, y mucho.",
   "intentos": [
    {
@@ -6127,6 +6412,28 @@
     "estirado": 1.0,
     "nat_wpm": 250,
     "intento": 2
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Es lo que pasa cuando se rompe algo muy grande, no se arregla con un parche, se arregla con tiempo, y mucho.",
+    "hnr": 4.46,
+    "centroide": 747,
+    "f0": 96.8,
+    "rango": 7.2,
+    "cresta": 18.5,
+    "recorte": 0.0,
+    "pal_min": 225,
+    "sil_max": 0.73,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.74,
+    "cfg": 0.5,
+    "temp": 0.75,
+    "estirado": 1.0,
+    "nat_wpm": 224,
+    "intento": 3
    }
   ]
  },
@@ -6774,8 +7081,8 @@
   ]
  },
  "34_2": {
-  "ok": false,
-  "elegido": 0,
+  "ok": true,
+  "elegido": 3,
   "texto": "Es una herencia que no se ve: oír, masticar con cuidado, respirar mientras comemos.",
   "intentos": [
    {
@@ -6849,6 +7156,28 @@
     "estirado": 1.023,
     "nat_wpm": 174,
     "intento": 2
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Es una herencia que no se ve, oír, masticar con cuidado, respirar mientras comemos.",
+    "hnr": 4.01,
+    "centroide": 776,
+    "f0": 96.2,
+    "rango": 9.8,
+    "cresta": 18.4,
+    "recorte": 0.0,
+    "pal_min": 201,
+    "sil_max": 0.21,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.87,
+    "cfg": 0.45,
+    "temp": 0.75,
+    "estirado": 1.0,
+    "nat_wpm": 201,
+    "intento": 3
    }
   ]
  },
@@ -6998,8 +7327,8 @@
   ]
  },
  "36_2": {
-  "ok": false,
-  "elegido": 0,
+  "ok": true,
+  "elegido": 4,
   "texto": "Nos vemos en el próximo.",
   "intentos": [
    {
@@ -7067,6 +7396,52 @@
     "estirado": 1.0,
     "nat_wpm": 246,
     "intento": 2
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Nos vemos en el próximo.",
+    "hnr": 2.5,
+    "centroide": 646,
+    "f0": 104.3,
+    "rango": 12.8,
+    "cresta": 16.6,
+    "recorte": 0.0,
+    "pal_min": 244,
+    "sil_max": 0.05,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)"
+    ],
+    "score": 1.0,
+    "ok": false,
+    "exag": 0.87,
+    "cfg": 0.45,
+    "temp": 0.75,
+    "estirado": 1.0,
+    "nat_wpm": 236,
+    "intento": 3
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Nos vemos en el próximo.",
+    "hnr": 4.41,
+    "centroide": 599,
+    "f0": 101.7,
+    "rango": 12.3,
+    "cresta": 17.6,
+    "recorte": 0.0,
+    "pal_min": 230,
+    "sil_max": 0.07,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.73,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 220,
+    "intento": 4
    }
   ]
  }
