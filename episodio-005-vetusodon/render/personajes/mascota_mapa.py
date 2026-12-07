@@ -12,7 +12,7 @@ Las marchas se piden con `gait` ('caminar' | 'trote' | 'patalear' | 'aire' | Non
 import math
 
 LARGO = 0.80                    # m por «largo de libro»
-ALT_CADERA = 0.415              # debe coincidir con mascota_3d.ALTURA_CADERA
+ALT_CADERA = 0.430              # debe coincidir con mascota_3d.ALTURA_CADERA
 CENTRO_BOCA_ABAJO = 0.150       # altura del centro del libro cuando descansa boca abajo (m)
 
 # (x, y, z) de cada pie en el sistema del cuerpo (x adelante, y hacia el lomo, z arriba; el cuerpo está a ~0,41 m del suelo)

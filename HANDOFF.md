@@ -2,6 +2,21 @@
 
 Rama de trabajo: `claude/vetusodont-documentary-redesign-4iv0bj` (sin PR). Leer primero este archivo; el plan aprobado está en `/root/.claude/plans/compressed-seeking-wadler.md`.
 
+## Sesión v12 (rama `ccr-c679ebb5-prvaud`): mascota 3D, voz profesional y tango con muestras reales
+Pedido del autor: (1) mascota más parecida a su boceto (`assets/ref/mascota-boceto.png`): libro «gordo» (tapas que se curvan para contener las hojas, no un bloque), texturas de las 3 fotos reales; (2) herramientas de GitHub para analizar/modificar la voz; (3) tango real, ni agudo ni distorsionado ni «a IA». Alcance acordado: piezas verificadas (no se re-renderiza el documental de 21:49).
+| Pieza | Dónde | Cómo regenerar |
+|---|---|---|
+| Mascota 3D (Blender Cycles) | `episodio-005-vetusodon/render/personajes/mascota_3d.py` (+ `mascota_mapa.py`, `render/pintura/libro_fotos.py`, texturas en `assets/mascota3d/tex/`) | `.venv_bpy/bin/python render/personajes/mascota_3d.py hoja` / `comparar` |
+| Clips con la mascota 3D | `episodio-005-vetusodon/mascota3d_entrega/mascota-INICIO.mp4` (22,0 s) y `mascota-FINAL-suscripcion.mp4` (18,2 s), 1080p/24; imágenes de comparación al lado | `render/personajes/clips3d.py enumerar` → `renderizar` (reanudable, 309 sprites, ≈ 10 s c/u, `.venv_bpy`) → `componer inicio|gag <salida.mp4>` (`.venv_render`) |
+| Voz | `voice_ai/cadena_voz.py`, `voice_ai/dsp_pro.py`; salidas en `voice_ai/procesadas/` (mp3 + informe json + espectros png) | `voice_ai/.venv_ears/bin/python voice_ai/cadena_voz.py in.mp3 [--modelos]` |
+| Tango v12 | `musica/tango_v12.py` (composición + stems) → `musica/master_tango.py` (mezcla/master, informe json) → `musica/tango_v12.mp3` | `voice_ai/.venv_ears/bin/python episodio-005-vetusodon/musica/tango_v12.py` y luego `master_tango.py` |
+| SFZ de VSCO-2-CE | `musica/sfz_vsco.py` → `musica/sfz/*.sfz` | VSCO no trae SFZ; se generan |
+| Demo voz + tango | `musica/mezcla_demo.py` → `musica/demo_voz_tango.mp3` (+ informe json) | `… mezcla_demo.py` |
+| Prueba de herramientas | `episodio-005-vetusodon/herramientas_prueba.py` → `herramientas_prueba.json` | `OMP_NUM_THREADS=1 voice_ai/.venv_ears/bin/python episodio-005-vetusodon/herramientas_prueba.py [nombre …]` |
+Herramientas de terceros (git clone, ignoradas por git; las instala `episodio-005-vetusodon/instalar_herramientas_v4.sh`): sfizz (compilado), Splendid Grand Piano, Karoryfer Meatbass, VSCO-2-CE, SpeechMOS, madmom (rama principal), GeneralUser-GS. Detalle, resultados de prueba y fallas: `HERRAMIENTAS.md` («Sesión v12»), licencias en `creditos.md`, límites declarados en `CHECKLIST_LIMITES.md` (11–12 y 10).
+Lecciones: el `Limiter` de pedalboard no sirve (+5 dB de ganancia, pico +0,77 dBTP) → `dsp_pro.limitador`; el procesado extra de voz baja los puntajes de UTMOS/audiobox → cadena mínima; HPF 70 Hz daña la F0 de una voz de ~95 Hz → 40 Hz; no correr render y modelos a la vez; el worker se reinicia a veces: los renders son reanudables.
+Pendiente / abierto: no hay bandoneón libre en SFZ (fuelle por SoundFont); la voz sintética de la v6 puntúa bajo en UTMOS (1,28) — mejorar eso exige otro TTS o la voz V2-Y original (ausente); la escucha humana final del tango, de la voz y de la mascota es del autor.
+
 ## Preferencias del autor (respetar)
 - Mantener siempre el modo plan activo antes de implementar.
 - Entrega única al final, **en el chat con SendUserFile** (el autor no lee código ni el repositorio), en español, con declaración honesta de lo no logrado.

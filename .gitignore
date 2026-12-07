@@ -56,3 +56,15 @@ episodio-005-vetusodon/assets/mascota3d/manifest.json
 herramientas/
 episodio-005-vetusodon/assets/mascota_proc/
 voice_ai/narracion_v6/linea/
+
+# herramientas de terceros clonadas y entornos de la sesión (se regeneran con instalar_herramientas_v4.sh)
+ext/
+voice_ai/.venv_ears/
+voice_ai/.venv_tts2/
+
+# salidas pesadas de la sesión v12 (se regeneran con los scripts; se versionan solo mp3/mp4/json/png de entrega)
+episodio-005-vetusodon/assets/mascota3d/clips/*.png
+episodio-005-vetusodon/musica/stems_v12/
+episodio-005-vetusodon/musica/tango_v12.wav
+episodio-005-vetusodon/musica/demo_voz_tango.wav
+voice_ai/procesadas/*.wav

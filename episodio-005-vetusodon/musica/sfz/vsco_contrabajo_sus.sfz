@@ -1,0 +1,148 @@
+// generado por sfz_vsco.py desde VSCO-2-CE (CC0) — Solo Contrabass/SusNV
+<control>
+default_path=/home/user/Audios/ext/VSCO-2-CE/Strings/Solo Contrabass/SusNV/
+<global>
+ampeg_attack=0.080
+ampeg_release=0.400
+volume=0.0
+loop_mode=no_loop
+
+<region>
+sample=BKCtbss_SusNV_E0_v1_rr1.wav
+lokey=8 hikey=17 pitch_keycenter=16
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_E0_v3_rr1.wav
+lokey=8 hikey=17 pitch_keycenter=16
+lovel=86 hivel=127
+
+<region>
+sample=BKCtbss_SusNV_F#0_v1_rr1.wav
+lokey=18 hikey=18 pitch_keycenter=18
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_F#0_v3_rr1.wav
+lokey=18 hikey=18 pitch_keycenter=18
+lovel=86 hivel=127
+
+<region>
+sample=BKCtbss_SusNV_G0_v1_rr1.wav
+lokey=19 hikey=20 pitch_keycenter=19
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_G0_v3_rr1.wav
+lokey=19 hikey=20 pitch_keycenter=19
+lovel=86 hivel=127
+
+<region>
+sample=BKCtbss_SusNV_A#0_v1_rr1.wav
+lokey=21 hikey=23 pitch_keycenter=22
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_A#0_v3_rr1.wav
+lokey=21 hikey=23 pitch_keycenter=22
+lovel=86 hivel=127
+
+<region>
+sample=BKCtbss_SusNV_C1_v1_rr1.wav
+lokey=24 hikey=25 pitch_keycenter=24
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_C1_v3_rr1.wav
+lokey=24 hikey=25 pitch_keycenter=24
+lovel=86 hivel=127
+
+<region>
+sample=BKCtbss_SusNV_D1_v1_rr1.wav
+lokey=26 hikey=27 pitch_keycenter=26
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_D1_v3_rr1.wav
+lokey=26 hikey=27 pitch_keycenter=26
+lovel=86 hivel=127
+
+<region>
+sample=BKCtbss_SusNV_E1_v1_rr1.wav
+lokey=28 hikey=29 pitch_keycenter=28
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_E1_v3_rr1.wav
+lokey=28 hikey=29 pitch_keycenter=28
+lovel=86 hivel=127
+
+<region>
+sample=BKCtbss_SusNV_F#1_v1_rr1.wav
+lokey=30 hikey=31 pitch_keycenter=30
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_F#1_v3_rr1.wav
+lokey=30 hikey=31 pitch_keycenter=30
+lovel=86 hivel=127
+
+<region>
+sample=BKCtbss_SusNV_G#1_v1_rr1.wav
+lokey=32 hikey=32 pitch_keycenter=32
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_G#1_v3_rr1.wav
+lokey=32 hikey=32 pitch_keycenter=32
+lovel=86 hivel=127
+
+<region>
+sample=BKCtbss_SusNV_A1_v1_rr1.wav
+lokey=33 hikey=35 pitch_keycenter=33
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_A1_v3_rr1.wav
+lokey=33 hikey=35 pitch_keycenter=33
+lovel=86 hivel=127
+
+<region>
+sample=BKCtbss_SusNV_C#2_v1_rr1.wav
+lokey=36 hikey=38 pitch_keycenter=37
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_C#2_v3_rr1.wav
+lokey=36 hikey=38 pitch_keycenter=37
+lovel=86 hivel=127
+
+<region>
+sample=BKCtbss_SusNV_E2_v1_rr1.wav
+lokey=39 hikey=42 pitch_keycenter=40
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_E2_v3_rr1.wav
+lokey=39 hikey=42 pitch_keycenter=40
+lovel=86 hivel=127
+
+<region>
+sample=BKCtbss_SusNV_G#2_v1_rr1.wav
+lokey=43 hikey=45 pitch_keycenter=44
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_G#2_v3_rr1.wav
+lokey=43 hikey=45 pitch_keycenter=44
+lovel=86 hivel=127
+
+<region>
+sample=BKCtbss_SusNV_B2_v1_rr1.wav
+lokey=46 hikey=55 pitch_keycenter=47
+lovel=1 hivel=85
+
+<region>
+sample=BKCtbss_SusNV_B2_v3_rr1.wav
+lokey=46 hikey=55 pitch_keycenter=47
+lovel=86 hivel=127

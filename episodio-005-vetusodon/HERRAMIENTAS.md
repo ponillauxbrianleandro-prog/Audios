@@ -45,8 +45,42 @@ Solo CPU (4 núcleos, 15 GB); disco muy justo (≈ 3,5 GB libres): por eso los p
 | `render/mezcla_v13.py` | voz −16 LUFS; música ducked bajo la voz; ambientes por escena; foley sincronizado con los apoyos del motor; limitador transparente (sin `tanh`) |
 | `sfx/` (OpenGameArt CC0, 779 audios, índice en `sfx/INDEX.json`) | pasos, hojas, viento, agua, insectos |
 
+## Sesión v12 · mascota 3D, voz profesional y tango con muestras reales
+
+Cada fila: **probada** = la corrí y vi la salida real (`herramientas_prueba.py`, resultado en `herramientas_prueba.json`). Obtención de terceros solo por `git clone` (la API, los zip y los *releases* de GitHub dan 403 desde este entorno); PyPI, HuggingFace y apt sí responden.
+
+| Herramienta | Para qué | Estado y salida real |
+|---|---|---|
+| **Blender 5.3 (`bpy`, PyPI) + Cycles CPU + OIDN** | mascota «libro gordo» (`render/personajes/mascota_3d.py`) | **probada**: 3 vistas del boceto, andar, ladrido, parpadeo; ≈ 8–12 s por sprite de 1100×1040 a 24 muestras en 3–4 hilos |
+| `render/pintura/libro_fotos.py` (OpenCV) | fotos reales del libro → textura (homografía, sin fondo, sin iluminación, mapa metálico y relieve) | **probada**: portada, contraportada y canto de hojas usados como textura directa |
+| `pedalboard` 0.9.26 | pasa-altos, estantes, picos, compresor, convolución | **probada**. **Su `Limiter` NO sirve** como limitador final: sube 5,2 dB de ganancia de compensación y deja pico real +0,77 dBTP → se reemplazó por `voice_ai/dsp_pro.py::limitador` (pico real con sobremuestreo ×4; medido ≤ −1,5 dBTP) |
+| `voice_ai/dsp_pro.py` (propio) | limitador de pico real, de-esser de banda dividida, LUFS, bandas, centroide | **probada** en voz y en tango: 0 recortes |
+| Parselmouth | F0, HNR, jitter, shimmer | **probada** (F0 95 Hz, HNR 5,0 dB en la muestra v6) |
+| pyloudnorm | LUFS BS.1770 | **probada** |
+| MoSQITo (`mosqito`) | sonoridad y agudeza (sharpness DIN 45692) | **probada** (agudeza 1,43 en la referencia tanguera) |
+| madmom | tempo, pulsos, compás | **FALLÓ al principio** (la 0.16.1 de PyPI da `ImportError: MutableSequence` en Python 3.11); se instaló la rama principal desde GitHub (`git clone`, 0.17.dev0) → **probada**: 122,4 BPM sobre el tango v11 |
+| PANNs CNN14 | etiquetas AudioSet | **probada** (≈ 5 min la primera vez: baja el checkpoint) |
+| `audiobox_aesthetics` | CE/CU/PC/PQ | **FALLÓ al principio** (`TorchCodec required`); se le pasan tensores en memoria → **probada** |
+| faster-whisper + jiwer | error de palabras | **probada** (small, int8, es) |
+| SpeechMOS / UTMOS (`git clone`) | naturalidad de voz | **probada**: da 1,28 a la voz sintética de la muestra v6 y 3,4 al episodio 002 → es un medidor de cuán «humana» suena, y la v6 sale baja |
+| **sfizz** (`git clone` + cmake; `ext/sfizz/build/library/bin/sfizz_render`) | SFZ + MIDI → WAV | **probada** y usada en el tango v12 |
+| fluidsynth + SF3 | SoundFonts (MuseScore General, FluidR3, GeneralUser GS) | **probada**: bandoneón/acordeón |
+| **Splendid Grand Piano** (`git clone`, dominio público) | piano | **probada**: stem del tango |
+| **Karoryfer Meatbass** (`git clone`, CC0) | contrabajo pizzicato y arco | **probada**: stems del tango |
+| **VSCO-2-CE** (`git clone`, CC0) | violines, violonchelos, violín solo | **probada**, pero **no trae archivos SFZ**: `musica/sfz_vsco.py` los genera por código (`musica/sfz/*.sfz`). Sus muestras salen 17–20 dB más bajas que el piano: se compensa por ganancia en el master |
+| `musica/tango_v12.py` + `musica/master_tango.py` (propios) | composición escrita (11 secciones, 148 compases, ≈ 5 min) + master medido | ver «Tango v12» abajo |
+| `musica/mezcla_demo.py` (propio) | voz + tango con ducking y control de inteligibilidad | medido: música 16,0 dB bajo la voz, −16,0 LUFS, 0 recortes |
+
+### Voz (`voice_ai/cadena_voz.py`)
+Intervención mínima, decidida con medidas (comparación a igual sonoridad): HPF 40 Hz, estantes/picos solo si el perfil se aparta de V2-Y, compresor leve 2:1, sin sala, sin saturación, limitador de pico real. **Qué mejora:** nivel (−16 LUFS), pico real (la muestra v6 entraba a +1,05 dBTP con recortes → sale a −1,5 dBTP sin ellos) y consistencia. **Qué NO mejora:** la naturalidad. Los modelos dan casi igual antes/después (UTMOS 1,281 → 1,265; audiobox PQ 6,65 → 6,50) y el HNR global baja (3,75 → 1,97 dB; el HNR medido solo en tramos sonoros baja menos, 4,51 → 3,74). Con más procesado esos números empeoraban, por eso se dejó la cadena corta. Whisper transcribe igual (diferencia 1,2 %).
+
+### Tango v12 (`musica/tango_v12.py`, `musica/master_tango.py`)
+Forma: Intro 4 · A 16 · A′ 16 · B 16 · B′ 16 · C 16 · C′ 16 · A″ 16 · Puente 8 · A‴ 16 · Coda 8 = 148 compases, re menor / fa mayor / re mayor, 122 BPM con rubato (el último compás de cada frase respira; ritardando en la coda). Temas escritos a mano (motivo 3-3-2 que vuelve transformado, pregunta y respuesta, sucesiones), contramelodías y acompañamiento marcato en 4 con 3-3-2 en el piano. Fuelle: SoundFont (MuseScore General «Accordion» 70 % + «Tango Accordion» 30 %), con fuelle por CC11 y arrastres por *pitch-bend*. Registro bajado una octava en el tema C y nunca doblado hacia arriba (para que no sea agudo).
+Master (sin saturación): pasa-bajos 4,2–6,2 kHz por instrumento, pico −2,5/−3 dB a 3 kHz en fuelle y violines, estantes, sala por convolución con IR propia (generada por código: no hay IR libre en VSCO-2-CE), compresor de bus 1,8:1, 2 vueltas medir→corregir contra la referencia (solo > 4 kHz), −18,5 LUFS, limitador de pico real.
+**Compuertas medidas** (informe `musica/tango_v12_informe.json`): 0 recortes; pico real −6,1 dBTP; ruido/zumbido/distorsión/estática en PANNs < 0,001; tempo estable (madmom 120 BPM, regularidad 0,02, compás de 4); agudeza mosqito 1,33 ≤ 1,41 de la referencia; centroide 1584 Hz < 1803 de la referencia; energía > 6 kHz igual a la de la referencia (0,0025); audiobox CE 7,71 (ref 7,73), CU 7,99 (7,85), PQ 8,05 (7,85), PC 5,08 (5,53 → arreglo menos denso). **No alcanzado:** la referencia del autor es un tango de orquesta de cuerdas (PANNs: «Violin» 0,78, «Accordion» 0,0006); el mío es de fuelle (PANNs: «Accordion» 0,35, «Violin» 0,16). No imita ese timbre.
+
 ## Lo que no está o no se pudo
 
-- Sin GPU. Muestras reales de instrumentos de VCSL/VSCO2 no se obtuvieron (el acceso de red está limitado al repositorio del proyecto): se usaron los SoundFonts ya instalados.
+- Sin GPU. **Actualizado en v12:** VSCO-2-CE, Splendid Grand Piano y Karoryfer Meatbass sí se obtuvieron (por `git clone`); VCSL no se usó. **No hay bandoneón/acordeón libre en SFZ**: el fuelle sigue saliendo de SoundFonts (no es un instrumento grabado en estudio). La IR de la sala es sintética.
 - No hay oídos ni ojos humanos: voz, música y ritmo se juzgan con instrumentos (arriba) y la escucha final es del autor.
 - openSMILE y algunas muestras tienen licencias con condiciones; constan en `creditos.md`.

@@ -1,0 +1,176 @@
+{
+ "archivo": "episodio-002-completo.mp3",
+ "duracion_s": 118.6,
+ "antes": {
+  "lufs": -22.81,
+  "pico_real_dbtp": -3.55,
+  "pico_dbfs": -3.56,
+  "cresta_db": 18.4,
+  "recorte_pct": 0.0,
+  "piso_ruido_dbfs": -78.7,
+  "bandas_db": {
+   "b50_200": -5.4,
+   "b200_500": -3.4,
+   "b500_1k": -8.7,
+   "b1k_2k": -12.1,
+   "b2k_4k": -15.6,
+   "b4k_8k": -17.2,
+   "b8k_12k": -19.9
+  },
+  "centroide_hz": 661,
+  "sibilancia_p95_dB": 23.3,
+  "sibilancia_nivel_db": -34.9,
+  "f0_mediana_hz": 104.9,
+  "f0_rango_st": 9.9,
+  "hnr_db": 4.29,
+  "hnr_sonoro_db": 4.78,
+  "jitter_pct": 3.73,
+  "shimmer_pct": 11.62,
+  "agudeza_acum": 1.685
+ },
+ "despues": {
+  "lufs": -16.11,
+  "pico_real_dbtp": -1.5,
+  "pico_dbfs": -1.51,
+  "cresta_db": 14.0,
+  "recorte_pct": 0.0,
+  "piso_ruido_dbfs": -71.9,
+  "bandas_db": {
+   "b50_200": -5.3,
+   "b200_500": -3.2,
+   "b500_1k": -9.6,
+   "b1k_2k": -12.8,
+   "b2k_4k": -15.8,
+   "b4k_8k": -16.1,
+   "b8k_12k": -18.7
+  },
+  "centroide_hz": 700,
+  "sibilancia_p95_dB": 24.2,
+  "sibilancia_nivel_db": -27.1,
+  "f0_mediana_hz": 104.4,
+  "f0_rango_st": 10.0,
+  "hnr_db": 3.83,
+  "hnr_sonoro_db": 4.48,
+  "jitter_pct": 3.84,
+  "shimmer_pct": 10.21,
+  "agudeza_acum": 1.726
+ },
+ "config_final": {
+  "eq": {},
+  "deess_umbral_db": null,
+  "comp_umbral_db": -16.0,
+  "sala": 0.0,
+  "lufs": -16.0,
+  "techo_db": -1.5,
+  "hpf_hz": 40.0
+ },
+ "manos": {
+  "deess_reduccion_max_db": 0.0,
+  "limitador_reduccion_max_db": 5.3,
+  "ganancia_db": 7.9
+ },
+ "vueltas": [
+  {
+   "vuelta": 1,
+   "config": {
+    "eq": {},
+    "deess_umbral_db": null,
+    "comp_umbral_db": -16.0,
+    "sala": 0.0,
+    "lufs": -16.0,
+    "techo_db": -1.5,
+    "hpf_hz": 40.0
+   },
+   "manos": {
+    "deess_reduccion_max_db": 0.0,
+    "limitador_reduccion_max_db": 5.3,
+    "ganancia_db": 7.9
+   },
+   "medidas": {
+    "lufs": -16.11,
+    "pico_real_dbtp": -1.5,
+    "pico_dbfs": -1.51,
+    "cresta_db": 14.0,
+    "recorte_pct": 0.0,
+    "piso_ruido_dbfs": -71.9,
+    "bandas_db": {
+     "b50_200": -5.3,
+     "b200_500": -3.2,
+     "b500_1k": -9.6,
+     "b1k_2k": -12.8,
+     "b2k_4k": -15.8,
+     "b4k_8k": -16.1,
+     "b8k_12k": -18.7
+    },
+    "centroide_hz": 700,
+    "sibilancia_p95_dB": 24.2,
+    "sibilancia_nivel_db": -27.1,
+    "f0_mediana_hz": 104.4,
+    "f0_rango_st": 10.0,
+    "hnr_db": 3.83,
+    "hnr_sonoro_db": 4.48,
+    "jitter_pct": 3.84,
+    "shimmer_pct": 10.21,
+    "agudeza_acum": 1.726
+   },
+   "desvio_vs_ref_db": {
+    "b50_200": -1.9,
+    "b200_500": 0.7,
+    "b500_1k": 0.8,
+    "b1k_2k": -0.3,
+    "b2k_4k": 0.6,
+    "b4k_8k": -0.6,
+    "b8k_12k": -2.2
+   },
+   "cumple": true
+  }
+ ],
+ "referencia": {
+  "dur_s": 65.88,
+  "pico": 0.846,
+  "rms_db": -17.8,
+  "cresta_db": 16.3,
+  "recorte_pct": 0.0,
+  "f0_mediana": 101.2,
+  "f0_rango_st": 14.4,
+  "hnr_db": 4.24,
+  "jitter_pct": 3.19,
+  "shimmer_pct": 13.19,
+  "centroide_hz": 644,
+  "planitud_4k": 0.6162,
+  "bandas_db": {
+   "b50_200": -7.2,
+   "b200_500": -2.5,
+   "b500_1k": -8.8,
+   "b1k_2k": -13.1,
+   "b2k_4k": -15.2,
+   "b4k_8k": -16.7,
+   "b8k_12k": -20.9
+  }
+ },
+ "modelos": {
+  "utmos": {
+   "antes": 3.475,
+   "despues": 3.38
+  },
+  "audiobox": {
+   "antes": {
+    "CE": 5.99,
+    "CU": 6.82,
+    "PC": 1.46,
+    "PQ": 8.01
+   },
+   "despues": {
+    "CE": 5.92,
+    "CU": 6.8,
+    "PC": 1.48,
+    "PQ": 7.97
+   }
+  },
+  "whisper": {
+   "wer_despues_vs_antes": 0.034,
+   "texto_antes": "que soy un gordo peluzón. Míralo. De puntitas, con el pecho inflado para un costado, las aletas pegaditas y el culo bailando solo. Un gordo rechoncho con cara de pelotudo. Es el pingüino de Magallanes. Se llama así porque en 1520 la expedic",
+   "texto_despues": "que soy un gordo peluzón. Míralo. De puntitas, con el pecho inflado para un costado, las aletas pegaditas y el culo bailando solo. Un gordo rechoncho con cara de pelotudo. Es el pingüino de Magallanes. Se llama así porque en 1520 la expedic"
+  }
+ }
+}

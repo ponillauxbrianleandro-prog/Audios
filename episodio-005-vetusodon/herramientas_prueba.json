@@ -1,0 +1,104 @@
+{
+ "pedalboard": {
+  "estado": "probada",
+  "segundos": 0.4,
+  "salida": {
+   "duracion_s": 50.0,
+   "pico_antes": 0.797,
+   "pico_despues": 1.0
+  }
+ },
+ "parselmouth": {
+  "estado": "probada",
+  "segundos": 1.0,
+  "salida": {
+   "f0_mediana_hz": 95.1,
+   "hnr_db": 5.0,
+   "jitter_local": 0.0343
+  }
+ },
+ "pyloudnorm": {
+  "estado": "probada",
+  "segundos": 1.4,
+  "salida": {
+   "lufs": -20.14,
+   "pico_dbfs": -1.98
+  }
+ },
+ "mosqito": {
+  "estado": "probada",
+  "segundos": 1.2,
+  "salida": {
+   "sonoridad_sone": 32.06,
+   "agudeza_acum": 1.43
+  }
+ },
+ "madmom": {
+  "estado": "probada",
+  "segundos": 6.1,
+  "salida": {
+   "pulsos": 122,
+   "tempo_bpm": 122.4,
+   "desvio_ibi_ms": 37.1
+  }
+ },
+ "sfizz": {
+  "estado": "probada",
+  "segundos": 0.1,
+  "salida": {
+   "rc": 0,
+   "duracion_s": 2.39,
+   "pico": 0.214,
+   "rms_db": -29.8,
+   "stderr": ""
+  }
+ },
+ "fluidsynth_sf3": {
+  "estado": "probada",
+  "segundos": 2.8,
+  "salida": {
+   "rc": 0,
+   "duracion_s": 4.37,
+   "pico": 0.107
+  }
+ },
+ "panns": {
+  "estado": "probada",
+  "segundos": 305.8,
+  "salida": {
+   "Music": 0.667,
+   "Violin, fiddle": 0.604,
+   "Musical instrument": 0.55,
+   "Bowed string instrument": 0.521,
+   "Cello": 0.446,
+   "Double bass": 0.227,
+   "Piano": 0.198,
+   "Orchestra": 0.18
+  }
+ },
+ "audiobox": {
+  "estado": "probada",
+  "segundos": 4.1,
+  "salida": {
+   "CE": 7.77410364151001,
+   "CU": 7.8093695640563965,
+   "PC": 5.671479225158691,
+   "PQ": 8.041417121887207
+  }
+ },
+ "whisper": {
+  "estado": "probada",
+  "segundos": 12.7,
+  "salida": {
+   "idioma": "es",
+   "texto": "Gorgonops, Torbus. 260 a 254 millones de años. Linaje, 18. 700 mil kilómetros cuadrados. Radio, 470. 11.300 hasta Rusia. Un rango no es un recorrido. Hace 255 millones de años. Este valle no tenía nom"
+  }
+ },
+ "utmos": {
+  "estado": "probada",
+  "segundos": 15.1,
+  "salida": {
+   "utmos": 1.282
+  }
+ }
+}

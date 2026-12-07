@@ -1,0 +1,231 @@
+{
+ "salida": "/home/user/Audios/episodio-005-vetusodon/musica/tango_v12",
+ "duracion_s": 299.7,
+ "lufs": -18.5,
+ "pico_real_db": -6.08,
+ "recortes": 0,
+ "perfil": {
+  "b50_200": -5.7,
+  "b200_500": -7.6,
+  "b500_1k": -7.1,
+  "b1k_2k": -5.2,
+  "b2k_4k": -13.8,
+  "b4k_8k": -19.7,
+  "b8k_12k": -38.8,
+  "centroide": 823
+ },
+ "referencia": {
+  "b50_200": -3.3,
+  "b200_500": -10.6,
+  "b500_1k": -7.7,
+  "b1k_2k": -8.5,
+  "b2k_4k": -9.9,
+  "b4k_8k": -19.1,
+  "b8k_12k": -34.1,
+  "centroide": 744
+ },
+ "agudeza": 1.33,
+ "agudeza_ref": 1.405,
+ "info": {
+  "ganancia_bus_db": 3.29,
+  "reduccion_limitador_db": -0.0,
+  "stems": {
+   "bn_lead": {
+    "lufs_antes": -31.6,
+    "ganancia_db": 8.6
+   },
+   "bn_marc": {
+    "lufs_antes": -37.8,
+    "ganancia_db": 6.8
+   },
+   "piano": {
+    "lufs_antes": -25.3,
+    "ganancia_db": -1.7
+   },
+   "bajo_pizz": {
+    "lufs_antes": -27.7,
+    "ganancia_db": 0.7
+   },
+   "bajo_arco": {
+    "lufs_antes": -31.3,
+    "ganancia_db": 0.3
+   },
+   "violines": {
+    "lufs_antes": -48.3,
+    "ganancia_db": 17.3
+   },
+   "violines_spic": {
+    "lufs_antes": -48.0,
+    "ganancia_db": 12.0
+   },
+   "cellos": {
+    "lufs_antes": -54.4,
+    "ganancia_db": 21.4
+   },
+   "violin_solo": {
+    "lufs_antes": -38.1,
+    "ganancia_db": 12.1
+   }
+  }
+ },
+ "vueltas": [
+  {
+   "vuelta": 0,
+   "perfil": {
+    "b50_200": -5.6,
+    "b200_500": -7.4,
+    "b500_1k": -7.0,
+    "b1k_2k": -5.3,
+    "b2k_4k": -14.6,
+    "b4k_8k": -22.2,
+    "b8k_12k": -42.0,
+    "centroide": 772
+   },
+   "ajuste": []
+  },
+  {
+   "vuelta": 1,
+   "perfil": {
+    "b50_200": -5.7,
+    "b200_500": -7.6,
+    "b500_1k": -7.1,
+    "b1k_2k": -5.2,
+    "b2k_4k": -13.8,
+    "b4k_8k": -19.7,
+    "b8k_12k": -38.8,
+    "centroide": 823
+   },
+   "ajuste": [
+    [
+     5500,
+     2.17
+    ],
+    [
+     9500,
+     2.5
+    ]
+   ]
+  },
+  {
+   "vuelta": 2,
+   "perfil": {
+    "b50_200": -5.7,
+    "b200_500": -7.6,
+    "b500_1k": -7.1,
+    "b1k_2k": -5.2,
+    "b2k_4k": -13.8,
+    "b4k_8k": -19.7,
+    "b8k_12k": -38.8,
+    "centroide": 823
+   },
+   "ajuste": [
+    [
+     5500,
+     2.17
+    ],
+    [
+     9500,
+     2.5
+    ]
+   ]
+  }
+ ],
+ "critico": {
+  "archivo": "/home/user/Audios/episodio-005-vetusodon/musica/tango_v12.wav",
+  "seg": 45.0,
+  "pulso": {
+   "bpm": 120.0,
+   "regularidad": 0.021509424846435112,
+   "pulsos_estables": 1.0,
+   "tiene_compas_4": 1.0,
+   "n_pulsos": 91
+  },
+  "etiquetas_top": {
+   "Music": 0.7325785756111145,
+   "Accordion": 0.34640997648239136,
+   "Musical instrument": 0.2898746132850647,
+   "Violin, fiddle": 0.15766751766204834,
+   "Harmonica": 0.12537215650081635,
+   "Theme music": 0.09567147493362427,
+   "Background music": 0.0847713053226471,
+   "Bowed string instrument": 0.06568891555070877
+  },
+  "etiquetas_clave": {
+   "Accordion": 0.34640997648239136,
+   "Music": 0.7325785756111145,
+   "Musical instrument": 0.2898746132850647,
+   "Plucked string instrument": 0.022234519943594933,
+   "Piano": 0.026629548519849777,
+   "Keyboard (musical)": 0.02806849032640457,
+   "Harmonica": 0.12537215650081635,
+   "Organ": 0.0305180661380291,
+   "Bass guitar": 0.002415190450847149,
+   "Double bass": 0.008368093520402908,
+   "String section": 0.03214030712842941,
+   "Noise": 0.00017693903646431863,
+   "Buzz": 0.0004080280486959964,
+   "Static": 0.0006575249135494232,
+   "Distortion": 0.0005920769763179123,
+   "Speech": 0.019663797691464424,
+   "Hiss": 0.0003627166443038732
+  },
+  "espectro": {
+   "centroide_hz": 1584.1504453345533,
+   "planitud_4k": 0.05764419957995415,
+   "pico_db": -8.4119596916175,
+   "rms_db": -22.703854877627307,
+   "cresta_db": 14.291895186009807,
+   "energia_bajo_200hz": 22.98853874206543,
+   "energia_alto_6khz": 0.0024794398341327906
+  }
+ },
+ "critico_ref": {
+  "archivo": "/home/user/Audios/episodio-005-vetusodon/musica/ref/tango_referencia.mp3",
+  "seg": 45.0,
+  "pulso": {
+   "bpm": 117.64705882352987,
+   "regularidad": 0.06761467520548492,
+   "pulsos_estables": 0.9204545454545454,
+   "tiene_compas_4": 1.0,
+   "n_pulsos": 89
+  },
+  "etiquetas_top": {
+   "Music": 0.7995558977127075,
+   "Violin, fiddle": 0.7790377140045166,
+   "Musical instrument": 0.6932887434959412,
+   "Bowed string instrument": 0.34729042649269104,
+   "Cello": 0.1896955817937851,
+   "String section": 0.13734862208366394,
+   "Orchestra": 0.11843634396791458,
+   "Classical music": 0.08423163741827011
+  },
+  "etiquetas_clave": {
+   "Accordion": 0.0006238485802896321,
+   "Music": 0.7995558977127075,
+   "Musical instrument": 0.6932887434959412,
+   "Plucked string instrument": 0.005026527680456638,
+   "Piano": 0.05562777444720268,
+   "Keyboard (musical)": 0.017662063241004944,
+   "Harmonica": 0.00036506832111626863,
+   "Organ": 0.0007803924381732941,
+   "Bass guitar": 0.00021761111565865576,
+   "Double bass": 0.07748951017856598,
+   "String section": 0.13734862208366394,
+   "Noise": 0.00015908596105873585,
+   "Buzz": 0.00014782235666643828,
+   "Static": 0.00033688091207295656,
+   "Distortion": 4.9755501095205545e-05,
+   "Speech": 0.013719221577048302,
+   "Hiss": 0.0002782166993711144
+  },
+  "espectro": {
+   "centroide_hz": 1803.3765888374335,
+   "planitud_4k": 0.012522058561444283,
+   "pico_db": -3.7696743789912226,
+   "rms_db": -21.399680844992034,
+   "cresta_db": 17.63000646600081,
+   "energia_bajo_200hz": 54.05778503417969,
+   "energia_alto_6khz": 0.0025349308270961046
+  }
+ }
+}
