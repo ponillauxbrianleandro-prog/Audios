@@ -2379,5 +2379,423 @@
     "intento": 0
    }
   ]
+ },
+ "10_3": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Es una casa con el techo terminado en el fondo y el frente todavía sin hacer. Algo se estaba construyendo ahí.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Es una casa con el techo terminado en el fondo y el frente todavía sin hacer. Algo se estaba construyendo ahí.",
+    "hnr": 4.51,
+    "centroide": 663,
+    "f0": 100.4,
+    "rango": 10.1,
+    "cresta": 17.6,
+    "recorte": 0.0,
+    "pal_min": 233,
+    "sil_max": 0.21,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.71,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 232,
+    "intento": 0
+   }
+  ]
+ },
+ "10b_0": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Pensá en tu perro en la vereda. No mira: huele. Un perro puede tener hasta trescientos millones de receptores olfativos. Vos, unos seis millones.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Pensá en tu perro en la vereda, no mira, huele. Un perro puede tener hasta 300 millones de receptores olfativos. Vos, unos 6 millones.",
+    "hnr": 3.76,
+    "centroide": 567,
+    "f0": 108.5,
+    "rango": 10.9,
+    "cresta": 17.8,
+    "recorte": 0.0,
+    "pal_min": 219,
+    "sil_max": 0.3,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.71,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 210,
+    "intento": 0
+   }
+  ]
+ },
+ "10b_1": {
+  "ok": true,
+  "elegido": 1,
+  "texto": "Según el cálculo, su nariz es decenas de miles de veces más fina que la tuya. Por eso lee la vereda como un diario.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Según el cálculo, su nariz es decenas de miles de veces más fina que la tuya. Por eso lee la vereda como un diario.",
+    "hnr": 4.98,
+    "centroide": 673,
+    "f0": 105.6,
+    "rango": 12.1,
+    "cresta": 17.5,
+    "recorte": 0.0,
+    "pal_min": 245,
+    "sil_max": 0.2,
+    "fallas": [],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.91,
+    "cfg": 0.3,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 244,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Según el cálculo, su nariz es decenas de miles de veces más fina que la tuya. Por eso lee la vereda como un diario.",
+    "hnr": 4.79,
+    "centroide": 663,
+    "f0": 102.8,
+    "rango": 10.9,
+    "cresta": 17.6,
+    "recorte": 0.0,
+    "pal_min": 232,
+    "sil_max": 0.2,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 1.02,
+    "cfg": 0.35,
+    "temp": 0.7,
+    "estirado": 1.0,
+    "nat_wpm": 232,
+    "intento": 1
+   }
+  ]
+ },
+ "10b_2": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "De Vetusodon no sabemos cuántos receptores tenía. Pero un hocico ancho, un paladar a medio cerrar y esa tendencia a ir con el hocico en la tierra sugieren un animal de nariz. Hipótesis, otra vez.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "de betusodón no sabemos cuántos receptores tenía. Pero un hocico ancho, un paladar a medio cerrar, y esa tendencia a ir con el hocico en la tierra, sugieren un animal de nariz. Hipótesis, otra vez.",
+    "hnr": 3.83,
+    "centroide": 655,
+    "f0": 100.7,
+    "rango": 9.5,
+    "cresta": 17.8,
+    "recorte": 0.0,
+    "pal_min": 193,
+    "sil_max": 0.26,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.74,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 193,
+    "intento": 0
+   }
+  ]
+ },
+ "10b_3": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Imaginá al gordo pelusón siguiendo el rastro de una cucaracha con el hocico pegado al suelo, tan concentrado que ni te registra.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.02,
+    "hip": "Imaginé al gordo peruzón siguiendo el rastro de una cucaracha con el hocico pegado al suelo, tan concentrado que ni te registra.",
+    "hnr": 4.15,
+    "centroide": 626,
+    "f0": 101.6,
+    "rango": 9.3,
+    "cresta": 17.5,
+    "recorte": 0.0,
+    "pal_min": 195,
+    "sil_max": 0.2,
+    "fallas": [],
+    "score": 0.196,
+    "ok": true,
+    "exag": 0.54,
+    "cfg": 0.45,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 194,
+    "intento": 0
+   }
+  ]
+ },
+ "11_0": {
+  "ok": true,
+  "elegido": 2,
+  "texto": "¿Qué comía? Misterio con pistas. Dientes de adelante grandes, de atrás simples: algo de carne, algo de bichos, quizás raíces.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "¿Qué comía? Misterio con pistas. Dientes de adelante grandes, de atrás simples, algo de carne, algo de bichos, quizás raíces.",
+    "hnr": 2.97,
+    "centroide": 795,
+    "f0": 103.1,
+    "rango": 17.5,
+    "cresta": 18.0,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.28,
+    "fallas": [
+     "HNR dB (≥ 3,6; V2-Y 4.2)"
+    ],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.77,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.034,
+    "nat_wpm": 172,
+    "intento": 0
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "¿Qué comía? Misterio con pistas. Dientes de adelante grandes, de atrás simples, algo de carne, algo de bichos, quizás raíces.",
+    "hnr": 3.27,
+    "centroide": 913,
+    "f0": 108.5,
+    "rango": 11.5,
+    "cresta": 18.5,
+    "recorte": 0.0,
+    "pal_min": 193,
+    "sil_max": 0.37,
+    "fallas": [
+     "centroide Hz (450–800; V2-Y 644)"
+    ],
+    "score": 0.5,
+    "ok": false,
+    "exag": 0.76,
+    "cfg": 0.4,
+    "temp": 0.7,
+    "estirado": 1.177,
+    "nat_wpm": 151,
+    "intento": 1
+   },
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "¿Qué comía? Misterio con pistas. Dientes de adelante grandes, de atrás simples. Algo de carne, algo de bichos, quizás raíces.",
+    "hnr": 3.5,
+    "centroide": 719,
+    "f0": 100.5,
+    "rango": 11.0,
+    "cresta": 21.1,
+    "recorte": 0.0,
+    "pal_min": 178,
+    "sil_max": 0.31,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.62,
+    "cfg": 0.3,
+    "temp": 0.9,
+    "estirado": 1.127,
+    "nat_wpm": 158,
+    "intento": 2
+   }
+  ]
+ },
+ "11_1": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Eso opina Abdala. Es una inferencia razonable, pero nadie encontró un estómago con el almuerzo adentro.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Eso opina Abdala. Es una inferencia razonable, pero nadie encontró un estómago con el almuerzo adentro.",
+    "hnr": 3.76,
+    "centroide": 627,
+    "f0": 93.0,
+    "rango": 9.9,
+    "cresta": 17.9,
+    "recorte": 0.0,
+    "pal_min": 185,
+    "sil_max": 0.2,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.74,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 185,
+    "intento": 0
+   }
+  ]
+ },
+ "11_2": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Lo que sí había: cucarachas, escarabajos, libélulas primitivas, anfibios. Una cadena alimentaria completa en un valle sin flores.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Lo que sí había, cucarachas, escarabajos, libelulas primitivas, anfibios, una cadena alimentaria completa en un valle sin flores.",
+    "hnr": 3.69,
+    "centroide": 786,
+    "f0": 95.9,
+    "rango": 15.0,
+    "cresta": 21.9,
+    "recorte": 0.0,
+    "pal_min": 179,
+    "sil_max": 0.26,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.68,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.204,
+    "nat_wpm": 148,
+    "intento": 0
+   }
+  ]
+ },
+ "11b_0": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Del otro lado del río, una manada enorme de herbívoros: los dicinodontes. Sinápsidos también, con un pico sin dientes y dos colmillos.",
+  "intentos": [
+   {
+    "wer": 0.091,
+    "cer": 0.0,
+    "hip": "Del otro lado del río, una manada enorme de herbívoros, los disinodontes, sin ápsidos también con un pico sin dientes y dos colmillos.",
+    "hnr": 4.77,
+    "centroide": 693,
+    "f0": 103.2,
+    "rango": 11.6,
+    "cresta": 17.0,
+    "recorte": 0.0,
+    "pal_min": 184,
+    "sil_max": 0.2,
+    "fallas": [],
+    "score": 0.909,
+    "ok": true,
+    "exag": 0.71,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 184,
+    "intento": 0
+   }
+  ]
+ },
+ "11b_1": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Eran tan abundantes que mandaban en el valle. Algunos del tamaño de una oveja, otros del de una vaca.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Eran tan abundantes que mandaban en el valle, algunos del tamaño de una oveja, otros del de una vaca.",
+    "hnr": 4.53,
+    "centroide": 572,
+    "f0": 91.5,
+    "rango": 10.4,
+    "cresta": 18.1,
+    "recorte": 0.0,
+    "pal_min": 193,
+    "sil_max": 0.2,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.75,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 188,
+    "intento": 0
+   }
+  ]
+ },
+ "11b_2": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Si el Karoo hubiera tenido ganado, hubieran sido ellos. Y Vetusodon, el vecino que miraba el campo de lejos.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.012,
+    "hip": "Si el cargo hubiera tenido ganado, hubieran sido ellos y Betusodón, el vecino que miraba el campo de lejos.",
+    "hnr": 4.62,
+    "centroide": 670,
+    "f0": 96.7,
+    "rango": 11.5,
+    "cresta": 16.6,
+    "recorte": 0.0,
+    "pal_min": 205,
+    "sil_max": 0.15,
+    "fallas": [],
+    "score": 0.123,
+    "ok": true,
+    "exag": 0.6,
+    "cfg": 0.4,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 205,
+    "intento": 0
+   }
+  ]
+ },
+ "12_0": {
+  "ok": true,
+  "elegido": 0,
+  "texto": "Al lado vive un Diictodon, que cava como un campeón. Era tan común que casi la mitad de los fósiles de vertebrados de ese valle son suyos.",
+  "intentos": [
+   {
+    "wer": 0.0,
+    "cer": 0.0,
+    "hip": "Al lado vive un dictodón que cava como un campeón. Era tan común que casi la mitad de los fósiles de vertebrados de ese valle son suyos.",
+    "hnr": 4.81,
+    "centroide": 641,
+    "f0": 100.4,
+    "rango": 10.6,
+    "cresta": 17.5,
+    "recorte": 0.0,
+    "pal_min": 216,
+    "sil_max": 0.21,
+    "fallas": [],
+    "score": 0.0,
+    "ok": true,
+    "exag": 0.72,
+    "cfg": 0.35,
+    "temp": 0.8,
+    "estirado": 1.0,
+    "nat_wpm": 214,
+    "intento": 0
+   }
+  ]
  }
 }
