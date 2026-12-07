@@ -1,0 +1,14 @@
+[
+ {"id":"g1","texto":"Ge Te A seis te deja escapar de la cana de tres formas… y el juego no te explica ninguna.","exaggeration":0.75,"cfg":0.35},
+ {"id":"a1","texto":"Uno: escondete adentro del auto.","exaggeration":0.65,"cfg":0.4},
+ {"id":"a2","texto":"Si la cana sabe quién sos, pero no qué auto manejás, estacioná lejos y mantené Círculo, o Be.","exaggeration":0.55,"cfg":0.4},
+ {"id":"a3","texto":"Y pasan de largo.","exaggeration":0.7,"cfg":0.35},
+ {"id":"b1","texto":"Dos: dejá el motor andando.","exaggeration":0.65,"cfg":0.4},
+ {"id":"b2","texto":"Al bajarte, doble toque a Triángulo, o Ye.","exaggeration":0.55,"cfg":0.4},
+ {"id":"b3","texto":"Queda prendido, con las luces, listo para rajar.","exaggeration":0.65,"cfg":0.4},
+ {"id":"c1","texto":"Tres: si volcás, olvidate de la magia de Ge Te A cinco.","exaggeration":0.65,"cfg":0.4},
+ {"id":"c2","texto":"Ahora empujás: pegate al auto, stick izquierdo, y Cuadrado o Equis para darlo vuelta.","exaggeration":0.55,"cfg":0.4},
+ {"id":"c3","texto":"Si pesa mucho, o no tenés aire, ni se mueve.","exaggeration":0.6,"cfg":0.4},
+ {"id":"c4","texto":"Y con la cana atrás, la app de reparar no anda.","exaggeration":0.7,"cfg":0.35},
+ {"id":"o1","texto":"Guardate esto. Algún día te salva el pellejo.","exaggeration":0.7,"cfg":0.35}
+]

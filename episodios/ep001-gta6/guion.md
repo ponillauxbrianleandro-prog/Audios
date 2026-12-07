@@ -1,17 +1,10 @@
-# Ep001 — GTA 6: 3 trucos de escape que el juego no te explica
-Narración rioplatense, ~50 s. `*palabra*` = énfasis, `/` = pausa corta, `//` = pausa larga. Escenas entre corchetes.
+# Ep001 — GTA 6: 3 trucos de escape que el juego no te explica  (v2, ~52 s)
+Narración rioplatense. `GTA` se escribe "Ge Te A" y los botones "Be/Ye/Equis" para que la voz los pronuncie bien.
 
-[GANCHO — avión/amanecer Vice City]
-GTA 6 te deja escapar de la cana de tres formas, // y el juego no te explica ninguna.
+[GANCHO] Ge Te A seis te deja escapar de la cana de tres formas… y el juego no te explica ninguna.
+[1] Uno: escondete adentro del auto. Si la cana sabe quién sos, pero no qué auto manejás, estacioná lejos y mantené Círculo, o Be. Y pasan de largo.
+[2] Dos: dejá el motor andando. Al bajarte, doble toque a Triángulo, o Ye. Queda prendido, con las luces, listo para rajar.
+[3] Tres: si volcás, olvidate de la magia de Ge Te A cinco. Ahora empujás: pegate al auto, stick izquierdo, y Cuadrado o Equis para darlo vuelta. Si pesa mucho, o no tenés aire, ni se mueve. Y con la cana atrás, la app de reparar no anda.
+[CIERRE] Guardate esto. Algún día te salva el pellejo.
 
-[1 — Lucía escondida atrás del volante, calle de noche]
-Uno: *escondete* adentro del auto. / Si la policía sabe quién sos, pero no qué auto manejás, / estacioná en un lugar discreto y mantené Círculo, o B en Xbox. // Vos te agachás, / ellos pasan de largo.
-
-[2 — Jason baja, el auto queda prendido con las luces]
-Dos: dejá el *motor* andando. / Cuando te bajás, tocá dos veces Triángulo, o Y. / El auto queda prendido, con las luces, / y cuando volvés, / ya salís arrancando. // Ni giro de llave, ni nada.
-
-[3 — auto volcado, Jason empuja]
-Tres: si volcás, / olvidate de la magia de GTA 5. / Ahora te *parás* contra el auto, apretás el stick izquierdo / y con Cuadrado o X lo empujás hasta darlo vuelta. / Si pesa mucho, / si no tenés resto, / o hay pendiente, / no se da vuelta. // Y con la cana atrás, / la app para repararlo está bloqueada. // O lo empujás, / o te vas a patita.
-
-[CIERRE]
-Guardate esto. // Algún día en Vice City, / te va a salvar el *pellejo*.
+Fuentes de cada truco: ver fuentes.md (≥2 medios por dato).
