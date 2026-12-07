@@ -1,360 +1,275 @@
 1
-00:00:00,493 --> 00:00:06,110
-Una aclaración antes de seguir. No
-existe ni un video del Pérmico. Ni una
-
-2
-00:00:06,150 --> 00:00:10,800
-foto. Ni una huella de pata que diga
-«acá se echó a dormir».
-
-3
-00:00:11,140 --> 00:00:15,333
-Pero hay un truco que usan los
-paleontólogos: mirar a los que viven
-
-4
-00:00:15,373 --> 00:00:19,566
-hoy. Tu gato, tu perro, y todos esos
-mamíferos que se parecen en el
-
-5
-00:00:19,606 --> 00:00:21,864
-esqueleto y en el apuro por comer.
-
-6
-00:00:22,204 --> 00:00:26,697
-Ojo, que esto es analogía, no prueba.
-Es como adivinar la receta mirando la
-
-7
-00:00:26,737 --> 00:00:31,055
-torta. Pero sirve para imaginar, y a
-veces imaginar bien es la mitad del
-
-8
-00:00:31,095 --> 00:00:31,752
-trabajo.
-
-9
-00:00:32,092 --> 00:00:36,938
-Entonces: cuando veas a tu perro girar
-tres veces antes de echarse, o a tu
-
-10
-00:00:36,978 --> 00:00:41,442
-gato amasar la frazada, quedate
-mirando. Puede que estés viendo algo
-
-11
-00:00:41,482 --> 00:00:42,648
-muy, muy viejo.
-
-12
-00:00:43,638 --> 00:00:48,506
-Mirá la boca. Incisivos grandes
-adelante. Caninos largos. Y atrás,
-
-13
-00:00:48,546 --> 00:00:51,992
-unos dientes diminutos, simples, como
-conitos.
-
-14
-00:00:52,332 --> 00:00:57,689
-Es el único cinodonte conocido con esa
-dentadura. Casi todos los demás tenían
-
-15
-00:00:57,729 --> 00:00:59,915
-molares mucho más trabajados.
-
-16
-00:01:00,255 --> 00:01:04,949
-Un cuchillo, una pinza y poco más.
-Para qué servía eso es una pregunta
-
-17
-00:01:04,989 --> 00:01:09,684
-abierta. Y no es la única rareza. Hay
-otra, en el paladar, que da para
-
-18
-00:01:09,724 --> 00:01:10,397
-pensar.
-
-19
-00:01:11,387 --> 00:01:16,810
+00:00:00,486 --> 00:00:04,606
 Cerrá los ojos un segundo. Colas de
 caballo gigantes en la orilla del río.
 
-20
-00:01:16,850 --> 00:01:22,060
+2
+00:00:04,646 --> 00:00:08,603
 Árboles de hojas como lenguas, las
 Glossopteris. Helechos con semillas.
 
-21
-00:01:22,400 --> 00:01:27,867
+3
+00:00:08,943 --> 00:00:13,010
 Ni una flor. Ni una brizna de pasto.
 Ni un pájaro. Ni un solo dinosaurio:
 
-22
-00:01:27,907 --> 00:01:32,142
+4
+00:00:13,050 --> 00:00:16,199
 faltaban unos veinte millones de años
 para los primeros.
 
-23
-00:01:32,482 --> 00:01:37,402
+5
+00:00:16,539 --> 00:00:20,417
 El silencio era raro. Solo viento,
 insectos y el chasquido de algo que
 
-24
-00:01:37,442 --> 00:01:39,509
+6
+00:00:20,457 --> 00:00:22,081
 caminaba entre las plantas.
 
-25
-00:01:39,849 --> 00:01:44,011
+7
+00:00:22,421 --> 00:00:25,939
 Y mandaban unos animales que, aunque
 no lo parezca, son parientes tuyos:
 
-26
-00:01:44,051 --> 00:01:45,075
+8
+00:00:25,979 --> 00:00:26,840
 los sinápsidos.
 
-27
-00:01:46,065 --> 00:01:51,276
+9
+00:00:27,830 --> 00:00:31,732
 Te dije que mandaban los sinápsidos.
 ¿Qué es un sinápsido? Un animal con
 
-28
-00:01:51,316 --> 00:01:54,986
+10
+00:00:31,772 --> 00:00:34,518
 una sola ventana detrás de cada ojo,
 en el cráneo.
 
-29
-00:01:55,326 --> 00:02:00,110
+11
+00:00:34,858 --> 00:00:38,753
 Los reptiles, los dinosaurios y las
 aves tienen otras ventanas. Nosotros,
 
-30
-00:02:00,150 --> 00:02:04,490
+12
+00:00:38,793 --> 00:00:42,325
 los mamíferos, tenemos una. Esa es
 nuestra firma desde hace más de
 
-31
-00:02:04,530 --> 00:02:06,585
+13
+00:00:42,365 --> 00:00:44,034
 trescientos millones de años.
 
-32
-00:02:06,925 --> 00:02:11,709
+14
+00:00:44,374 --> 00:00:48,455
 Ojo: el Dimetrodon, el de la vela en
 el lomo, tampoco es un dinosaurio. Es
 
-33
-00:02:11,749 --> 00:02:16,470
+15
+00:00:48,495 --> 00:00:52,522
 un sinápsido, y vivió muchísimo antes,
 veinte o cuarenta millones de años
 
-34
-00:02:16,510 --> 00:02:20,667
+16
+00:00:52,562 --> 00:00:56,108
 antes de Vetusodon. Mucho más pariente
 tuyo que de un cocodrilo.
 
-35
-00:02:21,007 --> 00:02:25,277
+17
+00:00:56,448 --> 00:00:59,973
 Dicho de otra forma: antes de que los
 reptiles gobernaran el mundo, ya
 
-36
-00:02:25,317 --> 00:02:26,871
+18
+00:01:00,013 --> 00:01:01,292
 gobernaba nuestra rama.
 
-37
-00:02:27,861 --> 00:02:30,733
+19
+00:01:02,282 --> 00:01:04,025
 La pregunta incómoda: ¿tenía pelo?
 
-38
-00:02:31,073 --> 00:02:35,808
+20
+00:01:04,365 --> 00:01:08,534
 Nadie lo sabe. No hay un solo fósil de
 Vetusodon que conserve la piel. El
 
-39
-00:02:35,848 --> 00:02:40,520
+21
+00:01:08,574 --> 00:01:12,688
 pelo más antiguo que se ve claro es de
 mamíferos del Jurásico, muchísimo
 
-40
-00:02:40,560 --> 00:02:41,274
+22
+00:01:12,728 --> 00:01:13,353
 después.
 
-41
-00:02:41,614 --> 00:02:45,838
+23
+00:01:13,693 --> 00:01:17,313
 Algunos estudios sugieren que ciertos
 sinápsidos de la época ya eran más
 
-42
-00:02:45,878 --> 00:02:50,158
+24
+00:01:17,353 --> 00:01:21,022
 activos, quizás más calientes. Pero
 eso es una hipótesis, no un hallazgo.
 
-43
-00:02:50,498 --> 00:02:55,067
+25
+00:01:21,362 --> 00:01:25,232
 Así que la versión con pelusa que ves
 es una suposición con buena cara. Si
 
-44
-00:02:55,107 --> 00:02:57,881
+26
+00:01:25,272 --> 00:01:27,619
 aparece una piel fósil, reeditamos el
 video.
 
-45
-00:02:58,871 --> 00:03:03,249
+27
+00:01:28,609 --> 00:01:32,305
 Aunque, a favor de la pelusa, hay una
 pista curiosa. En rocas rusas del
 
-46
-00:03:03,289 --> 00:03:07,368
+28
+00:01:32,345 --> 00:01:35,789
 Pérmico tardío aparecieron cacas
 fosilizadas, coprolitos, con unas
 
-47
-00:03:07,408 --> 00:03:09,637
+29
+00:01:35,829 --> 00:01:37,708
 fibritas huecas que parecen pelos.
 
-48
-00:03:09,977 --> 00:03:15,844
+30
+00:01:38,048 --> 00:01:42,194
 Sí: la prueba más antigua es caca. La
 ciencia, a veces, no tiene glamour. Y
 
-49
-00:03:15,884 --> 00:03:19,631
+31
+00:01:42,234 --> 00:01:44,878
 ojo, el autor mismo dice «posible»: se
 discute.
 
-50
-00:03:19,971 --> 00:03:24,301
+32
+00:01:45,218 --> 00:01:49,021
 Y después está la leche. Una hipótesis
 muy bien armada, del biólogo Olav
 
-51
-00:03:24,341 --> 00:03:28,322
+33
+00:01:49,061 --> 00:01:52,556
 Oftedal, dice que las glándulas
 mamarias vienen de glándulas de la
 
-52
-00:03:28,362 --> 00:03:32,518
+34
+00:01:52,596 --> 00:01:56,245
 piel, ligadas a los folículos del
 pelo. Primero servían para mantener
 
-53
-00:03:32,558 --> 00:03:34,907
+35
+00:01:56,285 --> 00:01:58,346
 húmedos los huevos de cáscara blanda.
 
-54
-00:03:35,247 --> 00:03:40,140
+36
+00:01:58,686 --> 00:02:02,911
 O sea que la leche es más vieja que
 los mamíferos. Cuando tu gato amasa la
 
-55
-00:03:40,180 --> 00:03:45,073
+37
+00:02:02,951 --> 00:02:07,175
 frazada con las patitas, repite lo que
 hace una cría contra la panza de la
 
-56
-00:03:45,113 --> 00:03:49,878
+38
+00:02:07,215 --> 00:02:11,329
 madre para que salga la leche. Un
 gesto que, en su versión básica, puede
 
-57
-00:03:49,918 --> 00:03:54,171
+39
+00:02:11,369 --> 00:02:15,040
 tener más de doscientos millones de
 años. Inferencia, no prueba.
 
-58
-00:03:55,161 --> 00:03:59,935
+40
+00:02:16,030 --> 00:02:19,578
 Un animal así se guiaba más por la
 nariz que por los ojos. Y acá hay un
 
-59
-00:03:59,975 --> 00:04:01,431
+41
+00:02:19,618 --> 00:02:20,693
 detalle fascinante.
 
-60
-00:04:01,771 --> 00:04:06,136
+42
+00:02:21,033 --> 00:02:24,642
 En los cinodontes más antiguos no
 había paladar secundario: ese techo de
 
-61
-00:04:06,176 --> 00:04:10,424
+43
+00:02:24,682 --> 00:02:28,194
 hueso que separa la boca de la nariz,
 para respirar mientras masticás.
 
-62
-00:04:10,764 --> 00:04:15,283
+44
+00:02:28,534 --> 00:02:32,173
 En Vetusodon, la parte de atrás del
 paladar está casi cerrada, y la de
 
-63
-00:04:15,323 --> 00:04:19,280
+45
+00:02:32,213 --> 00:02:35,399
 adelante, abierta. Los investigadores
 esperaban lo contrario.
 
-64
-00:04:19,620 --> 00:04:24,449
+46
+00:02:35,739 --> 00:02:39,183
 Es una casa con el techo terminado en
 el fondo y el frente todavía sin
 
-65
-00:04:24,489 --> 00:04:27,250
+47
+00:02:39,223 --> 00:02:41,187
 hacer. Algo se estaba construyendo
 ahí.
 
-66
-00:04:28,240 --> 00:04:33,254
+48
+00:02:42,177 --> 00:02:45,341
 Pensá en tu perro en la vereda. No
 mira: huele. Un perro puede tener
 
-67
-00:04:33,294 --> 00:04:38,167
+49
+00:02:45,381 --> 00:02:48,454
 hasta trescientos millones de
 receptores olfativos. Vos, unos seis
 
-68
-00:04:38,207 --> 00:04:39,092
+50
+00:02:48,494 --> 00:02:49,041
 millones.
 
-69
-00:04:39,432 --> 00:04:43,948
+51
+00:02:49,381 --> 00:02:53,209
 Según el cálculo, su nariz es decenas
 de miles de veces más fina que la
 
-70
-00:04:43,988 --> 00:04:46,780
+52
+00:02:53,249 --> 00:02:55,613
 tuya. Por eso lee la vereda como un
 diario.
 
-71
-00:04:47,120 --> 00:04:51,184
+53
+00:02:55,953 --> 00:02:59,547
 De Vetusodon no sabemos cuántos
 receptores tenía. Pero un hocico
 
-72
-00:04:51,224 --> 00:04:55,838
+54
+00:02:59,587 --> 00:03:03,669
 ancho, un paladar a medio cerrar y esa
 tendencia a ir con el hocico en la
 
-73
-00:04:55,878 --> 00:04:59,452
+55
+00:03:03,709 --> 00:03:06,869
 tierra sugieren un animal de nariz.
 Hipótesis, otra vez.
 
-74
-00:04:59,792 --> 00:05:04,507
+56
+00:03:07,209 --> 00:03:11,185
 Imaginá al gordo pelusón siguiendo el
 rastro de una cucaracha con el hocico
 
-75
-00:05:04,547 --> 00:05:07,860
+57
+00:03:11,225 --> 00:03:14,017
 pegado al suelo, tan concentrado que
 ni te registra.
 
