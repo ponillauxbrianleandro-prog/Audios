@@ -1,0 +1,20 @@
+{
+ "dur": 293.451,
+ "f0_med": 153.433,
+ "f0_p10": 113.204,
+ "f0_p90": 224.126,
+ "f0_sigma_st": 4.609,
+ "f0_speed_st_s": 25.995,
+ "voiced": 0.738,
+ "jitter_pct": 2.772,
+ "shimmer_pct": 11.686,
+ "hnr_db": 11.586,
+ "lufs": -11.592,
+ "lra_aprox": 5.377,
+ "tilt_db_oct": -8.274,
+ "peak": 2.261,
+ "palabras_s": 2.911,
+ "palabras_s_habla": 3.665,
+ "pausas_ge200ms_x_min": 20.04,
+ "pausa_media_s": 0.557
+}

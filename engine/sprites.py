@@ -58,13 +58,15 @@ def shade_stops(base, look, hi=1.0):
 
 # ------------------------------------------------------------------ AUTO (vista lateral)
 def draw_car(c, x, y, s=1.0, body="#d94a8c", look=Look(), facing=1, lights=True, flip_v=False, headlight=1.0, glass_tint="#25134a",
-             wheel_spin=0.0, body_len=520, shadow=True, exhaust=0.0, lean=0.0, damage=0.0, cop=False, siren=0.0):
+             wheel_spin=0.0, body_len=520, shadow=True, exhaust=0.0, lean=0.0, damage=0.0, cop=False, siren=0.0, sy=1.0, driver_fn=None):
     """Coupé de los 80/Vice City. (x,y) = centro del eje del suelo, bajo la carrocería. facing=+1 mira a la derecha."""
     body_c = hex2rgb(body); dark, mid, lit = shade_stops(body_c, look)
-    c.save(); c.translate(x, y); c.scale(s * facing, s * (-1 if flip_v else 1)); c.rotate(math.degrees(lean))
     L = body_len; h = L * 0.27
+    if flip_v: sy = -1.0
+    c.save(); c.translate(x, y); c.scale(s * facing, s); c.rotate(math.degrees(lean))
+    c.translate(0, -0.5 * h); c.scale(1, sy); c.translate(0, 0.5 * h)
     # sombra de contacto
-    if shadow and not flip_v:
+    if shadow and sy > 0.2:
         c.drawOval(skia.Rect(-L * 0.56, -h * 0.07, L * 0.56, h * 0.13), paint((0, 0, 0), blur=9 * s, a=0.55))
         c.drawOval(skia.Rect(-L * 0.46, -h * 0.03, L * 0.46, h * 0.06), paint((0, 0, 0), a=0.5, blur=2.5))
     # carrocería (perfil con capó largo, cabina trasera inclinada)
@@ -72,7 +74,7 @@ def draw_car(c, x, y, s=1.0, body="#d94a8c", look=Look(), facing=1, lights=True,
            (0.10 * L, -1.08 * h), (0.30 * L, -0.74 * h), (0.49 * L, -0.66 * h), (0.52 * L, -0.40 * h), (0.50 * L, -0.12 * h)]
     bp = S(pts)
     side_sign = look.side * facing
-    g = lin(0, -1.1 * h, 0, 0, [(0, lit), (0.38, mid), (0.72, dark), (1, dark * 0.7)])
+    g = lin(0, -1.1 * h, 0, 0, [(0, lit), (0.38, mid), (0.72, dark), (1, dark * 0.7)]) if sy > 0 else lin(0, 0, 0, -1.1 * h, [(0, lit), (0.38, mid), (0.72, dark), (1, dark * 0.7)])
     c.drawPath(bp, paint(shader=g))
     # reflejo del cielo (franja luminosa que corre por el flanco) y línea de cintura
     c.save(); c.clipPath(bp)
@@ -90,6 +92,7 @@ def draw_car(c, x, y, s=1.0, body="#d94a8c", look=Look(), facing=1, lights=True,
     gc = hex2rgb(glass_tint)
     c.drawPath(win, paint(shader=lin(0, -1.05 * h, 0, -0.7 * h, [(0, gc * 1.5 + look.rim * 0.25), (0.5, gc), (1, gc * 0.6)])))
     c.save(); c.clipPath(win)
+    if driver_fn: driver_fn(c, L, h, s)
     c.drawPath(P([(-0.12 * L, -1.06 * h), (-0.02 * L, -1.06 * h), (-0.16 * L, -0.70 * h), (-0.26 * L, -0.70 * h)]), paint(look.key, a=0.22))
     c.drawPath(P([(0.06 * L, -1.06 * h), (0.10 * L, -1.06 * h), (0.0 * L, -0.70 * h), (-0.03 * L, -0.70 * h)]), paint(look.rim, a=0.16))
     c.restore()
