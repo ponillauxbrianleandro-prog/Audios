@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
 """Transcribe un audio con faster-whisper (palabras con tiempos) -> JSON + texto."""
-import json, sys
+import json, subprocess, sys
 from pathlib import Path
+import numpy as np
 from faster_whisper import WhisperModel
 
 ROOT = Path(__file__).resolve().parents[2]
+def cargar(ruta, sr=16000):
+    """Decodifica con ffmpeg (PyAV 19 rompe el decoder interno de faster-whisper)."""
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(ruta), "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"],
+                         check=True, capture_output=True).stdout
+    return np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768
+
+
 def transcribir(ruta, salida, modelo="small", idioma="es"):
     m = WhisperModel(modelo, device="cpu", compute_type="int8", cpu_threads=4,
                      download_root=str(ROOT / "models" / "hf"))
-    segs, info = m.transcribe(str(ruta), language=idioma, word_timestamps=True,
+    segs, info = m.transcribe(cargar(ruta), language=idioma, word_timestamps=True,
                               vad_filter=True, beam_size=5)
     out = {"idioma": info.language, "prob": info.language_probability, "dur": info.duration, "segmentos": []}
     for s in segs:

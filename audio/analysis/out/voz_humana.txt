@@ -1,16 +1,65 @@
-Traceback (most recent call last):
-  File "/home/user/Audios/audio/analysis/transcribe.py", line 21, in <module>
-    r = transcribir(sys.argv[1], sys.argv[2], *(sys.argv[3:4] or ["small"]))
-  File "/home/user/Audios/audio/analysis/transcribe.py", line 11, in transcribir
-    segs, info = m.transcribe(str(ruta), language=idioma, word_timestamps=True,
-                 ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                              vad_filter=True, beam_size=5)
-                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/user/Audios/.venv/lib/python3.13/site-packages/faster_whisper/transcribe.py", line 876, in transcribe
-    audio = decode_audio(audio, sampling_rate=sampling_rate)
-  File "/home/user/Audios/.venv/lib/python3.13/site-packages/faster_whisper/audio.py", line 46, in decode_audio
-    with av.open(input_file, mode="r", metadata_errors="ignore") as container:
-         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "av/container/core.py", line 479, in av.container.core.open
-    def open(
-TypeError: open() got an unexpected keyword argument 'metadata_errors'
+es 1 293.5 s
+[   0.0-   3.8] importante pero no imprescindible. A ver, es el condimento que no le puede faltar a
+[   3.8-   8.5] la comida para que tenga sabor, pero si el condimento no está y la comida igual
+[   8.5-  13.4] te alimenta, digo, va a comunicar. Yo soy de los que piensan que el carisma, la
+[  13.4-  17.4] intención, la actitud, tu propia personalidad, eso que vos tenés que no
+[  17.4-  21.8] tiene nadie, eso ya comunica. Con la técnica comunica mucho más. Y el ejemplo
+[  21.8-  25.2] que siempre pongo es el de los instagramers, youtubers, comunicadores
+[  25.2-  29.6] de la nueva época, los centenials que tienen millones de seguidores que
+[  29.6-  33.0] son muy denostados por aquellos que estudiaron, pero que en definitiva tienen
+[  33.0-  36.6] algo que nos pueden enseñar. Yo siempre digo que abrazo a los youtubers e
+[  36.6-  39.5] instagramers que me cuenten cómo hicieron, pero yo me puedo dar cuenta que lo que
+[  39.5-  42.8] tienen en realidad es lo genuino, lo natural. Son ellos mismos comunicando,
+[  43.0-  46.8] obvio, le falta la técnica. Y mi pensamiento es que si vos seguís a un
+[  46.8-  50.6] youtuber el que sea, o un instagramer el que sea y tiene 3 millones de
+[  50.6-  55.2] seguidores, si tuviera la técnica tendría 6 millones de seguidores. Porque la
+[  55.2-  59.5] técnica potencia, eso que vos ya tenés. También algo polémico es que
+[  59.5-  63.1] vas a tener un montón de locutores con carnet que no comunican nada, porque no
+[  63.1-  66.5] tienen una historia para contar. Por eso la primera pregunta que tenemos que
+[  66.5-  71.9] respondernos es ¿Qué es ser locutor? ¿Qué significa ser un comunicador? ¿Por qué yo
+[  71.9-  76.1] me considero un comunicador? ¿Por qué yo podría ser un comunicador? En
+[  76.1-  79.8] definitiva para mí hay dos miradas. La primera, cuál es la historia que vos
+[  79.8-  82.8] tenés para contar. ¿Cuál es tu cuento? ¿Por qué la gente va a querer
+[  82.8-  85.7] escucharte o verte a vos por televisión? ¿Por qué te vas a seguir en
+[  85.7-  89.8] youtube? ¿Por qué te vas a seguir en instagram? ¿Cuál es tu contenido? ¿Por qué
+[  89.8-  94.2] señoras y señores, en esta época el contenido es todo? Eso es lo que cambió
+[  94.2-  97.9] desde el momento en el que por ejemplo yo estudié hace 20 años ahora. Breve
+[  97.9- 101.3] repaso por la historia de la locución argentina. Muchos se preguntan ¿Qué
+[ 101.3- 105.0] pasó con todos los locutores que eran conductores en la década de los 70,
+[ 105.3- 109.8] 80 y antes también en radio? Antonio Carriso, Fernando Bravo, Héctor La
+[ 109.8- 115.6] Réa, Juan Alberto Badia, Nelly Trenti, Marita Monteleone, un beso marita, Betty
+[ 115.6- 120.3] Elizalde, Nora Perlé. Ay me acaban de mandar una carta. ¿Están escuchándonos
+[ 120.3- 126.1] Micho, Tito, Gordo? No puedo con mi genio. O un cacho fontana. Lo primero que hay que
+[ 126.1- 130.0] hacer es poner en contexto. Veníamos de épocas de la dictadura. La televisión
+[ 130.0- 134.7] recién empezaba, la radio era preponderante en todos los hogares. El
+[ 134.7- 138.7] que hablaba diferente era visto como un mérito. Mirad qué bien que habla.
+[ 138.7- 144.8] Habla como locutor. Por eso las voces eran a veces impostadas, otras imperativas.
+[ 145.0- 149.7] Cacho, por ejemplo, fontana. La locución de la década del 70, del 80, era una orden.
+[ 150.0- 156.3] Compre este producto. Compre tal cosa. Tome Coca-Cola. Era una orden. No por hablar mal de
+[ 156.3- 161.4] cacho. Digo, la manera, la forma, el estilo era imperativo. Hoy es todo lo
+[ 161.4- 165.7] contrario, porque en estos años se desacartonó la locución. La
+[ 165.7- 170.1] comunicación en sí cambió el paradigma y hoy comunica a alguien cercano, alguien
+[ 170.1- 174.7] que es como vos. Ya no es un mérito hablar distinto, hablar como locutor. Todo lo
+[ 174.7- 179.4] contrario, cuanto más cercano seas, más vas a comunicar. Obviamente hay voces
+[ 179.4- 183.4] graves impresionantes, como Arturo Cuadrado, el negro albornoz, a quienes admiro,
+[ 183.7- 188.4] pero fíjense que ellos tienen voces graves naturales y que son elásticos,
+[ 188.5- 192.3] flexibles, pueden jugar con su voz. Eso es lo que cambió. No más
+[ 192.3- 197.3] impostación, no más engole. Ese ecto, y siempre se lo digo a los alumnos, en la
+[ 197.3- 201.5] locución comercial de fútbol que sigue manteniendo un esquema cantado con una
+[ 201.5- 205.1] cadencia especial de una manera inconfundible.
+[ 213.8- 216.6] Ese tipo de locución sigue teniendo un poco de
+[ 216.6- 223.4] impostación, a veces un leve en gole, un canto musical identificatorio, pero bueno
+[ 223.4- 227.7] tiene que ver con el fútbol, con el folclórico, con la radio, con la manera de
+[ 227.7- 232.5] contar en muy pocos segundos, con un ritmo de relato, porque además cuando vos
+[ 232.5- 235.4] haces locución comercial de fútbol te tenés que pegar al ritmo del
+[ 235.4- 240.4] relator. ¿Cómo es el esquema? ¿Dónde se mete el locutor? Relator. Si la jugada es de
+[ 240.4- 245.4] riesgo va el comentarista y luego el locutor. Si la jugada no fue de riesgo,
+[ 245.4- 250.3] o sea, en la mitad de la cancha se fue la pelota, hay lateral para boca, ahí va a
+[ 250.3- 252.8] entrar el locutor. Entonces quedaría así.
+[ 265.1- 270.4] Pero volviendo a los orígenes de la locución, hoy somos comunicadores, cualquiera
+[ 270.4- 274.2] de nosotros puede tener una historia para contar, eso es lo que vende, esa es la
+[ 274.2- 277.8] diferencia, por eso te van a llamar, por eso te van a dar trabajo, por eso vas a
+[ 277.8- 281.1] tener muchas reproducciones en youtube, por eso te van a buscar en instagram, porque
+[ 281.1- 286.5] vos vas a tener un contenido específico, ahí está la clave. Vos sos tu propia marca,
+[ 287.0- 290.3] vos podés ser tu propio contenido específico. En el caso mío hoy son las
+[ 290.3- 293.4] historias. Las historias paranormales.

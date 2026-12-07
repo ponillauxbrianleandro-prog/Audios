@@ -1,16 +1,15 @@
-Traceback (most recent call last):
-  File "/home/user/Audios/audio/analysis/transcribe.py", line 21, in <module>
-    r = transcribir(sys.argv[1], sys.argv[2], *(sys.argv[3:4] or ["small"]))
-  File "/home/user/Audios/audio/analysis/transcribe.py", line 11, in transcribir
-    segs, info = m.transcribe(str(ruta), language=idioma, word_timestamps=True,
-                 ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-                              vad_filter=True, beam_size=5)
-                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/user/Audios/.venv/lib/python3.13/site-packages/faster_whisper/transcribe.py", line 876, in transcribe
-    audio = decode_audio(audio, sampling_rate=sampling_rate)
-  File "/home/user/Audios/.venv/lib/python3.13/site-packages/faster_whisper/audio.py", line 46, in decode_audio
-    with av.open(input_file, mode="r", metadata_errors="ignore") as container:
-         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "av/container/core.py", line 479, in av.container.core.open
-    def open(
-TypeError: open() got an unexpected keyword argument 'metadata_errors'
+es 1 73.9 s
+[   0.0-   5.9] Si a vos te gusta la ruta y lo paranormal, quédate, porque hoy tenemos 3 experiencias de un camionero.
+[   6.0-  11.1] Historias que no tienen que ver entre sí, pero estoy seguro que te van a encantar y te van a sorprender.
+[  11.5-  14.1] Tal vez en algún momento viviste algo similar.
+[  14.5-  19.3] Acá abajo como siempre te dejo el número donde puedes enviarme tu experiencia paranormal en formato audio,
+[  19.4-  23.3] podés sumar fotos, vídeos, dibujos, cualquier cosa que creas que complementa tu historia.
+[  23.4-  28.1] Luego, reviso el material que vos me envíes y si tengo alguna duda te voy a estar avisando.
+[  28.1-  30.3] Amigos, ahora sí, comenzamos.
+[  30.5-  35.6] Pero antes me gustaría agradecerles a todos los que se dieron una vuelta este domingo por mi canal,
+[  35.7-  40.8] quien fue donde presenté un caso después de mucho tiempo, un caso sucedido en la provincia de Mendoza,
+[  41.3-  46.5] que realmente me sorprendió que muchos de ustedes no lo conocían y eso estuvo bueno, que lo conozcan por mi canal.
+[  46.7-  51.2] Así que infinitas gracias a todos los que se dieron una vuelta, dentro de poco tenemos un nuevo caso.
+[  51.3-  56.6] Si Dios quiere este próximo domingo, si no será el que viene, pero de ahora en más va a estar activo.
+[  56.6-  61.9] Así que los espero a todos por mi canal, quien fue y muchas gracias por acompañarme tan bien por ahí.
+[  62.0-  66.7] Ahora sí, no los entretengo más y comenzamos con este nuevo episodio, que lo disfrutemos.
