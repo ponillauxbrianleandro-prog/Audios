@@ -8,3 +8,7 @@ frames/
 tmp/
 *.npy
 *.npz
+
+# videos intermedios pesados
+episodios/*/video_mudo.mp4
+episodios/*/video_v2.mp4

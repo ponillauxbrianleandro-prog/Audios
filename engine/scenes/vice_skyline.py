@@ -55,7 +55,7 @@ def build(W=1080, H=1920, seed=3, sun_x=0.34, horizon=0.585, palms=True, t=0.0):
             img = over(img, col, sil); emis_total = emis_total * (1 - sil[..., None])
     return img, emis_total, dict(sun=sun, hz=hz)
 
-def render(W=1080, H=1920, seed=3, **kw):
+def render(W=1080, H=1920, seed=3, grain=0.018, vign=0.35, **kw):
     img, em, info = build(W, H, seed, **kw)
     lin = srgb2lin(np.clip(img, 0, 1.6)) + em * 1.2
     b = bloom(lin, thr=0.85, sigma=(6, 22, 70), gain=(0.30, 0.35, 0.45), tint=(1.0, 0.72, 0.85))
@@ -65,7 +65,7 @@ def render(W=1080, H=1920, seed=3, **kw):
     yv = luma(out)[..., None]
     out = out * (1 - 0.10 * (1 - gr)[..., None] * (1 - yv * 0.7))
     rng = np.random.default_rng(seed); n = blur(rng.standard_normal((H, W)).astype(np.float32), 0.6) * 1.2
-    out = out + n[..., None] * 0.018
+    out = out + n[..., None] * grain
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
-    out = out * (1 - 0.35 * smoothstep(0.6, 1.5, r))[..., None]
+    out = out * (1 - vign * smoothstep(0.6, 1.5, r))[..., None]
     return np.clip(out, 0, 1), info

@@ -13,10 +13,14 @@ Todo se reinstala con `bash tools/bootstrap.sh` (venv `.venv`; motores de voz en
 | Escuchar | `faster-whisper` + `silero-vad` | Transcribir con tiempos por palabra, VAD |
 | Medir voz | `praat-parselmouth`, `pyworld`, `torchcrepe`, `librosa`, `pyloudnorm` | F0, jitter/shimmer/HNR, formantes, LUFS/LRA |
 | Modificar voz | `pyworld` (WORLD), Praat/PSOLA, `pedalboard`, `noisereduce`, ffmpeg `rubberband` | Remodelar F0/duración, EQ, compresión, reverb, limpieza |
-| Generar voz | `coqui-tts` (XTTS-v2) y candidatos F5-TTS/Kokoro/piper en venvs propios | Habla nueva con timbre de la voz generada de referencia |
-| Música | `pretty_midi`, `mido`, `tinysoundfont`, `pedalboard`, numpy | Composición MIDI, render con SoundFont, síntesis y efectos |
+| Generar voz | **Chatterbox multilingüe** (MIT) en `.venv-chatterbox` (Python 3.11, torch 2.6 CPU): `audio/voice/synth_chatterbox.py` clona el timbre de la voz *generada* de referencia, español (`language_id="es"`), `exaggeration`/`cfg` por frase. XTTS-v2 se descartó (licencia no comercial). Mantiene la marca de agua Perth |
+| Humanizar voz | `audio/voice/humanize.py` (Praat/PSOLA vía parselmouth): escala/expande F0, declinación, caída final, jitter de duraciones, respiraciones sintéticas, EQ/compresor/reverb, −16 LUFS. Métricas en `audio/analysis/metrics.py` |
+| Música | `audio/music/compose.py` (numpy + pedalboard, 118 BPM, La menor: batería, bajo, guitarra Karplus-Strong, lead/pad saw) | Música **original** estilo rock 80s/Vice City; `pretty_midi`, `mido`, `tinysoundfont` quedan disponibles |
+| SFX | `audio/sfx/synth.py` | whoosh, impactos, clics de UI, sirena, motor, derrape, vuelco, zumbido de error (todo sintetizado) |
 | Estudiar canciones | `librosa`, `demucs` (stems), APIs iTunes/Deezer (previews de 30 s) | Tempo, tonalidad, instrumentación |
 | Investigación | `yt-dlp`, `youtube-transcript-api`, `musicbrainzngs`, `pyacoustid`, WebSearch | Fuentes, subtítulos, metadatos |
+| Montaje | `episodios/epNNN-*/build.py` + `engine/backdrops.py` | Fondos horneados con margen (cache/bk), cámara, sprites skia, post numpy, ffmpeg; `mix.py` mezcla y hace mux |
+| Style gate | `tools/style_check.py` | Cuota de tonos dominantes, ΔE a paleta, espectro de detalle, contraste y grano |
 | Final opcional | `bpy` (Blender como módulo) | Solo luz/volumétricos al final, si ya pasa el style gate |
 
 ## Notas de entorno

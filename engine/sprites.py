@@ -85,7 +85,27 @@ def draw_car(c, x, y, s=1.0, body="#d94a8c", look=Look(), facing=1, lights=True,
     c.drawRect(skia.Rect(-L * 0.6, -0.2 * h, L * 0.6, 0), paint(shader=lin(0, -0.2 * h, 0, 0, [(0, (0, 0, 0)), (1, look.fill * 0.5)]), a=0.6))
     # destello de luz clave sobre el capó y techo
     c.drawOval(skia.Rect(0.18 * L, -0.80 * h, 0.46 * L, -0.66 * h), paint(shader=rad(0.32 * L, -0.73 * h, 0.14 * L, [(0, look.key * 1.4), (1, look.key * 0.0)]), a=0.8))
+    # reflejo de horizonte en la chapa: cielo de color arriba, línea oscura, suelo abajo
+    c.drawRect(skia.Rect(-L * 0.6, -0.66 * h, L * 0.6, -0.47 * h), paint(shader=lin(0, -0.66 * h, 0, -0.47 * h, [(0, look.rim * 0.9 + look.key * 0.35), (1, look.fill * 0.55)]), a=0.13))
+    c.drawRect(skia.Rect(-L * 0.6, -0.475 * h, L * 0.6, -0.43 * h), paint((0.02, 0.0, 0.06), a=0.20, blur=1.6))
+    # suciedad en los bajos (degradé pardo) y motas de barro/polvo
+    c.drawRect(skia.Rect(-L * 0.6, -0.30 * h, L * 0.6, 0.02 * h), paint(shader=lin(0, -0.30 * h, 0, 0, [(0, (0.28, 0.17, 0.2)), (1, (0.12, 0.07, 0.09))]), a=0.30))
+    rg = np.random.default_rng(int(L) + 3); sp = rg.random((90, 2))
+    for u0, v0 in sp: c.drawCircle((u0 - 0.5) * L * 1.04, -(0.03 + v0 ** 2.2 * 0.5) * h, (0.8 + 1.6 * (u0 * 7 % 1)) * s, paint((0.12, 0.07, 0.1), a=0.30))
+    for k in range(5):   # rayones finos
+        x0 = (rg.random() - 0.5) * L * 0.8; y0 = -(0.2 + rg.random() * 0.4) * h
+        c.drawLine(x0, y0, x0 + (0.04 + 0.05 * rg.random()) * L, y0 + 0.01 * h, paint((1, 0.95, 1), style=skia.Paint.kStroke_Style, width=1.0 * s + 0.4, a=0.18))
+    # juntas de puertas, manija y zócalo
+    sm = paint((0.02, 0.0, 0.05), style=skia.Paint.kStroke_Style, width=1.7 * s + 0.5, a=0.55)
+    for xx, y1 in ((-0.13 * L, -0.66 * h), (0.20 * L, -0.66 * h)):
+        pth = skia.Path(); pth.moveTo(xx, y1); pth.quadTo(xx - 0.008 * L, -0.40 * h, xx + 0.004 * L, -0.17 * h); c.drawPath(pth, sm)
+    c.drawLine(-0.13 * L, -0.17 * h, 0.20 * L, -0.16 * h, sm)
+    c.drawRoundRect(skia.Rect(0.10 * L, -0.575 * h, 0.17 * L, -0.545 * h), 3 * s, 3 * s, paint((0.02, 0.0, 0.05), a=0.5)); c.drawRoundRect(skia.Rect(0.10 * L, -0.575 * h, 0.17 * L, -0.56 * h), 3 * s, 3 * s, paint(look.key, a=0.55))
+    c.drawRect(skia.Rect(-0.45 * L, -0.19 * h, 0.45 * L, -0.15 * h), paint((0.03, 0.02, 0.06), a=0.55))      # zócalo
     c.restore()
+    # espejo lateral
+    c.drawPath(S([(0.265 * L, -0.80 * h), (0.30 * L, -0.83 * h), (0.325 * L, -0.80 * h), (0.30 * L, -0.765 * h)]), paint(shader=lin(0, -0.83 * h, 0, -0.76 * h, [(0, lit), (1, dark)])))
+    c.drawPath(S([(0.265 * L, -0.80 * h), (0.30 * L, -0.83 * h), (0.325 * L, -0.80 * h), (0.30 * L, -0.765 * h)]), paint(look.rim, style=skia.Paint.kStroke_Style, width=1.4 * s, a=0.6))
     c.drawPath(bp, paint(look.rim, style=skia.Paint.kStroke_Style, width=2.2 * s, a=0.55 if side_sign > 0 else 0.25))
     # ventanas
     win = S([(-0.20 * L, -0.72 * h), (-0.17 * L, -0.98 * h), (0.09 * L, -1.04 * h), (0.27 * L, -0.74 * h)])
@@ -103,7 +123,10 @@ def draw_car(c, x, y, s=1.0, body="#d94a8c", look=Look(), facing=1, lights=True,
     # luces
     if lights:
         hl = 0.51 * L
-        c.drawOval(skia.Rect(hl - 34 * s, -0.50 * h, hl + 8 * s, -0.36 * h), paint((1, 0.96, 0.85)))
+        c.drawRoundRect(skia.Rect(hl - 46 * s, -0.55 * h, hl + 10 * s, -0.33 * h), 9 * s, 9 * s, paint((0.04, 0.03, 0.07)))
+        c.drawRect(skia.Rect(hl - 36 * s, -0.285 * h, hl + 8 * s, -0.2 * h), paint((0.03, 0.02, 0.06), a=0.9))
+        for gk in range(3): c.drawLine(hl - 34 * s, -0.27 * h + gk * 0.025 * h, hl + 6 * s, -0.27 * h + gk * 0.025 * h, paint((0.5, 0.45, 0.6), style=skia.Paint.kStroke_Style, width=1.2 * s, a=0.6))
+        c.drawOval(skia.Rect(hl - 38 * s, -0.51 * h, hl + 4 * s, -0.37 * h), paint(shader=rad(hl - 14 * s, -0.44 * h, 26 * s, [(0, (1, 1, 0.95)), (0.6, (1, 0.93, 0.78)), (1, (0.75, 0.7, 0.8))])))
         if headlight > 0:
             c.drawOval(skia.Rect(hl - 90 * s, -0.62 * h, hl + 60 * s, -0.24 * h), paint(shader=rad(hl, -0.43 * h, 70 * s, [(0, (1, 0.93, 0.75) ), (1, (1, 0.7, 0.4))]), a=0.9 * headlight, blur=14 * s))
         tl = -0.52 * L
@@ -118,19 +141,31 @@ def draw_car(c, x, y, s=1.0, body="#d94a8c", look=Look(), facing=1, lights=True,
     if exhaust > 0:
         for i in range(7):
             u = i / 7; c.drawOval(skia.Rect(-0.56 * L - u * 90 * s - 10, -0.14 * h - u * 40 * s - 10 * (1 + u), -0.56 * L - u * 90 * s + 14 * (1 + u * 2), -0.14 * h - u * 40 * s + 6 * (1 + u)), paint((0.85, 0.8, 0.9), a=exhaust * (1 - u) * 0.35, blur=8 * s))
-    # ruedas
+    # pasarruedas oscuros recortados en la chapa
+    c.save(); c.clipPath(bp)
     for wx in (-0.30 * L, 0.31 * L):
-        r = 0.115 * L
-        c.save(); c.translate(wx, -r * 0.88)
-        c.drawCircle(0, 0, r * 1.02, paint((0.01, 0.01, 0.02)))
-        c.drawCircle(0, 0, r * 0.98, paint(shader=rad(-r * 0.3 * side_sign, -r * 0.3, r * 1.2, [(0, (0.16, 0.15, 0.2)), (1, (0.03, 0.03, 0.05))])))
-        c.drawCircle(0, 0, r * 0.62, paint(shader=rad(-r * 0.2 * side_sign, -r * 0.2, r * 0.8, [(0, hex2rgb("#e8d9ff")), (0.55, hex2rgb("#7a6aa6")), (1, hex2rgb("#2a2046"))])))
+        r_ = 0.100 * L; c.drawCircle(wx, -r_ * 0.9, r_ * 1.2, paint((0.01, 0.0, 0.03)))
+    c.restore()
+    # ruedas: neumático con flanco, llanta con rayos dobles, disco y pinza de freno
+    for wx in (-0.30 * L, 0.31 * L):
+        r = 0.100 * L
+        c.save(); c.translate(wx, -r * 0.9)
+        c.drawCircle(0, 0, r * 1.03, paint((0.01, 0.01, 0.02)))
+        c.drawCircle(0, 0, r, paint(shader=rad(-r * 0.25 * side_sign, -r * 0.3, r * 1.3, [(0, (0.17, 0.16, 0.2)), (1, (0.03, 0.03, 0.05))])))
+        c.drawCircle(0, 0, r * 0.88, paint((0.02, 0.02, 0.04), style=skia.Paint.kStroke_Style, width=r * 0.05, a=0.8))            # flanco
+        c.drawCircle(0, 0, r * 0.66, paint(shader=rad(-r * 0.2 * side_sign, -r * 0.22, r * 0.9, [(0, hex2rgb("#f2e8ff")), (0.5, hex2rgb("#8a7ab0")), (1, hex2rgb("#2a2046"))])))
+        c.drawCircle(0, 0, r * 0.5, paint((0.05, 0.04, 0.09)))                                                                        # hueco entre rayos
+        c.drawCircle(0, 0, r * 0.44, paint(shader=rad(0, 0, r * 0.5, [(0, (0.35, 0.33, 0.4)), (1, (0.12, 0.11, 0.16))])))               # disco
+        c.drawRect(skia.Rect(r * 0.22, -r * 0.14, r * 0.48, r * 0.12), paint((0.9, 0.25, 0.2), a=0.9))                                  # pinza
         c.save(); c.rotate(math.degrees(wheel_spin))
-        for k in range(6):
-            c.rotate(60); c.drawRect(skia.Rect(-2.2 * s, r * 0.1, 2.2 * s, r * 0.6), paint((0.1, 0.07, 0.2), a=0.75))
+        for k in range(5):
+            c.rotate(72)
+            for off in (-0.07, 0.07):
+                c.drawRoundRect(skia.Rect(off * r - r * 0.05, r * 0.05, off * r + r * 0.05, r * 0.64), r * 0.04, r * 0.04, paint(shader=lin(0, 0, 0, r * 0.64, [(0, hex2rgb("#fff2ff")), (1, hex2rgb("#7a6aa0"))])))
         c.restore()
-        c.drawCircle(0, 0, r * 0.12, paint((0.1, 0.08, 0.15)))
+        c.drawCircle(0, 0, r * 0.13, paint(shader=rad(-r * 0.03, -r * 0.03, r * 0.16, [(0, hex2rgb("#ffffff")), (1, hex2rgb("#5a4a7a"))])))
         c.drawCircle(0, 0, r * 1.0, paint(look.rim, style=skia.Paint.kStroke_Style, width=2 * s, a=0.35))
+        c.drawCircle(0, 0, r * 0.98, paint((0.12, 0.07, 0.08), style=skia.Paint.kStroke_Style, width=r * 0.10, a=0.25, blur=2))        # polvo en el neumático
         c.restore()
     c.restore()
 

@@ -12,13 +12,13 @@ def over(base, rgb, a):
 def sky(W, H, hz, sun, pal, seed=1, t=0.0):
     """Cielo con degradé de 5 tonos, resplandor solar, nubes con subida de luz y rayos."""
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); sx, sy = sun
-    img = gradient_v(H, W, [(0, pal["top"]), (0.20, pal["upper"]), (0.40, pal["mid"]), (0.55 * hz / H + 0.02, pal["low"]), (hz / H, pal["horizon"]), (1.0, pal["horizon"])])
+    img = gradient_v(H, W, [(0, pal["top"]), (0.20, pal["upper"]), (0.34, pal["mid"]), (0.34 + 0.58 * (hz / H - 0.34), pal["low"]), (hz / H, pal["horizon"]), (1.0, pal["horizon"])])
     rr = np.sqrt((xx - sx) ** 2 + (yy - sy) ** 2)
     glow = np.exp(-(rr / (0.20 * W)) ** 1.15) * 0.62 + np.exp(-(rr / (0.80 * W)) ** 1.0) * 0.30
     img = img + pal["glow"][None, None] * glow[..., None]
     # nubes: campo anisotrópico (estiradas en X) con corte por altura
-    cl = cv2.resize(fbm(max(H // 26, 8), max(W // 4, 8), 2.7, seed + 3), (W, H), interpolation=cv2.INTER_CUBIC)
-    cl2 = cv2.resize(fbm(max(H // 44, 8), max(W // 6, 8), 2.2, seed + 4), (W, H), interpolation=cv2.INTER_CUBIC)
+    cl = cv2.resize(fbm(max(H // 5, 8), max(W // 28, 8), 2.7, seed + 3), (W, H), interpolation=cv2.INTER_CUBIC)
+    cl2 = cv2.resize(fbm(max(H // 8, 8), max(W // 46, 8), 2.2, seed + 4), (W, H), interpolation=cv2.INTER_CUBIC)
     dens = smoothstep(0.54, 0.66, 0.6 * cl + 0.4 * cl2)
     band = smoothstep(0.30, 0.38, yy / H) * (1 - smoothstep(hz / H - 0.14, hz / H - 0.02, yy / H))
     dens *= band

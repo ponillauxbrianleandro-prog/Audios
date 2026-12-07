@@ -73,15 +73,18 @@ def build(W, H, kind="night_neon", seed=4, horizon=0.50, sun_x=0.62):
         brick = (0.82 + 0.3 * fbm(H, W, 1.3, seed + 20)[..., None]) * np.ones((H, W, 3), np.float32)
         yy_, xx_ = np.mgrid[0:H, 0:W]
         courses = (((yy_ // 14) % 2) * 0.0 + (np.sin(yy_ * np.pi / 7) > 0.92) * 0.25).astype(np.float32)[..., None]
-        col = shade * brick * (1 - courses * 0.5)
+        streak = cv2.resize(fbm(max(H // 3, 8), max(W // 40, 8), 2.0, seed + 33), (W, H), interpolation=cv2.INTER_CUBIC)
+        col = shade * brick * (1 - courses * 0.5) * (0.78 + 0.45 * streak[..., None])
+        floors = ((np.arange(H)[:, None] % 54) < 3).astype(np.float32)[..., None]; col = col * (1 - 0.35 * floors)
         edge = np.clip(m - np.roll(m, 5 * side * -1, 1), 0, 1)
         col = col + P["edge"][None, None] * edge[..., None] * 0.55
         img = over(img, col, m)
         # ventanas del muro
         wm = np.zeros((H, W), np.float32)
-        for yv in range(top + 40, hz + int(H * 0.2), 74):
-            for xv in range(x0 + 26, x0 + wb - 40, 62):
-                if rng.random() < 0.55: wm[yv:yv + 40, xv:xv + 28] = rng.uniform(0.35, 1.0)
+        for yv in range(top + 40, hz + int(H * 0.2), 54):
+            row_on = rng.random() < 0.7
+            for xv in range(x0 + 22, x0 + wb - 30, 36):
+                if rng.random() < (0.6 if row_on else 0.12): wm[yv:yv + 28, xv:xv + 18] = rng.uniform(0.3, 1.0)
         wcol = np.where(rng.random((H, W, 1)) < 0.6, P["win_warm"][None, None], P["win_cool"][None, None])
         em = em * (1 - m[..., None]) + wcol * (wm * m)[..., None] * 1.6 + wcol * blur(wm * m, 8)[..., None] * 0.9
         if kind != "golden_lot":

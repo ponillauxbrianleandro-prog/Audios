@@ -1,0 +1,5 @@
+# Motor de voz (venv separado .venv-chatterbox, Python 3.11): Chatterbox multilingüe (MIT), CPU
+chatterbox-tts==0.1.7
+torch==2.6.0
+torchaudio==2.6.0
+setuptools<81
