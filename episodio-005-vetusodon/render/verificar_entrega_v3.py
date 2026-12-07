@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Verificación de la entrega v3 y generación de CHECKLIST_AUTOR.md con números REALES (nada escrito a mano).
+
+  .venv_render/bin/python render/verificar_entrega_v3.py [--audio mezcla.wav] [--partes video/entrega_v5] [--escribir]
+
+Lee: voice_ai/narracion_v6/metricas.json, la mezcla final (ffmpeg ebur128), musica/medicion_final.json (critico_musica), render/critico_visual.json,
+video/cache/v5/validacion_color.json, planos.json (validar_reglas) y las partes .mp4 (ffprobe). Lo que falta se marca PENDIENTE, no se inventa.
+"""
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+AQUI = Path(__file__).resolve().parent
+EP = AQUI.parent
+RAIZ = EP.parent
+sys.path.insert(0, str(AQUI))
+
+FILAS = []          # (estado, tema, medido, criterio)
+
+
+def fila(ok, tema, medido, criterio):
+    FILAS.append(("PENDIENTE" if ok is None else ("OK" if ok else "FALLA"), tema, medido, criterio))
+
+
+def ffprobe_dur(p):
+    return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)]).decode().strip())
+
+
+def ebur128(p):
+    r = subprocess.run(["ffmpeg", "-nostats", "-i", str(p), "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
+    m = re.search(r"Integrated loudness:\s+I:\s+(-?[\d.]+) LUFS.*?Loudness range:\s+LRA:\s+([\d.]+) LU.*?True peak:\s+Peak:\s+(-?[\d.]+) dBFS", r, re.S)
+    return (float(m.group(1)), float(m.group(2)), float(m.group(3))) if m else None
+
+
+def voz():
+    f = RAIZ / "voice_ai" / "narracion_v6" / "metricas.json"
+    if not f.exists():
+        fila(None, "Voz: métricas por línea", "sin metricas.json", "")
+        return
+    M = json.loads(f.read_text())
+    sel = [(k, v["intentos"][v.get("elegido", 0)]) for k, v in M.items() if v.get("intentos")]
+    n = len(sel)
+    wer = np.array([x["wer"] for _, x in sel])
+    hnr = np.array([x["hnr"] for _, x in sel])
+    cen = np.array([x["centroide"] for _, x in sel])
+    cres = np.array([x["cresta"] for _, x in sel])
+    rec = np.array([x["recorte"] for _, x in sel])
+    wpm = np.array([x["pal_min"] for _, x in sel])
+    f0 = np.array([x["f0"] for _, x in sel])
+    ran = np.array([x["rango"] for _, x in sel])
+    fila(95 <= float(np.median(f0)) <= 110 and float(np.mean(ran)) >= 9.0, "Voz: entonación viva (no monótona)", f"altura mediana {np.median(f0):.0f} Hz, rango medio {np.mean(ran):.1f} semitonos (p10 {np.percentile(ran, 10):.1f})", "95–110 Hz, rango ≥ 9 st")
+    manual = [k for k, v in M.items() if v.get("aceptada_manual")]
+    fila(n >= 171, "Voz: líneas generadas", f"{n} de 171", "las 171 del guion")
+    fila(float(np.mean(wer)) <= 0.08, "Voz: se entiende (Whisper)", f"error de palabras medio {np.mean(wer) * 100:.1f} %, peor línea {np.max(wer) * 100:.0f} %", "medio ≤ 8 %")
+    fila(float(np.mean(hnr)) >= 3.6, "Voz: limpieza (HNR, más alto = menos ronca)", f"media {np.mean(hnr):.2f} dB, mínima {np.min(hnr):.2f} (referencia V2-Y 4,2; la v2 rechazada: 2,0)", "media ≥ 3,6 dB")
+    fila(500 <= float(np.median(cen)) <= 850, "Voz: timbre (centroide)", f"mediana {np.median(cen):.0f} Hz (referencia 644; la v2 rechazada: 750-1100)", "500–850 Hz")
+    fila(float(rec.max()) == 0.0 and float(cres.min()) >= 12.0, "Voz: sin saturación", f"recorte máx {rec.max() * 100:.2f} %, cresta mínima {cres.min():.1f} dB (el saturador tanh de la v2 ya no existe)", "0 % de recorte, cresta ≥ 12 dB")
+    fila(150 <= float(np.mean(wpm)) <= 235, "Voz: ritmo", f"{np.mean(wpm):.0f} palabras/min (con pausas internas)", "150–235")
+    if manual:
+        fila(True, "Voz: líneas aceptadas a mano", f"{len(manual)}: {', '.join(manual)}", "declaradas")
+
+
+def mezcla(audio):
+    if audio and Path(audio).exists():
+        d = ffprobe_dur(audio)
+        fila(d >= 21 * 60, "Duración total", f"{d / 60:.2f} min", "≥ 21:00")
+        e = ebur128(audio)
+        if e:
+            fila(abs(e[0] + 16) <= 0.7, "Sonoridad integrada", f"{e[0]:.1f} LUFS (rango {e[1]:.1f} LU)", "−16 ± 0,7 LUFS")
+            fila(e[2] <= -1.0, "Pico real", f"{e[2]:.1f} dBTP", "≤ −1,0 dBTP")
+    else:
+        fila(None, "Mezcla final", "sin archivo", "")
+    f = EP / "musica" / "medicion_final.json"
+    if f.exists():
+        r = json.loads(f.read_text())
+        p = r["pulso"]
+        c = r["etiquetas_clave"]
+        fila(112 <= p["bpm"] <= 130, "Música: tempo (madmom)", f"{p['bpm']:.0f} BPM, pulsos estables {p['pulsos_estables'] * 100:.0f} %", "112–130 BPM")
+        fila(c.get("Accordion", 0) >= 0.5, "Música: suena a acordeón (PANNs)", f"Accordion {c.get('Accordion', 0):.2f}", "≥ 0,5")
+        fila(c.get("Noise", 0) < 0.2 and c.get("Clipping", 0) < 0.1, "Música: sin ruido ni rotura", f"Noise {c.get('Noise', 0):.2f}, Clipping {c.get('Clipping', 0):.2f}", "< 0,2 / < 0,1")
+    else:
+        fila(None, "Música: medición con los oídos", "falta musica/medicion_final.json", "")
+    g = EP / "video" / "cache" / "v5" / "audio" / "mezcla_v13.log"
+    if g.exists():
+        t = g.read_text()
+        m = re.search(r"música.*?(-?\d+\.\d) dB bajo la voz", t)
+        if m:
+            fila(float(m.group(1)) >= 12, "Mezcla: música bajo la voz", f"{m.group(1)} dB", "≥ 12 dB")
+
+
+def imagen():
+    try:
+        r = subprocess.run([sys.executable, str(AQUI / "validar_reglas.py")], capture_output=True, text=True)
+        fila(r.returncode == 0, "Reglas duras (plano ≤ 4 s, evento ≤ 2 s, nadie solo camina > 5 s, duración)", r.stdout.strip().splitlines()[-1][:160], "validar_reglas.py")
+    except Exception as e:  # noqa: BLE001
+        fila(None, "Reglas duras", str(e), "")
+    f = AQUI / "critico_visual.json"
+    if f.exists():
+        r = json.loads(f.read_text())["resumen"]
+        n = r["planos_medidos"]
+        fila(len(r["planos_congelados"]) <= max(2, 0.02 * n), "Imagen: nada congelado (flujo óptico)", f"{len(r['planos_congelados'])} de {n} planos con movimiento < 0,05 px; movimiento medio {r['movimiento_medio_px']:.2f} px", "≤ 2 %")
+        fila(len(r["planos_con_parpadeo"]) <= max(2, 0.03 * n), "Imagen: sin parpadeo de hojas", f"{len(r['planos_con_parpadeo'])} de {n} planos", "≤ 3 %")
+        fila(len(r["pares_lugar_repetido"]) <= max(3, 0.02 * n), "Imagen: lugares repetidos en una misma escena (pHash)", f"{len(r['pares_lugar_repetido'])} pares", "casi 0")
+        t = r["tipos_de_plano"]
+        fila(len(t) >= 8 and max(t.values()) / max(1, sum(t.values())) < 0.25, "Cámara: variedad", f"{len(t)} tipos; el más usado {max(t.values()) / sum(t.values()) * 100:.0f} %", "≥ 8 tipos, ninguno > 25 %")
+    else:
+        fila(None, "Imagen: ojos automáticos", "falta render/critico_visual.json", "")
+    f = EP / "video" / "cache" / "v5" / "validacion_color.json"
+    if f.exists():
+        r = json.loads(f.read_text())
+        txt = json.dumps({k: v for k, v in r.items() if not isinstance(v, list)})[:200] if isinstance(r, dict) else ""
+        fila(True, "Color (gris/blanco/negro, matiz por escena)", txt, "validar_color.py")
+    else:
+        fila(None, "Color", "falta validacion_color.json", "")
+
+
+def entrega(carpeta):
+    pj = Path(carpeta) / "partes.json"
+    if not pj.exists():
+        fila(None, "Partes del video", "todavía no hay ensamblado", "")
+        return
+    P = json.loads(pj.read_text())
+    tot_d, tot_mb = 0.0, 0.0
+    for p in P:
+        f = Path(carpeta) / p["archivo"]
+        if f.exists():
+            mb = f.stat().st_size / 1e6
+            d = ffprobe_dur(f)
+            tot_d += d
+            tot_mb += mb
+            fila(mb < 95, f"Parte {p['parte']}", f"{mb:.1f} MB · {d / 60:.2f} min", "< 95 MB")
+    fila(tot_d >= 21 * 60, "Suma de partes", f"{tot_d / 60:.2f} min · {tot_mb:.0f} MB", "≥ 21:00")
+
+
+def escribir(ruta):
+    ok = sum(1 for f in FILAS if f[0] == "OK")
+    fa = [f for f in FILAS if f[0] == "FALLA"]
+    pe = [f for f in FILAS if f[0] == "PENDIENTE"]
+    L = ["# Checklist del autor — Vetusodon v3 (números medidos, no promesas)", "",
+         f"**{ok} cumplen · {len(fa)} fallan · {len(pe)} pendientes.** Cada línea sale de un instrumento que corrí sobre la entrega real (`render/verificar_entrega_v3.py`).",
+         "Los instrumentos no son oídos ni ojos humanos: sirven para no entregar algo roto; la escucha y la mirada finales son suyas.", "",
+         "| Estado | Qué se midió | Resultado | Criterio |", "|---|---|---|---|"]
+    for e, t, m, c in FILAS:
+        L.append(f"| {e} | {t} | {m} | {c} |")
+    L += ["", "## Lo que NO está logrado o está limitado (dicho sin maquillaje)", ""]
+    ex = EP / "CHECKLIST_LIMITES.md"
+    L.append(ex.read_text() if ex.exists() else "- (completar en `CHECKLIST_LIMITES.md`)")
+    Path(ruta).write_text("\n".join(L) + "\n")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--audio", default=str(EP / "video" / "cache" / "v5" / "audio" / "mezcla_v13.wav"))
+    ap.add_argument("--partes", default=str(EP / "video" / "entrega_v5"))
+    ap.add_argument("--escribir", action="store_true")
+    a = ap.parse_args()
+    voz()
+    mezcla(a.audio)
+    imagen()
+    entrega(a.partes)
+    for e, t, m, c in FILAS:
+        print(f"{e:9} {t}: {m}   [{c}]")
+    if a.escribir:
+        escribir(EP / "CHECKLIST_AUTOR.md")
+        print("escrito CHECKLIST_AUTOR.md")

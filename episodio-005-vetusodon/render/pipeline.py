@@ -204,6 +204,23 @@ class Pipeline:
         return (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)
 
     # ------------------------------------------------------------------ tarjeta flotante (libreta/infografía sobre el paisaje vivo)
+    def _pagina_completa(self, pl, t):
+        """Vista de la página para la TARJETA: encuadra TODO lo que ya está escrito al final del plano (la cámara de la libreta a pantalla completa sigue solo lo que se
+        escribe y dejaba rótulos cortados contra el borde de la tarjeta)."""
+        import laminas
+        import hoja
+        L = laminas.lamina(self.escenas[pl["esc"]])
+        t_fin = pl["t_rel"] + pl["dur"]
+        act = [it for it in L.items if it["t0"] <= t_fin + 0.05]
+        cx, cy, z = hoja.PW / 2, hoja.PH / 2, 1.0
+        if act:
+            bb = np.array([it["_bb"] for it in act], np.float64)
+            x0, y0, x1, y1 = bb[:, 0].min(), bb[:, 1].min(), bb[:, 2].max(), bb[:, 3].max()
+            w, h = (x1 - x0) * 1.06 + 30, (y1 - y0) * 1.06 + 30
+            z = float(np.clip(min(hoja.PW / max(w, 1), hoja.PH / max(h, 1)), 1.0, 2.6))
+            cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        return L.frame(pl["t_rel"] + min(t, pl["dur"]), dict(cx=cx, cy=cy, z=z, rot=0.0), self.W, self.H)
+
     def _tarjeta(self, img, pl, t):
         """El contenido de la libreta/infografía de la escena va en una tarjeta de papel que entra deslizándose sobre el paisaje (ya no ocupa toda la pantalla)."""
         import laminas
@@ -211,8 +228,8 @@ class Pipeline:
         if laminas.lamina(esc) is None:
             return img
         t_esc = pl["t_rel"] + t
-        raw = self._libreta(pl, t)
-        cw = int(OW * 0.40)
+        raw = self._pagina_completa(pl, t)
+        cw = int(OW * 0.46)
         ch = int(cw * raw.shape[0] / raw.shape[1])
         raw = cv2.resize(raw, (cw, ch), interpolation=cv2.INTER_AREA)        # se reduce ANTES de etalonar: la tarjeta ocupa el 40 % del ancho (6 veces menos píxeles)
         g = CS.grade(raw, pl["paleta"], pl["luz"], pl["clima"], t=pl["t0"] + t, fuerza=FUERZA_LIB, norm=NORM_LIB)

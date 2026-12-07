@@ -47,10 +47,14 @@ class _B:
         r[18] = estilo
         self.rows.append(r)
 
-    def tri(self, a, b, c, rgb):
+    def tri(self, a, b, c, rgb, vcols=None):
+        """Triángulo de malla. `vcols` = 3 colores (uno por vértice) → sombreado Gouraud; sin él, color plano."""
         r = np.zeros(NP, np.float32)
         r[0] = 2
         r[1:4], r[4:7], r[7:10], r[10:13] = a, b, c, rgb
+        if vcols is not None:
+            r[13:22] = np.asarray(vcols, np.float32).reshape(9)
+            r[22] = 1.0
         self.rows.append(r)
 
     def cerrar(self):
@@ -433,7 +437,7 @@ def _roca(rng, d, escala=(0.5, 0.3, 0.4), n=14, col=(0.40, 0.34, 0.26), musgo=Fa
          (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
     V, F = _subdividir(V, F)
     V, F = _subdividir(V, F)
-    if escala[0] >= 0.5:                                   # rocas grandes (cerca de cámara): una subdivisión más → sin facetas
+    if escala[0] >= 0.5 or d >= 0.5:                       # rocas grandes o cercanas a la cámara: una subdivisión más → sin facetas
         V, F = _subdividir(V, F)
     rad = np.ones(len(V), np.float32)
     for amp, frec in ((0.20, 1.6), (0.10, 3.4), (0.045, 7.5)):
@@ -447,34 +451,29 @@ def _roca(rng, d, escala=(0.5, 0.3, 0.4), n=14, col=(0.40, 0.34, 0.26), musgo=Fa
     L /= np.linalg.norm(L)
     cen = np.array([0, escala[1] * 0.6, 0], np.float32)
     fase = rng.uniform(0, 6.28)
-    cols = []
+    # normales por vértice (promedio de las caras vecinas, ponderado por área): el sombreado sale del vértice y se interpola → sin facetas
+    Fa = np.array(F, np.int64)
+    fn = np.cross(V[Fa[:, 1]] - V[Fa[:, 0]], V[Fa[:, 2]] - V[Fa[:, 0]])
+    ctr_f = (V[Fa[:, 0]] + V[Fa[:, 1]] + V[Fa[:, 2]]) / 3
+    flip = (np.sum(fn * (ctr_f - cen), axis=1) < 0)
+    fn[flip] *= -1
+    vn = np.zeros_like(V)
+    for k in range(3):
+        np.add.at(vn, Fa[:, k], fn)
+    vn /= np.linalg.norm(vn, axis=1, keepdims=True) + 1e-9
+    sv = 0.50 + 0.62 * np.maximum(0.0, vn @ L)
+    sv *= 0.94 + 0.06 * np.sin(V[:, 1] / max(escala[1], 0.05) * 9.0 + fase)                  # estratos
+    ph3 = rng.uniform(0, 6.28, 3)
+    grano = 0.5 * np.sin(V[:, 0] * 23.0 / max(escala[0], 0.1) + ph3[0]) * np.sin(V[:, 2] * 19.0 / max(escala[2], 0.1) + ph3[1]) + 0.5 * np.sin(V[:, 1] * 31.0 + ph3[2])
+    sv *= 1.0 + 0.09 * grano                                                                  # mota de roca: variación suave de tono
+    vcol = np.clip(np.array(col, np.float32)[None, :] * sv[:, None], 0, 1)
+    if musgo:
+        k = np.clip((vn[:, 1] - 0.40) / 0.25, 0.0, 1.0)[:, None]
+        mus = np.clip(np.array([0.20, 0.38, 0.14], np.float32)[None, :] * (0.7 + 0.5 * sv[:, None]), 0, 1)
+        vcol = vcol * (1 - k) + mus * k
     for f in F:
-        a, bb, c = V[f[0]], V[f[1]], V[f[2]]
-        nrm = np.cross(bb - a, c - a)
-        nrm /= np.linalg.norm(nrm) + 1e-9
-        ctr = (a + bb + c) / 3
-        if nrm @ (ctr - cen) < 0:
-            nrm = -nrm
-        sh = 0.50 + 0.62 * max(0.0, float(nrm @ L)) + rng.normal(0, 0.020)
-        sh *= 0.93 + 0.07 * np.sin(ctr[1] / max(escala[1], 0.05) * 9.0 + fase)           # estratos
-        cc = np.clip(np.array(col, np.float32) * sh, 0, 1)
-        if musgo and nrm[1] > 0.40:
-            k = min(1.0, (nrm[1] - 0.40) / 0.25)
-            mus = np.clip(np.array([0.20, 0.38, 0.14], np.float32) * (0.7 + 0.5 * sh), 0, 1)
-            cc = cc * (1 - k) + mus * k
-        cols.append(cc)
-    cols = np.array(cols, np.float32)
-    # sombreado suave: el color de cada cara se promedia con el de las caras que comparten vértices (pseudo-Gouraud), así no se ven las caras
-    vc = np.zeros((len(V), 3), np.float32)
-    vn = np.zeros(len(V), np.float32)
-    for fi, f in enumerate(F):
-        for vi in f:
-            vc[vi] += cols[fi]
-            vn[vi] += 1.0
-    vc /= np.maximum(vn, 1.0)[:, None]
-    for fi, f in enumerate(F):
-        cc = 0.35 * cols[fi] + 0.65 * (vc[f[0]] + vc[f[1]] + vc[f[2]]) / 3.0
-        b.tri(V[f[0]], V[f[1]], V[f[2]], np.clip(cc, 0, 1))
+        cc = (vcol[f[0]] + vcol[f[1]] + vcol[f[2]]) / 3.0
+        b.tri(V[f[0]], V[f[1]], V[f[2]], np.clip(cc, 0, 1), np.clip(vcol[list(f)], 0, 1))
     return b
 
 
@@ -812,5 +811,9 @@ def dibujar(fb, cam, luz, viento, push, npush, inst, tab, PR, t, tint_g):
                 if bad:
                     continue
                 kk = (luz[7] + 0.5 * luz[6])
-                R.tri(fb, uu[0], vv[0], uu[1], vv[1], uu[2], vv[2], PR[q, 10] * kk * tr, PR[q, 11] * kk * tg, PR[q, 12] * kk * tb,
-                      PR[q, 10] * kk * tr, PR[q, 11] * kk * tg, PR[q, 12] * kk * tb, PR[q, 10] * kk * tr, PR[q, 11] * kk * tg, PR[q, 12] * kk * tb, al, 0)
+                if PR[q, 22] > 0.5:                                   # color por vértice (rocas suaves)
+                    R.tri(fb, uu[0], vv[0], uu[1], vv[1], uu[2], vv[2], PR[q, 13] * kk * tr, PR[q, 14] * kk * tg, PR[q, 15] * kk * tb,
+                          PR[q, 16] * kk * tr, PR[q, 17] * kk * tg, PR[q, 18] * kk * tb, PR[q, 19] * kk * tr, PR[q, 20] * kk * tg, PR[q, 21] * kk * tb, al, 0)
+                else:
+                    R.tri(fb, uu[0], vv[0], uu[1], vv[1], uu[2], vv[2], PR[q, 10] * kk * tr, PR[q, 11] * kk * tg, PR[q, 12] * kk * tb,
+                          PR[q, 10] * kk * tr, PR[q, 11] * kk * tg, PR[q, 12] * kk * tb, PR[q, 10] * kk * tr, PR[q, 11] * kk * tg, PR[q, 12] * kk * tb, al, 0)

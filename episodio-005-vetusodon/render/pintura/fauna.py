@@ -63,6 +63,30 @@ def tubo(centros, a, b, up=(0, 1, 0)):
     return dict(C=C, T=T, U=U, L=_norm(L), A=np.asarray(a, float), B=np.asarray(b, float))
 
 
+def _con_tapas(pts, a, b, ini=False, fin=False):
+    """Cierra los extremos de un tubo con un hemisferio de 3 estaciones: sin esto el cuello y la nuca terminan en un disco plano (una banda oscura sin pelo que
+    se ve de lado) y el animal parece articulado como un robot. Las estaciones nuevas también llevan pelo."""
+    pts, a, b = np.asarray(pts, float), np.asarray(a, float), np.asarray(b, float)
+    ph = np.radians([84.0, 62.0, 32.0])                       # del más lejano (radio casi 0) al más cercano al tubo
+    if ini:
+        t = pts[0] - pts[1]
+        t = t / np.linalg.norm(t)
+        r = 0.5 * (a[0] + b[0])
+        ex = np.array([pts[0] + t * r * np.sin(p) for p in ph])
+        pts = np.vstack([ex, pts])
+        a = np.concatenate([a[0] * np.cos(ph), a])
+        b = np.concatenate([b[0] * np.cos(ph), b])
+    if fin:
+        t = pts[-1] - pts[-2]
+        t = t / np.linalg.norm(t)
+        r = 0.5 * (a[-1] + b[-1])
+        ex = np.array([pts[-1] + t * r * np.sin(p) for p in ph[::-1]])
+        pts = np.vstack([pts, ex])
+        a = np.concatenate([a, a[-1] * np.cos(ph[::-1])])
+        b = np.concatenate([b, b[-1] * np.cos(ph[::-1])])
+    return pts, a, b
+
+
 def _a32(d):
     return {k: np.ascontiguousarray(v, np.float64) for k, v in d.items()}
 
@@ -424,6 +448,8 @@ class Animal:
                 out[k] = v
                 continue
             pts_, a_, b_, up_ = v
+            if k in ("espina", "cabeza"):
+                pts_, a_, b_ = _con_tapas(pts_, a_, b_, ini=(k == "cabeza"), fin=(k == "espina"))
             out[k] = tubo(pts_, a_, b_, up_)
         # patas
         sp_ = out["espina"]

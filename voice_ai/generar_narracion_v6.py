@@ -208,6 +208,19 @@ class Locutor:
         from chatterbox.mtl_tts import ChatterboxMultilingualTTS
         from faster_whisper import WhisperModel
         self.tts = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
+        if os.environ.get("NARR_FP32", "0") != "1":
+            # La CPU tiene AMX/AVX512-bf16: el decodificador autorregresivo (T3) en bfloat16 corre ~18 veces más rápido (0,1 s/token contra 1,7 s en fp32)
+            # con las mismas métricas de calidad (probado en la línea 10_3: WER 0, HNR 4,07). El vocoder (S3Gen) queda en fp32.
+            t3 = self.tts.t3
+            t3.to(torch.bfloat16)
+            orig = t3.inference
+
+            def inf(*a, **k):
+                tc = k.get("t3_cond")
+                if tc is not None:
+                    k["t3_cond"] = tc.to(dtype=torch.bfloat16)
+                return orig(*a, **k)
+            t3.inference = inf
         self.asr = WhisperModel("large-v3", device="cpu", compute_type="int8", cpu_threads=max(1, hilos - 1))
 
     def generar(self, linea, intento):

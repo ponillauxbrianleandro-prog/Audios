@@ -1,43 +1,39 @@
-# HANDOFF · Documental Vetusodon v5 (rediseño) — estado y cómo retomar
+# HANDOFF · Documental Vetusodon — v3 (rehacer completo) — estado y cómo retomar
 
-Rama de trabajo: `claude/vetusodont-documentary-redesign-4iv0bj` (partió de `ccr-f39b9549-g46tbu`). Leer primero este archivo, después `episodio-005-vetusodon/guion_v4.md`.
+Rama de trabajo: `claude/vetusodont-documentary-redesign-4iv0bj` (sin PR). Leer primero este archivo; el plan aprobado está en `/root/.claude/plans/compressed-seeking-wadler.md`.
 
 ## Preferencias del autor (respetar)
 - Mantener siempre el modo plan activo antes de implementar.
-- Voz **grave y profunda**, humana, rioplatense; no usar Qwen3-TTS, F5-TTS ni el «humanizador» viejo.
-- Entrega: grabación final en **4–5 partes < 95 MB** (≈ 300–400 MB en total) + `unir.sh` + `.srt` aparte (no quemado). Se envían al chat con SendUserFile (el autor no lee el repo). Nunca objetos sueltos.
-- Duración ≥ 21:00, 1080p/24. Reglas duras: ningún plano > 4 s, evento nuevo ≤ ~2 s, ningún animal «solo caminando» > 5 s, un color dominante por escena.
+- Entrega única al final, **en el chat con SendUserFile** (el autor no lee código ni el repositorio), en español, con declaración honesta de lo no logrado.
+- Partes **< 95 MB** (tope práctico 92) + `unir.sh/.bat` + `.srt` aparte (no quemado). Duración ≥ 21:00, 1080p/24, sonoridad final −16 LUFS (pico ≤ −1,5 dBFS).
+- Reglas duras: ningún plano > 4 s (la intro: cada uno de sus cortes ≤ 4 s), evento nuevo ≤ ~2 s, ningún animal «solo camina» > 5 s, campana/ladrido ≥ 1,2 s entre sí, un color dominante por escena (sin gris/blanco/negro), solo fauna y flora del Pérmico (nada de aves, tampoco en el sonido), marco de diario solo en las animaciones de la mascota, el final del guion no se toca, frase genérica «mirá otros videos», Vetusodon no es el ancestro.
+- Voz humana (no «pollo en la garganta», sin saturar), música de tango con acordeón/bandoneón, ritmo y **más baja que la voz**, sonidos de fondo audibles, video dinámico, pelaje con hebras que se mueven, plantas vivas y densas, cámara variada, mascota con volumen/textura del libro, científicos con cuerpo y habitación a pantalla completa.
+- Sin IA generativa de imágenes ni de sonido. No incluir datos personales del autor en pedidos externos.
 
-## Qué hay (todo en `episodio-005-vetusodon/`)
+## Qué hay (todo en `episodio-005-vetusodon/` salvo la voz)
 | Pieza | Archivo |
 |---|---|
-| Guion v4 (47 escenas, 154 líneas, datos verificados) | `guion_v4.md`, `fuentes.md` (adendas v4/v5), `estilo_narrador.md` |
-| Línea de tiempo con duraciones reales de voz | `render/tiempos_v4.py` → `render/planos.json` (558 planos, 25,0 min) |
-| Motor: paisaje 2.5D, libreta, intro, gag, hotel, identidad (marco de diario, papel rasgado, pasar página) | `render/pipeline.py` (+ `engine/world/capas/escenario/cuaderno/laminas/intro/hotel/identidad/gradiente`) |
-| Mascota v5 (libro gordo con pata de oso, patas negras) | `render/personajes/mascota_v5.py` |
-| Gag de suscripción (19 s, superpuesto en la escena 24) | `render/gag_v5.py` (`--check` valida contacto/campana/ladrido) |
-| Científicos (caricaturas) + busto/hotel; narrador humano (asset, no se usa) | `render/personajes/cientificos.py`, `assets/personajes/NARRADOR.md` |
-| Cameos de la mascota (≤ 4 s, 5 escenas) | `render/cameos.py` (`--check`) |
-| Voz | `voice_ai/generar_narracion_v4.py` (Kokoro em_alex → Seed-VC F0, −3,5 st), salida `voice_ai/narracion/linea/<id>.wav` |
-| Música | `musica/tango_v9.py` (tango original), stems `musica/wav_full/` (no versionado), `musica/forma.json` |
-| SFX | procedurales: `sfx/foley_v5.py` + `render/mezcla_v11.py` |
-| Mezcla final −16 LUFS | `render/mezcla_v11.py` → `video/audio/vetusodon_v11.wav` |
-| Render por planos (reanudable) | `render/render_planos.py` → `video/cache/v5/shots/shot_NNNN.mkv` |
-| QA de encuadre (¿se ve el animal?) | `render/qa_visibilidad.py` |
-| Ensamblado en partes + `unir.sh` + SRT | `render/ensamblar_v5.py`, `render/srt_v5.py` → `video/entrega_v5/` |
-| Reglas duras sobre los planos | `render/validar_reglas.py` |
-| Créditos/licencias | `creditos.md` |
+| Herramientas probadas | `HERRAMIENTAS.md` |
+| Guion v6 (intro de ráfaga ≈ 17 s, 171 líneas) | `guion_v6.md` (+ `voice_ai/guion_lineas.py`) |
+| Voz (Chatterbox multilingüe clonando V2-Y + bucle de «oídos») | `voice_ai/generar_narracion_v6.py` → `voice_ai/narracion_v6/linea/*.wav`, `metricas.json`, `durs_v6.json`; crítico `voice_ai/critico_voz.py` |
+| Línea de tiempo | `render/tiempos_v4.py` (duraciones de `durs_v6.json`; las que faltan, estimadas) → `render/tomas.py` → `render/planos.json` |
+| Motor de pintura por código (cámara 3D real, flora procedural, animal con hebras, locomoción, comportamientos) | `render/pintura/` (`escena.py`, `flora.py`, `fauna.py`, `pelo.py`, `locomocion.py`, `comportamientos.py`, `tomas_nuevas.py`, `mascota_proc.py`, …), `render/world.py`, `render/biomes.py` |
+| Etalonaje (rampas OKLab por escena, sin gris/blanco/negro) | `render/color_script.py` |
+| Intro de ráfaga, hotel de científicos, gag | `render/intro_libro.py`, `render/hotel.py`, `render/gag_v5.py` |
+| Render por planos (reanudable) | `render/render_planos.py` → `video/cache/v5/shots/shot_NNNN.mkv`; `render/estable.py` calcula el prefijo con narración ya terminada y lanza el render |
+| Música | `musica/tango_v11.py` (122 BPM), `musica/critico_musica.py` (oídos: madmom + PANNs) |
+| Mezcla | `render/exportar_motor.py` → `render/eventos_motor.json` (apoyos/olfateos del motor) → `render/mezcla_v13.py` (voz −17 LUFS, música −16 dB bajo la voz, ambientes reales CC0, foley sincronizado, limitador propio) |
+| Ensamblado | `render/ensamblar_v5.py` (`--audio`, `--partes`, `--total-mb`, `--tope-mb 92`, `--verificar`) → `video/entrega_v5/` |
+| Verificación | `render/validar_reglas.py`, `render/validar_color.py`, `render/critico_visual.py` (flujo óptico, parpadeo, lugares repetidos, variedad de cámara), `render/verificar_entrega_v3.py --escribir` → `CHECKLIST_AUTOR.md` |
 
-## Estado actual (v2: rediseño total) — ENTREGA FINAL LISTA
-La entrega v5 (25:00) fue rechazada; se rehizo TODO (plan aprobado: `/root/.claude/plans/compressed-seeking-wadler.md`; exigencias punto por punto con resultados medidos: `episodio-005-vetusodon/CHECKLIST_AUTOR.md`).
-- ✔ Herramientas (`HERRAMIENTAS.md`), guion v5 (`guion_v5.md`, 176 líneas), narración completa (Kokoro+Praat → Seed-VC), color script de 3 roles (`render/color_script.py`), intro/final en colores del libro, sin marco de diario fuera de la mascota, criatura 3D (`render/criatura_3d*.py`), científicos 3D, mascota 3D, tango v10 + SFX CC0 (`render/mezcla_v12.py`).
-- ✔ Render de los 614 planos (27,42 min, 1080p/24) con la criatura 3D en paisaje/gag/intro; ensamblado en **6 partes** (80–90 MB, total 515 MB) → `video/entrega_v5/` (`vetusodon_parte1..6.mp4`, `unir.sh/.bat`, `vetusodon.srt` y un `.srt` por parte). Los mp4 no se versionan (`.gitignore`).
-- ✔ Verificado sobre las partes finales: 27:25 · −16,0 LUFS / pico −1,5 dBFS · 1.646 cuadros de color (gris medio 0,0005; 1 cuadro apenas sobre el límite de blanco: mapa crema de Sudáfrica) · `validar_reglas.py` OK · `unir.sh` probado · comparación con referencias (`render/comparar_referencias.py`, ΔE 4,3–6,6).
-- ⚠ No logrado del todo (declarado al autor): voz (ECAPA 0,79 vs ≥ 0,80; F0 mediano ~109 Hz vs 93–102; WER 0,095 vs ≤ 0,05 en la muestra de 17 líneas); escena violeta más oscura que los cerezos de referencia; amarillo menor que en la referencia ámbar/ocre; ladridos del gag a 0,6 s entre sí (campana↔ladrido ≥ 3,1 s); cielos coral-rosados en rojo/ceniza; pelo en hebras solo se aprecia en primeros planos.
-- Si hay que rehacer algo: todo es reanudable. Render por planos: `render/render_planos.py` (+ `criatura_3d_cola.py producir` para los sprites 3D, ver `render/producir_ciclico*.sh`); audio: `render/mezcla_v12.py`; ensamblado: `render/ensamblar_v5.py --audio ../video/cache/v5/audio/mezcla_v12.wav --partes 6 --total-mb 520 --preset medium --filtro hqdn3d=0.6:0.6:2:2`.
-- Ramas/commits: solo `claude/vetusodont-documentary-redesign-4iv0bj`, sin PR; los mensajes de commit terminan con las líneas de atribución de sesión.
+## Cómo retomar (todo es reanudable)
+1. Narración: `cd voice_ai && .venv_tts2/bin/python generar_narracion_v6.py --intentos 3 --hilos 3` (salta las líneas con `ok: true`). Usa ≈ 8–10 GB: no correr a la vez render con más de 2 procesos ni `exportar_motor.py`.
+2. Línea de tiempo: `.venv_render/bin/python episodio-005-vetusodon/render/tomas.py` y `validar_reglas.py`.
+3. Render: `render/estable.py --lanzar` (solo escenas ya narradas) o `render_planos.py --workers 4 --nice 19 [--solo a-b]` (para rehacer un plano, borrar su `.mkv`).
+4. Audio: `exportar_motor.py` (≈ 7 min) → `mezcla_v13.py` (−16 LUFS) → `musica/critico_musica.py` sobre un tramo con los oídos (`voice_ai/.venv_ears`).
+5. Entrega: `ensamblar_v5.py --audio … --partes 6 --total-mb … --tope-mb 92` → `verificar_entrega_v3.py --escribir`.
 
-## Decisiones abiertas / avisos para el autor
-- La música de referencia no llegó como archivo (solo la voz V2-Y); el tango v10 es original, inspirado en la sensación del tango de referencia del repositorio.
-- Los rostros de los científicos son caricaturas 3D realistas, no retratos; el Vetusodon con pelaje es una reconstrucción hipotética (la piel fósil no existe).
-- Antes de publicar: cotejar PDF completo de Abdala et al. 2019, área de la provincia de Buenos Aires y autores de PNAS 2021 (`fuentes.md`).
+## Estado al escribir esto (v3 en curso)
+- ✔ Herramientas, guion v6, motor de pintura por código, intro, etalonaje, mezcla v13 con ambientes reales, planificador/validadores, «ojos» visuales.
+- ⏳ Narración completa (se genera línea por línea con control de calidad), render completo de ≈ 38 mil cuadros, mezcla final, ensamblado y verificación final.
+- Límites ya conocidos (se declaran al autor): umbral de limpieza de voz relajado a HNR ≥ 3,1 dB por línea (media medida ≈ 4,2 como la referencia) y 5 líneas aceptadas a mano; los «oídos» son medidores, no personas; muestras reales de instrumentos (VCSL) no se pudieron obtener (red limitada): el acordeón sale de SoundFonts MuseScore/FluidR3 (PANNs «Accordion» ≈ 0,9); pulido visual pendiente (paredes de troncos en grúas bajas, algunas rocas, suelo a contraluz).
