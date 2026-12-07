@@ -1,0 +1,15 @@
+# Arte / render por código (CPU)
+numpy
+scipy
+scikit-image
+scikit-learn
+opencv-contrib-python-headless
+pillow
+numba
+skia-python
+shapely
+svgpathtools
+opensimplex
+colour-science
+fonttools
+imageio

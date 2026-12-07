@@ -1,0 +1,9 @@
+# Modelos de escucha/análisis (torch CPU se instala aparte, ver bootstrap.sh)
+faster-whisper
+silero-vad
+torchcrepe
+demucs
+open_clip_torch
+lpips
+huggingface_hub
+transformers

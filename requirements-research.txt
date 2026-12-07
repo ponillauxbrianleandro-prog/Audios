@@ -1,0 +1,8 @@
+# Investigación y referencias
+yt-dlp
+youtube-transcript-api
+musicbrainzngs
+pyacoustid
+requests
+beautifulsoup4
+lxml

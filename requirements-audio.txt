@@ -1,0 +1,12 @@
+# Audio: escuchar, medir, modificar, mezclar
+soundfile
+librosa
+praat-parselmouth
+pyworld
+pyloudnorm
+noisereduce
+pedalboard
+pydub
+resampy
+pretty_midi
+mido

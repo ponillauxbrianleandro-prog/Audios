@@ -1,1 +1,10 @@
 __pycache__/
+*.pyc
+.venv/
+.venv-*/
+models/
+cache/
+frames/
+tmp/
+*.npy
+*.npz

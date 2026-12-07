@@ -1,0 +1,2 @@
+# repo_id  [archivo opcional]   -> se descargan a models/hf (HF_HOME) con tools/fetch_models.py
+Systran/faster-whisper-small
