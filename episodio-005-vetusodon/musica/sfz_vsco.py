@@ -79,7 +79,36 @@ def generar(nombre, carpeta, ataque, relaj, vol):
     return len(notas), nl, min(notas), max(notas)
 
 
+PERC = RAIZ / "ext" / "VSCO-2-CE" / "Percussion"
+
+
+def generar_perc(nombre="vsco_perc"):
+    """Percusión de VSCO-2-CE (CC0): tecla 36 = bombo (7 capas de velocidad), 38 = güiro golpe (2 round-robin), 39 = güiro rápido (rasgado), 40 = güiro medio,
+    41 = güiro lento, 43 = conga grave (3 capas). Relajación corta: la duración de cada golpe la manda la nota MIDI."""
+    L = ["// generado por sfz_vsco.py desde VSCO-2-CE (CC0) — Percussion", "<control>", "default_path=%s/" % PERC.as_posix(), "<global>", "ampeg_attack=0.001", "ampeg_release=0.10",
+         "loop_mode=no_loop", ""]
+    cortes = [(1, 18), (19, 36), (37, 54), (55, 72), (73, 90), (91, 108), (109, 127)]
+    for i, (lo, hi) in enumerate(cortes):
+        for rr in (1, 2):
+            f = PERC / ("BDrumNewhit_v%d_rr%d_Sum.wav" % (i + 1, rr))
+            if f.exists():
+                L += ["<region>", "sample=%s" % f.name, "lokey=36 hikey=36 pitch_keycenter=36", "lovel=%d hivel=%d" % (lo, hi), "seq_length=2 seq_position=%d" % rr, "ampeg_release=0.35", ""]
+    for rr in (1, 2):
+        L += ["<region>", "sample=Guiro-Hit_v1_rr%d_Sum.wav" % rr, "lokey=38 hikey=38 pitch_keycenter=38", "seq_length=2 seq_position=%d" % rr, "ampeg_release=0.06", ""]
+    for tecla, arch in ((39, "Guiro-Fast_v1_Sum.wav"), (40, "Guiro-M_v1_Sum.wav"), (41, "Guiro-Slow_v1_Sum.wav")):
+        L += ["<region>", "sample=%s" % arch, "lokey=%d hikey=%d pitch_keycenter=%d" % (tecla, tecla, tecla), "ampeg_release=0.12", ""]
+    for i, (lo, hi) in enumerate([(1, 50), (51, 90), (91, 127)]):
+        for rr in (1, 2):
+            f = PERC / ("Conga-HitN_v%d_rr%d_Sum.wav" % (i + 1, rr))
+            if f.exists():
+                L += ["<region>", "sample=%s" % f.name, "lokey=43 hikey=43 pitch_keycenter=43", "lovel=%d hivel=%d" % (lo, hi), "seq_length=2 seq_position=%d" % rr, "ampeg_release=0.15", ""]
+    SALIDA.mkdir(exist_ok=True)
+    (SALIDA / (nombre + ".sfz")).write_text("\n".join(L))
+
+
 if __name__ == "__main__":
     for nombre, (carpeta, a, r, v) in INSTRUMENTOS.items():
         n, nl, lo, hi = generar(nombre, carpeta, a, r, v)
         print("%-22s %2d notas, %d capas de velocidad, notas MIDI %d–%d" % (nombre, n, nl, lo, hi))
+    generar_perc()
+    print("vsco_perc: bombo(36) güiro(38-41) conga(43)")

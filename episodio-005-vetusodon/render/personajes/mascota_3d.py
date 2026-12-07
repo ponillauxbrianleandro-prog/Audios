@@ -43,6 +43,8 @@ SOBRE = 0.028                  # cuánto sobresale la tapa del bloque
 LABIO = 0.009                  # cuánto se levanta el borde de la tapa (labio)
 ONDA = 0.010                   # alabeo suave de las tapas
 GAP = 0.004
+N_HOJAS = 54                   # v2: el bloque es una PILA de hojas individuales (cada una un anillo fino que asoma del canto), no una pared lisa
+HOJA_LLENA = 0.74              # fracción del hueco entre hojas que ocupa el papel (el resto es sombra entre hojas)
 AW = 0.032                      # flexión en S de TODO el libro (tapas, hojas y lomo se doblan juntos, como en el boceto)
 RC = 0.045                     # radio de las esquinas
 LEG1, LEG2 = 0.250, 0.250      # muslo y pantorrilla: alcance 0,50 m, siempre mayor que la distancia cadera-pie
@@ -72,7 +74,7 @@ POSE0 = dict(
     ojo_esc=1.0,                    # tamaño de los ojos (1 = normal, 1.3 = asustada/contenta)
 )
 
-C = dict(burdeos=(122, 28, 44), burdeos_osc=(70, 16, 32), crema=(214, 204, 184), laton=(214, 160, 52), oliva=(150, 140, 46),
+C = dict(burdeos=(122, 28, 44), burdeos_osc=(70, 16, 32), crema=(196, 192, 184), laton=(214, 160, 52), oliva=(150, 140, 46),
          negro=(9, 7, 11), lomo=(66, 52, 50), guarda=(176, 168, 118))
 
 
@@ -213,6 +215,69 @@ def _pared(pts, bom_i, nv=34, nombre="pared", expo=0.7):
     return _malla(nombre, V, F, UV, True, 70.0)
 
 
+def _ruido_1d(s, rng, n_ondas=5, f0=2.5, f1=14.0):
+    """Ruido periódico suave en el perímetro (s en 0..1): suma de senos con fases al azar; valores ≈ −1..1."""
+    out = np.zeros_like(s)
+    for _ in range(n_ondas):
+        f = float(rng.uniform(f0, f1))
+        out += np.sin(2 * math.pi * round(f) * s + rng.uniform(0, 2 * math.pi)) * rng.uniform(0.4, 1.0)
+    return out / (0.55 * n_ondas)
+
+
+def hojas_apiladas(pts, n_hojas=N_HOJAS, semilla=11):
+    """PILA DE HOJAS. Cada hoja es un anillo fino (pared exterior + cara de arriba + cara de abajo) que asoma del canto con SU PROPIO desborde:
+    la panza (más en las hojas del medio), una onda que cambia despacio de una hoja a la siguiente (como el canto alabeado de un libro mojado: foto Water_damaged_book),
+    borde irregular de unos milímetros y algunas hojas «sueltas» que sobresalen de golpe. Entre hoja y hoja queda una rendija oscura (el núcleo).
+    Devuelve (objeto, n_vértices). Color de cada hoja por atributo de vértice «cap» (gris-blanco, como el boceto)."""
+    rng = np.random.RandomState(semilla)
+    n = len(pts)
+    x, y, nx, ny = pts[:, 0], pts[:, 1], pts[:, 2], pts[:, 3]
+    zt = _espesor(np.clip(x, -HX, HX), np.clip(y, -HY, HY))
+    flex = _flex(x, y)
+    d = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(x), np.diff(y)))])
+    sp = d / d[-1]                                                     # 0..1 a lo largo del recorrido
+    # los extremos (donde empieza el lomo) bajan a desborde 0 para no cortar de golpe contra la pared del lomo
+    afilar = np.clip(np.minimum(sp, 1 - sp) / 0.045, 0, 1) ** 0.8
+    V, F, T = [], [], []
+    sueltas = {int(k): (float(rng.uniform(0.014, 0.042)), float(rng.uniform(0.05, 0.20)), float(rng.uniform(0.1, 0.9))) for k in rng.choice(np.arange(5, n_hojas - 5), size=13, replace=False)}
+    fase0 = rng.uniform(0, 2 * math.pi)
+    deriva = 0.0
+    for k in range(n_hojas):
+        t = (k + 0.5) / n_hojas                                        # 0 abajo … 1 arriba
+        zc = (-1 + 2 * t) * zt + flex
+        h = 2 * zt / n_hojas * HOJA_LLENA
+        perfil = math.sin(math.pi * t) ** 0.62                         # las hojas del medio asoman más (panza); las de las puntas casi al ras
+        deriva += rng.normal(0, 0.16)                                  # la fase de la onda cambia despacio entre hojas vecinas → ondas coherentes
+        onda = 0.5 + 0.5 * np.sin(2 * math.pi * 6 * sp + fase0 + deriva)
+        onda2 = 0.5 + 0.5 * np.sin(2 * math.pi * 11 * sp + 2 * fase0 - 0.7 * deriva)
+        borde = _ruido_1d(sp, rng, 5, 6.0, 40.0) * 0.0016            # borde irregular de la hoja (±1,6 mm)
+        grande = _ruido_1d(sp, rng, 3, 2.0, 9.0) * 0.004               # desborde propio de la hoja
+        o = BOM * (0.42 + 0.40 * onda + 0.18 * onda2) * (0.55 + 0.45 * perfil) * (0.55 + 0.45 * perfil) + grande * perfil + borde
+        if k in sueltas:
+            amp, ancho, centro = sueltas[k]
+            dd = np.minimum(np.abs(sp - centro), 1 - np.abs(sp - centro))
+            o = o + amp * np.exp(-(dd / ancho) ** 2) * (0.7 + 0.3 * math.sin(math.pi * t))
+        o = np.clip(o, 0.002, None) * afilar
+        tono = float(np.clip(rng.normal(0.80, 0.05), 0.66, 0.92))         # gris-blanco: cada hoja con su luminosidad (distingue las hojas entre sí)
+        i0 = len(V)
+        for fila, (off, dz) in enumerate(((o, +h / 2), (o, -h / 2), (-0.010, +h / 2), (-0.010, -h / 2))):       # ext. arriba, ext. abajo, int. arriba, int. abajo
+            off = np.broadcast_to(off, (n,))
+            dz = np.broadcast_to(dz, (n,))
+            for i in range(n):
+                V.append((x[i] + nx[i] * off[i], y[i] + ny[i] * off[i], zc[i] + dz[i]))
+                T.append(tono * (0.97 if fila >= 2 else 1.0))
+        a = lambda fila, i: i0 + fila * n + i
+        for i in range(n - 1):
+            F.append((a(0, i), a(1, i), a(1, i + 1), a(0, i + 1)))        # pared exterior
+            F.append((a(2, i), a(0, i), a(0, i + 1), a(2, i + 1)))        # cara de arriba (la que se ve cuando la hoja de abajo asoma más)
+            F.append((a(1, i), a(3, i), a(3, i + 1), a(1, i + 1)))        # cara de abajo
+    ob = _malla("hojas", V, F, None, True, 35.0)
+    ca = ob.data.color_attributes.new("cap", "FLOAT_COLOR", "POINT")
+    for i, tn in enumerate(T):
+        ca.data[i].color = (tn, tn, tn, 1.0)
+    return ob, len(V)
+
+
 def panza():
     """Devuelve (paginas, lomo, cara_superior): el bloque de hojas en tres piezas con su material cada una."""
     pts = _lazo(HX, HY, RC)
@@ -226,8 +291,10 @@ def panza():
     i0 = int(np.argmax(~en_lomo))
     i1 = len(en_lomo) - int(np.argmax(~en_lomo[::-1]))
     lomo = _pared(pts[: i0 + 1], bom_i[: i0 + 1], 26, "lomo_a", 0.6)
-    paginas = _pared(pts[i0: i1 + 1], bom_i[i0: i1 + 1], 40, "paginas", 0.7)
+    paginas = _pared(pts[i0: i1 + 1], bom_i[i0: i1 + 1] * 0.0 + 0.002, 40, "paginas", 0.7)     # v2: núcleo oscuro hundido; lo que se ve son las hojas (hojas_apiladas)
     lomo_b = _pared(pts[i1 - 1:], bom_i[i1 - 1:], 26, "lomo_b", 0.6)
+    global HOJAS_OBJ
+    HOJAS_OBJ, _nv = hojas_apiladas(pts[i0: i1 + 1])
     # cara superior de la panza (se ve al abrir la tapa)
     nu, nv = 70, 50
     us, vs = np.linspace(-1, 1, nu), np.linspace(-1, 1, nv)
@@ -403,13 +470,55 @@ def _mat_paginas(perfil):
     return m
 
 
+def _mat_nucleo():
+    """Rendija entre hojas: papel en sombra (gris cálido oscuro) — es lo que dibuja las líneas entre una hoja y la siguiente."""
+    return _mat_simple("nucleo", (58, 52, 46), rug=0.95)
+
+
+def _mat_hojas():
+    """Hoja de papel gris-blanco: color por hoja (atributo «cap»), poca brillantez, algo de translucidez y fibras finas en relieve."""
+    m = bpy.data.materials.new("hojas")
+    m.use_nodes = True
+    nt = m.node_tree
+    b = _bsdf(nt)
+    b.inputs["Roughness"].default_value = 0.88
+    _poner(b, "Specular IOR Level", 0.22)
+    _poner(b, "Subsurface Weight", 0.06)
+    _poner(b, "Subsurface Radius", (0.6, 0.5, 0.4))
+    at = _nodo(nt, "ShaderNodeVertexColor")
+    at.layer_name = "cap"
+    tint = _nodo(nt, "ShaderNodeRGB")
+    tint.outputs[0].default_value = (0.64, 0.62, 0.58, 1.0)                  # gris-blanco levemente cálido (boceto): el atributo «cap» lo oscurece hoja por hoja
+    mez = _nodo(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
+    mez.inputs["Factor"].default_value = 1.0
+    nt.links.new(tint.outputs[0], mez.inputs["A"])
+    nt.links.new(at.outputs["Color"], mez.inputs["B"])
+    co = _nodo(nt, "ShaderNodeTexCoord")
+    fib = _nodo(nt, "ShaderNodeTexNoise")
+    fib.inputs["Scale"].default_value = 260.0
+    fib.inputs["Detail"].default_value = 3.0
+    nt.links.new(co.outputs["Object"], fib.inputs["Vector"])
+    gr = _nodo(nt, "ShaderNodeMix", data_type="RGBA", blend_type="MULTIPLY")
+    gr.inputs["Factor"].default_value = 0.35
+    nt.links.new(mez.outputs["Result"], gr.inputs["A"])
+    nt.links.new(fib.outputs["Color"], gr.inputs["B"])
+    nt.links.new(gr.outputs["Result"], b.inputs["Base Color"])
+    bm = _nodo(nt, "ShaderNodeBump")
+    bm.inputs["Strength"].default_value = 0.25
+    bm.inputs["Distance"].default_value = 0.0008
+    nt.links.new(fib.outputs["Fac"], bm.inputs["Height"])
+    nt.links.new(bm.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
 def hacer_materiales():
-    global M_CINTA, M_PORTADA, M_CONTRA, M_PAGINAS, M_LOMO, M_GUARDA, M_CANTO_TAPA, M_PAPEL, M_LATON, M_OLIVA, M_NEGRO, M_OJO, M_BRILLO
+    global M_HOJAS, M_CINTA, M_PORTADA, M_CONTRA, M_PAGINAS, M_LOMO, M_GUARDA, M_CANTO_TAPA, M_PAPEL, M_LATON, M_OLIVA, M_NEGRO, M_OJO, M_BRILLO
     import json
     perfil = json.loads((TEX / "canto_perfil.json").read_text())
     M_PORTADA = _mat_tapa("portada", _img("p_col", TEX / "portada_color.jpg"), _img("p_alt", TEX / "portada_alto.png", False), _img("p_met", TEX / "portada_metal.png", False))
     M_CONTRA = _mat_tapa("contra", _img("c_col", TEX / "contra_color.jpg"), _img("c_alt", TEX / "contra_alto.png", False), None, 0.58)
-    M_PAGINAS = _mat_paginas(perfil)
+    M_PAGINAS = _mat_nucleo()
+    M_HOJAS = _mat_hojas()
     M_LOMO = _mat_simple("lomo", C["lomo"], rug=0.62, coat=0.08)
     b = _bsdf(M_LOMO.node_tree)
     gr = _nodo(M_LOMO.node_tree, "ShaderNodeTexNoise")
@@ -491,6 +600,8 @@ class Mascota:
         # --- bloque de hojas (panza) y lomo
         paginas, lomos, sup = panza()
         paginas.data.materials.append(M_PAGINAS)
+        HOJAS_OBJ.data.materials.append(M_HOJAS)
+        HOJAS_OBJ.parent = self.cuerpo
         for l in lomos:
             l.data.materials.append(M_LOMO)
             l.parent = self.cuerpo

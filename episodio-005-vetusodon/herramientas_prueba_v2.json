@@ -1,0 +1,90 @@
+{
+ "ecapa": {
+  "estado": "probada",
+  "segundos": 8.0,
+  "salida": {
+   "misma_voz_trozos_distintos": 0.893,
+   "referencia_vs_voz_v6_descartada": 0.323
+  }
+ },
+ "squim": {
+  "estado": "probada",
+  "segundos": 2.1,
+  "salida": {
+   "stoi": 0.997,
+   "pesq": 4.11,
+   "si_sdr_db": 26.6
+  }
+ },
+ "dnsmos": {
+  "estado": "probada",
+  "segundos": 13.9,
+  "salida": {
+   "ovrl_mos": 3.369,
+   "sig_mos": 3.63,
+   "bak_mos": 4.101,
+   "p808_mos": 3.797
+  }
+ },
+ "emocion": {
+  "estado": "probada",
+  "segundos": 10.2,
+  "salida": {
+   "referencia": {
+    "arousal": 0.703,
+    "dominancia": 0.702,
+    "valencia": 0.667
+   },
+   "voz_v6_descartada": {
+    "arousal": 0.367,
+    "dominancia": 0.419,
+    "valencia": 0.474
+   }
+  }
+ },
+ "clip_imagen": {
+  "estado": "probada",
+  "segundos": 5.1,
+  "salida": {
+   "a fat thick book full of paper pages": 0.013,
+   "a flat thin closed book": 0.002,
+   "a solid block of wood": 0.002,
+   "a stool with four legs": 0.984
+  }
+ },
+ "clip_iqa": {
+  "estado": "probada",
+  "segundos": 1.1,
+  "salida": {
+   "calidad": 0.454,
+   "nitidez": 0.869,
+   "ruido": 0.109,
+   "color": 0.005
+  }
+ },
+ "piq_brisque": {
+  "estado": "probada",
+  "segundos": 0.6,
+  "salida": {
+   "brisque": 63.64
+  }
+ },
+ "clap_musica": {
+  "estado": "probada",
+  "segundos": 4.1,
+  "salida": {
+   "a lively warm tango with bandoneon and strings": 0.92,
+   "a harsh shrill high pitched sound": 0.0,
+   "a slow boring tango": 0.08,
+   "noise and static": 0.0
+  }
+ },
+ "pyiqa": {
+  "estado": "probada",
+  "segundos": 6.2,
+  "salida": {
+   "brisque": 63.638,
+   "nima": 5.495
+  }
+ }
+}

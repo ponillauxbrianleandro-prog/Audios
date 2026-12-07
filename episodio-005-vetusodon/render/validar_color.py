@@ -24,7 +24,9 @@ sys.path.insert(0, str(AQUI))
 import color_script as CS  # noqa: E402
 
 EP = AQUI.parent
-LIM = dict(gris_medio=0.02, gris_cuadro=0.08, blanco_cuadro=0.004, negro_cuadro=0.004, dominante_medio=0.55)
+LIM = dict(gris_medio=0.02, gris_cuadro=0.08, blanco_cuadro=0.004, negro_cuadro=0.004, dominante_medio=0.55,
+           # v3 (ronda 2: composición de 1–3 colores guía, luz blanca teñida permitida; declarados ANTES de medir)
+           gris_muerto_medio=0.01, blanco_neutro_cuadro=0.004, masa_3_matices_medio=0.80, luz_tenida_medio=0.50, salto_matiz_max=45.0)
 
 
 def cuadros(ruta, cada):
@@ -56,12 +58,30 @@ def medir(entradas, cada, hoja=None):
 def resumen(filas):
     g = np.array([f["gris"] for f in filas]); b = np.array([f["blanco"] for f in filas]); n = np.array([f["negro"] for f in filas])
     dom = np.array([f["fraccion_dominante"] for f in filas])
-    malos = [f for f in filas if f["gris"] > LIM["gris_cuadro"] or f["blanco"] > LIM["blanco_cuadro"] or f["negro"] > LIM["negro_cuadro"]]
+    v3 = "masa_3_matices" in filas[0]
+    if v3:       # el blanco teñido está permitido: «blanco» = neutro; «gris» = muerto (croma < 0,012)
+        malos = [f for f in filas if f["gris_muerto"] > LIM["gris_cuadro"] or f["blanco_neutro"] > LIM["blanco_neutro_cuadro"] or f["negro"] > LIM["negro_cuadro"]]
+    else:
+        malos = [f for f in filas if f["gris"] > LIM["gris_cuadro"] or f["blanco"] > LIM["blanco_cuadro"] or f["negro"] > LIM["negro_cuadro"]]
     out = dict(cuadros=len(filas), gris_medio=float(g.mean()), gris_p95=float(np.percentile(g, 95)), blanco_medio=float(b.mean()), negro_medio=float(n.mean()),
                dominante_medio=float(dom.mean()), croma_medio=float(np.mean([f["croma_medio"] for f in filas])),
                L_p1=float(np.mean([f["L_p1"] for f in filas])), L_p99=float(np.mean([f["L_p99"] for f in filas])),
                fuera_de_limite=len(malos), fraccion_fuera=len(malos) / max(len(filas), 1))
-    out["ok"] = bool(out["gris_medio"] <= LIM["gris_medio"] and out["fraccion_fuera"] <= 0.03 and out["dominante_medio"] >= LIM["dominante_medio"])
+    if v3:
+        out["gris_muerto_medio"] = float(np.mean([f["gris_muerto"] for f in filas]))
+        out["masa_3_matices_medio"] = float(np.mean([f["masa_3_matices"] for f in filas]))
+        out["luz_tenida_medio"] = float(np.mean([f["luz_tenida"] for f in filas if f["fraccion_brillo"] > 0.003] or [0.0]))
+        out["blanco_neutro_medio"] = float(np.mean([f["blanco_neutro"] for f in filas]))
+        # estabilidad temporal: salto del matiz dominante entre cuadros contiguos del MISMO plano (grados); los cambios de plano no cuentan
+        saltos = []
+        for a_, b_ in zip(filas[:-1], filas[1:]):
+            if a_["fuente"] == b_["fuente"]:
+                saltos.append(abs(((a_["matiz_dominante"] - b_["matiz_dominante"] + 180) % 360) - 180))
+        out["salto_matiz_p95"] = float(np.percentile(saltos, 95)) if saltos else 0.0
+        out["ok"] = bool(out["gris_muerto_medio"] <= LIM["gris_muerto_medio"] and out["fraccion_fuera"] <= 0.03 and out["masa_3_matices_medio"] >= LIM["masa_3_matices_medio"]
+                         and out["luz_tenida_medio"] >= LIM["luz_tenida_medio"] and out["salto_matiz_p95"] <= LIM["salto_matiz_max"])
+    else:
+        out["ok"] = bool(out["gris_medio"] <= LIM["gris_medio"] and out["fraccion_fuera"] <= 0.03 and out["dominante_medio"] >= LIM["dominante_medio"])
     return out, malos
 
 

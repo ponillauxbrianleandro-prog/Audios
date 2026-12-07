@@ -1,0 +1,174 @@
+// generado por sfz_vsco.py desde VSCO-2-CE (CC0) — Percussion
+<control>
+default_path=/home/user/Audios/ext/VSCO-2-CE/Percussion/
+<global>
+ampeg_attack=0.001
+ampeg_release=0.10
+loop_mode=no_loop
+
+<region>
+sample=BDrumNewhit_v1_rr1_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=1 hivel=18
+seq_length=2 seq_position=1
+ampeg_release=0.35
+
+<region>
+sample=BDrumNewhit_v1_rr2_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=1 hivel=18
+seq_length=2 seq_position=2
+ampeg_release=0.35
+
+<region>
+sample=BDrumNewhit_v2_rr1_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=19 hivel=36
+seq_length=2 seq_position=1
+ampeg_release=0.35
+
+<region>
+sample=BDrumNewhit_v2_rr2_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=19 hivel=36
+seq_length=2 seq_position=2
+ampeg_release=0.35
+
+<region>
+sample=BDrumNewhit_v3_rr1_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=37 hivel=54
+seq_length=2 seq_position=1
+ampeg_release=0.35
+
+<region>
+sample=BDrumNewhit_v3_rr2_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=37 hivel=54
+seq_length=2 seq_position=2
+ampeg_release=0.35
+
+<region>
+sample=BDrumNewhit_v4_rr1_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=55 hivel=72
+seq_length=2 seq_position=1
+ampeg_release=0.35
+
+<region>
+sample=BDrumNewhit_v4_rr2_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=55 hivel=72
+seq_length=2 seq_position=2
+ampeg_release=0.35
+
+<region>
+sample=BDrumNewhit_v5_rr1_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=73 hivel=90
+seq_length=2 seq_position=1
+ampeg_release=0.35
+
+<region>
+sample=BDrumNewhit_v5_rr2_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=73 hivel=90
+seq_length=2 seq_position=2
+ampeg_release=0.35
+
+<region>
+sample=BDrumNewhit_v6_rr1_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=91 hivel=108
+seq_length=2 seq_position=1
+ampeg_release=0.35
+
+<region>
+sample=BDrumNewhit_v6_rr2_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=91 hivel=108
+seq_length=2 seq_position=2
+ampeg_release=0.35
+
+<region>
+sample=BDrumNewhit_v7_rr1_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=109 hivel=127
+seq_length=2 seq_position=1
+ampeg_release=0.35
+
+<region>
+sample=BDrumNewhit_v7_rr2_Sum.wav
+lokey=36 hikey=36 pitch_keycenter=36
+lovel=109 hivel=127
+seq_length=2 seq_position=2
+ampeg_release=0.35
+
+<region>
+sample=Guiro-Hit_v1_rr1_Sum.wav
+lokey=38 hikey=38 pitch_keycenter=38
+seq_length=2 seq_position=1
+ampeg_release=0.06
+
+<region>
+sample=Guiro-Hit_v1_rr2_Sum.wav
+lokey=38 hikey=38 pitch_keycenter=38
+seq_length=2 seq_position=2
+ampeg_release=0.06
+
+<region>
+sample=Guiro-Fast_v1_Sum.wav
+lokey=39 hikey=39 pitch_keycenter=39
+ampeg_release=0.12
+
+<region>
+sample=Guiro-M_v1_Sum.wav
+lokey=40 hikey=40 pitch_keycenter=40
+ampeg_release=0.12
+
+<region>
+sample=Guiro-Slow_v1_Sum.wav
+lokey=41 hikey=41 pitch_keycenter=41
+ampeg_release=0.12
+
+<region>
+sample=Conga-HitN_v1_rr1_Sum.wav
+lokey=43 hikey=43 pitch_keycenter=43
+lovel=1 hivel=50
+seq_length=2 seq_position=1
+ampeg_release=0.15
+
+<region>
+sample=Conga-HitN_v1_rr2_Sum.wav
+lokey=43 hikey=43 pitch_keycenter=43
+lovel=1 hivel=50
+seq_length=2 seq_position=2
+ampeg_release=0.15
+
+<region>
+sample=Conga-HitN_v2_rr1_Sum.wav
+lokey=43 hikey=43 pitch_keycenter=43
+lovel=51 hivel=90
+seq_length=2 seq_position=1
+ampeg_release=0.15
+
+<region>
+sample=Conga-HitN_v2_rr2_Sum.wav
+lokey=43 hikey=43 pitch_keycenter=43
+lovel=51 hivel=90
+seq_length=2 seq_position=2
+ampeg_release=0.15
+
+<region>
+sample=Conga-HitN_v3_rr1_Sum.wav
+lokey=43 hikey=43 pitch_keycenter=43
+lovel=91 hivel=127
+seq_length=2 seq_position=1
+ampeg_release=0.15
+
+<region>
+sample=Conga-HitN_v3_rr2_Sum.wav
+lokey=43 hikey=43 pitch_keycenter=43
+lovel=91 hivel=127
+seq_length=2 seq_position=2
+ampeg_release=0.15

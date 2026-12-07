@@ -171,8 +171,9 @@ class Pipeline:
             return img
         fz = FUERZA_LIB if pl["modo"] in ("libreta", "info") else CS.FUERZA
         pal, luz = pl["paleta"], pl["luz"]
-        if pl["modo"] == "hotel":                                                   # el cierre vuelve a los colores del libro
+        if pl["modo"] == "hotel":                                                   # el cierre vuelve a los colores del libro (método v2: la paleta manda, 0,90)
             pal, luz = "libro", "dorada"
+            fz = 0.90
         return CS.grade(img, pal, luz, pl["clima"], t=pl["t0"] + t, fuerza=fz, norm=self._norma(i))
 
     # ------------------------------------------------------------------ cuadro final

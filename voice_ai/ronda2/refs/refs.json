@@ -1,0 +1,50 @@
+[
+ {
+  "t0": 129.3,
+  "t1": 139.9,
+  "texto": "Estaban ahí y dijo para prevenir el flagelo de la guerra. Según la CIA, Saddam repartió a más de 800 de estos huéspedes como escudos humanos en represas, refinerías y fábricas.",
+  "sig": 3.6440513125811314,
+  "bak": 4.041890278749957,
+  "rango_st": 17.3606109904761,
+  "energia_sd": 8.369550986102315,
+  "wpm": 175.47169811320765,
+  "puntaje": 2.7797450956297554,
+  "archivo": "ref_1.wav"
+ },
+ {
+  "t0": 29.3,
+  "t1": 40.16,
+  "texto": "que el régimen llamó anfal, que significa el botín, mató o hizo desaparecer entre 50.000 y 100.000 kurdos y arrasó con más de 1.000 aldeas. Se documentaron por lo menos 40 ataques químicos",
+  "sig": 3.6191368064056797,
+  "bak": 4.0735143415190675,
+  "rango_st": 18.28000742475463,
+  "energia_sd": 7.82843830056001,
+  "wpm": 182.32044198895034,
+  "puntaje": 2.743199951111012,
+  "archivo": "ref_2.wav"
+ },
+ {
+  "t0": 85.1,
+  "t1": 97.02,
+  "texto": "más posible a Saddam. 8 días después, el 2 de agosto de 1990 a las 2 de la madrugada, unos 100.000 soldados iraquíes entraron en Kuwait con comandos en helicóptero sobre la capital. Llegaron en una",
+  "sig": 3.577930805369682,
+  "bak": 4.099729645186206,
+  "rango_st": 19.16718410273912,
+  "energia_sd": 7.573562918680139,
+  "wpm": 181.20805369127515,
+  "puntaje": 2.7289529439482103,
+  "archivo": "ref_3.wav"
+ },
+ {
+  "t0": 221.58,
+  "t1": 229.9,
+  "texto": "probablemente con escritores profesionales detrás. Tuvo una serie de televisión de 20 capítulos y un musical. El último día del año 2000 Saddam abrió un",
+  "sig": 3.5686386417058875,
+  "bak": 4.081101553144413,
+  "rango_st": 18.105413472570405,
+  "energia_sd": 7.971562429967383,
+  "wpm": 180.2884615384617,
+  "puntaje": 2.700677094027686,
+  "archivo": "ref_4.wav"
+ }
+]

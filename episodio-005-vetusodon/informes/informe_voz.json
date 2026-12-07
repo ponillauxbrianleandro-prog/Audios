@@ -1,0 +1,115 @@
+{
+ "tipo": "voz",
+ "ok": false,
+ "compuertas": [
+  {
+   "nombre": "similitud_hablante",
+   "valor": 0.839,
+   "meta": ">= 0.8",
+   "ok": true,
+   "nota": "misma voz ≈ 0,89 · voz anterior descartada 0,32"
+  },
+  {
+   "nombre": "wer",
+   "valor": 0.069,
+   "meta": "<= 0.06",
+   "ok": false,
+   "nota": "contra el texto con pronunciación; Whisper small"
+  },
+  {
+   "nombre": "dnsmos_ovrl",
+   "valor": 3.24,
+   "meta": ">= 3.0",
+   "ok": true,
+   "nota": "calidad percibida (MOS 1–5)"
+  },
+  {
+   "nombre": "sil_s_totales",
+   "valor": 5.2,
+   "meta": ">= 5.2",
+   "ok": true,
+   "nota": "NO lenta · referencia del autor 5,48 (≥ 95 %)"
+  },
+  {
+   "nombre": "sil_s_articulacion",
+   "valor": 6.7,
+   "meta": "rango (6.2, 8.0)",
+   "ok": true,
+   "nota": "NO lenta ni atropellada · referencia 6,83"
+  },
+  {
+   "nombre": "f0_rango_p5_p95_st",
+   "valor": 16.7,
+   "meta": ">= 14.0",
+   "ok": true,
+   "nota": "NO monótona · referencia 17 st"
+  },
+  {
+   "nombre": "pausa_cv",
+   "valor": 0.57,
+   "meta": "rango (0.55, 1.3)",
+   "ok": true,
+   "nota": "NO «regular»: pausas de duración irregular · referencia 0,77"
+  },
+  {
+   "nombre": "energia_desvio_db",
+   "valor": 8.12,
+   "meta": ">= 6.0",
+   "ok": true,
+   "nota": "dinámica viva · referencia 7,9 dB"
+  },
+  {
+   "nombre": "arousal",
+   "valor": 0.641,
+   "meta": ">= 0.6",
+   "ok": true,
+   "nota": "NO aburrida · referencia 0,70–0,72"
+  },
+  {
+   "nombre": "vitalidad_0_100",
+   "valor": 92.8,
+   "meta": ">= 85.0",
+   "ok": true,
+   "nota": "índice propio (ritmo_voz) · referencia 99"
+  }
+ ],
+ "valores": {
+  "archivo": "voice_ai/ronda2/muestra_nueva_1min.wav",
+  "dur_s": 54.9,
+  "similitud_hablante": 0.839,
+  "dnsmos_ovrl": 3.24,
+  "dnsmos_sig": 3.5,
+  "dnsmos_bak": 4.08,
+  "f0_mediana_hz": 126.3,
+  "f0_rango_p5_p95_st": 16.7,
+  "f0_desvio_st": 5.05,
+  "energia_desvio_db": 8.12,
+  "energia_rango_p10_p95_db": 22.5,
+  "duracion_s": 54.9,
+  "palabras": 140,
+  "pal_min_totales": 154.9,
+  "pal_min_articulacion": 199.7,
+  "silabas": 282,
+  "sil_por_palabra": 2.01,
+  "sil_s_totales": 5.2,
+  "sil_s_articulacion": 6.7,
+  "cortes_de_edicion_mayores_2s": 0,
+  "pausas_n": 28,
+  "pausa_media_s": 0.43,
+  "pausa_desvio_s": 0.25,
+  "pausa_cv": 0.57,
+  "pct_tiempo_en_pausa": 22.4,
+  "frases_n": 11,
+  "pal_min_frase_media": 183.5,
+  "pal_min_frase_desvio": 28.9,
+  "pal_min_frase_cv": 0.157,
+  "f0_desvio_por_frase_st": 4.69,
+  "f0_cambio_inicio_fin_frase_st": -4.04,
+  "vitalidad_0_100": 92.8,
+  "wer": 0.069,
+  "_texto_oido": "252 millones de años. Permico, el final del paleozoico. Sudáfrica, Cuenca del Caru. 600 mil kilómetros cuadrados. Un solo continente, Panjéa. Cuatro fósiles. Un cráneo de 18 centímetros. Se llama Betu",
+  "arousal": 0.641,
+  "dominancia": 0.68,
+  "valencia": 0.624
+ }
+}

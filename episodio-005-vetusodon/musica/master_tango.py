@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Mezcla y master del tango v12 — SIN saturación, SIN limitador de caja negra (se usa el de pico real de voice_ai/dsp_pro.py).
+"""Mezcla y master del tango (v12 y v13) — SIN saturación, SIN limitador de caja negra (se usa el de pico real de voice_ai/dsp_pro.py).
 
-  voice_ai/.venv_ears/bin/python episodio-005-vetusodon/musica/master_tango.py [--stems carpeta] [--salida tango_v12] [--lufs -18.5] [--vueltas 2]
+  voice_ai/.venv_ears/bin/python episodio-005-vetusodon/musica/master_tango.py [--stems carpeta] [--salida tango_v13] [--lufs -18.5] [--vueltas 2]
 
 Qué hace (en este orden, y por qué):
-  1. Une los stems de tango_v12.py con panorama de orquesta típica de tango (constante en potencia) y balance por LUFS de cada stem «tocando» (las cuerdas de VSCO salen
+  1. Une los stems de tango_v13.py con panorama de orquesta típica de tango (constante en potencia) y balance por LUFS de cada stem «tocando» (las cuerdas de VSCO salen
      20 dB más bajas que el piano: se compensa por ganancia, no con compresión).
   2. Cadena por instrumento (pedalboard): pasa-altos para limpiar barro, PASA-BAJOS 5–7 kHz en fuelle y violines (el «agudo» está ahí), pico a −2 dB en la zona
      «áspera» 2,5–3,5 kHz del fuelle y de los violines, estante −2 a −3 dB desde 4 kHz.
@@ -33,28 +33,34 @@ from pedalboard import (Compressor, Convolution, Gain, HighShelfFilter, Highpass
                         LowShelfFilter, LowpassFilter, Pedalboard, PeakFilter)
 
 SR = 44100
+# Metas del autor para v13 (energía por banda en dB sobre el total, ver dsp_pro.bandas_db): v12 daba −13,8 y −19,7; la referencia tanguera −9,9 y −19,1
+METAS = dict(b2k_4k=-17.0, b4k_8k=-24.0, centroide=650, agudeza=1.0)
 REF = AQUI / "ref" / "tango_referencia.mp3"
 
 # parte: (capas {archivo: peso}, panorama, [efectos], LUFS objetivo del stem tocando, envío a la sala en dB respecto del seco)
 PARTES = {
+    # v13: pasa-bajos 3,2–3,8 kHz y estante −4 dB sobre 2–2,2 kHz en todo lo melódico (devolución del autor: «demasiados agudos»)
     "bn_lead": (dict(bn_lead_ms_acordeon=0.70, bn_lead_ms_tango=0.30), -0.05,
-                [HighpassFilter(130), LowpassFilter(6200), PeakFilter(3000, -2.5, 1.0), HighShelfFilter(4200, -3.0, 0.7)], -23.0, -15),
+                [HighpassFilter(110), LowpassFilter(3600), PeakFilter(2800, -3.0, 1.0), HighShelfFilter(2000, -4.0, 0.7)], -23.0, -15),
     "bn_marc": (dict(bn_marc_ms_tango=0.60, bn_marc_ms_acordeon=0.40), -0.20,
-                [HighpassFilter(160), LowpassFilter(4800), HighShelfFilter(3500, -2.0, 0.7)], -31.0, -20),
+                [HighpassFilter(140), LowpassFilter(3200), HighShelfFilter(2000, -3.0, 0.7)], -30.0, -20),
     "piano": ({"piano": 1.0}, -0.25,
-              [HighpassFilter(38), PeakFilter(300, -1.5, 0.9), HighShelfFilter(5500, -2.5, 0.7), LowpassFilter(9500)], -27.0, -22),
+              [HighpassFilter(38), PeakFilter(300, -1.5, 0.9), HighShelfFilter(3000, -4.0, 0.7), LowpassFilter(6500)], -27.0, -22),
     "bajo_pizz": ({"bajo_pizz": 1.0}, 0.0,
-                  [HighpassFilter(34), PeakFilter(250, -1.5, 1.0), LowpassFilter(4500)], -27.0, -40),
+                  [HighpassFilter(34), PeakFilter(250, -1.5, 1.0), LowpassFilter(3500)], -27.0, -40),
     "bajo_arco": ({"bajo_arco": 1.0}, 0.05,
-                  [HighpassFilter(34), LowpassFilter(4000)], -31.0, -28),
+                  [HighpassFilter(34), LowpassFilter(3200)], -31.0, -28),
     "violines": ({"violines": 1.0}, -0.35,
-                 [HighpassFilter(190), LowpassFilter(5800), PeakFilter(3200, -3.0, 0.9), HighShelfFilter(4000, -3.5, 0.7)], -31.0, -12),
+                 [HighpassFilter(170), LowpassFilter(3600), PeakFilter(2800, -3.0, 0.9), HighShelfFilter(2200, -4.0, 0.7)], -31.0, -12),
     "violines_spic": ({"violines_spic": 1.0}, 0.35,
-                      [HighpassFilter(220), LowpassFilter(5500), PeakFilter(3200, -2.5, 0.9), HighShelfFilter(4000, -3.0, 0.7)], -36.0, -14),
+                      [HighpassFilter(200), LowpassFilter(3400), PeakFilter(2800, -2.5, 0.9), HighShelfFilter(2200, -4.0, 0.7)], -36.0, -14),
     "cellos": ({"cellos": 1.0}, 0.35,
-               [HighpassFilter(65), LowpassFilter(4200), PeakFilter(900, -1.5, 0.8)], -33.0, -14),
+               [HighpassFilter(65), LowpassFilter(3200), PeakFilter(900, -1.5, 0.8)], -33.0, -14),
     "violin_solo": ({"violin_solo": 1.0}, 0.12,
-                    [HighpassFilter(210), LowpassFilter(6000), PeakFilter(3000, -3.0, 0.9), HighShelfFilter(4000, -3.0, 0.7)], -26.0, -11),
+                    [HighpassFilter(180), LowpassFilter(3600), PeakFilter(2800, -3.0, 0.9), HighShelfFilter(2200, -4.0, 0.7)], -26.0, -11),
+    # percusión (güiro y bombo de VSCO-2-CE): el rasgado del güiro es muy brillante, se corta fuerte; el bombo da peso al 1 y al 3
+    "perc": ({"perc": 1.0}, 0.15,
+             [HighpassFilter(60), LowpassFilter(3000), HighShelfFilter(1800, -3.0, 0.7)], -37.0, -24),
 }
 
 
@@ -85,16 +91,17 @@ def ir_sala(ruta, rt60=1.5, seed=3):
 
 # Contraste dinámico por sección (dB). Cada stem está nivelado por LUFS «tocando», lo que aplana el contraste que la partitura sí tiene: se devuelve acá, con un pase
 # suave de 1,2 s en cada límite. C va más arriba porque su melodía está una octava abajo y es la sección que menos pega.
-GANANCIA_SECCION = dict(intro=-2.5, A=-0.5, A2=0.0, B=-0.5, B2=0.0, C=1.5, C2=0.7, A3=0.5, puente=-1.8, A4=0.8, coda=0.0)
+GANANCIA_SECCION = dict(intro=-3.0, A=-1.5, A2=0.5, B=-2.5, B2=-0.2, C=1.2, C2=1.8, A3=1.2, puente=-4.0, coda=0.0)    # v13: ±4 dB de contraste (v12: ±2 dB)
 
 
 def envolvente_secciones(carpeta, n):
-    f = json.loads((Path(carpeta) / "forma_v12.json").read_text())
+    fs = sorted(Path(carpeta).glob("forma_v*.json"))
+    f = json.loads(fs[-1].read_text())
     g = np.zeros(n)
     for i, sec in enumerate(f["secciones"]):
         a = int(sec["t_ini"] * SR)
         b = int(f["secciones"][i + 1]["t_ini"] * SR) if i + 1 < len(f["secciones"]) else n
-        g[a:b] = GANANCIA_SECCION[sec["nombre"]]
+        g[a:b] = GANANCIA_SECCION.get(sec["nombre"], 0.0)
     k = int(1.2 * SR)
     w = np.hanning(k) / np.hanning(k).sum()
     g = np.convolve(np.pad(g, (k // 2, k // 2), mode="edge"), w, mode="valid")[:n]
@@ -153,7 +160,7 @@ def mezclar(carpeta, ir, ajuste_hf=None, lufs=-18.5, techo=-1.5):
     mezcla = np.concatenate([seco + humedo, pad])
     mezcla *= envolvente_secciones(carpeta, len(mezcla))[:, None]
     # --- bus
-    efx_bus = [HighpassFilter(30), Compressor(threshold_db=-24, ratio=1.8, attack_ms=28, release_ms=240), HighShelfFilter(6000, -1.5, 0.7)]
+    efx_bus = [HighpassFilter(30), Compressor(threshold_db=-24, ratio=1.8, attack_ms=28, release_ms=240), HighShelfFilter(3500, -2.0, 0.7)]
     for f0, gdb in (ajuste_hf or []):
         efx_bus.append(PeakFilter(f0, gdb, 0.9))
     mezcla = cadena(mezcla, efx_bus)
@@ -183,8 +190,8 @@ def agudeza(x, sr=SR, ini=30.0, dur=12.0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stems", default=str(AQUI / "stems_v12"))
-    ap.add_argument("--salida", default=str(AQUI / "tango_v12"))
+    ap.add_argument("--stems", default=str(AQUI / "stems_v13"))
+    ap.add_argument("--salida", default=str(AQUI / "tango_v13"))
     ap.add_argument("--lufs", type=float, default=-18.5)
     ap.add_argument("--vueltas", type=int, default=2)
     ap.add_argument("--sin-modelos", action="store_true", help="no correr PANNs/madmom (más rápido)")
@@ -206,13 +213,13 @@ def main():
         print("vuelta", v, p, "ajuste", ajuste, flush=True)
         if v == a.vueltas:
             break
-        # decidir: solo >4 kHz, ±2,5 dB como máximo, paso del 70 %
+        # decidir: v13 solo RECORTA si una banda aguda pasa de su meta (nunca sube el brillo hacia la referencia), hasta −5 dB, paso del 80 %
         ajuste = list(ajuste)
-        for banda, f0 in (("b4k_8k", 5500), ("b8k_12k", 9500)):
-            d = p_ref[banda] - p[banda]
-            if abs(d) > 1.5:
+        for banda, f0 in (("b2k_4k", 3000), ("b4k_8k", 5500)):
+            exceso = p[banda] - METAS[banda]
+            if exceso > 0.5:
                 ya = sum(g for (f, g) in ajuste if f == f0)
-                nuevo = float(np.clip(ya + 0.7 * d, -2.5, 2.5))
+                nuevo = float(np.clip(ya - 0.8 * exceso, -5.0, 0.0))
                 ajuste = [(f, g) for (f, g) in ajuste if f != f0] + [(f0, round(nuevo, 2))]
     salida = Path(a.salida)
     sf.write(str(salida) + ".wav", y, SR, subtype="PCM_24")

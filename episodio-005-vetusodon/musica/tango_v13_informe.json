@@ -1,0 +1,119 @@
+{
+ "salida": "/home/user/Audios/episodio-005-vetusodon/musica/tango_v13",
+ "duracion_s": 241.1,
+ "lufs": -18.5,
+ "pico_real_db": -4.92,
+ "recortes": 0,
+ "perfil": {
+  "b50_200": -5.8,
+  "b200_500": -5.4,
+  "b500_1k": -4.6,
+  "b1k_2k": -11.2,
+  "b2k_4k": -20.1,
+  "b4k_8k": -33.6,
+  "b8k_12k": -56.9,
+  "centroide": 504
+ },
+ "referencia": {
+  "b50_200": -3.3,
+  "b200_500": -10.6,
+  "b500_1k": -7.7,
+  "b1k_2k": -8.5,
+  "b2k_4k": -9.9,
+  "b4k_8k": -19.1,
+  "b8k_12k": -34.1,
+  "centroide": 744
+ },
+ "agudeza": 0.984,
+ "agudeza_ref": 1.405,
+ "info": {
+  "ganancia_bus_db": 3.81,
+  "reduccion_limitador_db": -0.0,
+  "stems": {
+   "bn_lead": {
+    "lufs_antes": -33.5,
+    "ganancia_db": 10.5
+   },
+   "bn_marc": {
+    "lufs_antes": -34.9,
+    "ganancia_db": 4.9
+   },
+   "piano": {
+    "lufs_antes": -24.9,
+    "ganancia_db": -2.1
+   },
+   "bajo_pizz": {
+    "lufs_antes": -27.5,
+    "ganancia_db": 0.5
+   },
+   "bajo_arco": {
+    "lufs_antes": -31.7,
+    "ganancia_db": 0.7
+   },
+   "violines": {
+    "lufs_antes": -49.3,
+    "ganancia_db": 18.3
+   },
+   "violines_spic": {
+    "lufs_antes": -47.1,
+    "ganancia_db": 11.1
+   },
+   "cellos": {
+    "lufs_antes": -54.1,
+    "ganancia_db": 21.1
+   },
+   "violin_solo": {
+    "lufs_antes": -38.3,
+    "ganancia_db": 12.3
+   },
+   "perc": {
+    "lufs_antes": -46.1,
+    "ganancia_db": 9.1
+   }
+  }
+ },
+ "vueltas": [
+  {
+   "vuelta": 0,
+   "perfil": {
+    "b50_200": -5.8,
+    "b200_500": -5.4,
+    "b500_1k": -4.6,
+    "b1k_2k": -11.2,
+    "b2k_4k": -20.1,
+    "b4k_8k": -33.6,
+    "b8k_12k": -56.9,
+    "centroide": 504
+   },
+   "ajuste": []
+  },
+  {
+   "vuelta": 1,
+   "perfil": {
+    "b50_200": -5.8,
+    "b200_500": -5.4,
+    "b500_1k": -4.6,
+    "b1k_2k": -11.2,
+    "b2k_4k": -20.1,
+    "b4k_8k": -33.6,
+    "b8k_12k": -56.9,
+    "centroide": 504
+   },
+   "ajuste": []
+  },
+  {
+   "vuelta": 2,
+   "perfil": {
+    "b50_200": -5.8,
+    "b200_500": -5.4,
+    "b500_1k": -4.6,
+    "b1k_2k": -11.2,
+    "b2k_4k": -20.1,
+    "b4k_8k": -33.6,
+    "b8k_12k": -56.9,
+    "centroide": 504
+   },
+   "ajuste": []
+  }
+ ]
+}

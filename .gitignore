@@ -68,3 +68,10 @@ episodio-005-vetusodon/musica/stems_v12/
 episodio-005-vetusodon/musica/tango_v12.wav
 episodio-005-vetusodon/musica/demo_voz_tango.wav
 voice_ai/procesadas/*.wav
+
+# ronda 2 (intermedios regenerables o pesados)
+episodio-005-vetusodon/musica/stems_v13/
+voice_ai/ronda2/cands/
+voice_ai/ronda2/bake/
+voice_ai/ronda2/_ecapa/
+voice_ai/ronda2/_tmp_estirar/

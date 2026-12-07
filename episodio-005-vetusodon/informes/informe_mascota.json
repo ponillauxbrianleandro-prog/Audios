@@ -1,0 +1,52 @@
+{
+ "tipo": "mascota",
+ "ok": false,
+ "compuertas": [
+  {
+   "nombre": "clip_libro_lleno",
+   "valor": 0.865,
+   "meta": ">= 0.5",
+   "ok": true,
+   "nota": "CLIP sobre el cuerpo del libro (sin patas si se pasó --roi-libro): «a fat thick book full of paper pages» entre 5 textos"
+  },
+  {
+   "nombre": "clip_banco",
+   "valor": 0.003,
+   "meta": "<= 0.25",
+   "ok": true,
+   "nota": "CLIP sobre el mismo recorte: «a stool with four legs» (ronda 1, sprite completo: 0,98)"
+  },
+  {
+   "nombre": "clip_pata_textura",
+   "valor": 0.027,
+   "meta": ">= 0.5",
+   "ok": false,
+   "nota": "CLIP sobre la SILUETA de la chapa (mapa metal, negra sobre blanco): «bear paw print» entre 4 textos (si se pasó --textura). Con la mano original da «human hand»"
+  }
+ ],
+ "valores": {
+  "imagenes": [
+   {
+    "archivo": "/tmp/claude-0/s/541263171189/scratchpad/m2/p3_boceto.png",
+    "a fat thick book full of paper pages": 0.865,
+    "a flat thin closed book": 0.133,
+    "a solid block of wood": 0.0,
+    "a stool with four legs": 0.003,
+    "a stack of loose paper sheets": 0.0,
+    "sprite_completo_libro_lleno": 0.108,
+    "sprite_completo_banco": 0.796
+   }
+  ],
+  "clip_libro_lleno": 0.865,
+  "clip_banco": 0.003,
+  "sprite_completo_libro_lleno": 0.108,
+  "sprite_completo_banco": 0.796,
+  "clip_pata_textura": 0.027,
+  "clip_silueta_detalle": {
+   "pata_de_oso": 0.027,
+   "mano": 0.887,
+   "flor": 0.0,
+   "pata_de_ave": 0.086
+  }
+ }
+}

@@ -1,5 +1,17 @@
 #!/usr/bin/env python3
-"""Color script v2 — reemplaza el tritono de un solo matiz de `gradiente.py`.
+"""Color script v3 (ronda 2) sobre la v2 — «composición»: 1 a 3 colores guía por escena, luz blanca teñida, cielo y aire del color guía, materia que conserva su color.
+
+Pedido del autor (ronda 2): «¿Qué significa la composición? 1, 2 o hasta 3 colores que representan una escena. Dependiendo del ambiente, del clima y del momento del día esos colores
+pueden cambiar: los verdes se notan mucho más porque el propio cielo se empieza a ver más verde, aunque la luz siga siendo blanca (luz blanca verdosa); los árboles siguen
+manteniendo sus troncos y demás, pero ligeramente coloridos con el color verde.» Qué cambia en `grade` (para paisajes y gags; las láminas/libro siguen con el método v2):
+  · FUERZA 0,90 → 0,52: la paleta ya no pisa el color propio de troncos, pelaje, suelo y plantas: lo tiñe (la luminancia sigue siendo la de la rampa: la forma la da el valor).
+  · CIELO Y ATMÓSFERA (mapa suave: zona alta + poca textura + no follaje + brillante) toman la paleta con fuerza 1 y ×1,25 de croma: bosque ⇒ cielo verdoso, otoño ⇒ cielo ámbar.
+  · VELO del color guía (matiz medio de la rampa dominante): una fracción `kv` (por hora del día/clima, tabla V3) de la distancia de cada píxel al color guía; mayor al amanecer, al
+    atardecer y de noche, menor al mediodía.
+  · ALTAS LUCES = BLANCO TEÑIDO: desde y = 0,78 el croma baja a `cw` (≈ 0,012–0,040) en el matiz de la luz (rampa B alta) y L sube hasta 0,985: luz blanca verdosa, cálida o azulada,
+    nunca un blanco neutro. Sigue prohibido el gris muerto (croma ≥ 0,012 en todas partes) y el negro puro.
+
+Color script v2 — reemplaza el tritono de un solo matiz de `gradiente.py`.
 
 Lo que pidió el autor, hecho método:
   · «El color más abundante de la escena es el color más abundante de la imagen de referencia; el segundo es el color de las hojas / de la luz;
@@ -22,7 +34,7 @@ Lo que pidió el autor, hecho método:
 import cv2
 import numpy as np
 
-FUERZA = 0.90          # cuánto manda la paleta frente al color de origen (el resto conserva un poco de materia)
+FUERZA = 0.52          # v3: cuánto manda la paleta frente al color propio en paisajes (v2: 0,90). Cielo y atmósfera siempre 1,0. Las láminas y el libro pasan fuerza ≥ 0,8 → método v2
 
 # ---------------------------------------------------------------- OKLab
 _M1 = np.array([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]], np.float32)
@@ -337,7 +349,158 @@ def _grade_k(img, q, R, s2l, l2s, m1, m2, m1i, m2i, lo, den, contraste, gam, fue
     return out
 
 
-def grade(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=FUERZA, norm=None):
+# ---------------------------------------------------------------- v3: composición (colores guía, cielo, velo, blanco teñido)
+# luz → (kv: velo del color guía, cw: croma del blanco teñido de las altas luces)
+V3 = {
+    "blanca": (0.12, 0.016), "dorada": (0.16, 0.026), "mañana": (0.14, 0.022), "amanecer": (0.22, 0.030), "mediodía": (0.10, 0.014), "tarde": (0.18, 0.026),
+    "atardecer": (0.26, 0.034), "contraluz": (0.20, 0.026), "sombra fría": (0.20, 0.018), "nublado": (0.20, 0.016), "tormenta": (0.22, 0.018), "noche": (0.22, 0.020),
+    "fuego": (0.28, 0.040), "gris": (0.20, 0.020), "pálida": (0.10, 0.012),
+}
+GANANCIA_CIELO = 1.25
+CROMA_MIN_LUZ = 0.012      # en las altas luces el piso de croma baja a este valor (blanco teñido, nunca neutro)
+L_LUZ_V3 = 0.985
+
+
+def _guia(R, cw):
+    """Color guía de la escena a partir de la rampa: (velo ab de croma 0,075 con el matiz medio de A) y (blanco teñido ab de croma cw con el matiz de la luz de B)."""
+    a, b = float(R[0, 560, 1]), float(R[0, 560, 2])
+    c = math.hypot(a, b) + 1e-6
+    va, vb = a / c * 0.075, b / c * 0.075
+    a2, b2 = float(R[1, 940, 1]), float(R[1, 940, 2])
+    c2 = math.hypot(a2, b2) + 1e-6
+    return va, vb, a2 / c2 * cw, b2 / c2 * cw
+
+
+def mapa_cielo(chico, lab, lo, den, wB):
+    """Cielo y atmósfera 0..1 (1/4 de resolución): zona alta del cuadro, poca textura local, no follaje y algo brillante; el aire liso (niebla, agua) del resto del cuadro cuenta menos."""
+    H, W = lab.shape[:2]
+    L = lab[..., 0].astype(np.float32)
+    mu = cv2.GaussianBlur(L, (0, 0), 2.0)
+    var = np.maximum(cv2.GaussianBlur(L * L, (0, 0), 2.0) - mu * mu, 0)
+    tex = np.sqrt(var)
+    liso = 1.0 - _suave(tex, 0.010, 0.045)
+    v = np.clip(1.0 - (np.arange(H, dtype=np.float32)[:, None] / H) / 0.62, 0, 1) ** 0.7
+    brillo = 0.5 + 0.5 * _suave(L, lo + 0.30 * den, lo + 0.75 * den)
+    cielo = v * liso * brillo * (1 - wB)
+    aire = 0.30 * liso * (1 - wB) * (1 - v)
+    m = np.clip(np.maximum(cielo, aire), 0, 1)
+    return cv2.GaussianBlur(m.astype(np.float32), (0, 0), max(W / 96.0, 1.0))
+
+
+@njit(cache=True, fastmath=True)
+def _grade_k3(img, q, fmap, smap, R, s2l, l2s, m1, m2, m1i, m2i, lo, den, contraste, gam, croma_min, l_sombra, va, vb, kv, ta, tb, g_cielo, cmin_luz, l_luz_v3):
+    H, W, _ = img.shape
+    out = np.empty((H, W, 3), np.float32)
+    for yy in range(H):
+        for xx in range(W):
+            r = _lut(s2l, min(max(img[yy, xx, 0], 0.0), 1.0))
+            g = _lut(s2l, min(max(img[yy, xx, 1], 0.0), 1.0))
+            b = _lut(s2l, min(max(img[yy, xx, 2], 0.0), 1.0))
+            l_ = (m1[0, 0] * r + m1[0, 1] * g + m1[0, 2] * b) ** (1.0 / 3.0)
+            m_ = (m1[1, 0] * r + m1[1, 1] * g + m1[1, 2] * b) ** (1.0 / 3.0)
+            s_ = (m1[2, 0] * r + m1[2, 1] * g + m1[2, 2] * b) ** (1.0 / 3.0)
+            L = m2[0, 0] * l_ + m2[0, 1] * m_ + m2[0, 2] * s_
+            A = m2[1, 0] * l_ + m2[1, 1] * m_ + m2[1, 2] * s_
+            B = m2[2, 0] * l_ + m2[2, 1] * m_ + m2[2, 2] * s_
+            y = (L - lo) / den
+            y = min(max(y, 0.0), 1.6)
+            if y > 0.78:
+                y = 0.78 + 0.16 * math.tanh((y - 0.78) / 0.16)
+            y = min(max(0.5 + (y - 0.5) * contraste, 0.0), 0.96)
+            y = y * y * (3.0 - 2.0 * y) * 0.30 + y * 0.70
+            y = y ** gam
+            idx = min(max(int(y * 1023.0), 0), 1023)
+            wa = q[yy, xx, 0]
+            wb = q[yy, xx, 1]
+            wc = q[yy, xx, 2]
+            sw = max(wa + wb + wc, 1e-4)
+            wa /= sw
+            wb /= sw
+            wc /= sw
+            oL = wa * R[0, idx, 0] + wb * R[1, idx, 0] + wc * R[2, idx, 0]
+            oA = wa * R[0, idx, 1] + wb * R[1, idx, 1] + wc * R[2, idx, 1]
+            oB = wa * R[0, idx, 2] + wb * R[1, idx, 2] + wc * R[2, idx, 2]
+            s = smap[yy, xx]
+            f = fmap[yy, xx]
+            oA *= 1.0 + (g_cielo - 1.0) * s                    # cielo y atmósfera: la paleta con algo más de croma
+            oB *= 1.0 + (g_cielo - 1.0) * s
+            mL = oL
+            mA = f * oA + (1.0 - f) * A                         # la materia conserva su color (troncos, pelaje, suelo, plantas), solo teñido
+            mB = f * oB + (1.0 - f) * B
+            u = min(max((y - 0.78) / 0.17, 0.0), 1.0)
+            hh = u * u * (3.0 - 2.0 * u)                        # 0 → 1 en las altas luces
+            k = kv * (1.0 - hh)
+            mA += k * (va - mA)                                 # velo del color guía (aire y luz teñidos)
+            mB += k * (vb - mB)
+            mA = mA * (1.0 - hh) + ta * hh                      # altas luces: blanco teñido
+            mB = mB * (1.0 - hh) + tb * hh
+            mL = mL + 0.035 * hh
+            cmin = croma_min * (1.0 - hh) + cmin_luz * hh
+            cm = math.sqrt(mA * mA + mB * mB)
+            if cm < 1e-4:
+                rc = math.sqrt(oA * oA + oB * oB) + 1e-6
+                mA = oA / rc * cmin
+                mB = oB / rc * cmin
+            elif cm < cmin:
+                e = cmin / (cm + 1e-6)
+                mA *= e
+                mB *= e
+            mL = min(max(mL, l_sombra), l_luz_v3)
+            rr = 0.0
+            gg = 0.0
+            bb = 0.0
+            for kk in range(5):
+                l2 = mL + m2i[0, 1] * mA + m2i[0, 2] * mB
+                m2_ = mL + m2i[1, 1] * mA + m2i[1, 2] * mB
+                s2 = mL + m2i[2, 1] * mA + m2i[2, 2] * mB
+                l3 = l2 * l2 * l2
+                m3 = m2_ * m2_ * m2_
+                s3 = s2 * s2 * s2
+                rr = m1i[0, 0] * l3 + m1i[0, 1] * m3 + m1i[0, 2] * s3
+                gg = m1i[1, 0] * l3 + m1i[1, 1] * m3 + m1i[1, 2] * s3
+                bb = m1i[2, 0] * l3 + m1i[2, 1] * m3 + m1i[2, 2] * s3
+                if (rr < -0.002 or rr > 1.002 or gg < -0.002 or gg > 1.002 or bb < -0.002 or bb > 1.002) and kk < 4:
+                    mA *= 0.88
+                    mB *= 0.88
+                else:
+                    break
+            out[yy, xx, 0] = _lut(l2s, min(max(rr, 0.0), 1.0))
+            out[yy, xx, 1] = _lut(l2s, min(max(gg, 0.0), 1.0))
+            out[yy, xx, 2] = _lut(l2s, min(max(bb, 0.0), 1.0))
+    return out
+
+
+def grade_v3(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=FUERZA, norm=None):
+    paleta, clima = _norm(paleta), _norm(clima)
+    luz = luz_clave(luz)
+    img = np.ascontiguousarray(np.clip(img.astype(np.float32), 0, 1))
+    H, W = img.shape[:2]
+    lo, hi = norm if norm is not None else norma(img)
+    den = max(hi - lo, 0.30)
+    _lmin, _lmax, contraste, gam, _dh, _k = LUCES[luz]
+    R = _rampa(paleta, luz, clima)
+    f = max(1, W // 480)
+    chico = cv2.resize(img, (W // f, H // f), interpolation=cv2.INTER_AREA)
+    lab = a_oklab(chico)
+    y = np.clip((lab[..., 0] - lo) / den, 0, 1.6)
+    y = np.where(y > 0.78, 0.78 + 0.16 * np.tanh((y - 0.78) / 0.16), y).astype(np.float32)
+    y = np.clip(0.5 + (y - 0.5) * contraste, 0, 0.96)
+    y = y * y * (3 - 2 * y) * 0.30 + y * 0.70
+    wA, wB, wC = roles(lab, y.astype(np.float32))
+    sg = max(W / 128.0, 1.0) / f
+    q = np.stack([cv2.GaussianBlur(w.astype(np.float32), (0, 0), sg) for w in (wA, wB, wC)], -1)
+    # cielo/atmósfera: sobre el follaje CRUDO (sin desenfocar demasiado: aquí no hay que mezclar roles)
+    s_chico = mapa_cielo(chico, lab, lo, den, np.clip(cv2.GaussianBlur(wB.astype(np.float32), (0, 0), 1.5), 0, 1))
+    q = cv2.resize(q, (W, H), interpolation=cv2.INTER_LINEAR)
+    smap = np.ascontiguousarray(cv2.resize(s_chico, (W, H), interpolation=cv2.INTER_LINEAR))
+    fmap = np.ascontiguousarray((fuerza * (1 - smap) + 1.0 * smap).astype(np.float32))
+    kv, cw = V3.get(luz, V3["blanca"])
+    va, vb, ta, tb = _guia(R, cw)
+    return _grade_k3(img, np.ascontiguousarray(q), fmap, smap, R, _LUT_S2L, _LUT_L2S, _M1, _M2, _M1I, _M2I, float(lo), float(den), float(contraste), float(gam),
+                     float(CROMA_MIN), float(L_SOMBRA), float(va), float(vb), float(kv), float(ta), float(tb), float(GANANCIA_CIELO), float(CROMA_MIN_LUZ), float(L_LUZ_V3))
+
+
+def grade_v2(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=0.90, norm=None):
     """Igual que `_grade_numpy` (diferencias < 1/255 salvo manchas de rol): los roles (follaje / cálido / resto) se calculan en 1/4 de resolución, porque de todos modos se
     desenfocan con σ = ancho/128 px, y la parte por píxel va en un solo núcleo numba. `GRADE_LENTO=1` fuerza la versión de referencia."""
     if os.environ.get("GRADE_LENTO"):
@@ -365,8 +528,20 @@ def grade(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=FUERZA, norm
                     float(CROMA_MIN), float(L_SOMBRA), float(L_LUZ))
 
 
+def grade(img, paleta, luz="blanca", clima="ninguno", t=0.0, fuerza=FUERZA, norm=None, v3=None):
+    """Despachador: paisajes y gags (fuerza < 0,75) → v3 (composición: cielo/velo/blanco teñido, materia con su color); láminas, libro e intro (fuerza ≥ 0,75) → v2.
+    `GRADE_V2=1` fuerza el método anterior con fuerza 0,90 en todo (para comparar antes/después)."""
+    if os.environ.get("GRADE_V2"):
+        return grade_v2(img, paleta, luz, clima, t, 0.90 if fuerza < 0.75 else fuerza, norm)
+    usar = (fuerza < 0.75) if v3 is None else v3
+    if usar:
+        return grade_v3(img, paleta, luz, clima, t, fuerza, norm)
+    return grade_v2(img, paleta, luz, clima, t, fuerza, norm)
+
+
 def analizar(img):
-    """Estadísticas para `validar_color.py` (img float32/uint8 RGB)."""
+    """Estadísticas para `validar_color.py` (img float32/uint8 RGB). v3: además de gris/blanco/negro, mide la COMPOSICIÓN (masa de croma en los 3 matices principales),
+    el blanco teñido (fracción de las altas luces con croma ≥ 0,010) y los grises muertos (croma < 0,012)."""
     if img.dtype == np.uint8:
         img = img.astype(np.float32) / 255
     lab = a_oklab(img[::2, ::2])
@@ -381,9 +556,29 @@ def analizar(img):
     dom = (int(np.argmax(hist)) * 10 + 5) % 360
     d = np.abs(((h - dom + 180) % 360) - 180)
     frac_dom = float(((d < 30) & ~gris).sum() / max((~gris).sum(), 1))
+    # composición: histograma de matiz ponderado por croma (10°), se toman 3 ventanas de ±30° alrededor de los 3 picos (sin solaparse) → fracción de la masa de croma que cubren
+    hc = np.bincount((h // 10).astype(np.int32) % 36, weights=c, minlength=36).astype(np.float64)
+    tot = max(hc.sum(), 1e-9)
+    hs = np.convolve(np.r_[hc[-2:], hc, hc[:2]], np.ones(5) / 5.0, mode="same")[2:-2]
+    cub = np.zeros(36, bool)
+    masa = 0.0
+    picos = []
+    for _ in range(3):
+        m = np.where(cub, -1.0, hs)
+        k = int(np.argmax(m))
+        if m[k] <= 0:
+            break
+        ventana = [(k + j) % 36 for j in range(-3, 4)]
+        masa += float(sum(hc[i] for i in ventana if not cub[i]))
+        for i in ventana:
+            cub[i] = True
+        picos.append(k * 10 + 5)
+    brillo = L > 0.88
     return dict(gris=float(gris.mean()), blanco=float(((mn > 0.93)).mean()), negro=float(((mx < 0.06)).mean()),
                 matiz_dominante=dom, fraccion_dominante=frac_dom, L_p1=float(np.percentile(L, 1)), L_p99=float(np.percentile(L, 99)),
-                croma_medio=float(c.mean()))
+                croma_medio=float(c.mean()), gris_muerto=float((c < 0.012).mean()), blanco_neutro=float(((L > 0.93) & (c < 0.008)).mean()),
+                luz_tenida=float(((c >= 0.010) & brillo).sum() / max(brillo.sum(), 1)), fraccion_brillo=float(brillo.mean()),
+                masa_3_matices=float(masa / tot), matices_guia=picos)
 
 
 if __name__ == "__main__":
