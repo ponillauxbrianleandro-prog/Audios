@@ -1,0 +1,208 @@
+{
+ "archivo": "/tmp/claude-0/-home-user-Audios/5cc706ec-356f-52a2-813a-510e941d7180/scratchpad/mezcla_sinvoz.wav",
+ "seg": 40.0,
+ "pulso": {
+  "bpm": 122.44897959183668,
+  "regularidad": 0.011933598977433202,
+  "pulsos_estables": 1.0,
+  "tiene_compas_4": 1.0,
+  "n_pulsos": 81
+ },
+ "etiquetas_top": {
+  "Accordion": 0.808268666267395,
+  "Music": 0.7851371169090271,
+  "Musical instrument": 0.6002599000930786,
+  "Keyboard (musical)": 0.13861936330795288,
+  "Traditional music": 0.11427795886993408,
+  "Piano": 0.10444648563861847,
+  "Electric piano": 0.09903538227081299,
+  "Harmonica": 0.067840576171875
+ },
+ "etiquetas_clave": {
+  "Accordion": 0.825,
+  "Music": 0.7851371169090271,
+  "Musical instrument": 0.6002599000930786,
+  "Plucked string instrument": 0.03841127082705498,
+  "Piano": 0.10444648563861847,
+  "Keyboard (musical)": 0.13861936330795288,
+  "Harmonica": 0.067840576171875,
+  "Organ": 0.024824220687150955,
+  "Bass guitar": 0.002862440189346671,
+  "Double bass": 0.0004757411661557853,
+  "String section": 0.0008478455129079521,
+  "Noise": 0.00010335711704101413,
+  "Buzz": 0.0001273545203730464,
+  "Static": 0.0004890861455351114,
+  "Distortion": 0.0006266424898058176,
+  "Speech": 0.016481710597872734,
+  "Hiss": 0.00015408101899083704
+ },
+ "espectro": {
+  "centroide_hz": 2771.154277733088,
+  "planitud_4k": 0.17601142823696136,
+  "pico_db": -5.773236957779214,
+  "rms_db": -20.248179538542793,
+  "cresta_db": 14.474942580763578,
+  "energia_bajo_200hz": 33.5571174621582,
+  "energia_alto_6khz": 0.010013347491621971
+ },
+ "ventanas_30s_cada_60s": [
+  {
+   "ini": 0,
+   "accordion": 0.77,
+   "music": 0.81,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 60,
+   "accordion": 0.77,
+   "music": 0.82,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 120,
+   "accordion": 0.68,
+   "music": 0.83,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 180,
+   "accordion": 0.76,
+   "music": 0.81,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 240,
+   "accordion": 0.84,
+   "music": 0.8,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 300,
+   "accordion": 0.82,
+   "music": 0.81,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 360,
+   "accordion": 0.75,
+   "music": 0.83,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 420,
+   "accordion": 0.83,
+   "music": 0.83,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 480,
+   "accordion": 0.78,
+   "music": 0.83,
+   "bpm": 122,
+   "pulsos_estables": 0.98
+  },
+  {
+   "ini": 540,
+   "accordion": 0.83,
+   "music": 0.78,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 600,
+   "accordion": 0.87,
+   "music": 0.77,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 660,
+   "accordion": 0.85,
+   "music": 0.78,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 720,
+   "accordion": 0.57,
+   "music": 0.84,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 780,
+   "accordion": 0.91,
+   "music": 0.8,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 840,
+   "accordion": 0.03,
+   "music": 0.85,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 900,
+   "accordion": 0.77,
+   "music": 0.83,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 960,
+   "accordion": 0.76,
+   "music": 0.8,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 1020,
+   "accordion": 0.84,
+   "music": 0.71,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 1080,
+   "accordion": 0.85,
+   "music": 0.73,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 1140,
+   "accordion": 0.83,
+   "music": 0.83,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 1200,
+   "accordion": 0.84,
+   "music": 0.79,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  },
+  {
+   "ini": 1260,
+   "accordion": 0.87,
+   "music": 0.79,
+   "bpm": 122,
+   "pulsos_estables": 1.0
+  }
+ ],
+ "ventanas_con_acordeon_ge_0_5": 21,
+ "ventanas_total": 22,
+ "nota": "Medido sobre la mezcla sin voz (mezcla_v13.py --sin-voz). Accordion = mediana de las ventanas. Ventana de 840 s: acto de la extinción, con cuerdas y percusión sin bandoneón."
+}

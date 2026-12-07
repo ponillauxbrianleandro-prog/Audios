@@ -20,22 +20,23 @@ import numpy as np
 
 AQUI = Path(__file__).resolve().parent
 SHOTS = AQUI.parent / "video" / "cache" / "v5" / "shots"
+UMBRAL_PARPADEO = 6.0     # residuo medio de brillo (0–255) tras compensar el movimiento; se calibra mirando los peores planos
 
 
-def _cuadros(ruta, idx, ancho=480):
-    """Lee los cuadros `idx` (lista ordenada) de un .mkv con OpenCV."""
+def _leer(ruta, cuadro0, cuantos, ancho=480):
+    """Lee `cuantos` cuadros CONSECUTIVOS y exactos desde `cuadro0` con ffmpeg (la búsqueda por cuadro de OpenCV en .mkv cae en cualquier lado y falseaba las medidas)."""
+    h = int(round(ancho * 9 / 16))
+    cmd = ["ffmpeg", "-v", "error", "-ss", f"{cuadro0 / 24.0:.4f}", "-i", str(ruta), "-frames:v", str(cuantos), "-vf", f"scale={ancho}:{h}", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
+    b = subprocess.run(cmd, capture_output=True).stdout
+    n = len(b) // (ancho * h * 3)
+    return [np.frombuffer(b[i * ancho * h * 3:(i + 1) * ancho * h * 3], np.uint8).reshape(h, ancho, 3) for i in range(n)]
+
+
+def _n_cuadros(ruta):
     cap = cv2.VideoCapture(str(ruta))
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    out = {}
-    for i in idx:
-        i = min(max(i, 0), max(n - 1, 0))
-        cap.set(cv2.CAP_PROP_POS_FRAMES, i)
-        ok, f = cap.read()
-        if ok:
-            h = int(f.shape[0] * ancho / f.shape[1])
-            out[i] = cv2.resize(f, (ancho, h), interpolation=cv2.INTER_AREA)
     cap.release()
-    return out, n
+    return n
 
 
 def phash(img):
@@ -47,25 +48,32 @@ def phash(img):
 
 
 def medir_plano(ruta):
-    cap = cv2.VideoCapture(str(ruta))
-    n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    cap.release()
-    if n < 8:
+    n = _n_cuadros(ruta)
+    if n < 12:
         return None
     a = max(1, n // 3)
-    cu, _ = _cuadros(ruta, [a, a + 6, a + 7, n // 2])
-    ks = sorted(cu)
-    if len(ks) < 3:
+    fr = _leer(ruta, a, 8)
+    if len(fr) < 8:
         return None
-    g0 = cv2.cvtColor(cu[ks[0]], cv2.COLOR_BGR2GRAY)
-    g1 = cv2.cvtColor(cu[ks[1]], cv2.COLOR_BGR2GRAY)
-    fl = cv2.calcOpticalFlowFarneback(g0, g1, None, 0.5, 3, 15, 3, 5, 1.2, 0)
+    g = [cv2.cvtColor(f, cv2.COLOR_BGR2GRAY) for f in fr]
+    # movimiento: flujo óptico medio entre dos cuadros separados 0,25 s (6 cuadros)
+    fl = cv2.calcOpticalFlowFarneback(g[0], g[6], None, 0.5, 3, 15, 3, 5, 1.2, 0)
     mov = float(np.mean(np.hypot(fl[..., 0], fl[..., 1])))
-    h3 = g0.shape[0] // 3
-    gb = cv2.cvtColor(cu[ks[1]], cv2.COLOR_BGR2GRAY)
-    gc = cv2.cvtColor(cu[ks[2]], cv2.COLOR_BGR2GRAY)
-    parp = float(np.mean(np.abs(gb[:h3].astype(np.float32) - gc[:h3].astype(np.float32))))
-    return dict(mov=mov, parpadeo=parp, hash=phash(cu[ks[-1]]).tolist(), n=n)
+    # parpadeo: diferencia de brillo entre cuadros SEGUIDOS en el tercio superior, RESTANDO el movimiento (se compensa con el flujo): lo que queda es lo que aparece o
+    # desaparece de un cuadro al siguiente sin explicación de cámara (hojas que titilan, orden de pintor inestable). `parpadeo_bruto` es la diferencia sin compensar.
+    h3 = g[0].shape[0] // 3
+    res, bruto = [], []
+    for k in (3, 4, 5):
+        f2 = cv2.calcOpticalFlowFarneback(g[k + 1], g[k], None, 0.5, 3, 15, 3, 5, 1.2, 0)     # de k+1 hacia k
+        hh, ww = g[k].shape
+        gx, gy = np.meshgrid(np.arange(ww, dtype=np.float32), np.arange(hh, dtype=np.float32))
+        comp = cv2.remap(g[k], gx + f2[..., 0], gy + f2[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        res.append(float(np.mean(np.abs(g[k + 1][:h3].astype(np.float32) - comp[:h3].astype(np.float32)))))
+        bruto.append(float(np.mean(np.abs(g[k + 1][:h3].astype(np.float32) - g[k][:h3].astype(np.float32)))))
+    medio = _leer(ruta, n // 2, 1)
+    if not medio:
+        return None
+    return dict(mov=mov, parpadeo=float(np.mean(res)), parpadeo_bruto=float(np.mean(bruto)), hash=phash(medio[0]).tolist(), n=n)
 
 
 def main():
@@ -89,7 +97,7 @@ def main():
     mov = np.array([v["mov"] for v in res.values()])
     parp = np.array([v["parpadeo"] for v in res.values()])
     congel = [i for i, v in res.items() if v["mov"] < 0.05]
-    parpadean = [i for i, v in res.items() if v["parpadeo"] > 6.0]
+    parpadean = [i for i, v in res.items() if v["parpadeo"] > UMBRAL_PARPADEO]
     # lugares repetidos: misma escena, pHash casi igual (planos NO consecutivos, o consecutivos con otro tipo)
     rep = []
     por_esc = {}
@@ -106,7 +114,7 @@ def main():
     tipos = {}
     consec = 0
     try:
-        import tomas_nuevas as TN
+        from pintura import tomas_nuevas as TN
         asign = TN.planificar([dict(p, _i=i) for i, p in enumerate(P)])
         prev = None
         for i, p in enumerate(P):

@@ -224,6 +224,44 @@ class Pipeline:
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         return L.frame(pl["t_rel"] + min(t, pl["dur"]), dict(cx=cx, cy=cy, z=z, rot=0.0), self.W, self.H)
 
+    def _lugar_tarjeta(self, pl, w, h, marg, lado0):
+        """(lado, fy) de la tarjeta para TODO el plano: la esquina donde menos veces queda sobre el animal (muestras a lo largo del plano). Se guarda por plano."""
+        c = getattr(self, "_card_lugar", None)
+        if c is None:
+            c = self._card_lugar = {}
+        k = (pl["esc"], pl["k"])
+        if k in c:
+            return c[k]
+        res = (lado0, 0.30)
+        m = self._meta.get(k)
+        if m is not None and k in self._shot:
+            try:
+                C = m["animal"].d["espina"]["C"].mean(0)
+                pts = []
+                for f in np.linspace(0.0, 1.0, 9):
+                    cam = self._shot[k]["cam"](float(f) * pl["dur"], self.W, self.H)
+                    xa, ya, za = cam.project(C)
+                    xa, ya = float(xa) / self.W, float(ya) / self.H
+                    if -0.1 < xa < 1.1 and -0.1 < ya < 1.1:
+                        pts.append((xa, ya))
+                if pts:
+                    mx = float(np.mean([a for a, _ in pts]))
+                    my = float(np.mean([b for _, b in pts]))
+                    wn, hn = w / OW, h / OH
+                    best = None
+                    for lad in ((1, -1) if mx < 0.5 else (-1, 1)):                          # a igualdad de choques gana el lado opuesto al animal
+                        for fyc in ((0.28, 0.70) if my > 0.5 else (0.70, 0.28)):
+                            x0, x1 = ((1 - marg / OW - wn, 1 - marg / OW) if lad > 0 else (marg / OW, marg / OW + wn))
+                            y0, y1 = fyc - hn / 2, fyc + hn / 2
+                            n = sum(1 for a, b in pts if x0 - 0.08 < a < x1 + 0.08 and y0 - 0.06 < b < y1 + 0.06)
+                            if best is None or n < best[0]:
+                                best = (n, lad, fyc)
+                    res = (best[1], best[2])
+            except Exception:                      # noqa: BLE001  (sin animal en cuadro: queda el lado alternado)
+                pass
+        c[k] = res
+        return res
+
     def _tarjeta(self, img, pl, t):
         """El contenido de la libreta/infografía de la escena va en una tarjeta de papel que entra deslizándose sobre el paisaje (ya no ocupa toda la pantalla)."""
         import laminas
@@ -246,22 +284,13 @@ class Pipeline:
         for (x, y) in ((14, 14), (card.shape[1] - 15, 14), (14, card.shape[0] - 15), (card.shape[1] - 15, card.shape[0] - 15)):
             cv2.circle(mask, (x, y), 14, 1.0, -1)
         mask = cv2.GaussianBlur(mask, (0, 0), 1.2)
-        # la tarjeta nunca tapa al animal: va al lado opuesto de donde él está en el cuadro y arriba o abajo según su altura
-        lado, fy = (1 if int(pl["esc"][:2]) % 2 == 0 else -1), 0.30
-        k = (pl["esc"], pl["k"])
-        m = self._meta.get(k)
-        if m is not None and k in self._shot:
-            try:
-                C = m["animal"].d["espina"]["C"].mean(0)
-                cam = self._shot[k]["cam"](min(t, pl["dur"]), self.W, self.H)
-                xa, ya, za = cam.project(C)
-                lado = 1 if float(xa) / self.W < 0.5 else -1
-                fy = 0.28 if float(ya) / self.H > 0.5 else 0.70
-            except Exception:                      # noqa: BLE001  (sin animal en cuadro: queda el lado alternado)
-                pass
-        u = _suave((t_esc - 0.25) / 0.40) * _suave((esc["dur"] - t_esc) / 0.30)
+        # la tarjeta nunca tapa al animal, y NO salta de un lado a otro dentro de un plano: el lado y la altura se deciden UNA vez por plano, mirando dónde
+        # estará el animal durante todo el plano y eligiendo la esquina donde menos veces le queda encima (antes se recalculaba en cada cuadro y la tarjeta
+        # brincaba cada vez que el animal cruzaba la mitad de la pantalla).
         h, w = card.shape[:2]
         marg = 54
+        lado, fy = self._lugar_tarjeta(pl, w, h, marg, (1 if int(pl["esc"][:2]) % 2 == 0 else -1))
+        u = _suave((t_esc - 0.25) / 0.40) * _suave((esc["dur"] - t_esc) / 0.30)
         cx = (OW - w / 2 - marg) if lado > 0 else (w / 2 + marg)
         cx += lado * (1 - u) * (w + 2 * marg)
         cy = OH * fy + 8 * np.sin(t_esc * 0.9)
