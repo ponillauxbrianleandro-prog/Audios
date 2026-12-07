@@ -33,7 +33,12 @@ Rama de trabajo: `claude/vetusodont-documentary-redesign-4iv0bj` (sin PR). Leer 
 4. Audio: `exportar_motor.py` (≈ 7 min) → `mezcla_v13.py` (−16 LUFS) → `musica/critico_musica.py` sobre un tramo con los oídos (`voice_ai/.venv_ears`).
 5. Entrega: `ensamblar_v5.py --audio … --partes 6 --total-mb … --tope-mb 92` → `verificar_entrega_v3.py --escribir`.
 
-## Estado al escribir esto (v3 en curso)
-- ✔ Herramientas, guion v6, motor de pintura por código, intro, etalonaje, mezcla v13 con ambientes reales, planificador/validadores, «ojos» visuales.
-- ⏳ Narración completa (se genera línea por línea con control de calidad), render completo de ≈ 38 mil cuadros, mezcla final, ensamblado y verificación final.
-- Límites ya conocidos (se declaran al autor): umbral de limpieza de voz relajado a HNR ≥ 3,1 dB por línea (media medida ≈ 4,2 como la referencia) y 5 líneas aceptadas a mano; los «oídos» son medidores, no personas; muestras reales de instrumentos (VCSL) no se pudieron obtener (red limitada): el acordeón sale de SoundFonts MuseScore/FluidR3 (PANNs «Accordion» ≈ 0,9); pulido visual pendiente (paredes de troncos en grúas bajas, algunas rocas, suelo a contraluz).
+## Estado final (v3 terminada, lista para entregar)
+- ✔ Narración: 171 líneas (voz clonada Chatterbox multilingüe en bf16, bucle de «oídos» por línea). 10 líneas aceptadas a mano: 05_0, 05c_1, 08b_1, 09b_0, 10_0, 14b_2, 17_2, 24_3, 25_1, 30b_1.
+- ✔ Línea de tiempo: 482 planos, 21:49, `validar_reglas.py` OK (plano más largo sin la intro 3,77 s).
+- ✔ Render: 482 planos (`video/cache/v5/shots/`). Se rehicieron los 200 planos con tarjeta de datos porque la tarjeta saltaba de lado a lado dentro de un plano (ahora `Pipeline._lugar_tarjeta` decide el lado una vez por plano).
+- ✔ Mezcla `mezcla_v13.wav`: −16,1 LUFS, pico −1,5 dBFS, música ≈ 16 dB bajo la voz, 1999 eventos de foley, ambientes reales CC0. Música medida sobre la mezcla sin voz: 122 BPM estables, «Accordion» ≥ 0,5 en 21 de 22 ventanas (mediana 0,83); el tramo de la extinción (~840 s) es de cuerdas y percusión.
+- ✔ Ensamblado: 6 partes < 92 MB (≈ 505 MB), `unir.sh/.bat`, `.srt` aparte.
+- ✔ Verificación: `verificar_entrega_v3.py --escribir` → `CHECKLIST_AUTOR.md` (números medidos + límites declarados).
+- Aprendizajes para retomar: (1) correr narración y render a la vez revienta la RAM (15 GB): máximo 1 proceso de render junto a la narración; (2) `render_planos.py` se cuelga si un proceso hijo muere por falta de memoria: matar y relanzar (es reanudable); (3) `critico_visual.py` lee cuadros exactos con ffmpeg (OpenCV en .mkv busca mal) y mide el parpadeo con compensación de movimiento, umbral 20.
+- Límites ya conocidos: ver `CHECKLIST_LIMITES.md`.

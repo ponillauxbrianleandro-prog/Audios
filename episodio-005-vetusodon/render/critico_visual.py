@@ -20,7 +20,7 @@ import numpy as np
 
 AQUI = Path(__file__).resolve().parent
 SHOTS = AQUI.parent / "video" / "cache" / "v5" / "shots"
-UMBRAL_PARPADEO = 6.0     # residuo medio de brillo (0–255) tras compensar el movimiento; se calibra mirando los peores planos
+UMBRAL_PARPADEO = 20.0    # residuo medio de brillo (0–255) tras compensar el movimiento. Calibrado mirando los peores planos (follaje denso con paralaje da 12–26 sin que haya parpadeo real)
 
 
 def _leer(ruta, cuadro0, cuantos, ancho=480):
