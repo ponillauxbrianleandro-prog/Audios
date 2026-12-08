@@ -1,0 +1,180 @@
+{
+ "tipo": "tango",
+ "ok": true,
+ "compuertas": [
+  {
+   "nombre": "b2k_4k",
+   "valor": -20.1,
+   "meta": "<= -17.0",
+   "ok": true,
+   "nota": "dB sobre el total · v12 −13,8 · referencia −9,9"
+  },
+  {
+   "nombre": "b4k_8k",
+   "valor": -33.6,
+   "meta": "<= -24.0",
+   "ok": true,
+   "nota": "dB sobre el total · v12 −19,7 · referencia −19,1"
+  },
+  {
+   "nombre": "centroide_hz",
+   "valor": 504,
+   "meta": "<= 650.0",
+   "ok": true,
+   "nota": "Hz · v12 823 · referencia 744"
+  },
+  {
+   "nombre": "agudeza_mosqito",
+   "valor": 0.984,
+   "meta": "<= 1.0",
+   "ok": true,
+   "nota": "DIN 45692 a 70 dB · v12 1,33 · referencia 1,41"
+  },
+  {
+   "nombre": "recortes",
+   "valor": 0,
+   "meta": "== 0",
+   "ok": true,
+   "nota": "muestras ≥ 0,999"
+  },
+  {
+   "nombre": "pico_real_db",
+   "valor": -4.92,
+   "meta": "<= -1.5",
+   "ok": true,
+   "nota": "dBTP"
+  },
+  {
+   "nombre": "bpm_plegado",
+   "valor": 133.3,
+   "meta": "rango (126.0, 142.0)",
+   "ok": true,
+   "nota": "NO lento · v12 120 · referencia del autor ≈ 116 (madmom 115, librosa 118)"
+  },
+  {
+   "nombre": "pulso_bajo_bpm",
+   "valor": 133.3,
+   "meta": "rango (126.0, 142.0)",
+   "ok": true,
+   "nota": "intervalo entre golpes del bajo (stem, sin ambigüedad de octava) · compuesto a 134"
+  },
+  {
+   "nombre": "pulsos_estables",
+   "valor": 1.0,
+   "meta": ">= 0.85",
+   "ok": true,
+   "nota": "fracción de pulsos a ±12 % de la mediana"
+  },
+  {
+   "nombre": "ataques_por_s",
+   "valor": 2.14,
+   "meta": ">= 1.9",
+   "ok": true,
+   "nota": "densidad de ataques (librosa onset, detector estándar) · referencia 2,37 · v12 1,86"
+  },
+  {
+   "nombre": "ataques_sensibles_por_s",
+   "valor": 3.44,
+   "meta": ">= 3.25",
+   "ok": true,
+   "nota": "ídem con detector sensible (delta 0,03) · referencia 4,06 · v12 3,02"
+  },
+  {
+   "nombre": "contraste_secciones_db",
+   "valor": 5.88,
+   "meta": ">= 5.0",
+   "ok": true,
+   "nota": "diferencia entre la sección más suave y la más fuerte (LUFS corto medio)"
+  },
+  {
+   "nombre": "variacion_rms_compas",
+   "valor": 0.201,
+   "meta": ">= 0.12",
+   "ok": true,
+   "nota": "coef. de variación del RMS por compás"
+  },
+  {
+   "nombre": "ruido_zumbido_estatica",
+   "valor": 0.0027,
+   "meta": "<= 0.01",
+   "ok": true,
+   "nota": "PANNs: Noise/Buzz/Static/Distortion/Clipping (máx.)"
+  },
+  {
+   "nombre": "clap_animado",
+   "valor": 0.893,
+   "meta": ">= 0.45",
+   "ok": true,
+   "nota": "CLAP: «animado, cálido» entre 4 textos"
+  },
+  {
+   "nombre": "clap_chillon",
+   "valor": 0.0,
+   "meta": "<= 0.1",
+   "ok": true,
+   "nota": "CLAP: «chillón, agudo»"
+  },
+  {
+   "nombre": "clap_aburrido",
+   "valor": 0.107,
+   "meta": "<= 0.25",
+   "ok": true,
+   "nota": "CLAP: «lento y aburrido»"
+  }
+ ],
+ "valores": {
+  "b2k_4k": -20.1,
+  "b4k_8k": -33.6,
+  "centroide_hz": 504,
+  "agudeza_mosqito": 0.984,
+  "recortes": 0,
+  "pico_real_db": -4.92,
+  "duracion_s": 241.1,
+  "lufs": -18.5,
+  "ataques_por_s": 2.14,
+  "ataques_sensibles_por_s": 3.44,
+  "pulso_bajo_bpm": 133.3,
+  "lufs_por_seccion": {
+   "intro": -20.7,
+   "A": -19.39,
+   "A2": -17.56,
+   "B": -20.73,
+   "B2": -18.46,
+   "C": -18.76,
+   "C2": -17.65,
+   "A3": -16.64,
+   "puente": -22.52,
+   "coda": -18.06
+  },
+  "contraste_secciones_db": 5.88,
+  "variacion_rms_compas": 0.201,
+  "bpm_madmom": 66.7,
+  "bpm_plegado": 133.3,
+  "pulsos_estables": 1.0,
+  "regularidad_pulso": 0.024,
+  "panns": {
+   "Accordion": 0.1332,
+   "Music": 0.7307,
+   "Musical instrument": 0.1932,
+   "Plucked string instrument": 0.0122,
+   "Piano": 0.0486,
+   "Keyboard (musical)": 0.052,
+   "Harmonica": 0.0033,
+   "Organ": 0.0479,
+   "Bass guitar": 0.0023,
+   "Double bass": 0.0077,
+   "String section": 0.0124,
+   "Noise": 0.0001,
+   "Buzz": 0.0007,
+   "Static": 0.0005,
+   "Distortion": 0.0027,
+   "Speech": 0.0173,
+   "Hiss": 0.0003
+  },
+  "ruido_zumbido_estatica": 0.0027,
+  "clap_animado": 0.893,
+  "clap_chillon": 0.0,
+  "clap_aburrido": 0.107,
+  "clap_ruido": 0.0
+ }
+}

@@ -1,0 +1,9 @@
+{
+ "modelo": "microsoft/wavlm-base-plus-sv (x-vector, VoxCeleb1; independiente de ECAPA)",
+ "referencia": "trozos de voz_referencia.mp3 NO usados para clonar (45–80, 150–215, 240–330 s), ventanas de 6 s",
+ "techo_referencia_vs_referencia": 0.922,
+ "muestra_nueva_1min": 0.945,
+ "voz_anterior_descartada_episodio_002": 0.881,
+ "ecapa_para_comparar": {"muestra_nueva": 0.868, "voz_anterior": 0.32},
+ "lectura": "La muestra queda al nivel de la propia referencia (≥ techo). Este modelo separa poco la voz anterior (0,881 > umbral 0,86 sugerido por el modelo), así que es una confirmación débil; la separación fuerte la da ECAPA. Ninguno reemplaza el oído del autor."
+}

@@ -57,9 +57,13 @@ METAS = dict(
         "agudeza_mosqito": ("<=", 1.0, "DIN 45692 a 70 dB · v12 1,33 · referencia 1,41"),
         "recortes": ("==", 0, "muestras ≥ 0,999"),
         "pico_real_db": ("<=", -1.5, "dBTP"),
-        "bpm_madmom": ("rango", (126.0, 142.0), "NO lento (v12: 120)"),
+        # madmom y librosa leen a veces la mitad del tempo (v13: 66,7 y 66,3; librosa en v12: 61,5): se pliega a [90, 180) y se confirma con el pulso real del bajo (ver pulso_bajo_bpm)
+        "bpm_plegado": ("rango", (126.0, 142.0), "NO lento · v12 120 · referencia del autor ≈ 116 (madmom 115, librosa 118)"),
+        "pulso_bajo_bpm": ("rango", (126.0, 142.0), "intervalo entre golpes del bajo (stem, sin ambigüedad de octava) · compuesto a 134"),
         "pulsos_estables": (">=", 0.85, "fracción de pulsos a ±12 % de la mediana"),
-        "ataques_por_s": (">=", 4.0, "densidad de ataques (librosa onset): NO aburrido"),
+        # calibrado con la referencia tanguera del autor (musica/ref/tango_referencia.mp3): 2,37 y 4,06; v12: 1,86 y 3,02. Meta = 80 % de la referencia (el 4,0 inicial nunca se había calibrado: la propia referencia daba 2,37)
+        "ataques_por_s": (">=", 1.9, "densidad de ataques (librosa onset, detector estándar) · referencia 2,37 · v12 1,86"),
+        "ataques_sensibles_por_s": (">=", 3.25, "ídem con detector sensible (delta 0,03) · referencia 4,06 · v12 3,02"),
         "contraste_secciones_db": (">=", 5.0, "diferencia entre la sección más suave y la más fuerte (LUFS corto medio)"),
         "variacion_rms_compas": (">=", 0.12, "coef. de variación del RMS por compás"),
         "ruido_zumbido_estatica": ("<=", 0.01, "PANNs: Noise/Buzz/Static/Distortion/Clipping (máx.)"),
@@ -169,6 +173,17 @@ def _interno_tango_oidos(audio, forma):
     y22 = librosa.resample(xm, orig_sr=sr, target_sr=22050)
     ons = librosa.onset.onset_detect(y=y22, sr=22050, units="time", backtrack=False)
     v["ataques_por_s"] = round(len(ons) / (len(y22) / 22050), 2)
+    ons2 = librosa.onset.onset_detect(y=y22, sr=22050, units="time", delta=0.03, wait=2)
+    v["ataques_sensibles_por_s"] = round(len(ons2) / (len(y22) / 22050), 2)
+    # pulso real: intervalo más frecuente entre golpes del bajo pizzicato (stem), sin la ambigüedad de octava de los estimadores de tempo
+    if forma and (Path(forma).parent / "bajo_pizz.wav").exists():
+        xb, srb = sf.read(str(Path(forma).parent / "bajo_pizz.wav"), dtype="float32")
+        xb = librosa.resample((xb.mean(1) if xb.ndim > 1 else xb)[: srb * 120], orig_sr=srb, target_sr=22050)
+        tb = librosa.onset.onset_detect(y=xb, sr=22050, units="time", delta=0.03, wait=2)
+        ioi = np.diff(tb)
+        ioi = ioi[(ioi > 0.1) & (ioi < 1.2)]
+        h, e = np.histogram(ioi, bins=np.arange(0.1, 1.2, 0.02))
+        v["pulso_bajo_bpm"] = round(60.0 / (e[h.argmax()] + 0.01), 1)
     # contraste por secciones (LUFS corto medio de cada una)
     if forma and Path(forma).exists():
         f = json.loads(Path(forma).read_text())
@@ -190,6 +205,7 @@ def _interno_tango_oidos(audio, forma):
     y44 = C.cargar(audio, sr, seg=45.0, ini=min(60.0, max(0.0, len(xm) / sr - 50)))
     pulso = C.tempo_pulso(y44, sr)
     v["bpm_madmom"] = round(pulso["bpm"], 1)
+    v["bpm_plegado"] = round(pulso["bpm"] * 2 if pulso["bpm"] < 90 else pulso["bpm"], 1)
     v["pulsos_estables"] = round(pulso["pulsos_estables"], 3)
     v["regularidad_pulso"] = round(pulso["regularidad"], 3)
     _top, clave = C.etiquetas(y44, sr)
