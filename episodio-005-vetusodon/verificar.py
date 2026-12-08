@@ -72,7 +72,7 @@ METAS = dict(
         "clap_aburrido": ("<=", 0.25, "CLAP: «lento y aburrido»"),
     },
     mascota={
-        "clip_libro_lleno": (">=", 0.50, "CLIP sobre el cuerpo del libro (sin patas si se pasó --roi-libro): «a fat thick book full of paper pages» entre 5 textos"),
+        "clip_libro_lleno": (">=", 0.50, "CLIP sobre el cuerpo del libro (sin patas si se pasó --roi-libro): «a fat thick book full of paper pages» entre 5 textos. Ojo (ronda 3): no es un buen medidor de «gordo» — la geometría de hojas sueltas descartada daba 0,865 y la variante de canto delgado 0,209; el libro gordo real de la foto del autor da 0,36 en la vista 3/4 (la de la cámara del sprite), 0,86–0,95 solo de canto/cabeza y 0,01–0,10 de lomo/tapa"),
         "clip_banco": ("<=", 0.25, "CLIP sobre el mismo recorte: «a stool with four legs» (ronda 1, sprite completo: 0,98)"),
         "clip_pata_textura": (">=", 0.50, "CLIP sobre la SILUETA de la chapa (mapa metal, negra sobre blanco): «bear paw print» entre 4 textos (si se pasó --textura). Con la mano original da «human hand»"),
     },

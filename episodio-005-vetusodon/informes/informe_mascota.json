@@ -1,17 +1,17 @@
 {
  "tipo": "mascota",
- "ok": false,
+ "ok": true,
  "compuertas": [
   {
    "nombre": "clip_libro_lleno",
-   "valor": 0.209,
+   "valor": 0.523,
    "meta": ">= 0.5",
-   "ok": false,
-   "nota": "CLIP sobre el cuerpo del libro (sin patas si se pasó --roi-libro): «a fat thick book full of paper pages» entre 5 textos"
+   "ok": true,
+   "nota": "CLIP sobre el cuerpo del libro (sin patas si se pasó --roi-libro): «a fat thick book full of paper pages» entre 5 textos. Ojo (ronda 3): no es un buen medidor de «gordo» — la geometría de hojas sueltas descartada daba 0,865 y la variante de canto delgado 0,209; el libro gordo real de la foto del autor da 0,36 en la vista 3/4 (la de la cámara del sprite), 0,86–0,95 solo de canto/cabeza y 0,01–0,10 de lomo/tapa"
   },
   {
    "nombre": "clip_banco",
-   "valor": 0.001,
+   "valor": 0.0,
    "meta": "<= 0.25",
    "ok": true,
    "nota": "CLIP sobre el mismo recorte: «a stool with four legs» (ronda 1, sprite completo: 0,98)"
@@ -28,9 +28,9 @@
   "imagenes": [
    {
     "archivo": "/home/user/Audios/episodio-005-vetusodon/assets/mascota3d/clips/2253b967e35eb5.png",
-    "a fat thick book full of paper pages": 0.249,
-    "a flat thin closed book": 0.748,
-    "a solid block of wood": 0.003,
+    "a fat thick book full of paper pages": 0.514,
+    "a flat thin closed book": 0.485,
+    "a solid block of wood": 0.0,
     "a stool with four legs": 0.0,
     "a stack of loose paper sheets": 0.0,
     "sprite_completo_libro_lleno": 0.0,
@@ -38,36 +38,36 @@
    },
    {
     "archivo": "/home/user/Audios/episodio-005-vetusodon/assets/mascota3d/clips/00b652dd9d5163.png",
-    "a fat thick book full of paper pages": 0.253,
-    "a flat thin closed book": 0.741,
-    "a solid block of wood": 0.004,
-    "a stool with four legs": 0.002,
+    "a fat thick book full of paper pages": 0.463,
+    "a flat thin closed book": 0.537,
+    "a solid block of wood": 0.0,
+    "a stool with four legs": 0.0,
     "a stack of loose paper sheets": 0.0,
     "sprite_completo_libro_lleno": 0.0,
     "sprite_completo_banco": 1.0
    },
    {
     "archivo": "/home/user/Audios/episodio-005-vetusodon/assets/mascota3d/clips/da280266fa27a0.png",
-    "a fat thick book full of paper pages": 0.125,
-    "a flat thin closed book": 0.867,
-    "a solid block of wood": 0.003,
-    "a stool with four legs": 0.002,
+    "a fat thick book full of paper pages": 0.591,
+    "a flat thin closed book": 0.406,
+    "a solid block of wood": 0.0,
+    "a stool with four legs": 0.0,
     "a stack of loose paper sheets": 0.003,
     "sprite_completo_libro_lleno": 0.0,
     "sprite_completo_banco": 1.0
    }
   ],
-  "clip_libro_lleno": 0.209,
-  "clip_banco": 0.001,
+  "clip_libro_lleno": 0.523,
+  "clip_banco": 0.0,
   "sprite_completo_libro_lleno": 0.0,
   "sprite_completo_banco": 1.0,
   "capas_por_franja": [
-   6,
-   6,
-   8,
-   8
+   13,
+   10,
+   18,
+   18
   ],
-  "capas_visibles_canto": 7,
+  "capas_visibles_canto": 15,
   "clip_pata_textura": 1.0,
   "clip_silueta_detalle": {
    "pata_de_oso": 1.0,
