@@ -87,8 +87,8 @@ def dibujar_pata(W, H, caja):
     return cv2.warpAffine(m, M, (W * SS, H * SS), flags=cv2.INTER_LINEAR)
 
 
-def numero3(W, H, cx, cy, alto, inclina=0.20):
-    """Máscara 0/255 (a SS×) del «3» grueso de esquinas redondeadas, inclinado (cizalla horizontal)."""
+def numero3(W, H, cx, cy, alto, inclina=0.20, giro=0.0):
+    """Máscara 0/255 (a SS×) del «3» grueso de esquinas redondeadas, inclinado (cizalla horizontal) y girado `giro`° (antihorario) alrededor de su centro."""
     a, w = alto, 0.80 * alto                                          # alto y ancho del número
     t = 0.265 * alto                                                  # grosor del trazo
     m = np.zeros((H * SS, W * SS), np.uint8)
@@ -102,7 +102,10 @@ def numero3(W, H, cx, cy, alto, inclina=0.20):
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, k)
     # cizalla (inclinación) alrededor del centro
     M = np.float32([[1, -inclina, inclina * cy * SS], [0, 1, 0]])
-    return cv2.warpAffine(m, M, (W * SS, H * SS), flags=cv2.INTER_LINEAR)
+    m = cv2.warpAffine(m, M, (W * SS, H * SS), flags=cv2.INTER_LINEAR)
+    if giro:
+        m = cv2.warpAffine(m, cv2.getRotationMatrix2D((cx * SS, cy * SS), giro, 1.0), (W * SS, H * SS), flags=cv2.INTER_LINEAR)
+    return m
 
 
 def bajar(m):
@@ -204,7 +207,9 @@ def main():
     # 5. el «3»
     cx3 = (caja[0] + caja[2]) / 2 + 0.01 * w
     cy3 = caja[1] + 0.705 * h
-    tres_ss = numero3(W, H, cx3, cy3, 0.30 * h)
+    # giro 90° antihorario: con la cámara de los clips (elevación 22°, el libro mira a la izquierda en el 87 % de las poses) los dedos de la pata apuntan a la derecha de la pantalla;
+    # así el «3» se lee derecho en esas poses (sin el giro se leía como una «E»). En las poses que miran a la derecha (13 %) queda boca abajo: es un texto sobre una tapa.
+    tres_ss = numero3(W, H, cx3, cy3, 0.33 * h, giro=90.0)
     tres = bajar(tres_ss)
     ker = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
     contorno = np.clip(bajar(cv2.dilate(tres_ss, ker(13 * SS))) , 0, 1)
