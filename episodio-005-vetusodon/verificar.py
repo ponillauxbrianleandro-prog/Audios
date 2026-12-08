@@ -369,9 +369,21 @@ def cmd_todo(a):
     for t in ("tango_v13.wav",):
         if (EP / "musica" / t).exists():
             informes.append(cmd_tango(argparse.Namespace(audio=str(EP / "musica" / t), forma=None)))
-    sprites = sorted((EP / "assets" / "mascota3d" / "clips").glob("*.png"))[:3]
-    if sprites:
-        informes.append(cmd_mascota(argparse.Namespace(imagenes=[str(s) for s in sprites], roi_libro=None, roi_canto=None, textura=None)))
+    carpeta = EP / "assets" / "mascota3d" / "clips"
+    if (carpeta / "poses_clips.json").exists():
+        # tres poses representativas (parada, marcha, ladrido) y el recorte del CUERPO del libro (sin patas): sobre el sprite entero CLIP ve «un banco» (límite declarado)
+        poses = json.loads((carpeta / "poses_clips.json").read_text())
+        filtros = [lambda v: "fase" not in v and "patas_local" not in v and v["rot"][0] == 0 and v["rot"][2] > 170 and v["boca"] == 0 and "cejas" not in v,
+                   lambda v: "fase" in v and v["rot"][2] > 170,
+                   lambda v: v.get("boca", 0) > 0.8]
+        sprites = []
+        for f in filtros:
+            k = next((k for k, v in poses.items() if f(v) and (carpeta / (k + ".png")).exists()), None)
+            if k:
+                sprites.append(str(carpeta / (k + ".png")))
+        if sprites:
+            tex = EP / "assets" / "mascota3d" / "tex" / "portada_metal.png"
+            informes.append(cmd_mascota(argparse.Namespace(imagenes=sprites, roi_libro="60,300,1050,660", roi_canto="420,470,520,640", textura=str(tex) if tex.exists() else None)))
     return informes
 
 
