@@ -557,7 +557,7 @@ def analizar(img):
     d = np.abs(((h - dom + 180) % 360) - 180)
     frac_dom = float(((d < 30) & ~gris).sum() / max((~gris).sum(), 1))
     # composición: histograma de matiz ponderado por croma (10°), se toman 3 ventanas de ±30° alrededor de los 3 picos (sin solaparse) → fracción de la masa de croma que cubren
-    hc = np.bincount((h // 10).astype(np.int32) % 36, weights=c, minlength=36).astype(np.float64)
+    hc = np.bincount((h.ravel() // 10).astype(np.int32) % 36, weights=c.ravel(), minlength=36).astype(np.float64)
     tot = max(hc.sum(), 1e-9)
     hs = np.convolve(np.r_[hc[-2:], hc, hc[:2]], np.ones(5) / 5.0, mode="same")[2:-2]
     cub = np.zeros(36, bool)

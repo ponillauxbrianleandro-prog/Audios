@@ -75,3 +75,6 @@ voice_ai/ronda2/cands/
 voice_ai/ronda2/bake/
 voice_ai/ronda2/_ecapa/
 voice_ai/ronda2/_tmp_estirar/
+
+# ronda 2: sprites de la mascota de la ronda 1 (movidos para re-renderizar con la geometría nueva)
+episodio-005-vetusodon/assets/mascota3d/clips_ronda1/
