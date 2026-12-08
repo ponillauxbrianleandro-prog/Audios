@@ -1,0 +1,55 @@
+{
+ "parametros": {
+  "T_B": 0.066,
+  "T_C": 0.118,
+  "KX": 0.55,
+  "BOM": 0.008,
+  "BOM_LOMO": 0.016,
+  "SOBRE": 0.01,
+  "TAPA": 0.015,
+  "LINEAS_CANTO": 44,
+  "AW": 0.0,
+  "ONDA": 0.0
+ },
+ "corte_cabeza": {
+  "vista": "cabeza (desde +x): lomo → canto",
+  "ancho_mm": 609.0,
+  "grosor_max_mm": 269.0,
+  "grosor_sobre_ancho": 0.442,
+  "punta_sobre_max": 0.673,
+  "r2_tapa_superior": 0.9993,
+  "r2_tapa_inferior": 0.9993,
+  "convexa_superior": true,
+  "convexa_inferior": true,
+  "residuo_max_mm_tapa_superior": 0.59,
+  "residuo_max_mm_tapa_inferior": 0.56
+ },
+ "corte_canto": {
+  "vista": "canto largo (desde +y): cabeza → cola",
+  "ancho_mm": 820.0,
+  "grosor_max_mm": 269.0,
+  "grosor_sobre_ancho": 0.328,
+  "punta_sobre_max": 0.829,
+  "r2_tapa_superior": 0.9976,
+  "r2_tapa_inferior": 0.9976,
+  "convexa_superior": true,
+  "convexa_inferior": true,
+  "residuo_max_mm_tapa_superior": 0.54,
+  "residuo_max_mm_tapa_inferior": 0.56
+ },
+ "bloque_dentro_de_tapas": {
+  "max_sobresale_mm": -2.3,
+  "holgura_tapa_mm": 2.3
+ },
+ "lineas_de_hoja_visibles_canto": {
+  "por_franja": [
+   13,
+   11,
+   12,
+   10,
+   14
+  ],
+  "mediana": 12,
+  "esperadas": 44
+ }
+}
