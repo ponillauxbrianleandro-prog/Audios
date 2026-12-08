@@ -1,0 +1,26 @@
+{
+ "parselmouth_psola_lento": {
+  "razon_duracion": 1.136,
+  "f0_antes": 125.0,
+  "f0_despues": 122.2,
+  "seg": 0.1
+ },
+ "pyworld": {
+  "resintesis_f0": 122.4,
+  "susurro_fraccion_sonora": 0.119,
+  "seg": 1.5
+ },
+ "pedalboard": {
+  "grave_db_ganado": -4.85,
+  "pico_antes": 0.841,
+  "pico_despues": 0.515
+ },
+ "torchcrepe": {
+  "f0_mediana": 129.3,
+  "f0_praat": 125.0,
+  "fraccion_sonora": 0.395,
+  "seg": 3.4
+ },
+ "rubberband_en_ffmpeg": true,
+ "rubberband_binario": false
+}
