@@ -1,11 +1,12 @@
 {
  "parametros": {
-  "T_B": 0.066,
-  "T_C": 0.118,
-  "KX": 0.55,
+  "T_C": 0.13,
+  "FB": 0.8,
+  "GB": 0.6,
+  "RIZO": 0.012,
   "BOM": 0.008,
   "BOM_LOMO": 0.016,
-  "SOBRE": 0.01,
+  "SOBRE": 0.016,
   "TAPA": 0.015,
   "LINEAS_CANTO": 44,
   "AW": 0.0,
@@ -13,43 +14,49 @@
  },
  "corte_cabeza": {
   "vista": "cabeza (desde +x): lomo → canto",
-  "ancho_mm": 609.0,
-  "grosor_max_mm": 269.0,
-  "grosor_sobre_ancho": 0.442,
-  "punta_sobre_max": 0.673,
-  "r2_tapa_superior": 0.9993,
-  "r2_tapa_inferior": 0.9993,
-  "convexa_superior": true,
-  "convexa_inferior": true,
-  "residuo_max_mm_tapa_superior": 0.59,
-  "residuo_max_mm_tapa_inferior": 0.56
- },
- "corte_canto": {
-  "vista": "canto largo (desde +y): cabeza → cola",
-  "ancho_mm": 820.0,
-  "grosor_max_mm": 269.0,
-  "grosor_sobre_ancho": 0.328,
-  "punta_sobre_max": 0.829,
-  "r2_tapa_superior": 0.9976,
-  "r2_tapa_inferior": 0.9976,
+  "ancho_mm": 634.0,
+  "grosor_max_mm": 293.0,
+  "grosor_sobre_ancho": 0.462,
+  "punta_sobre_max": 0.836,
+  "r2_tapa_superior": 0.9977,
+  "r2_tapa_inferior": 0.9977,
   "convexa_superior": true,
   "convexa_inferior": true,
   "residuo_max_mm_tapa_superior": 0.54,
-  "residuo_max_mm_tapa_inferior": 0.56
+  "residuo_max_mm_tapa_inferior": 0.53
+ },
+ "corte_canto": {
+  "vista": "canto largo (desde +y): cabeza → cola",
+  "ancho_mm": 854.0,
+  "grosor_max_mm": 293.0,
+  "grosor_sobre_ancho": 0.343,
+  "punta_sobre_max": 0.693,
+  "r2_tapa_superior": 0.9994,
+  "r2_tapa_inferior": 0.9994,
+  "convexa_superior": true,
+  "convexa_inferior": true,
+  "residuo_max_mm_tapa_superior": 0.55,
+  "residuo_max_mm_tapa_inferior": 0.59
+ },
+ "cara_de_hojas": {
+  "canto_largo_mm": 208.0,
+  "cabeza_mm": 156.0,
+  "canto_sobre_grosor_total": 0.71,
+  "cabeza_sobre_grosor_total": 0.532
  },
  "bloque_dentro_de_tapas": {
-  "max_sobresale_mm": -2.3,
-  "holgura_tapa_mm": 2.3
+  "max_sobresale_mm": -18.7,
+  "holgura_tapa_mm": 18.7
  },
  "lineas_de_hoja_visibles_canto": {
   "por_franja": [
    13,
    11,
-   12,
+   14,
    10,
-   14
+   8
   ],
-  "mediana": 12,
+  "mediana": 11,
   "esperadas": 44
  }
 }

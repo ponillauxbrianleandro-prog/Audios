@@ -105,7 +105,7 @@ def main():
         n = o.name.split(".")[0]
         if n.startswith(("pata", "pie", "rodilla", "ojo", "brillo", "ceja", "cinta", "Plane")):
             o.hide_render = True
-    res = dict(parametros={k: getattr(M3, k, None) for k in ("T_B", "T_C", "KX", "BOM", "BOM_LOMO", "SOBRE", "TAPA", "LINEAS_CANTO", "AW", "ONDA")})
+    res = dict(parametros={k: getattr(M3, k, None) for k in ("T_C", "FB", "GB", "RIZO", "BOM", "BOM_LOMO", "SOBRE", "TAPA", "LINEAS_CANTO", "AW", "ONDA")})
     cab = render_ortografico(m, 90.0, out_dir / "corte_cabeza.png")
     res["corte_cabeza"] = medir_corte(cab, "cabeza (desde +x): lomo → canto")
     can = render_ortografico(m, 0.0, out_dir / "corte_canto.png")
@@ -118,6 +118,20 @@ def main():
     c0 = np.minimum(bs0, bi0)
     c1 = np.maximum(bs1, bi1)
     sobresale = float(max((bp1 - c1)[:2].max(), (c0 - bp0)[:2].max()))
+    # alto real de la cara de hojas (malla «paginas») en el medio del canto largo y en el medio de la cabeza
+    ev = bpy.data.objects["paginas"].evaluated_get(deps)
+    me = ev.to_mesh()
+    co = np.array([bpy.data.objects["paginas"].matrix_world @ v.co for v in me.vertices])
+    ev.to_mesh_clear()
+    canto = co[(np.abs(co[:, 0]) < 0.03) & (co[:, 1] > 0.2)]
+    cabeza = co[(co[:, 0] > M3.HX - 0.03) & (np.abs(co[:, 1]) < 0.05)]
+    hmax_m = res["corte_cabeza"]["grosor_max_mm"] / 1000.0
+    res["cara_de_hojas"] = dict(
+        canto_largo_mm=round(1000 * float(canto[:, 2].max() - canto[:, 2].min()), 1),
+        cabeza_mm=round(1000 * float(cabeza[:, 2].max() - cabeza[:, 2].min()), 1),
+        canto_sobre_grosor_total=round(float((canto[:, 2].max() - canto[:, 2].min()) / hmax_m), 3),
+        cabeza_sobre_grosor_total=round(float((cabeza[:, 2].max() - cabeza[:, 2].min()) / hmax_m), 3),
+    )
     res["bloque_dentro_de_tapas"] = dict(max_sobresale_mm=round(1000 * sobresale, 1), holgura_tapa_mm=round(1000 * float(min((c1 - bp1)[:2].min(), (bp0 - c0)[:2].min())), 1))
     # líneas de hoja en el canto: franja vertical al medio del canto largo (render ortográfico, 1 mm/px)
     g = cv2.cvtColor(can[..., :3], cv2.COLOR_BGR2GRAY).astype(np.float32)

@@ -33,14 +33,17 @@ BOCETO = AQUI.parents[2] / "assets" / "ref" / "mascota-boceto.png"
 
 # ------------------------------------------------------------------ medidas (metros)
 HX, HY = 0.40, 0.29            # medio largo (x) y medio ancho (y) de las tapas: el libro NO crece
-# v3 «libro gordo» (foto del autor): bloque LLENO de hojas con corte en LENTE. Las dos tapas son arcos convexos lisos que el bloque curva hacia afuera y que se
-# juntan en los bordes (el medio grosor cae de T_C en el centro a T_B en el canto y el lomo). Tamaño de libro normal: la huella (HX, HY) no cambia.
-T_B, T_C = 0.066, 0.118        # medio grosor del bloque en el medio del canto/lomo (T_B) y en el centro (T_C)
-KX = 0.55                      # cuánto baja el grosor hacia la cabeza y la cola (curvatura suave a lo largo; fuerte a lo ancho)
+# v3 «libro gordo» (foto del autor): bloque LLENO de hojas con tapas que el bloque curva hacia afuera y que se acercan en los bordes. Tamaño de libro normal:
+# la huella (HX, HY) no cambia. Medido en la foto: el canto largo es casi tan alto como el centro y el lente fuerte va A LO LARGO (las puntas quedan al
+# 45–60 % del grosor central); a lo ancho (corte de cabeza) las tapas solo se pellizcan al ≈ 75 % y los bordes de las tapas se curvan hacia la otra tapa.
+T_C = 0.130                    # medio grosor del bloque en el centro
+FB = 0.80                      # grosor en el medio del canto y del lomo / grosor central (a lo ancho)
+GB = 0.60                      # grosor en el medio de la cabeza y la cola / grosor central (a lo largo)
+RIZO = 0.012                   # cuánto se curva hacia la otra tapa el vuelo de la tapa en su borde
 BOM = 0.008                    # cuánto abomba el canto de hojas entre los bordes de las tapas (cara lisa, ligeramente convexa)
 BOM_LOMO = 0.016               # lomo redondeado
 TAPA = 0.015                   # grosor de tapa (fina, como la foto: el bloque de hojas es lo que domina)
-SOBRE = 0.010                  # cuánto sobresale la tapa del bloque (en la foto asienta casi al ras)
+SOBRE = 0.016                  # cuánto sobresale la tapa del bloque (en la foto, unos mm)
 LABIO = 0.002                  # el borde de la tapa NO se levanta: sigue el arco y se curva hacia la otra tapa
 ONDA = 0.0                     # sin alabeo
 GAP = 0.002
@@ -85,12 +88,11 @@ def lin(c):
 
 # ------------------------------------------------------------------ geometría
 def _espesor(x, y):
-    """Medio grosor del bloque de hojas en (x, y): LENTE (paraboloide elíptico). Cae de T_C en el centro a T_B en el medio del canto y del lomo,
-    y un poco más hacia la cabeza y la cola (KX). Se evalúa también fuera del bloque (vuelo de la tapa): ahí sigue bajando y el borde de la tapa
-    se curva hacia la otra tapa, como en la foto (las tapas «intentan mantenerse cerca»)."""
+    """Medio grosor del bloque de hojas en (x, y): cúpula con dos arcos independientes, T_C · f(y) · g(x), con f = 1 − (1 − FB)(y/HY)² y g = 1 − (1 − GB)(x/HX)².
+    Se evalúa también fuera del bloque (vuelo de la tapa): ahí sigue bajando y el borde de la tapa se curva hacia la otra tapa, como en la foto."""
     x = np.asarray(x, float)
     y = np.asarray(y, float)
-    return T_B + (T_C - T_B) * (1.0 - (y / HY) ** 2 - KX * (x / HX) ** 2)
+    return T_C * (1.0 - (1.0 - FB) * (y / HY) ** 2) * (1.0 - (1.0 - GB) * (x / HX) ** 2)
 
 
 def _flex(x, y):
@@ -107,7 +109,7 @@ def _z_tapa(X, Y, arriba=True):
     """Altura de la cara interior de la tapa: el mismo lente que el bloque (+ GAP), sin clip: fuera del bloque el arco sigue y el borde baja."""
     sobre = np.clip(np.abs(X) - HX, 0, None) + np.clip(np.abs(Y) - HY, 0, None)
     t = np.clip(sobre / SOBRE, 0, 1.4)
-    labio = LABIO * np.sin(np.clip(t, 0, 1) * math.pi * 0.5) - TAPA * 0.55 * np.clip(t - 0.8, 0, None) ** 2
+    labio = LABIO * np.sin(np.clip(t, 0, 1) * math.pi * 0.5) - RIZO * np.clip(t, 0, 1) ** 2
     z = _espesor(X, Y) + GAP + labio
     return z * (1.0 if arriba else -1.0)
 
