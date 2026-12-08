@@ -54,3 +54,21 @@
 
 ## Datos
 * Ver `fuentes.md` (etiquetas [C]/[I]/[H]/[E] y fuentes por afirmación).
+
+## Ronda 2 (voz del autor, tango v13, mascota con hojas y pata de oso, color por composición)
+### Fotos de referencia de libros (solo para MIRAR y medir; no aparecen en el video) — `assets/ref_libros/`
+* **Water damaged book.jpg** — Adrian Tync · CC BY-SA 4.0 · https://commons.wikimedia.org/wiki/File%3AWater_damaged_book.jpg
+* **One Big Thick Book (51942507753).jpg** — Dejan Krsmanovic · CC BY 2.0 · https://commons.wikimedia.org/wiki/File%3AOne_Big_Thick_Book_%2851942507753%29.jpg
+* **Open thick book (Unsplash).jpg** — Jazmin Quaynor jazminantoinette · CC0 · https://commons.wikimedia.org/wiki/File%3AOpen_thick_book_%28Unsplash%29.jpg
+* **Stack of books.jpg** — Nipunbayas · CC BY-SA 3.0 · https://commons.wikimedia.org/wiki/File%3AStack_of_books.jpg
+* **Harry Potter 1st USA ed. complete hardback set stacked with ruler horizontal.JPG** — BrokenSphere · CC BY-SA 3.0 · https://commons.wikimedia.org/wiki/File%3AHarry_Potter_1st_USA_ed._complete_hardback_set_stacked_with_ruler_horizontal.JPG
+* **Old book bindings.jpg** — Tom Murphy VII · CC BY-SA 3.0 · https://commons.wikimedia.org/wiki/File%3AOld_book_bindings.jpg
+* Las fotos CC BY / CC BY-SA se conservan en el repositorio con su autor y licencia; ninguna se usa como textura ni sale en el video.
+### Voz
+* **Voz de referencia:** `voice_ai/ref_nueva/voz_referencia.mp3`, entregada por el autor; se clona su timbre con **Chatterbox multilingüe** (Resemble AI, licencia MIT según su ficha). No se usa ninguna voz anterior (se descartó la de la ronda 1).
+* **Solo como medidores (no se distribuyen ni forman parte del audio):** Whisper small (Apache-2.0 según su ficha), SpeechBrain ECAPA (Apache-2.0), WavLM-SV de Microsoft (la ficha no declara licencia; solo se usó para una comprobación independiente), `audeering/wav2vec2-…-emotion-msp-dim` para el *arousal* (**CC BY-NC-SA 4.0: no comercial**, solo medidor), DNSMOS/SQUIM, CLAP de LAION (Apache-2.0), `open_clip` (CLIP de OpenAI) para comparar imagen y texto.
+### Imagen
+* **Pata de oso con el «3» estilo GTA:** dibujada por código (`render/pintura/pata_oso.py`), inspirada en el estilo de ese tipo de numeral; **no se usa el archivo de la fuente Pricedown ni el logo de Rockstar** (la licencia de Pricedown es ambigua/no comercial).
+* Etalonaje por composición (`render/color_script.py` v3) y libro de hojas apiladas (`render/personajes/mascota_3d.py`): código propio sobre Blender (GPL) y OpenCV/NumPy/Numba.
+### Música
+* Tango v13: mismas muestras que la v12 (Splendid Grand Piano, Karoryfer Meatbass, VSCO-2-CE —CC0, con la percusión/güiro nueva— y GeneralUser GS por SoundFont); sin IA generativa de sonido.

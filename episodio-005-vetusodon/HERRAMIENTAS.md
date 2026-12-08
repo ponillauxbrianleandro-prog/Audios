@@ -79,6 +79,22 @@ Forma: Intro 4 · A 16 · A′ 16 · B 16 · B′ 16 · C 16 · C′ 16 · A″ 
 Master (sin saturación): pasa-bajos 4,2–6,2 kHz por instrumento, pico −2,5/−3 dB a 3 kHz en fuelle y violines, estantes, sala por convolución con IR propia (generada por código: no hay IR libre en VSCO-2-CE), compresor de bus 1,8:1, 2 vueltas medir→corregir contra la referencia (solo > 4 kHz), −18,5 LUFS, limitador de pico real.
 **Compuertas medidas** (informe `musica/tango_v12_informe.json`): 0 recortes; pico real −6,1 dBTP; ruido/zumbido/distorsión/estática en PANNs < 0,001; tempo estable (madmom 120 BPM, regularidad 0,02, compás de 4); agudeza mosqito 1,33 ≤ 1,41 de la referencia; centroide 1584 Hz < 1803 de la referencia; energía > 6 kHz igual a la de la referencia (0,0025); audiobox CE 7,71 (ref 7,73), CU 7,99 (7,85), PQ 8,05 (7,85), PC 5,08 (5,53 → arreglo menos denso). **No alcanzado:** la referencia del autor es un tango de orquesta de cuerdas (PANNs: «Violin» 0,78, «Accordion» 0,0006); el mío es de fuelle (PANNs: «Accordion» 0,35, «Violin» 0,16). No imita ese timbre.
 
+## Sesión v13 · ronda 2 · «ojos» y «oídos» nuevos, voz del autor, tango v13, color por composición
+**Todo lo de esta tabla se probó con salida real** (`herramientas_prueba_v2.py` → `herramientas_prueba_v2.json`; `verificar.py` los usa como compuertas y escribe `informes/informe_*.json`). Entornos nuevos (ignorados por git): `voice_ai/.venv_eval` (medidores de voz), `voice_ai/.venv_tts2` (Chatterbox), `.venv_bpy`, `.venv_render`.
+| Herramienta | Para qué | Resultado de la prueba |
+|---|---|---|
+| SpeechBrain ECAPA | parecido de hablante | misma voz con trozos distintos 0,893; voz de la ronda 1 descartada 0,323 |
+| WavLM-SV (Microsoft) | comprobación **independiente** de hablante | muestra nueva 0,945 (techo, referencia contra sí misma, 0,922); voz descartada 0,881: **separa poco**, confirmación débil |
+| SQUIM, DNSMOS (`speechmos`) | calidad percibida sin referencia | referencia: DNSMOS 3,37; STOI 0,997 / PESQ 4,11 |
+| wav2vec2 *arousal* (audeering) | «¿suena aburrida?» | referencia 0,70; muestra nueva 0,63 (**CC BY-NC-SA: solo medidor**) |
+| Whisper small + `ritmo_voz.py` | WER, pausas, ritmo en palabras/min **y sílabas/s** | referencia 5,48 síl/s totales (6,83 de articulación), pausa media 0,32 s, CV 0,77 |
+| Chatterbox multilingüe (CPU) | clonar la voz del autor | ≈ 25 s de cómputo por línea de ~8 s; elegido |
+| F5-TTS / XTTS-v2 | alternativas del bake-off | F5: demasiado lento en CPU para las 171 líneas, no se eligió; XTTS-v2 (licencia CPML no comercial): **no se probó** |
+| `atempo` / `rubberband` (ffmpeg) | acelerar la voz | ×1,20 baja la similitud 0,81 → 0,776 y sube el WER a 0,10; `rubberband` baja DNSMOS a 2,57 → tope ×1,14 con `atempo` |
+| madmom, librosa onset, mosqito, PANNs, CLAP | tempo, densidad de ataques, agudeza, ruido/zumbido, «animado/chillón/aburrido» | tango v13: 133 BPM de pulso real (madmom lee 66,7: se pliega y se confirma con el bajo), 2,14 y 3,44 ataques/s (referencia 2,37 y 4,06), agudeza 0,984, CLAP animado 0,89 / chillón 0,00 / aburrido 0,11 |
+| `open_clip` (CLIP), pyiqa (NIMA, BRISQUE), CLIP-IQA | mascota: «libro lleno de hojas», nitidez, ruido; textura de la pata (silueta del mapa metálico: pata de oso 0,99 vs mano original «human hand» 0,887) | el sprite completo sigue dando «banco» (por las 4 patas rectas); la métrica de «capas visibles» no distinguió la ronda 1 de la 2 y se quitó como compuerta (solo informativa; se juzga mirando) |
+| `validar_color.py` v3 + `hoja_color_v3.py` | composición: 3 matices, luz teñida, gris muerto, retención del matiz propio | v2 y v3 **pasan igual** las compuertas; la retención de matiz propio sube 54 % → 60 % (mejor en 21 de 25 escenas) |
+
 ## Lo que no está o no se pudo
 
 - Sin GPU. **Actualizado en v12:** VSCO-2-CE, Splendid Grand Piano y Karoryfer Meatbass sí se obtuvieron (por `git clone`); VCSL no se usó. **No hay bandoneón/acordeón libre en SFZ**: el fuelle sigue saliendo de SoundFonts (no es un instrumento grabado en estudio). La IR de la sala es sintética.
