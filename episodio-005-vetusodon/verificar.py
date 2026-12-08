@@ -76,6 +76,40 @@ METAS = dict(
         "clip_banco": ("<=", 0.25, "CLIP sobre el mismo recorte: «a stool with four legs» (ronda 1, sprite completo: 0,98)"),
         "clip_pata_textura": (">=", 0.50, "CLIP sobre la SILUETA de la chapa (mapa metal, negra sobre blanco): «bear paw print» entre 4 textos (si se pasó --textura). Con la mano original da «human hand»"),
     },
+    gato={
+        "paleta_min": (">=", 0.90, "fracción de píxeles del gato (peor vista de los 6 estilos) a ΔE OKLab ≤ 0,06 de la paleta MEDIDA del dibujo del autor y de la tapa del libro"),
+        "crema_panza_peluche": (">=", 0.30, "crema de hoja en el tercio inferior del tronco (panza) · peluche"),
+        "crema_panza_realista": (">=", 0.30, "ídem · realista"),
+        "crema_lomo_peluche": ("<=", 0.15, "el lomo NO lleva crema · peluche"),
+        "crema_lomo_realista": ("<=", 0.15, "ídem · realista"),
+        "crema_patas_peluche": ("<=", 0.05, "patas sin pelo (parte baja de las patas) · peluche"),
+        "crema_patas_realista": ("<=", 0.05, "ídem · realista"),
+        "lobulos_min": (">=", 6, "almohadillas de la pata de oso (contorno del parche) · peor estilo"),
+        "lobulos_max": ("<=", 6, "ídem · mejor estilo: exactamente 6"),
+        "tres_corr_min": (">=", 0.70, "correlación del «3» con el «3» del dibujo del autor (el «3» sigue siendo un 3) · peor estilo"),
+        "pan_solidez_tronco": (">=", 0.85, "echado en «pan» parece un libro en reposo: solidez del tronco (área / casco convexo, sin cabeza ni cola)"),
+        "pan_proporcion_ancho_alto": ("rango", (1.5, 2.6), "proporción de libro del tronco en «pan»"),
+        "estilos_ok": ("==", 6, "estilos que cumplen paleta, 6 almohadillas y «3» a la vez"),
+    },
+    animacion={
+        "flujos_de_audio": ("==", 0, "sin audio: la animación es el sonido"),
+        "duracion_s": ("rango", (14.0, 18.0), "segundos"),
+        "alfa_med_pct_transparente": (">=", 60.0, "% de píxeles transparentes en el WebM (el gato y el botón ocupan poco: tira inferior pequeña)"),
+        "alfa_max_primer_cuadro": ("<=", 4, "primer cuadro vacío (no aparece de golpe)"),
+        "alfa_max_ultimo_cuadro": ("<=", 4, "último cuadro vacío"),
+        "entra_por_el_borde": ("==", True, "el gato entra caminando por el borde, no aparece en medio"),
+        "aterrizaje1_error_px": ("<=", 6.0, "primer salto: las patas quedan sobre la cara superior del botón (±6 px)"),
+        "aterrizaje1_x_en_boton": ("==", True, "…y dentro del ancho del botón"),
+        "mirada_abajo_s": (">=", 1.0, "mira y analiza el botón: ≥ 1 s seguido con la cabeza ≥ 20° hacia abajo"),
+        "pelo_suelta_con_4_patas_en_el_aire": ("==", True, "el pelito se suelta durante el segundo salto, con las 4 patas en el aire"),
+        "pelo_entra_en_campana": ("==", True, "el pelito llega a la caja de la campana"),
+        "campana_activa_despues_del_pelo": ("==", True, "la campana se activa justo después de que el pelito la toca (≤ 3 cuadros), no antes"),
+        "aterrizaje2_error_px": ("<=", 6.0, "cae de pie: las patas en el suelo (±6 px)"),
+        "aterrizaje2_con_4_patas": ("==", True, "…con las 4 patas apoyadas"),
+        "direccion_se_invierte": ("==", True, "da media vuelta: mira a la izquierda al caer y a la derecha (hacia el botón) al ladrar"),
+        "ladridos": (">=", 3, "ladra varias veces: boca abierta + «¡GUAU!»"),
+        "sale_de_cuadro": ("==", True, "se va: sale de cuadro"),
+    },
 )
 
 
@@ -361,6 +395,21 @@ def cmd_color(a):
 
 
 # ----------------------------------------------------------------------------------------------------------------- TODO
+def cmd_gato(a):
+    v = en_entorno(RENDER, "_gato")
+    por = v.pop("_por_estilo", {})
+    filas = compuertas("gato", v)
+    tabla("GATO PELUDO (paleta, pelaje, pata de oso con «3», libro en reposo, estilos)", filas)
+    return guardar("gato", v, filas, extra=dict(por_estilo=por))
+
+
+def cmd_animacion(a):
+    v = en_entorno(RENDER, "_animacion", a.base or "")
+    filas = compuertas("animacion", v)
+    tabla("ANIMACIÓN DEL GATO (gag de suscripción)", filas)
+    return guardar("animacion", v, filas)
+
+
 def cmd_todo(a):
     informes = []
     muestra = RAIZ / "voice_ai" / "ronda2" / "muestra_nueva_1min.wav"
@@ -396,6 +445,14 @@ def main():
             _interno_tango_oidos(sys.argv[2], sys.argv[3])
         elif c == "_tango_clap":
             _interno_tango_clap(sys.argv[2])
+        elif c == "_gato":
+            sys.path.insert(0, str(EP))
+            import verificar_gato as VG
+            print(json.dumps(VG.medir_gato(), default=float))
+        elif c == "_animacion":
+            sys.path.insert(0, str(EP))
+            import verificar_gato as VG
+            print(json.dumps(VG.medir_animacion(sys.argv[2] or None), default=float))
         elif c == "_mascota":
             _interno_mascota(sys.argv[2].split(","), _caja(sys.argv[3]) if sys.argv[3] else None, _caja(sys.argv[4]) if sys.argv[4] else None, sys.argv[5] or None)
         return 0
@@ -404,10 +461,12 @@ def main():
     p = sub.add_parser("voz"); p.add_argument("audio"); p.add_argument("--texto"); p.add_argument("--texto-lineas")
     p = sub.add_parser("tango"); p.add_argument("audio"); p.add_argument("--forma")
     p = sub.add_parser("mascota"); p.add_argument("imagenes", nargs="+"); p.add_argument("--roi-libro"); p.add_argument("--roi-canto"); p.add_argument("--textura")
+    p = sub.add_parser("gato")
+    p = sub.add_parser("animacion"); p.add_argument("--base")
     p = sub.add_parser("color"); p.add_argument("--video", nargs="*"); p.add_argument("--shots"); p.add_argument("--cada", type=float)
     sub.add_parser("todo")
     a = ap.parse_args()
-    r = dict(voz=cmd_voz, tango=cmd_tango, mascota=cmd_mascota, color=cmd_color, todo=cmd_todo)[a.cmd](a)
+    r = dict(voz=cmd_voz, tango=cmd_tango, mascota=cmd_mascota, gato=cmd_gato, animacion=cmd_animacion, color=cmd_color, todo=cmd_todo)[a.cmd](a)
     reps = r if isinstance(r, list) else [r]
     return 0 if all(x["ok"] for x in reps) else 1
 

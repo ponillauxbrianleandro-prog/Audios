@@ -95,6 +95,23 @@ Master (sin saturación): pasa-bajos 4,2–6,2 kHz por instrumento, pico −2,5/
 | `open_clip` (CLIP), pyiqa (NIMA, BRISQUE), CLIP-IQA | mascota: «libro lleno de hojas», nitidez, ruido; textura de la pata (silueta del mapa metálico: pata de oso 0,99 vs mano original «human hand» 0,887) | el sprite completo sigue dando «banco» (por las 4 patas rectas); la métrica de «capas visibles» no distinguió la ronda 1 de la 2 y se quitó como compuerta (solo informativa; se juzga mirando) |
 | `validar_color.py` v3 + `hoja_color_v3.py` | composición: 3 matices, luz teñida, gris muerto, retención del matiz propio | v2 y v3 **pasan igual** las compuertas; la retención de matiz propio sube 54 % → 60 % (mejor en 21 de 25 escenas) |
 
+## Sesión v14 · ronda 4 · voz más gruesa y sin saltos, gato peludo 2D y su animación
+**Herramientas nuevas de voz** (entorno `voice_ai/.venv_fx`, ignorado por git; `voice_ai/ronda4/probar_herramientas.py` → `herramientas_prueba.json`). Cada una se probó con salida real antes de usarla:
+| Herramienta (licencia) | Para qué | Resultado de la prueba |
+|---|---|---|
+| Parselmouth / Praat (GPL-3) | PSOLA: cambia ritmo y contorno de F0 **sin remuestrear el timbre**; HNR, jitter | ritmo ×1,136 con F0 125 → 122 Hz (el tono no se mueve); es lo que reemplaza a `atempo` |
+| `pyworld` / WORLD (modified BSD) | F0 + envolvente + aperiodicidad: susurro y soplo | re-síntesis F0 122,4 Hz; susurro con 11,9 % de fracción sonora (meta < 5 % **no alcanzada**: queda como demo, no se aplica al guion) |
+| `pedalboard` (GPL-3) | estantes, picos, pasa-altos del «engrosado» | probado; el engrosado queda en +3 dB @ 200 Hz, +1 dB cuerpo, −1,5 dB agudos |
+| `torchcrepe` (MIT) | F0 robusto contra saltos de octava | mediana 129 Hz contra 125 Hz de Praat (acuerdan) |
+| ffmpeg `rubberband` | comparación | el filtro existe; el binario `rubberband` no: no se usa |
+| `voice_ai/medir_estabilidad.py` (propio) | los «oídos» de lo que describió el autor: saltos de F0, ráfagas agudas, cortes sonoros («hipo»), grupos de aliento, caída final de frase, grosor | referencia del autor: 14,1 grupos/min de 9 palabras (10 % de 3 o menos), caída final +0,23 st, pausa 6,1 %, centroide 441 Hz. **Muestra de la ronda 3: 34,8 grupos/min (56 % de 3 o menos), caída −3,37 st, pausa 21,9 %** → ahí estaba lo «triste» y lo «que salta cada 2–3 palabras». `voz_nueva2.mp3` (control): −1,89 st, 21 % de 3 o menos, pausa 6,3 % → se parece más a la referencia que a la ronda 3 |
+| NISQA (`ext/NISQA`) | discontinuidad del audio | clonado, **no se usa como compuerta** (no se probó con salida real); los saltos se miden con `medir_estabilidad.py` |
+| Fish-Speech, Seed-VC | alternativas | **no se probaron** (la ronda 4 se resolvió dentro de Chatterbox + PSOLA); se declara |
+
+**Cambios de método medidos** (`voice_ai/ronda4/`): una llamada de Chatterbox por **oración** (no por cláusula) con exageración 0,50–0,70 y cfg 0,40–0,50 (zona estable; antes 0,90/0,30); montaje con pausas internas ≤ 0,10 s, nivelado ±3 dB, PSOLA a 7,0 sílabas/s, declinación de F0 quitada al 75 %, pausas entre oraciones lognormales (mediana 0,27 s) y engrosado mínimo; selección con filtros duros (parecido ≥ 0,72, WER ≤ 0,25, caída final ≥ −2 st, cortes ≤ 45/min, 5,6–8,4 síl/s). **Hallazgo:** Chatterbox cierra cada oración con una caída de F0 de −4 a −9 st y una cola con voz crepitante; terminar la oración con coma en vez de punto la reduce a −1…−6 st (prueba `prueba_final/`, 3 frases × 3 variantes; el relleno « Sí.» recortado no mejoró de forma consistente).
+
+**Gato peludo 2D** (`.venv_render`: skia-python, OpenCV, Pillow; `vtracer` para vectorizar el busto del dibujo del autor): `render/personajes/gato_peludo.py` (rig, pelaje procedural con semilla fija, 6 estilos), `render/gag_gato.py` (animación), `verificar_gato.py` + `verificar.py gato` / `verificar.py animacion` (compuertas). Paleta medida con k-means en OKLab del dibujo del autor y de `portada_color.jpg`; el «3» es el contorno vectorizado del «3» del autor (correlación 0,946 con el original).
+
 ## Lo que no está o no se pudo
 
 - Sin GPU. **Actualizado en v12:** VSCO-2-CE, Splendid Grand Piano y Karoryfer Meatbass sí se obtuvieron (por `git clone`); VCSL no se usó. **No hay bandoneón/acordeón libre en SFZ**: el fuelle sigue saliendo de SoundFonts (no es un instrumento grabado en estudio). La IR de la sala es sintética.

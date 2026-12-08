@@ -1,0 +1,160 @@
+{
+ "tipo": "gato",
+ "ok": true,
+ "compuertas": [
+  {
+   "nombre": "paleta_min",
+   "valor": 0.976,
+   "meta": ">= 0.9",
+   "ok": true,
+   "nota": "fracción de píxeles del gato (peor vista de los 6 estilos) a ΔE OKLab ≤ 0,06 de la paleta MEDIDA del dibujo del autor y de la tapa del libro"
+  },
+  {
+   "nombre": "crema_panza_peluche",
+   "valor": 0.714,
+   "meta": ">= 0.3",
+   "ok": true,
+   "nota": "crema de hoja en el tercio inferior del tronco (panza) · peluche"
+  },
+  {
+   "nombre": "crema_panza_realista",
+   "valor": 0.658,
+   "meta": ">= 0.3",
+   "ok": true,
+   "nota": "ídem · realista"
+  },
+  {
+   "nombre": "crema_lomo_peluche",
+   "valor": 0.019,
+   "meta": "<= 0.15",
+   "ok": true,
+   "nota": "el lomo NO lleva crema · peluche"
+  },
+  {
+   "nombre": "crema_lomo_realista",
+   "valor": 0.025,
+   "meta": "<= 0.15",
+   "ok": true,
+   "nota": "ídem · realista"
+  },
+  {
+   "nombre": "crema_patas_peluche",
+   "valor": 0.0,
+   "meta": "<= 0.05",
+   "ok": true,
+   "nota": "patas sin pelo (parte baja de las patas) · peluche"
+  },
+  {
+   "nombre": "crema_patas_realista",
+   "valor": 0.003,
+   "meta": "<= 0.05",
+   "ok": true,
+   "nota": "ídem · realista"
+  },
+  {
+   "nombre": "lobulos_min",
+   "valor": 6,
+   "meta": ">= 6",
+   "ok": true,
+   "nota": "almohadillas de la pata de oso (contorno del parche) · peor estilo"
+  },
+  {
+   "nombre": "lobulos_max",
+   "valor": 6,
+   "meta": "<= 6",
+   "ok": true,
+   "nota": "ídem · mejor estilo: exactamente 6"
+  },
+  {
+   "nombre": "tres_corr_min",
+   "valor": 0.946,
+   "meta": ">= 0.7",
+   "ok": true,
+   "nota": "correlación del «3» con el «3» del dibujo del autor (el «3» sigue siendo un 3) · peor estilo"
+  },
+  {
+   "nombre": "pan_solidez_tronco",
+   "valor": 0.868,
+   "meta": ">= 0.85",
+   "ok": true,
+   "nota": "echado en «pan» parece un libro en reposo: solidez del tronco (área / casco convexo, sin cabeza ni cola)"
+  },
+  {
+   "nombre": "pan_proporcion_ancho_alto",
+   "valor": 1.98,
+   "meta": "rango (1.5, 2.6)",
+   "ok": true,
+   "nota": "proporción de libro del tronco en «pan»"
+  },
+  {
+   "nombre": "estilos_ok",
+   "valor": 6,
+   "meta": "== 6",
+   "ok": true,
+   "nota": "estilos que cumplen paleta, 6 almohadillas y «3» a la vez"
+  }
+ ],
+ "valores": {
+  "paleta_min": 0.976,
+  "paleta_realista": 0.976,
+  "paleta_peluche": 0.981,
+  "crema_panza_peluche": 0.714,
+  "crema_lomo_peluche": 0.019,
+  "crema_patas_peluche": 0.0,
+  "crema_panza_realista": 0.658,
+  "crema_lomo_realista": 0.025,
+  "crema_patas_realista": 0.003,
+  "pan_solidez_tronco": 0.868,
+  "pan_proporcion_ancho_alto": 1.98,
+  "pan_solidez_total": 0.868,
+  "lobulos_min": 6,
+  "lobulos_max": 6,
+  "tres_corr_min": 0.946,
+  "tres_corr_peluche": 0.946,
+  "estilos_ok": 6
+ },
+ "por_estilo": {
+  "peluche": {
+   "paleta_perfil": 0.981,
+   "paleta_frente": 0.984,
+   "paleta_pan": 0.982,
+   "lobulos": 6,
+   "tres_corr": 0.946
+  },
+  "realista": {
+   "paleta_perfil": 0.976,
+   "paleta_frente": 0.978,
+   "paleta_pan": 0.977,
+   "lobulos": 6,
+   "tres_corr": 0.946
+  },
+  "toon3d": {
+   "paleta_perfil": 0.986,
+   "paleta_frente": 0.989,
+   "paleta_pan": 0.987,
+   "lobulos": 6,
+   "tres_corr": 0.946
+  },
+  "hamster_triste": {
+   "paleta_perfil": 0.981,
+   "paleta_frente": 0.987,
+   "paleta_pan": 0.984,
+   "lobulos": 6,
+   "tres_corr": 0.946
+  },
+  "shiba_reojo": {
+   "paleta_perfil": 0.982,
+   "paleta_frente": 0.984,
+   "paleta_pan": 0.98,
+   "lobulos": 6,
+   "tres_corr": 0.946
+  },
+  "capibara_zen": {
+   "paleta_perfil": 0.986,
+   "paleta_frente": 0.991,
+   "paleta_pan": 0.988,
+   "lobulos": 6,
+   "tres_corr": 0.946
+  }
+ }
+}

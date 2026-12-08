@@ -279,22 +279,23 @@ def trazo(c, pts, ancho, color, a=255, redondo=True):
     c.drawPath(p, pa)
 
 
-def tres(c, cx, cy, tam, color, rot=-8.0):
-    """El «3» (grueso, redondeado, apenas inclinado) como trazo de dos panzas."""
+# «3» del dibujo del autor, vectorizado (contorno de la letra, 61 puntos, caja normalizada 0..1; el autor autorizó copiar su forma de dibujar). Aspecto ancho/alto = 0.8447
+TRES_AUTOR = [[0.4258, 0.0], [0.4194, 0.0082], [0.3355, 0.0218], [0.1355, 0.0845], [0.0387, 0.1308], [0.0, 0.1417], [0.0, 0.1608], [0.0129, 0.1662], [0.0516, 0.2153], [0.0839, 0.2371], [0.1613, 0.1935], [0.3548, 0.1362], [0.3806, 0.1226], [0.4581, 0.109], [0.5226, 0.109], [0.6065, 0.1226], [0.6677, 0.1417], [0.7161, 0.1662], [0.7516, 0.2071], [0.7484, 0.2316], [0.7129, 0.2779], [0.6097, 0.3324], [0.4806, 0.3815], [0.3935, 0.4278], [0.3839, 0.4414], [0.3968, 0.4768], [0.4387, 0.5313], [0.4581, 0.5286], [0.6742, 0.4387], [0.7806, 0.4087], [0.8226, 0.4087], [0.8419, 0.4169], [0.8677, 0.4469], [0.8645, 0.5177], [0.8516, 0.5695], [0.8129, 0.6458], [0.7806, 0.6866], [0.6516, 0.7929], [0.4581, 0.8992], [0.4613, 0.9183], [0.5032, 0.9973], [0.5194, 0.9973], [0.529, 0.9864], [0.7742, 0.8501], [0.8419, 0.7984], [0.8968, 0.7411], [0.9548, 0.6594], [0.9871, 0.5695], [0.9968, 0.564], [0.9968, 0.4114], [0.9839, 0.4033], [0.9548, 0.3569], [0.9258, 0.3324], [0.8613, 0.297], [0.8806, 0.2425], [0.8806, 0.1771], [0.8516, 0.1253], [0.8129, 0.0926], [0.7097, 0.0381], [0.5774, 0.0082], [0.571, 0.0]]
+TRES_ASPECTO = 0.8447
+
+
+def tres(c, cx, cy, tam, color, rot=-4.0):
+    """El «3» del autor (contorno vectorizado de su dibujo). Marco y hacia abajo; alto total = 1,5·tam; centrado en (cx, cy)."""
+    H = 1.5 * tam
     c.save()
     c.translate(cx, cy)
     c.rotate(rot)
-    s = tam
     p = skia.Path()
-    p.moveTo(-0.40 * s, 0.50 * s)
-    p.cubicTo(-0.15 * s, 0.78 * s, 0.50 * s, 0.70 * s, 0.46 * s, 0.30 * s)
-    p.cubicTo(0.43 * s, 0.10 * s, 0.18 * s, 0.05 * s, -0.12 * s, 0.05 * s)
-    p.cubicTo(0.30 * s, 0.03 * s, 0.62 * s, -0.12 * s, 0.56 * s, -0.40 * s)
-    p.cubicTo(0.50 * s, -0.72 * s, -0.10 * s, -0.78 * s, -0.46 * s, -0.46 * s)
-    pa = skia.Paint(AntiAlias=True, Color=col(color), Style=skia.Paint.kStroke_Style, StrokeWidth=0.17 * s)
-    pa.setStrokeCap(skia.Paint.kRound_Cap)
-    pa.setStrokeJoin(skia.Paint.kRound_Join)
-    c.drawPath(p, pa)
+    for k, (u, v) in enumerate(TRES_AUTOR):
+        x, y = (u - 0.5) * TRES_ASPECTO * H, (v - 0.5) * H
+        p.moveTo(x, y) if k == 0 else p.lineTo(x, y)
+    p.close()
+    c.drawPath(p, skia.Paint(AntiAlias=True, Color=col(color)))
     c.restore()
 
 
@@ -317,10 +318,10 @@ def parche_pata(c, cx, cy, tam, estilo, semilla=5, rot=0.0):
         elipse(c, 0.0, -0.14 * tam, 0.30 * tam, 0.14 * tam, oro_o, a=int(110 * st["sombreado"] + 50))
     tres(c, 0.02 * tam, 0.0, 0.34 * tam, PAL["tinta"])
     # mechones granates que tapan un poco el dorado (el pelo cae sobre la pata)
-    for _ in range(9 if st["pelo"] == "astillas" else 5):
+    for _ in range(7 if st["pelo"] == "astillas" else 4):                          # el pelo cae sobre el dorado, pero DENTRO de la pata (no se salen mechones sueltos)
         ang = rng.rand() * 2 * math.pi
-        rr = (0.22 + 0.28 * rng.rand()) * tam
-        hoja_pelo(c, math.cos(ang) * rr, math.sin(ang) * rr * 0.9, 0.11 * tam, math.degrees(ang) + 90 + 20 * (rng.rand() - 0.5), PAL["granate"], petalos=5, abre=0.6)
+        rr = (0.04 + 0.22 * rng.rand()) * tam
+        hoja_pelo(c, math.cos(ang) * rr, math.sin(ang) * rr * 0.8 - 0.04 * tam, 0.10 * tam, math.degrees(ang) + 90 + 20 * (rng.rand() - 0.5), PAL["granate"], petalos=5, abre=0.6)
     c.restore()
 
 
@@ -421,10 +422,10 @@ class Gato:
         e = estilo
         sem = semilla
         self.P_perfil = spline_cerrada(esc(TORSO_PERFIL), 170)
-        self.pel_perfil = generar_pelo(self.P_perfil, e, sem + 1, zonas_crema=[(0.58, 1.0), (0.0, 0.03)], zonas_dom=[(0.64, 0.97)], flujo=(-0.6, -0.5), largo=0.056, ancho=0.062, interior=130, largo_zona=[(0.58, 1.0, 1.35), (0.0, 0.04, 1.4), (0.25, 0.5, 1.1)])
+        self.pel_perfil = generar_pelo(self.P_perfil, e, sem + 1, zonas_crema=[(0.58, 1.0), (0.0, 0.03)], zonas_dom=[(0.64, 0.97)], flujo=(-0.6, -0.5), largo=0.056, ancho=0.062, interior=130, largo_zona=[(0.58, 1.0, 1.15), (0.0, 0.04, 1.3), (0.25, 0.5, 1.1)])
         banda_crema(self.pel_perfil, self.P_perfil, e, -0.15 * ky, sem + 2)
         self.P_pan = spline_cerrada(esc(TORSO_PAN), 160)
-        self.pel_pan = generar_pelo(self.P_pan, e, sem + 3, zonas_crema=[(0.55, 1.0), (0.0, 0.03)], zonas_dom=[(0.62, 0.97)], flujo=(-0.6, -0.5), largo=0.056, ancho=0.062, interior=100, largo_zona=[(0.55, 1.0, 1.35), (0.0, 0.04, 1.4)])
+        self.pel_pan = generar_pelo(self.P_pan, e, sem + 3, zonas_crema=[(0.55, 1.0), (0.0, 0.03)], zonas_dom=[(0.62, 0.97)], flujo=(-0.6, -0.5), largo=0.046, ancho=0.062, interior=100, largo_zona=[(0.55, 1.0, 1.1), (0.0, 0.04, 1.2)])
         banda_crema(self.pel_pan, self.P_pan, e, -0.12 * ky, sem + 4)
         self.P_frente = spline_cerrada(esc(TORSO_FRENTE), 150)
         self.pel_frente = generar_pelo(self.P_frente, e, sem + 5, zonas_crema=[(0.52, 1.0), (0.0, 0.03)], zonas_dom=[(0.62, 0.95)], flujo=(0.0, -0.9), largo=0.055, ancho=0.058, interior=100, largo_zona=[(0.5, 1.0, 1.35), (0.1, 0.4, 1.15)])

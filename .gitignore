@@ -82,3 +82,11 @@ episodio-005-vetusodon/assets/mascota3d/clips_borrador/
 episodio-005-vetusodon/assets/mascota3d/clips_r2a/
 episodio-005-vetusodon/assets/mascota3d/clips_r3a/
 voice_ai/ronda4/cands/
+
+# ronda 4: intermedios regenerables de la voz (montajes, pruebas, muestras parciales)
+voice_ai/ronda4/mont/
+voice_ai/ronda4/mont2/
+voice_ai/ronda4/prueba_final/*.wav
+voice_ai/ronda4/_prueba_sel*
+voice_ai/ronda4/_prueba_susurro.wav
+voice_ai/ronda4/muestra_v2_parcial*

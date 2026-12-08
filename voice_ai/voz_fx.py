@@ -37,9 +37,10 @@ def _tramos_habla(y, sr, margen_db=38.0, hop_s=0.01):
     return db > (np.percentile(db, 95) - margen_db), h
 
 
-def limpiar_pausas_internas(y, sr, desde=0.12, tope=0.14, xfade_s=0.012):
+def limpiar_pausas_internas(y, sr, desde=0.10, tope=0.10, xfade_s=0.012):
     """Acorta los silencios internos ≥ `desde` s a 0,07 + 0,35·(largo − desde), con tope `tope` (las comas de Chatterbox duran 0,2–0,3 s: dos o tres por oración rompen el aliento)."""
-    sil, h = _tramos_habla(y, sr)
+    habla, h = _tramos_habla(y, sr)
+    sil = ~habla                                  # _tramos_habla devuelve la máscara de HABLA; aquí buscamos los silencios
     d = np.diff(np.concatenate([[0], sil.astype(int), [0]]))
     ini, fin = np.where(d == 1)[0], np.where(d == -1)[0]
     trozos, pos = [], 0
@@ -83,8 +84,9 @@ def nivelar(trozos, sr, tope_db=3.0):
     return [(t * 10 ** (np.clip(objetivo - n, -tope_db, tope_db) / 20)).astype(np.float32) for t, n in zip(trozos, niv)]
 
 
-def manipular(y, sr, ritmo=1.0, elevacion=0.0, tono=0.0, deriva=0.03, semilla=0, ventana_final=0.35):
-    """PSOLA de Praat. ritmo > 1 = más rápido. elevacion: st que se SUMAN suavemente en los últimos `ventana_final` s (contrarresta la caída final). tono: st constantes."""
+def manipular(y, sr, ritmo=1.0, elevacion=0.0, tono=0.0, deriva=0.03, semilla=0, ventana_final=0.35, perfil=None):
+    """PSOLA de Praat. ritmo > 1 = más rápido. elevacion: st que se SUMAN suavemente en los últimos `ventana_final` s (contrarresta la caída final). tono: st constantes.
+    perfil: función t(s, tiempo de la toma) → st que se suman (p. ej. quitar la declinación de la oración: ver contorno_plan)."""
     import parselmouth
     from parselmouth.praat import call
     snd = parselmouth.Sound(y.astype(np.float64), sr)
@@ -99,7 +101,7 @@ def manipular(y, sr, ritmo=1.0, elevacion=0.0, tono=0.0, deriva=0.03, semilla=0,
             f_dur = 1.0 / max(0.5, ritmo * (1 + deriva * float(np.clip(w, -1.5, 1.5))))
             call(dt, "Add point", min(tp, dur), f_dur)
         call([dt, man], "Replace duration tier")
-    if abs(elevacion) > 1e-3 or abs(tono) > 1e-3:
+    if abs(elevacion) > 1e-3 or abs(tono) > 1e-3 or perfil is not None:
         pt = call(man, "Extract pitch tier")
         n = call(pt, "Get number of points")
         nuevo = call("Create PitchTier", "p", 0, dur)
@@ -108,10 +110,30 @@ def manipular(y, sr, ritmo=1.0, elevacion=0.0, tono=0.0, deriva=0.03, semilla=0,
             v = call(pt, "Get value at index", i)
             k = np.clip((t - (dur - ventana_final)) / ventana_final, 0.0, 1.0)
             k = k * k * (3 - 2 * k)
-            st = tono + elevacion * k
+            st = tono + elevacion * k + (float(perfil(t)) if perfil is not None else 0.0)
             call(nuevo, "Add point", t, v * 2 ** (st / 12.0))
         call([nuevo, man], "Replace pitch tier")
     return np.asarray(call(man, "Get resynthesis (overlap-add)").values[0], np.float32)
+
+
+def contorno_plan(y, sr, alfa=0.75, tope=4.5, ventana_final=0.35):
+    """Plan de F0 de UNA oración: quita `alfa` de la declinación lineal (Chatterbox baja 4–7 st hasta el final: la voz «triste»; la referencia del autor termina a +0,2 st)
+    y calcula cuánto falta levantar al final. Devuelve (perfil(t) | None, pendiente st/s, caída final residual st)."""
+    import parselmouth
+    p = parselmouth.Sound(y.astype(np.float64), sr).to_pitch(time_step=0.01, pitch_floor=65, pitch_ceiling=320)
+    f = p.selected_array["frequency"]
+    t = p.xs()
+    ok = f > 0
+    if ok.sum() < 30:
+        return None, 0.0, 0.0
+    tt, st = t[ok], 12 * np.log2(f[ok] / 100.0)
+    b, _ = np.polyfit(tt, st, 1)
+    tm = float(tt.mean())
+    perfil = (lambda x: float(np.clip(-alfa * b * (x - tm), -tope, tope))) if b < -0.3 else None
+    st2 = st + (np.array([perfil(x) for x in tt]) if perfil else 0.0)
+    ult = tt > tt[-1] - ventana_final
+    caida = float(np.median(st2[ult]) - np.median(st2)) if ult.sum() >= 5 else 0.0
+    return perfil, float(b), caida
 
 
 def grueso(y, sr, estante_db=3.0, estante_hz=200.0, cuerpo_db=1.0, agudos_db=-1.5, agudos_hz=3500.0):

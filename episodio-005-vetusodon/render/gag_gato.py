@@ -49,7 +49,7 @@ T_TURN1 = (10.7, 11.3)
 BARKS = (11.6, 12.5, 13.4)
 T_TURN2 = (14.4, 14.9)
 T_LEAVE = (14.9, 17.5)
-T_FADE_OUT = (17.5, 18.0)
+T_FADE_OUT = (17.3, 17.85)
 X_ENTRA, X_PARA = 2250.0, 1560.0
 X_J1_FIN = 1080.0
 X_J2_INI, X_J2_FIN = 1010.0, 330.0
@@ -410,7 +410,7 @@ def fotograma(i, info=None):
             alfa = 255 * math.sin(math.pi * min(1, U * 1.0)) ** 0.5
             img.alpha_composite(texto_guau(U, e["guau"]["n"], boca, direccion, alfa))
     if e["pelo"] is not None:
-        pelito(img, *e["pelo"][:3])
+        pelito(img, *e["pelo"][:3], alfa=int(255 * fz))
     return img, meta
 
 
