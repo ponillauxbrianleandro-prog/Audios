@@ -72,7 +72,10 @@ def main():
     a = ap.parse_args()
     voz, sr = sf.read(a.voz)
     voz = mono(voz)
-    assert sr == SR, sr
+    if sr != SR:                       # la voz nueva (Chatterbox) sale a 24 kHz: se lleva a la tasa de la mezcla con un polifásico exacto (sin otro procesado)
+        from math import gcd
+        g = gcd(SR, sr)
+        voz = signal.resample_poly(voz, SR // g, sr // g)
     tg, sr2 = sf.read(a.tango)
     assert sr2 == SR
     if tg.ndim == 1:

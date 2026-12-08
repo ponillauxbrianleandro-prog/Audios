@@ -1,0 +1,21 @@
+{
+ "duracion_s": 63.7,
+ "voz_lufs_estereo_antes": -13.69,
+ "ganancia_final_db": -2.11,
+ "musica_bajo_voz_lufs": -31.79,
+ "voz_en_zona_lufs": -15.78,
+ "diferencia_real_db": 16.0,
+ "objetivo_db": 16.0,
+ "ganancia_base_db": -10.5,
+ "musica_sube_en_pausas_db": 8.0,
+ "mezcla_lufs": -16.0,
+ "pico_real_db": -2.86,
+ "recortes": 0,
+ "reduccion_limitador_db": -0.0,
+ "pct_tiempo_con_voz": 85.3,
+ "whisper_wer_mezcla_vs_voz_sola_pct": 5.8,
+ "palabras_voz_sola": 139,
+ "palabras_mezcla": 138,
+ "texto_voz_sola": "252 millones de años. Pérmico, el final del paleozoico. Sudáfrica, Cuenca del Caru. 600 mil kilómetros cuadrados. Un solo continente, Panjéa. Cuatro fósiles. Un cráneo de 18 centímetros. Se llama Betusodón. Quédate. Su mandíbula guarda algo",
+ "texto_mezcla": "252 millones de años. Permico, el final del paleozoico. Sudáfrica, Cuenca del Caru. 600 mil kilómetros cuadrados. Un solo continente, Panjéa. Cuatro fósiles. Un cráneo de 18 centímetros. Se llama Betusodón. Quédate. Su mandíbula guarda algo"
+}
