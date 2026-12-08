@@ -235,6 +235,8 @@ def medir_animacion(base=None):
     v["alfa_med_pct_transparente"] = round(float((c_med[..., 3] == 0).mean() * 100), 1)
     v["alfa_max_primer_cuadro"] = int(c0[..., 3].max())
     v["alfa_max_ultimo_cuadro"] = int(c_fin[..., 3].max())
+    ymins = [c["bbox"][1] for c in cu if "bbox" in c]
+    v["gato_ymin_min_px"] = int(min(ymins)) if ymins else -1
     # --- eventos
     t = np.array([c["t"] for c in cu])
     fase = [c["fase"] for c in cu]

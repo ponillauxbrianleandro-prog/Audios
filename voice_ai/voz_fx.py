@@ -71,6 +71,30 @@ def limpiar_pausas_internas(y, sr, desde=0.10, tope=0.10, xfade_s=0.012):
     return out.astype(np.float32)
 
 
+def nivelar_suave(y, sr, rango_db=2.0, ventana_s=0.40, fuerza=0.7):
+    """«Nivelador» lento de una línea: acerca el nivel de cada tramo de habla (ventana de `ventana_s`) al nivel mediano de la línea, con tope ±`rango_db`
+    y una curva de ganancia suave (sin escalones: ni bombeo ni cambios bruscos de volumen entre grupos de aliento). Los silencios no se tocan."""
+    from scipy.signal import fftconvolve
+    habla, h = _tramos_habla(y, sr)
+    n = len(habla)
+    e = np.array([np.sqrt(np.mean(y[i * h:(i + 1) * h] ** 2) + 1e-12) for i in range(n)])
+    db = 20 * np.log10(e + 1e-9)
+    if habla.sum() < 10:
+        return y
+    obj = float(np.median(db[habla]))
+    k = max(3, int(ventana_s / (h / sr)))
+    w = np.hanning(k)
+    w /= w.sum()
+    num = fftconvolve(np.where(habla, db, 0.0), w, mode="same")
+    den = fftconvolve(habla.astype(float), w, mode="same")
+    loc = np.where(den > 0.05, num / np.maximum(den, 1e-6), obj)
+    g = np.clip(fuerza * (obj - loc), -rango_db, rango_db)
+    g = fftconvolve(g, np.hanning(max(3, int(0.25 / (h / sr)))) / np.hanning(max(3, int(0.25 / (h / sr)))).sum(), mode="same")
+    gm = np.repeat(g, h)
+    gm = np.concatenate([gm, np.full(max(0, len(y) - len(gm)), g[-1])])[:len(y)]
+    return (y * 10 ** (gm / 20)).astype(np.float32)
+
+
 def nivel_habla_db(y, sr):
     sil, h = _tramos_habla(y, sr)
     n = len(sil)

@@ -97,6 +97,7 @@ METAS = dict(
         "alfa_med_pct_transparente": (">=", 60.0, "% de píxeles transparentes en el WebM (el gato y el botón ocupan poco: tira inferior pequeña)"),
         "alfa_max_primer_cuadro": ("<=", 4, "primer cuadro vacío (no aparece de golpe)"),
         "alfa_max_ultimo_cuadro": ("<=", 4, "último cuadro vacío"),
+        "gato_ymin_min_px": (">=", 8, "el gato nunca toca el borde superior de la tira (ningún salto queda cortado)"),
         "entra_por_el_borde": ("==", True, "el gato entra caminando por el borde, no aparece en medio"),
         "aterrizaje1_error_px": ("<=", 6.0, "primer salto: las patas quedan sobre la cara superior del botón (±6 px)"),
         "aterrizaje1_x_en_boton": ("==", True, "…y dentro del ancho del botón"),

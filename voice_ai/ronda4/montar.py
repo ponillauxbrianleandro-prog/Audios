@@ -29,8 +29,8 @@ import ritmo_voz as RV  # noqa: E402
 
 SPS_OBJ = 7.0
 ALFA_DECL = 0.75                                      # fracción de la declinación de F0 de cada oración que se quita
-RITMO_MAX = 1.20
-PAUSA_MED, PAUSA_SIGMA, PAUSA_MIN, PAUSA_MAX = 0.27, 0.35, 0.12, 0.70
+RITMO_MAX = 1.32
+PAUSA_MED, PAUSA_SIGMA, PAUSA_MIN, PAUSA_MAX = 0.22, 0.35, 0.10, 0.55
 NIVEL_OBJ_DB = -22.0                                  # nivel de habla de cada línea antes de la mezcla final (la mezcla final normaliza a −16 LUFS)
 
 
@@ -94,7 +94,7 @@ def montar_toma(wav, js, marcas, semilla=0, sps_obj=SPS_OBJ, con_grueso=True, in
     trozos = []
     for o in meta["oraciones"]:
         s = recortar(y[o["i0"]:o["i1"]], sr)
-        s = FX.limpiar_pausas_internas(s, sr)
+        s = FX.limpiar_pausas_internas(s, sr, desde=0.07, tope=0.07)
         trozos.append((o["texto"], s))
     niv = FX.nivelar([t for _, t in trozos], sr)
     ef = efectos(marcas)
@@ -119,6 +119,7 @@ def montar_toma(wav, js, marcas, semilla=0, sps_obj=SPS_OBJ, con_grueso=True, in
             p = float(np.clip(rng.lognormal(np.log(PAUSA_MED), PAUSA_SIGMA), PAUSA_MIN, PAUSA_MAX)) + (0.06 if fin_txt[k] in "?" else 0.0)
             partes.append(np.zeros(int(p * sr), np.float32))
     x = np.concatenate(partes)
+    x = FX.nivelar_suave(x, sr)
     if con_grueso:
         x = FX.grueso(x, sr)
         if ef["grave"]:

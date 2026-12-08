@@ -1,0 +1,153 @@
+{
+ "tipo": "animacion",
+ "ok": true,
+ "compuertas": [
+  {
+   "nombre": "flujos_de_audio",
+   "valor": 0,
+   "meta": "== 0",
+   "ok": true,
+   "nota": "sin audio: la animación es el sonido"
+  },
+  {
+   "nombre": "duracion_s",
+   "valor": 18.0,
+   "meta": "rango (14.0, 18.0)",
+   "ok": true,
+   "nota": "segundos"
+  },
+  {
+   "nombre": "alfa_med_pct_transparente",
+   "valor": 73.9,
+   "meta": ">= 60.0",
+   "ok": true,
+   "nota": "% de píxeles transparentes en el WebM (el gato y el botón ocupan poco: tira inferior pequeña)"
+  },
+  {
+   "nombre": "alfa_max_primer_cuadro",
+   "valor": 0,
+   "meta": "<= 4",
+   "ok": true,
+   "nota": "primer cuadro vacío (no aparece de golpe)"
+  },
+  {
+   "nombre": "alfa_max_ultimo_cuadro",
+   "valor": 1,
+   "meta": "<= 4",
+   "ok": true,
+   "nota": "último cuadro vacío"
+  },
+  {
+   "nombre": "gato_ymin_min_px",
+   "valor": 104,
+   "meta": ">= 8",
+   "ok": true,
+   "nota": "el gato nunca toca el borde superior de la tira (ningún salto queda cortado)"
+  },
+  {
+   "nombre": "entra_por_el_borde",
+   "valor": true,
+   "meta": "== True",
+   "ok": true,
+   "nota": "el gato entra caminando por el borde, no aparece en medio"
+  },
+  {
+   "nombre": "aterrizaje1_error_px",
+   "valor": 2.0,
+   "meta": "<= 6.0",
+   "ok": true,
+   "nota": "primer salto: las patas quedan sobre la cara superior del botón (±6 px)"
+  },
+  {
+   "nombre": "aterrizaje1_x_en_boton",
+   "valor": true,
+   "meta": "== True",
+   "ok": true,
+   "nota": "…y dentro del ancho del botón"
+  },
+  {
+   "nombre": "mirada_abajo_s",
+   "valor": 1.92,
+   "meta": ">= 1.0",
+   "ok": true,
+   "nota": "mira y analiza el botón: ≥ 1 s seguido con la cabeza ≥ 20° hacia abajo"
+  },
+  {
+   "nombre": "pelo_suelta_con_4_patas_en_el_aire",
+   "valor": true,
+   "meta": "== True",
+   "ok": true,
+   "nota": "el pelito se suelta durante el segundo salto, con las 4 patas en el aire"
+  },
+  {
+   "nombre": "pelo_entra_en_campana",
+   "valor": true,
+   "meta": "== True",
+   "ok": true,
+   "nota": "el pelito llega a la caja de la campana"
+  },
+  {
+   "nombre": "campana_activa_despues_del_pelo",
+   "valor": true,
+   "meta": "== True",
+   "ok": true,
+   "nota": "la campana se activa justo después de que el pelito la toca (≤ 3 cuadros), no antes"
+  },
+  {
+   "nombre": "aterrizaje2_error_px",
+   "valor": 2.0,
+   "meta": "<= 6.0",
+   "ok": true,
+   "nota": "cae de pie: las patas en el suelo (±6 px)"
+  },
+  {
+   "nombre": "aterrizaje2_con_4_patas",
+   "valor": true,
+   "meta": "== True",
+   "ok": true,
+   "nota": "…con las 4 patas apoyadas"
+  },
+  {
+   "nombre": "direccion_se_invierte",
+   "valor": true,
+   "meta": "== True",
+   "ok": true,
+   "nota": "da media vuelta: mira a la izquierda al caer y a la derecha (hacia el botón) al ladrar"
+  },
+  {
+   "nombre": "ladridos",
+   "valor": 3,
+   "meta": ">= 3",
+   "ok": true,
+   "nota": "ladra varias veces: boca abierta + «¡GUAU!»"
+  },
+  {
+   "nombre": "sale_de_cuadro",
+   "valor": true,
+   "meta": "== True",
+   "ok": true,
+   "nota": "se va: sale de cuadro"
+  }
+ ],
+ "valores": {
+  "flujos_de_audio": 0,
+  "duracion_s": 18.0,
+  "alfa_med_pct_transparente": 73.9,
+  "alfa_max_primer_cuadro": 0,
+  "alfa_max_ultimo_cuadro": 1,
+  "gato_ymin_min_px": 104,
+  "aterrizaje1_error_px": 2.0,
+  "aterrizaje1_x_en_boton": true,
+  "mirada_abajo_s": 1.92,
+  "mirada_cabeza_pitch_max": 34.0,
+  "pelo_suelta_con_4_patas_en_el_aire": true,
+  "pelo_entra_en_campana": true,
+  "campana_activa_despues_del_pelo": true,
+  "aterrizaje2_error_px": 2.0,
+  "aterrizaje2_con_4_patas": true,
+  "direccion_se_invierte": true,
+  "ladridos": 3,
+  "sale_de_cuadro": true,
+  "entra_por_el_borde": true
+ }
+}

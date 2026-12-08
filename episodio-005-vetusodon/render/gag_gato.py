@@ -23,7 +23,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 sys.path.insert(0, str(Path(__file__).resolve().parent / "personajes"))
 import gato_peludo as G
 
-W, H, FPS = 1920, 640, 24
+W, H, FPS = 1920, 760, 24
 OFF_Y = 1080 - H                                   # la tira cubre la parte baja del cuadro de 1080
 DX = 500                                           # el botón y la campana (del gag original) corridos a la derecha para que quepa el aterrizaje a la izquierda
 BTN = (300 + DX, 742 - OFF_Y, 840 + DX, 882 - OFF_Y)
@@ -52,7 +52,7 @@ T_LEAVE = (14.9, 17.5)
 T_FADE_OUT = (17.3, 17.85)
 X_ENTRA, X_PARA = 2250.0, 1560.0
 X_J1_FIN = 1080.0
-X_J2_INI, X_J2_FIN = 1010.0, 330.0
+X_J2_INI, X_J2_FIN = 1010.0, 230.0
 X_SALE = -330.0
 
 
@@ -372,7 +372,7 @@ def fotograma(i, info=None):
         ImageDraw.Draw(glow).ellipse([60, 60, 460, 460], fill=(255, 214, 90, int(120 * br)))
         capas_fijas.alpha_composite(glow.filter(ImageFilter.GaussianBlur(40)), (BELL[0] - 260, BELL[1] - 250))
         d = ImageDraw.Draw(capas_fijas)
-        for r_ in (120, 170):
+        for r_ in (105, 150):
             d.arc([BELL[0] - r_, BELL[1] - r_ + 20, BELL[0] + r_, BELL[1] + r_ + 20], -50, 50, fill=(255, 226, 120, int(200 * br)), width=6)
             d.arc([BELL[0] - r_, BELL[1] - r_ + 20, BELL[0] + r_, BELL[1] + r_ + 20], 130, 230, fill=(255, 226, 120, int(200 * br)), width=6)
     capas_fijas.alpha_composite(campana(ang, act), (BELL[0] - 130, BELL[1] - 190))
@@ -474,7 +474,8 @@ def hoja(salida, n=20):
     idx = [int(k * (total - 1) / (n - 1)) for k in range(n)]
     cols = 4
     filas = (n + cols - 1) // cols
-    cw, ch = 640, 214
+    cw = 640
+    ch = int(cw * H / W)
     sheet = Image.new("RGB", (cols * cw, filas * ch), (46, 58, 70))
     d = ImageDraw.Draw(sheet)
     for k, i in enumerate(idx):

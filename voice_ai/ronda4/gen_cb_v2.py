@@ -70,6 +70,8 @@ def main():
     ap.add_argument("--temp", type=float, default=0.75)
     ap.add_argument("--semillas", default="7")
     ap.add_argument("--hilos", type=int, default=3)
+    ap.add_argument("--final", default="punto", choices=["punto", "coma"], help="coma: la oración que acaba en «.» se pide con «,» (Chatterbox cierra con caída de −4…−9 st y cola crepitante; la coma la reduce)")
+    ap.add_argument("--etiqueta", default="", help="sufijo del nombre de la toma (para no pisar tomas con otros parámetros)")
     a = ap.parse_args()
     torch.set_num_threads(a.hilos)
     out = Path(a.salida)
@@ -83,7 +85,7 @@ def main():
         ref = RONDA2 / "refs" / ("ref_%d.wav" % rn)
         for lid in a.lineas.split(","):
             for semilla in [int(v) for v in a.semillas.split(",")]:
-                nombre = out / ("%s__ref%d_s%d.wav" % (lid, rn, semilla))
+                nombre = out / ("%s__ref%d_s%d%s.wav" % (lid, rn, semilla, a.etiqueta))
                 if nombre.exists():
                     continue                                              # reanudable
                 l = L[lid]
@@ -95,7 +97,8 @@ def main():
                 trozos, lim, pos = [], [], 0
                 for k, fr in enumerate(oraciones(l["tts"])):
                     torch.manual_seed(semilla)
-                    w = tts.generate(fr, language_id="es", audio_prompt_path=str(ref), exaggeration=ex, cfg_weight=cf, temperature=a.temp)
+                    pedido = fr[:-1] + "," if (a.final == "coma" and fr.rstrip().endswith(".")) else fr
+                    w = tts.generate(pedido, language_id="es", audio_prompt_path=str(ref), exaggeration=ex, cfg_weight=cf, temperature=a.temp)
                     w = w.squeeze().cpu().numpy().astype(np.float32)
                     act = np.where(np.abs(w) > 0.01 * np.abs(w).max())[0]
                     w = w[max(0, act[0] - int(0.03 * tts.sr)): act[-1] + int(0.03 * tts.sr)]
@@ -107,7 +110,7 @@ def main():
                     pos += len(w)
                 y = np.concatenate(trozos)
                 sf.write(nombre, y, tts.sr)
-                nombre.with_suffix(".json").write_text(json.dumps(dict(sr=tts.sr, exag=ex, cfg=cf, oraciones=lim), ensure_ascii=False))
+                nombre.with_suffix(".json").write_text(json.dumps(dict(sr=tts.sr, exag=ex, cfg=cf, final=a.final, oraciones=lim), ensure_ascii=False))
                 tiempos[nombre.stem] = dict(seg_generacion=round(time.time() - t0, 1), seg_audio=round(len(y) / tts.sr, 1), exag=ex, cfg=cf, oraciones=len(lim))
                 tiempos_f.write_text(json.dumps(tiempos, indent=1))
                 print(nombre.stem, tiempos[nombre.stem], flush=True)
