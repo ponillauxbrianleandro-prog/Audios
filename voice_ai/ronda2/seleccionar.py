@@ -44,6 +44,13 @@ def puntaje(r):
     return round(p, 3)
 
 
+PAUSA_MU, PAUSA_SIGMA, PAUSA_TOPE = -1.55, 0.85, 1.0      # lognormal: media ≈ 0,30 s y CV ≈ 1 entre líneas (referencia del autor: media 0,32 s, CV 0,77, con pausas de más de 1 s); sale irregular, no «regular»
+
+
+def pausa_entre_lineas(rng, fin, marcas):
+    return float(np.clip(rng.lognormal(PAUSA_MU, PAUSA_SIGMA), 0.08, PAUSA_TOPE)) + (0.08 if fin in "?:" else 0.0) + (0.10 if "pausa" in marcas else 0.0)
+
+
 def cargar_cache(cands):
     f = Path(cands) / "_medidas.json"
     return dict(json.loads(f.read_text())) if f.exists() else {}
@@ -108,14 +115,26 @@ def main():
     ap.add_argument("--lineas", required=True)
     ap.add_argument("--salida", required=True)
     ap.add_argument("--lufs", type=float, default=-16.0)
+    ap.add_argument("--semilla-pausas", type=int, default=5, help="semilla del sorteo de pausas entre líneas (el montaje, no la elección de tomas)")
+    ap.add_argument("--reusar-finales", action="store_true", help="no vuelve a elegir tomas: usa las ya guardadas en <cands>/_finales y solo rearma el montaje")
     a = ap.parse_args()
     cands = Path(a.cands)
     L = {l["id"]: l for l in GL.lineas()}
     o = OjosVoz()
     cache = cargar_cache(cands)
-    rng = np.random.RandomState(5)
+    rng = np.random.RandomState(a.semilla_pausas)
+    fin_dir = cands / "_finales"
+    fin_dir.mkdir(exist_ok=True)
     elegidas, partes, informe = [], [], {}
     for lid in a.lineas.split(","):
+        if a.reusar_finales and (fin_dir / (lid + ".wav")).exists():
+            x, sr = sf.read(fin_dir / (lid + ".wav"), dtype="float32")
+            informe[lid] = json.loads((fin_dir / (lid + ".json")).read_text())
+            partes.append(x)
+            fin = L[lid]["pantalla"].rstrip()[-1:]
+            pausa = pausa_entre_lineas(rng, fin, L[lid]["marcas"])
+            partes.append(np.zeros(int(sr * pausa), np.float32))
+            continue
         filas = []
         for w in sorted(cands.glob("%s__ref*.wav" % lid)):
             r = medir_cache(o, w, L[lid]["tts"], cache)
@@ -150,11 +169,13 @@ def main():
         final = dict(wer=rf.get("wer"), similitud=rf["similitud_hablante"], arousal=rf.get("arousal"), puntaje=rf["puntaje"], palabras=len(L[lid]["tts"].split()))
         informe[lid] = dict(final=final, compactado_s=round(largo0 - len(x) / sr, 2), elegida=w.stem, puntaje_crudo=r["puntaje"], similitud_cruda=r["similitud_hablante"], estirado=round(factor, 3), aviso=aviso,
                             tomas=[dict(t=f[0].stem, puntaje=f[1]["puntaje"], sim=f[1]["similitud_hablante"], wer=f[1].get("wer")) for f in filas])
+        sf.write(fin_dir / (lid + ".wav"), x, sr)
+        (fin_dir / (lid + ".json")).write_text(json.dumps(informe[lid], ensure_ascii=False, default=float))
         print(lid, w.stem, "FINAL puntaje", rf["puntaje"], "sim", round(rf["similitud_hablante"], 3), "arousal", rf.get("arousal"), "wer", rf.get("wer"), "estirado ×%.2f" % factor, "| " + (aviso or ""), flush=True)
         partes.append(x)
         fin = L[lid]["pantalla"].rstrip()[-1:]
         # pausas entre líneas lognormales con la media (0,32 s) y el CV (0,77) de la referencia del autor: irregulares, no «regulares»
-        pausa = float(np.clip(rng.lognormal(-1.371, 0.68), 0.08, 0.80)) + (0.08 if fin in "?:" else 0.0) + (0.10 if "pausa" in L[lid]["marcas"] else 0.0)
+        pausa = pausa_entre_lineas(rng, fin, L[lid]["marcas"])
         partes.append(np.zeros(int(sr * pausa), np.float32))
     y = np.concatenate(partes[:-1]).astype(np.float64)
     # posproceso mínimo: HPF 40 Hz (a 24 kHz), nivel, limitador de pico real
