@@ -45,6 +45,12 @@ def _pw_cache(x, modelo="small"):
 RV.palabras_whisper = _pw_cache
 
 
+def _cai(e):
+    """Caída final de F0 de la toma (st); una línea muy corta (24_3) no tiene oración medible: cuenta como 0 (neutra)."""
+    v = e.get("caida_final_frase_st")
+    return 0.0 if v is None else float(v)
+
+
 def clip(v, a=0.0, b=1.0):
     return float(min(b, max(a, v)))
 
@@ -55,8 +61,8 @@ def puntaje(r, e):
     p = (1.2 * clip((r["similitud_hablante"] - 0.70) / 0.15) + 1.0 * clip(r.get("arousal", 0) / 0.70) + 0.6 * clip(r["f0_rango_p5_p95_st"] / 16.0)
          + 0.6 * clip((r.get("f0_desvio_por_frase_st") or 0) / 4.5) + 0.8 * ritmo + 0.8 * clip((e.get("palabras_por_grupo_mediana") or 0) / 9.0)
          - 3.0 * r.get("wer", 0) - 0.5 * max(0.0, 3.2 - r["dnsmos_ovrl"]) - 0.5 * clip(e["cortes_sonoros_min"] / 60.0) - 0.5 * clip(e["rafagas_agudas_min"] / 80.0)
-         - 0.4 * clip(e["saltos_f0_intra_min"] / 100.0) - (0.8 if e["caida_final_frase_st"] < -1.5 else 0.0)
-         - 0.5 * clip((-0.3 - e["caida_final_frase_st"]) / 1.5))             # además, castigo continuo: la referencia termina a +0,2 st (la caída es lo «triste»)
+         - 0.4 * clip(e["saltos_f0_intra_min"] / 100.0) - (0.8 if _cai(e) < -1.5 else 0.0)
+         - 0.5 * clip((-0.3 - _cai(e)) / 1.5))             # además, castigo continuo: la referencia termina a +0,2 st (la caída es lo «triste»)
     return round(p, 3)
 
 
@@ -66,8 +72,8 @@ def filtros(r, e):
         f.append("parecido %.2f < %.2f" % (r["similitud_hablante"], SIM_MIN))
     if r.get("wer", 0) > WER_MAX:
         f.append("WER %.2f > %.2f" % (r.get("wer", 0), WER_MAX))
-    if e["caida_final_frase_st"] < CAIDA_MIN:
-        f.append("caída final %.1f st" % e["caida_final_frase_st"])
+    if _cai(e) < CAIDA_MIN:
+        f.append("caída final %.1f st" % _cai(e))
     if e["cortes_sonoros_min"] > CORTES_MAX:
         f.append("cortes %.0f/min" % e["cortes_sonoros_min"])
     art = r.get("sil_s_articulacion") or 0
@@ -131,11 +137,11 @@ def main():
         fin = L[lid]["pantalla"].rstrip()[-1:]
         partes.append(np.zeros(int(sr * pausa_entre_lineas(rng, fin, L[lid]["marcas"])), np.float32))
         informe[lid] = dict(elegida=mejor["w"].stem, puntaje=mejor["p"], similitud=mejor["r"]["similitud_hablante"], wer=mejor["r"].get("wer"), arousal=mejor["r"].get("arousal"),
-                            articulacion_sil_s=mejor["r"].get("sil_s_articulacion"), caida_final_st=mejor["e"]["caida_final_frase_st"], cortes_min=mejor["e"]["cortes_sonoros_min"],
+                            articulacion_sil_s=mejor["r"].get("sil_s_articulacion"), caida_final_st=_cai(mejor["e"]), cortes_min=mejor["e"]["cortes_sonoros_min"],
                             palabras=len(L[lid]["tts"].split()), aviso=aviso,
                             tomas=[dict(t=f["w"].stem, p=f["p"], sim=f["r"]["similitud_hablante"], wer=f["r"].get("wer"), fallas=f["f"]) for f in filas])
         print(lid, mejor["w"].stem, "p=%.2f sim=%.3f wer=%s arousal=%s sps=%s caída=%.1f" % (mejor["p"], mejor["r"]["similitud_hablante"], mejor["r"].get("wer"), mejor["r"].get("arousal"),
-              mejor["r"].get("sil_s_articulacion"), mejor["e"]["caida_final_frase_st"]), "|", aviso or "ok", flush=True)
+              mejor["r"].get("sil_s_articulacion"), _cai(mejor["e"])), "|", aviso or "ok", flush=True)
     y = np.concatenate(partes[:-1]).astype(np.float64)
     from scipy import signal
     y = signal.sosfilt(signal.butter(2, 40 / (sr / 2), "highpass", output="sos"), y)
