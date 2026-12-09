@@ -1,0 +1,5165 @@
+{
+ "por_linea": {
+  "01_0": {
+   "elegida": "01_0__ref1_s7",
+   "puntaje": 3.479,
+   "similitud": 0.788,
+   "wer": 0.0,
+   "arousal": 0.645,
+   "articulacion_sil_s": 6.86,
+   "caida_final_st": -0.18,
+   "cortes_min": 14.77,
+   "palabras": 12,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "01_0__ref1_s21",
+     "p": 2.366,
+     "sim": 0.792,
+     "wer": 0.167,
+     "fallas": []
+    },
+    {
+     "t": "01_0__ref1_s7",
+     "p": 3.479,
+     "sim": 0.788,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "01_1": {
+   "elegida": "01_1__ref1_s7",
+   "puntaje": 2.212,
+   "similitud": 0.82,
+   "wer": 0.083,
+   "arousal": 0.696,
+   "articulacion_sil_s": 5.53,
+   "caida_final_st": -1.19,
+   "cortes_min": 25.33,
+   "palabras": 12,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: ritmo 5.5 síl/s)",
+   "tomas": [
+    {
+     "t": "01_1__ref1_s21",
+     "p": 2.107,
+     "sim": 0.801,
+     "wer": 0.167,
+     "fallas": [
+      "cortes 49/min"
+     ]
+    },
+    {
+     "t": "01_1__ref1_s7",
+     "p": 2.212,
+     "sim": 0.82,
+     "wer": 0.083,
+     "fallas": [
+      "ritmo 5.5 síl/s"
+     ]
+    }
+   ]
+  },
+  "01_2": {
+   "elegida": "01_2__ref1_s7",
+   "puntaje": 2.182,
+   "similitud": 0.741,
+   "wer": 0.1,
+   "arousal": 0.646,
+   "articulacion_sil_s": 7.48,
+   "caida_final_st": 1.21,
+   "cortes_min": 27.16,
+   "palabras": 10,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "01_2__ref1_s21",
+     "p": 1.789,
+     "sim": 0.777,
+     "wer": 0.1,
+     "fallas": [
+      "caída final -3.6 st"
+     ]
+    },
+    {
+     "t": "01_2__ref1_s7",
+     "p": 2.182,
+     "sim": 0.741,
+     "wer": 0.1,
+     "fallas": []
+    }
+   ]
+  },
+  "01_3": {
+   "elegida": "01_3__ref1_s21",
+   "puntaje": 3.395,
+   "similitud": 0.799,
+   "wer": 0.0,
+   "arousal": 0.618,
+   "articulacion_sil_s": 7.88,
+   "caida_final_st": 0.39,
+   "cortes_min": 17.02,
+   "palabras": 10,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "01_3__ref1_s21",
+     "p": 3.395,
+     "sim": 0.799,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "01_3__ref1_s7",
+     "p": 2.201,
+     "sim": 0.788,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 52/min"
+     ]
+    }
+   ]
+  },
+  "04_0": {
+   "elegida": "04_0__ref1_s21",
+   "puntaje": 2.371,
+   "similitud": 0.78,
+   "wer": 0.389,
+   "arousal": 0.66,
+   "articulacion_sil_s": 6.21,
+   "caida_final_st": -0.04,
+   "cortes_min": 27.22,
+   "palabras": 18,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: WER 0.39 > 0.25)",
+   "tomas": [
+    {
+     "t": "04_0__ref1_s21",
+     "p": 2.371,
+     "sim": 0.78,
+     "wer": 0.389,
+     "fallas": [
+      "WER 0.39 > 0.25"
+     ]
+    },
+    {
+     "t": "04_0__ref1_s7",
+     "p": 2.04,
+     "sim": 0.799,
+     "wer": 0.389,
+     "fallas": [
+      "WER 0.39 > 0.25"
+     ]
+    }
+   ]
+  },
+  "04_1": {
+   "elegida": "04_1__ref1_s7",
+   "puntaje": 3.246,
+   "similitud": 0.812,
+   "wer": 0.0,
+   "arousal": 0.645,
+   "articulacion_sil_s": 7.14,
+   "caida_final_st": -0.76,
+   "cortes_min": 12.09,
+   "palabras": 14,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "04_1__ref1_s21",
+     "p": 2.533,
+     "sim": 0.822,
+     "wer": 0.071,
+     "fallas": []
+    },
+    {
+     "t": "04_1__ref1_s7",
+     "p": 3.246,
+     "sim": 0.812,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "04_2": {
+   "elegida": "04_2__ref1_s21",
+   "puntaje": 2.379,
+   "similitud": 0.776,
+   "wer": 0.067,
+   "arousal": 0.718,
+   "articulacion_sil_s": 8.39,
+   "caida_final_st": -0.47,
+   "cortes_min": 15.1,
+   "palabras": 15,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "04_2__ref1_s21",
+     "p": 2.379,
+     "sim": 0.776,
+     "wer": 0.067,
+     "fallas": []
+    },
+    {
+     "t": "04_2__ref1_s7",
+     "p": 2.099,
+     "sim": 0.786,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.4 st"
+     ]
+    }
+   ]
+  },
+  "04b_0": {
+   "elegida": "04b_0__ref1_s21",
+   "puntaje": 2.959,
+   "similitud": 0.828,
+   "wer": 0.083,
+   "arousal": 0.598,
+   "articulacion_sil_s": 6.53,
+   "caida_final_st": -0.72,
+   "cortes_min": 17.5,
+   "palabras": 24,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "04b_0__ref1_s21",
+     "p": 2.959,
+     "sim": 0.828,
+     "wer": 0.083,
+     "fallas": []
+    },
+    {
+     "t": "04b_0__ref1_s7",
+     "p": 2.946,
+     "sim": 0.838,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "04b_1": {
+   "elegida": "04b_1__ref1_s21",
+   "puntaje": 3.008,
+   "similitud": 0.785,
+   "wer": 0.103,
+   "arousal": 0.727,
+   "articulacion_sil_s": 7.29,
+   "caida_final_st": -0.35,
+   "cortes_min": 13.0,
+   "palabras": 29,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "04b_1__ref1_s21",
+     "p": 3.008,
+     "sim": 0.785,
+     "wer": 0.103,
+     "fallas": []
+    },
+    {
+     "t": "04b_1__ref1_s7",
+     "p": 2.021,
+     "sim": 0.798,
+     "wer": 0.069,
+     "fallas": [
+      "caída final -3.0 st"
+     ]
+    }
+   ]
+  },
+  "04b_2": {
+   "elegida": "04b_2__ref1_s7",
+   "puntaje": 3.342,
+   "similitud": 0.823,
+   "wer": 0.0,
+   "arousal": 0.703,
+   "articulacion_sil_s": 6.61,
+   "caida_final_st": 0.83,
+   "cortes_min": 41.5,
+   "palabras": 24,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "04b_2__ref1_s21",
+     "p": 3.104,
+     "sim": 0.797,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 50/min"
+     ]
+    },
+    {
+     "t": "04b_2__ref1_s7",
+     "p": 3.342,
+     "sim": 0.823,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "04b_3": {
+   "elegida": "04b_3__ref1_s7",
+   "puntaje": 3.262,
+   "similitud": 0.831,
+   "wer": 0.045,
+   "arousal": 0.575,
+   "articulacion_sil_s": 7.74,
+   "caida_final_st": -0.66,
+   "cortes_min": 15.2,
+   "palabras": 22,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "04b_3__ref1_s21",
+     "p": 1.932,
+     "sim": 0.865,
+     "wer": 0.091,
+     "fallas": []
+    },
+    {
+     "t": "04b_3__ref1_s7",
+     "p": 3.262,
+     "sim": 0.831,
+     "wer": 0.045,
+     "fallas": []
+    }
+   ]
+  },
+  "05_0": {
+   "elegida": "05_0__ref1_s21",
+   "puntaje": 3.548,
+   "similitud": 0.819,
+   "wer": 0.091,
+   "arousal": 0.645,
+   "articulacion_sil_s": 7.03,
+   "caida_final_st": -0.41,
+   "cortes_min": 35.74,
+   "palabras": 22,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "05_0__ref1_s21",
+     "p": 3.548,
+     "sim": 0.819,
+     "wer": 0.091,
+     "fallas": []
+    },
+    {
+     "t": "05_0__ref1_s7",
+     "p": 2.116,
+     "sim": 0.818,
+     "wer": 0.136,
+     "fallas": [
+      "caída final -2.4 st"
+     ]
+    }
+   ]
+  },
+  "05_1": {
+   "elegida": "05_1__ref1_s7",
+   "puntaje": 3.576,
+   "similitud": 0.842,
+   "wer": 0.0,
+   "arousal": 0.596,
+   "articulacion_sil_s": 7.29,
+   "caida_final_st": -0.86,
+   "cortes_min": 17.03,
+   "palabras": 23,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "05_1__ref1_s21",
+     "p": 2.912,
+     "sim": 0.866,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -3.1 st"
+     ]
+    },
+    {
+     "t": "05_1__ref1_s7",
+     "p": 3.576,
+     "sim": 0.842,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "05_2": {
+   "elegida": "05_2__ref1_s7",
+   "puntaje": 3.632,
+   "similitud": 0.879,
+   "wer": 0.0,
+   "arousal": 0.619,
+   "articulacion_sil_s": 6.31,
+   "caida_final_st": -1.3,
+   "cortes_min": 33.32,
+   "palabras": 31,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "05_2__ref1_s21",
+     "p": 3.301,
+     "sim": 0.836,
+     "wer": 0.065,
+     "fallas": []
+    },
+    {
+     "t": "05_2__ref1_s7",
+     "p": 3.632,
+     "sim": 0.879,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "05b_0": {
+   "elegida": "05b_0__ref1_s7",
+   "puntaje": 3.126,
+   "similitud": 0.823,
+   "wer": 0.0,
+   "arousal": 0.646,
+   "articulacion_sil_s": 5.75,
+   "caida_final_st": -0.58,
+   "cortes_min": 0.0,
+   "palabras": 17,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "05b_0__ref1_s21",
+     "p": 2.884,
+     "sim": 0.832,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "05b_0__ref1_s7",
+     "p": 3.126,
+     "sim": 0.823,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "05b_1": {
+   "elegida": "05b_1__ref1_s7",
+   "puntaje": 3.548,
+   "similitud": 0.824,
+   "wer": 0.0,
+   "arousal": 0.696,
+   "articulacion_sil_s": 7.19,
+   "caida_final_st": 0.91,
+   "cortes_min": 31.65,
+   "palabras": 31,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "05b_1__ref1_s21",
+     "p": 2.253,
+     "sim": 0.829,
+     "wer": 0.129,
+     "fallas": []
+    },
+    {
+     "t": "05b_1__ref1_s7",
+     "p": 3.548,
+     "sim": 0.824,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "05b_2": {
+   "elegida": "05b_2__ref1_s21",
+   "puntaje": 3.579,
+   "similitud": 0.829,
+   "wer": 0.069,
+   "arousal": 0.636,
+   "articulacion_sil_s": 7.3,
+   "caida_final_st": 0.71,
+   "cortes_min": 17.32,
+   "palabras": 29,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "05b_2__ref1_s21",
+     "p": 3.579,
+     "sim": 0.829,
+     "wer": 0.069,
+     "fallas": []
+    },
+    {
+     "t": "05b_2__ref1_s7",
+     "p": 1.975,
+     "sim": 0.813,
+     "wer": 0.069,
+     "fallas": [
+      "caída final -2.6 st",
+      "cortes 86/min"
+     ]
+    }
+   ]
+  },
+  "05b_3": {
+   "elegida": "05b_3__ref1_s7",
+   "puntaje": 3.027,
+   "similitud": 0.823,
+   "wer": 0.0,
+   "arousal": 0.596,
+   "articulacion_sil_s": 6.01,
+   "caida_final_st": -0.81,
+   "cortes_min": 26.86,
+   "palabras": 16,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "05b_3__ref1_s21",
+     "p": 2.169,
+     "sim": 0.807,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -5.1 st"
+     ]
+    },
+    {
+     "t": "05b_3__ref1_s7",
+     "p": 3.027,
+     "sim": 0.823,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "05c_0": {
+   "elegida": "05c_0__ref1_s7",
+   "puntaje": 3.744,
+   "similitud": 0.831,
+   "wer": 0.0,
+   "arousal": 0.703,
+   "articulacion_sil_s": 7.88,
+   "caida_final_st": -0.88,
+   "cortes_min": 25.87,
+   "palabras": 22,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "05c_0__ref1_s21",
+     "p": 2.728,
+     "sim": 0.856,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -5.0 st",
+      "cortes 61/min"
+     ]
+    },
+    {
+     "t": "05c_0__ref1_s7",
+     "p": 3.744,
+     "sim": 0.831,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "05c_1": {
+   "elegida": "05c_1__ref1_s21",
+   "puntaje": 2.338,
+   "similitud": 0.841,
+   "wer": 0.043,
+   "arousal": 0.573,
+   "articulacion_sil_s": 7.29,
+   "caida_final_st": -1.79,
+   "cortes_min": 29.15,
+   "palabras": 23,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "05c_1__ref1_s21",
+     "p": 2.338,
+     "sim": 0.841,
+     "wer": 0.043,
+     "fallas": []
+    },
+    {
+     "t": "05c_1__ref1_s7",
+     "p": 2.136,
+     "sim": 0.817,
+     "wer": 0.087,
+     "fallas": [
+      "caída final -2.9 st"
+     ]
+    }
+   ]
+  },
+  "05c_2": {
+   "elegida": "05c_2__ref1_s21",
+   "puntaje": 3.722,
+   "similitud": 0.83,
+   "wer": 0.0,
+   "arousal": 0.608,
+   "articulacion_sil_s": 7.65,
+   "caida_final_st": 0.95,
+   "cortes_min": 20.64,
+   "palabras": 30,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "05c_2__ref1_s21",
+     "p": 3.722,
+     "sim": 0.83,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "05c_2__ref1_s7",
+     "p": 3.416,
+     "sim": 0.836,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "06_0": {
+   "elegida": "06_0__ref1_s7",
+   "puntaje": 3.647,
+   "similitud": 0.843,
+   "wer": 0.053,
+   "arousal": 0.646,
+   "articulacion_sil_s": 6.75,
+   "caida_final_st": 0.03,
+   "cortes_min": 40.02,
+   "palabras": 19,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "06_0__ref1_s21",
+     "p": 2.426,
+     "sim": 0.853,
+     "wer": 0.053,
+     "fallas": [
+      "caída final -2.5 st",
+      "cortes 49/min"
+     ]
+    },
+    {
+     "t": "06_0__ref1_s7",
+     "p": 3.647,
+     "sim": 0.843,
+     "wer": 0.053,
+     "fallas": []
+    }
+   ]
+  },
+  "06_1": {
+   "elegida": "06_1__ref1_s21",
+   "puntaje": 3.279,
+   "similitud": 0.871,
+   "wer": 0.077,
+   "arousal": 0.598,
+   "articulacion_sil_s": 7.46,
+   "caida_final_st": -0.88,
+   "cortes_min": 26.89,
+   "palabras": 39,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "06_1__ref1_s21",
+     "p": 3.279,
+     "sim": 0.871,
+     "wer": 0.077,
+     "fallas": []
+    },
+    {
+     "t": "06_1__ref1_s7",
+     "p": 3.275,
+     "sim": 0.864,
+     "wer": 0.026,
+     "fallas": []
+    }
+   ]
+  },
+  "06_2": {
+   "elegida": "06_2__ref1_s7",
+   "puntaje": 3.337,
+   "similitud": 0.864,
+   "wer": 0.04,
+   "arousal": 0.539,
+   "articulacion_sil_s": 7.21,
+   "caida_final_st": -0.69,
+   "cortes_min": 32.85,
+   "palabras": 25,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "06_2__ref1_s21",
+     "p": 3.149,
+     "sim": 0.86,
+     "wer": 0.04,
+     "fallas": [
+      "cortes 50/min"
+     ]
+    },
+    {
+     "t": "06_2__ref1_s7",
+     "p": 3.337,
+     "sim": 0.864,
+     "wer": 0.04,
+     "fallas": []
+    }
+   ]
+  },
+  "06b_0": {
+   "elegida": "06b_0__ref1_s7",
+   "puntaje": 3.48,
+   "similitud": 0.859,
+   "wer": 0.0,
+   "arousal": 0.669,
+   "articulacion_sil_s": 7.48,
+   "caida_final_st": -1.48,
+   "cortes_min": 7.49,
+   "palabras": 27,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "06b_0__ref1_s21",
+     "p": 2.292,
+     "sim": 0.834,
+     "wer": 0.074,
+     "fallas": [
+      "caída final -2.4 st"
+     ]
+    },
+    {
+     "t": "06b_0__ref1_s7",
+     "p": 3.48,
+     "sim": 0.859,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "06b_1": {
+   "elegida": "06b_1__ref1_s21",
+   "puntaje": 3.926,
+   "similitud": 0.842,
+   "wer": 0.0,
+   "arousal": 0.64,
+   "articulacion_sil_s": 7.62,
+   "caida_final_st": -0.8,
+   "cortes_min": 13.62,
+   "palabras": 34,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "06b_1__ref1_s21",
+     "p": 3.926,
+     "sim": 0.842,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "06b_1__ref1_s7",
+     "p": 2.535,
+     "sim": 0.864,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.5 st"
+     ]
+    }
+   ]
+  },
+  "06b_2": {
+   "elegida": "06b_2__ref1_s7",
+   "puntaje": 3.989,
+   "similitud": 0.851,
+   "wer": 0.0,
+   "arousal": 0.67,
+   "articulacion_sil_s": 7.67,
+   "caida_final_st": 2.46,
+   "cortes_min": 20.75,
+   "palabras": 29,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "06b_2__ref1_s21",
+     "p": 3.355,
+     "sim": 0.825,
+     "wer": 0.034,
+     "fallas": []
+    },
+    {
+     "t": "06b_2__ref1_s7",
+     "p": 3.989,
+     "sim": 0.851,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "06b_3": {
+   "elegida": "06b_3__ref1_s21",
+   "puntaje": 3.557,
+   "similitud": 0.813,
+   "wer": 0.034,
+   "arousal": 0.653,
+   "articulacion_sil_s": 6.9,
+   "caida_final_st": 3.35,
+   "cortes_min": 37.42,
+   "palabras": 29,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "06b_3__ref1_s21",
+     "p": 3.557,
+     "sim": 0.813,
+     "wer": 0.034,
+     "fallas": []
+    },
+    {
+     "t": "06b_3__ref1_s7",
+     "p": 3.379,
+     "sim": 0.819,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "07_0": {
+   "elegida": "07_0__ref1_s21",
+   "puntaje": 3.022,
+   "similitud": 0.815,
+   "wer": 0.188,
+   "arousal": 0.736,
+   "articulacion_sil_s": 7.17,
+   "caida_final_st": 6.3,
+   "cortes_min": 9.46,
+   "palabras": 16,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "07_0__ref1_s21",
+     "p": 3.022,
+     "sim": 0.815,
+     "wer": 0.188,
+     "fallas": []
+    },
+    {
+     "t": "07_0__ref1_s7",
+     "p": 1.829,
+     "sim": 0.792,
+     "wer": 0.125,
+     "fallas": []
+    }
+   ]
+  },
+  "07_1": {
+   "elegida": "07_1__ref1_s7",
+   "puntaje": 3.367,
+   "similitud": 0.831,
+   "wer": 0.059,
+   "arousal": 0.604,
+   "articulacion_sil_s": 7.04,
+   "caida_final_st": -0.81,
+   "cortes_min": 49.05,
+   "palabras": 17,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: cortes 49/min)",
+   "tomas": [
+    {
+     "t": "07_1__ref1_s21",
+     "p": 3.097,
+     "sim": 0.829,
+     "wer": 0.059,
+     "fallas": [
+      "cortes 59/min"
+     ]
+    },
+    {
+     "t": "07_1__ref1_s7",
+     "p": 3.367,
+     "sim": 0.831,
+     "wer": 0.059,
+     "fallas": [
+      "cortes 49/min"
+     ]
+    }
+   ]
+  },
+  "07_2": {
+   "elegida": "07_2__ref1_s21",
+   "puntaje": 3.804,
+   "similitud": 0.844,
+   "wer": 0.0,
+   "arousal": 0.719,
+   "articulacion_sil_s": 7.18,
+   "caida_final_st": -0.94,
+   "cortes_min": 29.8,
+   "palabras": 30,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "07_2__ref1_s21",
+     "p": 3.804,
+     "sim": 0.844,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "07_2__ref1_s7",
+     "p": 2.398,
+     "sim": 0.846,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.2 st"
+     ]
+    }
+   ]
+  },
+  "08_0": {
+   "elegida": "08_0__ref1_s21",
+   "puntaje": 2.987,
+   "similitud": 0.845,
+   "wer": 0.083,
+   "arousal": 0.673,
+   "articulacion_sil_s": 7.43,
+   "caida_final_st": 0.16,
+   "cortes_min": 30.44,
+   "palabras": 24,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "08_0__ref1_s21",
+     "p": 2.987,
+     "sim": 0.845,
+     "wer": 0.083,
+     "fallas": []
+    },
+    {
+     "t": "08_0__ref1_s7",
+     "p": 2.561,
+     "sim": 0.828,
+     "wer": 0.167,
+     "fallas": [
+      "cortes 45/min"
+     ]
+    }
+   ]
+  },
+  "08_1": {
+   "elegida": "08_1__ref1_s21",
+   "puntaje": 2.185,
+   "similitud": 0.816,
+   "wer": 0.042,
+   "arousal": 0.675,
+   "articulacion_sil_s": 6.7,
+   "caida_final_st": -1.92,
+   "cortes_min": 8.14,
+   "palabras": 24,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "08_1__ref1_s21",
+     "p": 2.185,
+     "sim": 0.816,
+     "wer": 0.042,
+     "fallas": []
+    },
+    {
+     "t": "08_1__ref1_s7",
+     "p": 1.804,
+     "sim": 0.788,
+     "wer": 0.042,
+     "fallas": []
+    }
+   ]
+  },
+  "08_2": {
+   "elegida": "08_2__ref1_s21",
+   "puntaje": 3.178,
+   "similitud": 0.813,
+   "wer": 0.059,
+   "arousal": 0.588,
+   "articulacion_sil_s": 7.17,
+   "caida_final_st": -0.59,
+   "cortes_min": 48.49,
+   "palabras": 17,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: cortes 48/min)",
+   "tomas": [
+    {
+     "t": "08_2__ref1_s21",
+     "p": 3.178,
+     "sim": 0.813,
+     "wer": 0.059,
+     "fallas": [
+      "cortes 48/min"
+     ]
+    },
+    {
+     "t": "08_2__ref1_s7",
+     "p": 1.841,
+     "sim": 0.8,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -3.4 st",
+      "cortes 48/min"
+     ]
+    }
+   ]
+  },
+  "08_3": {
+   "elegida": "08_3__ref1_s7",
+   "puntaje": 3.478,
+   "similitud": 0.816,
+   "wer": 0.071,
+   "arousal": 0.669,
+   "articulacion_sil_s": 7.36,
+   "caida_final_st": 2.02,
+   "cortes_min": 14.12,
+   "palabras": 14,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "08_3__ref1_s21",
+     "p": 3.205,
+     "sim": 0.819,
+     "wer": 0.071,
+     "fallas": []
+    },
+    {
+     "t": "08_3__ref1_s7",
+     "p": 3.478,
+     "sim": 0.816,
+     "wer": 0.071,
+     "fallas": []
+    }
+   ]
+  },
+  "08b_0": {
+   "elegida": "08b_0__ref1_s7",
+   "puntaje": 2.336,
+   "similitud": 0.823,
+   "wer": 0.0,
+   "arousal": 0.659,
+   "articulacion_sil_s": 7.65,
+   "caida_final_st": -7.55,
+   "cortes_min": 32.65,
+   "palabras": 23,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: caída final -7.5 st)",
+   "tomas": [
+    {
+     "t": "08b_0__ref1_s21",
+     "p": 1.939,
+     "sim": 0.787,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -3.9 st"
+     ]
+    },
+    {
+     "t": "08b_0__ref1_s7",
+     "p": 2.336,
+     "sim": 0.823,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -7.5 st"
+     ]
+    }
+   ]
+  },
+  "08b_1": {
+   "elegida": "08b_1__ref1_s21",
+   "puntaje": 3.228,
+   "similitud": 0.79,
+   "wer": 0.0,
+   "arousal": 0.676,
+   "articulacion_sil_s": 7.49,
+   "caida_final_st": -0.21,
+   "cortes_min": 34.57,
+   "palabras": 27,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "08b_1__ref1_s21",
+     "p": 3.228,
+     "sim": 0.79,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "08b_1__ref1_s7",
+     "p": 2.741,
+     "sim": 0.817,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 49/min"
+     ]
+    }
+   ]
+  },
+  "08b_2": {
+   "elegida": "08b_2__ref1_s21",
+   "puntaje": 3.688,
+   "similitud": 0.836,
+   "wer": 0.026,
+   "arousal": 0.649,
+   "articulacion_sil_s": 7.1,
+   "caida_final_st": 0.96,
+   "cortes_min": 15.93,
+   "palabras": 38,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "08b_2__ref1_s21",
+     "p": 3.688,
+     "sim": 0.836,
+     "wer": 0.026,
+     "fallas": []
+    },
+    {
+     "t": "08b_2__ref1_s7",
+     "p": 3.266,
+     "sim": 0.842,
+     "wer": 0.026,
+     "fallas": []
+    }
+   ]
+  },
+  "08b_3": {
+   "elegida": "08b_3__ref1_s21",
+   "puntaje": 1.444,
+   "similitud": 0.772,
+   "wer": 0.0,
+   "arousal": 0.669,
+   "articulacion_sil_s": 7.64,
+   "caida_final_st": -2.13,
+   "cortes_min": 27.03,
+   "palabras": 16,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: caída final -2.1 st)",
+   "tomas": [
+    {
+     "t": "08b_3__ref1_s21",
+     "p": 1.444,
+     "sim": 0.772,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.1 st"
+     ]
+    },
+    {
+     "t": "08b_3__ref1_s7",
+     "p": 1.108,
+     "sim": 0.797,
+     "wer": 0.125,
+     "fallas": [
+      "caída final -2.2 st"
+     ]
+    }
+   ]
+  },
+  "09_0": {
+   "elegida": "09_0__ref1_s7",
+   "puntaje": 1.84,
+   "similitud": 0.736,
+   "wer": 0.0,
+   "arousal": 0.672,
+   "articulacion_sil_s": 8.23,
+   "caida_final_st": 2.04,
+   "cortes_min": 80.53,
+   "palabras": 5,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: cortes 81/min)",
+   "tomas": [
+    {
+     "t": "09_0__ref1_s21",
+     "p": 0.466,
+     "sim": 0.688,
+     "wer": 0.4,
+     "fallas": [
+      "parecido 0.69 < 0.72",
+      "WER 0.40 > 0.25",
+      "ritmo 10.8 síl/s"
+     ]
+    },
+    {
+     "t": "09_0__ref1_s7",
+     "p": 1.84,
+     "sim": 0.736,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 81/min"
+     ]
+    }
+   ]
+  },
+  "09_1": {
+   "elegida": "09_1__ref1_s21",
+   "puntaje": 3.934,
+   "similitud": 0.83,
+   "wer": 0.034,
+   "arousal": 0.662,
+   "articulacion_sil_s": 7.37,
+   "caida_final_st": 2.28,
+   "cortes_min": 14.82,
+   "palabras": 29,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "09_1__ref1_s21",
+     "p": 3.934,
+     "sim": 0.83,
+     "wer": 0.034,
+     "fallas": []
+    },
+    {
+     "t": "09_1__ref1_s7",
+     "p": 3.732,
+     "sim": 0.831,
+     "wer": 0.034,
+     "fallas": []
+    }
+   ]
+  },
+  "09_2": {
+   "elegida": "09_2__ref1_s21",
+   "puntaje": 3.985,
+   "similitud": 0.845,
+   "wer": 0.0,
+   "arousal": 0.673,
+   "articulacion_sil_s": 6.93,
+   "caida_final_st": -0.42,
+   "cortes_min": 38.84,
+   "palabras": 24,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "09_2__ref1_s21",
+     "p": 3.985,
+     "sim": 0.845,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "09_2__ref1_s7",
+     "p": 3.752,
+     "sim": 0.848,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "09_3": {
+   "elegida": "09_3__ref1_s21",
+   "puntaje": 3.186,
+   "similitud": 0.795,
+   "wer": 0.0,
+   "arousal": 0.674,
+   "articulacion_sil_s": 7.6,
+   "caida_final_st": -1.33,
+   "cortes_min": 38.07,
+   "palabras": 22,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "09_3__ref1_s21",
+     "p": 3.186,
+     "sim": 0.795,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "09_3__ref1_s7",
+     "p": 1.882,
+     "sim": 0.834,
+     "wer": 0.045,
+     "fallas": [
+      "caída final -3.8 st",
+      "cortes 47/min"
+     ]
+    }
+   ]
+  },
+  "09b_0": {
+   "elegida": "09b_0__ref1_s7",
+   "puntaje": 4.304,
+   "similitud": 0.852,
+   "wer": 0.0,
+   "arousal": 0.712,
+   "articulacion_sil_s": 7.03,
+   "caida_final_st": -0.47,
+   "cortes_min": 19.52,
+   "palabras": 27,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "09b_0__ref1_s21",
+     "p": 3.793,
+     "sim": 0.844,
+     "wer": 0.037,
+     "fallas": [
+      "cortes 65/min"
+     ]
+    },
+    {
+     "t": "09b_0__ref1_s7",
+     "p": 4.304,
+     "sim": 0.852,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "09b_1": {
+   "elegida": "09b_1__ref1_s7",
+   "puntaje": 3.835,
+   "similitud": 0.817,
+   "wer": 0.0,
+   "arousal": 0.735,
+   "articulacion_sil_s": 7.62,
+   "caida_final_st": -0.25,
+   "cortes_min": 9.29,
+   "palabras": 23,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "09b_1__ref1_s21",
+     "p": 2.548,
+     "sim": 0.79,
+     "wer": 0.087,
+     "fallas": [
+      "cortes 47/min"
+     ]
+    },
+    {
+     "t": "09b_1__ref1_s7",
+     "p": 3.835,
+     "sim": 0.817,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "09b_2": {
+   "elegida": "09b_2__ref1_s21",
+   "puntaje": 4.001,
+   "similitud": 0.855,
+   "wer": 0.073,
+   "arousal": 0.682,
+   "articulacion_sil_s": 6.99,
+   "caida_final_st": 0.11,
+   "cortes_min": 9.57,
+   "palabras": 41,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "09b_2__ref1_s21",
+     "p": 4.001,
+     "sim": 0.855,
+     "wer": 0.073,
+     "fallas": []
+    },
+    {
+     "t": "09b_2__ref1_s7",
+     "p": 2.751,
+     "sim": 0.855,
+     "wer": 0.049,
+     "fallas": []
+    }
+   ]
+  },
+  "09b_3": {
+   "elegida": "09b_3__ref1_s21",
+   "puntaje": 4.011,
+   "similitud": 0.869,
+   "wer": 0.036,
+   "arousal": 0.654,
+   "articulacion_sil_s": 6.75,
+   "caida_final_st": 0.12,
+   "cortes_min": 21.91,
+   "palabras": 55,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "09b_3__ref1_s21",
+     "p": 4.011,
+     "sim": 0.869,
+     "wer": 0.036,
+     "fallas": []
+    },
+    {
+     "t": "09b_3__ref1_s7",
+     "p": 3.766,
+     "sim": 0.878,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "10_0": {
+   "elegida": "10_0__ref1_s21",
+   "puntaje": 3.474,
+   "similitud": 0.806,
+   "wer": 0.105,
+   "arousal": 0.727,
+   "articulacion_sil_s": 7.24,
+   "caida_final_st": 1.42,
+   "cortes_min": 0.0,
+   "palabras": 19,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "10_0__ref1_s21",
+     "p": 3.474,
+     "sim": 0.806,
+     "wer": 0.105,
+     "fallas": []
+    },
+    {
+     "t": "10_0__ref1_s7",
+     "p": 2.471,
+     "sim": 0.789,
+     "wer": 0.105,
+     "fallas": []
+    }
+   ]
+  },
+  "10_1": {
+   "elegida": "10_1__ref1_s7",
+   "puntaje": 3.58,
+   "similitud": 0.85,
+   "wer": 0.042,
+   "arousal": 0.688,
+   "articulacion_sil_s": 6.71,
+   "caida_final_st": -1.3,
+   "cortes_min": 23.9,
+   "palabras": 24,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "10_1__ref1_s21",
+     "p": 3.546,
+     "sim": 0.863,
+     "wer": 0.125,
+     "fallas": [
+      "cortes 64/min"
+     ]
+    },
+    {
+     "t": "10_1__ref1_s7",
+     "p": 3.58,
+     "sim": 0.85,
+     "wer": 0.042,
+     "fallas": []
+    }
+   ]
+  },
+  "10_2": {
+   "elegida": "10_2__ref1_s21",
+   "puntaje": 2.769,
+   "similitud": 0.834,
+   "wer": 0.143,
+   "arousal": 0.636,
+   "articulacion_sil_s": 7.72,
+   "caida_final_st": 2.69,
+   "cortes_min": 33.84,
+   "palabras": 21,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "10_2__ref1_s21",
+     "p": 2.769,
+     "sim": 0.834,
+     "wer": 0.143,
+     "fallas": []
+    },
+    {
+     "t": "10_2__ref1_s7",
+     "p": 2.166,
+     "sim": 0.821,
+     "wer": 0.048,
+     "fallas": []
+    }
+   ]
+  },
+  "10_3": {
+   "elegida": "10_3__ref1_s21",
+   "puntaje": 2.407,
+   "similitud": 0.813,
+   "wer": 0.0,
+   "arousal": 0.551,
+   "articulacion_sil_s": 7.35,
+   "caida_final_st": -1.8,
+   "cortes_min": 9.92,
+   "palabras": 21,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "10_3__ref1_s21",
+     "p": 2.407,
+     "sim": 0.813,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "10_3__ref1_s7",
+     "p": 2.337,
+     "sim": 0.839,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "10b_0": {
+   "elegida": "10b_0__ref1_s7",
+   "puntaje": 2.945,
+   "similitud": 0.83,
+   "wer": 0.0,
+   "arousal": 0.649,
+   "articulacion_sil_s": 6.72,
+   "caida_final_st": 1.35,
+   "cortes_min": 50.02,
+   "palabras": 24,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: cortes 50/min)",
+   "tomas": [
+    {
+     "t": "10b_0__ref1_s21",
+     "p": 2.083,
+     "sim": 0.837,
+     "wer": 0.042,
+     "fallas": [
+      "caída final -3.2 st"
+     ]
+    },
+    {
+     "t": "10b_0__ref1_s7",
+     "p": 2.945,
+     "sim": 0.83,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 50/min"
+     ]
+    }
+   ]
+  },
+  "10b_1": {
+   "elegida": "10b_1__ref1_s7",
+   "puntaje": 3.888,
+   "similitud": 0.85,
+   "wer": 0.0,
+   "arousal": 0.608,
+   "articulacion_sil_s": 7.6,
+   "caida_final_st": 2.3,
+   "cortes_min": 30.24,
+   "palabras": 24,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "10b_1__ref1_s21",
+     "p": 3.683,
+     "sim": 0.832,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "10b_1__ref1_s7",
+     "p": 3.888,
+     "sim": 0.85,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "10b_2": {
+   "elegida": "10b_2__ref1_s21",
+   "puntaje": 3.673,
+   "similitud": 0.85,
+   "wer": 0.057,
+   "arousal": 0.625,
+   "articulacion_sil_s": 7.26,
+   "caida_final_st": -0.54,
+   "cortes_min": 33.58,
+   "palabras": 35,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "10b_2__ref1_s21",
+     "p": 3.673,
+     "sim": 0.85,
+     "wer": 0.057,
+     "fallas": []
+    },
+    {
+     "t": "10b_2__ref1_s7",
+     "p": 3.049,
+     "sim": 0.831,
+     "wer": 0.114,
+     "fallas": []
+    }
+   ]
+  },
+  "10b_3": {
+   "elegida": "10b_3__ref1_s7",
+   "puntaje": 2.916,
+   "similitud": 0.809,
+   "wer": 0.045,
+   "arousal": 0.559,
+   "articulacion_sil_s": 6.74,
+   "caida_final_st": -1.07,
+   "cortes_min": 43.36,
+   "palabras": 22,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "10b_3__ref1_s21",
+     "p": 1.615,
+     "sim": 0.819,
+     "wer": 0.227,
+     "fallas": []
+    },
+    {
+     "t": "10b_3__ref1_s7",
+     "p": 2.916,
+     "sim": 0.809,
+     "wer": 0.045,
+     "fallas": []
+    }
+   ]
+  },
+  "11_0": {
+   "elegida": "11_0__ref1_s21",
+   "puntaje": 2.931,
+   "similitud": 0.819,
+   "wer": 0.0,
+   "arousal": 0.683,
+   "articulacion_sil_s": 8.06,
+   "caida_final_st": -0.83,
+   "cortes_min": 47.2,
+   "palabras": 20,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: cortes 47/min)",
+   "tomas": [
+    {
+     "t": "11_0__ref1_s21",
+     "p": 2.931,
+     "sim": 0.819,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 47/min"
+     ]
+    },
+    {
+     "t": "11_0__ref1_s7",
+     "p": 1.537,
+     "sim": 0.792,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -5.0 st",
+      "cortes 46/min"
+     ]
+    }
+   ]
+  },
+  "11_1": {
+   "elegida": "11_1__ref1_s21",
+   "puntaje": 1.772,
+   "similitud": 0.83,
+   "wer": 0.125,
+   "arousal": 0.579,
+   "articulacion_sil_s": 6.99,
+   "caida_final_st": -1.95,
+   "cortes_min": 9.95,
+   "palabras": 16,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "11_1__ref1_s21",
+     "p": 1.772,
+     "sim": 0.83,
+     "wer": 0.125,
+     "fallas": []
+    },
+    {
+     "t": "11_1__ref1_s7",
+     "p": 2.218,
+     "sim": 0.834,
+     "wer": 0.062,
+     "fallas": [
+      "caída final -3.0 st"
+     ]
+    }
+   ]
+  },
+  "11_2": {
+   "elegida": "11_2__ref1_s21",
+   "puntaje": 3.249,
+   "similitud": 0.845,
+   "wer": 0.056,
+   "arousal": 0.651,
+   "articulacion_sil_s": 7.05,
+   "caida_final_st": 0.58,
+   "cortes_min": 24.8,
+   "palabras": 18,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "11_2__ref1_s21",
+     "p": 3.249,
+     "sim": 0.845,
+     "wer": 0.056,
+     "fallas": []
+    },
+    {
+     "t": "11_2__ref1_s7",
+     "p": 1.646,
+     "sim": 0.814,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.1 st"
+     ]
+    }
+   ]
+  },
+  "11b_0": {
+   "elegida": "11b_0__ref1_s7",
+   "puntaje": 3.151,
+   "similitud": 0.823,
+   "wer": 0.182,
+   "arousal": 0.675,
+   "articulacion_sil_s": 7.4,
+   "caida_final_st": -1.1,
+   "cortes_min": 17.13,
+   "palabras": 22,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "11b_0__ref1_s21",
+     "p": 3.055,
+     "sim": 0.838,
+     "wer": 0.227,
+     "fallas": []
+    },
+    {
+     "t": "11b_0__ref1_s7",
+     "p": 3.151,
+     "sim": 0.823,
+     "wer": 0.182,
+     "fallas": []
+    }
+   ]
+  },
+  "11b_1": {
+   "elegida": "11b_1__ref1_s7",
+   "puntaje": 2.55,
+   "similitud": 0.817,
+   "wer": 0.0,
+   "arousal": 0.655,
+   "articulacion_sil_s": 7.44,
+   "caida_final_st": -2.43,
+   "cortes_min": 0.0,
+   "palabras": 19,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: caída final -2.4 st)",
+   "tomas": [
+    {
+     "t": "11b_1__ref1_s21",
+     "p": 2.046,
+     "sim": 0.8,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -3.5 st"
+     ]
+    },
+    {
+     "t": "11b_1__ref1_s7",
+     "p": 2.55,
+     "sim": 0.817,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.4 st"
+     ]
+    }
+   ]
+  },
+  "11b_2": {
+   "elegida": "11b_2__ref1_s21",
+   "puntaje": 2.32,
+   "similitud": 0.82,
+   "wer": 0.211,
+   "arousal": 0.628,
+   "articulacion_sil_s": 8.37,
+   "caida_final_st": -0.89,
+   "cortes_min": 0.0,
+   "palabras": 19,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "11b_2__ref1_s21",
+     "p": 2.32,
+     "sim": 0.82,
+     "wer": 0.211,
+     "fallas": []
+    },
+    {
+     "t": "11b_2__ref1_s7",
+     "p": 1.453,
+     "sim": 0.841,
+     "wer": 0.053,
+     "fallas": [
+      "ritmo 8.4 síl/s"
+     ]
+    }
+   ]
+  },
+  "12_0": {
+   "elegida": "12_0__ref1_s21",
+   "puntaje": 3.388,
+   "similitud": 0.825,
+   "wer": 0.111,
+   "arousal": 0.605,
+   "articulacion_sil_s": 6.7,
+   "caida_final_st": 0.88,
+   "cortes_min": 24.75,
+   "palabras": 27,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "12_0__ref1_s21",
+     "p": 3.388,
+     "sim": 0.825,
+     "wer": 0.111,
+     "fallas": []
+    },
+    {
+     "t": "12_0__ref1_s7",
+     "p": 3.297,
+     "sim": 0.83,
+     "wer": 0.074,
+     "fallas": []
+    }
+   ]
+  },
+  "12_1": {
+   "elegida": "12_1__ref1_s21",
+   "puntaje": 3.929,
+   "similitud": 0.853,
+   "wer": 0.0,
+   "arousal": 0.646,
+   "articulacion_sil_s": 7.33,
+   "caida_final_st": 2.43,
+   "cortes_min": 31.08,
+   "palabras": 28,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "12_1__ref1_s21",
+     "p": 3.929,
+     "sim": 0.853,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "12_1__ref1_s7",
+     "p": 2.805,
+     "sim": 0.879,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.2 st"
+     ]
+    }
+   ]
+  },
+  "12_2": {
+   "elegida": "12_2__ref1_s21",
+   "puntaje": 3.202,
+   "similitud": 0.852,
+   "wer": 0.032,
+   "arousal": 0.633,
+   "articulacion_sil_s": 6.36,
+   "caida_final_st": 0.01,
+   "cortes_min": 67.79,
+   "palabras": 31,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: cortes 68/min)",
+   "tomas": [
+    {
+     "t": "12_2__ref1_s21",
+     "p": 3.202,
+     "sim": 0.852,
+     "wer": 0.032,
+     "fallas": [
+      "cortes 68/min"
+     ]
+    },
+    {
+     "t": "12_2__ref1_s7",
+     "p": 1.853,
+     "sim": 0.842,
+     "wer": 0.032,
+     "fallas": [
+      "caída final -3.2 st"
+     ]
+    }
+   ]
+  },
+  "12_3": {
+   "elegida": "12_3__ref1_s7",
+   "puntaje": 2.439,
+   "similitud": 0.827,
+   "wer": 0.08,
+   "arousal": 0.612,
+   "articulacion_sil_s": 7.05,
+   "caida_final_st": -3.9,
+   "cortes_min": 25.48,
+   "palabras": 25,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: caída final -3.9 st)",
+   "tomas": [
+    {
+     "t": "12_3__ref1_s21",
+     "p": 2.421,
+     "sim": 0.815,
+     "wer": 0.04,
+     "fallas": [
+      "caída final -5.0 st"
+     ]
+    },
+    {
+     "t": "12_3__ref1_s7",
+     "p": 2.439,
+     "sim": 0.827,
+     "wer": 0.08,
+     "fallas": [
+      "caída final -3.9 st"
+     ]
+    }
+   ]
+  },
+  "12b_0": {
+   "elegida": "12b_0__ref1_s7",
+   "puntaje": 2.416,
+   "similitud": 0.87,
+   "wer": 0.0,
+   "arousal": 0.611,
+   "articulacion_sil_s": 7.26,
+   "caida_final_st": -2.3,
+   "cortes_min": 37.87,
+   "palabras": 34,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: caída final -2.3 st)",
+   "tomas": [
+    {
+     "t": "12b_0__ref1_s21",
+     "p": 2.004,
+     "sim": 0.839,
+     "wer": 0.088,
+     "fallas": [
+      "caída final -2.3 st"
+     ]
+    },
+    {
+     "t": "12b_0__ref1_s7",
+     "p": 2.416,
+     "sim": 0.87,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.3 st"
+     ]
+    }
+   ]
+  },
+  "12b_1": {
+   "elegida": "12b_1__ref1_s21",
+   "puntaje": 3.584,
+   "similitud": 0.813,
+   "wer": 0.0,
+   "arousal": 0.73,
+   "articulacion_sil_s": 7.25,
+   "caida_final_st": -0.2,
+   "cortes_min": 26.05,
+   "palabras": 32,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "12b_1__ref1_s21",
+     "p": 3.584,
+     "sim": 0.813,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "12b_1__ref1_s7",
+     "p": 3.003,
+     "sim": 0.798,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "12b_2": {
+   "elegida": "12b_2__ref1_s21",
+   "puntaje": 3.706,
+   "similitud": 0.815,
+   "wer": 0.094,
+   "arousal": 0.726,
+   "articulacion_sil_s": 7.31,
+   "caida_final_st": 0.26,
+   "cortes_min": 21.37,
+   "palabras": 32,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "12b_2__ref1_s21",
+     "p": 3.706,
+     "sim": 0.815,
+     "wer": 0.094,
+     "fallas": []
+    },
+    {
+     "t": "12b_2__ref1_s7",
+     "p": 2.146,
+     "sim": 0.854,
+     "wer": 0.031,
+     "fallas": [
+      "caída final -2.7 st"
+     ]
+    }
+   ]
+  },
+  "12b_3": {
+   "elegida": "12b_3__ref1_s7",
+   "puntaje": 3.289,
+   "similitud": 0.81,
+   "wer": 0.118,
+   "arousal": 0.629,
+   "articulacion_sil_s": 6.73,
+   "caida_final_st": 0.44,
+   "cortes_min": 23.09,
+   "palabras": 17,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "12b_3__ref1_s21",
+     "p": 3.133,
+     "sim": 0.811,
+     "wer": 0.118,
+     "fallas": []
+    },
+    {
+     "t": "12b_3__ref1_s7",
+     "p": 3.289,
+     "sim": 0.81,
+     "wer": 0.118,
+     "fallas": []
+    }
+   ]
+  },
+  "13_0": {
+   "elegida": "13_0__ref1_s7",
+   "puntaje": 2.702,
+   "similitud": 0.831,
+   "wer": 0.118,
+   "arousal": 0.604,
+   "articulacion_sil_s": 7.0,
+   "caida_final_st": 0.38,
+   "cortes_min": 67.69,
+   "palabras": 17,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: cortes 68/min)",
+   "tomas": [
+    {
+     "t": "13_0__ref1_s21",
+     "p": 2.613,
+     "sim": 0.858,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -3.2 st"
+     ]
+    },
+    {
+     "t": "13_0__ref1_s7",
+     "p": 2.702,
+     "sim": 0.831,
+     "wer": 0.118,
+     "fallas": [
+      "cortes 68/min"
+     ]
+    }
+   ]
+  },
+  "13_1": {
+   "elegida": "13_1__ref1_s7",
+   "puntaje": 3.786,
+   "similitud": 0.848,
+   "wer": 0.0,
+   "arousal": 0.678,
+   "articulacion_sil_s": 7.49,
+   "caida_final_st": -1.14,
+   "cortes_min": 15.94,
+   "palabras": 27,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "13_1__ref1_s21",
+     "p": 2.586,
+     "sim": 0.821,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -3.0 st"
+     ]
+    },
+    {
+     "t": "13_1__ref1_s7",
+     "p": 3.786,
+     "sim": 0.848,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "13_2": {
+   "elegida": "13_2__ref1_s21",
+   "puntaje": 3.503,
+   "similitud": 0.842,
+   "wer": 0.045,
+   "arousal": 0.611,
+   "articulacion_sil_s": 7.34,
+   "caida_final_st": 1.93,
+   "cortes_min": 38.97,
+   "palabras": 22,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "13_2__ref1_s21",
+     "p": 3.503,
+     "sim": 0.842,
+     "wer": 0.045,
+     "fallas": []
+    },
+    {
+     "t": "13_2__ref1_s7",
+     "p": 3.135,
+     "sim": 0.826,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "13b_0": {
+   "elegida": "13b_0__ref1_s7",
+   "puntaje": 3.607,
+   "similitud": 0.814,
+   "wer": 0.0,
+   "arousal": 0.758,
+   "articulacion_sil_s": 7.42,
+   "caida_final_st": 0.8,
+   "cortes_min": 43.44,
+   "palabras": 16,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "13b_0__ref1_s21",
+     "p": 3.276,
+     "sim": 0.808,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "13b_0__ref1_s7",
+     "p": 3.607,
+     "sim": 0.814,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "13b_1": {
+   "elegida": "13b_1__ref1_s7",
+   "puntaje": 3.74,
+   "similitud": 0.832,
+   "wer": 0.0,
+   "arousal": 0.717,
+   "articulacion_sil_s": 7.39,
+   "caida_final_st": -0.76,
+   "cortes_min": 17.26,
+   "palabras": 37,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "13b_1__ref1_s21",
+     "p": 2.147,
+     "sim": 0.834,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.4 st"
+     ]
+    },
+    {
+     "t": "13b_1__ref1_s7",
+     "p": 3.74,
+     "sim": 0.832,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "13b_2": {
+   "elegida": "13b_2__ref1_s7",
+   "puntaje": 3.338,
+   "similitud": 0.807,
+   "wer": 0.031,
+   "arousal": 0.676,
+   "articulacion_sil_s": 7.77,
+   "caida_final_st": 1.97,
+   "cortes_min": 25.81,
+   "palabras": 32,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "13b_2__ref1_s21",
+     "p": 2.794,
+     "sim": 0.793,
+     "wer": 0.062,
+     "fallas": []
+    },
+    {
+     "t": "13b_2__ref1_s7",
+     "p": 3.338,
+     "sim": 0.807,
+     "wer": 0.031,
+     "fallas": []
+    }
+   ]
+  },
+  "13b_3": {
+   "elegida": "13b_3__ref1_s21",
+   "puntaje": 3.781,
+   "similitud": 0.861,
+   "wer": 0.0,
+   "arousal": 0.616,
+   "articulacion_sil_s": 6.9,
+   "caida_final_st": 2.44,
+   "cortes_min": 16.22,
+   "palabras": 25,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "13b_3__ref1_s21",
+     "p": 3.781,
+     "sim": 0.861,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "13b_3__ref1_s7",
+     "p": 3.645,
+     "sim": 0.853,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "14_0": {
+   "elegida": "14_0__ref1_s21",
+   "puntaje": 2.628,
+   "similitud": 0.829,
+   "wer": 0.0,
+   "arousal": 0.616,
+   "articulacion_sil_s": 7.89,
+   "caida_final_st": -6.88,
+   "cortes_min": 27.1,
+   "palabras": 22,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: caída final -6.9 st)",
+   "tomas": [
+    {
+     "t": "14_0__ref1_s21",
+     "p": 2.628,
+     "sim": 0.829,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -6.9 st"
+     ]
+    },
+    {
+     "t": "14_0__ref1_s7",
+     "p": 1.915,
+     "sim": 0.832,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -7.2 st"
+     ]
+    }
+   ]
+  },
+  "14_1": {
+   "elegida": "14_1__ref1_s7",
+   "puntaje": 3.937,
+   "similitud": 0.832,
+   "wer": 0.0,
+   "arousal": 0.669,
+   "articulacion_sil_s": 7.25,
+   "caida_final_st": -0.6,
+   "cortes_min": 24.17,
+   "palabras": 26,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "14_1__ref1_s21",
+     "p": 3.744,
+     "sim": 0.831,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "14_1__ref1_s7",
+     "p": 3.937,
+     "sim": 0.832,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "14_2": {
+   "elegida": "14_2__ref1_s21",
+   "puntaje": 3.627,
+   "similitud": 0.861,
+   "wer": 0.0,
+   "arousal": 0.635,
+   "articulacion_sil_s": 7.59,
+   "caida_final_st": -1.43,
+   "cortes_min": 27.42,
+   "palabras": 44,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "14_2__ref1_s21",
+     "p": 3.627,
+     "sim": 0.861,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "14_2__ref1_s7",
+     "p": 2.239,
+     "sim": 0.846,
+     "wer": 0.045,
+     "fallas": []
+    }
+   ]
+  },
+  "14_3": {
+   "elegida": "14_3__ref1_s7",
+   "puntaje": 3.258,
+   "similitud": 0.799,
+   "wer": 0.0,
+   "arousal": 0.644,
+   "articulacion_sil_s": 7.38,
+   "caida_final_st": 0.82,
+   "cortes_min": 27.39,
+   "palabras": 13,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "14_3__ref1_s21",
+     "p": 1.855,
+     "sim": 0.782,
+     "wer": 0.385,
+     "fallas": [
+      "WER 0.39 > 0.25"
+     ]
+    },
+    {
+     "t": "14_3__ref1_s7",
+     "p": 3.258,
+     "sim": 0.799,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "14b_0": {
+   "elegida": "14b_0__ref1_s21",
+   "puntaje": 3.884,
+   "similitud": 0.84,
+   "wer": 0.0,
+   "arousal": 0.663,
+   "articulacion_sil_s": 7.29,
+   "caida_final_st": -0.15,
+   "cortes_min": 36.96,
+   "palabras": 22,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "14b_0__ref1_s21",
+     "p": 3.884,
+     "sim": 0.84,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "14b_0__ref1_s7",
+     "p": 3.751,
+     "sim": 0.861,
+     "wer": 0.091,
+     "fallas": []
+    }
+   ]
+  },
+  "14b_1": {
+   "elegida": "14b_1__ref1_s7",
+   "puntaje": 3.592,
+   "similitud": 0.877,
+   "wer": 0.031,
+   "arousal": 0.599,
+   "articulacion_sil_s": 7.75,
+   "caida_final_st": 0.15,
+   "cortes_min": 38.66,
+   "palabras": 32,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "14b_1__ref1_s21",
+     "p": 2.431,
+     "sim": 0.873,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -7.5 st",
+      "cortes 57/min"
+     ]
+    },
+    {
+     "t": "14b_1__ref1_s7",
+     "p": 3.592,
+     "sim": 0.877,
+     "wer": 0.031,
+     "fallas": []
+    }
+   ]
+  },
+  "14b_2": {
+   "elegida": "14b_2__ref1_s7",
+   "puntaje": 2.144,
+   "similitud": 0.788,
+   "wer": 0.038,
+   "arousal": 0.611,
+   "articulacion_sil_s": 6.8,
+   "caida_final_st": -1.51,
+   "cortes_min": 27.81,
+   "palabras": 26,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "14b_2__ref1_s21",
+     "p": 2.081,
+     "sim": 0.83,
+     "wer": 0.115,
+     "fallas": [
+      "caída final -3.0 st"
+     ]
+    },
+    {
+     "t": "14b_2__ref1_s7",
+     "p": 2.144,
+     "sim": 0.788,
+     "wer": 0.038,
+     "fallas": []
+    }
+   ]
+  },
+  "15_0": {
+   "elegida": "15_0__ref1_s7",
+   "puntaje": 2.507,
+   "similitud": 0.753,
+   "wer": 0.0,
+   "arousal": 0.452,
+   "articulacion_sil_s": 7.24,
+   "caida_final_st": 0.11,
+   "cortes_min": 0.0,
+   "palabras": 6,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "15_0__ref1_s21",
+     "p": 0.463,
+     "sim": 0.742,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.6 st",
+      "cortes 70/min",
+      "ritmo 8.7 síl/s"
+     ]
+    },
+    {
+     "t": "15_0__ref1_s7",
+     "p": 2.507,
+     "sim": 0.753,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "15_1": {
+   "elegida": "15_1__ref1_s21",
+   "puntaje": 3.583,
+   "similitud": 0.83,
+   "wer": 0.103,
+   "arousal": 0.68,
+   "articulacion_sil_s": 7.01,
+   "caida_final_st": -0.19,
+   "cortes_min": 12.82,
+   "palabras": 29,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "15_1__ref1_s21",
+     "p": 3.583,
+     "sim": 0.83,
+     "wer": 0.103,
+     "fallas": []
+    },
+    {
+     "t": "15_1__ref1_s7",
+     "p": 3.373,
+     "sim": 0.842,
+     "wer": 0.034,
+     "fallas": []
+    }
+   ]
+  },
+  "15_2": {
+   "elegida": "15_2__ref1_s21",
+   "puntaje": 3.781,
+   "similitud": 0.836,
+   "wer": 0.0,
+   "arousal": 0.608,
+   "articulacion_sil_s": 6.46,
+   "caida_final_st": -0.04,
+   "cortes_min": 11.22,
+   "palabras": 19,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "15_2__ref1_s21",
+     "p": 3.781,
+     "sim": 0.836,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "15_2__ref1_s7",
+     "p": 2.15,
+     "sim": 0.841,
+     "wer": 0.053,
+     "fallas": []
+    }
+   ]
+  },
+  "15_3": {
+   "elegida": "15_3__ref1_s7",
+   "puntaje": 3.161,
+   "similitud": 0.825,
+   "wer": 0.19,
+   "arousal": 0.623,
+   "articulacion_sil_s": 6.62,
+   "caida_final_st": 0.2,
+   "cortes_min": 9.01,
+   "palabras": 21,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "15_3__ref1_s21",
+     "p": 2.984,
+     "sim": 0.825,
+     "wer": 0.19,
+     "fallas": []
+    },
+    {
+     "t": "15_3__ref1_s7",
+     "p": 3.161,
+     "sim": 0.825,
+     "wer": 0.19,
+     "fallas": []
+    }
+   ]
+  },
+  "16_0": {
+   "elegida": "16_0__ref1_s7",
+   "puntaje": 3.173,
+   "similitud": 0.828,
+   "wer": 0.067,
+   "arousal": 0.615,
+   "articulacion_sil_s": 7.22,
+   "caida_final_st": 0.71,
+   "cortes_min": 27.18,
+   "palabras": 15,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "16_0__ref1_s21",
+     "p": 1.976,
+     "sim": 0.814,
+     "wer": 0.133,
+     "fallas": [
+      "cortes 53/min"
+     ]
+    },
+    {
+     "t": "16_0__ref1_s7",
+     "p": 3.173,
+     "sim": 0.828,
+     "wer": 0.067,
+     "fallas": []
+    }
+   ]
+  },
+  "16_1": {
+   "elegida": "16_1__ref1_s7",
+   "puntaje": 2.591,
+   "similitud": 0.762,
+   "wer": 0.0,
+   "arousal": 0.727,
+   "articulacion_sil_s": 8.42,
+   "caida_final_st": 4.83,
+   "cortes_min": 0.0,
+   "palabras": 10,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: ritmo 8.4 síl/s)",
+   "tomas": [
+    {
+     "t": "16_1__ref1_s21",
+     "p": 1.577,
+     "sim": 0.782,
+     "wer": 0.3,
+     "fallas": [
+      "WER 0.30 > 0.25",
+      "ritmo 11.2 síl/s"
+     ]
+    },
+    {
+     "t": "16_1__ref1_s7",
+     "p": 2.591,
+     "sim": 0.762,
+     "wer": 0.0,
+     "fallas": [
+      "ritmo 8.4 síl/s"
+     ]
+    }
+   ]
+  },
+  "16_2": {
+   "elegida": "16_2__ref1_s7",
+   "puntaje": 3.279,
+   "similitud": 0.8,
+   "wer": 0.0,
+   "arousal": 0.63,
+   "articulacion_sil_s": 7.83,
+   "caida_final_st": 3.17,
+   "cortes_min": 44.54,
+   "palabras": 25,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "16_2__ref1_s21",
+     "p": 3.267,
+     "sim": 0.845,
+     "wer": 0.04,
+     "fallas": []
+    },
+    {
+     "t": "16_2__ref1_s7",
+     "p": 3.279,
+     "sim": 0.8,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "17_0": {
+   "elegida": "17_0__ref1_s7",
+   "puntaje": 3.603,
+   "similitud": 0.843,
+   "wer": 0.059,
+   "arousal": 0.682,
+   "articulacion_sil_s": 7.73,
+   "caida_final_st": 0.41,
+   "cortes_min": 12.92,
+   "palabras": 34,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "17_0__ref1_s21",
+     "p": 3.349,
+     "sim": 0.841,
+     "wer": 0.059,
+     "fallas": []
+    },
+    {
+     "t": "17_0__ref1_s7",
+     "p": 3.603,
+     "sim": 0.843,
+     "wer": 0.059,
+     "fallas": []
+    }
+   ]
+  },
+  "17_1": {
+   "elegida": "17_1__ref1_s21",
+   "puntaje": 2.342,
+   "similitud": 0.844,
+   "wer": 0.042,
+   "arousal": 0.656,
+   "articulacion_sil_s": 7.84,
+   "caida_final_st": -2.4,
+   "cortes_min": 31.67,
+   "palabras": 24,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: caída final -2.4 st)",
+   "tomas": [
+    {
+     "t": "17_1__ref1_s21",
+     "p": 2.342,
+     "sim": 0.844,
+     "wer": 0.042,
+     "fallas": [
+      "caída final -2.4 st"
+     ]
+    },
+    {
+     "t": "17_1__ref1_s7",
+     "p": 1.916,
+     "sim": 0.845,
+     "wer": 0.042,
+     "fallas": [
+      "caída final -3.0 st"
+     ]
+    }
+   ]
+  },
+  "17_2": {
+   "elegida": "17_2__ref1_s21",
+   "puntaje": 3.883,
+   "similitud": 0.826,
+   "wer": 0.0,
+   "arousal": 0.629,
+   "articulacion_sil_s": 7.53,
+   "caida_final_st": -0.01,
+   "cortes_min": 0.0,
+   "palabras": 20,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "17_2__ref1_s21",
+     "p": 3.883,
+     "sim": 0.826,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "17_2__ref1_s7",
+     "p": 3.79,
+     "sim": 0.815,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "19_0": {
+   "elegida": "19_0__ref1_s21",
+   "puntaje": 3.072,
+   "similitud": 0.842,
+   "wer": 0.154,
+   "arousal": 0.541,
+   "articulacion_sil_s": 5.8,
+   "caida_final_st": 2.61,
+   "cortes_min": 23.45,
+   "palabras": 26,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "19_0__ref1_s21",
+     "p": 3.072,
+     "sim": 0.842,
+     "wer": 0.154,
+     "fallas": []
+    },
+    {
+     "t": "19_0__ref1_s7",
+     "p": 1.847,
+     "sim": 0.848,
+     "wer": 0.154,
+     "fallas": []
+    }
+   ]
+  },
+  "19_1": {
+   "elegida": "19_1__ref1_s7",
+   "puntaje": 1.601,
+   "similitud": 0.858,
+   "wer": 0.032,
+   "arousal": 0.62,
+   "articulacion_sil_s": 5.22,
+   "caida_final_st": -1.81,
+   "cortes_min": 51.88,
+   "palabras": 31,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: cortes 52/min; ritmo 5.2 síl/s)",
+   "tomas": [
+    {
+     "t": "19_1__ref1_s21",
+     "p": 1.283,
+     "sim": 0.812,
+     "wer": 0.032,
+     "fallas": [
+      "caída final -3.6 st",
+      "cortes 59/min",
+      "ritmo 5.1 síl/s"
+     ]
+    },
+    {
+     "t": "19_1__ref1_s7",
+     "p": 1.601,
+     "sim": 0.858,
+     "wer": 0.032,
+     "fallas": [
+      "cortes 52/min",
+      "ritmo 5.2 síl/s"
+     ]
+    }
+   ]
+  },
+  "19_2": {
+   "elegida": "19_2__ref1_s7",
+   "puntaje": 3.609,
+   "similitud": 0.841,
+   "wer": 0.0,
+   "arousal": 0.697,
+   "articulacion_sil_s": 7.8,
+   "caida_final_st": 0.68,
+   "cortes_min": 19.51,
+   "palabras": 18,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "19_2__ref1_s21",
+     "p": 3.35,
+     "sim": 0.837,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "19_2__ref1_s7",
+     "p": 3.609,
+     "sim": 0.841,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "20_0": {
+   "elegida": "20_0__ref1_s21",
+   "puntaje": 2.44,
+   "similitud": 0.82,
+   "wer": 0.0,
+   "arousal": 0.541,
+   "articulacion_sil_s": 7.09,
+   "caida_final_st": -1.69,
+   "cortes_min": 9.4,
+   "palabras": 18,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "20_0__ref1_s21",
+     "p": 2.44,
+     "sim": 0.82,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "20_0__ref1_s7",
+     "p": 2.28,
+     "sim": 0.832,
+     "wer": 0.056,
+     "fallas": [
+      "caída final -3.2 st"
+     ]
+    }
+   ]
+  },
+  "20_1": {
+   "elegida": "20_1__ref1_s21",
+   "puntaje": 3.445,
+   "similitud": 0.844,
+   "wer": 0.12,
+   "arousal": 0.667,
+   "articulacion_sil_s": 7.57,
+   "caida_final_st": -0.1,
+   "cortes_min": 43.11,
+   "palabras": 25,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "20_1__ref1_s21",
+     "p": 3.445,
+     "sim": 0.844,
+     "wer": 0.12,
+     "fallas": []
+    },
+    {
+     "t": "20_1__ref1_s7",
+     "p": 3.364,
+     "sim": 0.822,
+     "wer": 0.12,
+     "fallas": []
+    }
+   ]
+  },
+  "20_2": {
+   "elegida": "20_2__ref1_s7",
+   "puntaje": 1.949,
+   "similitud": 0.796,
+   "wer": 0.154,
+   "arousal": 0.713,
+   "articulacion_sil_s": 6.88,
+   "caida_final_st": -3.87,
+   "cortes_min": 41.4,
+   "palabras": 13,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: caída final -3.9 st)",
+   "tomas": [
+    {
+     "t": "20_2__ref1_s21",
+     "p": 1.322,
+     "sim": 0.792,
+     "wer": 0.231,
+     "fallas": [
+      "caída final -3.3 st"
+     ]
+    },
+    {
+     "t": "20_2__ref1_s7",
+     "p": 1.949,
+     "sim": 0.796,
+     "wer": 0.154,
+     "fallas": [
+      "caída final -3.9 st"
+     ]
+    }
+   ]
+  },
+  "20b_0": {
+   "elegida": "20b_0__ref1_s21",
+   "puntaje": 3.446,
+   "similitud": 0.845,
+   "wer": 0.048,
+   "arousal": 0.648,
+   "articulacion_sil_s": 7.24,
+   "caida_final_st": -0.86,
+   "cortes_min": 27.34,
+   "palabras": 21,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "20b_0__ref1_s21",
+     "p": 3.446,
+     "sim": 0.845,
+     "wer": 0.048,
+     "fallas": []
+    },
+    {
+     "t": "20b_0__ref1_s7",
+     "p": 1.279,
+     "sim": 0.842,
+     "wer": 0.286,
+     "fallas": [
+      "WER 0.29 > 0.25",
+      "caída final -5.3 st",
+      "cortes 73/min"
+     ]
+    }
+   ]
+  },
+  "20b_1": {
+   "elegida": "20b_1__ref1_s21",
+   "puntaje": 2.065,
+   "similitud": 0.841,
+   "wer": 0.25,
+   "arousal": 0.583,
+   "articulacion_sil_s": 6.77,
+   "caida_final_st": -2.29,
+   "cortes_min": 22.12,
+   "palabras": 20,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: caída final -2.3 st)",
+   "tomas": [
+    {
+     "t": "20b_1__ref1_s21",
+     "p": 2.065,
+     "sim": 0.841,
+     "wer": 0.25,
+     "fallas": [
+      "caída final -2.3 st"
+     ]
+    },
+    {
+     "t": "20b_1__ref1_s7",
+     "p": 1.826,
+     "sim": 0.814,
+     "wer": 0.05,
+     "fallas": [
+      "caída final -3.0 st",
+      "cortes 57/min"
+     ]
+    }
+   ]
+  },
+  "20b_2": {
+   "elegida": "20b_2__ref1_s7",
+   "puntaje": 3.056,
+   "similitud": 0.835,
+   "wer": 0.0,
+   "arousal": 0.645,
+   "articulacion_sil_s": 7.76,
+   "caida_final_st": -1.15,
+   "cortes_min": 19.11,
+   "palabras": 28,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "20b_2__ref1_s21",
+     "p": 2.52,
+     "sim": 0.842,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.1 st"
+     ]
+    },
+    {
+     "t": "20b_2__ref1_s7",
+     "p": 3.056,
+     "sim": 0.835,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "20b_3": {
+   "elegida": "20b_3__ref1_s21",
+   "puntaje": 2.052,
+   "similitud": 0.854,
+   "wer": 0.043,
+   "arousal": 0.612,
+   "articulacion_sil_s": 8.01,
+   "caida_final_st": -1.54,
+   "cortes_min": 29.09,
+   "palabras": 23,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "20b_3__ref1_s21",
+     "p": 2.052,
+     "sim": 0.854,
+     "wer": 0.043,
+     "fallas": []
+    },
+    {
+     "t": "20b_3__ref1_s7",
+     "p": 2.355,
+     "sim": 0.819,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -3.8 st"
+     ]
+    }
+   ]
+  },
+  "21_0": {
+   "elegida": "21_0__ref1_s7",
+   "puntaje": 2.536,
+   "similitud": 0.822,
+   "wer": 0.095,
+   "arousal": 0.668,
+   "articulacion_sil_s": 8.15,
+   "caida_final_st": -0.6,
+   "cortes_min": 21.56,
+   "palabras": 21,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "21_0__ref1_s21",
+     "p": 3.024,
+     "sim": 0.841,
+     "wer": 0.0,
+     "fallas": [
+      "ritmo 8.5 síl/s"
+     ]
+    },
+    {
+     "t": "21_0__ref1_s7",
+     "p": 2.536,
+     "sim": 0.822,
+     "wer": 0.095,
+     "fallas": []
+    }
+   ]
+  },
+  "21_1": {
+   "elegida": "21_1__ref1_s21",
+   "puntaje": 3.636,
+   "similitud": 0.847,
+   "wer": 0.061,
+   "arousal": 0.66,
+   "articulacion_sil_s": 7.27,
+   "caida_final_st": 1.09,
+   "cortes_min": 12.42,
+   "palabras": 33,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "21_1__ref1_s21",
+     "p": 3.636,
+     "sim": 0.847,
+     "wer": 0.061,
+     "fallas": []
+    },
+    {
+     "t": "21_1__ref1_s7",
+     "p": 3.278,
+     "sim": 0.851,
+     "wer": 0.091,
+     "fallas": [
+      "cortes 49/min"
+     ]
+    }
+   ]
+  },
+  "21_2": {
+   "elegida": "21_2__ref1_s21",
+   "puntaje": 3.318,
+   "similitud": 0.839,
+   "wer": 0.037,
+   "arousal": 0.612,
+   "articulacion_sil_s": 7.85,
+   "caida_final_st": 2.68,
+   "cortes_min": 32.73,
+   "palabras": 27,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "21_2__ref1_s21",
+     "p": 3.318,
+     "sim": 0.839,
+     "wer": 0.037,
+     "fallas": []
+    },
+    {
+     "t": "21_2__ref1_s7",
+     "p": 3.287,
+     "sim": 0.85,
+     "wer": 0.074,
+     "fallas": []
+    }
+   ]
+  },
+  "24_0": {
+   "elegida": "24_0__ref1_s21",
+   "puntaje": 3.593,
+   "similitud": 0.847,
+   "wer": 0.0,
+   "arousal": 0.677,
+   "articulacion_sil_s": 7.32,
+   "caida_final_st": -1.38,
+   "cortes_min": 31.79,
+   "palabras": 23,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "24_0__ref1_s21",
+     "p": 3.593,
+     "sim": 0.847,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "24_0__ref1_s7",
+     "p": 2.274,
+     "sim": 0.822,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -3.3 st"
+     ]
+    }
+   ]
+  },
+  "24_1": {
+   "elegida": "24_1__ref1_s21",
+   "puntaje": 2.211,
+   "similitud": 0.833,
+   "wer": 0.158,
+   "arousal": 0.666,
+   "articulacion_sil_s": 6.9,
+   "caida_final_st": -1.54,
+   "cortes_min": 28.43,
+   "palabras": 19,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "24_1__ref1_s21",
+     "p": 2.211,
+     "sim": 0.833,
+     "wer": 0.158,
+     "fallas": []
+    },
+    {
+     "t": "24_1__ref1_s7",
+     "p": 3.392,
+     "sim": 0.859,
+     "wer": 0.158,
+     "fallas": [
+      "cortes 48/min"
+     ]
+    }
+   ]
+  },
+  "24_2": {
+   "elegida": "24_2__ref1_s7",
+   "puntaje": 3.891,
+   "similitud": 0.84,
+   "wer": 0.043,
+   "arousal": 0.677,
+   "articulacion_sil_s": 7.65,
+   "caida_final_st": 0.12,
+   "cortes_min": 47.85,
+   "palabras": 23,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: cortes 48/min)",
+   "tomas": [
+    {
+     "t": "24_2__ref1_s21",
+     "p": 2.771,
+     "sim": 0.827,
+     "wer": 0.087,
+     "fallas": [
+      "cortes 57/min"
+     ]
+    },
+    {
+     "t": "24_2__ref1_s7",
+     "p": 3.891,
+     "sim": 0.84,
+     "wer": 0.043,
+     "fallas": [
+      "cortes 48/min"
+     ]
+    }
+   ]
+  },
+  "24_3": {
+   "elegida": "24_3__ref1_s7",
+   "puntaje": 1.15,
+   "similitud": 0.566,
+   "wer": 0.0,
+   "arousal": 0.651,
+   "articulacion_sil_s": 8.82,
+   "caida_final_st": 0.0,
+   "cortes_min": 0.0,
+   "palabras": 1,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: parecido 0.57 < 0.72; ritmo 8.8 síl/s)",
+   "tomas": [
+    {
+     "t": "24_3__ref1_s21",
+     "p": 0.41,
+     "sim": 0.486,
+     "wer": 0.0,
+     "fallas": [
+      "parecido 0.49 < 0.72",
+      "ritmo 10.0 síl/s"
+     ]
+    },
+    {
+     "t": "24_3__ref1_s7",
+     "p": 1.15,
+     "sim": 0.566,
+     "wer": 0.0,
+     "fallas": [
+      "parecido 0.57 < 0.72",
+      "ritmo 8.8 síl/s"
+     ]
+    }
+   ]
+  },
+  "25_0": {
+   "elegida": "25_0__ref1_s7",
+   "puntaje": 3.642,
+   "similitud": 0.83,
+   "wer": 0.1,
+   "arousal": 0.52,
+   "articulacion_sil_s": 7.45,
+   "caida_final_st": 1.47,
+   "cortes_min": 0.0,
+   "palabras": 20,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "25_0__ref1_s21",
+     "p": 2.194,
+     "sim": 0.852,
+     "wer": 0.1,
+     "fallas": [
+      "caída final -5.9 st",
+      "cortes 70/min"
+     ]
+    },
+    {
+     "t": "25_0__ref1_s7",
+     "p": 3.642,
+     "sim": 0.83,
+     "wer": 0.1,
+     "fallas": []
+    }
+   ]
+  },
+  "25_1": {
+   "elegida": "25_1__ref1_s7",
+   "puntaje": 3.554,
+   "similitud": 0.841,
+   "wer": 0.0,
+   "arousal": 0.589,
+   "articulacion_sil_s": 7.12,
+   "caida_final_st": 3.13,
+   "cortes_min": 48.81,
+   "palabras": 17,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: cortes 49/min)",
+   "tomas": [
+    {
+     "t": "25_1__ref1_s21",
+     "p": 3.2,
+     "sim": 0.832,
+     "wer": 0.059,
+     "fallas": [
+      "cortes 50/min"
+     ]
+    },
+    {
+     "t": "25_1__ref1_s7",
+     "p": 3.554,
+     "sim": 0.841,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 49/min"
+     ]
+    }
+   ]
+  },
+  "25_2": {
+   "elegida": "25_2__ref1_s7",
+   "puntaje": 2.169,
+   "similitud": 0.815,
+   "wer": 0.35,
+   "arousal": 0.629,
+   "articulacion_sil_s": 8.02,
+   "caida_final_st": 0.16,
+   "cortes_min": 54.97,
+   "palabras": 20,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: WER 0.35 > 0.25; cortes 55/min)",
+   "tomas": [
+    {
+     "t": "25_2__ref1_s21",
+     "p": 1.381,
+     "sim": 0.836,
+     "wer": 0.2,
+     "fallas": [
+      "caída final -3.7 st",
+      "cortes 54/min"
+     ]
+    },
+    {
+     "t": "25_2__ref1_s7",
+     "p": 2.169,
+     "sim": 0.815,
+     "wer": 0.35,
+     "fallas": [
+      "WER 0.35 > 0.25",
+      "cortes 55/min"
+     ]
+    }
+   ]
+  },
+  "25_3": {
+   "elegida": "25_3__ref1_s7",
+   "puntaje": 3.38,
+   "similitud": 0.882,
+   "wer": 0.04,
+   "arousal": 0.643,
+   "articulacion_sil_s": 8.28,
+   "caida_final_st": -0.09,
+   "cortes_min": 22.59,
+   "palabras": 25,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "25_3__ref1_s21",
+     "p": 2.163,
+     "sim": 0.863,
+     "wer": 0.04,
+     "fallas": [
+      "caída final -2.5 st"
+     ]
+    },
+    {
+     "t": "25_3__ref1_s7",
+     "p": 3.38,
+     "sim": 0.882,
+     "wer": 0.04,
+     "fallas": []
+    }
+   ]
+  },
+  "25b_0": {
+   "elegida": "25b_0__ref1_s21",
+   "puntaje": 2.811,
+   "similitud": 0.827,
+   "wer": 0.074,
+   "arousal": 0.64,
+   "articulacion_sil_s": 7.56,
+   "caida_final_st": -1.4,
+   "cortes_min": 38.4,
+   "palabras": 27,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "25b_0__ref1_s21",
+     "p": 2.811,
+     "sim": 0.827,
+     "wer": 0.074,
+     "fallas": []
+    },
+    {
+     "t": "25b_0__ref1_s7",
+     "p": 1.754,
+     "sim": 0.833,
+     "wer": 0.074,
+     "fallas": [
+      "caída final -5.5 st"
+     ]
+    }
+   ]
+  },
+  "25b_1": {
+   "elegida": "25b_1__ref1_s21",
+   "puntaje": 3.318,
+   "similitud": 0.83,
+   "wer": 0.056,
+   "arousal": 0.665,
+   "articulacion_sil_s": 7.66,
+   "caida_final_st": 0.07,
+   "cortes_min": 20.03,
+   "palabras": 18,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "25b_1__ref1_s21",
+     "p": 3.318,
+     "sim": 0.83,
+     "wer": 0.056,
+     "fallas": []
+    },
+    {
+     "t": "25b_1__ref1_s7",
+     "p": 2.071,
+     "sim": 0.826,
+     "wer": 0.056,
+     "fallas": [
+      "caída final -4.0 st"
+     ]
+    }
+   ]
+  },
+  "26_0": {
+   "elegida": "26_0__ref1_s7",
+   "puntaje": 2.844,
+   "similitud": 0.803,
+   "wer": 0.067,
+   "arousal": 0.486,
+   "articulacion_sil_s": 7.58,
+   "caida_final_st": -0.58,
+   "cortes_min": 39.0,
+   "palabras": 15,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "26_0__ref1_s21",
+     "p": 2.722,
+     "sim": 0.785,
+     "wer": 0.067,
+     "fallas": [
+      "cortes 67/min"
+     ]
+    },
+    {
+     "t": "26_0__ref1_s7",
+     "p": 2.844,
+     "sim": 0.803,
+     "wer": 0.067,
+     "fallas": []
+    }
+   ]
+  },
+  "26_1": {
+   "elegida": "26_1__ref1_s7",
+   "puntaje": 3.753,
+   "similitud": 0.861,
+   "wer": 0.03,
+   "arousal": 0.608,
+   "articulacion_sil_s": 7.27,
+   "caida_final_st": 0.47,
+   "cortes_min": 37.22,
+   "palabras": 33,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "26_1__ref1_s21",
+     "p": 3.581,
+     "sim": 0.86,
+     "wer": 0.061,
+     "fallas": [
+      "cortes 51/min"
+     ]
+    },
+    {
+     "t": "26_1__ref1_s7",
+     "p": 3.753,
+     "sim": 0.861,
+     "wer": 0.03,
+     "fallas": []
+    }
+   ]
+  },
+  "26_2": {
+   "elegida": "26_2__ref1_s7",
+   "puntaje": 3.282,
+   "similitud": 0.811,
+   "wer": 0.1,
+   "arousal": 0.629,
+   "articulacion_sil_s": 7.38,
+   "caida_final_st": 0.52,
+   "cortes_min": 23.67,
+   "palabras": 10,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "26_2__ref1_s21",
+     "p": 1.653,
+     "sim": 0.775,
+     "wer": 0.2,
+     "fallas": [
+      "ritmo 8.9 síl/s"
+     ]
+    },
+    {
+     "t": "26_2__ref1_s7",
+     "p": 3.282,
+     "sim": 0.811,
+     "wer": 0.1,
+     "fallas": []
+    }
+   ]
+  },
+  "27_0": {
+   "elegida": "27_0__ref1_s7",
+   "puntaje": 2.261,
+   "similitud": 0.806,
+   "wer": 0.3,
+   "arousal": 0.569,
+   "articulacion_sil_s": 7.72,
+   "caida_final_st": -0.98,
+   "cortes_min": 0.0,
+   "palabras": 10,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: WER 0.30 > 0.25)",
+   "tomas": [
+    {
+     "t": "27_0__ref1_s21",
+     "p": 0.705,
+     "sim": 0.805,
+     "wer": 0.2,
+     "fallas": [
+      "ritmo 8.7 síl/s"
+     ]
+    },
+    {
+     "t": "27_0__ref1_s7",
+     "p": 2.261,
+     "sim": 0.806,
+     "wer": 0.3,
+     "fallas": [
+      "WER 0.30 > 0.25"
+     ]
+    }
+   ]
+  },
+  "27_1": {
+   "elegida": "27_1__ref1_s7",
+   "puntaje": 3.844,
+   "similitud": 0.844,
+   "wer": 0.048,
+   "arousal": 0.663,
+   "articulacion_sil_s": 7.45,
+   "caida_final_st": -0.47,
+   "cortes_min": 10.76,
+   "palabras": 21,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "27_1__ref1_s21",
+     "p": 3.513,
+     "sim": 0.844,
+     "wer": 0.048,
+     "fallas": []
+    },
+    {
+     "t": "27_1__ref1_s7",
+     "p": 3.844,
+     "sim": 0.844,
+     "wer": 0.048,
+     "fallas": []
+    }
+   ]
+  },
+  "27_2": {
+   "elegida": "27_2__ref1_s7",
+   "puntaje": 1.162,
+   "similitud": 0.781,
+   "wer": 0.053,
+   "arousal": 0.589,
+   "articulacion_sil_s": 8.22,
+   "caida_final_st": -1.93,
+   "cortes_min": 30.34,
+   "palabras": 19,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "27_2__ref1_s21",
+     "p": 1.054,
+     "sim": 0.765,
+     "wer": 0.105,
+     "fallas": []
+    },
+    {
+     "t": "27_2__ref1_s7",
+     "p": 1.162,
+     "sim": 0.781,
+     "wer": 0.053,
+     "fallas": []
+    }
+   ]
+  },
+  "28_0": {
+   "elegida": "28_0__ref1_s7",
+   "puntaje": 2.906,
+   "similitud": 0.76,
+   "wer": 0.0,
+   "arousal": 0.569,
+   "articulacion_sil_s": 7.2,
+   "caida_final_st": -0.0,
+   "cortes_min": 18.61,
+   "palabras": 10,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "28_0__ref1_s21",
+     "p": 2.411,
+     "sim": 0.728,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "28_0__ref1_s7",
+     "p": 2.906,
+     "sim": 0.76,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "28_1": {
+   "elegida": "28_1__ref1_s21",
+   "puntaje": 3.802,
+   "similitud": 0.852,
+   "wer": 0.0,
+   "arousal": 0.614,
+   "articulacion_sil_s": 7.35,
+   "caida_final_st": 1.0,
+   "cortes_min": 9.32,
+   "palabras": 23,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "28_1__ref1_s21",
+     "p": 3.802,
+     "sim": 0.852,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "28_1__ref1_s7",
+     "p": 2.976,
+     "sim": 0.847,
+     "wer": 0.043,
+     "fallas": []
+    }
+   ]
+  },
+  "28b_0": {
+   "elegida": "28b_0__ref1_s21",
+   "puntaje": 3.095,
+   "similitud": 0.77,
+   "wer": 0.0,
+   "arousal": 0.665,
+   "articulacion_sil_s": 8.5,
+   "caida_final_st": -0.03,
+   "cortes_min": 0.0,
+   "palabras": 8,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: ritmo 8.5 síl/s)",
+   "tomas": [
+    {
+     "t": "28b_0__ref1_s21",
+     "p": 3.095,
+     "sim": 0.77,
+     "wer": 0.0,
+     "fallas": [
+      "ritmo 8.5 síl/s"
+     ]
+    },
+    {
+     "t": "28b_0__ref1_s7",
+     "p": 1.443,
+     "sim": 0.751,
+     "wer": 0.0,
+     "fallas": [
+      "ritmo 8.5 síl/s"
+     ]
+    }
+   ]
+  },
+  "28b_1": {
+   "elegida": "28b_1__ref1_s7",
+   "puntaje": 3.681,
+   "similitud": 0.848,
+   "wer": 0.054,
+   "arousal": 0.724,
+   "articulacion_sil_s": 6.2,
+   "caida_final_st": -0.52,
+   "cortes_min": 12.01,
+   "palabras": 37,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "28b_1__ref1_s21",
+     "p": 3.634,
+     "sim": 0.834,
+     "wer": 0.054,
+     "fallas": []
+    },
+    {
+     "t": "28b_1__ref1_s7",
+     "p": 3.681,
+     "sim": 0.848,
+     "wer": 0.054,
+     "fallas": []
+    }
+   ]
+  },
+  "28b_2": {
+   "elegida": "28b_2__ref1_s7",
+   "puntaje": 4.018,
+   "similitud": 0.817,
+   "wer": 0.0,
+   "arousal": 0.652,
+   "articulacion_sil_s": 6.33,
+   "caida_final_st": 1.04,
+   "cortes_min": 25.96,
+   "palabras": 18,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "28b_2__ref1_s21",
+     "p": 3.761,
+     "sim": 0.816,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "28b_2__ref1_s7",
+     "p": 4.018,
+     "sim": 0.817,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "29_0": {
+   "elegida": "29_0__ref1_s21",
+   "puntaje": 3.505,
+   "similitud": 0.841,
+   "wer": 0.042,
+   "arousal": 0.631,
+   "articulacion_sil_s": 7.32,
+   "caida_final_st": 0.21,
+   "cortes_min": 23.52,
+   "palabras": 24,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "29_0__ref1_s21",
+     "p": 3.505,
+     "sim": 0.841,
+     "wer": 0.042,
+     "fallas": []
+    },
+    {
+     "t": "29_0__ref1_s7",
+     "p": 3.37,
+     "sim": 0.847,
+     "wer": 0.042,
+     "fallas": []
+    }
+   ]
+  },
+  "29_1": {
+   "elegida": "29_1__ref1_s7",
+   "puntaje": 3.122,
+   "similitud": 0.823,
+   "wer": 0.2,
+   "arousal": 0.651,
+   "articulacion_sil_s": 7.81,
+   "caida_final_st": 1.01,
+   "cortes_min": 10.58,
+   "palabras": 20,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "29_1__ref1_s21",
+     "p": 1.876,
+     "sim": 0.84,
+     "wer": 0.15,
+     "fallas": [
+      "caída final -4.9 st"
+     ]
+    },
+    {
+     "t": "29_1__ref1_s7",
+     "p": 3.122,
+     "sim": 0.823,
+     "wer": 0.2,
+     "fallas": []
+    }
+   ]
+  },
+  "29_2": {
+   "elegida": "29_2__ref1_s7",
+   "puntaje": 3.273,
+   "similitud": 0.839,
+   "wer": 0.07,
+   "arousal": 0.733,
+   "articulacion_sil_s": 7.86,
+   "caida_final_st": 0.13,
+   "cortes_min": 23.11,
+   "palabras": 43,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "29_2__ref1_s21",
+     "p": 2.972,
+     "sim": 0.834,
+     "wer": 0.07,
+     "fallas": []
+    },
+    {
+     "t": "29_2__ref1_s7",
+     "p": 3.273,
+     "sim": 0.839,
+     "wer": 0.07,
+     "fallas": []
+    }
+   ]
+  },
+  "29_3": {
+   "elegida": "29_3__ref1_s21",
+   "puntaje": 3.525,
+   "similitud": 0.819,
+   "wer": 0.067,
+   "arousal": 0.573,
+   "articulacion_sil_s": 6.9,
+   "caida_final_st": 2.86,
+   "cortes_min": 15.67,
+   "palabras": 15,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "29_3__ref1_s21",
+     "p": 3.525,
+     "sim": 0.819,
+     "wer": 0.067,
+     "fallas": []
+    },
+    {
+     "t": "29_3__ref1_s7",
+     "p": 2.555,
+     "sim": 0.817,
+     "wer": 0.133,
+     "fallas": [
+      "cortes 73/min"
+     ]
+    }
+   ]
+  },
+  "29b_0": {
+   "elegida": "29b_0__ref1_s21",
+   "puntaje": 3.905,
+   "similitud": 0.824,
+   "wer": 0.042,
+   "arousal": 0.67,
+   "articulacion_sil_s": 6.9,
+   "caida_final_st": 0.33,
+   "cortes_min": 8.62,
+   "palabras": 24,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "29b_0__ref1_s21",
+     "p": 3.905,
+     "sim": 0.824,
+     "wer": 0.042,
+     "fallas": []
+    },
+    {
+     "t": "29b_0__ref1_s7",
+     "p": 3.692,
+     "sim": 0.834,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "29b_1": {
+   "elegida": "29b_1__ref1_s21",
+   "puntaje": 3.769,
+   "similitud": 0.825,
+   "wer": 0.0,
+   "arousal": 0.664,
+   "articulacion_sil_s": 7.01,
+   "caida_final_st": 1.28,
+   "cortes_min": 34.41,
+   "palabras": 23,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "29b_1__ref1_s21",
+     "p": 3.769,
+     "sim": 0.825,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "29b_1__ref1_s7",
+     "p": 2.401,
+     "sim": 0.846,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "29b_2": {
+   "elegida": "29b_2__ref1_s21",
+   "puntaje": 2.507,
+   "similitud": 0.777,
+   "wer": 0.0,
+   "arousal": 0.662,
+   "articulacion_sil_s": 8.26,
+   "caida_final_st": -1.33,
+   "cortes_min": 0.0,
+   "palabras": 12,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "29b_2__ref1_s21",
+     "p": 2.507,
+     "sim": 0.777,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "29b_2__ref1_s7",
+     "p": 2.523,
+     "sim": 0.834,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -3.2 st"
+     ]
+    }
+   ]
+  },
+  "30_0": {
+   "elegida": "30_0__ref1_s7",
+   "puntaje": 0.88,
+   "similitud": 0.71,
+   "wer": 0.1,
+   "arousal": 0.599,
+   "articulacion_sil_s": 6.88,
+   "caida_final_st": -5.38,
+   "cortes_min": 17.05,
+   "palabras": 10,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: parecido 0.71 < 0.72; caída final -5.4 st)",
+   "tomas": [
+    {
+     "t": "30_0__ref1_s21",
+     "p": 0.505,
+     "sim": 0.77,
+     "wer": 0.3,
+     "fallas": [
+      "WER 0.30 > 0.25",
+      "ritmo 5.4 síl/s"
+     ]
+    },
+    {
+     "t": "30_0__ref1_s7",
+     "p": 0.88,
+     "sim": 0.71,
+     "wer": 0.1,
+     "fallas": [
+      "parecido 0.71 < 0.72",
+      "caída final -5.4 st"
+     ]
+    }
+   ]
+  },
+  "30_1": {
+   "elegida": "30_1__ref1_s21",
+   "puntaje": 3.477,
+   "similitud": 0.835,
+   "wer": 0.062,
+   "arousal": 0.706,
+   "articulacion_sil_s": 7.28,
+   "caida_final_st": 1.3,
+   "cortes_min": 20.53,
+   "palabras": 16,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "30_1__ref1_s21",
+     "p": 3.477,
+     "sim": 0.835,
+     "wer": 0.062,
+     "fallas": []
+    },
+    {
+     "t": "30_1__ref1_s7",
+     "p": 3.318,
+     "sim": 0.816,
+     "wer": 0.062,
+     "fallas": []
+    }
+   ]
+  },
+  "30_2": {
+   "elegida": "30_2__ref1_s7",
+   "puntaje": 3.957,
+   "similitud": 0.828,
+   "wer": 0.0,
+   "arousal": 0.554,
+   "articulacion_sil_s": 6.2,
+   "caida_final_st": 5.06,
+   "cortes_min": 12.38,
+   "palabras": 18,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "30_2__ref1_s21",
+     "p": 3.723,
+     "sim": 0.844,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "30_2__ref1_s7",
+     "p": 3.957,
+     "sim": 0.828,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "30b_0": {
+   "elegida": "30b_0__ref1_s7",
+   "puntaje": 3.829,
+   "similitud": 0.856,
+   "wer": 0.0,
+   "arousal": 0.632,
+   "articulacion_sil_s": 7.04,
+   "caida_final_st": 1.06,
+   "cortes_min": 38.95,
+   "palabras": 25,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "30b_0__ref1_s21",
+     "p": 3.075,
+     "sim": 0.833,
+     "wer": 0.04,
+     "fallas": [
+      "cortes 47/min"
+     ]
+    },
+    {
+     "t": "30b_0__ref1_s7",
+     "p": 3.829,
+     "sim": 0.856,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "30b_1": {
+   "elegida": "30b_1__ref1_s7",
+   "puntaje": 2.922,
+   "similitud": 0.821,
+   "wer": 0.0,
+   "arousal": 0.667,
+   "articulacion_sil_s": 7.06,
+   "caida_final_st": -1.4,
+   "cortes_min": 16.34,
+   "palabras": 22,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "30b_1__ref1_s21",
+     "p": 2.485,
+     "sim": 0.829,
+     "wer": 0.045,
+     "fallas": [
+      "caída final -2.5 st"
+     ]
+    },
+    {
+     "t": "30b_1__ref1_s7",
+     "p": 2.922,
+     "sim": 0.821,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "31_0": {
+   "elegida": "31_0__ref1_s21",
+   "puntaje": 2.494,
+   "similitud": 0.838,
+   "wer": 0.045,
+   "arousal": 0.551,
+   "articulacion_sil_s": 7.74,
+   "caida_final_st": -6.89,
+   "cortes_min": 19.78,
+   "palabras": 22,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: caída final -6.9 st)",
+   "tomas": [
+    {
+     "t": "31_0__ref1_s21",
+     "p": 2.494,
+     "sim": 0.838,
+     "wer": 0.045,
+     "fallas": [
+      "caída final -6.9 st"
+     ]
+    },
+    {
+     "t": "31_0__ref1_s7",
+     "p": 2.104,
+     "sim": 0.807,
+     "wer": 0.045,
+     "fallas": [
+      "caída final -2.1 st"
+     ]
+    }
+   ]
+  },
+  "31_1": {
+   "elegida": "31_1__ref1_s21",
+   "puntaje": 3.434,
+   "similitud": 0.838,
+   "wer": 0.125,
+   "arousal": 0.521,
+   "articulacion_sil_s": 7.33,
+   "caida_final_st": 1.52,
+   "cortes_min": 12.0,
+   "palabras": 16,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "31_1__ref1_s21",
+     "p": 3.434,
+     "sim": 0.838,
+     "wer": 0.125,
+     "fallas": []
+    },
+    {
+     "t": "31_1__ref1_s7",
+     "p": 3.421,
+     "sim": 0.811,
+     "wer": 0.125,
+     "fallas": []
+    }
+   ]
+  },
+  "31_2": {
+   "elegida": "31_2__ref1_s7",
+   "puntaje": 3.759,
+   "similitud": 0.816,
+   "wer": 0.037,
+   "arousal": 0.692,
+   "articulacion_sil_s": 6.3,
+   "caida_final_st": 0.53,
+   "cortes_min": 15.99,
+   "palabras": 27,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "31_2__ref1_s21",
+     "p": 2.699,
+     "sim": 0.838,
+     "wer": 0.074,
+     "fallas": []
+    },
+    {
+     "t": "31_2__ref1_s7",
+     "p": 3.759,
+     "sim": 0.816,
+     "wer": 0.037,
+     "fallas": []
+    }
+   ]
+  },
+  "31_3": {
+   "elegida": "31_3__ref1_s7",
+   "puntaje": 2.034,
+   "similitud": 0.831,
+   "wer": 0.054,
+   "arousal": 0.643,
+   "articulacion_sil_s": 7.03,
+   "caida_final_st": -1.73,
+   "cortes_min": 28.37,
+   "palabras": 37,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "31_3__ref1_s21",
+     "p": 3.733,
+     "sim": 0.836,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 50/min"
+     ]
+    },
+    {
+     "t": "31_3__ref1_s7",
+     "p": 2.034,
+     "sim": 0.831,
+     "wer": 0.054,
+     "fallas": []
+    }
+   ]
+  },
+  "31b_0": {
+   "elegida": "31b_0__ref1_s21",
+   "puntaje": 4.274,
+   "similitud": 0.851,
+   "wer": 0.0,
+   "arousal": 0.695,
+   "articulacion_sil_s": 7.74,
+   "caida_final_st": -0.23,
+   "cortes_min": 0.0,
+   "palabras": 21,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "31b_0__ref1_s21",
+     "p": 4.274,
+     "sim": 0.851,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "31b_0__ref1_s7",
+     "p": 2.548,
+     "sim": 0.836,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.4 st"
+     ]
+    }
+   ]
+  },
+  "31b_1": {
+   "elegida": "31b_1__ref1_s21",
+   "puntaje": 3.664,
+   "similitud": 0.852,
+   "wer": 0.05,
+   "arousal": 0.671,
+   "articulacion_sil_s": 7.37,
+   "caida_final_st": 0.87,
+   "cortes_min": 37.28,
+   "palabras": 20,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "31b_1__ref1_s21",
+     "p": 3.664,
+     "sim": 0.852,
+     "wer": 0.05,
+     "fallas": []
+    },
+    {
+     "t": "31b_1__ref1_s7",
+     "p": 2.058,
+     "sim": 0.842,
+     "wer": 0.05,
+     "fallas": [
+      "caída final -3.0 st"
+     ]
+    }
+   ]
+  },
+  "31b_2": {
+   "elegida": "31b_2__ref1_s7",
+   "puntaje": 3.463,
+   "similitud": 0.837,
+   "wer": 0.091,
+   "arousal": 0.744,
+   "articulacion_sil_s": 7.61,
+   "caida_final_st": 1.73,
+   "cortes_min": 10.62,
+   "palabras": 22,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "31b_2__ref1_s21",
+     "p": 3.373,
+     "sim": 0.797,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "31b_2__ref1_s7",
+     "p": 3.463,
+     "sim": 0.837,
+     "wer": 0.091,
+     "fallas": []
+    }
+   ]
+  },
+  "32_0": {
+   "elegida": "32_0__ref1_s7",
+   "puntaje": 3.701,
+   "similitud": 0.835,
+   "wer": 0.128,
+   "arousal": 0.689,
+   "articulacion_sil_s": 6.46,
+   "caida_final_st": 0.55,
+   "cortes_min": 26.53,
+   "palabras": 39,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "32_0__ref1_s21",
+     "p": 2.23,
+     "sim": 0.822,
+     "wer": 0.128,
+     "fallas": [
+      "caída final -2.3 st"
+     ]
+    },
+    {
+     "t": "32_0__ref1_s7",
+     "p": 3.701,
+     "sim": 0.835,
+     "wer": 0.128,
+     "fallas": []
+    }
+   ]
+  },
+  "32_1": {
+   "elegida": "32_1__ref1_s21",
+   "puntaje": 2.911,
+   "similitud": 0.833,
+   "wer": 0.056,
+   "arousal": 0.619,
+   "articulacion_sil_s": 7.92,
+   "caida_final_st": -0.95,
+   "cortes_min": 68.41,
+   "palabras": 18,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: cortes 68/min)",
+   "tomas": [
+    {
+     "t": "32_1__ref1_s21",
+     "p": 2.911,
+     "sim": 0.833,
+     "wer": 0.056,
+     "fallas": [
+      "cortes 68/min"
+     ]
+    },
+    {
+     "t": "32_1__ref1_s7",
+     "p": 1.912,
+     "sim": 0.839,
+     "wer": 0.056,
+     "fallas": [
+      "caída final -2.8 st"
+     ]
+    }
+   ]
+  },
+  "32_2": {
+   "elegida": "32_2__ref1_s21",
+   "puntaje": 2.391,
+   "similitud": 0.855,
+   "wer": 0.023,
+   "arousal": 0.659,
+   "articulacion_sil_s": 7.18,
+   "caida_final_st": -1.7,
+   "cortes_min": 39.46,
+   "palabras": 43,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "32_2__ref1_s21",
+     "p": 2.391,
+     "sim": 0.855,
+     "wer": 0.023,
+     "fallas": []
+    },
+    {
+     "t": "32_2__ref1_s7",
+     "p": 2.214,
+     "sim": 0.872,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.9 st"
+     ]
+    }
+   ]
+  },
+  "32_3": {
+   "elegida": "32_3__ref1_s21",
+   "puntaje": 2.224,
+   "similitud": 0.798,
+   "wer": 0.143,
+   "arousal": 0.653,
+   "articulacion_sil_s": 6.96,
+   "caida_final_st": -1.16,
+   "cortes_min": 42.84,
+   "palabras": 14,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "32_3__ref1_s21",
+     "p": 2.224,
+     "sim": 0.798,
+     "wer": 0.143,
+     "fallas": []
+    },
+    {
+     "t": "32_3__ref1_s7",
+     "p": 0.894,
+     "sim": 0.75,
+     "wer": 0.357,
+     "fallas": [
+      "WER 0.36 > 0.25",
+      "ritmo 9.2 síl/s"
+     ]
+    }
+   ]
+  },
+  "33_0": {
+   "elegida": "33_0__ref1_s21",
+   "puntaje": 1.88,
+   "similitud": 0.794,
+   "wer": 0.053,
+   "arousal": 0.641,
+   "articulacion_sil_s": 7.53,
+   "caida_final_st": -1.69,
+   "cortes_min": 31.12,
+   "palabras": 19,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "33_0__ref1_s21",
+     "p": 1.88,
+     "sim": 0.794,
+     "wer": 0.053,
+     "fallas": []
+    },
+    {
+     "t": "33_0__ref1_s7",
+     "p": 2.157,
+     "sim": 0.803,
+     "wer": 0.053,
+     "fallas": [
+      "caída final -2.7 st"
+     ]
+    }
+   ]
+  },
+  "33_1": {
+   "elegida": "33_1__ref1_s7",
+   "puntaje": 3.016,
+   "similitud": 0.839,
+   "wer": 0.0,
+   "arousal": 0.684,
+   "articulacion_sil_s": 8.13,
+   "caida_final_st": -0.68,
+   "cortes_min": 29.16,
+   "palabras": 23,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "33_1__ref1_s21",
+     "p": 3.009,
+     "sim": 0.846,
+     "wer": 0.043,
+     "fallas": [
+      "cortes 48/min"
+     ]
+    },
+    {
+     "t": "33_1__ref1_s7",
+     "p": 3.016,
+     "sim": 0.839,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "33_2": {
+   "elegida": "33_2__ref1_s21",
+   "puntaje": 2.95,
+   "similitud": 0.844,
+   "wer": 0.036,
+   "arousal": 0.659,
+   "articulacion_sil_s": 7.22,
+   "caida_final_st": -1.94,
+   "cortes_min": 7.13,
+   "palabras": 28,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "33_2__ref1_s21",
+     "p": 2.95,
+     "sim": 0.844,
+     "wer": 0.036,
+     "fallas": []
+    },
+    {
+     "t": "33_2__ref1_s7",
+     "p": 2.724,
+     "sim": 0.859,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 51/min"
+     ]
+    }
+   ]
+  },
+  "33b_0": {
+   "elegida": "33b_0__ref1_s21",
+   "puntaje": 2.686,
+   "similitud": 0.829,
+   "wer": 0.05,
+   "arousal": 0.647,
+   "articulacion_sil_s": 6.84,
+   "caida_final_st": -1.97,
+   "cortes_min": 0.0,
+   "palabras": 20,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "33b_0__ref1_s21",
+     "p": 2.686,
+     "sim": 0.829,
+     "wer": 0.05,
+     "fallas": []
+    },
+    {
+     "t": "33b_0__ref1_s7",
+     "p": 1.824,
+     "sim": 0.827,
+     "wer": 0.1,
+     "fallas": [
+      "cortes 60/min"
+     ]
+    }
+   ]
+  },
+  "33b_1": {
+   "elegida": "33b_1__ref1_s7",
+   "puntaje": 3.663,
+   "similitud": 0.839,
+   "wer": 0.0,
+   "arousal": 0.706,
+   "articulacion_sil_s": 7.34,
+   "caida_final_st": 0.71,
+   "cortes_min": 39.07,
+   "palabras": 22,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "33b_1__ref1_s21",
+     "p": 2.857,
+     "sim": 0.829,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 60/min"
+     ]
+    },
+    {
+     "t": "33b_1__ref1_s7",
+     "p": 3.663,
+     "sim": 0.839,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "33b_2": {
+   "elegida": "33b_2__ref1_s21",
+   "puntaje": 2.819,
+   "similitud": 0.808,
+   "wer": 0.0,
+   "arousal": 0.673,
+   "articulacion_sil_s": 7.98,
+   "caida_final_st": -0.6,
+   "cortes_min": 43.7,
+   "palabras": 18,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "33b_2__ref1_s21",
+     "p": 2.819,
+     "sim": 0.808,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "33b_2__ref1_s7",
+     "p": 1.703,
+     "sim": 0.818,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -3.3 st"
+     ]
+    }
+   ]
+  },
+  "34a_0": {
+   "elegida": "34a_0__ref1_s21",
+   "puntaje": 0.983,
+   "similitud": 0.72,
+   "wer": 0.0,
+   "arousal": 0.693,
+   "articulacion_sil_s": 8.33,
+   "caida_final_st": -1.56,
+   "cortes_min": 0.0,
+   "palabras": 8,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "34a_0__ref1_s21",
+     "p": 0.983,
+     "sim": 0.72,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "34a_0__ref1_s7",
+     "p": 1.027,
+     "sim": 0.765,
+     "wer": 0.375,
+     "fallas": [
+      "WER 0.38 > 0.25",
+      "ritmo 8.6 síl/s"
+     ]
+    }
+   ]
+  },
+  "34a_1": {
+   "elegida": "34a_1__ref1_s21",
+   "puntaje": 3.248,
+   "similitud": 0.833,
+   "wer": 0.034,
+   "arousal": 0.609,
+   "articulacion_sil_s": 7.81,
+   "caida_final_st": 1.48,
+   "cortes_min": 21.03,
+   "palabras": 29,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "34a_1__ref1_s21",
+     "p": 3.248,
+     "sim": 0.833,
+     "wer": 0.034,
+     "fallas": []
+    },
+    {
+     "t": "34a_1__ref1_s7",
+     "p": 3.225,
+     "sim": 0.834,
+     "wer": 0.138,
+     "fallas": []
+    }
+   ]
+  },
+  "34a_2": {
+   "elegida": "34a_2__ref1_s7",
+   "puntaje": 4.055,
+   "similitud": 0.868,
+   "wer": 0.033,
+   "arousal": 0.614,
+   "articulacion_sil_s": 6.89,
+   "caida_final_st": 1.12,
+   "cortes_min": 26.97,
+   "palabras": 30,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "34a_2__ref1_s21",
+     "p": 3.995,
+     "sim": 0.852,
+     "wer": 0.033,
+     "fallas": []
+    },
+    {
+     "t": "34a_2__ref1_s7",
+     "p": 4.055,
+     "sim": 0.868,
+     "wer": 0.033,
+     "fallas": []
+    }
+   ]
+  },
+  "34a_3": {
+   "elegida": "34a_3__ref1_s7",
+   "puntaje": 2.65,
+   "similitud": 0.826,
+   "wer": 0.067,
+   "arousal": 0.7,
+   "articulacion_sil_s": 7.25,
+   "caida_final_st": -4.1,
+   "cortes_min": 0.0,
+   "palabras": 15,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: caída final -4.1 st)",
+   "tomas": [
+    {
+     "t": "34a_3__ref1_s21",
+     "p": 0.959,
+     "sim": 0.701,
+     "wer": 0.133,
+     "fallas": [
+      "parecido 0.70 < 0.72"
+     ]
+    },
+    {
+     "t": "34a_3__ref1_s7",
+     "p": 2.65,
+     "sim": 0.826,
+     "wer": 0.067,
+     "fallas": [
+      "caída final -4.1 st"
+     ]
+    }
+   ]
+  },
+  "34a_4": {
+   "elegida": "34a_4__ref1_s21",
+   "puntaje": 3.167,
+   "similitud": 0.852,
+   "wer": 0.065,
+   "arousal": 0.722,
+   "articulacion_sil_s": 7.38,
+   "caida_final_st": -1.48,
+   "cortes_min": 27.54,
+   "palabras": 31,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "34a_4__ref1_s21",
+     "p": 3.167,
+     "sim": 0.852,
+     "wer": 0.065,
+     "fallas": []
+    },
+    {
+     "t": "34a_4__ref1_s7",
+     "p": 3.017,
+     "sim": 0.831,
+     "wer": 0.065,
+     "fallas": [
+      "cortes 54/min"
+     ]
+    }
+   ]
+  },
+  "34a_5": {
+   "elegida": "34a_5__ref1_s7",
+   "puntaje": 2.075,
+   "similitud": 0.83,
+   "wer": 0.04,
+   "arousal": 0.484,
+   "articulacion_sil_s": 6.12,
+   "caida_final_st": -1.72,
+   "cortes_min": 13.48,
+   "palabras": 25,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "34a_5__ref1_s21",
+     "p": 1.555,
+     "sim": 0.846,
+     "wer": 0.08,
+     "fallas": [
+      "cortes 54/min"
+     ]
+    },
+    {
+     "t": "34a_5__ref1_s7",
+     "p": 2.075,
+     "sim": 0.83,
+     "wer": 0.04,
+     "fallas": []
+    }
+   ]
+  },
+  "34_0": {
+   "elegida": "34_0__ref1_s7",
+   "puntaje": 3.145,
+   "similitud": 0.824,
+   "wer": 0.095,
+   "arousal": 0.58,
+   "articulacion_sil_s": 6.34,
+   "caida_final_st": 0.06,
+   "cortes_min": 44.66,
+   "palabras": 21,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "34_0__ref1_s21",
+     "p": 1.464,
+     "sim": 0.795,
+     "wer": 0.095,
+     "fallas": [
+      "caída final -3.1 st"
+     ]
+    },
+    {
+     "t": "34_0__ref1_s7",
+     "p": 3.145,
+     "sim": 0.824,
+     "wer": 0.095,
+     "fallas": []
+    }
+   ]
+  },
+  "34_1": {
+   "elegida": "34_1__ref1_s21",
+   "puntaje": 2.757,
+   "similitud": 0.813,
+   "wer": 0.0,
+   "arousal": 0.647,
+   "articulacion_sil_s": 8.28,
+   "caida_final_st": 0.14,
+   "cortes_min": 20.87,
+   "palabras": 29,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "34_1__ref1_s21",
+     "p": 2.757,
+     "sim": 0.813,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "34_1__ref1_s7",
+     "p": 2.922,
+     "sim": 0.816,
+     "wer": 0.034,
+     "fallas": [
+      "cortes 64/min"
+     ]
+    }
+   ]
+  },
+  "34_2": {
+   "elegida": "34_2__ref1_s21",
+   "puntaje": 1.321,
+   "similitud": 0.825,
+   "wer": 0.0,
+   "arousal": 0.676,
+   "articulacion_sil_s": 8.39,
+   "caida_final_st": -1.99,
+   "cortes_min": 58.72,
+   "palabras": 14,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: cortes 59/min)",
+   "tomas": [
+    {
+     "t": "34_2__ref1_s21",
+     "p": 1.321,
+     "sim": 0.825,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 59/min"
+     ]
+    },
+    {
+     "t": "34_2__ref1_s7",
+     "p": 1.074,
+     "sim": 0.808,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 57/min"
+     ]
+    }
+   ]
+  },
+  "35_0": {
+   "elegida": "35_0__ref1_s7",
+   "puntaje": 2.303,
+   "similitud": 0.812,
+   "wer": 0.056,
+   "arousal": 0.621,
+   "articulacion_sil_s": 7.27,
+   "caida_final_st": -3.2,
+   "cortes_min": 23.56,
+   "palabras": 18,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: caída final -3.2 st)",
+   "tomas": [
+    {
+     "t": "35_0__ref1_s21",
+     "p": 2.249,
+     "sim": 0.784,
+     "wer": 0.056,
+     "fallas": [
+      "cortes 48/min"
+     ]
+    },
+    {
+     "t": "35_0__ref1_s7",
+     "p": 2.303,
+     "sim": 0.812,
+     "wer": 0.056,
+     "fallas": [
+      "caída final -3.2 st"
+     ]
+    }
+   ]
+  },
+  "35_1": {
+   "elegida": "35_1__ref1_s21",
+   "puntaje": 3.612,
+   "similitud": 0.84,
+   "wer": 0.0,
+   "arousal": 0.615,
+   "articulacion_sil_s": 7.64,
+   "caida_final_st": 6.16,
+   "cortes_min": 43.68,
+   "palabras": 19,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "35_1__ref1_s21",
+     "p": 3.612,
+     "sim": 0.84,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "35_1__ref1_s7",
+     "p": 3.447,
+     "sim": 0.835,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "35_2": {
+   "elegida": "35_2__ref1_s7",
+   "puntaje": 1.913,
+   "similitud": 0.828,
+   "wer": 0.043,
+   "arousal": 0.751,
+   "articulacion_sil_s": 7.89,
+   "caida_final_st": -1.87,
+   "cortes_min": 17.03,
+   "palabras": 23,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "35_2__ref1_s21",
+     "p": 2.229,
+     "sim": 0.824,
+     "wer": 0.043,
+     "fallas": [
+      "caída final -2.2 st"
+     ]
+    },
+    {
+     "t": "35_2__ref1_s7",
+     "p": 1.913,
+     "sim": 0.828,
+     "wer": 0.043,
+     "fallas": []
+    }
+   ]
+  },
+  "36_0": {
+   "elegida": "36_0__ref1_s7",
+   "puntaje": 3.541,
+   "similitud": 0.851,
+   "wer": 0.125,
+   "arousal": 0.598,
+   "articulacion_sil_s": 7.28,
+   "caida_final_st": 3.62,
+   "cortes_min": 30.01,
+   "palabras": 16,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "36_0__ref1_s21",
+     "p": 2.545,
+     "sim": 0.805,
+     "wer": 0.188,
+     "fallas": [
+      "cortes 70/min"
+     ]
+    },
+    {
+     "t": "36_0__ref1_s7",
+     "p": 3.541,
+     "sim": 0.851,
+     "wer": 0.125,
+     "fallas": []
+    }
+   ]
+  },
+  "36_1": {
+   "elegida": "36_1__ref1_s7",
+   "puntaje": 2.495,
+   "similitud": 0.84,
+   "wer": 0.045,
+   "arousal": 0.62,
+   "articulacion_sil_s": 6.88,
+   "caida_final_st": -1.75,
+   "cortes_min": 26.61,
+   "palabras": 22,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "36_1__ref1_s21",
+     "p": 3.377,
+     "sim": 0.831,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 70/min"
+     ]
+    },
+    {
+     "t": "36_1__ref1_s7",
+     "p": 2.495,
+     "sim": 0.84,
+     "wer": 0.045,
+     "fallas": []
+    }
+   ]
+  },
+  "36_2": {
+   "elegida": "36_2__ref1_s7",
+   "puntaje": 2.234,
+   "similitud": 0.738,
+   "wer": 0.0,
+   "arousal": 0.599,
+   "articulacion_sil_s": 9.3,
+   "caida_final_st": 3.64,
+   "cortes_min": 0.0,
+   "palabras": 5,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: ritmo 9.3 síl/s)",
+   "tomas": [
+    {
+     "t": "36_2__ref1_s21",
+     "p": 1.501,
+     "sim": 0.699,
+     "wer": 0.0,
+     "fallas": [
+      "parecido 0.70 < 0.72",
+      "ritmo 9.5 síl/s"
+     ]
+    },
+    {
+     "t": "36_2__ref1_s7",
+     "p": 2.234,
+     "sim": 0.738,
+     "wer": 0.0,
+     "fallas": [
+      "ritmo 9.3 síl/s"
+     ]
+    }
+   ]
+  }
+ },
+ "total": {
+  "archivo": "ronda4/narracion_completa.wav",
+  "dur_s": 1234.2,
+  "similitud_hablante": 0.815,
+  "dnsmos_ovrl": 3.18,
+  "dnsmos_sig": 3.41,
+  "dnsmos_bak": 4.14,
+  "f0_mediana_hz": 115.0,
+  "f0_rango_p5_p95_st": 12.7,
+  "f0_desvio_st": 3.86,
+  "energia_desvio_db": 7.96,
+  "energia_rango_p10_p95_db": 21.6,
+  "duracion_s": 1234.2,
+  "palabras": 3870,
+  "pal_min_totales": 188.2,
+  "pal_min_articulacion": 222.3,
+  "silabas": 7448,
+  "sil_por_palabra": 1.92,
+  "sil_s_totales": 6.04,
+  "sil_s_articulacion": 7.13,
+  "cortes_de_edicion_mayores_2s": 0,
+  "pausas_n": 508,
+  "pausa_media_s": 0.37,
+  "pausa_desvio_s": 0.21,
+  "pausa_cv": 0.56,
+  "pct_tiempo_en_pausa": 15.4,
+  "frases_n": 195,
+  "pal_min_frase_media": 217.5,
+  "pal_min_frase_desvio": 37.6,
+  "pal_min_frase_cv": 0.173,
+  "f0_desvio_por_frase_st": 3.68,
+  "f0_cambio_inicio_fin_frase_st": -0.62,
+  "vitalidad_0_100": 90.2,
+  "wer": 0.047,
+  "_texto_oido": "250 y 2 millones de años. Permico, el final del Paleozoico, Sudáfrica, Cuenca del Carú, 600 mil kilómetros cuadrados, un solo continente panjea, cuatro fósiles, un cráneo de 18 centímetros, se llama B",
+  "arousal": 0.699,
+  "dominancia": 0.727,
+  "valencia": 0.649,
+  "est_f0_mediana_hz": 115.0,
+  "est_saltos_f0_intra_min": 42.0,
+  "est_saltos_entre_palabras_min": 10.36,
+  "est_paso_entre_palabras_p90": 3.54,
+  "est_zigzag_palabras_st": 2.57,
+  "est_rafagas_agudas_min": 35.0,
+  "est_cortes_sonoros_min": 21.59,
+  "est_caidas_envolvente_min": 81.58,
+  "est_caida_final_frase_st": -0.62,
+  "est_grupos_min": 25.6,
+  "est_palabras_por_grupo_mediana": 6.0,
+  "est_palabras_por_grupo_media": 7.4,
+  "est_pct_grupos_3pal_o_menos": 29.0,
+  "est_salto_f0_grupos_st": 1.95,
+  "est_salto_nivel_grupos_db": 1.14,
+  "est_salto_ritmo_grupos": 0.28,
+  "est_pct_tiempo_en_pausa": 15.4,
+  "est_centroide_hz": 409.0,
+  "est_grave_medio_db": 9.0,
+  "est_pendiente_db_oct": -8.63,
+  "est_f1_hz": 408.0,
+  "est_f2_hz": 1478.0,
+  "est_h1_h2_db": 0.6,
+  "lufs": -16.71,
+  "pico_real_dbtp": -1.5,
+  "recorte_pct": 0.0
+ }
+}
