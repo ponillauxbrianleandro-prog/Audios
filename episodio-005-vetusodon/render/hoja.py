@@ -282,6 +282,62 @@ def _bbox(it):
     return it["bbox"]
 
 
+def encajar(items, mx=0.032, my=0.04):
+    """Desplaza TODO el contenido de una lámina (solo traslación, sin cambiar tamaños) para que quede dentro del margen seguro de la página
+    (3,2 % a los lados, 4 % arriba y abajo): varias láminas se dibujaban hasta el borde o más allá (el calendario llegaba a x = 2590 en una página de 2560) y la cámara
+    de la libreta o la tarjeta las mostraba cortadas. Los ítems propios (`F`: reloj, mapas) se desplazan con un envoltorio exacto de la capa."""
+    plano = []
+
+    def aplanar(x):
+        if isinstance(x, (list, tuple)):
+            for y in x:
+                aplanar(y)
+        elif x is not None:
+            plano.append(x)
+    aplanar(items)
+    bb = np.array([_bbox(it) for it in plano], np.float64)
+    x0, y0, x1, y1 = bb[:, 0].min(), bb[:, 1].min(), bb[:, 2].max(), bb[:, 3].max()
+    lx, ly = mx * PW, my * PH
+
+    def corr(a0, a1, lim0, lim1, lo, hi):
+        if a1 - a0 > hi - lo:                                   # no cabe: se centra
+            return (lo + hi) / 2 - (a0 + a1) / 2
+        if a0 < lo:
+            return lo - a0
+        if a1 > hi:
+            return hi - a1
+        return 0.0
+    dx = corr(x0, x1, 0, PW, lx, PW - lx)
+    dy = corr(y0, y1, 0, PH, ly, PH - ly)
+    if abs(dx) < 0.5 and abs(dy) < 0.5:
+        return plano
+    for it in plano:
+        k = it["k"]
+        if k == "texto":
+            it["x"] += dx
+            it["y"] += dy
+        elif k in ("trazo", "relleno"):
+            it["pts"] = it["pts"] + np.array([dx, dy], np.float32)
+        elif k == "glifo" or k == "animal":
+            it["cx"] += dx
+            it["cy"] += dy
+        elif k == "fn":
+            fn = it["fn"]
+
+            def g(capa, t, f, fn=fn, dx=dx, dy=dy):
+                capa.ox -= dx
+                capa.oy -= dy
+                try:
+                    fn(capa, t, f)
+                finally:
+                    capa.ox += dx
+                    capa.oy += dy
+            it["fn"] = g
+            b = it["bbox"]
+            it["bbox"] = (b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy)
+    return plano
+
+
 class Lamina:
     def __init__(self, items, seed=1, papel_id=1):
         self.items = []

@@ -1069,7 +1069,7 @@ def lamina(esc):
     if k not in LAMINAS:
         return None
     if k not in _CACHE:
-        _CACHE[k] = Lamina(LAMINAS[k](esc), seed=sum(ord(c) for c in k) + 11, papel_id=1 + (sum(ord(c) for c in k) % 3))
+        _CACHE[k] = Lamina(H.encajar(LAMINAS[k](esc)), seed=sum(ord(c) for c in k) + 11, papel_id=1 + (sum(ord(c) for c in k) % 3))
     return _CACHE[k]
 
 

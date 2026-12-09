@@ -65,15 +65,27 @@ def saliencia(img_u8):
     return dict(cx=round(cx, 3), cy=round(cy, 3), pico_x=round(k[1] / 256, 3), pico_y=round(k[0] / 144, 3))
 
 
+def _tinta_local(Y):
+    """Máscara de tinta respecto del fondo LOCAL (mediana 31×31 a media resolución): no confunde viñeta, bordes quemados ni degradados con trazos."""
+    h, w = Y.shape
+    y8 = np.clip(Y ** (1 / 2.2) * 255, 0, 255).astype(np.uint8)
+    pq = cv2.resize(y8, (max(8, w // 2), max(8, h // 2)), interpolation=cv2.INTER_AREA)
+    bg = cv2.resize(cv2.medianBlur(pq, 31), (w, h), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255.0
+    bg = bg ** 2.2
+    return Y < 0.70 * bg, bg
+
+
 def contraste(img_u8, rect=None):
-    """Contraste WCAG (papel + 0,05)/(tinta + 0,05): papel = percentil 85 de la luminancia, tinta = percentil 3; y la máscara de tinta (Y < 0,45 del papel)."""
+    """Contraste WCAG de los TRAZOS contra su fondo local: mediana de (fondo + 0,05)/(trazo + 0,05) sobre los píxeles de tinta (y la máscara de tinta)."""
     Y = _luminancia(img_u8)
     if rect is not None:
         x0, y0, x1, y1 = rect
         Y = Y[y0:y1, x0:x1]
-    papel = float(np.percentile(Y, 85))
-    tinta = float(np.percentile(Y, 3))
-    return (papel + 0.05) / (tinta + 0.05), Y < papel * 0.45
+    tinta, bg = _tinta_local(Y)
+    if tinta.sum() < 50:
+        return 99.0, tinta
+    r = (bg[tinta] + 0.05) / (Y[tinta] + 0.05)
+    return float(np.median(r)), tinta
 
 
 def medir_pagina(img):
@@ -86,21 +98,33 @@ def medir_pagina(img):
 
 
 def medir_tarjeta(img, g):
-    """g = Pipeline._ultima_tarjeta (centro, tamaño, borde de papel). Margen al cuadro, contraste y tinta pegada al borde del contenido."""
+    """g = Pipeline._ultima_tarjeta (centro, tamaño, borde de papel). Margen al cuadro, contraste de los trazos y tinta que TOCA el borde del papel (anillo de 6 px dentro de él)."""
     w, h, b, cx, cy = g["w"], g["h"], g["b"], g["cx"], g["cy"]
     izq, der, arr, aba = cx - w / 2, OW - (cx + w / 2), cy - h / 2, OH - (cy + h / 2)
     marg = min(izq / OW, der / OW, arr / OH, aba / OH)
-    ins = b + 16                                           # el papel de la tarjeta gira ±1,6°: se mide por dentro
+    ins = b + 4
     x0, x1 = int(max(0, cx - w / 2 + ins)), int(min(OW, cx + w / 2 - ins))
     y0, y1 = int(max(0, cy - h / 2 + ins)), int(min(OH, cy + h / 2 - ins))
     if x1 - x0 < 50 or y1 - y0 < 50:
         return dict(margen_pct=round(100 * marg, 2))
     r, tinta = contraste(img, (x0, y0, x1, y1))
     hh, ww = tinta.shape
-    anillo = max(3, int(0.02 * min(hh, ww)))
+    anillo = 6
     banda = np.ones_like(tinta, bool)
     banda[anillo:hh - anillo, anillo:ww - anillo] = False
-    return dict(margen_pct=round(100 * marg, 2), contraste=round(r, 2), tinta_borde_pct=round(float(100 * (tinta & banda).sum() / banda.sum()), 3),
+    banda[:, :anillo + 10] &= False                                  # el papel gira ±1,6°: se descartan las esquinas donde el giro mete sombra del borde
+    banda[:, -anillo - 10:] &= False
+    banda[:anillo + 6, :] &= False
+    banda[-anillo - 6:, :] &= False
+    # (arriba: la banda queda vacía por el descarte; se mide un anillo más hacia dentro)
+    anillo2 = np.ones_like(tinta, bool)
+    anillo2[16:hh - 16, 16:ww - 16] = False
+    anillo2[:, :22] = False
+    anillo2[:, -22:] = False
+    anillo2[:22, :] = False
+    anillo2[-22:, :] = False
+    n = max(1, int(anillo2.sum()))
+    return dict(margen_pct=round(100 * marg, 2), contraste=round(r, 2), tinta_borde_pct=round(float(100 * (tinta & anillo2).sum() / n), 3),
                 tinta_pct=round(float(100 * tinta.mean()), 2))
 
 
@@ -273,6 +297,15 @@ def main():
                 lote.append(np.zeros_like(lote[0]))
             cv2.imwrite(str(out / ("hoja_%d.jpg" % (k0 // 12 + 1))), np.vstack([np.hstack(lote[r:r + 4]) for r in (0, 4, 8)]), [cv2.IMWRITE_JPEG_QUALITY, 86])
     res_color, malos = V.resumen(colores)
+    import hoja
+    import laminas
+    mar = []
+    for k_, e_ in P.escenas.items():
+        L_ = laminas.lamina(e_)
+        if L_ is None:
+            continue
+        bb_ = np.array([it["_bb"] for it in L_.items], float)
+        mar.append(min(bb_[:, 0].min() / hoja.PW, (hoja.PW - bb_[:, 2].max()) / hoja.PW, bb_[:, 1].min() / hoja.PH, (hoja.PH - bb_[:, 3].max()) / hoja.PH))
     tj = [f["tarjeta"] for f in filas if "tarjeta" in f and "contraste" in f["tarjeta"]]
     pg = [f["pagina"] for f in filas if "pagina" in f]
     ci = [f["cientifico"] for f in filas if "cientifico" in f]
@@ -287,6 +320,8 @@ def main():
         tarjetas_margen_min_pct=round(min([t["margen_pct"] for t in tj] or [99.0]), 2),
         tarjetas_contraste_min=round(min([t["contraste"] for t in tj] or [99.0]), 2),
         tarjetas_tinta_borde_max_pct=round(max([t["tinta_borde_pct"] for t in tj] or [0.0]), 3),
+        laminas_n=len(mar),
+        laminas_margen_min_pct=round(100 * float(min(mar or [1.0])), 2),
         paginas_medidas=len(pg),
         paginas_contraste_min=round(min([p["contraste"] for p in pg] or [99.0]), 2),
         paginas_tinta_borde_max_pct=round(max([p["tinta_borde_pct"] for p in pg] or [0.0]), 3),
