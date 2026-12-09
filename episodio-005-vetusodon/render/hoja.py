@@ -307,8 +307,8 @@ def encajar(items, mx=0.032, my=0.04):
         if a1 > hi:
             return hi - a1
         return 0.0
-    dx = corr(x0, x1, 0, PW, lx, PW - lx)
-    dy = corr(y0, y1, 0, PH, ly, PH - ly)
+    dx = int(round(corr(x0, x1, 0, PW, lx, PW - lx)))                # enteros: la capa indexa con ellos
+    dy = int(round(corr(y0, y1, 0, PH, ly, PH - ly)))
     if abs(dx) < 0.5 and abs(dy) < 0.5:
         return plano
     for it in plano:

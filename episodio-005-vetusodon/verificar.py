@@ -49,6 +49,20 @@ METAS = dict(
         "energia_desvio_db": (">=", 6.0, "dinámica viva · referencia 7,9 dB"),
         "arousal": (">=", 0.60, "NO aburrida · referencia 0,70–0,72"),
         "vitalidad_0_100": (">=", 85.0, "índice propio (ritmo_voz) · referencia 99"),
+        # ---- ronda 4: estabilidad («hipo», saltos, «triste») y grosor, medidos con medir_estabilidad.py sobre el mismo audio (referencia: voz_referencia.mp3 por ventanas de 60 s;
+        #      v1 = muestra de la ronda 3). Las metas son las de la referencia con la tolerancia que permite un medidor ruidoso en 50 s de audio; se declaran acá, no se ajustan a la muestra.
+        "est_caida_final_frase_st": (">=", -1.0, "NO «triste»: caída de F0 al final de la oración (st) · v1 −3,37 · referencia +0,23"),
+        "est_cortes_sonoros_min": ("<=", 25.0, "«hipo»: cortes sonoro-sordo-sonoro por minuto · v1 23,9 · referencia 15,0"),
+        "est_saltos_entre_palabras_min": ("<=", 20.0, "saltos de F0 > 2,5 st entre palabras por minuto · v1 5,4 · referencia 14,3"),
+        "est_zigzag_palabras_st": ("<=", 3.4, "oscilación de F0 entre ventanas de 3 palabras (st) · v1 2,9 · referencia 3,36"),
+        "est_salto_f0_grupos_st": ("<=", 2.5, "salto de F0 entre grupos de aliento consecutivos (st) · v1 2,76 · referencia 2,11"),
+        "est_salto_nivel_grupos_db": ("<=", 1.6, "salto de nivel entre grupos de aliento (dB) · v1 1,93 · referencia 1,23"),
+        "est_saltos_f0_intra_min": ("<=", 60.0, "pasos de F0 > 3 st en 10 ms dentro de un tramo sonoro por minuto · v1 43 · referencia 38 (medidor ruidoso: cuenta también errores de octava)"),
+        "est_centroide_hz": ("<=", 460.0, "MÁS GRUESA: centroide espectral (Hz) · v1 469 · referencia 441"),
+        "est_grave_medio_db": (">=", 8.0, "MÁS GRUESA: energía 100–300 Hz sobre 1–4 kHz (dB) · v1 6,7 · referencia 8,5"),
+        "est_palabras_por_grupo_mediana": (">=", 4.0, "palabras por grupo de aliento (mediana) · v1 3 · referencia 9: el guion tiene oraciones cortas; no se arregla con la voz"),
+        "est_grupos_min": ("info", None, "grupos de aliento por minuto · v1 34,8 · referencia 14,1 (lo fija la puntuación del guion; se informa, no se exige)"),
+        "est_pct_tiempo_en_pausa": ("info", None, "% del tiempo en pausas ≥ 0,15 s (por marcas de palabra de Whisper) · v1 21,9 · referencia 6,1 (idem)"),
     },
     tango={
         "b2k_4k": ("<=", -17.0, "dB sobre el total · v12 −13,8 · referencia −9,9"),
@@ -119,6 +133,8 @@ METAS = dict(
 
 
 def cumple(op, meta, v):
+    if op == "info":
+        return None                                                       # solo se informa
     if v is None:
         return False
     if op == ">=":
@@ -138,21 +154,23 @@ def compuertas(tipo, valores):
         if k not in valores:
             continue
         v = valores[k]
-        filas.append(dict(nombre=k, valor=v, meta="%s %s" % (op, meta), ok=bool(cumple(op, meta, v)), nota=nota))
+        ok = cumple(op, meta, v)
+        filas.append(dict(nombre=k, valor=v, meta="informativo" if op == "info" else "%s %s" % (op, meta), ok=None if ok is None else bool(ok), nota=nota))
     return filas
 
 
 def tabla(titulo, filas):
     print("\n== %s ==" % titulo)
     for f in filas:
-        print("  %-26s %10s   meta %-14s %s   %s" % (f["nombre"], f["valor"], f["meta"], "OK   " if f["ok"] else "FALLA", f["nota"]))
-    bien = sum(f["ok"] for f in filas)
-    print("  → %d de %d compuertas en verde" % (bien, len(filas)))
+        print("  %-30s %10s   meta %-14s %s   %s" % (f["nombre"], f["valor"], f["meta"], "INFO " if f["ok"] is None else ("OK   " if f["ok"] else "FALLA"), f["nota"]))
+    exigidas = [f for f in filas if f["ok"] is not None]
+    bien = sum(f["ok"] for f in exigidas)
+    print("  → %d de %d compuertas en verde" % (bien, len(exigidas)))
 
 
 def guardar(tipo, valores, filas, extra=None):
     INFORMES.mkdir(exist_ok=True)
-    rep = dict(tipo=tipo, ok=all(f["ok"] for f in filas) if filas else False, compuertas=filas, valores=valores)
+    rep = dict(tipo=tipo, ok=all(f["ok"] is not False for f in filas) if filas else False, compuertas=filas, valores=valores)
     if extra:
         rep.update(extra)
     (INFORMES / ("informe_%s.json" % tipo)).write_text(json.dumps(rep, indent=1, ensure_ascii=False))
@@ -174,6 +192,16 @@ def _interno_voz(audio, texto):
     from ojos_voz import OjosVoz
     r = OjosVoz().medir(audio, texto=texto or None)
     r = {k: v for k, v in r.items() if not k.startswith("_") or k == "_texto_oido"}
+    sys.path.insert(0, str(RAIZ / "voice_ai" / "ronda2"))
+    try:                                                                      # estabilidad/grosor de la ronda 4 (mismo audio, mismas marcas de palabra de Whisper)
+        import ritmo_voz as RV
+        import medir_estabilidad as ME
+        x16 = RV.cargar16(audio)
+        for k, v in ME.estabilidad(x16, RV.palabras_whisper(x16)).items():
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                r["est_" + k] = v
+    except Exception as ex:  # noqa: BLE001
+        r["est_error"] = str(ex)[:120]
     print(json.dumps(r, ensure_ascii=False))
 
 

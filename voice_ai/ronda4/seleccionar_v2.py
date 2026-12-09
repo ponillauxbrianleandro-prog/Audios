@@ -8,7 +8,7 @@ Filtros DUROS (una toma que no los cumple solo se usa si ninguna los cumple, y s
   · ritmo de articulación entre 5,6 y 8,4 síl/s (si el montaje tuvo que estirar más de ×1,16 queda fuera de rango)
 Puntaje (mayor = mejor):
   1,2·parecido + 1,0·vida (arousal) + 0,6·rango F0 + 0,6·variedad por frase + 0,8·ritmo + 0,8·grupos de aliento (palabras por grupo / 9)
-  − 3·WER − 0,5·máx(0, 3,2 − DNSMOS) − 0,5·cortes − 0,5·ráfagas agudas − 0,4·saltos de F0 − 0,8·(caída final < −1,5 st)
+  − 3·WER − 0,5·máx(0, 3,2 − DNSMOS) − 0,5·cortes − 0,5·ráfagas agudas − 0,4·saltos de F0 − 0,8·(caída final < −1,5 st) − 0,5·(caída bajo −0,3 st, continuo)
 """
 import argparse
 import hashlib
@@ -55,7 +55,8 @@ def puntaje(r, e):
     p = (1.2 * clip((r["similitud_hablante"] - 0.70) / 0.15) + 1.0 * clip(r.get("arousal", 0) / 0.70) + 0.6 * clip(r["f0_rango_p5_p95_st"] / 16.0)
          + 0.6 * clip((r.get("f0_desvio_por_frase_st") or 0) / 4.5) + 0.8 * ritmo + 0.8 * clip((e.get("palabras_por_grupo_mediana") or 0) / 9.0)
          - 3.0 * r.get("wer", 0) - 0.5 * max(0.0, 3.2 - r["dnsmos_ovrl"]) - 0.5 * clip(e["cortes_sonoros_min"] / 60.0) - 0.5 * clip(e["rafagas_agudas_min"] / 80.0)
-         - 0.4 * clip(e["saltos_f0_intra_min"] / 100.0) - (0.8 if e["caida_final_frase_st"] < -1.5 else 0.0))
+         - 0.4 * clip(e["saltos_f0_intra_min"] / 100.0) - (0.8 if e["caida_final_frase_st"] < -1.5 else 0.0)
+         - 0.5 * clip((-0.3 - e["caida_final_frase_st"]) / 1.5))             # además, castigo continuo: la referencia termina a +0,2 st (la caída es lo «triste»)
     return round(p, 3)
 
 

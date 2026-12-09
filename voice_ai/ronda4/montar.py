@@ -31,7 +31,7 @@ SPS_OBJ = 7.0
 ALFA_DECL = 0.75                                      # fracción de la declinación de F0 de cada oración que se quita
 RITMO_MAX = 1.45
 SORDO = 0.30                                          # reparto del acortamiento entre vocales y consonantes (voz_fx.manipular)
-PAUSA_MED, PAUSA_SIGMA, PAUSA_MIN, PAUSA_MAX = 0.22, 0.35, 0.10, 0.55
+PAUSA_MED, PAUSA_SIGMA, PAUSA_MIN, PAUSA_MAX = 0.15, 0.35, 0.09, 0.50      # (0,22 → 0,15 en la ronda 4b: pareado sobre 18 tomas no cambia parecido/DNSMOS/caída; solo acorta)
 NIVEL_OBJ_DB = -22.0                                  # nivel de habla de cada línea antes de la mezcla final (la mezcla final normaliza a −16 LUFS)
 
 
@@ -143,8 +143,9 @@ def main():
     ap.add_argument("--sps", type=float, default=SPS_OBJ)
     ap.add_argument("--sordo", type=float, default=SORDO)
     ap.add_argument("--ritmo-max", type=float, default=RITMO_MAX)
+    ap.add_argument("--pausa-med", type=float, default=PAUSA_MED, help="mediana (s) de la pausa entre oraciones de UNA línea")
     a = ap.parse_args()
-    globals().update(SORDO=a.sordo, RITMO_MAX=a.ritmo_max)
+    globals().update(SORDO=a.sordo, RITMO_MAX=a.ritmo_max, PAUSA_MED=a.pausa_med)
     cands, salida = Path(a.cands), Path(a.salida)
     salida.mkdir(parents=True, exist_ok=True)
     L = {l["id"]: l for l in GL.lineas()}

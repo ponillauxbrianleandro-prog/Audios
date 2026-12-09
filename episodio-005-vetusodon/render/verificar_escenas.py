@@ -10,8 +10,9 @@ Qué se renderiza (un cuadro por plano, a mitad del plano o en el instante del g
 Medidas por cuadro (todas con instrumentos, sin ojos humanos; las hojas de contacto `hoja_N.jpg` se miran a mano además):
   COLOR        `color_script.analizar` + `validar_color.resumen`: gris muerto, blanco neutro, negro puro, masa de croma en 3 matices.
   COMPOSICIÓN  mapa de saliencia (residuo espectral): el centro de masa cae en el 56 % central y el pico no toca el borde (4 %).
-  TARJETAS     (paisaje con tarjeta de datos) margen de la tarjeta al borde del cuadro ≥ 4 %; contraste tinta/papel (WCAG) ≥ 4,5 : 1;
-               nada de tinta pegado al borde de la tarjeta (texto cortado).
+  TARJETAS     (paisaje con tarjeta de datos) margen de la tarjeta al borde del cuadro ≥ 4 %; contraste tinta/papel (WCAG) ≥ 4,5 : 1 (mediana sobre los píxeles
+               de tinta: las tarjetas de relleno rayado salen más bajas); nada de tinta pegado al borde de la tarjeta (texto cortado); fracción de muestras del plano
+               en que la tarjeta cae sobre el animal (si pasa de 1/4 se achica al 85 %).
   PÁGINAS      (info/libreta a pantalla completa) contraste ≥ 4,5 : 1 y tinta fuera del borde del 4 % del cuadro ≤ 0,3 %.
   CIENTÍFICOS  (globos) el busto queda dentro del cuadro con margen ≥ 3 %, el etalonaje no lo tiñe (ΔE OKLab mediano entre el sprite y el cuadro final) y el matiz
                de su piel cambia ≤ 15°.
@@ -125,7 +126,7 @@ def medir_tarjeta(img, g):
     anillo2[-22:, :] = False
     n = max(1, int(anillo2.sum()))
     return dict(margen_pct=round(100 * marg, 2), contraste=round(r, 2), tinta_borde_pct=round(float(100 * (tinta & anillo2).sum() / n), 3),
-                tinta_pct=round(float(100 * tinta.mean()), 2))
+                tinta_pct=round(float(100 * tinta.mean()), 2), choque_animal_pct=round(100 * float(g.get("choque", 0.0)), 1), escala=round(float(g.get("escala", 1.0)), 2))
 
 
 def _oklab(img_u8):
@@ -320,6 +321,10 @@ def main():
         tarjetas_margen_min_pct=round(min([t["margen_pct"] for t in tj] or [99.0]), 2),
         tarjetas_contraste_min=round(min([t["contraste"] for t in tj] or [99.0]), 2),
         tarjetas_tinta_borde_max_pct=round(max([t["tinta_borde_pct"] for t in tj] or [0.0]), 3),
+        tarjetas_choque_animal_max_pct=round(max([t.get("choque_animal_pct", 0.0) for t in tj] or [0.0]), 1),
+        tarjetas_choque_animal_medio_pct=round(float(np.mean([t.get("choque_animal_pct", 0.0) for t in tj] or [0.0])), 1),
+        tarjetas_reducidas=sum(1 for t in tj if t.get("escala", 1.0) < 1.0),
+        tarjetas_contraste_p10=round(float(np.percentile([t["contraste"] for t in tj] or [99.0], 10)), 2),
         laminas_n=len(mar),
         laminas_margen_min_pct=round(100 * float(min(mar or [1.0])), 2),
         paginas_medidas=len(pg),

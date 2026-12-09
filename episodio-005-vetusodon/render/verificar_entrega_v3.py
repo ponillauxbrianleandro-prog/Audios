@@ -37,7 +37,33 @@ def ebur128(p):
     return (float(m.group(1)), float(m.group(2)), float(m.group(3))) if m else None
 
 
+def voz_v7(f):
+    """Voz de la ronda 4 (narracion_v7): métricas por línea del selector (parecido, WER, caída final, cortes, ritmo) + informe del total si existe."""
+    M = json.loads(f.read_text())
+    R = M.pop("_resumen", {})
+    L = list(M.values())
+    n = len(L)
+    sim = np.array([x["similitud"] for x in L])
+    wer = np.array([x["wer"] or 0.0 for x in L])
+    cai = np.array([x["caida_final_st"] for x in L])
+    cor = np.array([x["cortes_min"] for x in L])
+    sps = np.array([x["sps"] or 0.0 for x in L])
+    pico = np.array([x["pico_dbfs"] for x in L])
+    fila(n >= 171, "Voz v7: líneas generadas", f"{n} de 171", "las 171 del guion")
+    fila(float(sim.mean()) >= 0.78, "Voz v7: parecido con la voz del autor (ECAPA)", f"media {sim.mean():.3f}, mínima {sim.min():.3f}", "media ≥ 0,78 (filtro duro por línea ≥ 0,72)")
+    fila(float(wer.mean()) <= 0.12, "Voz v7: se entiende (Whisper small)", f"error de palabras medio {wer.mean() * 100:.1f} %, peor línea {wer.max() * 100:.0f} % (los nombres propios los escribe mal Whisper)", "medio ≤ 12 %")
+    fila(float(cai.mean()) >= -1.0, "Voz v7: no «triste» (caída de F0 al final de la oración)", f"media {cai.mean():+.2f} st, p10 {np.percentile(cai, 10):+.2f} (v1 −3,37; referencia +0,23)", "media ≥ −1,0 st")
+    fila(float(np.median(cor)) <= 25.0, "Voz v7: sin «hipo» (cortes sonoro-sordo-sonoro por minuto)", f"mediana {np.median(cor):.1f}/min, p90 {np.percentile(cor, 90):.1f}", "mediana ≤ 25")
+    fila(5.6 <= float(np.median(sps)) <= 8.4, "Voz v7: ritmo de articulación", f"mediana {np.median(sps):.2f} síl/s (referencia 6,83)", "5,6–8,4 síl/s")
+    fila(float(pico.max()) <= -1.0, "Voz v7: sin saturación", f"pico máximo {pico.max():.2f} dBFS", "≤ −1 dBFS")
+    sf_ = R.get("sin_filtros", [])
+    fila(True, "Voz v7: líneas sin toma que cumpla todos los filtros (se usó la de mejor puntaje)", f"{len(sf_)}: {', '.join(sf_) if sf_ else '—'}", "declaradas")
+
+
 def voz():
+    f7 = RAIZ / "voice_ai" / "narracion_v7" / "metricas.json"
+    if f7.exists():
+        return voz_v7(f7)
     f = RAIZ / "voice_ai" / "narracion_v6" / "metricas.json"
     if not f.exists():
         fila(None, "Voz: métricas por línea", "sin metricas.json", "")

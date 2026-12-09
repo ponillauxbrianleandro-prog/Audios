@@ -30,6 +30,20 @@ OW, OH = 1920, 1080
 TR_DUR = 0.50                      # transición de entrada de escena (coincide con LEAD_ESC de la línea de tiempo)
 FUERZA_LIB = 0.86                  # el cuaderno/infografía también usa los 3 roles (menos fuerza: conserva algo de la tinta)
 NORM_LIB = (0.26, 0.93)               # L OKLab: tinta oscura → papel claro (fijo: las láminas se dibujan con el tiempo)
+TINTA_TARJ = 0.65                  # refuerzo de la tinta en las tarjetas (0 = sin refuerzo): el texto chico de una tarjeta de 46 % del ancho quedaba a 2,5–4 : 1
+
+
+def reforzar_tinta(g, k=TINTA_TARJ):
+    """Oscurece los trazos de una tarjeta ya etalonada respecto del papel LOCAL (mediana 31×31 a media resolución), sin tocar el papel ni los rellenos claros:
+    el etalonaje v3 levanta las sombras (nada de negro puro) y el texto chico de una tarjeta quedaba flojo."""
+    if k <= 0:
+        return g
+    Y = 0.2126 * g[..., 0] + 0.7152 * g[..., 1] + 0.0722 * g[..., 2]
+    h, w = Y.shape
+    pq = cv2.resize(np.clip(Y * 255, 0, 255).astype(np.uint8), (max(8, w // 2), max(8, h // 2)), interpolation=cv2.INTER_AREA)
+    bg = cv2.resize(cv2.medianBlur(pq, 31), (w, h), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255.0
+    tinta = np.clip((1.0 - Y / np.maximum(bg, 1e-3) - 0.12) / 0.40, 0.0, 1.0)
+    return (g * (1.0 - k * tinta[..., None])).astype(np.float32)
 CAPITULOS = {"04": (1, "Lo que quedó en el cajón"), "08": (2, "Quién era Vetusodon"), "11": (3, "Un día en el Karoo"),
              "17": (4, "Lo que dicen los huesos"), "25": (5, "Los vecinos del valle"), "28": (6, "El peor día de la historia"),
              "33": (7, "Lo que nos dejó")}
@@ -240,38 +254,58 @@ class Pipeline:
         return None
 
     def _lugar_tarjeta(self, pl, w, h, marg, lado0):
-        """(lado, fy) de la tarjeta para TODO el plano: la esquina donde menos veces queda sobre el animal (muestras a lo largo del plano). Se guarda por plano."""
+        """(lado, fy, escala) de la tarjeta para TODO el plano. La cámara de los planos de paisaje SIGUE al animal (queda siempre en el centro del cuadro), así que no se
+        puede evitar eligiendo un lado: se mide la CAJA del animal (toda la espina proyectada + grosor del cuerpo) en 9 instantes del plano y se prueba, de la tarjeta
+        grande a la chica (100, 90, 80 %), pegada arriba o abajo y a cada lado, cuál no la tapa (solape ≤ 4 % de la caja en el peor instante). Si ninguna lo logra
+        se queda la de menor solape medio al 80 %. La tarjeta chica sigue siendo legible; la grande tapando al animal, no. El solape medio queda en
+        `self._card_choque[(esc, k)]` (0–1) para verificar_escenas.py."""
         c = getattr(self, "_card_lugar", None)
         if c is None:
             c = self._card_lugar = {}
+            self._card_choque = {}
         k = (pl["esc"], pl["k"])
         if k in c:
             return c[k]
-        res = (lado0, 0.31)
+        res = (lado0, 0.31, 1.0)
         m = self._meta.get(k)
         if m is not None and k in self._shot:
             try:
-                C = m["animal"].d["espina"]["C"].mean(0)
-                pts = []
+                P = np.asarray(m["animal"].d["espina"]["C"], np.float64)
+                cajas = []
                 for f in np.linspace(0.0, 1.0, 9):
                     cam = self._shot[k]["cam"](float(f) * pl["dur"], self.W, self.H)
-                    xa, ya, za = cam.project(C)
-                    xa, ya = float(xa) / self.W, float(ya) / self.H
-                    if -0.1 < xa < 1.1 and -0.1 < ya < 1.1:
-                        pts.append((xa, ya))
-                if pts:
-                    mx = float(np.mean([a for a, _ in pts]))
-                    my = float(np.mean([b for _, b in pts]))
-                    wn, hn = w / OW, h / OH
-                    best = None
-                    for lad in ((1, -1) if mx < 0.5 else (-1, 1)):                          # a igualdad de choques gana el lado opuesto al animal
-                        for fyc in ((0.31, 0.69) if my > 0.5 else (0.69, 0.31)):
+                    xa, ya, za = cam.project(P)
+                    xa, ya = np.asarray(xa, np.float64) / self.W, np.asarray(ya, np.float64) / self.H
+                    ok = np.isfinite(xa) & np.isfinite(ya)
+                    if ok.sum() >= 3:
+                        bx = (max(float(xa[ok].min()) - 0.04, 0.0), max(float(ya[ok].min()) - 0.08, 0.0), min(float(xa[ok].max()) + 0.04, 1.0), min(float(ya[ok].max()) + 0.08, 1.0))
+                        if bx[2] > bx[0] and bx[3] > bx[1]:
+                            cajas.append(bx)
+                if cajas:
+                    mx = float(np.mean([(b[0] + b[2]) / 2 for b in cajas]))
+
+                    def solape(b, r):
+                        ix = max(0.0, min(b[2], r[2]) - max(b[0], r[0]))
+                        iy = max(0.0, min(b[3], r[3]) - max(b[1], r[1]))
+                        return ix * iy / ((b[2] - b[0]) * (b[3] - b[1]))
+                    mv = 0.052                                                     # margen vertical de la tarjeta (≥ 4,5 %, más el vaivén de ±8 px)
+                    elegido = None
+                    for esc_t in (1.0, 0.9, 0.8):
+                        wn, hn = esc_t * w / OW, esc_t * h / OH
+                        cands = []
+                        for lad in ((1, -1) if mx < 0.5 else (-1, 1)):             # a igualdad gana el lado opuesto al animal y la posición de arriba
                             x0, x1 = ((1 - marg / OW - wn, 1 - marg / OW) if lad > 0 else (marg / OW, marg / OW + wn))
-                            y0, y1 = fyc - hn / 2, fyc + hn / 2
-                            n = sum(1 for a, b in pts if x0 - 0.08 < a < x1 + 0.08 and y0 - 0.06 < b < y1 + 0.06)
-                            if best is None or n < best[0]:
-                                best = (n, lad, fyc)
-                    res = (best[1], best[2])
+                            for fyc in (mv + hn / 2, 1 - mv - hn / 2):
+                                r = (x0, fyc - hn / 2, x1, fyc + hn / 2)
+                                sol = [solape(b, r) for b in cajas]
+                                cands.append((max(sol), float(np.mean(sol)), lad, fyc))
+                        mejor = min(cands, key=lambda q: (round(q[0], 3), q[1]))
+                        elegido = (mejor, esc_t)
+                        if mejor[0] <= 0.04:
+                            break
+                    (pk, med, lad, fyc), esc_t = elegido
+                    res = (lad, fyc, esc_t)
+                    self._card_choque[k] = med
             except Exception:                      # noqa: BLE001  (sin animal en cuadro: queda el lado alternado)
                 pass
         c[k] = res
@@ -285,11 +319,16 @@ class Pipeline:
             return img
         t_esc = pl["t_rel"] + t
         raw = self._pagina_completa(pl, t)
-        cw = int(OW * 0.46)
-        ch = int(cw * raw.shape[0] / raw.shape[1])
+        b = 12
+        marg = 80                                                        # ≥ 4 % del ancho (antes 54 px = 2,8 %)
+        cw0 = int(OW * 0.46)
+        ch0 = int(cw0 * raw.shape[0] / raw.shape[1])
+        lado, fy, esc_t = self._lugar_tarjeta(pl, cw0 + 2 * b, ch0 + 2 * b, marg, (1 if int(pl["esc"][:2]) % 2 == 0 else -1))
+        cw = int(cw0 * esc_t)
+        ch = int(ch0 * esc_t)
         raw = cv2.resize(raw, (cw, ch), interpolation=cv2.INTER_AREA)        # se reduce ANTES de etalonar: la tarjeta ocupa el 40 % del ancho (6 veces menos píxeles)
         g = CS.grade(raw, pl["paleta"], pl["luz"], pl["clima"], t=pl["t0"] + t, fuerza=FUERZA_LIB, norm=NORM_LIB)
-        b = 12
+        g = reforzar_tinta(g)
         crema = np.array([0.95, 0.89, 0.72], np.float32)
         card = np.empty((ch + 2 * b, cw + 2 * b, 3), np.float32)
         card[:] = crema
@@ -303,8 +342,6 @@ class Pipeline:
         # estará el animal durante todo el plano y eligiendo la esquina donde menos veces le queda encima (antes se recalculaba en cada cuadro y la tarjeta
         # brincaba cada vez que el animal cruzaba la mitad de la pantalla).
         h, w = card.shape[:2]
-        marg = 80                                                        # ≥ 4 % del ancho (antes 54 px = 2,8 %)
-        lado, fy = self._lugar_tarjeta(pl, w, h, marg, (1 if int(pl["esc"][:2]) % 2 == 0 else -1))
         gl = self._lado_globo(pl)
         if gl is not None:                                               # con un globo de científico a la vista, la tarjeta va al lado opuesto del busto y arriba (no se tapan)
             lado, fy = (1 if gl == "izq" else -1), min(fy, 0.31)
@@ -333,7 +370,8 @@ class Pipeline:
         roi = out[y0:y1, x0:x1]
         roi = roi * (1 - 0.50 * sh[..., None])
         out[y0:y1, x0:x1] = roi * (1 - m_w[..., None]) + card_w * m_w[..., None]
-        self._ultima_tarjeta = dict(cx=float(cx), cy=float(cy), w=int(w), h=int(h), b=int(b), marg=int(marg), u=float(u))      # para verificar_escenas.py
+        self._ultima_tarjeta = dict(cx=float(cx), cy=float(cy), w=int(w), h=int(h), b=int(b), marg=int(marg), u=float(u), escala=float(esc_t),
+                                    choque=float(getattr(self, "_card_choque", {}).get((pl["esc"], pl["k"]), 0.0)))      # para verificar_escenas.py
         return out
 
     # ------------------------------------------------------------------ gag / globos

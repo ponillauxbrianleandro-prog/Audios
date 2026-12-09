@@ -40,7 +40,7 @@ import biblioteca as B  # noqa: E402   (muestras CC0 de sfx/cc0)
 import tiempos_v4 as TV  # noqa: E402
 
 SR = 48000
-NAR = RAIZ / "voice_ai" / "narracion_v6" / "linea"
+NAR = TV.NAR / "linea"                                                              # narracion_v7 si está completa (ronda 4), si no narracion_v6
 WAV_TANGO = EP / "musica" / "wav_v11"
 FORMA = json.loads((EP / "musica" / "forma.json").read_text())
 GANANCIA_DB = {"bandoneon": 0.0, "bajo": -4.0, "piano": -9.0, "cuerdas": -9.0, "perc": -6.0}      # cada stem de tango_v11 viene a −22 dBFS RMS (perc: pico −10 dBFS)

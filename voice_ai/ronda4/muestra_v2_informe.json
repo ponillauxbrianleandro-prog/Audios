@@ -1,0 +1,337 @@
+{
+ "por_linea": {
+  "01_0": {
+   "elegida": "01_0__ref1_s7",
+   "puntaje": 3.479,
+   "similitud": 0.788,
+   "wer": 0.0,
+   "arousal": 0.645,
+   "articulacion_sil_s": 6.86,
+   "caida_final_st": -0.18,
+   "cortes_min": 14.77,
+   "palabras": 12,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "01_0__ref1_s21",
+     "p": 2.366,
+     "sim": 0.792,
+     "wer": 0.167,
+     "fallas": []
+    },
+    {
+     "t": "01_0__ref1_s7",
+     "p": 3.479,
+     "sim": 0.788,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "01_1": {
+   "elegida": "01_1__ref1_s7",
+   "puntaje": 2.212,
+   "similitud": 0.82,
+   "wer": 0.083,
+   "arousal": 0.696,
+   "articulacion_sil_s": 5.53,
+   "caida_final_st": -1.19,
+   "cortes_min": 25.33,
+   "palabras": 12,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: ritmo 5.5 síl/s)",
+   "tomas": [
+    {
+     "t": "01_1__ref1_s21",
+     "p": 2.107,
+     "sim": 0.801,
+     "wer": 0.167,
+     "fallas": [
+      "cortes 49/min"
+     ]
+    },
+    {
+     "t": "01_1__ref1_s7",
+     "p": 2.212,
+     "sim": 0.82,
+     "wer": 0.083,
+     "fallas": [
+      "ritmo 5.5 síl/s"
+     ]
+    }
+   ]
+  },
+  "01_2": {
+   "elegida": "01_2__ref1_s7",
+   "puntaje": 2.182,
+   "similitud": 0.741,
+   "wer": 0.1,
+   "arousal": 0.646,
+   "articulacion_sil_s": 7.48,
+   "caida_final_st": 1.21,
+   "cortes_min": 27.16,
+   "palabras": 10,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "01_2__ref1_s21",
+     "p": 1.789,
+     "sim": 0.777,
+     "wer": 0.1,
+     "fallas": [
+      "caída final -3.6 st"
+     ]
+    },
+    {
+     "t": "01_2__ref1_s7",
+     "p": 2.182,
+     "sim": 0.741,
+     "wer": 0.1,
+     "fallas": []
+    }
+   ]
+  },
+  "01_3": {
+   "elegida": "01_3__ref1_s21",
+   "puntaje": 3.395,
+   "similitud": 0.799,
+   "wer": 0.0,
+   "arousal": 0.618,
+   "articulacion_sil_s": 7.88,
+   "caida_final_st": 0.39,
+   "cortes_min": 17.02,
+   "palabras": 10,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "01_3__ref1_s21",
+     "p": 3.395,
+     "sim": 0.799,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "01_3__ref1_s7",
+     "p": 2.201,
+     "sim": 0.788,
+     "wer": 0.0,
+     "fallas": [
+      "cortes 52/min"
+     ]
+    }
+   ]
+  },
+  "04_0": {
+   "elegida": "04_0__ref1_s21",
+   "puntaje": 2.371,
+   "similitud": 0.78,
+   "wer": 0.389,
+   "arousal": 0.66,
+   "articulacion_sil_s": 6.21,
+   "caida_final_st": -0.04,
+   "cortes_min": 27.22,
+   "palabras": 18,
+   "aviso": "ninguna toma cumple los filtros; se usó la de mejor puntaje (falla: WER 0.39 > 0.25)",
+   "tomas": [
+    {
+     "t": "04_0__ref1_s21",
+     "p": 2.371,
+     "sim": 0.78,
+     "wer": 0.389,
+     "fallas": [
+      "WER 0.39 > 0.25"
+     ]
+    },
+    {
+     "t": "04_0__ref1_s7",
+     "p": 2.04,
+     "sim": 0.799,
+     "wer": 0.389,
+     "fallas": [
+      "WER 0.39 > 0.25"
+     ]
+    }
+   ]
+  },
+  "04_1": {
+   "elegida": "04_1__ref1_s7",
+   "puntaje": 3.246,
+   "similitud": 0.812,
+   "wer": 0.0,
+   "arousal": 0.645,
+   "articulacion_sil_s": 7.14,
+   "caida_final_st": -0.76,
+   "cortes_min": 12.09,
+   "palabras": 14,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "04_1__ref1_s21",
+     "p": 2.533,
+     "sim": 0.822,
+     "wer": 0.071,
+     "fallas": []
+    },
+    {
+     "t": "04_1__ref1_s7",
+     "p": 3.246,
+     "sim": 0.812,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "04_2": {
+   "elegida": "04_2__ref1_s21",
+   "puntaje": 2.379,
+   "similitud": 0.776,
+   "wer": 0.067,
+   "arousal": 0.718,
+   "articulacion_sil_s": 8.39,
+   "caida_final_st": -0.47,
+   "cortes_min": 15.1,
+   "palabras": 15,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "04_2__ref1_s21",
+     "p": 2.379,
+     "sim": 0.776,
+     "wer": 0.067,
+     "fallas": []
+    },
+    {
+     "t": "04_2__ref1_s7",
+     "p": 2.099,
+     "sim": 0.786,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -2.4 st"
+     ]
+    }
+   ]
+  },
+  "04b_0": {
+   "elegida": "04b_0__ref1_s21",
+   "puntaje": 2.959,
+   "similitud": 0.828,
+   "wer": 0.083,
+   "arousal": 0.598,
+   "articulacion_sil_s": 6.53,
+   "caida_final_st": -0.72,
+   "cortes_min": 17.5,
+   "palabras": 24,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "04b_0__ref1_s21",
+     "p": 2.959,
+     "sim": 0.828,
+     "wer": 0.083,
+     "fallas": []
+    },
+    {
+     "t": "04b_0__ref1_s7",
+     "p": 2.946,
+     "sim": 0.838,
+     "wer": 0.0,
+     "fallas": []
+    }
+   ]
+  },
+  "04b_1": {
+   "elegida": "04b_1__ref1_s21",
+   "puntaje": 3.008,
+   "similitud": 0.785,
+   "wer": 0.103,
+   "arousal": 0.727,
+   "articulacion_sil_s": 7.29,
+   "caida_final_st": -0.35,
+   "cortes_min": 13.0,
+   "palabras": 29,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "04b_1__ref1_s21",
+     "p": 3.008,
+     "sim": 0.785,
+     "wer": 0.103,
+     "fallas": []
+    },
+    {
+     "t": "04b_1__ref1_s7",
+     "p": 2.021,
+     "sim": 0.798,
+     "wer": 0.069,
+     "fallas": [
+      "caída final -3.0 st"
+     ]
+    }
+   ]
+  }
+ },
+ "total": {
+  "archivo": "ronda4/muestra_v2p.wav",
+  "dur_s": 51.3,
+  "similitud_hablante": 0.815,
+  "dnsmos_ovrl": 3.18,
+  "dnsmos_sig": 3.41,
+  "dnsmos_bak": 4.14,
+  "f0_mediana_hz": 112.3,
+  "f0_rango_p5_p95_st": 13.0,
+  "f0_desvio_st": 3.88,
+  "energia_desvio_db": 8.29,
+  "energia_rango_p10_p95_db": 22.9,
+  "duracion_s": 51.3,
+  "palabras": 141,
+  "pal_min_totales": 165.4,
+  "pal_min_articulacion": 218.0,
+  "silabas": 283,
+  "sil_por_palabra": 2.01,
+  "sil_s_totales": 5.53,
+  "sil_s_articulacion": 7.29,
+  "cortes_de_edicion_mayores_2s": 0,
+  "pausas_n": 28,
+  "pausa_media_s": 0.44,
+  "pausa_desvio_s": 0.31,
+  "pausa_cv": 0.7,
+  "pct_tiempo_en_pausa": 24.1,
+  "frases_n": 13,
+  "pal_min_frase_media": 198.4,
+  "pal_min_frase_desvio": 31.0,
+  "pal_min_frase_cv": 0.156,
+  "f0_desvio_por_frase_st": 3.73,
+  "f0_cambio_inicio_fin_frase_st": -0.45,
+  "vitalidad_0_100": 95.1,
+  "wer": 0.097,
+  "_texto_oido": "250 y 2 millones de años. Pérmico, el final del paleozoico, Sudáfrica, Cuenca del Carú, 600 mil kilómetros cuadrados, un solo continente panjea, cuatro fósiles, un cráneo de 18 centímetros, se llama B",
+  "arousal": 0.699,
+  "dominancia": 0.727,
+  "valencia": 0.649,
+  "est_f0_mediana_hz": 112.3,
+  "est_saltos_f0_intra_min": 56.15,
+  "est_saltos_entre_palabras_min": 12.87,
+  "est_paso_entre_palabras_p90": 4.49,
+  "est_zigzag_palabras_st": 2.44,
+  "est_rafagas_agudas_min": 31.58,
+  "est_cortes_sonoros_min": 15.21,
+  "est_caidas_envolvente_min": 67.85,
+  "est_caida_final_frase_st": -0.45,
+  "est_grupos_min": 33.9,
+  "est_palabras_por_grupo_mediana": 4.0,
+  "est_palabras_por_grupo_media": 4.9,
+  "est_pct_grupos_3pal_o_menos": 45.0,
+  "est_salto_f0_grupos_st": 2.04,
+  "est_salto_nivel_grupos_db": 1.44,
+  "est_salto_ritmo_grupos": 0.28,
+  "est_pct_tiempo_en_pausa": 24.1,
+  "est_centroide_hz": 394.0,
+  "est_grave_medio_db": 9.9,
+  "est_pendiente_db_oct": -8.65,
+  "est_f1_hz": 402.0,
+  "est_f2_hz": 1498.0,
+  "est_h1_h2_db": -0.0,
+  "lufs": -16.81,
+  "pico_real_dbtp": -1.5,
+  "recorte_pct": 0.0
+ }
+}
