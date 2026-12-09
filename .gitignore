@@ -96,3 +96,7 @@ voice_ai/ronda4/mont_t/
 voice_ai/ronda4/m_3*
 voice_ai/ronda4/m_t*
 voice_ai/ronda4/cands_v7/
+voice_ai/ronda4/mont*/
+voice_ai/ronda4/m_*.mp3
+voice_ai/ronda4/m_*_informe.json
+voice_ai/ronda4/m_*.wav
