@@ -308,7 +308,7 @@ def main():
         bb_ = np.array([it["_bb"] for it in L_.items], float)
         mar.append(min(bb_[:, 0].min() / hoja.PW, (hoja.PW - bb_[:, 2].max()) / hoja.PW, bb_[:, 1].min() / hoja.PH, (hoja.PH - bb_[:, 3].max()) / hoja.PH))
     tj = [f["tarjeta"] for f in filas if "tarjeta" in f and "contraste" in f["tarjeta"]]
-    pg = [f["pagina"] for f in filas if "pagina" in f]
+    pg = [f["pagina"] for f in filas if "pagina" in f and "cameo" not in f["razones"]]       # (con cameo, el sprite de la mascota ensucia el contraste de la página)
     ci = [f["cientifico"] for f in filas if "cientifico" in f]
     v = dict(
         planos_verificados=len(filas),
@@ -329,6 +329,7 @@ def main():
         laminas_margen_min_pct=round(100 * float(min(mar or [1.0])), 2),
         paginas_medidas=len(pg),
         paginas_contraste_min=round(min([p["contraste"] for p in pg] or [99.0]), 2),
+        paginas_contraste_p10=round(float(np.percentile([p["contraste"] for p in pg] or [99.0], 10)), 2),
         paginas_tinta_borde_max_pct=round(max([p["tinta_borde_pct"] for p in pg] or [0.0]), 3),
         cientificos_medidos=len(ci),
         cientificos_margen_min_pct=round(min([c["margen_pct"] for c in ci] or [99.0]), 2),

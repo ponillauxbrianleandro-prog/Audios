@@ -105,6 +105,25 @@ METAS = dict(
         "pan_proporcion_ancho_alto": ("rango", (1.5, 2.6), "proporción de libro del tronco en «pan»"),
         "estilos_ok": ("==", 6, "estilos que cumplen paleta, 6 almohadillas y «3» a la vez"),
     },
+    escenas={
+        "planos_verificados": (">=", 100, "cuadros finales medidos: los 63 planos que no son paisaje + globos/cameos + 40 paisajes con tarjeta"),
+        "color_fuera_de_limite": ("==", 0, "cuadros con gris muerto / blanco neutro / negro puro fuera del límite (validar_color)"),
+        "color_gris_muerto_medio": ("<=", 0.01, "fracción media de píxeles de gris muerto"),
+        "color_masa_3_matices_medio": (">=", 0.85, "masa de croma en ≤ 3 matices guía (color v3)"),
+        "composicion_ok_pct": (">=", 70.0, "saliencia: centro de masa en el 56 % central y pico a ≥ 4 % del borde (los planos de gag/info con acercamientos son intencionales)"),
+        "cientificos_dE_max": ("<=", 0.02, "ΔE OKLab mediano entre el sprite del científico y el cuadro final: el color v3 no los tiñe"),
+        "cientificos_piel_dh_max": ("<=", 15.0, "° de cambio de matiz de la piel (plan: ±15°)"),
+        "cientificos_margen_min_pct": (">=", 3.0, "% del cuadro entre el busto y el borde"),
+        "tarjeta_globo_solape_max_pct": ("==", 0.0, "la tarjeta de datos nunca se superpone con el globo del científico"),
+        "tarjetas_margen_min_pct": (">=", 3.5, "% de margen de la tarjeta al borde (nominal 4,17 %; el giro de ±1,6° resta hasta 0,3 %)"),
+        "tarjetas_tinta_borde_max_pct": ("<=", 0.3, "% de tinta pegada al borde del papel (texto cortado)"),
+        "tarjetas_choque_animal_max_pct": ("<=", 10.0, "solape medio de la tarjeta con la caja del animal en el plano (antes 54 %, la cámara lo deja en el centro)"),
+        "tarjetas_contraste_p10": (">=", 4.0, "contraste WCAG tinta/papel de las tarjetas (percentil 10; mediana sobre píxeles de tinta: las tarjetas con relleno rayado dan menos)"),
+        "tarjetas_contraste_min": (">=", 2.5, "peor tarjeta (la del tamaño de animales: silueta rayada)"),
+        "paginas_contraste_p10": (">=", 4.0, "contraste de las páginas a pantalla completa (info/libreta; percentil 10, sin cameos)"),
+        "laminas_margen_min_pct": (">=", 2.5, "% de margen de lo dibujado al borde de la página (meta de diseño 4 %; las láminas hechas con funciones no se pueden escalar)"),
+        "paginas_tinta_borde_max_pct": ("info", None, "% de tinta en el 4 % exterior del cuadro: la cámara de las páginas panea y se acerca a lo que se escribe (intencional)"),
+    },
     animacion={
         "flujos_de_audio": ("==", 0, "sin audio: la animación es el sonido"),
         "duracion_s": ("rango", (14.0, 18.0), "segundos"),
@@ -436,6 +455,21 @@ def cmd_gato(a):
     return guardar("gato", v, filas, extra=dict(por_estilo=por))
 
 
+def cmd_escenas(a):
+    """Compuertas de las escenas a partir de `informes/escenas/medidas.json` (render/verificar_escenas.py, ≈ 6 min). `--medir` lo vuelve a generar."""
+    f = INFORMES / "escenas" / "medidas.json"
+    if a.medir or not f.exists():
+        r = subprocess.run([str(RENDER), str(EP / "render" / "verificar_escenas.py")], capture_output=True, text=True)
+        if r.returncode != 0:
+            raise RuntimeError("falló verificar_escenas.py: " + (r.stderr or r.stdout)[-600:])
+    M = json.loads(f.read_text())
+    v = dict(M["valores"])
+    v["color_masa_3_matices_medio"] = round(float(M["color"].get("masa_3_matices_medio", 0.0)), 3)
+    filas = compuertas("escenas", v)
+    tabla("ESCENAS (científicos, gráficos, composición; cuadro final con color v3)", filas)
+    return guardar("escenas", v, filas)
+
+
 def cmd_animacion(a):
     v = en_entorno(RENDER, "_animacion", a.base or "")
     filas = compuertas("animacion", v)
@@ -491,6 +525,7 @@ def main():
         return 0
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("escenas"); p.add_argument("--medir", action="store_true")
     p = sub.add_parser("voz"); p.add_argument("audio"); p.add_argument("--texto"); p.add_argument("--texto-lineas")
     p = sub.add_parser("tango"); p.add_argument("audio"); p.add_argument("--forma")
     p = sub.add_parser("mascota"); p.add_argument("imagenes", nargs="+"); p.add_argument("--roi-libro"); p.add_argument("--roi-canto"); p.add_argument("--textura")
@@ -499,7 +534,7 @@ def main():
     p = sub.add_parser("color"); p.add_argument("--video", nargs="*"); p.add_argument("--shots"); p.add_argument("--cada", type=float)
     sub.add_parser("todo")
     a = ap.parse_args()
-    r = dict(voz=cmd_voz, tango=cmd_tango, mascota=cmd_mascota, gato=cmd_gato, animacion=cmd_animacion, color=cmd_color, todo=cmd_todo)[a.cmd](a)
+    r = dict(voz=cmd_voz, tango=cmd_tango, mascota=cmd_mascota, gato=cmd_gato, animacion=cmd_animacion, escenas=cmd_escenas, color=cmd_color, todo=cmd_todo)[a.cmd](a)
     reps = r if isinstance(r, list) else [r]
     return 0 if all(x["ok"] for x in reps) else 1
 
