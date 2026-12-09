@@ -72,3 +72,8 @@
 * Etalonaje por composición (`render/color_script.py` v3) y libro de hojas apiladas (`render/personajes/mascota_3d.py`): código propio sobre Blender (GPL) y OpenCV/NumPy/Numba.
 ### Música
 * Tango v13: mismas muestras que la v12 (Splendid Grand Piano, Karoryfer Meatbass, VSCO-2-CE —CC0, con la percusión/güiro nueva— y GeneralUser GS por SoundFont); sin IA generativa de sonido.
+### Ronda 4
+* **Gato peludo (mascota nueva):** forma y colores tomados del dibujo del propio autor (permiso expreso), vectorizado con `vtracer` (visioncortex, MIT) y completado por código con skia-python (BSD); sin IA generativa de imágenes. Los memes son formas genéricas (hámster, shiba, capibara), sin personajes con marca registrada.
+* **Voz (herramientas de procesado y medición, no forman parte del audio):** Praat/Parselmouth (GPL-3.0), PyWorld (MIT), Pedalboard (GPL-3.0), librosa (ISC), faster-whisper/Whisper small (MIT/Apache-2.0 según sus fichas), SpeechBrain ECAPA (Apache-2.0), DNSMOS vía `speechmos` (MIT). La voz sigue siendo el clon de Chatterbox multilingüe (MIT) de la referencia del autor.
+* **Escenas:** verificador propio (residuo espectral de saliencia, contraste WCAG con máscaras de tinta locales) sobre OpenCV/NumPy.
+
