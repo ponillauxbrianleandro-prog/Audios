@@ -143,6 +143,14 @@ class Pipeline:
         c0, c1 = self._cam[k]
         u = _suave(t / max(pl["dur"], 1e-3))
         cam = {q: c0[q] * (1 - u) + c1[q] * u for q in ("cx", "cy", "z", "rot")}
+        if esc.get("globos"):
+            self._nuevo()                                           # (antes de importar `overlays`: añade biblioteca/ al sys.path y esconde el paquete `pintura`)
+        if self._lado_globo(pl) is not None:
+            # con el globo de un científico a la vista (abajo, junto a su busto) el dibujo se corre hacia arriba y la cámara se aleja un poco: el globo ocupa el tercio
+            # inferior y antes tapaba rótulos y partes del dibujo (esc 34a, 21…)
+            import hoja
+            cam["z"] = max(1.0, cam["z"] * 0.88)
+            cam["cy"] = cam["cy"] + 0.13 * hoja.PH / cam["z"]
         return L.frame(pl["t_rel"] + min(t, pl["dur"]), cam, self.W, self.H)
 
     def _crudo(self, pl, t):
@@ -206,6 +214,7 @@ class Pipeline:
 
     def final(self, i, t):
         pl = self.planos[i]
+        self._nuevo()            # siempre antes de importar `overlays` (añade biblioteca/ a sys.path y esconde el paquete `pintura`): un proceso que empezaba por un plano de infografía fallaba al pasar a un paisaje
         img = self._grande(self.base(i, t))
         # transición de entrada de escena
         j = self._previo(i)

@@ -385,8 +385,8 @@ class Lamina:
     def frame(self, t, cam, W=1280, H=720, tt=None):
         z = cam["z"]
         vw, vh = PW / z, PH / z
-        x0 = float(np.clip(cam["cx"] - vw / 2, -60, PW - vw + 60))
-        y0 = float(np.clip(cam["cy"] - vh / 2, -60, PH - vh + 60))
+        x0 = float(np.clip(cam["cx"] - vw / 2, 0, max(0.0, PW - vw)))                # la cámara no se sale de la página (antes ±60 px: el borde se replicaba y dejaba rayas)
+        y0 = float(np.clip(cam["cy"] - vh / 2, 0, max(0.0, PH - vh)))
         ox, oy = int(max(0, x0 - 30)), int(max(0, y0 - 30))
         ex, ey = int(min(PW, x0 + vw + 30)), int(min(PH, y0 + vh + 30))
         capa = Capa(ox, oy, ex - ox, ey - oy)
