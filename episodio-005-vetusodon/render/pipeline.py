@@ -225,6 +225,20 @@ class Pipeline:
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
         return L.frame(pl["t_rel"] + min(t, pl["dur"]), dict(cx=cx, cy=cy, z=z, rot=0.0), self.W, self.H)
 
+    def _lado_globo(self, pl):
+        """Lado ("izq"/"der") del busto de un globo de científico que se ve durante este plano, o None."""
+        esc = self.escenas[pl["esc"]]
+        ov = self._mod("overlays")
+        if not ov or not esc.get("globos"):
+            return None
+        n = len(esc["globos"])
+        for q, g in enumerate(esc["globos"]):
+            t0 = esc["dur"] * (0.30 + 0.30 * q / max(n, 1)) if esc["esc"] not in ("34a",) else esc["lineas"][4]["t"] + 5.0
+            if t0 <= pl["t_rel"] + pl["dur"] and pl["t_rel"] <= t0 + GLOBO_DUR:
+                base = g["quien"].split()[0] if g["tipo"] != "CITA" else "Abdala"
+                return ov.LADO.get(base, "der")
+        return None
+
     def _lugar_tarjeta(self, pl, w, h, marg, lado0):
         """(lado, fy) de la tarjeta para TODO el plano: la esquina donde menos veces queda sobre el animal (muestras a lo largo del plano). Se guarda por plano."""
         c = getattr(self, "_card_lugar", None)
@@ -233,7 +247,7 @@ class Pipeline:
         k = (pl["esc"], pl["k"])
         if k in c:
             return c[k]
-        res = (lado0, 0.30)
+        res = (lado0, 0.31)
         m = self._meta.get(k)
         if m is not None and k in self._shot:
             try:
@@ -251,7 +265,7 @@ class Pipeline:
                     wn, hn = w / OW, h / OH
                     best = None
                     for lad in ((1, -1) if mx < 0.5 else (-1, 1)):                          # a igualdad de choques gana el lado opuesto al animal
-                        for fyc in ((0.28, 0.70) if my > 0.5 else (0.70, 0.28)):
+                        for fyc in ((0.31, 0.69) if my > 0.5 else (0.69, 0.31)):
                             x0, x1 = ((1 - marg / OW - wn, 1 - marg / OW) if lad > 0 else (marg / OW, marg / OW + wn))
                             y0, y1 = fyc - hn / 2, fyc + hn / 2
                             n = sum(1 for a, b in pts if x0 - 0.08 < a < x1 + 0.08 and y0 - 0.06 < b < y1 + 0.06)
@@ -289,12 +303,17 @@ class Pipeline:
         # estará el animal durante todo el plano y eligiendo la esquina donde menos veces le queda encima (antes se recalculaba en cada cuadro y la tarjeta
         # brincaba cada vez que el animal cruzaba la mitad de la pantalla).
         h, w = card.shape[:2]
-        marg = 54
+        marg = 80                                                        # ≥ 4 % del ancho (antes 54 px = 2,8 %)
         lado, fy = self._lugar_tarjeta(pl, w, h, marg, (1 if int(pl["esc"][:2]) % 2 == 0 else -1))
+        gl = self._lado_globo(pl)
+        if gl is not None:                                               # con un globo de científico a la vista, la tarjeta va al lado opuesto del busto y arriba (no se tapan)
+            lado, fy = (1 if gl == "izq" else -1), min(fy, 0.31)
         u = _suave((t_esc - 0.25) / 0.40) * _suave((esc["dur"] - t_esc) / 0.30)
         cx = (OW - w / 2 - marg) if lado > 0 else (w / 2 + marg)
         cx += lado * (1 - u) * (w + 2 * marg)
         cy = OH * fy + 8 * np.sin(t_esc * 0.9)
+        if h < OH - 2 * 0.045 * OH:
+            cy = float(np.clip(cy, h / 2 + 0.045 * OH, OH - h / 2 - 0.045 * OH))      # margen vertical ≥ 4,5 % del alto
         ang = (-1.6 if lado > 0 else 1.6) * (0.4 + 0.6 * u)
         M = cv2.getRotationMatrix2D((w / 2, h / 2), ang, 1.0)
         M[0, 2] += cx - w / 2
@@ -314,6 +333,7 @@ class Pipeline:
         roi = out[y0:y1, x0:x1]
         roi = roi * (1 - 0.50 * sh[..., None])
         out[y0:y1, x0:x1] = roi * (1 - m_w[..., None]) + card_w * m_w[..., None]
+        self._ultima_tarjeta = dict(cx=float(cx), cy=float(cy), w=int(w), h=int(h), b=int(b), marg=int(marg), u=float(u))      # para verificar_escenas.py
         return out
 
     # ------------------------------------------------------------------ gag / globos

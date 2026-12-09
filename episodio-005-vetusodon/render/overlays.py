@@ -135,7 +135,7 @@ def globo(img, g, t, dur=4.4):
     bh, bw = bust.shape[:2]
     st = _sticker(bust, max(3, int(5 * k)))
     sh_, sw_ = st.shape[:2]
-    margen_x, margen_y = int(72 * k), int(66 * k)
+    margen_x, margen_y = int(80 * k), int(72 * k)                       # ≥ 4 % del ancho y 6,7 % del alto
     y_bust = int(H - margen_y - sh_ + (1 - vis) * (sh_ + margen_y))
     x_bust = margen_x if lado == "izq" else W - margen_x - sw_
     # sombra y busto
@@ -159,6 +159,7 @@ def globo(img, g, t, dur=4.4):
     gap = 16 * k
     gx = x_bust + sw_ + gap if lado == "izq" else x_bust - gap - bw_
     gy = (H - margen_y - 0.30 * sh_) - bh_
+    globals()["_ULTIMO"] = dict(bust=(x_bust, y_bust, sw_, sh_), globo=(gx, gy, bw_, bh_))          # para verificar_escenas.py
     anim = _ease(t / 0.30)
     surf = skia.Surface.MakeRaster(skia.ImageInfo.Make(int(bw_ + 80 * k), int(bh_ + 70 * k), skia.ColorType.kRGBA_8888_ColorType, skia.AlphaType.kUnpremul_AlphaType))
     c = surf.getCanvas()
