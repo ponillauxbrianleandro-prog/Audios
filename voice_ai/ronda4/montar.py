@@ -29,7 +29,8 @@ import ritmo_voz as RV  # noqa: E402
 
 SPS_OBJ = 7.0
 ALFA_DECL = 0.75                                      # fracción de la declinación de F0 de cada oración que se quita
-RITMO_MAX = 1.32
+RITMO_MAX = 1.45
+SORDO = 0.30                                          # reparto del acortamiento entre vocales y consonantes (voz_fx.manipular)
 PAUSA_MED, PAUSA_SIGMA, PAUSA_MIN, PAUSA_MAX = 0.22, 0.35, 0.10, 0.55
 NIVEL_OBJ_DB = -22.0                                  # nivel de habla de cada línea antes de la mezcla final (la mezcla final normaliza a −16 LUFS)
 
@@ -105,7 +106,7 @@ def montar_toma(wav, js, marcas, semilla=0, sps_obj=SPS_OBJ, con_grueso=True, in
         ritmo = float(np.clip(sps_obj * ef["ritmo"] / sps, 0.90, RITMO_MAX))
         perfil, pend, caida = FX.contorno_plan(s, sr, alfa=ALFA_DECL) if txt.rstrip()[-1:] in ".…" else (None, 0.0, 0.0)
         elev = float(np.clip(-0.4 - caida, 0.0, 3.0)) if caida < -1.0 else 0.0
-        z = FX.manipular(s, sr, ritmo=ritmo, elevacion=elev, tono=ef["tono"], deriva=0.03, semilla=semilla + k, perfil=perfil)
+        z = FX.manipular(s, sr, ritmo=ritmo, elevacion=elev, tono=ef["tono"], deriva=0.03, semilla=semilla + k, perfil=perfil, sordo=SORDO)
         out.append(z)
         fin_txt.append(txt.rstrip()[-1:])
         if info is not None:
@@ -140,7 +141,10 @@ def main():
     ap.add_argument("--lineas", default="")
     ap.add_argument("--sin-grueso", action="store_true")
     ap.add_argument("--sps", type=float, default=SPS_OBJ)
+    ap.add_argument("--sordo", type=float, default=SORDO)
+    ap.add_argument("--ritmo-max", type=float, default=RITMO_MAX)
     a = ap.parse_args()
+    globals().update(SORDO=a.sordo, RITMO_MAX=a.ritmo_max)
     cands, salida = Path(a.cands), Path(a.salida)
     salida.mkdir(parents=True, exist_ok=True)
     L = {l["id"]: l for l in GL.lineas()}

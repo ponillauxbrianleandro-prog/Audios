@@ -293,6 +293,18 @@ def medir_animacion(base=None):
     # entra caminando: el primer cuadro con el gato visible NO está a mitad de pantalla
     prim = next(ci for ci in cu if "bbox" in ci)
     v["entra_por_el_borde"] = bool(prim["bbox"][0] >= ev["W"] - 400)
+    # --- bucle de INICIO (si existe): sin audio, con alfa, 24 fps y empalme sin salto
+    ini = Path(str(base).replace("gag_gato", "inicio_gato") + ".webm")
+    if ini.exists():
+        pi = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,r_frame_rate:format=duration", "-of", "json", str(ini)], capture_output=True, text=True).stdout)
+        v["inicio_flujos_de_audio"] = [s["codec_type"] for s in pi["streams"]].count("audio")
+        v["inicio_duracion_s"] = round(float(pi["format"]["duration"]), 2)
+        rr = subprocess.run(["ffmpeg", "-v", "error", "-c:v", "libvpx-vp9", "-i", str(ini), "-pix_fmt", "rgba", "-f", "rawvideo", "-"], capture_output=True)
+        fr = np.frombuffer(rr.stdout, np.uint8).reshape(-1, ev["H"], ev["W"], 4)
+        dif = [float(np.abs(fr[i + 1].astype(int) - fr[i].astype(int)).mean()) for i in range(len(fr) - 1)]
+        costura = float(np.abs(fr[0].astype(int) - fr[-1].astype(int)).mean())
+        v["inicio_costura_sobre_max_paso"] = round(costura / max(max(dif), 1e-6), 2)
+        v["inicio_transparente_pct"] = round(float((fr[0][..., 3] == 0).mean() * 100), 1)
     return v
 
 

@@ -127,6 +127,34 @@
    "meta": "== True",
    "ok": true,
    "nota": "se va: sale de cuadro"
+  },
+  {
+   "nombre": "inicio_flujos_de_audio",
+   "valor": 0,
+   "meta": "== 0",
+   "ok": true,
+   "nota": "INICIO: sin audio"
+  },
+  {
+   "nombre": "inicio_duracion_s",
+   "valor": 8.0,
+   "meta": "rango (6.0, 12.0)",
+   "ok": true,
+   "nota": "INICIO: segundos de bucle"
+  },
+  {
+   "nombre": "inicio_costura_sobre_max_paso",
+   "valor": 0.89,
+   "meta": "<= 1.0",
+   "ok": true,
+   "nota": "INICIO: la costura último→primer cuadro no supera el mayor paso normal entre cuadros (empalma sin salto)"
+  },
+  {
+   "nombre": "inicio_transparente_pct",
+   "valor": 97.4,
+   "meta": ">= 90.0",
+   "ok": true,
+   "nota": "INICIO: tira inferior casi toda transparente (solo el gato)"
   }
  ],
  "valores": {
@@ -148,6 +176,10 @@
   "direccion_se_invierte": true,
   "ladridos": 3,
   "sale_de_cuadro": true,
-  "entra_por_el_borde": true
+  "entra_por_el_borde": true,
+  "inicio_flujos_de_audio": 0,
+  "inicio_duracion_s": 8.0,
+  "inicio_costura_sobre_max_paso": 0.89,
+  "inicio_transparente_pct": 97.4
  }
 }

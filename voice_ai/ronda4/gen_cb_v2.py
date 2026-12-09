@@ -27,7 +27,7 @@ RONDA2 = AQUI.parent / "ronda2"
 sys.path.insert(0, str(AQUI.parent))
 import guion_lineas as GL  # noqa: E402
 
-PARAMS = {"energia": (0.70, 0.40), "ironia": (0.60, 0.45), "ternura": (0.50, 0.50), "aparte": (0.55, 0.45), "rapido": (0.65, 0.40)}
+PARAMS = {"energia": (0.65, 0.30), "ironia": (0.58, 0.35), "ternura": (0.50, 0.40), "aparte": (0.52, 0.35), "rapido": (0.62, 0.30)}   # cfg bajo + final en coma: menor caída final y más arousal (pruebas A–D de la ronda 4)
 GAP = 0.30                      # silencio fijo entre oraciones dentro del .wav (el montaje lo rehace)
 MIN_PAL, MAX_PAL = 3, 38
 
@@ -65,12 +65,12 @@ def main():
     ap.add_argument("--refs", default="1")
     ap.add_argument("--lineas", required=True)
     ap.add_argument("--salida", required=True)
-    ap.add_argument("--exag", type=float, default=0.58)
-    ap.add_argument("--cfg", type=float, default=0.45)
+    ap.add_argument("--exag", type=float, default=0.55)
+    ap.add_argument("--cfg", type=float, default=0.30)
     ap.add_argument("--temp", type=float, default=0.75)
     ap.add_argument("--semillas", default="7")
     ap.add_argument("--hilos", type=int, default=3)
-    ap.add_argument("--final", default="punto", choices=["punto", "coma"], help="coma: la oración que acaba en «.» se pide con «,» (Chatterbox cierra con caída de −4…−9 st y cola crepitante; la coma la reduce)")
+    ap.add_argument("--final", default="coma", choices=["punto", "coma"], help="coma: la oración que acaba en «.» se pide con «,» (Chatterbox cierra con caída de −4…−9 st y cola crepitante; la coma la reduce)")
     ap.add_argument("--etiqueta", default="", help="sufijo del nombre de la toma (para no pisar tomas con otros parámetros)")
     a = ap.parse_args()
     torch.set_num_threads(a.hilos)

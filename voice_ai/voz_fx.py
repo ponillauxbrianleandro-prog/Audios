@@ -108,9 +108,11 @@ def nivelar(trozos, sr, tope_db=3.0):
     return [(t * 10 ** (np.clip(objetivo - n, -tope_db, tope_db) / 20)).astype(np.float32) for t, n in zip(trozos, niv)]
 
 
-def manipular(y, sr, ritmo=1.0, elevacion=0.0, tono=0.0, deriva=0.03, semilla=0, ventana_final=0.35, perfil=None):
+def manipular(y, sr, ritmo=1.0, elevacion=0.0, tono=0.0, deriva=0.03, semilla=0, ventana_final=0.35, perfil=None, sordo=0.0):
     """PSOLA de Praat. ritmo > 1 = más rápido. elevacion: st que se SUMAN suavemente en los últimos `ventana_final` s (contrarresta la caída final). tono: st constantes.
-    perfil: función t(s, tiempo de la toma) → st que se suman (p. ej. quitar la declinación de la oración: ver contorno_plan)."""
+    perfil: función t(s, tiempo de la toma) → st que se suman (p. ej. quitar la declinación de la oración: ver contorno_plan).
+    sordo (0–1): reparto del acortamiento. 0 = parejo (como acelerar una cinta); 0,3 = los tramos SORDOS (consonantes, silencios) se acortan solo el 30 % de lo que se acorta el
+    resto y las vocales compensan: así acelera la gente de verdad (vocales cortas, consonantes casi intactas) y hace falta menos estirado parejo para llegar al mismo ritmo."""
     import parselmouth
     from parselmouth.praat import call
     snd = parselmouth.Sound(y.astype(np.float64), sr)
@@ -121,9 +123,25 @@ def manipular(y, sr, ritmo=1.0, elevacion=0.0, tono=0.0, deriva=0.03, semilla=0,
         puntos = np.arange(0.0, dur + 0.5, 0.5)
         paseo = np.convolve(rng.randn(len(puntos) + 4), np.ones(3) / 3, "same")[2:-2][: len(puntos)]
         dt = call("Create DurationTier", "d", 0, dur)
-        for tp, w in zip(puntos, paseo):
-            f_dur = 1.0 / max(0.5, ritmo * (1 + deriva * float(np.clip(w, -1.5, 1.5))))
-            call(dt, "Add point", min(tp, dur), f_dur)
+        if sordo > 1e-3 and ritmo > 1.02:
+            pit = snd.to_pitch(0.01, 65, 300)
+            f0 = pit.selected_array["frequency"]
+            tt = pit.xs()
+            vv = (f0 > 0).astype(float)
+            k = np.ones(5) / 5.0                                               # 50 ms: sin saltos entre sonoro y sordo
+            vv = np.convolve(vv, k, "same")
+            tv, tu = float(vv.sum()) * 0.01, float((1 - vv).sum()) * 0.01
+            ru = 1.0 + sordo * (ritmo - 1.0)
+            resto = dur / ritmo - tu / ru
+            rv = tv / resto if resto > 0.2 * tv else ritmo
+            rate = vv * rv + (1 - vv) * ru
+            for tp, r_ in zip(tt, rate):
+                w = float(np.interp(tp, puntos, paseo))
+                call(dt, "Add point", min(float(tp), dur), 1.0 / max(0.5, r_ * (1 + deriva * float(np.clip(w, -1.5, 1.5)))))
+        else:
+            for tp, w in zip(puntos, paseo):
+                f_dur = 1.0 / max(0.5, ritmo * (1 + deriva * float(np.clip(w, -1.5, 1.5))))
+                call(dt, "Add point", min(tp, dur), f_dur)
         call([dt, man], "Replace duration tier")
     if abs(elevacion) > 1e-3 or abs(tono) > 1e-3 or perfil is not None:
         pt = call(man, "Extract pitch tier")

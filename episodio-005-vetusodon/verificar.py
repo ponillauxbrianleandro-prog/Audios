@@ -110,6 +110,10 @@ METAS = dict(
         "direccion_se_invierte": ("==", True, "da media vuelta: mira a la izquierda al caer y a la derecha (hacia el botón) al ladrar"),
         "ladridos": (">=", 3, "ladra varias veces: boca abierta + «¡GUAU!»"),
         "sale_de_cuadro": ("==", True, "se va: sale de cuadro"),
+        "inicio_flujos_de_audio": ("==", 0, "INICIO: sin audio"),
+        "inicio_duracion_s": ("rango", (6.0, 12.0), "INICIO: segundos de bucle"),
+        "inicio_costura_sobre_max_paso": ("<=", 1.0, "INICIO: la costura último→primer cuadro no supera el mayor paso normal entre cuadros (empalma sin salto)"),
+        "inicio_transparente_pct": (">=", 90.0, "INICIO: tira inferior casi toda transparente (solo el gato)"),
     },
 )
 
