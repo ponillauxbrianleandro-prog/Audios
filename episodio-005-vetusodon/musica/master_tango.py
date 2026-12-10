@@ -129,8 +129,8 @@ def activo_lufs(x):
     return D.lufs(x.astype(np.float64), SR)
 
 
-def mezclar(carpeta, ir, ajuste_hf=None, lufs=-18.5, techo=-1.5):
-    n = 0
+def preparar_partes(carpeta):
+    """Cadena + panorama + nivel «tocando» de cada parte de PARTES → {parte: (señal estéreo, envío a sala en dB, LUFS antes, ganancia dB)}. (La usan mezclar y la mezcla del documental.)"""
     stems = {}
     for parte, (capas, pan, efx, objetivo, envio) in PARTES.items():
         try:
@@ -148,7 +148,12 @@ def mezclar(carpeta, ir, ajuste_hf=None, lufs=-18.5, techo=-1.5):
         g = objetivo - lu
         y *= 10 ** (g / 20)
         stems[parte] = (y, envio, lu, g)
-        n = max(n, len(y))
+    return stems
+
+
+def mezclar(carpeta, ir, ajuste_hf=None, lufs=-18.5, techo=-1.5):
+    stems = preparar_partes(carpeta)
+    n = max(len(v[0]) for v in stems.values())
     seco = np.zeros((n, 2), np.float32)
     sala_in = np.zeros((n, 2), np.float32)
     for parte, (y, envio, lu, g) in stems.items():

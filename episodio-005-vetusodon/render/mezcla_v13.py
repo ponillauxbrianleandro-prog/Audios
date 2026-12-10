@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 import pyloudnorm as pyln
 import soundfile as sf
-from pedalboard import Compressor, HighpassFilter, Limiter, LowpassFilter, LowShelfFilter, Pedalboard, PeakFilter, Reverb
+from pedalboard import Compressor, HighpassFilter, HighShelfFilter, Limiter, LowpassFilter, LowShelfFilter, Pedalboard, PeakFilter, Reverb
 from scipy import signal
 
 AQUI = Path(__file__).resolve().parent
@@ -41,9 +41,13 @@ import tiempos_v4 as TV  # noqa: E402
 
 SR = 48000
 NAR = TV.NAR / "linea"                                                              # narracion_v7 si está completa (ronda 4), si no narracion_v6
-WAV_TANGO = EP / "musica" / "wav_v11"
-FORMA = json.loads((EP / "musica" / "forma.json").read_text())
-GANANCIA_DB = {"bandoneon": 0.0, "bajo": -4.0, "piano": -9.0, "cuerdas": -9.0, "perc": -6.0}      # cada stem de tango_v11 viene a −22 dBFS RMS (perc: pico −10 dBFS)
+STEMS_V13 = EP / "musica" / "stems_v13"                                              # tango v13 (134 BPM, registro grave, percusión real): stems por instrumento
+CACHE_V13 = EP / "video" / "cache" / "v5" / "audio" / "tango_v13_grupos"
+FORMA = json.loads((EP / "musica" / "forma.json").read_text())                      # solo se usa «niveles»: qué grupos suenan en cada nivel de tensión 0..3
+FORMA13 = json.loads((STEMS_V13 / "forma_v13.json").read_text())
+GRUPOS_V13 = {"bandoneon": ("bn_lead", "bn_marc"), "bajo": ("bajo_pizz", "bajo_arco"), "piano": ("piano",),
+              "cuerdas": ("violines", "violines_spic", "cellos", "violin_solo"), "perc": ("perc",)}
+GANANCIA_DB = {"bandoneon": 0.0, "bajo": 0.0, "piano": 0.0, "cuerdas": 0.0, "perc": 0.0}      # el balance entre instrumentos ya viene del master (LUFS «tocando» de cada parte)
 MUS_BAJO_VOZ_DB = -16.0                                                              # música − voz (RMS) mientras se habla
 AMB_EXTRA_DB, FOLEY_EXTRA_DB = 14.0, 9.0
 LUFS_FINAL = -16.0
@@ -531,19 +535,48 @@ def control_voz(voz, paso=0.05):
     return np.arange(m) * paso + paso / 2, out
 
 
+def grupos_tango_v13():
+    """Los 5 grupos del tango v13 ya procesados como en master_tango (cadena por instrumento, panorama, nivel «tocando», sala por convolución, contraste por sección),
+    a 48 kHz y en caché (WAV float) para no repetir el cálculo (≈ 2 min)."""
+    CACHE_V13.mkdir(parents=True, exist_ok=True)
+    if all((CACHE_V13 / f"{g}.wav").exists() for g in GRUPOS_V13):
+        return {g: sf.read(CACHE_V13 / f"{g}.wav", dtype="float32", always_2d=True)[0] for g in GRUPOS_V13}
+    sys.path.insert(0, str(EP / "musica"))
+    import master_tango as MT  # noqa: E402
+    from pedalboard import Convolution
+    partes = MT.preparar_partes(str(STEMS_V13))
+    n = max(len(v[0]) for v in partes.values()) + int(1.2 * MT.SR)
+    env = MT.envolvente_secciones(str(STEMS_V13), n)[:, None]
+    out = {}
+    for g, miembros in GRUPOS_V13.items():
+        seco = np.zeros((n, 2), np.float32)
+        sala = np.zeros((n, 2), np.float32)
+        for m in miembros:
+            if m not in partes:
+                continue
+            y, envio, _, _ = partes[m]
+            seco[:len(y)] += y
+            sala[:len(y)] += y * 10 ** (envio / 20)
+        conv = Pedalboard([Convolution(str(EP / "musica" / "ir_sala.wav"), mix=1.0), HighpassFilter(180), LowpassFilter(5200)])
+        hum = conv(sala.T, MT.SR).T[:n] * 0.9
+        y = (seco + hum) * env
+        y = rs(y, MT.SR)
+        sf.write(CACHE_V13 / f"{g}.wav", y, SR, subtype="FLOAT")
+        out[g] = y
+        print(f"  grupo {g}: {len(y) / SR:.1f} s", flush=True)
+    return out
+
+
 def capa_musica(E, N, voz):
-    stems = {}
-    for p in ("bandoneon", "bajo", "piano", "cuerdas", "perc"):
-        y, sr = sf.read(WAV_TANGO / f"{p}.wav", dtype="float32", always_2d=True)
-        stems[p] = rs(y, sr) * db(GANANCIA_DB[p])
-    L = len(stems["bajo"])
-    comp = FORMA["compas"]
-    L_bucle = min(int(round(256 * comp * SR)), L)                              # 16 secciones × 16 compases
-    xf = int(1.2 * SR)
-    P_ = L_bucle - xf
+    grupos = grupos_tango_v13()
+    stems = {p: y * db(GANANCIA_DB[p]) for p, y in grupos.items()}
+    comp = 240.0 / FORMA13["bpm"]                                              # compás de 4 tiempos
+    P_ = int(round(FORMA13["compases"] * comp * SR))                            # 132 compases = periodo del bucle (alineado al compás)
+    xf = min(int(1.2 * SR), min(len(y) for y in stems.values()) - P_)
+    assert xf > int(0.4 * SR), "los stems no tienen cola suficiente para el bucle"
     w_ = np.linspace(0, np.pi / 2, xf, dtype=np.float32)[:, None]
-    for p in list(stems):                                                      # bucle sin costura: el final se funde dentro del comienzo
-        s_ = stems[p][:L_bucle]
+    for p in list(stems):                                                      # bucle sin costura: la cola del final (sala) se funde dentro del comienzo
+        s_ = stems[p]
         t_ = s_[:P_].copy()
         t_[:xf] = s_[:xf] * np.sin(w_) + s_[P_:P_ + xf] * np.cos(w_)
         stems[p] = t_
@@ -581,8 +614,8 @@ def capa_musica(E, N, voz):
             seg += s_[pos] * g[:, None]
         gg = db(np.interp(idx / SR, tc, gdb) - 14.0 * np.interp(idx / SR, tc, duck)).astype(np.float32)
         mus[b0:b1] = seg * gg[:, None]
-    cad = Pedalboard([HighpassFilter(55), LowShelfFilter(180, 1.5, 0.7), PeakFilter(2400, -2.0, 0.7), LowpassFilter(11000),
-                      Compressor(threshold_db=-22, ratio=2.0, attack_ms=25, release_ms=250), Reverb(room_size=0.32, damping=0.6, wet_level=0.14, dry_level=0.86, width=1.0)])
+    cad = Pedalboard([HighpassFilter(45), HighShelfFilter(3500, -2.0, 0.7), LowpassFilter(9000),                       # sala y estante de agudos ya vienen del master del tango v13
+                      Compressor(threshold_db=-24, ratio=1.8, attack_ms=28, release_ms=240)])
     mus = cad(mus.T.copy(), SR).T
     return mus
 
