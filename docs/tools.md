@@ -19,6 +19,9 @@ Policy: **no AI image generators** (they look generic), no downloaded 3D models,
 
 **Engine (`engine/`)**: `forms/sculpt.py` (2.5D oriented-ellipsoid z-buffer: add / carve / bump strokes, normals, AO, cast shadow), `forms/{human,body,hair,animal}.py`, `strands.py` (clumps/strands, Kajiya-Kay, OKLab ramps), `fur.py` (coat recipes, gradient by clump), `materials.py` (skin/fur/eye shading, aurora irises, tone-map), `facets.py` (polygonal variant), `compare.py` (silhouette gates, ledger, flatness, overlay sheets), `vicecity.py` (dusk skyline with relief facades, palms, road). Legacy channel modules (`light.py`, `stylize.py`, `paintenv.py`, `backdrops.py`) are still used by ep001.
 
+### What is actually in the render path
+See `docs/pipeline_map.md` (tool -> pass -> proof, plus the honest list of installed-but-unused tools). In ep003: numba (own mesh rasteriser/shader), OpenCV (DoF/bloom/xphoto oil), G'MIC (anisotropic smoothing), libmypaint through `tools/mypaint_shim.c` + `engine/brush.py` (real brush strokes), skia (type), open_clip (style gate).
+
 ## Seeing images and video
 
 | Tool | Use |
