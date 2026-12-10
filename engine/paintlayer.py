@@ -265,6 +265,27 @@ def grade_cat(img, cat_cov, amount=0.62, src=CAT_L_SRC, dst=CAT_L_DST):
 
 
 
+def env_knee(img, depth, knee=0.80, slope=0.40):
+    """Soft highlight knee on the environment (geometry pixels only, not the sky): OKLab L above `knee` is compressed, so a sunlit/lit plane never reads as a white hole."""
+    from .palette_albion import lin_to_lch, gamut_clip
+    sel = (depth < 1e5)
+    L0 = None
+    lin = np.where(img <= 0.04045, img / 12.92, ((img + 0.055) / 1.055) ** 2.4).astype(np.float32)
+    sub = sel & (lin.mean(-1) > 0.45)                         # cheap pre-selection: only candidate bright pixels go through OKLab
+    if not sub.any():
+        return img
+    L, C, h = lin_to_lch(lin[sub])
+    hot = L > knee
+    if not hot.any():
+        return img
+    L2 = np.where(hot, knee + (L - knee) * slope, L)
+    lin2 = gamut_clip(L2, C, h)
+    srgb = np.where(lin2 <= 0.0031308, lin2 * 12.92, 1.055 * np.maximum(lin2, 0) ** (1 / 2.4) - 0.055).astype(np.float32)
+    out = img.copy()
+    out[sub] = np.where(hot[:, None], srgb, img[sub])
+    return out
+
+
 # ----------------------------------------------------------------------------- 5. grain
 _GRAIN = {}
 

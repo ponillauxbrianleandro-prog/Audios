@@ -156,6 +156,7 @@ def paint_layer(srgb, cm, dep, st, aux, q, f):
     """Round-3 paint layer (engine/paintlayer.py): flat painted planes, surface-anchored brush strokes, clean shadow shapes, soft silhouette, static grain."""
     cam = aux["cam"]
     sc, sk = seeds(aux)
+    srgb = PL.env_knee(srgb, dep)
     out = PL.flatten(srgb, cm, q)
     k = np.ones((int(10 * q) | 1,) * 2, np.uint8)
     k2 = np.ones((int(4 * q) | 1,) * 2, np.uint8)

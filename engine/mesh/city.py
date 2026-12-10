@@ -75,7 +75,7 @@ def facade(x_face, sx, z0, z1, H, rng, wall, fh=380.0, bw=330.0, ground_h=520.0,
         lit = rng.random(n) < (0.12 if ground else glow_p)
         gc = np.where(lit[:, None], np.where(((rng.random(n) < 0.35) & (not ground))[:, None], warm[None] * 0.9, cool[None] * (0.6 if ground else 0.9)), glass_dark[None]).astype(np.float32)
         em = np.where(lit, 1.0, 0.0).astype(np.float32)
-        Q(v(xb, wy0, zl), v(xb, wy0, zr), v(xb, wy1, zr), v(xb, wy1, zl), gc, mat=PT.GLASS, em=np.tile(em * 0.9, 1))
+        Q(v(xb, wy0, zl), v(xb, wy0, zr), v(xb, wy1, zr), v(xb, wy1, zl), gc, mat=PT.GLASS, em=np.tile(em * (0.38 if simple else 0.9), 1))      # Albion-clean: lit windows glow softly, they never blow out to white
         if simple:                                          # Albion-clean: big plain planes, no sill/lintel trim
             continue
         # trim: protruding sill slab + lintel
