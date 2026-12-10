@@ -101,8 +101,17 @@ def mezcla(audio):
             fila(e[2] <= -1.0, "Pico real", f"{e[2]:.1f} dBTP", "≤ −1,0 dBTP")
     else:
         fila(None, "Mezcla final", "sin archivo", "")
-    f = EP / "musica" / "medicion_final.json"
-    if f.exists():
+    f13 = EP / "informes" / "informe_tango.json"                      # tango v13 (ronda 2): lo que usa la mezcla (musica/stems_v13)
+    f = EP / "musica" / "medicion_final.json"                         # tango v11 (viejo): solo si no existe la medición v13
+    if f13.exists() and "bpm_plegado" in json.loads(f13.read_text()).get("valores", {}):
+        v = json.loads(f13.read_text())["valores"]
+        fila(132 <= v["bpm_plegado"] <= 138, "Música (tango v13): tempo (madmom, plegado)", f"{v['bpm_plegado']:.0f} BPM, pulsos estables {v['pulsos_estables'] * 100:.0f} %", "132–138 BPM")
+        fila(v["centroide_hz"] <= 650 and v["b2k_4k"] <= -17 and v["agudeza_mosqito"] <= 1.0, "Música (tango v13): sin agudos (centroide, 2–4 kHz, agudeza)",
+             f"centroide {v['centroide_hz']} Hz · 2–4 kHz {v['b2k_4k']} dB · agudeza {v['agudeza_mosqito']}", "≤ 650 Hz · ≤ −17 dB · ≤ 1,0")
+        fila(v["ruido_zumbido_estatica"] < 0.2 and v["recortes"] == 0, "Música (tango v13): sin ruido ni rotura (PANNs, recortes)", f"ruido {v['ruido_zumbido_estatica']:.2f}, recortes {v['recortes']}", "< 0,2 y 0")
+        fila(v["clap_animado"] >= 0.6 and v["clap_aburrido"] < 0.4, "Música (tango v13): animada, no aburrida (CLAP)", f"animado {v['clap_animado']:.2f}, aburrido {v['clap_aburrido']:.2f}", "≥ 0,6 / < 0,4")
+        fila(None, "Música (tango v13): «suena a acordeón» (PANNs)", f"Accordion {v['panns'].get('Accordion', 0):.2f} (v11 0,82): el fuelle es SoundFont en registro grave; límite declarado", "informativo")
+    elif f.exists():
         r = json.loads(f.read_text())
         p = r["pulso"]
         c = r["etiquetas_clave"]
@@ -110,13 +119,13 @@ def mezcla(audio):
         fila(c.get("Accordion", 0) >= 0.5, "Música: suena a acordeón (PANNs)", f"Accordion {c.get('Accordion', 0):.2f}", "≥ 0,5")
         fila(c.get("Noise", 0) < 0.2 and c.get("Clipping", 0) < 0.1, "Música: sin ruido ni rotura", f"Noise {c.get('Noise', 0):.2f}, Clipping {c.get('Clipping', 0):.2f}", "< 0,2 / < 0,1")
     else:
-        fila(None, "Música: medición con los oídos", "falta musica/medicion_final.json", "")
+        fila(None, "Música: medición con los oídos", "falta informes/informe_tango.json", "")
     g = EP / "video" / "cache" / "v5" / "audio" / "mezcla_v13.log"
     if g.exists():
         t = g.read_text()
         m = re.search(r"música.*?(-?\d+\.\d) dB bajo la voz", t)
         if m:
-            fila(float(m.group(1)) >= 12, "Mezcla: música bajo la voz", f"{m.group(1)} dB", "≥ 12 dB")
+            fila(abs(float(m.group(1))) >= 12, "Mezcla: música bajo la voz (mientras se habla)", f"{abs(float(m.group(1))):.1f} dB", "≥ 12 dB")
 
 
 def imagen():

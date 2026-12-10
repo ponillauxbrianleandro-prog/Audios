@@ -112,6 +112,8 @@ Master (sin saturación): pasa-bajos 4,2–6,2 kHz por instrumento, pico −2,5/
 
 **Gato peludo 2D** (`.venv_render`: skia-python, OpenCV, Pillow; `vtracer` para vectorizar el busto del dibujo del autor): `render/personajes/gato_peludo.py` (rig, pelaje procedural con semilla fija, 6 estilos), `render/gag_gato.py` (animación), `verificar_gato.py` + `verificar.py gato` / `verificar.py animacion` (compuertas). Paleta medida con k-means en OKLab del dibujo del autor y de `portada_color.jpg`; el «3» es el contorno vectorizado del «3» del autor (correlación 0,946 con el original).
 
+**Armado final de la ronda 4** (`.venv_render`): `render/mezcla_v13.py` ahora mezcla el **tango v13** (`musica/stems_v13`, vía `musica/master_tango.py::preparar_partes`; bucle de 132 compases) con la **voz v7**; `render/verificar_entrega_v3.py` lee la medición del tango v13 (`informes/informe_tango.json`), `render/critico_visual.json` y `video/cache/v5/validacion_color.json`, que hay que refrescar antes de `--escribir` (`critico_visual.py --json render/critico_visual.json`, `validar_color.py`). `py7zr` (LGPL-2.1+, solo para extraer paquetes `.7z` de OpenGameArt con `sfx/bajar_cc0.py`; se instala con `pip install --target`, no forma parte de la entrega).
+
 ## Lo que no está o no se pudo
 
 - Sin GPU. **Actualizado en v12:** VSCO-2-CE, Splendid Grand Piano y Karoryfer Meatbass sí se obtuvieron (por `git clone`); VCSL no se usó. **No hay bandoneón/acordeón libre en SFZ**: el fuelle sigue saliendo de SoundFonts (no es un instrumento grabado en estudio). La IR de la sala es sintética.
