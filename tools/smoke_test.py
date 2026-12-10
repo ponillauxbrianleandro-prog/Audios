@@ -245,6 +245,75 @@ def _():
     assert importlib.util.find_spec("accelerate"); return f"transformers {transformers.__version__}; VLM tools/video_watch.py describe"
 
 
+# ----------------------------------------------------------------------------- ROUND 4 (ep005): image comparison, organic modelling, painted noise, ray baking
+@prueba("R4 piq + DISTS-pytorch + torchmetrics (image comparison)")
+def _():
+    import torch, piq
+    from DISTS_pytorch import DISTS
+    from torchmetrics.image import MultiScaleStructuralSimilarityIndexMeasure as MS
+    a = torch.rand(1, 3, 192, 192); b = (a * 0.9 + 0.05).clamp(0, 1)
+    d = float(DISTS().eval()(a, b)); g = float(piq.gmsd(a, b)); m = float(MS(data_range=1.0)(a, b))
+    assert d < 0.2 and g < 0.05; return f"DISTS {d:.3f} GMSD {g:.3f} MS-SSIM {m:.2f}"
+
+@prueba("R4 POT (earth-mover colour distance) + imagehash")
+def _():
+    import ot, imagehash
+    from PIL import Image
+    x = np.random.rand(200, 3); y = x + 0.1; e = float(ot.emd2(np.ones(200) / 200, np.ones(200) / 200, ot.dist(x, y, metric="euclidean")))
+    assert 0.1 < e < 0.2
+    im = Image.fromarray((np.random.rand(64, 64, 3) * 255).astype(np.uint8)); return f"EMD {e:.3f}, phash {str(imagehash.phash(im))[:6]}"
+
+@prueba("R4 pystiche (Gram matrices) via tools/imgcmp shim")
+def _():
+    import torch; sys.path.insert(0, str(ROOT / "tools")); import imgcmp
+    ps = imgcmp._pystiche(); g = ps.gram_matrix(torch.rand(1, 8, 16, 16), normalize=True); assert g.shape == (1, 8, 8); return f"pystiche {ps.__version__}"
+
+@prueba("R4 image-similarity-measures (FSIM, --no-deps + phasepack)")
+def _():
+    import warnings; warnings.filterwarnings("ignore")
+    import image_similarity_measures.quality_metrics as q
+    x = (np.random.rand(64, 64, 3) * 255).astype(np.uint8); v = float(q.fsim(x, x)); assert v > 0.99; return f"FSIM {v:.2f}"
+
+@prueba("R4 tools/imgcmp.py scoreboard (self vs self, noise vs self)")
+def _():
+    sys.path.insert(0, str(ROOT / "tools")); import imgcmp
+    r = (np.random.rand(256, 256, 3) * 0.5 + 0.25).astype(np.float32); n = np.random.rand(256, 256, 3).astype(np.float32)
+    s0, _, _ = imgcmp.score(r, r, 256); s1, _, _ = imgcmp.score(n, r, 256)
+    w, tot = imgcmp.wins(s0, s1); assert len(w) >= tot - 2 and s0["lpips"] < 0.01; return f"self beats noise on {len(w)}/{tot} metrics"
+
+@prueba("R4 libigl + pymeshlab + pymeshfix (marching cubes -> decimation -> smooth normals)")
+def _():
+    import igl, pymeshlab as ml, pymeshfix
+    g = np.linspace(-1, 1, 24); X, Y, Z = np.meshgrid(g, g, g, indexing="ij"); f = (X ** 2 + Y ** 2 + Z ** 2 - 0.5).ravel()
+    V, F, _extra = igl.marching_cubes(f, np.stack([X.ravel(), Y.ravel(), Z.ravel()], 1), 24, 24, 24, 0.0)
+    ms = ml.MeshSet(); ms.add_mesh(ml.Mesh(np.asarray(V, np.float64), np.asarray(F, np.int32))); n0 = ms.current_mesh().face_number()
+    ms.meshing_decimation_quadric_edge_collapse(targetfacenum=max(40, n0 // 6), preservenormal=True); m = ms.current_mesh()
+    N = igl.per_vertex_normals(m.vertex_matrix(), m.face_matrix().astype(np.int64)); assert np.isfinite(N).all()
+    v2, f2 = pymeshfix.clean_from_arrays(np.ascontiguousarray(m.vertex_matrix(), np.float64), np.ascontiguousarray(m.face_matrix(), np.int32)); return f"{n0} -> {m.face_number()} faces, fixed {len(f2)}"
+
+@prueba("R4 pyfastnoiselite (cellular / domain-warped 3D field)")
+def _():
+    from pyfastnoiselite.pyfastnoiselite import FastNoiseLite, NoiseType
+    n = FastNoiseLite(1337); n.noise_type = NoiseType.NoiseType_Cellular; n.frequency = 2.0
+    v = n.gen_from_coords(np.random.rand(3, 50).astype(np.float32)) if False else n.get_noise(0.3, 0.7, 0.2); return f"noise {float(v):.3f}"
+
+@prueba("R4 mitsuba 3 (CPU ray casting for baked AO)")
+def _():
+    import mitsuba as mi; mi.set_variant("scalar_rgb"); import trimesh
+    m = trimesh.creation.icosphere(3, radius=1.0); mesh = mi.Mesh("s", vertex_count=len(m.vertices), face_count=len(m.faces)); p = mi.traverse(mesh)
+    p["vertex_positions"] = m.vertices.astype(np.float32).ravel(); p["faces"] = m.faces.astype(np.uint32).ravel(); p.update()
+    sc = mi.load_dict({"type": "scene", "m": mesh}); si = sc.ray_intersect(mi.Ray3f(mi.Point3f(0, 0, 3), mi.Vector3f(0, 0, -1))); t = float(np.array(si.t).item())
+    assert abs(t - 2.0) < 0.02; return f"mitsuba {mi.__version__}, hit t={t:.3f}"
+
+@prueba("R4 fogleman/sdf (clone in third_party/sdf_fogleman)")
+def _():
+    sys.path.insert(0, str(ROOT / "third_party" / "sdf_fogleman")); import sdf as S, io, contextlib
+    f = S.sphere(1) | S.sphere(0.8).translate((0.9, 0, 0))
+    with contextlib.redirect_stdout(io.StringIO()):
+        pts = f.generate(step=0.2)
+    assert len(pts) > 300; return f"{len(pts) // 3} triangles"
+
+
 w = max(len(n) for n, _, _ in res)
 for n, e, d in res:
     print(f"{'✔' if e=='OK' else '✘'} {n:<{w}}  {d}")

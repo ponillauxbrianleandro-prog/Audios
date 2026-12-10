@@ -15,7 +15,10 @@ Canonical working branch: `ccr-4599e90d-nweddx` (everything reusable lives here)
 10. Shorts: 9:16, 1080×1920, 30 fps, very dynamic cuts. Silent pieces get music from the owner.
 11. Never bypass network blocks: ask the owner to allow hosts instead.
 
-## Style target and delivery gate (round 3 supersedes round 2: clean pastel Albion, see `docs/brief.md` §10)
+## Round 4 (CURRENT, `docs/brief.md` §11): ep004 REJECTED, ep005 = the real Albion look
+"Round 4. ep004 is rejected. Install the tools first (incl. an image-comparison tool), then redo the video so it genuinely matches the Albion image: real cat anatomy, big smooth planes with hard creases, wide layered fur plates, strong value range, hand-painted gradients, poster palette. No more betas." Step 1 = tools (`tools/imgcmp.py` scoreboard, `requirements-art4.txt`, smoke tests "R4 ..."), step 2 = video. Judge every change in the reference's own pose/camera with `python tools/imgcmp.py CAND.png --baseline ...` + a side-by-side sheet; measured reference band **includes darks** (L p5 0.14, p50 0.47, p95 0.78).
+
+## Style target and delivery gate (round 3, history: clean pastel Albion, see `docs/brief.md` §10)
 Round 3 (current): ep004 = Albion look, CLEAN + PASTEL + painted (not glassy), <= 70 big tufts, no bloom/spec/DoF/noise, mesh only as hidden depth guide, script never says "by code". Measured pastel band from `refs/albion/albion_cat.jpg`.
 
 ### Round 2 (history)

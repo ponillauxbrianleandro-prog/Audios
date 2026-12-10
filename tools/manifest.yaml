@@ -23,6 +23,22 @@ art_round3:   # ROUND 3 (Albion-clean, ep004): each tool does real work in the r
   - {name: PyMaxflow, source: "PyPI (pmneila/PyMaxflow)", use: "graph-cut lit/shade labelling -> large clean painted shadow shapes (engine/paintlayer.shade_shapes)", test: "smoke: R3 PyMaxflow"}
   - {name: colorgram.py, source: "PyPI (obskyr/colorgram.py)", use: "dominant colours of the owner's Albion image -> engine/albion_stats.json and the pastel grade", test: "smoke: R3 colorgram"}
   - {name: "transformers + SmolVLM2", source: "PyPI + Hugging Face", use: "see videos (tools/video_watch.py describe/watch)", test: "smoke: R3 transformers"}
+art_round4:   # ROUND 4 (ep005): image comparison loop + organic modelling + painted noise + ray baking; proof = docs/pipeline_map.md
+  - {name: "tools/imgcmp.py", source: ours (wraps the GitHub tools below)", use: "scoreboard vs the Albion image: LPIPS, DISTS, CLIP, MS-SSIM(edges), GMSD, Gram, EMD colour/value, phash (+FSIM); side-by-side/edge/dL sheet", test: "smoke: R4 tools/imgcmp.py"}
+  - {name: piq, source: "PyPI (photosynthesis-team/piq)", use: "MS-SSIM on edge maps and GMSD inside imgcmp", test: "smoke: R4 piq..."}
+  - {name: DISTS-pytorch, source: "PyPI (dingkeyan93/DISTS)", use: "structure+texture perceptual distance inside imgcmp", test: "smoke: R4 piq..."}
+  - {name: torchmetrics, source: "PyPI (Lightning-AI/torchmetrics)", use: "MS-SSIM cross-check", test: "smoke: R4 piq..."}
+  - {name: POT, source: "PyPI (PythonOT/POT)", use: "earth-mover distance of the OKLab colour cloud (palette match) in imgcmp", test: "smoke: R4 POT"}
+  - {name: pystiche, source: "PyPI (pystiche/pystiche)", use: "Gram-matrix style distance of VGG16 features (needs a model_urls shim for current torchvision, in imgcmp._pystiche)", test: "smoke: R4 pystiche"}
+  - {name: imagehash, source: "PyPI (JohannesBuchner/imagehash)", use: "perceptual-hash distance", test: "smoke: R4 POT..."}
+  - {name: image-similarity-measures, source: "PyPI (up42/image-similarity-measures)", use: "FSIM (--slow); installed --no-deps + phasepack (its scikit-image==0.20 pin has no py3.13 wheel)", test: "smoke: R4 image-similarity-measures"}
+  - {name: "fogleman/sdf", source: "GitHub clone third_party/sdf_fogleman (PyPI 'sdf' is another package)", use: "signed-distance anatomy of cat v4 (smooth unions) -> marching cubes", test: "smoke: R4 fogleman/sdf"}
+  - {name: libigl, source: "PyPI (libigl/libigl-python-bindings)", use: "marching cubes, per-vertex/corner normals (smooth inside planes, split at creases), skinning helpers", test: "smoke: R4 libigl..."}
+  - {name: pymeshlab, source: "PyPI (cnr-isti-vclab/PyMeshLab); needs apt libopengl0", use: "quadric edge-collapse decimation of the marching-cubes mesh to big planes", test: "smoke: R4 libigl..."}
+  - {name: pymeshfix, source: "PyPI (pyvista/pymeshfix)", use: "repair holes/non-manifold before decimation", test: "smoke: R4 libigl..."}
+  - {name: pyfastnoiselite, source: "PyPI (tizilogic/PyFastNoiseLite)", use: "cellular / warped 3D noise fields for the painted calico patches", test: "smoke: R4 pyfastnoiselite"}
+  - {name: mitsuba, source: "PyPI (mitsuba-renderer/mitsuba3)", use: "CPU ray casting (Embree) for per-vertex baked AO of the rest-pose cat", test: "smoke: R4 mitsuba 3"}
+  - {name: dreamsim, note: "package imports but its fine-tuned checkpoint is a github.com release asset: proxy 403. Reported as n/a in imgcmp; not evaded. Owner may allow the host."}
 seeing_images:
   - {name: engine/compare.py, source: ours, use: "silhouette gate (IoU, Dice, Chamfer, HD95, curvature, width profile), StageLedger, flatness detector, side-by-side + overlay sheets", test: "smoke: engine"}
   - {name: lpips, dreamsim, pyiqa, open_clip_torch, source: PyPI, use: "perceptual / style / CLIP similarity", test: "smoke: pyiqa..."}

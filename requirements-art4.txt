@@ -1,0 +1,14 @@
+# round 4 (ep005): image comparison, organic modelling, painted noise, ray baking (PyPI, py3.13 wheels verified)
+piq
+DISTS-pytorch
+torchmetrics
+imagehash
+POT
+pystiche
+libigl
+pymeshlab
+pymeshfix
+pyfastnoiselite
+mitsuba
+meshio
+# image-similarity-measures pins scikit-image==0.20 (no py3.13 wheel): installed with --no-deps by tools/bootstrap.sh

@@ -30,4 +30,6 @@ if clone diffvg https://github.com/BachiLi/diffvg.git 85802a7; then
       || echo "!! diffvg build failed (optional; plan B: scipy/numba optimiser in engine/compare.py) - see diffvg_build.log"
   fi
 fi
+# --- fogleman/sdf (round 4): signed-distance-function modelling -> marching cubes. NOT the PyPI "sdf" package (that is Scientific Data Format): use via sys.path
+clone sdf_fogleman https://github.com/fogleman/sdf.git "" || true
 echo "third_party done"

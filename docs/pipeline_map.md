@@ -1,3 +1,23 @@
+# Pipeline map, ROUND 4 (ep005 "gato Albion pintado"): tool -> pass -> proof
+
+Owner's order: **tools first, then video** (`docs/brief.md` section 11). Status column is updated as each pass lands; a tool that is not in the render path or the scoreboard at delivery is listed as "installed, unused" in the final report.
+
+| # | Tool | Job | Status / proof |
+|---|---|---|---|
+| 1 | **piq**, **DISTS-pytorch**, **torchmetrics** | `tools/imgcmp.py`: MS-SSIM on edge maps, GMSD, DISTS vs the Albion image in the reference pose | smoke R4 piq..., `cache/imgcmp/` sheets; ep004 baseline scores in `docs/showcase/ep005_scoreboard.json` |
+| 2 | **POT** | earth-mover distance of OKLab colour cloud and value histogram (palette + value-range match) | smoke R4 POT |
+| 3 | **pystiche** | Gram-matrix style/texture distance (VGG16) | smoke R4 pystiche (shim for torchvision `model_urls`) |
+| 4 | **imagehash**, **image-similarity-measures** | phash and FSIM cross-checks | smoke R4 |
+| 5 | **fogleman/sdf** | cat v4 anatomy as SDF smooth unions -> marching cubes | pending (task R4-3) |
+| 6 | **libigl** | marching cubes, smooth normals split at creases, skin helpers | pending (R4-3) |
+| 7 | **pymeshlab** (+ **pymeshfix**) | quadric decimation to big planes, hole repair | pending (R4-3) |
+| 8 | **pyfastnoiselite** | cellular/warped 3D field -> calico patches painted per vertex | pending (R4-3) |
+| 9 | **mitsuba 3** | per-vertex baked AO of the rest pose | pending (R4-3) |
+| - | open_clip, lpips | CLIP / LPIPS in imgcmp | smoke |
+| - | DreamSim | **blocked**: checkpoint host (github.com release) returns 403; not evaded | n/a |
+
+---
+
 # Pipeline map, ROUND 3 (ep004 "gato Albion limpio"): tool -> pass -> proof
 
 Look: clean, pastel, hand-painted, Albion-like (see `docs/brief.md` section 10). The code-built mesh is only an **invisible depth/normal/id guide**; the visible picture is paint.
