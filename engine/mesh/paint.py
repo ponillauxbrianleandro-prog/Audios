@@ -84,7 +84,7 @@ def _eye(u, v, ang_off, ramp):
     if r > 0.93:                                   # pink eyelid rim
         t = (r - 0.93) / 0.07
         return 0.95 * (1 - t) + 0.9 * t, 0.42 * (1 - t) + 0.34 * t, 0.62 * (1 - t) + 0.52 * t
-    pup = 0.40 + 0.04 * np.sin(a * 6.2831853 * 3.0)
+    pup = 0.30 + 0.03 * np.sin(a * 6.2831853 * 3.0)
     if r < pup:
         return 0.012, 0.006, 0.02
     rr = (r - pup) / (0.93 - pup)                   # 0 at pupil edge .. 1 at the rim
@@ -95,8 +95,9 @@ def _eye(u, v, ang_off, ramp):
     cr = ramp[i, 0] * (1 - f) + ramp[i + 1, 0] * f
     cg = ramp[i, 1] * (1 - f) + ramp[i + 1, 1] * f
     cb = ramp[i, 2] * (1 - f) + ramp[i + 1, 2] * f
-    dk = 0.25 + 0.75 * min(1.0, rr * 2.2)           # darker next to the pupil
-    return cr * dk, cg * dk, cb * dk
+    q = min(max((rr - 0.30) / 0.7, 0.0), 1.0)
+    dk = 0.10 + 0.90 * q ** 1.1                      # dark next to the pupil, aurora glow toward the rim
+    return cr * dk * 1.5, cg * dk * 1.5, cb * dk * 1.5
 
 
 @nb.njit(parallel=True, fastmath=True, cache=True)
@@ -179,7 +180,10 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
                 er, eg, eb = _eye(uu, vv, ex[i], eye_ramp)
                 lr = 0.55 + 0.45 * qI
                 col[0], col[1], col[2] = er * lr, eg * lr, eb * lr
-                spec = ndh ** 160.0 * 2.2 + max(0.0, ((-nx * key[0] + ny * key[1] * 0.2 - nz * key[2] * 0.6) / 1.2)) ** 90.0 * 0.9
+                h2x, h2y, h2z = -key[0] * 0.5 + vx, -key[1] * 0.2 + vy, -key[2] * 0.5 + vz
+                h2l = np.sqrt(h2x * h2x + h2y * h2y + h2z * h2z) + 1e-9
+                nd2 = max((nx * h2x + ny * h2y + nz * h2z) / h2l, 0.0)
+                spec = min(max((ndh - 0.972) / 0.016, 0.0), 1.0) * 2.6 + min(max((nd2 - 0.985) / 0.01, 0.0), 1.0) * 1.3
                 col[0] += spec; col[1] += spec * 0.97; col[2] += spec
             elif m == 10:                                      # NEON: unlit
                 col[0] *= em[i]; col[1] *= em[i]; col[2] *= em[i]
@@ -208,15 +212,22 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
 
 # ----------------------------------------------------------------------------- scene parameters
 class Light:
-    def __init__(self, key=(-0.45, 0.62, 0.65), keycol=(1.22, 1.00, 0.92), ambtop=None, ambbot=None, rimdir=(0.8, 0.25, -0.5), rimcol=(1.0, 0.36, 0.60),
+    def __init__(self, key=(-0.45, 0.62, 0.65), keycol=(1.32, 1.06, 0.96), ambtop=None, ambbot=None, rimdir=(0.8, 0.25, -0.5), rimcol=(1.0, 0.36, 0.60),
                  haze_k=0.00018, haze_h=0.002, fog_ref=300.0):
         k = np.asarray(key, np.float64); self.key = (k / np.linalg.norm(k)).astype(np.float32)
         self.keycol = np.asarray(keycol, np.float32)
-        self.ambtop = (PAL.air(0.88) * 1.15 + 0.03).astype(np.float32) * np.array([0.9, 0.9, 1.0], np.float32) if ambtop is None else np.asarray(ambtop, np.float32)
-        self.ambbot = (PAL.deep(0.45) * 0.9 + 0.02).astype(np.float32) if ambbot is None else np.asarray(ambbot, np.float32)
+        self.ambtop = (PAL.air(0.80) * 1.45 + 0.05).astype(np.float32) if ambtop is None else np.asarray(ambtop, np.float32)
+        self.ambbot = (PAL.deep(0.50) * 1.15 + 0.04).astype(np.float32) if ambbot is None else np.asarray(ambbot, np.float32)
         r = np.asarray(rimdir, np.float64); self.rimdir = (r / np.linalg.norm(r)).astype(np.float32)
         self.rimcol = np.asarray(rimcol, np.float32)
         self.haze_k, self.haze_h, self.fog_ref = haze_k, haze_h, fog_ref
+
+    @staticmethod
+    def for_cam(cam, key=(-0.50, 0.55, 0.72), rim=(0.85, 0.25, -0.55), **kw):
+        """Studio-style rig that follows the camera: key from upper-left-front, rim from behind-right (key/rim given as (right, up, toward-camera))."""
+        kv = key[0] * cam.r + key[1] * cam.u - key[2] * cam.f
+        rv = rim[0] * cam.r + rim[1] * cam.u - rim[2] * cam.f
+        return Light(key=kv, rimdir=rv, **kw)
 
 
 def haze_lut(n=64):
