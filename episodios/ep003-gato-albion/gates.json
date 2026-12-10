@@ -43,38 +43,38 @@
  "palette": {
   "frames": 25,
   "mean_fraction_in_palette": 0.987,
-  "min_fraction": 0.969,
+  "min_fraction": 0.97,
   "mean_foreign_hue": 0.0,
   "max_foreign_hue": 0.0,
   "per_frame_pass_rate": 1.0,
   "passed": true
  },
  "frame_diff": {
-  "median": 6.908,
+  "median": 6.896,
   "spikes": [],
   "spikes_outside_cuts": [],
   "passed": true
  },
  "parallax": {
   "raw_flow_ratio_near_far": [
-   2.1,
+   2.2,
    4.5,
    0.7,
    1.0,
    2.5,
-   2.2
+   2.3
   ],
   "translation_parallax_ratio": [
-   4.3,
-   27.0,
+   4.4,
+   26.7,
    1.7,
    6.3,
    6.1,
-   14.9
+   15.8
   ],
   "depth_range_p95_over_p5": [
    21.0,
-   39.0,
+   38.0,
    3.0,
    19.0,
    5.0,
@@ -85,25 +85,25 @@
   "note": "exact reprojection with the true depth buffer (frames 70,190,250,380,470,640); translation_parallax_ratio removes the camera-rotation part (depth independent) and compares the nearest vs farthest quarter of the non-cat geometry; raw ratio is what the eye sees"
  },
  "silhouette_vs_owner_drawing": {
-  "best_frame": 20,
+  "best_frame": 10,
   "flipped": true,
-  "iou": 0.7804,
-  "dice": 0.8767,
-  "chamfer": 0.0263,
-  "hausdorff95": 0.1619,
-  "curvature_corr": 0.342,
-  "width_profile_corr": 0.908,
-  "centroid_err": 0.0139,
-  "area_ratio": 1.029,
-  "aspect_ours": 0.9,
+  "iou": 0.7783,
+  "dice": 0.8753,
+  "chamfer": 0.0262,
+  "hausdorff95": 0.1636,
+  "curvature_corr": 0.457,
+  "width_profile_corr": 0.901,
+  "centroid_err": 0.0172,
+  "area_ratio": 1.033,
+  "aspect_ours": 0.904,
   "aspect_ref": 1.086,
   "passed": true,
   "note": "hand-traced outline; restyle gate 0.72"
  },
  "style_clip": {
-  "ep003_vs_albion": 0.4508,
+  "ep003_vs_albion": 0.4463,
   "ep002v1_vs_albion": 0.3782,
-  "ep003_vs_poster": 0.4353,
+  "ep003_vs_poster": 0.435,
   "ep002v1_vs_poster": 0.4299,
   "passed": true,
   "note": "CLIP ViT-B/32 cosine similarity of centre-cropped frames; higher = closer to the reference"

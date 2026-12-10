@@ -50,3 +50,15 @@ python episodios/ep001-gta6/mix.py
 - Frame-to-frame difference: the only large jumps are the three intended cuts (frames 150, 420, 600) with whip/flash; no unexplained flicker.
 - Contact sheet + stills: `docs/showcase/gato_*.jpg|png`. Subtitles and end card ("el link del canal / está en la descripción") legible at full size.
 - Known visual limits: side view reads a bit like a plush/weasel (small head, chunky legs); fur is stylised plush rather than photoreal; the gait is analytic, not copied from the Albion cat.
+
+## ep003 verification (final.mp4, round 2)
+- ffprobe: h264 yuv420p, 1080x1920, 30 fps, 750 frames, 25.000 s, no audio, ~36 MB (x264 crf 23 capped 12 Mb/s). Render: 750 frames at ~2.4 s/frame effective on 4 cores (~31 min), painterly pass included.
+- `python gates.py` -> `episodios/ep003-gato-albion/gates.json`, all pass: gaze (7 head-off-travel intervals > 35 deg, 13.4 s with the head toward the camera, 12 blinks), foot slip 0.10 cm/frame max (stop solved as a falling cadence that halts with all four feet planted), palette 98.7 % of pixels within the poster path (foreign hue 0 %), frame-diff spikes only at the three cuts, translation parallax near/far median 6.2 (depth range p95/p5 median ~20; side-on moments are shallow, min 3), silhouette IoU 0.78 vs the owner's drawing (hand-traced outline), CLIP similarity to the Albion reference 0.446 vs 0.378 for the rejected v1.
+- Honest visual limits: the cat reads as a fluffy faceted shard coat; Albion's reference has fewer, larger clean planes and a more readable body. Side-on shots show less background depth than down-the-street shots. Gait is analytic (no Albion footage available).
+- Showcase stills: `docs/showcase/ep003_*`.
+
+## Rebuild ep003
+```bash
+bash tools/bootstrap.sh all && source tools/env.sh && make -C tools
+cd episodios/ep003-gato-albion && python build.py render 1.0 --workers 4 && python build.py assemble 1.0 && python gates.py ../../cache/ep003/frames/q1.0 1.0
+```
