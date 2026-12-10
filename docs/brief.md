@@ -49,9 +49,19 @@ Source: the owner's long Spanish message of 2026-12-10 plus earlier rules. Read 
 
 ## 7. Owner's cat (the character for step 3)
 - Reference drawing: `assets/ref/author/gato_boceto_gta6.png` (cropped from his screenshot). Fat, fluffy cat with cheeks, glossy dark eyes with pink lids, dark purple-grey nose, a smile, big chest tuft.
-- Wanted: fur as **gradients built from individual clumps**, each clump with its own colour ramp, together forming unique gradients in the GTA VI poster palette (pink / violet / orange / cyan accent), **except** chest, ears and whiskers which stay very light pink almost white. Eyes get the same gradient treatment like an aurora. Realistic, moving fur.
+- Wanted: fur as **gradients built from individual clumps**, each clump with its own colour ramp, together forming unique gradients in the GTA VI poster palette (measured from pixels, see §9 and `engine/palette_gta6.py`: hot pink → orchid → violet → periwinkle, orange accent; no cyan, no yellow sun), **except** chest, ears and whiskers which stay very light pink almost white. Eyes get the same gradient treatment like an aurora. Realistic, moving fur.
 - Style reference: Albion Online cat mount (not committed). Motion reference: videos of 3D game cats (Albion mount first).
 
 ## 8. Voice
 - Recover only the cloned voice from branch `ccr-c679ebb5-prvaud` (round 4: Chatterbox multilingual cloning the owner's own recording `voice_ai/ref_nueva/voz_referencia.mp3`, then PSOLA montage: thicker narrator voice, human/fast/energetic pacing, no sad fall at sentence ends, no "hiccups"). See `voice_ai/README.md`.
 - The step-3/4 cat video has **no voice**.
+
+## 9. Round-2 feedback (owner rejected ep002 v1) — standing rules from now on
+- **v1 failed**: background far too flat, street flat, cat walks flat and *always looks to one side*, style does not match the Albion cat. The **Albion look is mandatory**: faceted low-poly volumes, tufts as jagged shards, warm key light, hand-painted gradients, clearly 3D (turns, perspective, depth). Our old strand "plush" fur is not the target.
+- **Palette = GTA VI poster gradient, measured numerically** (colours that "look" pink/purple are optical effects; never eyeball). Poster/Albion images live only in git-ignored `refs/`. Measured: top `#E64B93` → `#D4478D` → `#C64995` → `#B279B6` → `#8A72CE` → bottom `#6C6ED6`; palm silhouettes `#390B47`–`#4A1559`; accent orange `#FE9450`, blue-violet `#4C46BE`. Shadows lean violet/blue, never black.
+- Fur = many individual tufts, each with its own colour path through that ramp; chest, ears, whiskers very light pink, almost white; eyes = aurora-like gradient from the same ramp. The cat is the owner's cat: fat, fluffy, big cheeks, big dark eyes with pink rims and catchlights, smile line, long whiskers, jagged tufts.
+- Scenes need real depth: perspective, parallax from camera moves, building relief, haze, depth of field. Cut-out layers = failure. The cat must turn, look around (camera, points of interest, ahead), blink; never a locked sideways pose.
+- **The owner believed the requested tools were not downloaded**: they were, but unused in the render. Every installed tool must have a job in the pipeline and a proof (`docs/pipeline_map.md`). Keep installing useful GitHub/PyPI art-by-code tools; never AI image generators.
+- Geometry decision (owner-approved): cat and city are **low-poly meshes built by code and drawn by our own numba rasteriser and painterly shaders** (no Blender, no downloaded models, no GL: this container has no GPU/EGL). Blender stays a last-mile lighting varnish only.
+- YouTube downloads are blocked by the bot check (not bypassed). Owner chose to work without YouTube: real-cat footage from archive.org + the Albion still + feline biomechanics. Optional upgrade: owner provides `cookies.txt`.
+- **Before delivering anything, compare it side by side with the owner's references and criticise it honestly; iterate until it matches the style, do not ship and apologise.**

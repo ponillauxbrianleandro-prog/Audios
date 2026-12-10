@@ -8,12 +8,15 @@ Canonical working branch: `ccr-4599e90d-nweddx` (everything reusable lives here)
 3. **Everything by code**: no AI image generators (they look generic/"AI"), no downloaded 3D models. 2D with 3D look (volume, light, material, brush). Blender/`bpy` only as a final lighting varnish, and only after the code render passes the gates; never to hide faults.
 4. **No basic shapes / clip-art / simplification**: every object has volume (normals), texture, grime, light. Characters are built from scratch (construction → anatomy → surface) with real anatomy (muscle groups, skin, fat), real hair/fur, never-flat faces; buildings (unless very far) with real depth.
 5. **Silhouette first**: block in, compare against the reference silhouette at every stage, discard additions that do not get closer (`docs/workflow.md`, `engine/compare.py`).
-6. **Palette**: 1–3 dominant colours per scene; objects keep their own colour; colour theory is welcome for gradients/composition. Vice City / GTA VI = pinks, violets, sunset orange, cyan accent.
+6. **Palette**: 1–3 dominant colours per scene; objects keep their own colour; colour theory is welcome for gradients/composition. GTA VI = the poster gradient **measured from pixels** (`engine/palette_gta6.py`: hot pink → orchid → violet → periwinkle, orange accent; no cyan, no yellow sun).
 7. **Voice**: the owner's own recording (`voice_ai/ref_nueva/voz_referencia.mp3`) may be cloned (round-4 pipeline in `voice_ai/`). Any *other* human reference (e.g. the ep001 speaker in `audio/analysis`) is only measured, never cloned or reused.
 8. **Original music and textures**; references are only analysed. Third-party reference images/videos stay in git-ignored local caches (`refs/`, `cache/`); git holds URLs and original work only.
 9. **GTA facts**: little known, not viral, ≥ 2 sources or video evidence, URLs saved, checked for patches (not via Wikipedia). Bugs: what happened / how to reproduce / how to avoid. Tricks that *benefit* the player: never explain how to remove them. Details in `docs/brief.md` §5.
 10. Shorts: 9:16, 1080×1920, 30 fps, very dynamic cuts. Silent pieces get music from the owner.
 11. Never bypass network blocks: ask the owner to allow hosts instead.
+
+## Style target and delivery gate (round 2)
+Albion-Online-cat look (faceted low-poly volumes, jagged shard tufts, warm key light, hand-painted gradients, real 3D read: turns, perspective, depth). Cat/city = code-built meshes drawn by `engine/mesh/` (own numba rasteriser). Before delivering, put the render next to `refs/albion/` and `refs/gta6/` (git-ignored) and the owner's drawing; if flat, sideways-locked, off-palette or off-style, iterate. See `docs/brief.md` §9.
 
 ## Getting started in a new chat
 ```bash
