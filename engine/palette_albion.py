@@ -133,6 +133,68 @@ def stats():
     return _STATS
 
 
+# ----------------------------------------------------------------------------- round 4: measurement WITH the darks (v1 above excluded L<0.42 and was wrong)
+STATS_V2_PATH = ROOT / "engine" / "albion_stats_v2.json"
+# hand-traced polygons (pixels of the 1080x1096 reference) over the rider, his pouch and the two leather straps: they are not cat fur
+RIDER_POLYS = [
+    [(436, 168), (520, 170), (560, 215), (610, 250), (640, 300), (655, 390), (700, 430), (742, 470), (738, 505), (690, 508), (640, 470), (600, 455), (560, 500), (470, 520), (440, 490), (448, 430), (470, 380), (438, 300), (452, 230)],
+    [(312, 505), (318, 455), (338, 405), (380, 372), (470, 360), (570, 362), (600, 380), (590, 410), (520, 400), (430, 420), (380, 440), (345, 500)],
+    [(488, 545), (520, 478), (600, 458), (612, 500), (570, 560), (560, 640), (520, 700), (490, 690), (500, 600)],
+]
+
+
+def cat_mask(rgb01):
+    """Animal minus the rider/pouch/straps (hand polygons, only valid for the owner's 1080x1096 image)."""
+    import cv2
+    m = animal_mask(rgb01)
+    rm = np.zeros(m.shape, np.uint8)
+    for p in RIDER_POLYS:
+        cv2.fillPoly(rm, [np.array(p, np.int32)], 1)
+    return m & (rm == 0)
+
+
+def measure_v2(path=REF, write=True):
+    """Full value/chroma distribution of the cat (darks included), 3-colour-family clusters, structure metrics. Thresholds of the round-4 gates come from here."""
+    import cv2
+    from sklearn.cluster import KMeans
+    img = cv2.imread(str(path))[:, :, ::-1].astype(np.float32) / 255.0
+    m_all = animal_mask(img); m = cat_mask(img)
+    lin = srgb_to_lin(img)
+    lab_all = lin2oklab(lin)
+    L, C = lab_all[..., 0], np.hypot(lab_all[..., 1], lab_all[..., 2])
+    h = np.degrees(np.arctan2(lab_all[..., 2], lab_all[..., 1])) % 360
+    pc = lambda a, ps: {str(p): round(float(np.percentile(a, p)), 4) for p in ps}
+    ps = (1, 5, 10, 25, 50, 75, 90, 95, 99)
+    sub = lab_all[m][np.random.default_rng(0).choice(int(m.sum()), 40000, replace=False)]
+    km = KMeans(8, n_init=3, random_state=0).fit(sub)
+    cnt = np.bincount(km.labels_, minlength=8) / len(sub)
+    clusters = []
+    for i in np.argsort(-cnt):
+        rgb = np.clip(lin_to_srgb(oklab2lin(km.cluster_centers_[i].astype(np.float32))), 0, 1)
+        c = km.cluster_centers_[i]
+        clusters.append(dict(hex="#%02X%02X%02X" % tuple(int(round(v * 255)) for v in rgb), share=round(float(cnt[i]), 3), L=round(float(c[0]), 3), C=round(float(np.hypot(c[1], c[2])), 3),
+                             hue=round(float(np.degrees(np.arctan2(c[2], c[1])) % 360), 1)))
+    dark = m & (L < 0.30)
+    st = dict(version=2, source="Albion Online cat mount reference supplied by the owner (not committed); animal = not-green, minus hand-traced rider/straps; DARKS INCLUDED",
+              cat_fraction=round(float(m.mean()), 3), animal_incl_rider_fraction=round(float(m_all.mean()), 3),
+              L=pc(L[m], ps), C=pc(C[m], ps), L_incl_rider=pc(L[m_all], ps), dark_share_L_lt_030=round(float(dark.sum() / m.sum()), 3),
+              dark_hue_median=round(float(np.median(h[dark])), 1) if dark.any() else None, dark_chroma_median=round(float(np.median(C[dark])), 4) if dark.any() else None,
+              kmeans_oklab=clusters, structure=structure_metrics(img, m))
+    if write:
+        STATS_V2_PATH.write_text(json.dumps(st, indent=1))
+    return st
+
+
+_STATS2 = None
+
+
+def stats_v2():
+    global _STATS2
+    if _STATS2 is None:
+        _STATS2 = json.loads(STATS_V2_PATH.read_text())
+    return _STATS2
+
+
 # ----------------------------------------------------------------------------- pastelisation of the poster ramp
 def pastel_params():
     """Affine OKLCH map (L' = a + b*L, C' = k*C) that sends the poster path into the measured Albion band (lightness p10..p90, chroma median)."""
@@ -171,6 +233,9 @@ def pastel_ramp_check(n=8):
 
 
 if __name__ == "__main__":
+    import sys
+    if "--v2" in sys.argv:
+        print(json.dumps(measure_v2(), indent=1)); sys.exit(0)
     s = measure()
     print(json.dumps({k: s[k] for k in ("mask_fraction", "L", "C", "structure")}, indent=1))
     print("kmeans:", [(c["hex"], c["share"]) for c in s["kmeans_oklab"]])

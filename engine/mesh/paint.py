@@ -19,20 +19,21 @@ NMAT = 12
 
 def mat_table(style=None):
     """per material: smooth_k, spec, rim, ao_gain, jitter, shadow_strength, noise_amp, env flag (world sun + city shadow map)"""
-    t = np.zeros((NMAT, 10), np.float32)
+    t = np.zeros((NMAT, 12), np.float32)
     #                  smooth spec  rim   ao   jit   shad  noise
-    t[DEFAULT] = (0.0, 0.0, 0.25, 0.8, 0.03, 0.7, 0.0, 0, 0.0, 0.0)
-    t[FUR] = (0.0, 0.25, 0.55, 0.9, 0.06, 0.75, 0.0, 0, 0.0, 0.0)
-    t[SKIN] = (0.6, 0.30, 0.35, 0.8, 0.02, 0.7, 0.0, 0, 0.0, 0.0)
-    t[EYE] = (1.0, 1.0, 0.0, 0.2, 0.0, 0.2, 0.0, 0, 0.0, 0.0)
-    t[WHISKER] = (0.0, 0.0, 0.7, 0.3, 0.0, 0.1, 0.0, 0, 0.0, 0.0)
-    t[WALL] = (0.0, 0.05, 0.2, 1.0, 0.02, 0.8, 0.10, 0, 0.0, 0.0)
-    t[GLASS] = (0.0, 0.8, 0.1, 0.6, 0.0, 0.6, 0.0, 0, 0.0, 0.0)
-    t[PALM] = (0.0, 0.1, 0.5, 0.9, 0.05, 0.8, 0.0, 0, 0.0, 0.0)
-    t[ASPHALT] = (0.0, 0.15, 0.1, 1.0, 0.0, 0.8, 0.16, 0, 0.0, 0.0)
-    t[CONCRETE] = (0.0, 0.05, 0.1, 1.0, 0.0, 0.8, 0.12, 0, 0.0, 0.0)
-    t[NEON] = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0.0, 0.0)
-    t[PAD] = (0.7, 0.2, 0.2, 0.8, 0.0, 0.6, 0.0, 0, 0.0, 0.0)
+    t[DEFAULT][:10] = (0.0, 0.0, 0.25, 0.8, 0.03, 0.7, 0.0, 0, 0.0, 0.0)
+    t[FUR][:10] = (0.0, 0.25, 0.55, 0.9, 0.06, 0.75, 0.0, 0, 0.0, 0.0)
+    t[SKIN][:10] = (0.6, 0.30, 0.35, 0.8, 0.02, 0.7, 0.0, 0, 0.0, 0.0)
+    t[EYE][:10] = (1.0, 1.0, 0.0, 0.2, 0.0, 0.2, 0.0, 0, 0.0, 0.0)
+    t[WHISKER][:10] = (0.0, 0.0, 0.7, 0.3, 0.0, 0.1, 0.0, 0, 0.0, 0.0)
+    t[WALL][:10] = (0.0, 0.05, 0.2, 1.0, 0.02, 0.8, 0.10, 0, 0.0, 0.0)
+    t[GLASS][:10] = (0.0, 0.8, 0.1, 0.6, 0.0, 0.6, 0.0, 0, 0.0, 0.0)
+    t[PALM][:10] = (0.0, 0.1, 0.5, 0.9, 0.05, 0.8, 0.0, 0, 0.0, 0.0)
+    t[ASPHALT][:10] = (0.0, 0.15, 0.1, 1.0, 0.0, 0.8, 0.16, 0, 0.0, 0.0)
+    t[CONCRETE][:10] = (0.0, 0.05, 0.1, 1.0, 0.0, 0.8, 0.12, 0, 0.0, 0.0)
+    t[NEON][:10] = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0.0, 0.0)
+    t[PAD][:10] = (0.7, 0.2, 0.2, 0.8, 0.0, 0.6, 0.0, 0, 0.0, 0.0)
+    t[:, 10] = 1.0                                          # 3-band cel quantisation strength (1 = legacy bands, 0 = smooth painted ramp)
     for m_ in (WALL, GLASS, PALM, ASPHALT, CONCRETE):
         t[m_, 7] = 1.0
     t[ASPHALT, 8] = 1.0                                     # asphalt aggregate normal jitter + tyre-wear lanes (legacy look)
@@ -48,6 +49,19 @@ def mat_table(style=None):
         t[ASPHALT, 8] = 0.0
         t[:, 9] = 1.0                                        # lighter ambient in the world-sun (city) materials: clean pastel shadows, not a dark canyon
         t[EYE, 3] = 0.1
+    if style == "albion2":                 # round 4: smooth painted ramp, vertex normals drive the facets, wide value range, no spec, almond eye
+        t[:, 1] = 0.0
+        t[:, 2] *= 0.25
+        t[:, 3] = np.minimum(t[:, 3], 0.55)
+        t[:, 4] = 0.0
+        t[:, 6] = 0.0
+        t[WALL, 6] = 0.025
+        t[ASPHALT, 6] = 0.0; t[ASPHALT, 8] = 0.0
+        t[:, 9] = 1.0
+        t[:, 10] = 0.0
+        t[SKIN, 0] = 0.62                                  # body/head: soft vertex normals blended with the face normal (big planes, soft inside, hard where split)
+        t[FUR, 0] = 0.75                                   # plates: mostly the skin normal (clean sheets), a little facet
+        t[EYE, 3] = 0.1; t[EYE, 11] = 1.0                 # almond eye shader
     return t
 
 
@@ -124,6 +138,32 @@ def _eye(u, v, ang_off, ramp):
     q = min(max((rr - 0.30) / 0.7, 0.0), 1.0)
     dk = 0.10 + 0.90 * q ** 1.1                      # dark next to the pupil, aurora glow toward the rim
     return cr * dk * 1.5, cg * dk * 1.5, cb * dk * 1.5
+
+
+@nb.njit(cache=True, fastmath=True)
+def _eye2(u, v):
+    """Albion-style almond eye on the visible cap (u lateral, v up, unit disc): bright green iris with a darker limbal ring, vertical slit pupil, dark upper lid, small catchlight."""
+    vv = v * 1.18
+    r = np.sqrt(u * u + vv * vv)
+    if r > 1.0:
+        return 0.05, 0.025, 0.06
+    lid = min(max((v - 0.18) / 0.5, 0.0), 1.0)                      # shadow of the upper lid
+    low = min(max((-v - 0.55) / 0.4, 0.0), 1.0)
+    t = min(r, 1.0)
+    cr = 0.12 * (1 - t) + 0.015 * t
+    cg = 0.62 * (1 - t) + 0.20 * t
+    cb = 0.34 * (1 - t) + 0.12 * t
+    rim = min(max((r - 0.80) / 0.2, 0.0), 1.0)
+    cr, cg, cb = cr * (1 - 0.8 * rim), cg * (1 - 0.8 * rim), cb * (1 - 0.7 * rim)
+    pw = 0.15 * (1.0 - 0.55 * abs(v))
+    if abs(u) < pw and r < 0.86:
+        return 0.008, 0.004, 0.012
+    k = 1.0 - 0.78 * lid - 0.35 * low
+    cr, cg, cb = cr * k, cg * k, cb * k
+    hx, hy = u + 0.30, v - 0.34
+    if hx * hx + hy * hy < 0.012:
+        return 1.2, 1.15, 1.25
+    return cr, cg, cb
 
 
 @nb.njit(parallel=True, fastmath=True, cache=True)
@@ -213,6 +253,7 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
             fr = qb - qi
             st = qi + min(max((fr - 0.35) / 0.3, 0.0), 1.0)
             qI = 0.45 * I + 0.55 * (st / 3.0)
+            qI = qI * mt[m, 10] + (I * I * (3.0 - 2.0 * I) * 0.55 + I * 0.45) * (1.0 - mt[m, 10])
             hy = 0.5 + 0.5 * ny
             ar = ambbot[0] * (1 - hy) + ambtop[0] * hy
             ag = ambbot[1] * (1 - hy) + ambtop[1] * hy
@@ -230,8 +271,13 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
             ndh = max((nx * hxx + ny * hyy + nz * hzz) / hl, 0.0)
             jit = 1.0 + (_hash(i * 7 + 3) - 0.5) * mt[m, 4] * 2.0
             if m == 3:                                         # EYE
-                er, eg, eb = _eye(uu, vv, ex[i], eye_ramp)
+                if mt[m, 11] > 0.5:
+                    er, eg, eb = _eye2(uu, vv)
+                else:
+                    er, eg, eb = _eye(uu, vv, ex[i], eye_ramp)
                 lr = 0.55 + 0.45 * qI
+                if mt[m, 11] > 0.5:
+                    lr = 0.85 + 0.25 * qI
                 col[0], col[1], col[2] = er * lr, eg * lr, eb * lr
                 h2x, h2y, h2z = -key[0] * 0.5 + vx, -key[1] * 0.2 + vy, -key[2] * 0.5 + vz
                 h2l = np.sqrt(h2x * h2x + h2y * h2y + h2z * h2z) + 1e-9
@@ -280,6 +326,12 @@ class Light:
             suncol = (1.08, 0.98, 0.90) if suncol == (1.75, 1.12, 0.92) else suncol
             ambtop = (pastelize(PAL.air(0.80)) * 1.08 + 0.03) if ambtop is None else ambtop
             ambbot = (pastelize(PAL.deep(0.50)) * 0.95 + 0.03) if ambbot is None else ambbot
+        if style == "albion2":
+            keycol = (1.28, 1.06, 0.90) if keycol == (1.32, 1.06, 0.96) else keycol
+            rimcol = (0.30, 0.22, 0.45) if rimcol == (1.0, 0.36, 0.60) else rimcol
+            suncol = (1.10, 0.97, 0.86) if suncol == (1.75, 1.12, 0.92) else suncol
+            ambtop = np.array([0.17, 0.13, 0.26], np.float32) if ambtop is None else ambtop
+            ambbot = np.array([0.08, 0.05, 0.13], np.float32) if ambbot is None else ambbot
         k = np.asarray(key, np.float64); self.key = (k / np.linalg.norm(k)).astype(np.float32)
         self.keycol = np.asarray(keycol, np.float32)
         self.ambtop = (PAL.air(0.80) * 1.45 + 0.05).astype(np.float32) if ambtop is None else np.asarray(ambtop, np.float32)
