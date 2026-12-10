@@ -1,0 +1,311 @@
+"""Painterly deferred shading of a visibility buffer with the GTA VI poster palette, plus sky, fog, DoF, bloom and grade.
+
+Look rules (owner's Albion reference): crisp facets, soft 3-band painterly light ramp, warm key / periwinkle-violet fill (shadows go violet-blue,
+never black), pink rim, hand-painted gradient inside each facet (corner colours), slight per-facet value jitter, big expressive eyes.
+Linear rgb everywhere inside; `to_srgb8` at the end.
+"""
+from __future__ import annotations
+
+import cv2
+import numba as nb
+import numpy as np
+
+from .. import palette_gta6 as PAL
+from .raster import Cam, LightCam, VisBuf, face_normals, shadow_depth, ssao
+
+DEFAULT, FUR, SKIN, EYE, WHISKER, WALL, GLASS, PALM, ASPHALT, CONCRETE, NEON, PAD = range(12)
+NMAT = 12
+
+
+def mat_table():
+    """per material: smooth_k, spec, rim, ao_gain, jitter, shadow_strength, noise_amp"""
+    t = np.zeros((NMAT, 8), np.float32)
+    #                  smooth spec  rim   ao   jit   shad  noise
+    t[DEFAULT] = (0.0, 0.0, 0.25, 0.8, 0.03, 0.7, 0.0, 0)
+    t[FUR] = (0.0, 0.25, 0.55, 0.9, 0.06, 0.75, 0.0, 0)
+    t[SKIN] = (0.6, 0.30, 0.35, 0.8, 0.02, 0.7, 0.0, 0)
+    t[EYE] = (1.0, 1.0, 0.0, 0.2, 0.0, 0.2, 0.0, 0)
+    t[WHISKER] = (0.0, 0.0, 0.7, 0.3, 0.0, 0.1, 0.0, 0)
+    t[WALL] = (0.0, 0.05, 0.2, 1.0, 0.02, 0.8, 0.10, 0)
+    t[GLASS] = (0.0, 0.8, 0.1, 0.6, 0.0, 0.6, 0.0, 0)
+    t[PALM] = (0.0, 0.1, 0.5, 0.9, 0.05, 0.8, 0.0, 0)
+    t[ASPHALT] = (0.0, 0.15, 0.1, 1.0, 0.0, 0.8, 0.16, 0)
+    t[CONCRETE] = (0.0, 0.05, 0.1, 1.0, 0.0, 0.8, 0.12, 0)
+    t[NEON] = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0)
+    t[PAD] = (0.7, 0.2, 0.2, 0.8, 0.0, 0.6, 0.0, 0)
+    return t
+
+
+@nb.njit(cache=True, fastmath=True)
+def _hash(n):
+    n = (n << 13) ^ n
+    return ((n * (n * n * 15731 + 789221) + 1376312589) & 0x7fffffff) / 2147483647.0
+
+
+@nb.njit(cache=True, fastmath=True)
+def _vn(x, y, z):
+    xi, yi, zi = int(np.floor(x)), int(np.floor(y)), int(np.floor(z))
+    fx, fy, fz = x - xi, y - yi, z - zi
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); fz = fz * fz * (3 - 2 * fz)
+    s = 0.0
+    for dx in range(2):
+        for dy in range(2):
+            for dz in range(2):
+                h = _hash(xi + dx + (yi + dy) * 57 + (zi + dz) * 131)
+                s += h * (fx if dx else 1 - fx) * (fy if dy else 1 - fy) * (fz if dz else 1 - fz)
+    return s
+
+
+@nb.njit(cache=True, fastmath=True)
+def _shadow(p, sm, c, r, u, f, k, res, bias):
+    d0, d1, d2 = p[0] - c[0], p[1] - c[1], p[2] - c[2]
+    sx = res * 0.5 + k * (d0 * r[0] + d1 * r[1] + d2 * r[2])
+    sy = res * 0.5 - k * (d0 * u[0] + d1 * u[1] + d2 * u[2])
+    z = d0 * f[0] + d1 * f[1] + d2 * f[2]
+    if sx < 2 or sy < 2 or sx > res - 3 or sy > res - 3:
+        return -1.0
+    ix, iy = int(sx), int(sy)
+    lit = 0.0
+    for dy in range(-1, 2):
+        for dx in range(-1, 2):
+            if z - bias <= sm[iy + dy, ix + dx]:
+                lit += 1.0
+    return lit / 9.0
+
+
+@nb.njit(cache=True, fastmath=True)
+def _eye(u, v, ang_off, ramp):
+    """Cat eye on the unit disc (u,v): near-black pupil, aurora iris ramp, pink rim. Returns r,g,b (linear) and an extra darkness."""
+    r = np.sqrt(u * u + v * v)
+    a = (np.arctan2(v, u) + ang_off) / 6.2831853 + 0.5
+    n = ramp.shape[0]
+    if r > 1.0:
+        return 0.9, 0.35, 0.55
+    if r > 0.93:                                   # pink eyelid rim
+        t = (r - 0.93) / 0.07
+        return 0.95 * (1 - t) + 0.9 * t, 0.42 * (1 - t) + 0.34 * t, 0.62 * (1 - t) + 0.52 * t
+    pup = 0.40 + 0.04 * np.sin(a * 6.2831853 * 3.0)
+    if r < pup:
+        return 0.012, 0.006, 0.02
+    rr = (r - pup) / (0.93 - pup)                   # 0 at pupil edge .. 1 at the rim
+    # aurora: ramp position drifts with angle (curtains) and radius
+    t = rr * 0.75 + 0.25 * (0.5 + 0.5 * np.sin(a * 6.2831853 * 2.0 + rr * 3.0))
+    t = min(max(t, 0.0), 0.999) * (n - 1)
+    i = int(t); f = t - i
+    cr = ramp[i, 0] * (1 - f) + ramp[i + 1, 0] * f
+    cg = ramp[i, 1] * (1 - f) + ramp[i + 1, 1] * f
+    cb = ramp[i, 2] * (1 - f) + ramp[i + 1, 2] * f
+    dk = 0.25 + 0.75 * min(1.0, rr * 2.2)           # darker next to the pupil
+    return cr * dk, cg * dk, cb * dk
+
+
+@nb.njit(parallel=True, fastmath=True, cache=True)
+def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, keycol, ambtop, ambbot, rimdir, rimcol, hazeLUT, hazeK, hazeH,
+           ao, mt, sm0, c0, r0, u0, f0, k0, res0, sm1, c1, r1, u1, f1, k1, res1, eye_ramp, fog_ref, out, alpha):
+    H, W = tid.shape
+    for y in nb.prange(H):
+        for x in range(W):
+            i = tid[y, x]
+            if i < 0:
+                alpha[y, x] = 0.0
+                continue
+            alpha[y, x] = 1.0
+            w1, w2 = b1[y, x], b2[y, x]
+            w0 = 1.0 - w1 - w2
+            p = np.empty(3); col = np.empty(3); nv = np.empty(3)
+            for a in range(3):
+                p[a] = w0 * P[i, 0, a] + w1 * P[i, 1, a] + w2 * P[i, 2, a]
+                col[a] = w0 * C[i, 0, a] + w1 * C[i, 1, a] + w2 * C[i, 2, a]
+                nv[a] = w0 * N[i, 0, a] + w1 * N[i, 1, a] + w2 * N[i, 2, a]
+            uu = w0 * UV[i, 0, 0] + w1 * UV[i, 1, 0] + w2 * UV[i, 2, 0]
+            vv = w0 * UV[i, 0, 1] + w1 * UV[i, 1, 1] + w2 * UV[i, 2, 1]
+            m = mat[i]
+            vx, vy, vz = campos[0] - p[0], campos[1] - p[1], campos[2] - p[2]
+            dist = np.sqrt(vx * vx + vy * vy + vz * vz)
+            vx /= dist; vy /= dist; vz /= dist
+            nx, ny, nz = Nf[i, 0], Nf[i, 1], Nf[i, 2]
+            flip = 1.0
+            if nx * vx + ny * vy + nz * vz < 0:
+                flip = -1.0
+            nx *= flip; ny *= flip; nz *= flip
+            sk = mt[m, 0]
+            nl = nv[0] * nv[0] + nv[1] * nv[1] + nv[2] * nv[2]
+            if sk > 0 and nl > 0.1:
+                il = 1.0 / np.sqrt(nl)
+                sx_, sy_, sz_ = nv[0] * il * flip, nv[1] * il * flip, nv[2] * il * flip
+                if sx_ * vx + sy_ * vy + sz_ * vz < 0:
+                    sx_, sy_, sz_ = -sx_, -sy_, -sz_
+                nx = nx * (1 - sk) + sx_ * sk; ny = ny * (1 - sk) + sy_ * sk; nz = nz * (1 - sk) + sz_ * sk
+                il = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz)
+                nx *= il; ny *= il; nz *= il
+            # ---- procedural weathering for architecture / ground (world space, hand-made look)
+            na = mt[m, 6]
+            if na > 0:
+                q = _vn(p[0] * 0.05, p[1] * 0.05, p[2] * 0.05) * 0.6 + _vn(p[0] * 0.4, p[1] * 0.4, p[2] * 0.4) * 0.3 + _vn(p[0] * 2.0, p[1] * 2.0, p[2] * 2.0) * 0.1
+                g = 1.0 + na * (q - 0.5) * 2.0
+                col[0] *= g; col[1] *= g; col[2] *= g
+            # ---- lighting
+            ndl = nx * key[0] + ny * key[1] + nz * key[2]
+            wrap = 0.5 + 0.5 * ndl
+            sh = 1.0
+            ss = mt[m, 5]
+            if ss > 0 and ndl > -0.2:
+                sh = _shadow(p, sm0, c0, r0, u0, f0, k0, res0, 0.9 / k0 + 0.6)
+                if sh < 0.0:
+                    sh = _shadow(p, sm1, c1, r1, u1, f1, k1, res1, 2.2 / k1 + 3.0)
+                if sh < 0.0:
+                    sh = 1.0
+            I = wrap * wrap * 1.15 - 0.10
+            I = I * (1.0 - ss * (1.0 - sh) * 0.85)
+            I = min(max(I, 0.0), 1.0)
+            # soft 3-band painterly quantisation
+            qb = I * 3.0
+            qi = np.floor(qb)
+            fr = qb - qi
+            st = qi + min(max((fr - 0.35) / 0.3, 0.0), 1.0)
+            qI = 0.45 * I + 0.55 * (st / 3.0)
+            hy = 0.5 + 0.5 * ny
+            ar = ambbot[0] * (1 - hy) + ambtop[0] * hy
+            ag = ambbot[1] * (1 - hy) + ambtop[1] * hy
+            ab = ambbot[2] * (1 - hy) + ambtop[2] * hy
+            ge = 0.5 + 0.5 * (nx * rimdir[0] + ny * rimdir[1] + nz * rimdir[2])
+            ndv = nx * vx + ny * vy + nz * vz
+            rim = (1.0 - min(max(ndv, 0.0), 1.0)) ** 2.6 * mt[m, 2] * (0.35 + 0.65 * ge)
+            hxx, hyy, hzz = key[0] + vx, key[1] + vy, key[2] + vz
+            hl = np.sqrt(hxx * hxx + hyy * hyy + hzz * hzz) + 1e-9
+            ndh = max((nx * hxx + ny * hyy + nz * hzz) / hl, 0.0)
+            jit = 1.0 + (_hash(i * 7 + 3) - 0.5) * mt[m, 4] * 2.0
+            if m == 3:                                         # EYE
+                er, eg, eb = _eye(uu, vv, ex[i], eye_ramp)
+                lr = 0.55 + 0.45 * qI
+                col[0], col[1], col[2] = er * lr, eg * lr, eb * lr
+                spec = ndh ** 160.0 * 2.2 + max(0.0, ((-nx * key[0] + ny * key[1] * 0.2 - nz * key[2] * 0.6) / 1.2)) ** 90.0 * 0.9
+                col[0] += spec; col[1] += spec * 0.97; col[2] += spec
+            elif m == 10:                                      # NEON: unlit
+                col[0] *= em[i]; col[1] *= em[i]; col[2] *= em[i]
+            else:
+                lr = ar * (1 - qI) + keycol[0] * qI
+                lg = ag * (1 - qI) + keycol[1] * qI
+                lb = ab * (1 - qI) + keycol[2] * qI
+                col[0] *= lr * jit; col[1] *= lg * jit; col[2] *= lb * jit
+                sp = ndh ** 24.0 * mt[m, 1] * (0.3 + 0.7 * sh)
+                col[0] += rimcol[0] * rim + sp * 0.9 + (em[i] * C[i, 0, 0] if em[i] > 0 else 0.0)
+                col[1] += rimcol[1] * rim + sp * 0.75 + (em[i] * C[i, 0, 1] if em[i] > 0 else 0.0)
+                col[2] += rimcol[2] * rim + sp * 0.9 + (em[i] * C[i, 0, 2] if em[i] > 0 else 0.0)
+            ag_ = mt[m, 3]
+            av = ao[y, x]
+            av = 1.0 - ag_ * (1.0 - av)
+            col[0] *= av; col[1] *= av; col[2] *= av
+            # ---- atmospheric perspective (poster ramp by depth) + height fog
+            fg = 1.0 - np.exp(-max(depth[y, x] - fog_ref, 0.0) * hazeK)
+            fg = min(fg + 0.35 * np.exp(-max(p[1], 0.0) * hazeH) * fg, 0.95)
+            hi = min(int(fg * (hazeLUT.shape[0] - 1)), hazeLUT.shape[0] - 1)
+            col[0] = col[0] * (1 - fg) + hazeLUT[hi, 0] * fg
+            col[1] = col[1] * (1 - fg) + hazeLUT[hi, 1] * fg
+            col[2] = col[2] * (1 - fg) + hazeLUT[hi, 2] * fg
+            out[y, x, 0] = col[0]; out[y, x, 1] = col[1]; out[y, x, 2] = col[2]
+
+
+# ----------------------------------------------------------------------------- scene parameters
+class Light:
+    def __init__(self, key=(-0.45, 0.62, 0.65), keycol=(1.22, 1.00, 0.92), ambtop=None, ambbot=None, rimdir=(0.8, 0.25, -0.5), rimcol=(1.0, 0.36, 0.60),
+                 haze_k=0.00018, haze_h=0.002, fog_ref=300.0):
+        k = np.asarray(key, np.float64); self.key = (k / np.linalg.norm(k)).astype(np.float32)
+        self.keycol = np.asarray(keycol, np.float32)
+        self.ambtop = (PAL.air(0.88) * 1.15 + 0.03).astype(np.float32) * np.array([0.9, 0.9, 1.0], np.float32) if ambtop is None else np.asarray(ambtop, np.float32)
+        self.ambbot = (PAL.deep(0.45) * 0.9 + 0.02).astype(np.float32) if ambbot is None else np.asarray(ambbot, np.float32)
+        r = np.asarray(rimdir, np.float64); self.rimdir = (r / np.linalg.norm(r)).astype(np.float32)
+        self.rimcol = np.asarray(rimcol, np.float32)
+        self.haze_k, self.haze_h, self.fog_ref = haze_k, haze_h, fog_ref
+
+
+def haze_lut(n=64):
+    t = np.linspace(0, 1, n, dtype=np.float32)
+    return PAL.air(0.52 + 0.45 * t).astype(np.float32)
+
+
+def eye_ramp(n=16):
+    """Aurora iris colours from the poster path with an orange accent: periwinkle -> violet -> hot pink -> orange spark."""
+    stops = [(0.0, PAL.hex2rgb("#4C46BE")), (0.25, PAL.hex2rgb("#7A79D7")), (0.5, PAL.hex2rgb("#B279B6")), (0.75, PAL.hex2rgb("#E65694")), (1.0, PAL.hex2rgb(PAL.ACCENT_ORANGE))]
+    from ..strands import ramp
+    return ramp(stops, np.linspace(0, 1, n)).astype(np.float32)
+
+
+def shade(vb: VisBuf, cam: Cam, light: Light, shadows=None, ao_radius=14.0, ao_strength=1.1, with_ao=True) -> tuple:
+    """Returns (rgb linear float32 HxWx3, alpha HxW). `shadows` = list of up to two (LightCam, depth) tuples (near first)."""
+    S = vb.soup
+    H, W = vb.tid.shape
+    Nf = face_normals(S["P"])
+    ao = ssao(vb.depth, cam.fpx, ao_radius, ao_strength, 12) if with_ao else np.ones((H, W), np.float32)
+    dummy_lc = LightCam(light.key, (0, 0, 0), 100, 8)
+    dummy = np.full((8, 8), np.inf, np.float32)
+    sh = list(shadows or [])
+    while len(sh) < 2:
+        sh.append((dummy_lc, dummy))
+    (l0, d0), (l1, d1) = sh[0], sh[1]
+    if not shadows:
+        d0 = np.full((8, 8), np.inf, np.float32); d1 = d0
+    f32 = lambda a: np.asarray(a, np.float32)
+    out = np.zeros((H, W, 3), np.float32); alpha = np.zeros((H, W), np.float32)
+    mt = mat_table()[:, :7]
+    mt = np.concatenate([mt, np.zeros((NMAT, 1), np.float32)], 1)
+    _shade(vb.tid, vb.b1, vb.b2, vb.depth, S["P"], S["C"], S["N"], S["UV"], S["mat"], S["gid"], S["em"], S["ex"], Nf, f32(cam.pos), f32(light.key),
+           light.keycol, light.ambtop, light.ambbot, light.rimdir, light.rimcol, haze_lut(), np.float32(light.haze_k), np.float32(light.haze_h), ao, mt,
+           d0, f32(l0.c), f32(l0.r), f32(l0.u), f32(l0.f), np.float32(l0.k), np.float32(l0.res), d1, f32(l1.c), f32(l1.r), f32(l1.u), f32(l1.f),
+           np.float32(l1.k), np.float32(l1.res), eye_ramp(), np.float32(light.fog_ref), out, alpha)
+    return out, alpha
+
+
+# ----------------------------------------------------------------------------- sky / post
+def sky(cam: Cam, sun_az=0.0, seed=1) -> np.ndarray:
+    """Poster gradient mapped on the view elevation (hot pink zenith -> orchid horizon -> periwinkle below) with painterly cloud streaks and a faint orange glow."""
+    H, W = cam.h, cam.w
+    ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
+    dx = (xs - cam.cx) / cam.fpx; dy = -(ys - cam.cy) / cam.fpx
+    d = cam.f[None, None] + dx[..., None] * cam.r[None, None] + dy[..., None] * cam.u[None, None]
+    d /= np.linalg.norm(d, axis=-1, keepdims=True)
+    el = np.arcsin(np.clip(d[..., 1], -1, 1))
+    az = np.arctan2(d[..., 0], d[..., 2])
+    t = np.clip(0.60 - el * 1.25, 0, 1)
+    rng = np.random.default_rng(seed)
+    n = cv2.GaussianBlur(rng.random((64, 128)).astype(np.float32), (0, 0), 2.0)
+    n = (n - n.min()) / (np.ptp(n) + 1e-6)
+    cl = cv2.resize(n, (W, H), interpolation=cv2.INTER_CUBIC)
+    shift = np.clip(0.05 * (cl - 0.5) * 2 * np.exp(-np.abs(el) * 2.2), -0.06, 0.06)
+    rgb = PAL.air(np.clip(t + shift, 0, 1))
+    glow = np.exp(-((el + 0.02) / 0.10) ** 2) * np.exp(-((az - sun_az) / 0.9) ** 2)
+    rgb = rgb + glow[..., None] * PAL.lin(PAL.ACCENT_ORANGE) * 0.18
+    return rgb.astype(np.float32)
+
+
+def box_downsample(img, W, H):
+    return cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)
+
+
+def dof(rgb, depth, focus, strength=1.0, max_px=14.0, near_k=1.0):
+    """Layered gather blur: circle of confusion from depth; layers blurred with growing sigma and blended by CoC."""
+    z = np.where(np.isfinite(depth), depth, 1e6).astype(np.float32)
+    coc = np.clip(strength * np.abs(z - focus) / np.maximum(z, 1.0) * max_px * 6.0, 0, max_px)
+    coc = np.where(z < focus, coc * near_k, coc)
+    levels = [0.0, 1.5, 3.5, 7.0, 12.0]
+    stack = [rgb] + [cv2.GaussianBlur(rgb, (0, 0), s) for s in levels[1:]]
+    cc = np.clip(coc / (max_px / (len(levels) - 1)), 0, len(levels) - 1.001)
+    i = cc.astype(int); f = (cc - i)[..., None]
+    out = np.zeros_like(rgb)
+    for k in range(len(levels)):
+        wk = np.where(i == k, 1 - f[..., 0], 0) + np.where(i == k - 1, f[..., 0], 0)
+        out += stack[k] * wk[..., None]
+    return out
+
+
+def bloom(rgb, thr=0.9, amount=0.35, sigma=18.0):
+    lum = rgb.max(-1, keepdims=True)
+    b = np.clip(rgb - thr, 0, None) * (lum > thr)
+    b = cv2.GaussianBlur(b, (0, 0), sigma) + cv2.GaussianBlur(b, (0, 0), sigma * 0.35) * 0.5
+    return rgb + amount * b
+
+
+def to_srgb8(rgb):
+    from ..strands import lin_to_srgb
+    x = lin_to_srgb(np.clip(rgb, 0, 1.6) / (1 + 0.12 * np.clip(rgb - 1.0, 0, None)))
+    return (np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)
