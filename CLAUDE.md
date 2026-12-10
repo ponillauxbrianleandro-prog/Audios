@@ -15,7 +15,10 @@ Canonical working branch: `ccr-4599e90d-nweddx` (everything reusable lives here)
 10. Shorts: 9:16, 1080×1920, 30 fps, very dynamic cuts. Silent pieces get music from the owner.
 11. Never bypass network blocks: ask the owner to allow hosts instead.
 
-## Style target and delivery gate (round 2)
+## Style target and delivery gate (round 3 supersedes round 2: clean pastel Albion, see `docs/brief.md` §10)
+Round 3 (current): ep004 = Albion look, CLEAN + PASTEL + painted (not glassy), <= 70 big tufts, no bloom/spec/DoF/noise, mesh only as hidden depth guide, script never says "by code". Measured pastel band from `refs/albion/albion_cat.jpg`.
+
+### Round 2 (history)
 Albion-Online-cat look (faceted low-poly volumes, jagged shard tufts, warm key light, hand-painted gradients, real 3D read: turns, perspective, depth). Cat/city = code-built meshes drawn by `engine/mesh/` (own numba rasteriser). Before delivering, put the render next to `refs/albion/` and `refs/gta6/` (git-ignored) and the owner's drawing; if flat, sideways-locked, off-palette or off-style, iterate. See `docs/brief.md` §9.
 
 ## Getting started in a new chat

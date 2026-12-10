@@ -1,0 +1,10 @@
+# Round 3 (ep004, Albion-clean look): NEW art-by-code / video-understanding tools. Each has a job in the render path or the watch tools (docs/pipeline_map.md).
+pykuwahara
+fast-simplification
+pyfqmr
+manifold3d
+skia-pathops
+PyMaxflow
+colorgram.py
+transformers
+accelerate

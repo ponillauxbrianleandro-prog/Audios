@@ -17,25 +17,37 @@ DEFAULT, FUR, SKIN, EYE, WHISKER, WALL, GLASS, PALM, ASPHALT, CONCRETE, NEON, PA
 NMAT = 12
 
 
-def mat_table():
+def mat_table(style=None):
     """per material: smooth_k, spec, rim, ao_gain, jitter, shadow_strength, noise_amp, env flag (world sun + city shadow map)"""
-    t = np.zeros((NMAT, 8), np.float32)
+    t = np.zeros((NMAT, 10), np.float32)
     #                  smooth spec  rim   ao   jit   shad  noise
-    t[DEFAULT] = (0.0, 0.0, 0.25, 0.8, 0.03, 0.7, 0.0, 0)
-    t[FUR] = (0.0, 0.25, 0.55, 0.9, 0.06, 0.75, 0.0, 0)
-    t[SKIN] = (0.6, 0.30, 0.35, 0.8, 0.02, 0.7, 0.0, 0)
-    t[EYE] = (1.0, 1.0, 0.0, 0.2, 0.0, 0.2, 0.0, 0)
-    t[WHISKER] = (0.0, 0.0, 0.7, 0.3, 0.0, 0.1, 0.0, 0)
-    t[WALL] = (0.0, 0.05, 0.2, 1.0, 0.02, 0.8, 0.10, 0)
-    t[GLASS] = (0.0, 0.8, 0.1, 0.6, 0.0, 0.6, 0.0, 0)
-    t[PALM] = (0.0, 0.1, 0.5, 0.9, 0.05, 0.8, 0.0, 0)
-    t[ASPHALT] = (0.0, 0.15, 0.1, 1.0, 0.0, 0.8, 0.16, 0)
-    t[CONCRETE] = (0.0, 0.05, 0.1, 1.0, 0.0, 0.8, 0.12, 0)
-    t[NEON] = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0)
-    t[PAD] = (0.7, 0.2, 0.2, 0.8, 0.0, 0.6, 0.0, 0)
+    t[DEFAULT] = (0.0, 0.0, 0.25, 0.8, 0.03, 0.7, 0.0, 0, 0.0, 0.0)
+    t[FUR] = (0.0, 0.25, 0.55, 0.9, 0.06, 0.75, 0.0, 0, 0.0, 0.0)
+    t[SKIN] = (0.6, 0.30, 0.35, 0.8, 0.02, 0.7, 0.0, 0, 0.0, 0.0)
+    t[EYE] = (1.0, 1.0, 0.0, 0.2, 0.0, 0.2, 0.0, 0, 0.0, 0.0)
+    t[WHISKER] = (0.0, 0.0, 0.7, 0.3, 0.0, 0.1, 0.0, 0, 0.0, 0.0)
+    t[WALL] = (0.0, 0.05, 0.2, 1.0, 0.02, 0.8, 0.10, 0, 0.0, 0.0)
+    t[GLASS] = (0.0, 0.8, 0.1, 0.6, 0.0, 0.6, 0.0, 0, 0.0, 0.0)
+    t[PALM] = (0.0, 0.1, 0.5, 0.9, 0.05, 0.8, 0.0, 0, 0.0, 0.0)
+    t[ASPHALT] = (0.0, 0.15, 0.1, 1.0, 0.0, 0.8, 0.16, 0, 0.0, 0.0)
+    t[CONCRETE] = (0.0, 0.05, 0.1, 1.0, 0.0, 0.8, 0.12, 0, 0.0, 0.0)
+    t[NEON] = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0.0, 0.0)
+    t[PAD] = (0.7, 0.2, 0.2, 0.8, 0.0, 0.6, 0.0, 0, 0.0, 0.0)
     for m_ in (WALL, GLASS, PALM, ASPHALT, CONCRETE):
         t[m_, 7] = 1.0
+    t[ASPHALT, 8] = 1.0                                     # asphalt aggregate normal jitter + tyre-wear lanes (legacy look)
     t[ASPHALT, 6] = 0.42
+    if style == "albion":                  # clean painted planes: no specular, soft rim, light contact AO, no procedural noise, little per-facet jitter
+        t[:, 1] = 0.0
+        t[:, 2] *= 0.30
+        t[:, 3] = np.minimum(t[:, 3], 0.55)
+        t[:, 4] *= 0.5
+        t[:, 6] = 0.0
+        t[WALL, 6] = 0.025
+        t[ASPHALT, 6] = 0.0
+        t[ASPHALT, 8] = 0.0
+        t[:, 9] = 1.0                                        # lighter ambient in the world-sun (city) materials: clean pastel shadows, not a dark canyon
+        t[EYE, 3] = 0.1
     return t
 
 
@@ -153,7 +165,7 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
                 nx = nx * (1 - sk) + sx_ * sk; ny = ny * (1 - sk) + sy_ * sk; nz = nz * (1 - sk) + sz_ * sk
                 il = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz)
                 nx *= il; ny *= il; nz *= il
-            if m == 8:                                         # asphalt aggregate: jitter the normal so the sun glints like wet stone
+            if m == 8 and mt[m, 8] > 0.5:                       # asphalt aggregate: jitter the normal so the sun glints like wet stone
                 jx = _vn(p[0] * 0.9, 3.0, p[2] * 0.9) - 0.5; jz = _vn(p[0] * 0.9 + 9.0, 7.0, p[2] * 0.9) - 0.5
                 nx += jx * 0.55; nz += jz * 0.55
                 il = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz); nx *= il; ny *= il; nz *= il
@@ -206,7 +218,10 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
             ag = ambbot[1] * (1 - hy) + ambtop[1] * hy
             ab = ambbot[2] * (1 - hy) + ambtop[2] * hy
             if env:
-                ar *= 0.62; ag *= 0.55; ab *= 0.70
+                if mt[m, 9] > 0.5:
+                    ar *= 1.0; ag *= 0.97; ab *= 1.02
+                else:
+                    ar *= 0.62; ag *= 0.55; ab *= 0.70
             ge = 0.5 + 0.5 * (nx * rimdir[0] + ny * rimdir[1] + nz * rimdir[2])
             ndv = nx * vx + ny * vy + nz * vz
             rim = (1.0 - min(max(ndv, 0.0), 1.0)) ** 2.6 * mt[m, 2] * (0.35 + 0.65 * ge)
@@ -234,7 +249,7 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
                 col[0] += rimcol[0] * rim + sp * 0.9 + (em[i] * C[i, 0, 0] if em[i] > 0 else 0.0)
                 col[1] += rimcol[1] * rim + sp * 0.75 + (em[i] * C[i, 0, 1] if em[i] > 0 else 0.0)
                 col[2] += rimcol[2] * rim + sp * 0.9 + (em[i] * C[i, 0, 2] if em[i] > 0 else 0.0)
-            if m == 8:                                         # ASPHALT: wet look, grazing angles reflect the sky
+            if m == 8 and mt[m, 8] > 0.5:                       # ASPHALT: wet look, grazing angles reflect the sky
                 fr_ = (1.0 - min(max(ndv, 0.0), 1.0)) ** 3.0
                 col[0] = col[0] * (1 - 0.65 * fr_) + hazeLUT[8, 0] * 0.85 * fr_
                 col[1] = col[1] * (1 - 0.65 * fr_) + hazeLUT[8, 1] * 0.85 * fr_
@@ -256,7 +271,15 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
 # ----------------------------------------------------------------------------- scene parameters
 class Light:
     def __init__(self, key=(-0.45, 0.62, 0.65), keycol=(1.32, 1.06, 0.96), ambtop=None, ambbot=None, rimdir=(0.8, 0.25, -0.5), rimcol=(1.0, 0.36, 0.60),
-                 haze_k=0.00018, haze_h=0.002, fog_ref=300.0, sun=(-0.14, 0.36, 0.92), suncol=(1.75, 1.12, 0.92)):
+                 haze_k=0.00018, haze_h=0.002, fog_ref=300.0, sun=(-0.14, 0.36, 0.92), suncol=(1.75, 1.12, 0.92), style=None):
+        self.style = style
+        if style == "albion":
+            from ..palette_albion import pastelize
+            keycol = (1.04, 0.98, 0.92) if keycol == (1.32, 1.06, 0.96) else keycol
+            rimcol = (0.95, 0.60, 0.78) if rimcol == (1.0, 0.36, 0.60) else rimcol
+            suncol = (1.08, 0.98, 0.90) if suncol == (1.75, 1.12, 0.92) else suncol
+            ambtop = (pastelize(PAL.air(0.80)) * 1.08 + 0.03) if ambtop is None else ambtop
+            ambbot = (pastelize(PAL.deep(0.50)) * 0.95 + 0.03) if ambbot is None else ambbot
         k = np.asarray(key, np.float64); self.key = (k / np.linalg.norm(k)).astype(np.float32)
         self.keycol = np.asarray(keycol, np.float32)
         self.ambtop = (PAL.air(0.80) * 1.45 + 0.05).astype(np.float32) if ambtop is None else np.asarray(ambtop, np.float32)
@@ -275,16 +298,24 @@ class Light:
         return Light(key=kv, rimdir=rv, **kw)
 
 
-def haze_lut(n=64):
+def haze_lut(n=64, pastel=False):
     t = np.linspace(0, 1, n, dtype=np.float32)
-    return PAL.air(0.52 + 0.45 * t).astype(np.float32)
+    h = PAL.air(0.52 + 0.45 * t).astype(np.float32)
+    if pastel:
+        from ..palette_albion import pastelize
+        h = pastelize(h, 1.0, l_shift=0.10)
+    return h
 
 
-def eye_ramp(n=16):
+def eye_ramp(n=16, pastel=False):
     """Aurora iris colours from the poster path with an orange accent: periwinkle -> violet -> hot pink -> orange spark."""
     stops = [(0.0, PAL.hex2rgb("#4C46BE")), (0.25, PAL.hex2rgb("#7A79D7")), (0.5, PAL.hex2rgb("#B279B6")), (0.75, PAL.hex2rgb("#E65694")), (1.0, PAL.hex2rgb(PAL.ACCENT_ORANGE))]
     from ..strands import ramp
-    return ramp(stops, np.linspace(0, 1, n)).astype(np.float32)
+    r = ramp(stops, np.linspace(0, 1, n)).astype(np.float32)
+    if pastel:
+        from ..palette_albion import pastelize
+        r = pastelize(r, 0.55, l_shift=0.06)
+    return r
 
 
 def shade(vb: VisBuf, cam: Cam, light: Light, shadows=None, ao_radius=14.0, ao_strength=1.1, with_ao=True) -> tuple:
@@ -301,17 +332,18 @@ def shade(vb: VisBuf, cam: Cam, light: Light, shadows=None, ao_radius=14.0, ao_s
     (l0, d0), (l1, d1), (l2, d2) = sh[0], sh[1], sh[2]
     f32 = lambda a: np.asarray(a, np.float32)
     out = np.zeros((H, W, 3), np.float32); alpha = np.zeros((H, W), np.float32)
-    mt = mat_table()
+    pastel = light.style == "albion"
+    mt = mat_table(light.style)
     _shade(vb.tid, vb.b1, vb.b2, vb.depth, S["P"], S["C"], S["N"], S["UV"], S["mat"], S["gid"], S["em"], S["ex"], Nf, f32(cam.pos), f32(light.key),
-           light.keycol, light.ambtop, light.ambbot, light.rimdir, light.rimcol, haze_lut(), np.float32(light.haze_k), np.float32(light.haze_h), ao, mt,
+           light.keycol, light.ambtop, light.ambbot, light.rimdir, light.rimcol, haze_lut(pastel=pastel), np.float32(light.haze_k), np.float32(light.haze_h), ao, mt,
            d0, f32(l0.c), f32(l0.r), f32(l0.u), f32(l0.f), np.float32(l0.k), np.float32(l0.res), d1, f32(l1.c), f32(l1.r), f32(l1.u), f32(l1.f),
            np.float32(l1.k), np.float32(l1.res), light.sun, light.suncol, d2, f32(l2.c), f32(l2.r), f32(l2.u), f32(l2.f), np.float32(l2.k), np.float32(l2.res),
-           eye_ramp(), np.float32(light.fog_ref), out, alpha)
+           eye_ramp(pastel=pastel), np.float32(light.fog_ref), out, alpha)
     return out, alpha
 
 
 # ----------------------------------------------------------------------------- sky / post
-def sky(cam: Cam, sun_az=0.0, seed=1) -> np.ndarray:
+def sky(cam: Cam, sun_az=0.0, seed=1, pastel=False) -> np.ndarray:
     """Poster gradient mapped on the view elevation (hot pink zenith -> orchid horizon -> periwinkle below) with painterly cloud streaks and a faint orange glow."""
     H, W = cam.h, cam.w
     ys, xs = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -328,7 +360,10 @@ def sky(cam: Cam, sun_az=0.0, seed=1) -> np.ndarray:
     shift = np.clip(0.05 * (cl - 0.5) * 2 * np.exp(-np.abs(el) * 2.2), -0.06, 0.06)
     rgb = PAL.air(np.clip(t + shift, 0, 1))
     glow = np.exp(-((el + 0.02) / 0.10) ** 2) * np.exp(-((az - sun_az) / 0.9) ** 2)
-    rgb = rgb + glow[..., None] * PAL.lin(PAL.ACCENT_ORANGE) * 0.18
+    rgb = rgb + glow[..., None] * PAL.lin(PAL.ACCENT_ORANGE) * (0.06 if pastel else 0.18)
+    if pastel:
+        from ..palette_albion import pastelize
+        rgb = pastelize(rgb, 1.0, l_shift=0.10)
     return rgb.astype(np.float32)
 
 

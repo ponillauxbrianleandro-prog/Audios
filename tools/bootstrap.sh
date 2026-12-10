@@ -26,7 +26,7 @@ if want core || want art || want video || want search; then
   if command -v npm >/dev/null && [ -f tools/fonts/package.json ]; then (cd tools/fonts && npm install --silent) || true; fi
   [ -f tools/fetch_models.py ] && python tools/fetch_models.py || true
 fi
-want art    && { step "art tools (pip)";   . .venv/bin/activate; pip install -q -r requirements-art2.txt || echo "!! some art packages failed"; step "art tools (GitHub clones/builds)"; bash tools/build_third_party.sh; }
+want art    && { step "art tools (pip)";   . .venv/bin/activate; pip install -q -r requirements-art2.txt || echo "!! some art packages failed"; pip install -q -r requirements-art3.txt || echo "!! some round-3 art packages failed"; step "art tools (GitHub clones/builds)"; bash tools/build_third_party.sh; }
 want video  && { step "video tools";       . .venv/bin/activate; pip install -q -r requirements-video.txt; python -m playwright install chromium >/dev/null 2>&1 || true; }
 want search && { step "search tools";      . .venv/bin/activate; pip install -q -r requirements-search.txt; }
 want voice  && { step "voice (Chatterbox clone of the owner's recording + eval venvs)"; bash tools/install_voice.sh; }

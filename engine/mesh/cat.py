@@ -9,10 +9,12 @@ import numpy as np
 
 from .. import palette_gta6 as PAL
 from ..forms.animal import ik2
-from . import geom as G, paint as PT
+from . import chunky as CK, geom as G, paint as PT
+from ..palette_albion import pastelize
 from .raster import concat, make_soup
 
 SEGS = 3
+PASTEL_L_SHIFT = 0.04        # extra albedo lift: lighting darkens, the measured band is for the final image
 HEAD_C = np.array([31.0, 41.0, 0.0])
 
 
@@ -37,7 +39,7 @@ def smooth(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 
 
-def tuft_cols(t, pale, rng, n):
+def tuft_cols(t, pale, rng, n, warm=None):
     """ring colours (n, SEGS+1, 3) linear: undercoat root, body, light tip. t = gradient position on the poster path (0 pink .. 1 periwinkle)."""
     t = np.clip(t, 0, 1)
     jit = rng.normal(0, 0.035, n)
@@ -47,11 +49,45 @@ def tuft_cols(t, pale, rng, n):
     tip = PAL.air(np.clip(t - 0.20 + jit, 0, 1)) * 0.55 + PAL.lin(PAL.PALE_PINK) * 0.55
     pl = PAL.lin(PAL.PALE_PINK)
     pale = np.asarray(pale, np.float32)[:, None]
+    if warm is not None:                                         # peach-orange accent (poster accent #FE9450) on warm patches
+        w_ = np.asarray(warm, np.float32)[:, None] * 0.55
+        og = PAL.lin(PAL.ACCENT_ORANGE)
+        r0 = r0 * (1 - w_) + og * 0.55 * w_; r1 = r1 * (1 - w_) + og * 0.92 * w_; r2 = r2 * (1 - w_) + og * 1.00 * w_; tip = tip * (1 - w_) + og * 1.00 * w_
     r0 = r0 * (1 - pale) + (PAL.air(0.30) * 0.85) * pale
     r1 = r1 * (1 - pale) + (pl * 0.82) * pale
     r2 = r2 * (1 - pale) + (pl * 0.97) * pale
     tip = tip * (1 - pale) + (pl * 1.08) * pale
     return np.stack([r0, r1, r2, tip], 1).astype(np.float32)
+
+
+def albion_patch(P):
+    """Big calico-like colour zones in cat-local cm (round 3): returns (t on the poster path 0 pink .. 1 periwinkle, pale = cream weight, warm = peach-orange weight)."""
+    P = np.asarray(P, np.float64); x, y, z = P[..., 0], P[..., 1], P[..., 2]
+    w = 1.6 * np.sin(0.33 * x + 0.8 * z) + 1.2 * np.sin(0.47 * y - 0.25 * x + 1.1)                 # organic wobble of the patch borders
+    saddle = smooth(24.0, 27.5, y + w)                                                            # periwinkle-lilac cape over back / shoulders
+    haunch = smooth(-3.0, -8.0, x + 0.6 * w)                                                      # hot pink-peach hind quarters
+    t = 0.46 + (0.82 - 0.46) * saddle
+    t = t + (0.05 - t) * haunch * (1 - 0.35 * saddle)
+    pale = np.clip(smooth(22.0, 17.0, y + 0.8 * w) + smooth(8.0, 13.0, x) * smooth(34.0, 27.0, y) * 0.95, 0, 1)    # cream belly / paws / chest
+    warm = np.clip(haunch * smooth(31.0, 25.0, y) * 0.9 + smooth(-15.0, -21.0, x) * 0.6, 0, 1) * (1 - pale)
+    return t.astype(np.float32), pale.astype(np.float32), warm.astype(np.float32)
+
+
+def patch_colour(P):
+    """linear rgb for cat-local points (n,3) from albion_patch"""
+    t, pale, warm = albion_patch(P)
+    base = PAL.air(t) * 0.97
+    og = PAL.lin(PAL.ACCENT_ORANGE) * 0.95
+    base = base * (1 - warm[:, None] * 0.55) + og * warm[:, None] * 0.55
+    return (base * (1 - pale[:, None]) + PAL.lin(PAL.PALE_PINK) * 0.92 * pale[:, None]).astype(np.float32)
+
+
+def flat(fn):
+    """wrap a per-point colour function so every triangle gets ONE colour (evaluated at its centroid): crisp painted planes"""
+    def f(Pc):
+        c = fn(np.asarray(Pc).reshape(-1, 3, 3).mean(1))
+        return np.repeat(c, 3, 0)
+    return f
 
 
 # ----------------------------------------------------------------------------- gait
@@ -105,12 +141,27 @@ LEGS = dict(LF=(12.0, 21.0, 7.4, "F"), RF=(12.0, 21.0, -7.4, "F"), LH=(-13.0, 20
 TORSO_L, FLANK_L = 0.72, 0.68
 
 
+# round 3 (Albion-clean): tuft budget per group (total <= 70 big tufts) and look switches
+ALBION_COUNTS = dict(torso=7, flank=3, bib=6, neck=3, leg=1, boot=0, tail=6, cheek=5, crown=2, brow=0)
+
+
 class Cat:
-    def __init__(self, seed=7, fat=1.20, cheek=1.18, eye=1.28, tuft_scale=1.5, density=0.5):
+    def __init__(self, seed=7, fat=1.20, cheek=1.18, eye=1.28, tuft_scale=1.5, density=0.5, preset=None):
+        self.preset = preset
+        self.albion = preset == "albion"
+        if self.albion:
+            tuft_scale = 1.65
+            eye = 0.92
         self.fat, self.cheek, self.eye, self.ts, self.dens = fat, cheek, eye, tuft_scale, density
         self.rng = np.random.default_rng(seed)
-        self._V, self._F = G._ico(3)
+        if self.albion:                                           # chunky head: manifold3d union -> Taubin -> quadric decimation (engine/mesh/chunky.py)
+            self._V, self._F = CK.build_head(cheek)
+        else:
+            self._V, self._F = G._ico(3)
         self._layout()
+
+    def n_tufts(self):
+        return int(sum(len(v["s"]) for v in self.groups.values()) + sum(len(v[0]) for v in self.head_groups.values()))
 
     # ------------------------------------------------------------------ tuft layout (static, seeded)
     def _layout(self):
@@ -119,6 +170,18 @@ class Cat:
         g = {}
 
         def group(name, n, s, phi, L, Wd, a_n, a_f, a_g, flow, pale=0.0):
+            if self.albion:                                       # few tufts, stratified along the body so they spread evenly (no random clumps)
+                a_n, a_f, a_g = a_n * 0.42, a_f * 1.2, a_g * 0.5     # fur plates lie along the body flow (feathers), they do not stick out radially like spikes
+                L = (L[0] * 0.78, L[1] * 0.78); Wd = (Wd[0] * 1.3, Wd[1] * 1.3)    # broad short plates, not long cones
+                key = "leg" if name.startswith("leg") else "boot" if name.startswith("boot") else name
+                n = ALBION_COUNTS[key]
+                n = max(2, n) if n > 0 else 0                           # 0 = group absent (legs end in smooth paws, like Albion)
+                strata = (np.arange(n) + r.uniform(0.15, 0.85, n)) / n
+                sv = s[0] + (s[1] - s[0]) * r.permutation(strata)
+                pv = phi[0] + (phi[1] - phi[0]) * ((np.arange(n) * 0.6180339887 + r.uniform(0, 1)) % 1.0)
+                g[name] = dict(s=sv, phi=pv, L=r.uniform(*L, n) * ts, W=r.uniform(*Wd, n) * ts, a_n=a_n, a_f=a_f, a_g=a_g, flow=flow,
+                               ph=r.uniform(0, 6.28, n), pale=np.full(n, pale, np.float32), rows=n)
+                return
             n = max(4, int(round(n * self.dens)))
             g[name] = dict(s=r.uniform(*s, n), phi=r.uniform(*phi, n), L=r.uniform(*L, n) * ts, W=r.uniform(*Wd, n) * ts, a_n=a_n, a_f=a_f, a_g=a_g, flow=flow,
                            ph=r.uniform(0, 6.28, n), pale=np.full(n, pale, np.float32), rows=n)
@@ -130,19 +193,27 @@ class Cat:
             group("leg" + k, 46, (0.06, 0.96), (0, 2 * np.pi), (4.0, 7.0), (3.2, 5.0), 0.9, 0.5, 0.45, "down")
             group("boot" + k, 16, (0.78, 0.97), (0, 2 * np.pi), (5.0, 8.0), (3.8, 5.4), 0.9, 0.2, 0.8, "down")
         group("tail", 130, (0.05, 0.99), (0, 2 * np.pi), (5.5, 9.0), (4.2, 6.4), 0.85, 0.9, 0.2, "pos_tan")
-        g["torso"]["L"] = g["torso"]["L"] * TORSO_L; g["flank"]["L"] = g["flank"]["L"] * FLANK_L        # shorter body tufts: anatomy (shoulder, haunch) stays readable
+        if not self.albion:
+            g["torso"]["L"] = g["torso"]["L"] * TORSO_L; g["flank"]["L"] = g["flank"]["L"] * FLANK_L        # shorter body tufts: anatomy (shoulder, haunch) stays readable
         # head tufts anchored on icosphere vertices (cheek ruff, brow, crown)
         V = self._V
         Lh = self._head_local(0.0)
         cheek = np.nonzero((np.abs(Lh[:, 2]) > 5.0) & (Lh[:, 1] < 1.5) & (Lh[:, 0] < 6.0) & (Lh[:, 0] > -3.0))[0]
         crown = np.nonzero((Lh[:, 1] > 5.0) & (Lh[:, 0] < 3.0))[0]
         brow = np.nonzero((Lh[:, 1] > 2.5) & (Lh[:, 1] < 6.0) & (Lh[:, 0] > 4.0) & (np.abs(Lh[:, 2]) > 2.5))[0]
-        self.head_groups = dict(cheek=(r.choice(cheek, max(6, int(70 * self.dens))), (5.5, 9.0), (4.2, 6.2), 0.0), crown=(r.choice(crown, max(4, int(12 * self.dens))), (2.4, 3.6), (2.8, 3.8), 0.0),
-                                brow=(r.choice(brow, max(4, int(14 * self.dens))), (2.2, 3.4), (1.8, 2.6), 0.0))
+        if self.albion:
+            AC = ALBION_COUNTS
+            self.head_groups = dict(cheek=(r.choice(cheek, AC["cheek"], replace=False), (5.5, 8.5), (4.6, 6.4), 0.0), crown=(r.choice(crown, AC["crown"], replace=False), (3.2, 4.6), (3.0, 4.2), 0.0),
+                                    brow=(r.choice(brow, max(AC["brow"], 1), replace=False), (2.6, 3.6), (2.2, 3.0), 0.0))
+        else:
+            self.head_groups = dict(cheek=(r.choice(cheek, max(6, int(70 * self.dens))), (5.5, 9.0), (4.2, 6.2), 0.0), crown=(r.choice(crown, max(4, int(12 * self.dens))), (2.4, 3.6), (2.8, 3.8), 0.0),
+                                    brow=(r.choice(brow, max(4, int(14 * self.dens))), (2.2, 3.4), (1.8, 2.6), 0.0))
         self.groups = g
         self.head_rand = {k: (r.random(len(v[0])), r.uniform(0, 6.28, len(v[0]))) for k, v in self.head_groups.items()}
 
     def _head_local(self, mouth):
+        if self.albion:
+            return self._V.copy()
         V = self._V
         ax = np.array([9.8, 8.8, 10.4])
         L = V * ax
@@ -209,28 +280,32 @@ class Cat:
         geo = self._geometry(pose, P)
         parts = []
         meta = {}
+        J = 0.0 if self.albion else 0.03                                            # Albion: clean planes, no vertex jitter
+        PSUB = 1 if self.albion else 2
+        TAPER, RIDGE = (1.9, 0.38) if self.albion else (1.9, 0.45)
         # ---- body lofts (undercoat colour: the deep end of the poster ramp)
-        def under(Pc):
+        def under_legacy(Pc):
             tt = np.clip(0.02 + 0.95 * np.clip(1 - Pc[:, 1] / 44.0, 0, 1) ** 0.85 + 0.06 * np.sin(Pc[:, 0] * 0.31 + Pc[:, 2] * 0.23), 0, 1)
             return (PAL.deep(tt) * 0.45 + PAL.air(tt) * 0.55) * 0.92
+        under = flat(patch_colour) if self.albion else under_legacy
         T = geo["torso"]
-        torso, li_t = G.loft(T["cen"], T["rx"], T["ry"], sides=10, jitter=0.03, seed=3, col=under, mat=PT.FUR, gid=900001)
-        neck, li_n = G.loft(geo["neck"]["cen"], geo["neck"]["r"], geo["neck"]["r"] * 0.95, sides=9, jitter=0.03, seed=4, col=under, mat=PT.FUR, gid=900002, hint=(0, 1, 0))
+        torso, li_t = G.loft(T["cen"], T["rx"], T["ry"], sides=10, jitter=J, seed=3, col=under, mat=PT.FUR, gid=900001)
+        neck, li_n = G.loft(geo["neck"]["cen"], geo["neck"]["r"], geo["neck"]["r"] * 0.95, sides=9, jitter=J, seed=4, col=under, mat=PT.FUR, gid=900002, hint=(0, 1, 0))
         lofts = {"torso": li_t, "flank": li_t, "bib": li_t, "neck": li_n}
         parts += [torso, neck]
-        belly = G.ellipsoid((-2, 17.5 + geo["bn"], 0), (13.5, 7.0 * self.fat, 11.5 * self.fat), subdiv=2, jitter=0.03, col=under, mat=PT.FUR, gid=900003)
+        belly = G.ellipsoid((-2, 17.5 + geo["bn"], 0), (13.5, 7.0 * self.fat, 11.5 * self.fat), subdiv=2, jitter=J, col=under, mat=PT.FUR, gid=900003)
         parts.append(belly)
         legsoup = {}
         for k, L in geo["legs"].items():
-            sp, li = G.loft(L["cen"], L["r"], L["r"] * 0.95, sides=8, jitter=0.03, seed=11 + hash(k) % 7, col=under, mat=PT.FUR, gid=900010, hint=(0, 0, 1))
+            sp, li = G.loft(L["cen"], L["r"], L["r"] * 0.95, sides=8, jitter=J, seed=11 + hash(k) % 7, col=under, mat=PT.FUR, gid=900010, hint=(0, 0, 1))
             lofts["leg" + k] = li; lofts["boot" + k] = li
             parts.append(sp)
             pw = L["paw"]
-            parts.append(G.ellipsoid(pw, (4.9, 2.5, 3.6), subdiv=2, jitter=0.03, col=under, mat=PT.FUR, gid=900011))
+            parts.append(G.ellipsoid(pw, (4.9, 2.5, 3.6), subdiv=PSUB, jitter=J, col=under, mat=PT.FUR, gid=900011))
             for j, dz in enumerate((-1.7, 0.0, 1.7)):
                 parts.append(G.ellipsoid(pw + np.array([3.9, -0.6, dz]), (1.5, 1.2, 1.3), subdiv=1, col=PAL.air(0.1) * 0.9, mat=PT.PAD, gid=900012))
             parts.append(G.ellipsoid(pw + np.array([0.3, -2.1, 0]), (3.0, 0.7, 2.4), subdiv=1, col=PAL.air(0.05) * 0.9, mat=PT.PAD, gid=900013))
-        tl, li_tail = G.loft(geo["tail"]["cen"], geo["tail"]["r"], geo["tail"]["r"] * 0.95, sides=8, jitter=0.03, seed=21, col=under, mat=PT.FUR, gid=900020, hint=(0, 0, 1))
+        tl, li_tail = G.loft(geo["tail"]["cen"], geo["tail"]["r"], geo["tail"]["r"] * 0.95, sides=8, jitter=J, seed=21, col=under, mat=PT.FUR, gid=900020, hint=(0, 0, 1))
         lofts["tail"] = li_tail
         parts.append(tl)
         # ---- head
@@ -244,12 +319,22 @@ class Cat:
         loc = Lh[F]
         pale_face = smooth(4.5, 9.0, loc[..., 0]) * smooth(0.5, -3.5, loc[..., 1]) * smooth(7.0, 2.0, np.abs(loc[..., 2]))
         Hc = (PAL.air(np.clip(0.06 + 0.5 * (1 - (loc[..., 1] + 9) / 18.0), 0, 1)) * 0.95)
+        if self.albion:                                                            # flat per-face colour: pink-peach cap + cheeks, cream muzzle/chin
+            lc = loc.mean(1)
+            ht = np.clip(0.06 + 0.26 * smooth(2.0, -6.0, lc[:, 1]) + 0.10 * smooth(1.0, -3.0, np.abs(lc[:, 2]) - 4.0), 0, 1)
+            wm = (smooth(0.0, 6.0, lc[:, 1]) * 0.6)[:, None]
+            hc_ = PAL.air(ht) * 0.97
+            hc_ = hc_ * (1 - wm * 0.55) + PAL.lin(PAL.ACCENT_ORANGE) * 0.95 * wm * 0.55
+            Hc = np.repeat(hc_[:, None, :], 3, 1)
+            pale_face = np.repeat(smooth(3.5, 8.0, lc[:, 0])[:, None] * smooth(0.5, -3.0, lc[:, 1])[:, None], 3, 1)[..., 0] if False else pale_face
         Hc = Hc * (1 - pale_face[..., None]) + (PAL.lin(PAL.PALE_PINK) * 0.9) * pale_face[..., None]
         head = make_soup(hp, Hc.astype(np.float32), None, None, PT.SKIN, 900030, 0.0, 0.0)
         head["mat"][:] = PT.FUR
         parts.append(head)
         # nose + mouth decals (slightly proud of the muzzle)
         def surf_x(y, z, rad=2.0):
+            if self.albion:
+                return CK.surface_x(self._V, self._F, y, z)
             m = (Lh[:, 1] - y) ** 2 + (Lh[:, 2] - z) ** 2 < rad ** 2
             return float(Lh[m, 0].max()) if m.any() else 11.0
         nose_c = np.array([surf_x(-1.2, 0.0) - 0.2, -1.2, 0.0]); nose_col = PAL.lin("#7A5A8E")
@@ -297,6 +382,8 @@ class Cat:
         tufts = []
         rows = 0
         for name, gdef in self.groups.items():
+            if len(gdef["s"]) == 0:
+                continue
             li = lofts[name if name in lofts else name]
             s, phi = gdef["s"], gdef["phi"]
             p, nrm = li.surface(s, phi, off=-0.25)
@@ -328,8 +415,13 @@ class Cat:
             pale = gdef["pale"].copy()
             if name == "bib":
                 pale = pale * smooth(0.62, 0.78, s)
-            rc = tuft_cols(tpos, pale, self.rng if False else np.random.default_rng(5), len(s))
-            tufts.append(G.blades(p, d, nrm, Lg, Wg, bend, rc, segs=SEGS, mat=PT.FUR, gid=np.arange(len(s)) + rows, taper=1.9, ridge=0.45))
+            warm = None
+            if self.albion:                                                        # tufts take the colour of the patch they grow on (+ a little variation), not a height gradient
+                tpos, pl_, warm = albion_patch(p)
+                tpos = np.clip(tpos + 0.05 * np.sin(gdef["ph"]), 0, 1)
+                pale = np.maximum(pale * (1 if name == "bib" else 0), pl_)
+            rc = tuft_cols(tpos, pale, self.rng if False else np.random.default_rng(5), len(s), warm=warm)
+            tufts.append(G.blades(p, d, nrm, Lg, Wg, bend, rc, segs=SEGS, mat=PT.FUR, gid=np.arange(len(s)) + rows, taper=TAPER, ridge=RIDGE))
             rows += len(s)
         # head tufts
         for name, (idx, Lr, Wr, _) in self.head_groups.items():
@@ -350,8 +442,11 @@ class Cat:
             pale = np.zeros(len(idx), np.float32)
             if name == "cheek":
                 pale = (smooth(3.0, 8.0, pl[:, 0]) * smooth(7.0, 3.0, np.abs(pl[:, 2]))).astype(np.float32) * 0.6
-            rc = tuft_cols(tpos, pale, np.random.default_rng(8), len(idx))
-            tufts.append(G.blades(p, d, nrm, L, Wd, bend, rc, segs=SEGS, mat=PT.FUR, gid=np.arange(len(idx)) + rows, taper=1.9, ridge=0.45))
+            warm = None
+            if self.albion:
+                tpos = np.clip(0.07 + 0.05 * np.sin(ph), 0, 1); warm = np.full(len(idx), 0.6, np.float32) * (name == "crown")
+            rc = tuft_cols(tpos, pale, np.random.default_rng(8), len(idx), warm=warm)
+            tufts.append(G.blades(p, d, nrm, L, Wd, bend, rc, segs=SEGS, mat=PT.FUR, gid=np.arange(len(idx)) + rows, taper=TAPER, ridge=RIDGE))
             rows += len(idx)
         # whiskers: long, thin, near white
         for sz in (1, -1):
@@ -362,6 +457,9 @@ class Cat:
                                       (Rh @ np.array([0.0, -2.6, sz * 0.8]))[None], np.tile((PAL.lin(PAL.PALE_PINK) * 1.15)[None, None], (1, SEGS + 1, 1)), segs=SEGS, mat=PT.WHISKER, gid=[rows], ridge=0.2, taper=1.0))
                 rows += 1
         S = concat(*parts, *tufts)
+        if self.albion:                                                            # pastel pull of the poster ramp into the band measured on the Albion reference
+            m = ((S["mat"] == PT.FUR) | (S["mat"] == PT.SKIN) | (S["mat"] == PT.PAD)) & (S["gid"] != 900031)
+            S["C"] = S["C"].copy(); S["C"][m] = pastelize(S["C"][m], 1.0, l_shift=PASTEL_L_SHIFT)
         # local -> world
         pos, yaw, sc = world
         Rw = Ry(yaw) * sc

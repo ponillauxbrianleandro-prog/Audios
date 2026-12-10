@@ -22,7 +22,7 @@ def _wallcol(rng, t=None):
     return np.clip(PAL.air(t) * 1.05 + 0.03, 0, 1.4)
 
 
-def facade(x_face, sx, z0, z1, H, rng, wall, fh=380.0, bw=330.0, ground_h=520.0, base_y=0.0, glow_p=0.16):
+def facade(x_face, sx, z0, z1, H, rng, wall, fh=380.0, bw=330.0, ground_h=520.0, base_y=0.0, glow_p=0.16, simple=False):
     """One street-facing facade (plane x = x_face, outward normal toward the street centre = sx*(-1)... we only need geometry, shading is double-sided).
     Returns a soup with piers, spandrels, recessed windows (jambs, sill, head, back glass), trim."""
     parts = []
@@ -31,7 +31,7 @@ def facade(x_face, sx, z0, z1, H, rng, wall, fh=380.0, bw=330.0, ground_h=520.0,
     nf = max(2, int((H - ground_h) // fh))
     inward = -sx                                            # direction toward the street centre
     jamb = PAL.deep(0.55) * 0.9
-    glass_dark = PAL.deep(0.95) * 0.30
+    glass_dark = PAL.air(0.86) * 0.62 if simple else PAL.deep(0.95) * 0.30
     warm = PAL.lin(PAL.ACCENT_ORANGE); cool = PAL.lin("#FFC6E2")
     depth = 26.0
 
@@ -76,6 +76,8 @@ def facade(x_face, sx, z0, z1, H, rng, wall, fh=380.0, bw=330.0, ground_h=520.0,
         gc = np.where(lit[:, None], np.where(((rng.random(n) < 0.35) & (not ground))[:, None], warm[None] * 0.9, cool[None] * (0.6 if ground else 0.9)), glass_dark[None]).astype(np.float32)
         em = np.where(lit, 1.0, 0.0).astype(np.float32)
         Q(v(xb, wy0, zl), v(xb, wy0, zr), v(xb, wy1, zr), v(xb, wy1, zl), gc, mat=PT.GLASS, em=np.tile(em * 0.9, 1))
+        if simple:                                          # Albion-clean: big plain planes, no sill/lintel trim
+            continue
         # trim: protruding sill slab + lintel
         out = inward * 14.0
         for (yy, hh, col) in ((wy0 - 10, 10, c * 1.12), (wy1, 12, c * 0.9)):
@@ -92,6 +94,8 @@ def facade(x_face, sx, z0, z1, H, rng, wall, fh=380.0, bw=330.0, ground_h=520.0,
         Q((x_face, yb, z0), (xo, yb, z0), (xo, yb, z1), (x_face, yb, z1), wall * cm * 0.8)
         Q((xo, yb, z0), (xo, yb + hh, z0), (xo, yb + hh, z1), (xo, yb, z1), wall * cm)
         Q((x_face, yb + hh, z0), (xo, yb + hh, z0), (xo, yb + hh, z1), (x_face, yb + hh, z1), wall * cm * 1.25)
+    if simple:
+        return concat(*parts)
     # balconies on a few floors
     for i in range(2, nf):
         if rng.random() < 0.45:
@@ -122,11 +126,11 @@ def facade(x_face, sx, z0, z1, H, rng, wall, fh=380.0, bw=330.0, ground_h=520.0,
     return concat(*parts)
 
 
-def building(rng, side, z0, z1, H, setback=0.0):
+def building(rng, side, z0, z1, H, setback=0.0, simple=False):
     sx = 1 if side > 0 else -1
     xf = sx * (WALK_HALF + setback)
     wall = _wallcol(rng)
-    parts = [facade(xf, sx, z0, z1, H, rng, wall)]
+    parts = [facade(xf, sx, z0, z1, H, rng, wall, fh=640.0, bw=640.0, ground_h=560.0, glow_p=0.10, simple=True) if simple else facade(xf, sx, z0, z1, H, rng, wall)]
     depth = 1600.0
     xb = xf + sx * depth
     # side walls, roof (street side faces are the facade)
@@ -135,11 +139,11 @@ def building(rng, side, z0, z1, H, setback=0.0):
         parts.append(G.quad((xf, 0, zz), (xb, 0, zz), (xb, H, zz), (xf, H, zz), col=wall * 0.80))
     parts.append(G.quad((xf, H, z0), (xb, H, z0), (xb, H, z1), (xf, H, z1), col=wall * 0.9))
     # rooftop clutter
-    for _ in range(rng.integers(2, 6)):
+    for _ in range(rng.integers(1, 3) if simple else rng.integers(2, 6)):
         c = np.array([xf + sx * rng.uniform(150, 700), H, rng.uniform(z0 + 100, z1 - 100)])
         w, d, h = rng.uniform(80, 260), rng.uniform(80, 260), rng.uniform(60, 220)
         parts.append(G.box(c + np.array([0, h / 2, 0]), (w, h, d), col=wall * rng.uniform(0.7, 1.05)))
-    if rng.random() < 0.5:                                    # water tank on legs
+    if rng.random() < 0.5 and not simple:                     # water tank on legs
         c = np.array([xf + sx * 420, H, (z0 + z1) / 2])
         tank, _ = G.loft(np.stack([c + [0, 190, 0], c + [0, 330, 0]]), 150, 150, sides=10, col=PAL.deep(0.6) * 0.9)
         parts.append(tank)
@@ -148,26 +152,26 @@ def building(rng, side, z0, z1, H, setback=0.0):
     return concat(*[p for p in parts if p is not None])
 
 
-def palm(rng, base, h=900.0, lean=0.08, scale=1.0):
+def palm(rng, base, h=900.0, lean=0.08, scale=1.0, simple=False):
     """Palm tree: ringed curved trunk + ~14 drooping fronds + coconuts. Colours: poster palm core (dark violet) with pinker tips."""
     n = 12
     s = np.linspace(0, 1, n)
     d = np.array([rng.uniform(-1, 1), 0, rng.uniform(-1, 1)]); d = d / (np.linalg.norm(d) + 1e-9) * lean * h
     cen = np.stack([base[0] + d[0] * s ** 2, base[1] + h * s, base[2] + d[2] * s ** 2], 1)
     r = (22 - 11 * s) * scale * (1 + 0.10 * np.sin(s * 70))
-    trunk, _ = G.loft(cen, r, r, sides=8, jitter=0.04, seed=int(rng.integers(0, 9999)), col=lambda P: PAL.deep(0.35 + 0.0 * P[:, 1]) * 0.30 + PAL.lin("#5A2A55") * 0.25, mat=PT.PALM)
+    trunk, _ = G.loft(cen, r, r, sides=7 if simple else 8, jitter=0.0 if simple else 0.04, seed=int(rng.integers(0, 9999)), col=lambda P: PAL.deep(0.35 + 0.0 * P[:, 1]) * 0.30 + PAL.lin("#5A2A55") * 0.25, mat=PT.PALM)
     top = cen[-1]
-    nfr = 14
+    nfr = 9 if simple else 14
     ang = np.linspace(0, 2 * np.pi, nfr, endpoint=False) + rng.uniform(0, 1)
     dirs = np.stack([np.cos(ang), rng.uniform(0.35, 0.85, nfr), np.sin(ang)], 1)
     L = rng.uniform(300, 380, nfr) * scale
     nrm = np.tile([0, 1.0, 0], (nfr, 1))
-    segs = 6
+    segs = 4 if simple else 6
     ramp = np.zeros((nfr, segs + 1, 3), np.float32)
     for k in range(segs + 1):
         f = k / segs
         ramp[:, k] = PAL.palm_core() * (1 - f) + PAL.deep(0.12) * f * 0.9 + PAL.air(0.05) * 0.10 * f
-    fr = G.blades(np.tile(top, (nfr, 1)), dirs, nrm, L, np.full(nfr, 90.0) * scale, np.stack([np.zeros(nfr), -L * 0.75, np.zeros(nfr)], 1) + dirs * 0 , ramp, segs=segs, mat=PT.PALM, taper=1.3, ridge=0.5)
+    fr = G.blades(np.tile(top, (nfr, 1)), dirs, nrm, L, np.full(nfr, 150.0 if simple else 90.0) * scale, np.stack([np.zeros(nfr), -L * 0.75, np.zeros(nfr)], 1) + dirs * 0 , ramp, segs=segs, mat=PT.PALM, taper=1.3, ridge=0.5)
     nuts = [G.ellipsoid(top + np.array([rng.uniform(-18, 18), -22, rng.uniform(-18, 18)]), (12, 12, 12), subdiv=1, col=PAL.deep(0.4) * 0.5, mat=PT.PALM) for _ in range(3)]
     return concat(trunk, fr, *nuts)
 
@@ -187,12 +191,14 @@ def _strip(parts, a, b, w, y, col, mat=PT.DEFAULT):
     parts.append(G.quad(*P, col=col, mat=mat))
 
 
-def ground(z0, z1, tile=500.0, rng=None, gaps=()):
+def ground(z0, z1, tile=500.0, rng=None, gaps=(), simple=False):
     rng = np.random.default_rng(11) if rng is None else rng
     parts = []
     zs = np.arange(z0, z1, tile)
     asph = PAL.deep(0.78) * 0.55 + PAL.air(0.8) * 0.12
     walk = PAL.air(0.62) * 0.95
+    if simple:                                                  # Albion-clean: light lilac road + pale sidewalks (pastelised at the end of build_city)
+        asph = PAL.air(0.80) * 0.90; walk = PAL.air(0.42) * 1.10
     white = PAL.lin("#FFE4F0")
     for zz in zs:
         parts.append(G.quad((-ROAD_HALF, 0, zz), (ROAD_HALF, 0, zz), (ROAD_HALF, 0, zz + tile), (-ROAD_HALF, 0, zz + tile), col=asph, mat=PT.ASPHALT))
@@ -207,6 +213,8 @@ def ground(z0, z1, tile=500.0, rng=None, gaps=()):
         for sx in (1, -1):                                                                                                       # edge lines
             xe = sx * (ROAD_HALF - 60)
             parts.append(G.quad((xe - 5, 0.6, zz), (xe + 5, 0.6, zz), (xe + 5, 0.6, zz + tile), (xe - 5, 0.6, zz + tile), col=white * 0.55))
+        if simple:                                                                                                               # Albion-clean: no patches, cracks, joints, manholes
+            continue
         # asphalt patches (repair rectangles with a slightly different tone), cracks, tyre-wear lanes
         for _ in range(int(rng.integers(2, 5))):
             cx, cz = rng.uniform(-ROAD_HALF + 60, ROAD_HALF - 60), zz + rng.uniform(0, tile)
@@ -229,7 +237,7 @@ def ground(z0, z1, tile=500.0, rng=None, gaps=()):
         for sx in (1, -1):
             parts.append(G.quad((0 if sx > 0 else -ROAD_HALF + 70, 0.7, zc - 160), ((ROAD_HALF - 70) if sx > 0 else 0, 0.7, zc - 160), ((ROAD_HALF - 70) if sx > 0 else 0, 0.7, zc - 130), (0 if sx > 0 else -ROAD_HALF + 70, 0.7, zc - 130), col=white * 0.8)) if False else None
         parts.append(G.quad((-ROAD_HALF + 70, 0.7, zc - 190), (ROAD_HALF - 70, 0.7, zc - 190), (ROAD_HALF - 70, 0.7, zc - 160), (-ROAD_HALF + 70, 0.7, zc - 160), col=white * 0.8))
-    for zm in np.arange(z0 + 900, z1, 1300.0):                                                                                   # manholes
+    for zm in (np.arange(z0 + 900, z1, 1300.0) if not simple else []):                                                           # manholes
         xm = rng.uniform(-300, 300); ang = np.linspace(0, 2 * np.pi, 11)
         for r_, c_ in ((36, asph * 0.35), (30, asph * 1.25)):
             ring = np.stack([xm + np.cos(ang) * r_, np.full_like(ang, 0.8), zm + np.sin(ang) * r_], 1)
@@ -283,8 +291,9 @@ def car(rng, base, yaw, col, scale=1.0):
     return concat(*parts)
 
 
-def build_city(seed=3, z0=-3500.0, z1=9000.0) -> dict:
+def build_city(seed=3, z0=-3500.0, z1=9000.0, style=None) -> dict:
     rng = np.random.default_rng(seed)
+    simple = style == "albion"
     gaps = []
     bparts = []
     for side in (1, -1):
@@ -292,23 +301,26 @@ def build_city(seed=3, z0=-3500.0, z1=9000.0) -> dict:
         while z < z1:
             w = rng.uniform(1000, 2000)
             H = rng.choice([1150, 1300, 1500, 1750, 2050]) + rng.uniform(-80, 160)
-            bparts.append(building(rng, side, z, z + w, H, setback=rng.choice([0, 0, 60, 140])))
+            bparts.append(building(rng, side, z, z + w, H, setback=rng.choice([0, 0, 60, 140]), simple=simple))
             z += w
             if rng.random() < 0.28:                                  # side street
                 g = rng.uniform(900, 1500); gaps.append((z, z + g)); z += g
-    parts = [ground(z0 - 500, z1 + 500, rng=rng, gaps=gaps)] + bparts
+    parts = [ground(z0 - 500, z1 + 500, rng=rng, gaps=gaps, simple=simple)] + bparts
     for side in (1, -1):
         for z in np.arange(z0 + 300, z1, 1500):
-            parts.append(palm(rng, np.array([side * (ROAD_HALF + 90), 14, z + rng.uniform(-200, 200)]), h=rng.uniform(780, 1100), lean=rng.uniform(0.04, 0.16) * side))
+            parts.append(palm(rng, np.array([side * (ROAD_HALF + 90), 14, z + rng.uniform(-200, 200)]), h=rng.uniform(780, 1100), lean=rng.uniform(0.04, 0.16) * side, simple=simple))
         for z in np.arange(z0 + 900, z1, 2200):
             parts.append(lamp(np.array([side * (ROAD_HALF + 35), 14, z]), side))
     carcols = [PAL.air(0.05) * 1.1, PAL.air(0.45) * 1.1, PAL.air(0.9) * 1.1, PAL.lin("#FFE4F0") * 0.95, PAL.deep(0.8) * 0.8, PAL.air(0.25) * 1.1]
     for side in (1, -1):
         z = z0 + 200
         while z < z1:
-            if rng.random() < 0.55:
+            if rng.random() < (0.28 if simple else 0.55):
                 parts.append(car(rng, np.array([side * (ROAD_HALF - 105), 0.0, z]), np.pi / 2 + (np.pi if side < 0 else 0) + rng.uniform(-0.03, 0.03), carcols[rng.integers(0, len(carcols))]))
             z += rng.uniform(520, 1100)
     S = concat(*parts)
     S["mat"] = np.where(S["mat"] == PT.DEFAULT, PT.WALL, S["mat"]).astype(S["mat"].dtype)
+    if simple:                                                                      # pastel pull into the band measured on the Albion reference
+        from ..palette_albion import pastelize
+        S["C"] = pastelize(S["C"], 1.0, l_shift=0.10).astype(np.float32)
     return S

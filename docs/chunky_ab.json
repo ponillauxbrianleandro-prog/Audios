@@ -1,0 +1,20 @@
+{
+ "head_c1.18_f300": {
+  "name": "head",
+  "input_faces": 5344,
+  "target_faces": 300,
+  "fast-simplification": {
+   "faces": 298,
+   "chamfer_cm": 0.2487,
+   "p99_cm": 0.5631
+  },
+  "pyfqmr": {
+   "faces": 300,
+   "chamfer_cm": 0.249,
+   "p99_cm": 0.5666
+  },
+  "winner": "fast-simplification",
+  "union_faces": 5344,
+  "watertight": true
+ }
+}

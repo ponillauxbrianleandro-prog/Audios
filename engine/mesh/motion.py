@@ -10,7 +10,8 @@ import numpy as np
 from . import cat as CT
 
 FPS = 30
-SHOT_FRAMES = [150, 180, 240, 180]                         # 0-5 s hero | 5-11 s run away | 11-19 s run toward camera | 19-25 s stop and look
+SHOT_FRAMES = [150, 102, 240, 180]                         # round 3 (ep004): 0-5 s hero | 5-8.4 s run away (was 6 s in ep003) | 8.4-16.4 s run toward camera | 16.4-22.4 s stop and look
+SHOT2_NOMINAL = 6.0                                        # shot 2 choreography is authored for 6 s; it is time-scaled to the shortened length
 SHOT_START = np.cumsum([0] + SHOT_FRAMES)
 N_FRAMES = int(SHOT_START[-1])
 
@@ -83,6 +84,8 @@ def build_timeline():
         shot = int(np.searchsorted(SHOT_START, f, side="right"))
         tl = (f - SHOT_START[shot - 1]) / FPS
         dur = SHOT_FRAMES[shot - 1] / FPS
+        ts = SHOT2_NOMINAL / dur if shot == 2 else 1.0                   # choreography clock (keys, gaze, blinks) runs faster in the shortened shot 2
+        tlw, durw = tl * ts, dur * ts
         first = f == SHOT_START[shot - 1]
         if first:                                          # (re)place the cat at the start of each shot
             if shot == 1:
@@ -97,8 +100,8 @@ def build_timeline():
         # ---------------- gait command
         kind, amp, turn, wind, rate = "idle", 1.0, 0.0, 0.5, 1.0
         if shot == 2:
-            kind = "trot"; turn = 0.5 * np.sin(tl * 1.1)
-            psi += np.radians(14) * np.cos(tl * 0.9) * (1 / FPS) * 0.6
+            kind = "trot"; turn = 0.5 * np.sin(tlw * 1.1)
+            psi += np.radians(14) * np.cos(tlw * 0.9) * (1 / FPS) * 0.6
         elif shot == 3:
             x = np.clip((tl - 5.9) / 1.6, 0, 1)             # slow down for the stop: cadence falls, stride stays => stance feet never slip; the
             sp_f = (1.0 - ease(x)) ** STOP_EXP                # exponent is solved so the cycle halts exactly in a "both diagonals planted" pose
@@ -114,8 +117,8 @@ def build_timeline():
         vel_local = np.array([speed, 0.0, 0.0])
         # ---------------- gaze targets
         head_w = pos + np.array([0, 44.0, 0]) + fwd(psi) * 30
-        cam = camera(shot, tl, pos, psi, dur)
-        targets = gaze_target(shot, tl, pos, psi, cam)
+        cam = camera(shot, tlw, pos, psi, durw)
+        targets = gaze_target(shot, tlw, pos, psi, cam)
         d = targets - head_w
         Rinv = CT.Ry(psi).T
         dl = Rinv @ d
@@ -128,8 +131,8 @@ def build_timeline():
         resid = np.array([hy_t - head[0], hp_t - head[1]])
         look = np.array([np.cos(np.clip(resid[1], -0.45, 0.45)) * np.cos(np.clip(resid[0], -0.5, 0.5)), np.sin(np.clip(resid[1], -0.45, 0.45)),
                          -np.cos(np.clip(resid[1], -0.45, 0.45)) * np.sin(np.clip(resid[0], -0.5, 0.5))])
-        blink = blink_curve(tl, BLINKS[shot])
-        ears = (0.35 * pulse(tl, *EARS[shot][0]) if EARS[shot][0] else 0.0, 0.3 * pulse(tl, *EARS[shot][1]) if EARS[shot][1] else 0.0)
+        blink = blink_curve(tlw, BLINKS[shot])
+        ears = (0.35 * pulse(tlw, *EARS[shot][0]) if EARS[shot][0] else 0.0, 0.3 * pulse(tlw, *EARS[shot][1]) if EARS[shot][1] else 0.0)
         mouth = 0.0
         if shot == 4:
             mouth = 0.85 * max(pulse(tl, 2.3, 0.7), 0.7 * pulse(tl, 3.1, 0.6))
