@@ -137,9 +137,8 @@ def gaze_target(shot, tl, pos, psi, cam):
         w = ease((tl - 0.9) / 0.7)
         return lerp(aside, camp + np.array([0, -4.0, 0]), w)
     if shot == 2:
-        left = pos + np.array([-500.0, 300.0, 450.0])
-        w = pulse(tl, 2.5, 1.6)
-        return lerp(ahead, camp, ease(w))
+        w = max(pulse(tl, 1.3, 2.0), ease((tl - 4.3) / 0.7))
+        return lerp(ahead, camp + np.array([0, -4.0, 0]), ease(w))
     if shot == 3:
         palm = pos + np.array([-420.0, 180.0, 160.0]) + fwd(psi) * 200
         w1 = pulse(tl, 1.6, 1.5); w2 = ease((tl - 4.6) / 0.8)
@@ -164,18 +163,17 @@ def camera(shot, tl, pos, psi, dur):
         p = pos + f * lerp(210, 128, e) + side * lerp(-70, -32, e) + np.array([0, lerp(52, 44, e), 0]) + sh
         return dict(pos=p, target=head + np.array([0, -1.0, 0]) + side * lerp(0, 4, e), fov=lerp(44, 36, e), roll=0.02 * np.sin(tl), focus=np.linalg.norm(p - head))
     if shot == 2:
-        th = np.radians(lerp(-150, -80, ease(tl / dur)))                      # orbit from rear-left to the side
-        r = lerp(215, 170, ease(tl / dur))
-        off = (-f) * np.cos(th + np.pi) * 0 + (f * np.sin(th + np.pi / 2) * 0)
-        ang = th
-        p = pos + (f * np.cos(ang) + side * np.sin(ang) * -1) * r + np.array([0, lerp(52, 36, ease(tl / dur)), 0]) + sh * 2
-        return dict(pos=p, target=body + f * 12 + np.array([0, 10.0, 0]), fov=48, roll=0.0, focus=np.linalg.norm(p - body))
+        e = ease(tl / dur)
+        th = np.radians(keys(tl, [(0.0, -162.0), (1.6, -140.0), (3.6, -72.0), (6.0, -28.0)]))      # rear-left -> side -> front-left 3/4 (tracking arc)
+        r = lerp(205, 165, e)
+        p = pos + (f * np.cos(th) - side * np.sin(th)) * r + np.array([0, lerp(46, 34, e), 0]) + sh * 2
+        return dict(pos=p, target=body + f * 10 + np.array([0, 12.0, 0]), fov=48, roll=0.0, focus=np.linalg.norm(p - body))
     if shot == 3:
         e = ease(tl / dur)
-        th = np.radians(lerp(25, 38, e))
-        r = lerp(330, 190, e)
-        p = pos + (f * np.cos(th) + side * np.sin(th)) * r + np.array([0, lerp(58, 38, e), 0]) + sh
-        return dict(pos=p, target=pos + np.array([0, lerp(34, 40, e), 0]) + f * 10, fov=lerp(46, 40, e), roll=-0.03 * np.sin(tl * 0.7), focus=np.linalg.norm(p - head))
+        th = np.radians(lerp(22, 46, e))
+        r = lerp(225, 135, e)
+        p = pos + (f * np.cos(th) + side * np.sin(th)) * r + np.array([0, lerp(42, 32, e), 0]) + sh
+        return dict(pos=p, target=pos + np.array([0, lerp(30, 38, e), 0]) + f * 10, fov=lerp(46, 40, e), roll=-0.03 * np.sin(tl * 0.7), focus=np.linalg.norm(p - head))
     e = ease(tl / dur)
     p = pos + f * lerp(190, 110, e) + side * lerp(-60, -25, e) + np.array([0, lerp(42, 40, e), 0]) + sh * 0.6
     return dict(pos=p, target=head + np.array([0, lerp(2.0, -2.0, e), 0]) + side * 2, fov=lerp(42, 34, e), roll=0.0, focus=np.linalg.norm(p - head))

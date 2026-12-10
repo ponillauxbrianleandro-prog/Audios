@@ -60,20 +60,31 @@ def _vn(x, y, z):
 
 
 @nb.njit(cache=True, fastmath=True)
-def _shadow(p, sm, c, r, u, f, k, res, bias):
+def _shadow(p, sm, c, r, u, f, k, res, bias, spread=1.0, rad=1):
+    """Percentage-closer filtered lookup (returns -1 outside the map). rad == 1: 3x3 grid; rad > 1: 16 spiral taps with a per-point random rotation
+    out to rad*spread texels, i.e. a soft penumbra that turns into fine noise instead of visible texel blocks."""
     d0, d1, d2 = p[0] - c[0], p[1] - c[1], p[2] - c[2]
     sx = res * 0.5 + k * (d0 * r[0] + d1 * r[1] + d2 * r[2])
     sy = res * 0.5 - k * (d0 * u[0] + d1 * u[1] + d2 * u[2])
     z = d0 * f[0] + d1 * f[1] + d2 * f[2]
-    if sx < 2 or sy < 2 or sx > res - 3 or sy > res - 3:
+    m = rad * spread + 2
+    if sx < m or sy < m or sx > res - m - 1 or sy > res - m - 1:
         return -1.0
-    ix, iy = int(sx), int(sy)
     lit = 0.0
-    for dy in range(-1, 2):
-        for dx in range(-1, 2):
-            if z - bias <= sm[iy + dy, ix + dx]:
-                lit += 1.0
-    return lit / 9.0
+    if rad <= 1:
+        for dy in range(-1, 2):
+            for dx in range(-1, 2):
+                if z - bias <= sm[int(sy) + dy, int(sx) + dx]:
+                    lit += 1.0
+        return lit / 9.0
+    a0 = _hash(int(p[0] * 13.0) * 7919 + int(p[2] * 17.0) * 104729 + int(p[1] * 11.0)) * 6.2831853
+    for i in range(16):
+        rr = rad * spread * np.sqrt((i + 0.5) / 16.0)
+        a = a0 + i * 2.39996323
+        ix, iy = int(sx + np.cos(a) * rr), int(sy + np.sin(a) * rr)
+        if z - bias <= sm[iy, ix]:
+            lit += 1.0
+    return lit / 16.0
 
 
 @nb.njit(cache=True, fastmath=True)
@@ -172,7 +183,7 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
             ss = mt[m, 5]
             if ss > 0 and ndl > -0.2:
                 if env:
-                    sh = _shadow(p, sm2, c2, r2, u2, f2, k2, res2, 3.0 / k2 + 5.0)
+                    sh = _shadow(p, sm2, c2, r2, u2, f2, k2, res2, 3.0 / k2 + 5.0, 1.5, 3)
                     if sh < 0.0:
                         sh = 1.0
                 else:

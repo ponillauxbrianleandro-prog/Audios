@@ -17,12 +17,14 @@ from multiprocessing import Pool
 from pathlib import Path
 
 os.environ.setdefault("NUMBA_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 import cv2
 import numpy as np
 
-from engine import palette_gta6 as PAL, subs
+import gmic
+from engine import brush as BR, palette_gta6 as PAL, subs
 from engine.mesh import cat as CTm, city as CITY, motion as M, paint as PT, raster as R
 
 W, H, FPS = 1080, 1920, 30
@@ -91,7 +93,9 @@ def render_layers(f, q=1.0, ss=SS):
     P = dict(head=st["head"], look=st["look"], blink=st["blink"], mouth=st["mouth"], ear=st["ear"])
     catS, meta = _CAT.soup(st["pose"], P, world=(st["pos"], st["psi"], 1.0), vel=st["vel"], t=f / FPS, wind=st["wind"])
     CS, cen = city()
-    scene = R.concat(cull(CS, cen, base), catS)
+    cityS = cull(CS, cen, base)
+    ncity = len(cityS["P"])
+    scene = R.concat(cityS, catS)
     # light: studio rig frozen per shot (mid-shot camera) so shadows stay stable
     shot = st["shot"]
     mid = timeline()[int((M.SHOT_START[shot - 1] + M.SHOT_START[shot]) // 2)]["cam"]
@@ -109,10 +113,11 @@ def render_layers(f, q=1.0, ss=SS):
     pm = PT.box_downsample(rgb * a[..., None], w, h)
     al = PT.box_downsample(a, w, h)
     dep = cv2.resize(np.where(np.isfinite(vb.depth), vb.depth, 1e6).astype(np.float32), (w, h), interpolation=cv2.INTER_NEAREST)
+    cm = PT.box_downsample((vb.tid >= ncity).astype(np.float32), w, h)                                   # 1 on the cat (triangles appended after the city)
     sky = PT.sky(base, sun_az=0.0)
     img = pm + sky * (1 - al[..., None])
     dep = np.where(al > 0.5, dep, 1e6)
-    return img.astype(np.float32), dep, base, st
+    return img.astype(np.float32), dep, base, st, cm
 
 
 def post(img, dep, base, st, q):
@@ -129,10 +134,33 @@ def post(img, dep, base, st, q):
     return out
 
 
+def painterly(srgb, cm, dep, focus, q, f):
+    """Hand-painted finish (tools wired in, see docs/pipeline_map.md): G'MIC anisotropic smoothing paints the environment flat-and-clean (edge-preserving,
+    flow-following), OpenCV xphoto oil painting blots the far background, libmypaint lays real brush strokes (flow-aligned) on the lot; the cat keeps crisp facets."""
+    h, w = srgb.shape[:2]
+    half = cv2.resize(srgb * 255.0, (w // 2, h // 2), interpolation=cv2.INTER_AREA).astype(np.float32)
+    gi = gmic.Image(half)
+    gmic.run("smooth 40,0.7,0.6,0.6,1.1,0.8,30,2", [gi])
+    sm = cv2.resize(np.clip(np.asarray(gi.to_numpy()).reshape(h // 2, w // 2, 3) / 255.0, 0, 1).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)
+    env = 1.0 - cv2.GaussianBlur(cm, (0, 0), 2.5 * q + 0.5)
+    out = srgb * (1 - 0.85 * env[..., None]) + sm * (0.85 * env[..., None])
+    oil = cv2.xphoto.oilPainting(np.ascontiguousarray((out * 255).astype(np.uint8)), max(3, int(round(6 * q))), 3).astype(np.float32) / 255.0
+    far = np.clip((dep - focus * 2.0) / (focus * 2.0), 0, 1) * env
+    out = out * (1 - 0.6 * far[..., None]) + oil * (0.6 * far[..., None])
+    out = BR.overpaint(out, q=q, brush="deevad/basic_digital_brush", blend=0.30, seed=7)
+    out = out + np.random.default_rng(f).normal(0, 0.006, (h, w)).astype(np.float32)[..., None]
+    return np.clip(out, 0, 1)
+
+
+PAINT = True
+
+
 def frame_image(f, q=1.0):
-    img, dep, base, st = render_layers(f, q)
+    img, dep, base, st, cm = render_layers(f, q)
     out = post(img, dep, base, st, q)
     srgb = PT.to_srgb8(out).astype(np.float32) / 255.0
+    if PAINT:
+        srgb = painterly(srgb, cm, dep, st["cam"]["focus"], q, f)
     srgb = subs.cut_fx(srgb, f, M.SHOT_START[1:-1])
     sub = subs.subtitles(f / FPS, q, SUBS, STYLE)
     srgb = srgb * (1 - sub[..., 3:4]) + sub[..., :3]
