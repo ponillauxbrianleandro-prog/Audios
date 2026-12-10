@@ -18,7 +18,7 @@ NMAT = 12
 
 
 def mat_table():
-    """per material: smooth_k, spec, rim, ao_gain, jitter, shadow_strength, noise_amp"""
+    """per material: smooth_k, spec, rim, ao_gain, jitter, shadow_strength, noise_amp, env flag (world sun + city shadow map)"""
     t = np.zeros((NMAT, 8), np.float32)
     #                  smooth spec  rim   ao   jit   shad  noise
     t[DEFAULT] = (0.0, 0.0, 0.25, 0.8, 0.03, 0.7, 0.0, 0)
@@ -33,6 +33,9 @@ def mat_table():
     t[CONCRETE] = (0.0, 0.05, 0.1, 1.0, 0.0, 0.8, 0.12, 0)
     t[NEON] = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0)
     t[PAD] = (0.7, 0.2, 0.2, 0.8, 0.0, 0.6, 0.0, 0)
+    for m_ in (WALL, GLASS, PALM, ASPHALT, CONCRETE):
+        t[m_, 7] = 1.0
+    t[ASPHALT, 6] = 0.42
     return t
 
 
@@ -102,7 +105,7 @@ def _eye(u, v, ang_off, ramp):
 
 @nb.njit(parallel=True, fastmath=True, cache=True)
 def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, keycol, ambtop, ambbot, rimdir, rimcol, hazeLUT, hazeK, hazeH,
-           ao, mt, sm0, c0, r0, u0, f0, k0, res0, sm1, c1, r1, u1, f1, k1, res1, eye_ramp, fog_ref, out, alpha):
+           ao, mt, sm0, c0, r0, u0, f0, k0, res0, sm1, c1, r1, u1, f1, k1, res1, ekey, ekeycol, sm2, c2, r2, u2, f2, k2, res2, eye_ramp, fog_ref, out, alpha):
     H, W = tid.shape
     for y in nb.prange(H):
         for x in range(W):
@@ -139,23 +142,45 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
                 nx = nx * (1 - sk) + sx_ * sk; ny = ny * (1 - sk) + sy_ * sk; nz = nz * (1 - sk) + sz_ * sk
                 il = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz)
                 nx *= il; ny *= il; nz *= il
+            if m == 8:                                         # asphalt aggregate: jitter the normal so the sun glints like wet stone
+                jx = _vn(p[0] * 0.9, 3.0, p[2] * 0.9) - 0.5; jz = _vn(p[0] * 0.9 + 9.0, 7.0, p[2] * 0.9) - 0.5
+                nx += jx * 0.55; nz += jz * 0.55
+                il = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz); nx *= il; ny *= il; nz *= il
+                tr = np.exp(-((abs(p[0]) - 150.0) / 38.0) ** 2) * (0.5 + _vn(p[0] * 0.02, 1.0, p[2] * 0.004))
+                col[0] *= 1.0 - 0.30 * tr; col[1] *= 1.0 - 0.30 * tr; col[2] *= 1.0 - 0.22 * tr
             # ---- procedural weathering for architecture / ground (world space, hand-made look)
             na = mt[m, 6]
             if na > 0:
                 q = _vn(p[0] * 0.05, p[1] * 0.05, p[2] * 0.05) * 0.6 + _vn(p[0] * 0.4, p[1] * 0.4, p[2] * 0.4) * 0.3 + _vn(p[0] * 2.0, p[1] * 2.0, p[2] * 2.0) * 0.1
                 g = 1.0 + na * (q - 0.5) * 2.0
-                col[0] *= g; col[1] *= g; col[2] *= g
-            # ---- lighting
-            ndl = nx * key[0] + ny * key[1] + nz * key[2]
+                q2 = _vn(p[0] * 0.021 + 17.0, p[1] * 0.021, p[2] * 0.021 + 5.0)
+                col[0] *= g * (1.0 + 0.30 * (q2 - 0.5)); col[1] *= g; col[2] *= g * (1.0 - 0.30 * (q2 - 0.5))
+                if m == 5:
+                    gr = 0.70 + 0.30 * min(max(p[1] / 700.0, 0.0), 1.0)
+                    col[0] *= gr; col[1] *= gr; col[2] *= gr
+            # ---- lighting: cat/props use the camera-relative studio key (+ cat-only shadow maps), the city uses the world sun + city shadow map
+            env = mt[m, 7] > 0.5
+            if env:
+                kx_, ky_, kz_ = ekey[0], ekey[1], ekey[2]
+                kc0, kc1, kc2 = ekeycol[0], ekeycol[1], ekeycol[2]
+            else:
+                kx_, ky_, kz_ = key[0], key[1], key[2]
+                kc0, kc1, kc2 = keycol[0], keycol[1], keycol[2]
+            ndl = nx * kx_ + ny * ky_ + nz * kz_
             wrap = 0.5 + 0.5 * ndl
             sh = 1.0
             ss = mt[m, 5]
             if ss > 0 and ndl > -0.2:
-                sh = _shadow(p, sm0, c0, r0, u0, f0, k0, res0, 0.9 / k0 + 0.6)
-                if sh < 0.0:
-                    sh = _shadow(p, sm1, c1, r1, u1, f1, k1, res1, 2.2 / k1 + 3.0)
-                if sh < 0.0:
-                    sh = 1.0
+                if env:
+                    sh = _shadow(p, sm2, c2, r2, u2, f2, k2, res2, 3.0 / k2 + 5.0)
+                    if sh < 0.0:
+                        sh = 1.0
+                else:
+                    sh = _shadow(p, sm0, c0, r0, u0, f0, k0, res0, 0.9 / k0 + 0.6)
+                    if sh < 0.0:
+                        sh = _shadow(p, sm1, c1, r1, u1, f1, k1, res1, 2.2 / k1 + 3.0)
+                    if sh < 0.0:
+                        sh = 1.0
             I = wrap * wrap * 1.15 - 0.10
             I = I * (1.0 - ss * (1.0 - sh) * 0.85)
             I = min(max(I, 0.0), 1.0)
@@ -169,10 +194,12 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
             ar = ambbot[0] * (1 - hy) + ambtop[0] * hy
             ag = ambbot[1] * (1 - hy) + ambtop[1] * hy
             ab = ambbot[2] * (1 - hy) + ambtop[2] * hy
+            if env:
+                ar *= 0.62; ag *= 0.55; ab *= 0.70
             ge = 0.5 + 0.5 * (nx * rimdir[0] + ny * rimdir[1] + nz * rimdir[2])
             ndv = nx * vx + ny * vy + nz * vz
             rim = (1.0 - min(max(ndv, 0.0), 1.0)) ** 2.6 * mt[m, 2] * (0.35 + 0.65 * ge)
-            hxx, hyy, hzz = key[0] + vx, key[1] + vy, key[2] + vz
+            hxx, hyy, hzz = kx_ + vx, ky_ + vy, kz_ + vz
             hl = np.sqrt(hxx * hxx + hyy * hyy + hzz * hzz) + 1e-9
             ndh = max((nx * hxx + ny * hyy + nz * hzz) / hl, 0.0)
             jit = 1.0 + (_hash(i * 7 + 3) - 0.5) * mt[m, 4] * 2.0
@@ -188,9 +215,9 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
             elif m == 10:                                      # NEON: unlit
                 col[0] *= em[i]; col[1] *= em[i]; col[2] *= em[i]
             else:
-                lr = ar * (1 - qI) + keycol[0] * qI
-                lg = ag * (1 - qI) + keycol[1] * qI
-                lb = ab * (1 - qI) + keycol[2] * qI
+                lr = ar * (1 - qI) + kc0 * qI
+                lg = ag * (1 - qI) + kc1 * qI
+                lb = ab * (1 - qI) + kc2 * qI
                 col[0] *= lr * jit; col[1] *= lg * jit; col[2] *= lb * jit
                 sp = ndh ** 24.0 * mt[m, 1] * (0.3 + 0.7 * sh)
                 col[0] += rimcol[0] * rim + sp * 0.9 + (em[i] * C[i, 0, 0] if em[i] > 0 else 0.0)
@@ -218,7 +245,7 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
 # ----------------------------------------------------------------------------- scene parameters
 class Light:
     def __init__(self, key=(-0.45, 0.62, 0.65), keycol=(1.32, 1.06, 0.96), ambtop=None, ambbot=None, rimdir=(0.8, 0.25, -0.5), rimcol=(1.0, 0.36, 0.60),
-                 haze_k=0.00018, haze_h=0.002, fog_ref=300.0):
+                 haze_k=0.00018, haze_h=0.002, fog_ref=300.0, sun=(-0.14, 0.36, 0.92), suncol=(1.75, 1.12, 0.92)):
         k = np.asarray(key, np.float64); self.key = (k / np.linalg.norm(k)).astype(np.float32)
         self.keycol = np.asarray(keycol, np.float32)
         self.ambtop = (PAL.air(0.80) * 1.45 + 0.05).astype(np.float32) if ambtop is None else np.asarray(ambtop, np.float32)
@@ -226,6 +253,8 @@ class Light:
         r = np.asarray(rimdir, np.float64); self.rimdir = (r / np.linalg.norm(r)).astype(np.float32)
         self.rimcol = np.asarray(rimcol, np.float32)
         self.haze_k, self.haze_h, self.fog_ref = haze_k, haze_h, fog_ref
+        sv = np.asarray(sun, np.float64); self.sun = (sv / np.linalg.norm(sv)).astype(np.float32)
+        self.suncol = np.asarray(suncol, np.float32)
 
     @staticmethod
     def for_cam(cam, key=(-0.50, 0.55, 0.72), rim=(0.85, 0.25, -0.55), **kw):
@@ -248,7 +277,7 @@ def eye_ramp(n=16):
 
 
 def shade(vb: VisBuf, cam: Cam, light: Light, shadows=None, ao_radius=14.0, ao_strength=1.1, with_ao=True) -> tuple:
-    """Returns (rgb linear float32 HxWx3, alpha HxW). `shadows` = list of up to two (LightCam, depth) tuples (near first)."""
+    """Returns (rgb linear float32 HxWx3, alpha HxW). `shadows` = up to three (LightCam, depth): cat near, cat wide (studio key) and the world-sun city map."""
     S = vb.soup
     H, W = vb.tid.shape
     Nf = face_normals(S["P"])
@@ -256,19 +285,17 @@ def shade(vb: VisBuf, cam: Cam, light: Light, shadows=None, ao_radius=14.0, ao_s
     dummy_lc = LightCam(light.key, (0, 0, 0), 100, 8)
     dummy = np.full((8, 8), np.inf, np.float32)
     sh = list(shadows or [])
-    while len(sh) < 2:
+    while len(sh) < 3:
         sh.append((dummy_lc, dummy))
-    (l0, d0), (l1, d1) = sh[0], sh[1]
-    if not shadows:
-        d0 = np.full((8, 8), np.inf, np.float32); d1 = d0
+    (l0, d0), (l1, d1), (l2, d2) = sh[0], sh[1], sh[2]
     f32 = lambda a: np.asarray(a, np.float32)
     out = np.zeros((H, W, 3), np.float32); alpha = np.zeros((H, W), np.float32)
-    mt = mat_table()[:, :7]
-    mt = np.concatenate([mt, np.zeros((NMAT, 1), np.float32)], 1)
+    mt = mat_table()
     _shade(vb.tid, vb.b1, vb.b2, vb.depth, S["P"], S["C"], S["N"], S["UV"], S["mat"], S["gid"], S["em"], S["ex"], Nf, f32(cam.pos), f32(light.key),
            light.keycol, light.ambtop, light.ambbot, light.rimdir, light.rimcol, haze_lut(), np.float32(light.haze_k), np.float32(light.haze_h), ao, mt,
            d0, f32(l0.c), f32(l0.r), f32(l0.u), f32(l0.f), np.float32(l0.k), np.float32(l0.res), d1, f32(l1.c), f32(l1.r), f32(l1.u), f32(l1.f),
-           np.float32(l1.k), np.float32(l1.res), eye_ramp(), np.float32(light.fog_ref), out, alpha)
+           np.float32(l1.k), np.float32(l1.res), light.sun, light.suncol, d2, f32(l2.c), f32(l2.r), f32(l2.u), f32(l2.f), np.float32(l2.k), np.float32(l2.res),
+           eye_ramp(), np.float32(light.fog_ref), out, alpha)
     return out, alpha
 
 

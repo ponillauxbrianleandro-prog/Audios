@@ -15,8 +15,11 @@ ROAD_HALF, WALK_HALF = 480.0, 760.0
 
 
 def _wallcol(rng, t=None):
-    t = rng.choice([0.28, 0.38, 0.52, 0.66, 0.80, 0.92]) if t is None else t
-    return np.clip(PAL.air(t) * 1.12 + 0.045, 0, 1.4)
+    """Poster-ramp walls: pale pink/orchid/periwinkle plus deeper saturated violet/hot-pink blocks so values do not collapse into one pastel."""
+    if t is None and rng.random() < 0.38:
+        return np.clip(PAL.deep(rng.choice([0.05, 0.2, 0.45, 0.65, 0.85])) * 1.05, 0, 1.4)
+    t = rng.choice([0.05, 0.28, 0.45, 0.66, 0.92]) if t is None else t
+    return np.clip(PAL.air(t) * 1.05 + 0.03, 0, 1.4)
 
 
 def facade(x_face, sx, z0, z1, H, rng, wall, fh=380.0, bw=330.0, ground_h=520.0, base_y=0.0, glow_p=0.16):
@@ -176,38 +179,136 @@ def lamp(base, side):
     return concat(post, head)
 
 
-def ground(z0, z1, tile=500.0):
+def _strip(parts, a, b, w, y, col, mat=PT.DEFAULT):
+    """Thin ground-hugging strip between 2D points a,b (x,z) of width w."""
+    a = np.asarray(a, float); b = np.asarray(b, float)
+    d = b - a; L = np.linalg.norm(d) + 1e-9; n = np.array([-d[1], d[0]]) / L * w / 2
+    P = [(a[0] + n[0], y, a[1] + n[1]), (a[0] - n[0], y, a[1] - n[1]), (b[0] - n[0], y, b[1] - n[1]), (b[0] + n[0], y, b[1] + n[1])]
+    parts.append(G.quad(*P, col=col, mat=mat))
+
+
+def ground(z0, z1, tile=500.0, rng=None, gaps=()):
+    rng = np.random.default_rng(11) if rng is None else rng
     parts = []
     zs = np.arange(z0, z1, tile)
     asph = PAL.deep(0.78) * 0.55 + PAL.air(0.8) * 0.12
     walk = PAL.air(0.62) * 0.95
+    white = PAL.lin("#FFE4F0")
     for zz in zs:
         parts.append(G.quad((-ROAD_HALF, 0, zz), (ROAD_HALF, 0, zz), (ROAD_HALF, 0, zz + tile), (-ROAD_HALF, 0, zz + tile), col=asph, mat=PT.ASPHALT))
         for sx in (1, -1):
             a, b = sx * ROAD_HALF, sx * WALK_HALF
             parts.append(G.quad((a, 14, zz), (b, 14, zz), (b, 14, zz + tile), (a, 14, zz + tile), col=walk, mat=PT.CONCRETE))
-            parts.append(G.quad((a, 0, zz), (a, 14, zz), (a, 14, zz + tile), (a, 0, zz + tile), col=walk * 0.8, mat=PT.CONCRETE))       # kerb face
-        # centre dashed line + edge lines
+            parts.append(G.quad((a, 0, zz), (a, 14, zz), (a, 14, zz + tile), (a, 0, zz + tile), col=walk * 0.72, mat=PT.CONCRETE))       # kerb face
+            parts.append(G.quad((a, 14.15, zz), (a + sx * 9, 14.15, zz), (a + sx * 9, 14.15, zz + tile), (a, 14.15, zz + tile), col=walk * 1.25, mat=PT.CONCRETE))  # kerb top highlight
+            parts.append(G.quad((a - sx * 24, 0.25, zz), (a, 0.25, zz), (a, 0.25, zz + tile), (a - sx * 24, 0.25, zz + tile), col=asph * 0.55, mat=PT.ASPHALT))  # gutter
         z = zz + 40.0
-        parts.append(G.quad((-6, 0.6, z), (6, 0.6, z), (6, 0.6, z + 300), (-6, 0.6, z + 300), col=PAL.lin("#FFE4F0") * 0.85))
-        for sx in (1, -1):                                   # edge lines
-            parts.append(G.quad((sx * (ROAD_HALF - 30) - 5, 0.6, zz), (sx * (ROAD_HALF - 30) + 5, 0.6, zz), (sx * (ROAD_HALF - 30) + 5, 0.6, zz + tile), (sx * (ROAD_HALF - 30) - 5, 0.6, zz + tile), col=PAL.lin("#FFE4F0") * 0.55))
+        parts.append(G.quad((-6, 0.6, z), (6, 0.6, z), (6, 0.6, z + 300), (-6, 0.6, z + 300), col=white * 0.85))                      # centre dash (12 cm x 3 m)
+        for sx in (1, -1):                                                                                                       # edge lines
+            xe = sx * (ROAD_HALF - 60)
+            parts.append(G.quad((xe - 5, 0.6, zz), (xe + 5, 0.6, zz), (xe + 5, 0.6, zz + tile), (xe - 5, 0.6, zz + tile), col=white * 0.55))
+        # asphalt patches (repair rectangles with a slightly different tone), cracks, tyre-wear lanes
+        for _ in range(int(rng.integers(2, 5))):
+            cx, cz = rng.uniform(-ROAD_HALF + 60, ROAD_HALF - 60), zz + rng.uniform(0, tile)
+            w, l = rng.uniform(60, 220), rng.uniform(100, 420)
+            tone = asph * rng.uniform(0.72, 1.18)
+            parts.append(G.quad((cx - w / 2, 0.35, cz), (cx + w / 2, 0.35, cz), (cx + w / 2, 0.35, cz + l), (cx - w / 2, 0.35, cz + l), col=tone, mat=PT.ASPHALT))
+        for _ in range(int(rng.integers(3, 7))):
+            p0 = np.array([rng.uniform(-ROAD_HALF + 40, ROAD_HALF - 40), zz + rng.uniform(0, tile)]); ang = rng.uniform(0, np.pi)
+            for k in range(int(rng.integers(3, 6))):
+                ang += rng.uniform(-0.7, 0.7); p1 = p0 + np.array([np.cos(ang), np.sin(ang)]) * rng.uniform(25, 70)
+                _strip(parts, p0, p1, rng.uniform(1.2, 2.6), 0.5, asph * 0.30, PT.ASPHALT); p0 = p1
+        for sx in (1, -1):                                                                                                       # sidewalk slab joints every 160 cm
+            for zj in np.arange(zz, zz + tile, 160.0):
+                parts.append(G.quad((sx * ROAD_HALF, 14.2, zj), (sx * WALK_HALF, 14.2, zj), (sx * WALK_HALF, 14.2, zj + 2.2), (sx * ROAD_HALF, 14.2, zj + 2.2), col=walk * 0.55, mat=PT.CONCRETE))
+            xm = sx * (ROAD_HALF + WALK_HALF) / 2
+            parts.append(G.quad((xm - 1.2, 14.2, zz), (xm + 1.2, 14.2, zz), (xm + 1.2, 14.2, zz + tile), (xm - 1.2, 14.2, zz + tile), col=walk * 0.55, mat=PT.CONCRETE))
+    for zc in np.arange(z0 + 1700, z1, 3600.0):                                                                                  # zebra crossings + stop lines
+        for xs in np.arange(-ROAD_HALF + 60, ROAD_HALF - 40, 105.0):
+            parts.append(G.quad((xs, 0.7, zc), (xs + 52, 0.7, zc), (xs + 52, 0.7, zc + 380), (xs, 0.7, zc + 380), col=white * 0.9))
+        for sx in (1, -1):
+            parts.append(G.quad((0 if sx > 0 else -ROAD_HALF + 70, 0.7, zc - 160), ((ROAD_HALF - 70) if sx > 0 else 0, 0.7, zc - 160), ((ROAD_HALF - 70) if sx > 0 else 0, 0.7, zc - 130), (0 if sx > 0 else -ROAD_HALF + 70, 0.7, zc - 130), col=white * 0.8)) if False else None
+        parts.append(G.quad((-ROAD_HALF + 70, 0.7, zc - 190), (ROAD_HALF - 70, 0.7, zc - 190), (ROAD_HALF - 70, 0.7, zc - 160), (-ROAD_HALF + 70, 0.7, zc - 160), col=white * 0.8))
+    for zm in np.arange(z0 + 900, z1, 1300.0):                                                                                   # manholes
+        xm = rng.uniform(-300, 300); ang = np.linspace(0, 2 * np.pi, 11)
+        for r_, c_ in ((36, asph * 0.35), (30, asph * 1.25)):
+            ring = np.stack([xm + np.cos(ang) * r_, np.full_like(ang, 0.8), zm + np.sin(ang) * r_], 1)
+            for a_ in range(10):
+                parts.append(G.quad((xm, 0.85 if r_ == 30 else 0.8, zm), tuple(ring[a_]), tuple(ring[a_ + 1]), tuple(ring[a_ + 1]), col=c_, mat=PT.ASPHALT))
+    for (g0, g1) in gaps:                                                                                                        # side streets
+        for sx in (1, -1):
+            xa, xb = sx * WALK_HALF, sx * (WALK_HALF + 5000)
+            parts.append(G.quad((xa, 0, g0), (xb, 0, g0), (xb, 0, g1), (xa, 0, g1), col=asph * 1.05, mat=PT.ASPHALT))
+            parts.append(G.quad((xa, 14, g0), (xa + sx * 40, 14, g0), (xa + sx * 40, 14, g1), (xa, 14, g1), col=walk, mat=PT.CONCRETE)) if False else None
+    return concat(*[p for p in parts if p is not None])
+
+
+def car(rng, base, yaw, col, scale=1.0):
+    """Faceted low-poly parked car (cm): chamfered body, tapered cabin with glass, wheels with hubs, emissive lamps."""
+    cy, sy = np.cos(yaw), np.sin(yaw)
+    R = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+    T = lambda p: (np.asarray(p, float) * scale) @ R.T + np.asarray(base)
+    parts = []
+    deep = PAL.deep(0.85) * 0.35
+    L, Wd = 215.0, 90.0                                                  # half length (along local x), half width (local z)
+    def tq(a, b, c, d, cl, mat=PT.DEFAULT, em=0.0):
+        parts.append(G.quad(T(a), T(b), T(c), T(d), col=cl, mat=mat, em=em))
+    y0, y1, y2 = 20.0, 78.0, 138.0
+    # lower body: bottom rect -> shoulder rect (slightly narrower) with chamfered nose/tail
+    sh = [(-L, y1, -Wd + 8), (L, y1, -Wd + 8), (L, y1, Wd - 8), (-L, y1, Wd - 8)]
+    bt = [(-L + 8, y0, -Wd), (L - 8, y0, -Wd), (L - 8, y0, Wd), (-L + 8, y0, Wd)]
+    for i in range(4):
+        j = (i + 1) % 4
+        tq(bt[i], bt[j], sh[j], sh[i], col * (0.92 if i % 2 else 1.0))
+    tq(*sh, col * 1.12)                                                  # hood/trunk/roof deck
+    # cabin: tapered greenhouse with glass
+    cb = [(-95, y1, -Wd + 14), (105, y1, -Wd + 14), (105, y1, Wd - 14), (-95, y1, Wd - 14)]
+    ct = [(-40, y2, -Wd + 28), (45, y2, -Wd + 28), (45, y2, Wd - 28), (-40, y2, Wd - 28)]
+    for i in range(4):
+        j = (i + 1) % 4
+        tq(cb[i], cb[j], ct[j], ct[i], deep, mat=PT.GLASS, em=0.0)
+    tq(*ct, col * 1.18)
+    # headlamps / tail lamps (emissive) and bumpers
+    for sz in (-1, 1):
+        parts.append(G.box(T((L - 2, 56, sz * 58)), (6 * scale, 12 * scale, 26 * scale), R=R, col=PAL.lin("#FFE4F0") * 1.2, mat=PT.NEON, em=1.8))
+        parts.append(G.box(T((-L + 2, 58, sz * 60)), (6 * scale, 10 * scale, 28 * scale), R=R, col=PAL.air(0.0) * 1.4, mat=PT.NEON, em=1.6))
+    # wheels
+    for wx in (-135, 135):
+        for wz in (-Wd + 4, Wd - 4):
+            c0 = np.array([wx, 33, wz]); a_ = c0 + np.array([0, 0, -9 if wz < 0 else 9]); b_ = c0 + np.array([0, 0, 9 if wz < 0 else -9])
+            tire, _ = G.loft(np.stack([T(a_), T(b_)]), 33 * scale, 33 * scale, hint=(0, 1, 0), sides=10, col=deep * 0.6)
+            parts.append(tire)
+            hub, _ = G.loft(np.stack([T(c0 + [0, 0, (-12 if wz < 0 else 12)]), T(c0 + [0, 0, (-8 if wz < 0 else 8)])]), 17 * scale, 17 * scale, hint=(0, 1, 0), sides=8, col=PAL.air(0.62))
+            parts.append(hub)
     return concat(*parts)
 
 
 def build_city(seed=3, z0=-3500.0, z1=9000.0) -> dict:
     rng = np.random.default_rng(seed)
-    parts = [ground(z0 - 500, z1 + 500)]
+    gaps = []
+    bparts = []
     for side in (1, -1):
         z = z0
         while z < z1:
-            w = rng.uniform(1100, 2300)
-            H = rng.choice([2600, 3400, 4200, 5200, 6600]) + rng.uniform(-200, 300)
-            parts.append(building(rng, side, z, z + w, H, setback=rng.choice([0, 0, 60, 140])))
-            z += w + rng.choice([0, 0, 120])
+            w = rng.uniform(1000, 2000)
+            H = rng.choice([1150, 1300, 1500, 1750, 2050]) + rng.uniform(-80, 160)
+            bparts.append(building(rng, side, z, z + w, H, setback=rng.choice([0, 0, 60, 140])))
+            z += w
+            if rng.random() < 0.28:                                  # side street
+                g = rng.uniform(900, 1500); gaps.append((z, z + g)); z += g
+    parts = [ground(z0 - 500, z1 + 500, rng=rng, gaps=gaps)] + bparts
     for side in (1, -1):
         for z in np.arange(z0 + 300, z1, 1500):
             parts.append(palm(rng, np.array([side * (ROAD_HALF + 90), 14, z + rng.uniform(-200, 200)]), h=rng.uniform(780, 1100), lean=rng.uniform(0.04, 0.16) * side))
         for z in np.arange(z0 + 900, z1, 2200):
             parts.append(lamp(np.array([side * (ROAD_HALF + 35), 14, z]), side))
-    return concat(*parts)
+    carcols = [PAL.air(0.05) * 1.1, PAL.air(0.45) * 1.1, PAL.air(0.9) * 1.1, PAL.lin("#FFE4F0") * 0.95, PAL.deep(0.8) * 0.8, PAL.air(0.25) * 1.1]
+    for side in (1, -1):
+        z = z0 + 200
+        while z < z1:
+            if rng.random() < 0.55:
+                parts.append(car(rng, np.array([side * (ROAD_HALF - 105), 0.0, z]), np.pi / 2 + (np.pi if side < 0 else 0) + rng.uniform(-0.03, 0.03), carcols[rng.integers(0, len(carcols))]))
+            z += rng.uniform(520, 1100)
+    S = concat(*parts)
+    S["mat"] = np.where(S["mat"] == PT.DEFAULT, PT.WALL, S["mat"]).astype(S["mat"].dtype)
+    return S

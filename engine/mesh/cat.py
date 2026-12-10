@@ -103,8 +103,8 @@ LEGS = dict(LF=(12.0, 21.0, 7.4, "F"), RF=(12.0, 21.0, -7.4, "F"), LH=(-13.0, 20
 
 
 class Cat:
-    def __init__(self, seed=7, fat=1.20, cheek=1.18, eye=1.28, tuft_scale=1.0):
-        self.fat, self.cheek, self.eye, self.ts = fat, cheek, eye, tuft_scale
+    def __init__(self, seed=7, fat=1.20, cheek=1.18, eye=1.28, tuft_scale=1.5, density=0.5):
+        self.fat, self.cheek, self.eye, self.ts, self.dens = fat, cheek, eye, tuft_scale, density
         self.rng = np.random.default_rng(seed)
         self._V, self._F = G._ico(3)
         self._layout()
@@ -116,6 +116,7 @@ class Cat:
         g = {}
 
         def group(name, n, s, phi, L, Wd, a_n, a_f, a_g, flow, pale=0.0):
+            n = max(4, int(round(n * self.dens)))
             g[name] = dict(s=r.uniform(*s, n), phi=r.uniform(*phi, n), L=r.uniform(*L, n) * ts, W=r.uniform(*Wd, n) * ts, a_n=a_n, a_f=a_f, a_g=a_g, flow=flow,
                            ph=r.uniform(0, 6.28, n), pale=np.full(n, pale, np.float32), rows=n)
         group("torso", 250, (0.06, 0.94), (0, 2 * np.pi), (6.0, 9.5), (5.4, 8.0), 0.85, 0.75, 0.35, "neg_tan")
@@ -132,8 +133,8 @@ class Cat:
         cheek = np.nonzero((np.abs(Lh[:, 2]) > 5.0) & (Lh[:, 1] < 1.5) & (Lh[:, 0] < 6.0) & (Lh[:, 0] > -3.0))[0]
         crown = np.nonzero((Lh[:, 1] > 5.0) & (Lh[:, 0] < 3.0))[0]
         brow = np.nonzero((Lh[:, 1] > 2.5) & (Lh[:, 1] < 6.0) & (Lh[:, 0] > 4.0) & (np.abs(Lh[:, 2]) > 2.5))[0]
-        self.head_groups = dict(cheek=(r.choice(cheek, 70), (5.5, 9.0), (4.2, 6.2), 0.0), crown=(r.choice(crown, 12), (2.4, 3.6), (2.8, 3.8), 0.0),
-                                brow=(r.choice(brow, 14), (2.2, 3.4), (1.8, 2.6), 0.0))
+        self.head_groups = dict(cheek=(r.choice(cheek, max(6, int(70 * self.dens))), (5.5, 9.0), (4.2, 6.2), 0.0), crown=(r.choice(crown, max(4, int(12 * self.dens))), (2.4, 3.6), (2.8, 3.8), 0.0),
+                                brow=(r.choice(brow, max(4, int(14 * self.dens))), (2.2, 3.4), (1.8, 2.6), 0.0))
         self.groups = g
         self.head_rand = {k: (r.random(len(v[0])), r.uniform(0, 6.28, len(v[0]))) for k, v in self.head_groups.items()}
 
@@ -295,6 +296,10 @@ class Cat:
             li = lofts[name if name in lofts else name]
             s, phi = gdef["s"], gdef["phi"]
             p, nrm = li.surface(s, phi, off=-0.25)
+            Lg, Wg = gdef["L"], gdef["W"]
+            if name in ("torso", "flank", "bib"):                                   # keep the legs readable: tufts shrink toward the belly line
+                fall = 0.40 + 0.60 * smooth(9.0, 24.0, p[:, 1])
+                Lg, Wg = Lg * fall, Wg * (0.65 + 0.35 * fall)
             tt = np.clip(np.interp(s, np.linspace(0, 1, li.n), np.linspace(0, 1, li.n)), 0, 1)
             # flow direction
             c = li.c; tan = np.zeros_like(c); tan[1:-1] = c[2:] - c[:-2]; tan[0] = c[1] - c[0]; tan[-1] = c[-1] - c[-2]
@@ -310,8 +315,8 @@ class Cat:
             # secondary motion: lag against body velocity + wind sway
             vv = np.asarray(vel, np.float64)
             sway = np.sin(t * 2.4 + gdef["ph"]) * 0.5 + np.sin(t * 5.1 + gdef["ph"] * 1.7) * 0.25
-            bend = -(vv[None, :] * 0.030) * gdef["L"][:, None] * 0.35 + (wind + 0.35) * sway[:, None] * np.array([0.4, 0.1, 0.9]) * gdef["L"][:, None] * 0.18
-            bend[:, 1] -= gdef["L"] * 0.12 * gdef["a_g"]
+            bend = -(vv[None, :] * 0.030) * Lg[:, None] * 0.35 + (wind + 0.35) * sway[:, None] * np.array([0.4, 0.1, 0.9]) * Lg[:, None] * 0.18
+            bend[:, 1] -= Lg * 0.12 * gdef["a_g"]
             # colour path position
             hgt = np.clip(p[:, 1] / 44.0, 0, 1)
             patch = 0.10 * np.sin(p[:, 0] * 0.31 + p[:, 2] * 0.23 + gdef["ph"] * 0.4) + 0.07 * np.sin(p[:, 0] * 0.9 - p[:, 2] * 0.6)
@@ -320,7 +325,7 @@ class Cat:
             if name == "bib":
                 pale = pale * smooth(0.62, 0.78, s)
             rc = tuft_cols(tpos, pale, self.rng if False else np.random.default_rng(5), len(s))
-            tufts.append(G.blades(p, d, nrm, gdef["L"], gdef["W"], bend, rc, segs=SEGS, mat=PT.FUR, gid=np.arange(len(s)) + rows, taper=1.9, ridge=0.45))
+            tufts.append(G.blades(p, d, nrm, Lg, Wg, bend, rc, segs=SEGS, mat=PT.FUR, gid=np.arange(len(s)) + rows, taper=1.9, ridge=0.45))
             rows += len(s)
         # head tufts
         for name, (idx, Lr, Wr, _) in self.head_groups.items():

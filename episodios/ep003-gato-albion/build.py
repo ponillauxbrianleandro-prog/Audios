@@ -98,10 +98,12 @@ def render_layers(f, q=1.0, ss=SS):
     mcam = R.Cam(mid["pos"], mid["target"], 540, 960, fov=mid["fov"])
     light = PT.Light.for_cam(mcam, key=(-0.55, 0.60, 0.65), haze_k=0.00011, haze_h=0.0015, fog_ref=250.0)
     c0 = st["pos"] + np.array([0, 24.0, 0])
-    lc0 = R.LightCam(light.key, c0, 105, 1536); sd0 = R.shadow_depth(scene, lc0)
-    lc1 = R.LightCam(light.key, st["pos"] + np.array([0, 300, 0]), 1500, 1536); sd1 = R.shadow_depth(scene, lc1)
+    lc0 = R.LightCam(light.key, c0, 105, 1536); sd0 = R.shadow_depth(catS, lc0)                      # cat self-shadow (studio key)
+    lc1 = R.LightCam(light.key, st["pos"] + np.array([0, 300, 0]), 1500, 1536); sd1 = R.shadow_depth(catS, lc1)
+    fh = cam.f * np.array([1, 0, 1]); fh = fh / (np.linalg.norm(fh) + 1e-9)                          # world-sun map for the city: ahead of the camera
+    lc2 = R.LightCam(light.sun, cam.pos * np.array([1, 0, 1]) + fh * 1000.0, 1900, 2048); sd2 = R.shadow_depth(scene, lc2)
     vb = R.rasterize(scene, cam)
-    rgb, a = PT.shade(vb, cam, light, [(lc0, sd0), (lc1, sd1)], ao_radius=10.0, ao_strength=1.0)
+    rgb, a = PT.shade(vb, cam, light, [(lc0, sd0), (lc1, sd1), (lc2, sd2)], ao_radius=10.0, ao_strength=1.0)
     k = ss
     w, h = base.w, base.h
     pm = PT.box_downsample(rgb * a[..., None], w, h)
@@ -115,7 +117,7 @@ def render_layers(f, q=1.0, ss=SS):
 
 def post(img, dep, base, st, q):
     focus = st["cam"]["focus"]
-    img = PT.dof(img, dep, focus, strength=0.16, max_px=8.0 * q, near_k=0.8, tol=0.35)
+    img = PT.dof(img, dep, focus, strength=0.16, max_px=8.0 * q, near_k=0.35, tol=0.35)
     img = PT.bloom(img, thr=0.95, amount=0.30, sigma=22 * q)
     # grade: gentle contrast, vignette, violet toe, grain
     h, w = img.shape[:2]
