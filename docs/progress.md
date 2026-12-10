@@ -29,8 +29,8 @@ bash voice_ai/verify_voice.sh
 cd episodios/ep002-gato-nuevo-estilo && source ../../tools/env.sh
 python build.py layers            # parallax layers -> cache/ep002 (git-ignored)
 python build.py still 2 1.5 1.0   # one still: shot 2 at 1.5 s, quality 1.0
-python build.py render 1.0 --workers 4    # 750 frames, resumable, ~55 min on 4 cores
-python build.py assemble 1.0      # -> final.mp4 (1080x1920, 30 fps, no audio)
+python build.py render 1.0 --workers 4    # 750 frames, resumable, ~32 min on 4 cores
+python build.py assemble 1.0      # -> final.mp4 (1080x1920, 30 fps, 25 s, no audio, ~43 MB, x264 crf 26 capped at 14 Mb/s)
 ```
 
 ## Rebuild ep001
@@ -42,3 +42,9 @@ python -m engine.backdrops
 python episodios/ep001-gta6/build.py video 1.0
 python episodios/ep001-gta6/mix.py
 ```
+
+## ep002 verification (final.mp4)
+- ffprobe: h264, 1080x1920, 30 fps, 750 frames, 25.000 s, no audio stream, 43 MB.
+- Frame-to-frame difference: the only large jumps are the three intended cuts (frames 150, 420, 600) with whip/flash; no unexplained flicker.
+- Contact sheet + stills: `docs/showcase/gato_*.jpg|png`. Subtitles and end card ("el link del canal / está en la descripción") legible at full size.
+- Known visual limits: side view reads a bit like a plush/weasel (small head, chunky legs); fur is stylised plush rather than photoreal; the gait is analytic, not copied from the Albion cat.
