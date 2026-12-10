@@ -1,0 +1,57 @@
+# Brief — standing intent of the channel owner (translated by intent, not literally)
+
+Source: the owner's long Spanish message of 2026-12-10 plus earlier rules. Read this first in every new chat. User-facing messages are in Spanish (Rioplatense); everything internal is in English.
+
+## 0. Working agreement
+- **Plan mode is always on**: every new task starts in plan mode (explore → plan → approval → execute).
+- The owner does not read code or the repo. Final deliverables are handed over in chat with `SendUserFile`, with an honest list of what was and was not achieved. Never hide a failing tool or a failed gate.
+- Work on the branch `ccr-4599e90d-nweddx` (canonical branch for future chats). Commit at milestones; the container is ephemeral. `bash tools/bootstrap.sh` reinstalls everything.
+
+## 1. Mission and target look
+- A YouTube channel (GTA-focused shorts, later more) made entirely **by code**: 2D images that read as **3D, realistic and painterly**. People love 3D, but they love 2D-that-looks-3D even more, and it is far cheaper to produce than real 3D/Blender renders (a 40 s clip took ~7 h that way).
+- Style target = **faceted-volume stylised 3D look** (reference: the cat mount from Albion Online: soft low-poly facets, strong volume, tufted fur, warm key light, saturated colour). Plus a painted feel: brush strokes, shadow textures, pictorial finish.
+- The owner's own drawings share this style but his colour composition is weaker (he does not use colour theory). Colour theory is allowed and encouraged where it helps: gradients, harmony, cinematic composition. Gradients that look like one colour but are optical effects must be built properly (do not eyeball colours).
+- Older-game looks (e.g. GTA IV's Niko Bellic) may use an extra **polygonal/faceted effect** so the character feels like the original 3D model.
+
+## 2. Non-negotiable art rules
+1. **No simplification, no basic shapes, no clip-art.** Nothing is "a flat pink face" or "a rectangle with painted windows".
+2. Characters are **built from scratch** (construction → anatomy → surface), never traced or copied from the reference image. Allowed inputs: an existing reference to match, one of the owner's drawings to restyle, or a text description to invent from.
+3. **Anatomy must read**: muscle groups, individual muscles, skin, fat, bone landmarks. **Hair/fur must read as hair/fur** (strands, clumps, flow, sheen, motion). **Faces are never flat**: skull planes, brows, eyes with wet highlights, nose, lips, ears.
+4. **Buildings** (unless very far away) need absurd depth and design: massing, bays, mullions, materials, grime, AO, parallax. Far skyline may be simpler.
+5. Whenever something looks flat, the system is failing: fix the system, not the image. The flatness detector in `engine/compare.py` must pass.
+6. Palette: 1–3 dominant colours govern each scene; objects keep their own colour, only lightly tinted by scene light.
+7. Shorts: 9:16, 1080×1920, 30 fps, very dynamic cuts, subtitles only where they add value (the cat piece uses dynamic kinetic subtitles). The silent pieces get music/sound from the owner.
+
+## 3. Method (painter's block-in with a silhouette gate) — see `docs/workflow.md`
+- **Silhouette is the word that matters most.** Block in the character with simple volumes that already have the correct silhouette, proportions and pose, then add detail in stages. After every added layer, compare against the reference silhouette: if the addition does not bring it closer, discard it.
+- Stages: S0 study → S1 massing → S2 construction → S3 anatomy / fur mass → S4 surface (strands, skin, wrinkles, cloth) → S5 light, material, brush, facets → S6 polish (grade, grain; optional Blender touch).
+- Constantly *look* at the reference and at our render side by side (contact sheets, overlays, diff maps). Practice on iconic videogame characters to learn to rebuild their 3D look from 2D.
+- Rendering is the last mile only: Blender (`bpy`) is allowed solely as a final lighting varnish after the code render already passes the gates. Install a few Blender/render tools, but do not build the pipeline around them.
+
+## 4. Tool policy
+- Install anything on GitHub/PyPI that helps: drawing by code, brushes, shading, geometry, image comparison and improvement, listening to voice, web/image/info search, and watching YouTube/gameplay.
+- **Never use AI image generators** (e.g. Stable-Diffusion-style apps such as Local Dream): they look "AI" and generic. Code-generated art keeps a personality we control. (Analysis models such as segmentation, CLIP, ASR, pose are fine: they do not generate art.)
+- Combine ≥ 7 art tools into one engine (`engine/`), add more whenever useful. Every tool is recorded in `tools/manifest.yaml` and smoke-tested in `tools/smoke_test.py`. Do not bypass network blocks; ask the owner to allow hosts instead.
+- Third-party reference images/videos are cached locally (git-ignored); only URLs and original work go in git.
+
+## 5. Research protocol (for future chats; not executed in the first session)
+- Goal: GTA facts almost nobody knows. Watch **many players' gameplays** (YouTube, short and long) for rare bugs, glitches, odd events, and things that hurt or help the player. Do not reuse what already appears in viral Shorts or Wikipedia-style listicles: check for duplicates (existing Shorts/videos on the same trick) before using a fact.
+- For each fact: what happened, how to reproduce it, how to avoid it if it is a bug. If the trick **benefits** the player, explain how to do it but **never explain how to remove/undo it**.
+- Always verify the trick has not been patched, using sources other than Wikipedia (patch notes, recent gameplay, forums, Reddit). Save URLs. Nothing invented.
+- Tooling for this lives in `tools/video_watch.py` and `tools/search.py` (watch a short or a long video: enter, analyse, leave).
+
+## 6. The five steps of the first session
+1. Download/install all tools (voice recovery from branch `ccr-c679ebb5-prvaud`; art-by-code engine tools from GitHub/PyPI; search/video/voice-listening tools).
+2. Make them survive: record every tool in the branch with a one-command bootstrap, then **verify** each system: video tools on a short and a long YouTube video; art engine by rebuilding an iconic game character (Niko Bellic, with the polygonal GTA IV variant) from scratch while constantly looking at the reference; voice regeneration vs. the saved sample. Fix/replace tools that do not work, then save to the branch.
+3. Short **silent** animation of a realistic, more-3D version of the owner's fat fluffy cat, in our style, with motion copied from 3D game cats (Albion Online's cat mount or another game), different scenery.
+4. Build the video: announce this is the channel's **new style** (more 3D, more realistic) for upcoming videos. No voice; dynamic subtitles; final card "channel link is in the description" (the owner adds the link).
+5. Deliver the MP4 (`SendUserFile`).
+
+## 7. Owner's cat (the character for step 3)
+- Reference drawing: `assets/ref/author/gato_boceto_gta6.png` (cropped from his screenshot). Fat, fluffy cat with cheeks, glossy dark eyes with pink lids, dark purple-grey nose, a smile, big chest tuft.
+- Wanted: fur as **gradients built from individual clumps**, each clump with its own colour ramp, together forming unique gradients in the GTA VI poster palette (pink / violet / orange / cyan accent), **except** chest, ears and whiskers which stay very light pink almost white. Eyes get the same gradient treatment like an aurora. Realistic, moving fur.
+- Style reference: Albion Online cat mount (not committed). Motion reference: videos of 3D game cats (Albion mount first).
+
+## 8. Voice
+- Recover only the cloned voice from branch `ccr-c679ebb5-prvaud` (round 4: Chatterbox multilingual cloning the owner's own recording `voice_ai/ref_nueva/voz_referencia.mp3`, then PSOLA montage: thicker narrator voice, human/fast/energetic pacing, no sad fall at sentence ends, no "hiccups"). See `voice_ai/README.md`.
+- The step-3/4 cat video has **no voice**.

@@ -1,32 +1,28 @@
-# Canal de shorts "GTA 4 realista en 2D que parece 3D"
+# Channel: realistic "2D that looks 3D" videos, 100 % drawn by code
 
-Rama de trabajo: `claude/gta-2d-art-video-channel-dar0ho`. Todo lo reutilizable vive acá.
+Canonical working branch: `ccr-4599e90d-nweddx` (everything reusable lives here). Read `docs/brief.md` first: it holds the owner's standing intent (translated by intent, in English). Messages to the owner are in **Spanish (Rioplatense)**; everything internal is in English.
 
-## Reglas del usuario (no negociables)
-1. **Modo plan siempre**: toda tarea nueva empieza en plan mode (explorar → plan → aprobación → ejecutar).
-2. **Entregar siempre el resultado final** (MP4 terminado en el repo + enviarlo con `SendUserFile`). El usuario no retoca ni reedita nada.
-3. **Todo por código**: sin IA generadora de imágenes, sin modelos 3D descargados. 2D con aspecto 3D (volumen, luz, material). Blender/`bpy` solo como barniz final de luz y solo si el render por código ya pasa el *style gate*; nunca para tapar fallas.
-4. **Nada de formas básicas/clip-art**: todo objeto tiene volumen (normales), textura, mugre y luz. Personajes con proporciones realistas y personalidad.
-5. **Paleta**: 1–3 colores dominantes que gobiernan la escena (la luz se refleja en los colores locales); los objetos conservan su color propio. Vice City/GTA 6 = rosas, violetas, naranja atardecer.
-6. **Idioma**: trabajo interno e investigación en inglés; narración de los videos en **español rioplatense** (voseo, lunfardo, entonación argentina).
-7. **Voz**: la grabación humana de referencia solo se *mide*; no se clona ni se reutiliza. La voz generada se humaniza (ritmo, melodía, dinámica, respiración).
-8. **Música y texturas originales** (no se usan ripeos de Rockstar ni la canción oficial); las referencias solo se analizan.
-9. **Datos de GTA 6**: poco conocidos, no virales, verificados con ≥2 fuentes o evidencia en video; guardar URLs. Nada inventado.
-10. Shorts: 9:16, 1080×1920, 30 fps, **40–59 s**, gancho en los primeros 2 s, montaje muy dinámico, subtítulos solo en momentos puntuales.
+## Owner's rules (non-negotiable)
+1. **Plan mode always**: every new task starts in plan mode (explore → plan → approval → execute).
+2. **Always deliver the final result**: finished MP4 in the repo + sent with `SendUserFile`, with an honest list of what was/was not achieved. The owner never edits anything.
+3. **Everything by code**: no AI image generators (they look generic/"AI"), no downloaded 3D models. 2D with 3D look (volume, light, material, brush). Blender/`bpy` only as a final lighting varnish, and only after the code render passes the gates; never to hide faults.
+4. **No basic shapes / clip-art / simplification**: every object has volume (normals), texture, grime, light. Characters are built from scratch (construction → anatomy → surface) with real anatomy (muscle groups, skin, fat), real hair/fur, never-flat faces; buildings (unless very far) with real depth.
+5. **Silhouette first**: block in, compare against the reference silhouette at every stage, discard additions that do not get closer (`docs/workflow.md`, `engine/compare.py`).
+6. **Palette**: 1–3 dominant colours per scene; objects keep their own colour; colour theory is welcome for gradients/composition. Vice City / GTA VI = pinks, violets, sunset orange, cyan accent.
+7. **Voice**: the owner's own recording (`voice_ai/ref_nueva/voz_referencia.mp3`) may be cloned (round-4 pipeline in `voice_ai/`). Any *other* human reference (e.g. the ep001 speaker in `audio/analysis`) is only measured, never cloned or reused.
+8. **Original music and textures**; references are only analysed. Third-party reference images/videos stay in git-ignored local caches (`refs/`, `cache/`); git holds URLs and original work only.
+9. **GTA facts**: little known, not viral, ≥ 2 sources or video evidence, URLs saved, checked for patches (not via Wikipedia). Bugs: what happened / how to reproduce / how to avoid. Tricks that *benefit* the player: never explain how to remove them. Details in `docs/brief.md` §5.
+10. Shorts: 9:16, 1080×1920, 30 fps, very dynamic cuts. Silent pieces get music from the owner.
+11. Never bypass network blocks: ask the owner to allow hosts instead.
 
-## Cómo retomar en una sesión nueva
+## Getting started in a new chat
 ```bash
-bash tools/bootstrap.sh          # reinstala TODAS las herramientas y modelos (el contenedor es efímero)
-source .venv/bin/activate
-cat docs/progress.md             # estado y próximos pasos
+bash tools/bootstrap.sh all      # or: art | video | search | voice | blender  (the container is ephemeral)
+source tools/env.sh && cat docs/progress.md
 ```
-- `docs/style-bible.md`: estilo visual y cómo lograrlo con código.
-- `docs/tools.md`: qué herramienta se usa para qué.
-- `engine/`: motor de arte (paint, light, stylize, palette, camera, rig).
-- `assets/`: texturas procedurales, personajes, ropa, props, vehículos (todo código/parámetros).
-- `audio/`: análisis, pipeline de voz, música, SFX, mezcla.
-- `episodios/epNNN-*/`: investigación, guion, storyboard, `build.py`, `final.mp4`.
-- `episodio-002-pinguinos/`: intento anterior (histórico, no usar como base).
+- `docs/brief.md` standing intent · `docs/workflow.md` painter's method + gates · `docs/style-bible.md` look and how-to · `docs/tools.md` + `tools/manifest.yaml` tool catalogue.
+- `engine/` art engine (G-buffer light, brushes, facets, strands, materials, forms, architecture, compare) · `tools/` bootstrap, smoke tests, `video_watch.py`, `search.py`, `style_check.py` · `voice_ai/` cloned narrator voice · `episodios/epNNN-*/` investigation, script, build, final.mp4.
+- `episodio-002-pinguinos/`: old attempt (history only).
 
-## Entorno
-CPU only (4 núcleos, sin GPU). Red por proxy: PyPI/npm/HuggingFace/Wikipedia OK; `gta.fandom.com` bloqueado (no saltarse bloqueos). Repos de GitHub extra se adjuntan con `add_repo`.
+## Environment
+CPU only (4 cores, ~15 GB, no GPU). Python 3.13 core `.venv`; `.venv_bpy` (Blender module), voice venvs under `voice_ai/`. Proxy allows PyPI/npm/HuggingFace/PyTorch-CPU/crates/Go proxy, public `git clone` of GitHub repos, YouTube, Reddit, gtaforums. Blocked (do not evade): `gta.fandom.com`, ArtStation.

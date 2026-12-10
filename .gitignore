@@ -12,3 +12,9 @@ tmp/
 # videos intermedios pesados
 episodios/*/video_mudo.mp4
 episodios/*/video_v2.mp4
+
+third_party/
+.venv_*/
+refs/
+.venv_*
+_ecapa/

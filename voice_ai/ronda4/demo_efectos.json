@@ -1,0 +1,57 @@
+{
+ "toma": "ronda4/mont_v7/04_1__ref1_s7.wav",
+ "texto": "O sea: el diente viejo grande. Los paleontólogos serán muchas cosas, pero poéticos no.",
+ "orden_en_el_audio": "normal, lento, normal, rapido, normal, grave, normal, aparte, normal, ternura, normal, susurro",
+ "efectos": {
+  "lento": {
+   "dur_s": 5.7,
+   "razon_duracion": 0.988,
+   "nivel_db": -0.05,
+   "corr_f0": 0.935,
+   "f0_mediana_cambio_st": -0.0,
+   "ok": true
+  },
+  "rapido": {
+   "dur_s": 4.65,
+   "razon_duracion": 0.988,
+   "nivel_db": -0.08,
+   "corr_f0": 0.92,
+   "f0_mediana_cambio_st": 0.08,
+   "ok": true
+  },
+  "grave": {
+   "dur_s": 5.4,
+   "razon_duracion": 0.988,
+   "nivel_db": -0.56,
+   "corr_f0": 0.982,
+   "f0_mediana_cambio_st": -1.5,
+   "ok": true
+  },
+  "aparte": {
+   "dur_s": 4.78,
+   "razon_duracion": 0.988,
+   "nivel_db": -3.72,
+   "corr_f0": 0.925,
+   "f0_mediana_cambio_st": -1.0,
+   "ok": true
+  },
+  "ternura": {
+   "dur_s": 5.28,
+   "razon_duracion": 0.988,
+   "nivel_db": -2.08,
+   "corr_f0": 0.981,
+   "f0_mediana_cambio_st": 0.0,
+   "ok": true
+  },
+  "susurro": {
+   "dur_s": 5.08,
+   "hnr_db": 1.9,
+   "hnr_normal_db": 9.0,
+   "fraccion_sonora_pyin": 0.0,
+   "fraccion_sonora_pyin_normal": 0.72,
+   "wer": 0.0,
+   "similitud_hablante": 0.717,
+   "ok": true
+  }
+ }
+}
