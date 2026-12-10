@@ -57,6 +57,22 @@ python episodios/ep001-gta6/mix.py
 - Honest visual limits: the cat reads as a fluffy faceted shard coat; Albion's reference has fewer, larger clean planes and a more readable body. Side-on shots show less background depth than down-the-street shots. Gait is analytic (no Albion footage available).
 - Showcase stills: `docs/showcase/ep003_*`.
 
+## ep004 verification (final.mp4, round 3: clean pastel Albion) - read this first
+- ffprobe: h264 yuv420p, 1080x1920, 30 fps, 672 frames, 22.400 s, no audio, 9.1 MB (x264 crf 23). Render: 672 frames at q=1.0 on 4 workers, ~43 min; shot 2 (frames 150-251) was re-rendered once after a fix (see below). Script has no "made by code" line (OCR gate).
+- Look: the mesh is only an invisible depth/normal/id guide; the visible picture is paint (pykuwahara planes, surface-anchored libmypaint strokes, graph-cut shadow shapes, skia-pathops rim, static grain). Removed vs ep003: bloom, DoF, specular, G'MIC, oil, per-frame noise. Cat = 298-face chunky head + 41 tufts (limit 70). Proof: `docs/showcase/ep004_proof_stages.png`, `ep004_proof_head.png`, stills `ep004_a..d.jpg`.
+- `python gates.py` -> `episodios/ep004-gato-albion-limpio/gates.json`. PASS: gaze (7 head-off-travel intervals, 12.9 s toward camera, 12 blinks), foot slip 0.103 cm/frame, frame-diff spikes only at the cuts (150/252/492), pastel (cat L p5..p95 0.425/0.445/0.493/0.567/0.690/0.776/0.792 vs Albion 0.434/0.448/0.486/0.544/0.659/0.754/0.819; C median 0.083 vs 0.072; foreign hue 0), clean (environment high-frequency energy 0.82x ep003, sky shimmer 0.004), parallax (median translation near/far 31x, depth range p95/p5 median ~35), style (CLIP vs the owner's Albion image 0.5045 vs 0.4397 for ep003), script (OCR of the MP4: no codigo/dibujado/pelo por pelo).
+- FAIL (honest): (1) facets: 415 regions per 100k px of the cat vs the 412 limit (1.25x Albion's 329.7): 1.26x, 1% over; tufts 41 <= 70 pass. (2) silhouette vs the owner's drawing: IoU 0.60 vs the 0.72 gate (ep003 had 0.78): the Albion-style round head with a few big tufts is narrower/rounder than the drawing (aspect 0.93 vs 1.09); the chunky head is intentional for the Albion look, so it moved away from the old drawing target.
+- Fixed during the work: the cat mask used `tid >= ncity` but clip_near appends clipped ground triangles, so the "cat" included the ground (halo, strokes on the road): now the mask is by cat materials. Lit windows were emissive 0.9 and blew a whole facade out to white in shot 2: now 0.38 + a soft highlight knee on the environment (`paintlayer.env_knee`).
+- Visual limits: the side view (shot 2) still shows long flat flank tufts (a bit spiky); the cat is more cartoon (big eyes) than Albion's; background is soft lilac blocks, not Albion's detailed grass. Gait is the analytic trot cycle (no Albion footage was available); the code-built mesh still drives the render as a hidden guide.
+- Tools: 8 new (pykuwahara, fast-simplification, pyfqmr, manifold3d, skia-pathops, PyMaxflow, colorgram.py, transformers+SmolVLM2) installed, smoke-tested ("R3" lines in `tools/smoke_test.py`) and used in the render path (`docs/pipeline_map.md`). `video_watch.py` got `thumbs` (official thumbnails + oEmbed; works under YouTube's bot check), `describe` and `watch` (local SmolVLM2: ~14-20 s per 4-frame window; read the on-screen text of our own MP4 correctly, coarse on fine visual detail and it hallucinated on Albion thumbnails, so contact sheets are still read by eye). YouTube downloads remain blocked by the bot check and were NOT bypassed; the owner can give cookies or allow another source.
+
+## Rebuild ep004
+```bash
+bash tools/bootstrap.sh art video && source tools/env.sh
+cd episodios/ep004-gato-albion-limpio && python build.py render 1.0 --workers 4 && python build.py assemble 1.0 && python gates.py ../../cache/ep004/frames/q1.0 final.mp4 && python proof.py 340
+# needs refs/albion/albion_cat.jpg (git-ignored copy of the owner's Albion image) for `python -m engine.palette_albion` and the style gate
+```
+
 ## Rebuild ep003
 ```bash
 bash tools/bootstrap.sh all && source tools/env.sh && make -C tools
