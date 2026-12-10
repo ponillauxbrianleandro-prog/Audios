@@ -196,6 +196,11 @@ def _shade(tid, b1, b2, depth, P, C, N, UV, mat, gid, em, ex, Nf, campos, key, k
                 col[0] += rimcol[0] * rim + sp * 0.9 + (em[i] * C[i, 0, 0] if em[i] > 0 else 0.0)
                 col[1] += rimcol[1] * rim + sp * 0.75 + (em[i] * C[i, 0, 1] if em[i] > 0 else 0.0)
                 col[2] += rimcol[2] * rim + sp * 0.9 + (em[i] * C[i, 0, 2] if em[i] > 0 else 0.0)
+            if m == 8:                                         # ASPHALT: wet look, grazing angles reflect the sky
+                fr_ = (1.0 - min(max(ndv, 0.0), 1.0)) ** 3.0
+                col[0] = col[0] * (1 - 0.65 * fr_) + hazeLUT[8, 0] * 0.85 * fr_
+                col[1] = col[1] * (1 - 0.65 * fr_) + hazeLUT[8, 1] * 0.85 * fr_
+                col[2] = col[2] * (1 - 0.65 * fr_) + hazeLUT[8, 2] * 0.85 * fr_
             ag_ = mt[m, 3]
             av = ao[y, x]
             av = 1.0 - ag_ * (1.0 - av)
@@ -293,10 +298,11 @@ def box_downsample(img, W, H):
     return cv2.resize(img, (W, H), interpolation=cv2.INTER_AREA)
 
 
-def dof(rgb, depth, focus, strength=1.0, max_px=14.0, near_k=1.0):
+def dof(rgb, depth, focus, strength=1.0, max_px=14.0, near_k=1.0, tol=0.2):
     """Layered gather blur: circle of confusion from depth; layers blurred with growing sigma and blended by CoC."""
     z = np.where(np.isfinite(depth), depth, 1e6).astype(np.float32)
-    coc = np.clip(strength * np.abs(z - focus) / np.maximum(z, 1.0) * max_px * 6.0, 0, max_px)
+    dz = np.maximum(np.abs(z - focus) - tol * focus, 0)
+    coc = np.clip(strength * dz / np.maximum(z, 1.0) * max_px * 6.0, 0, max_px)
     coc = np.where(z < focus, coc * near_k, coc)
     levels = [0.0, 1.5, 3.5, 7.0, 12.0]
     stack = [rgb] + [cv2.GaussianBlur(rgb, (0, 0), s) for s in levels[1:]]

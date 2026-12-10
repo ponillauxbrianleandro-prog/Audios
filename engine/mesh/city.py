@@ -19,7 +19,7 @@ def _wallcol(rng, t=None):
     return np.clip(PAL.air(t) * 1.12 + 0.045, 0, 1.4)
 
 
-def facade(x_face, sx, z0, z1, H, rng, wall, fh=380.0, bw=330.0, ground_h=520.0, base_y=0.0, glow_p=0.33):
+def facade(x_face, sx, z0, z1, H, rng, wall, fh=380.0, bw=330.0, ground_h=520.0, base_y=0.0, glow_p=0.16):
     """One street-facing facade (plane x = x_face, outward normal toward the street centre = sx*(-1)... we only need geometry, shading is double-sided).
     Returns a soup with piers, spandrels, recessed windows (jambs, sill, head, back glass), trim."""
     parts = []
@@ -68,8 +68,9 @@ def facade(x_face, sx, z0, z1, H, rng, wall, fh=380.0, bw=330.0, ground_h=520.0,
         Q(v(xf, wy0, zr), v(xf, wy1, zr), v(xb, wy1, zr), v(xb, wy0, zr), jamb * 0.7)
         Q(v(xf, wy0, zl), v(xf, wy0, zr), v(xb, wy0, zr), v(xb, wy0, zl), jamb * 1.15)          # sill (lit from above)
         Q(v(xf, wy1, zl), v(xb, wy1, zl), v(xb, wy1, zr), v(xf, wy1, zr), jamb * 0.5)
-        lit = rng.random(n) < glow_p
-        gc = np.where(lit[:, None], np.where((rng.random(n) < 0.55)[:, None], warm[None] * 1.0, cool[None] * 0.95), glass_dark[None]).astype(np.float32)
+        ground = (y1 - y0) > 450
+        lit = rng.random(n) < (0.12 if ground else glow_p)
+        gc = np.where(lit[:, None], np.where(((rng.random(n) < 0.35) & (not ground))[:, None], warm[None] * 0.9, cool[None] * (0.6 if ground else 0.9)), glass_dark[None]).astype(np.float32)
         em = np.where(lit, 1.0, 0.0).astype(np.float32)
         Q(v(xb, wy0, zl), v(xb, wy0, zr), v(xb, wy1, zr), v(xb, wy1, zl), gc, mat=PT.GLASS, em=np.tile(em * 0.9, 1))
         # trim: protruding sill slab + lintel
@@ -187,9 +188,10 @@ def ground(z0, z1, tile=500.0):
             parts.append(G.quad((a, 14, zz), (b, 14, zz), (b, 14, zz + tile), (a, 14, zz + tile), col=walk, mat=PT.CONCRETE))
             parts.append(G.quad((a, 0, zz), (a, 14, zz), (a, 14, zz + tile), (a, 0, zz + tile), col=walk * 0.8, mat=PT.CONCRETE))       # kerb face
         # centre dashed line + edge lines
-        for k in range(5):
-            z = zz + k * tile / 5 + tile / 20
-            parts.append(G.quad((-8, 0.6, z), (8, 0.6, z), (8, 0.6, z + tile / 10), (-8, 0.6, z + tile / 10), col=PAL.lin("#FFE4F0") * 0.95))
+        z = zz + 40.0
+        parts.append(G.quad((-6, 0.6, z), (6, 0.6, z), (6, 0.6, z + 300), (-6, 0.6, z + 300), col=PAL.lin("#FFE4F0") * 0.85))
+        for sx in (1, -1):                                   # edge lines
+            parts.append(G.quad((sx * (ROAD_HALF - 30) - 5, 0.6, zz), (sx * (ROAD_HALF - 30) + 5, 0.6, zz), (sx * (ROAD_HALF - 30) + 5, 0.6, zz + tile), (sx * (ROAD_HALF - 30) - 5, 0.6, zz + tile), col=PAL.lin("#FFE4F0") * 0.55))
     return concat(*parts)
 
 

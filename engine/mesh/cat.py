@@ -61,7 +61,7 @@ def gait_pose(t: float, kind: str = "trot", amp: float = 1.0, turn: float = 0.0)
         br = np.sin(t * 2 * np.pi * 0.42)
         feet = dict(LF=(13.5, 0.0), RF=(13.5, 0.0), LH=(-14.5, 0.0), RH=(-14.5, 0.0))
         return dict(bounce=0.0, pitch=0.01 * br, sway=0.0, breathe=0.014 * br, feet=feet, lifts=dict(LF=0, RF=0, LH=0, RH=0), turn=turn, flex=0.0,
-                    tail=[0.35 + 0.10 * np.sin(t * 1.3 + i * 0.7) for i in range(8)], phase=0.0)
+                    tail=[0.35 + 0.10 * np.sin(t * 1.3 + i * 0.7) for i in range(8)], phase=0.0, speed=0.0, freq=0.0)
     if kind == "gallop":
         freq, stride, lift, stance = 2.5, 44.0, 11.0, 0.40
         offs = dict(LF=0.0, RF=0.08, LH=0.42, RH=0.50)
@@ -90,7 +90,8 @@ def gait_pose(t: float, kind: str = "trot", amp: float = 1.0, turn: float = 0.0)
     else:
         bounce = (1.0 if kind == "trot" else 0.5) * amp * np.cos(2 * w); pitch = 0.035 * amp * np.sin(2 * w + 0.6); flex = 0.02 * np.sin(2 * w); sway = 0.06 * amp * np.sin(w)
     tail = [0.50 + 0.28 * np.sin(w - i * 0.65) * (0.4 + i * 0.15) + (0.25 if kind == "gallop" else 0) for i in range(8)]
-    return dict(bounce=bounce, pitch=pitch, sway=sway, breathe=0.01 * np.sin(w * 3), feet=feet, lifts=lifts, tail=tail, phase=phase, turn=turn, flex=flex)
+    return dict(bounce=bounce, pitch=pitch, sway=sway, breathe=0.01 * np.sin(w * 3), feet=feet, lifts=lifts, tail=tail, phase=phase, turn=turn, flex=flex,
+                speed=stride * amp * freq / stance, freq=freq)
 
 
 # ----------------------------------------------------------------------------- the cat
@@ -168,7 +169,7 @@ class Cat:
         cen = np.stack([x, y, z], 1)
         torso = dict(cen=cen, rx=TORSO_RX * f * br, ry=TORSO_RY * f * br)
         hy, hp, hr = P["head"]
-        Rh = Rz(hp) @ Ry(hy) @ Rx(hr)
+        Rh = Ry(hy) @ Rz(hp) @ Rx(hr)
         hc = HEAD_C + np.array([0, bn, 0.0])
         nb = np.array([14.5, 32.5 + bn, z[6] * 0.5])
         neck_c = np.stack([nb, nb * 0.55 + hc * 0.45 + np.array([0, 0.3, 1.5 * np.sin(hy)]), hc * 0.88 + nb * 0.12 + np.array([-3.0, -3.0, 2.2 * np.sin(hy)])])
@@ -361,3 +362,17 @@ class Cat:
         meta.update(head_c=hc, Rh=Rh, geo=geo)
         S["gid"] = S["gid"].astype(np.int32)
         return S, meta
+
+
+def lerp_pose(a: dict, b: dict, w: float) -> dict:
+    """Blend two gait poses (w=0 -> a, 1 -> b)."""
+    out = {}
+    for k in a:
+        va, vb = a[k], b[k]
+        if isinstance(va, dict):
+            out[k] = {kk: tuple((1 - w) * np.asarray(va[kk]) + w * np.asarray(vb[kk])) if isinstance(va[kk], tuple) else (1 - w) * va[kk] + w * vb[kk] for kk in va}
+        elif isinstance(va, (list, np.ndarray)):
+            out[k] = list((1 - w) * np.asarray(va) + w * np.asarray(vb))
+        else:
+            out[k] = (1 - w) * va + w * vb
+    return out
