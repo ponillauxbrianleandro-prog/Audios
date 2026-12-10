@@ -1,0 +1,97 @@
+[
+ {
+  "stage": "S1-block-in",
+  "note": "big masses only: skull, jaw, neck, chest, belly, shoulders, arms",
+  "metrics": {
+   "iou": 0.8791,
+   "dice": 0.9356,
+   "chamfer": 0.0084,
+   "hausdorff95": 0.0449,
+   "curvature_corr": 0.233,
+   "width_profile_corr": 0.961,
+   "centroid_err": 0.0038,
+   "area_ratio": 0.983,
+   "aspect_ours": 0.716,
+   "aspect_ref": 0.733
+  },
+  "detail_energy": 1.85,
+  "ok": true,
+  "issues": []
+ },
+ {
+  "stage": "S2-construction",
+  "note": "all additive volumes: face masses, collar, cuffs, hands, fingers",
+  "metrics": {
+   "iou": 0.9094,
+   "dice": 0.9525,
+   "chamfer": 0.0051,
+   "hausdorff95": 0.0305,
+   "curvature_corr": 0.384,
+   "width_profile_corr": 0.972,
+   "centroid_err": 0.0067,
+   "area_ratio": 1.014,
+   "aspect_ours": 0.715,
+   "aspect_ref": 0.733
+  },
+  "detail_energy": 3.07,
+  "ok": true,
+  "issues": []
+ },
+ {
+  "stage": "S3-anatomy",
+  "note": "+ relief: brow, cheeks, nose, lips, folds, creases, carves",
+  "metrics": {
+   "iou": 0.9094,
+   "dice": 0.9525,
+   "chamfer": 0.0051,
+   "hausdorff95": 0.0305,
+   "curvature_corr": 0.384,
+   "width_profile_corr": 0.972,
+   "centroid_err": 0.0067,
+   "area_ratio": 1.014,
+   "aspect_ours": 0.715,
+   "aspect_ref": 0.733
+  },
+  "detail_energy": 3.392,
+  "ok": true,
+  "issues": []
+ },
+ {
+  "stage": "S4-surface",
+  "note": "+ hair, brows, stubble strands, skin/leather/wool materials",
+  "metrics": {
+   "iou": 0.9088,
+   "dice": 0.9522,
+   "chamfer": 0.0053,
+   "hausdorff95": 0.0277,
+   "curvature_corr": 0.385,
+   "width_profile_corr": 0.973,
+   "centroid_err": 0.0047,
+   "area_ratio": 0.988,
+   "aspect_ours": 0.702,
+   "aspect_ref": 0.733
+  },
+  "detail_energy": 13.181,
+  "ok": true,
+  "issues": []
+ },
+ {
+  "stage": "S6-polish",
+  "note": "polygonal (GTA IV) facet variant",
+  "metrics": {
+   "iou": 0.9088,
+   "dice": 0.9522,
+   "chamfer": 0.0053,
+   "hausdorff95": 0.0277,
+   "curvature_corr": 0.385,
+   "width_profile_corr": 0.973,
+   "centroid_err": 0.0047,
+   "area_ratio": 0.988,
+   "aspect_ours": 0.702,
+   "aspect_ref": 0.733
+  },
+  "detail_energy": 12.256,
+  "ok": true,
+  "issues": []
+ }
+]

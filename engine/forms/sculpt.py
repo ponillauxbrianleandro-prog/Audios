@@ -75,9 +75,16 @@ class Stroke:
     mode: str = "add"                # add | carve | bump
     amount: float = 1.0              # carve/bump strength (fraction of the sphere height)
     name: str = ""
-    zs: float = 1.0                  # z-flattening of the sphere (<1 = flatter, e.g. cheekbones / skin sheets)
+    zs: float = 1.0                  # (legacy) z-flattening; prefer `shape`
+    shape: tuple = (1.0, 1.0, 1.0)   # ellipsoid semi-axes relative to rad: (along the path, across it, thickness/normal)
+    up: tuple = (0.0, 1.0, 0.0)      # reference "up" to build the local frame of the path (across = up x tangent)
+    paint: bool = False              # bump/carve only: also writes material/stroke id where the relief is > 30 % of its peak (lips, brows...)
+    rot: np.ndarray | None = None    # (3,3) orientation of `fixed` ellipsoids (object axes -> world)
+    fixed: bool = False              # True: axes follow object x/y/z instead of the path tangent (anisotropic balls: skull, bellies)
     sid: int = -1                    # assigned by the sculpt
     tag: str = ""                    # free tag (e.g. "muscle", "fat", "bone", "skin") to query later
+    tint: tuple | None = None        # (r,g,b[,amount]) multiplicative sRGB tint of this stroke's albedo (rosy cheek, dark socket...)
+    extra: dict = field(default_factory=dict)   # free data (e.g. gaze direction for eyes)
 
     def dense(self, step: float = 0.35):
         """Resample along the tube so consecutive spheres overlap (spacing = step * radius)."""
@@ -97,41 +104,90 @@ class Stroke:
         Rn = np.interp(out_s, s, R)
         return Pn.astype(np.float32), Rn.astype(np.float32), (out_s / s[-1]).astype(np.float32)
 
+    def frames(self, P: np.ndarray):
+        """Local orthonormal frames (n,3,3) with columns = (tangent, across, normal) along the dense path."""
+        n = len(P)
+        if self.fixed:
+            R0 = np.eye(3, dtype=np.float32) if self.rot is None else np.asarray(self.rot, np.float32)
+            return np.tile(R0, (n, 1, 1))
+        if n == 1:
+            return np.tile(np.eye(3, dtype=np.float32), (n, 1, 1))
+        T = np.gradient(P, axis=0)
+        T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
+        up = np.broadcast_to(np.asarray(self.up, np.float32), T.shape).copy()
+        B = np.cross(up, T)
+        bad = np.linalg.norm(B, axis=1) < 1e-3
+        if bad.any():
+            B[bad] = np.cross(np.array([0, 0, 1], np.float32), T[bad])
+        B /= np.maximum(np.linalg.norm(B, axis=1, keepdims=True), 1e-9)
+        N = np.cross(T, B)
+        return np.stack([T, B, N], axis=2).astype(np.float32)
+
 
 # ----------------------------------------------------------------------------- kernels
 @nb.njit(cache=True, fastmath=True)
-def _splat_add(z, mat, sid, sp, cx, cy, cz, r, spar, mat_id, sid_id, k, zs):
+def _ell_setup(M):
+    """Pre-compute the projection of an ellipsoid p = c + M u (|u|=1) onto the screen: pinv(A), null vector n, z-row."""
+    a0 = M[0]
+    a1 = M[1]
+    g00 = a0[0] * a0[0] + a0[1] * a0[1] + a0[2] * a0[2]
+    g01 = a0[0] * a1[0] + a0[1] * a1[1] + a0[2] * a1[2]
+    g11 = a1[0] * a1[0] + a1[1] * a1[1] + a1[2] * a1[2]
+    det = g00 * g11 - g01 * g01
+    if det < 1e-12:
+        det = 1e-12
+    i00, i01, i11 = g11 / det, -g01 / det, g00 / det
+    P = np.empty((3, 2), np.float32)
+    for k in range(3):
+        P[k, 0] = a0[k] * i00 + a1[k] * i01
+        P[k, 1] = a0[k] * i01 + a1[k] * i11
+    n = np.array([a0[1] * a1[2] - a0[2] * a1[1], a0[2] * a1[0] - a0[0] * a1[2], a0[0] * a1[1] - a0[1] * a1[0]], np.float32)
+    nn = n[0] * n[0] + n[1] * n[1] + n[2] * n[2]
+    hx = np.sqrt(a0[0] * a0[0] + a0[1] * a0[1] + a0[2] * a0[2])
+    hy = np.sqrt(a1[0] * a1[0] + a1[1] * a1[1] + a1[2] * a1[2])
+    return P, n, nn, hx, hy
+
+
+@nb.njit(cache=True, fastmath=True)
+def _splat_add(z, mat, sid, sp, cx, cy, cz, M, spar, mat_id, sid_id, k):
     h, w = z.shape
     for i in range(cx.shape[0]):
-        x0 = max(0, int(cx[i] - r[i]))
-        x1 = min(w - 1, int(cx[i] + r[i]) + 1)
-        y0 = max(0, int(cy[i] - r[i]))
-        y1 = min(h - 1, int(cy[i] + r[i]) + 1)
-        r2 = r[i] * r[i]
+        P, n, nn, hx, hy = _ell_setup(M[i])
+        mz = M[i][2]
+        zc = mz[0] * n[0] + mz[1] * n[1] + mz[2] * n[2]
+        zt_scale = abs(zc) / max(nn, 1e-12) ** 0.5 / max(nn, 1e-12) ** 0.5     # |mz.n|/|n|^2 * sqrt(1-rho2)*|n|  -> handled below
+        x0 = max(0, int(cx[i] - hx))
+        x1 = min(w - 1, int(cx[i] + hx) + 1)
+        y0 = max(0, int(cy[i] - hy))
+        y1 = min(h - 1, int(cy[i] + hy) + 1)
         for y in range(y0, y1 + 1):
             dy = y - cy[i]
             for x in range(x0, x1 + 1):
                 dx = x - cx[i]
-                d2 = dx * dx + dy * dy
-                if d2 >= r2:
+                ux = P[0, 0] * dx + P[0, 1] * dy
+                uy = P[1, 0] * dx + P[1, 1] * dy
+                uz = P[2, 0] * dx + P[2, 1] * dy
+                r2 = ux * ux + uy * uy + uz * uz
+                if r2 >= 1.0:
                     continue
-                b = cz[i] + np.sqrt(r2 - d2) * zs
+                t = np.sqrt((1.0 - r2) / nn)
+                zz = cz[i] + (mz[0] * ux + mz[1] * uy + mz[2] * uz) + abs(t * zc)
                 a = z[y, x]
                 if a < -1e8:
-                    z[y, x] = b
+                    z[y, x] = zz
                     mat[y, x] = mat_id
                     sid[y, x] = sid_id
                     sp[y, x] = spar[i]
                     continue
-                diff = b - a
+                diff = zz - a
                 if diff >= k:
-                    z[y, x] = b
+                    z[y, x] = zz
                     mat[y, x] = mat_id
                     sid[y, x] = sid_id
                     sp[y, x] = spar[i]
                 elif diff > -k and k > 0:
-                    t = (k - abs(diff)) / k
-                    z[y, x] = max(a, b) + 0.25 * k * t * t
+                    tt = (k - abs(diff)) / k
+                    z[y, x] = max(a, zz) + 0.25 * k * tt * tt
                     if diff > 0:
                         mat[y, x] = mat_id
                         sid[y, x] = sid_id
@@ -139,26 +195,33 @@ def _splat_add(z, mat, sid, sp, cx, cy, cz, r, spar, mat_id, sid_id, k, zs):
 
 
 @nb.njit(cache=True, fastmath=True)
-def _splat_mod(z, cx, cy, cz, r, amount, sign, zs):
-    """carve (sign=-1) or bump (sign=+1): add sign * amount * sphere-profile to existing surface (only where surface exists)."""
+def _splat_relief(tmp, z, cx, cy, cz, M, amount):
+    """Relief of one stroke: max over the path of amount * thickness * bell(rho) (written into the scratch buffer `tmp`, only where the surface exists)."""
     h, w = z.shape
     for i in range(cx.shape[0]):
-        x0 = max(0, int(cx[i] - r[i]))
-        x1 = min(w - 1, int(cx[i] + r[i]) + 1)
-        y0 = max(0, int(cy[i] - r[i]))
-        y1 = min(h - 1, int(cy[i] + r[i]) + 1)
-        r2 = r[i] * r[i]
+        P, n, nn, hx, hy = _ell_setup(M[i])
+        mz = M[i][2]
+        zc = abs(mz[0] * n[0] + mz[1] * n[1] + mz[2] * n[2]) / max(nn, 1e-12) ** 0.5
+        x0 = max(0, int(cx[i] - hx))
+        x1 = min(w - 1, int(cx[i] + hx) + 1)
+        y0 = max(0, int(cy[i] - hy))
+        y1 = min(h - 1, int(cy[i] + hy) + 1)
         for y in range(y0, y1 + 1):
             dy = y - cy[i]
             for x in range(x0, x1 + 1):
                 if z[y, x] < -1e8:
                     continue
                 dx = x - cx[i]
-                d2 = dx * dx + dy * dy
-                if d2 >= r2:
+                ux = P[0, 0] * dx + P[0, 1] * dy
+                uy = P[1, 0] * dx + P[1, 1] * dy
+                uz = P[2, 0] * dx + P[2, 1] * dy
+                r2 = ux * ux + uy * uy + uz * uz
+                if r2 >= 1.0:
                     continue
-                prof = np.sqrt(r2 - d2) * zs
-                z[y, x] += sign * amount * prof
+                t = 1.0 - r2
+                v = amount * zc * t * t
+                if v > tmp[y, x]:
+                    tmp[y, x] = v
 
 
 @nb.njit(cache=True, fastmath=True, parallel=True)
@@ -200,18 +263,36 @@ class Field:
         self._normal = None
 
     # ---- building
+    accept = None            # optional predicate(Stroke)->bool: lets the painter build the same figure in stages (block-in, construction...)
+
     def add(self, st: Stroke) -> Stroke:
+        if self.accept is not None and not self.accept(st):
+            st.sid = -2
+            return st
         st.sid = len(self.strokes)
         self.strokes.append(st)
-        P, R, S = st.dense(0.30 if st.mode == "add" else 0.4)
+        P, R, S = st.dense(0.10 if st.mode == "add" else 0.05)
+        Fr = st.frames(P)                                              # (n,3,3) columns T, B, N
+        sh = np.array([st.shape[0], st.shape[1], st.shape[2] * st.zs], np.float32)
+        Mobj = Fr * (R[:, None, None] * sh[None, None, :])             # scale columns: semi-axes in object units
+        flip = np.diag([1, -1, 1]).astype(np.float32)
+        Msc = (flip @ self.cam.R())[None] @ Mobj * self.cam.scale      # to screen (px), (n,3,3)
         Q = self.cam.project(P)
-        r = R * self.cam.scale
+        Msc = np.ascontiguousarray(Msc, np.float32)
         if st.mode == "add":
-            _splat_add(self.z, self.mat, self.sid, self.sp, Q[:, 0].copy(), Q[:, 1].copy(), Q[:, 2].copy(), r.astype(np.float32), S,
-                       np.int16(st.mat), np.int32(st.sid), np.float32(st.k * self.cam.scale), np.float32(st.zs))
+            _splat_add(self.z, self.mat, self.sid, self.sp, Q[:, 0].copy(), Q[:, 1].copy(), Q[:, 2].copy(), Msc, S,
+                       np.int16(st.mat), np.int32(st.sid), np.float32(st.k * self.cam.scale))
         else:
-            _splat_mod(self.z, Q[:, 0].copy(), Q[:, 1].copy(), Q[:, 2].copy(), r.astype(np.float32), np.float32(st.amount),
-                       np.float32(-1 if st.mode == "carve" else 1), np.float32(st.zs))
+            tmp = np.zeros_like(self.z)
+            _splat_relief(tmp, self.z, Q[:, 0].copy(), Q[:, 1].copy(), Q[:, 2].copy(), Msc, np.float32(st.amount))
+            m = tmp > 0
+            self.z[m] += (-1.0 if st.mode == "carve" else 1.0) * tmp[m]
+            if st.paint and m.any():
+                pk = tmp.max()
+                mm = tmp > 0.3 * pk
+                self.mat[mm] = st.mat
+                self.sid[mm] = st.sid
+                self.sp[mm] = 0.5
         self._normal = None
         return st
 
@@ -220,9 +301,9 @@ class Field:
         rad = np.broadcast_to(np.asarray(rad, np.float32), (len(pts),)).copy() if np.ndim(rad) == 0 else np.asarray(rad, np.float32)
         return self.add(Stroke(pts, rad, mat=mat, k=k, name=name, tag=tag, zs=zs, **kw))
 
-    def ball(self, c, r, mat=0, k=0.0, name="", tag="", zs=1.0, mode="add", amount=1.0):
+    def ball(self, c, r, mat=0, k=0.0, name="", tag="", zs=1.0, mode="add", amount=1.0, **kw):
         c = np.asarray(c, np.float32).reshape(1, 3)
-        return self.add(Stroke(np.vstack([c, c + np.array([[0, 0, 1e-3]], np.float32)]), np.array([r, r], np.float32), mat=mat, k=k, name=name, tag=tag, zs=zs, mode=mode, amount=amount))
+        return self.add(Stroke(np.vstack([c, c + np.array([[0, 0, 1e-3]], np.float32)]), np.array([r, r], np.float32), mat=mat, k=k, name=name, tag=tag, zs=zs, mode=mode, amount=amount, **kw))
 
     # ---- queries
     @property
