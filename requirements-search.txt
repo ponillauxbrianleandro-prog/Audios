@@ -1,0 +1,4 @@
+# research / search
+ddgs==9.16.1
+trafilatura==2.4.0
+requests==2.34.2

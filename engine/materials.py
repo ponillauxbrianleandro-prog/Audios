@@ -105,7 +105,7 @@ def stroke_luts(field: Field):
     return tint, amt
 
 
-def paint_eyes(field: Field, base: np.ndarray, iris=(0.30, 0.44, 0.50), seed=5) -> np.ndarray:
+def paint_eyes(field: Field, base: np.ndarray, iris=(0.30, 0.44, 0.50), seed=5, aurora=None, pupil=0.19, slit=0.0, iris_r=0.62) -> np.ndarray:
     """Paints iris (radial fibres, limbal ring), pupil and a darker sclera edge on every stroke tagged "eye" using its gaze direction."""
     h, w = field.h, field.w
     cam = field.cam
@@ -134,7 +134,9 @@ def paint_eyes(field: Field, base: np.ndarray, iris=(0.30, 0.44, 0.50), seed=5) 
         a = np.arctan2(px * v[0] + py_ * v[1] + pz * v[2], px * u[0] + py_ * u[1] + pz * u[2])
         fib = 0.5 + 0.5 * np.sin(a * 23 + 3 * np.sin(a * 5 + rng.random() * 6))
         fib2 = 0.5 + 0.5 * np.sin(a * 41 + 2.0)
-        irs, pup = 0.50, 0.19 + 0.04 * np.sin(a * 3)
+        irs, pup = 0.50, pupil + 0.04 * np.sin(a * 3)
+        if aurora is not None:
+            irs = iris_r
         t = np.clip(ang / irs, 0, 1)
         col = np.array(iris, np.float32)
         inner = np.clip(col * 1.35 + np.array([0.22, 0.16, 0.0], np.float32), 0, 1)   # warm ring near the pupil (like real hazel/blue eyes)
@@ -143,8 +145,20 @@ def paint_eyes(field: Field, base: np.ndarray, iris=(0.30, 0.44, 0.50), seed=5) 
         icol = icol * (0.72 + 0.4 * (0.6 * fib + 0.4 * fib2))[..., None]
         limb = np.clip((t - 0.78) / 0.22, 0, 1)[..., None]
         icol = icol * (1 - 0.75 * limb)
+        if aurora is not None:
+            # aurora curtains: radial colour ramp (pupil rim -> limbus) warped by angular waves, brighter streaks along the fibres
+            from . import strands as _S
+            tw = np.clip(t + 0.10 * np.sin(a * 4 + 1.3) + 0.06 * np.sin(a * 9 + 0.4), 0, 1)
+            icol = _S.ramp(aurora, tw) * (0.75 + 0.5 * fib)[..., None]
+            icol = np.clip(_S.lin_to_srgb(icol), 0, 1)
+            limb = np.clip((t - 0.86) / 0.14, 0, 1)[..., None]
+            icol = icol * (1 - 0.65 * limb)
         iris_m = np.clip((irs - ang) / 0.035, 0, 1)
-        pup_m = np.clip((pup - ang) / 0.03, 0, 1)
+        if slit > 0:
+            gx, gy = ang * np.cos(a), ang * np.sin(a)
+            pup_m = np.clip((pup - np.sqrt((gx / (1 + slit)) ** 2 + (gy * (1 + slit * 1.6)) ** 2)) / 0.03, 0, 1)
+        else:
+            pup_m = np.clip((pup - ang) / 0.03, 0, 1)
         icol = icol * (1 - pup_m[..., None]) + np.array([0.02, 0.02, 0.025], np.float32) * pup_m[..., None]
         sclera = base[sel]
         edge = np.clip((np.sqrt(rr) - 0.55) / 0.45, 0, 1)[..., None]
@@ -154,7 +168,7 @@ def paint_eyes(field: Field, base: np.ndarray, iris=(0.30, 0.44, 0.50), seed=5) 
     return base
 
 
-def shade(field: Field, pal: Palette, light: Lighting, seed: int = 1, detail_px: float = 1.0, iris=(0.30, 0.44, 0.50)) -> dict:
+def shade(field: Field, pal: Palette, light: Lighting, seed: int = 1, detail_px: float = 1.0, iris=(0.30, 0.44, 0.50), eye_kw=None) -> dict:
     """Returns dict(rgb=linear lit colour (h,w,3), albedo=sRGB, N, ao, shadow, spec) for the covered pixels (background = 0)."""
     h, w = field.h, field.w
     m = field.mask
@@ -165,7 +179,7 @@ def shade(field: Field, pal: Palette, light: Lighting, seed: int = 1, detail_px:
     tint, tamt = stroke_luts(field)
     sid = np.where(field.sid >= 0, field.sid, len(field.strokes))
     base = base * (1 - tamt[sid][..., None]) + base * tint[sid] * tamt[sid][..., None]
-    base = paint_eyes(field, base.copy(), iris)
+    base = paint_eyes(field, base.copy(), iris, **(eye_kw or {}))
     vary = pal.lut("vary")[mid]
     if vary.max() > 0:
         n1 = _fbm(h, w, 90, seed)

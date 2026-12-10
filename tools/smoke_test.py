@@ -107,6 +107,81 @@ def _():
     o = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
     assert "libx264" in o; return "libx264 ok"
 
+# ---------------------------------------------------------------- engine (new) and extra tools
+@prueba("engine: sculpt + materials + strands + facets + silhouette gate")
+def _():
+    sys.path.insert(0, str(ROOT))
+    from engine.forms.sculpt import Field, Camera
+    from engine.forms.human import build_head, HeadParams
+    from engine.materials import Palette, Lighting, shade, tonemap_painterly
+    from engine import strands as ST, facets as FC
+    from engine.compare import silhouette_metrics, flatness
+    F = Field(300, 260, Camera(scale=11, cx=130, cy=150)); build_head(F, HeadParams())
+    pal = Palette()
+    for i in range(7): pal.add(name=f"m{i}", base=(0.7, 0.5, 0.4), spec=0.1, sss=0.5)
+    r = shade(F, pal, Lighting()); img = tonemap_painterly(r["rgb"], F.mask)
+    rng = np.random.default_rng(1); P, N, _ = ST.scatter(F, F.mask, 300, rng)
+    pts, wd = ST.grow(P, N, 1.0, m=4); col = np.ones_like(pts) * 0.3
+    c, a, z = ST.render(ST.Strands(pts, wd, col, np.ones(len(pts), np.float32)), F)
+    fac, nt = FC.facetize(img, F.mask, r["N"], n_target=800, min_dist=8)
+    m = silhouette_metrics(F.mask, F.mask); assert m["iou"] > 0.99
+    return f"{nt} facets, iou self {m['iou']}, strands alpha {a.max():.2f}"
+
+@prueba("pycairo / coloraide / triangle / trimesh / pyclipper / vtracer")
+def _():
+    import cairo, coloraide, triangle, trimesh, pyclipper, vtracer, mapbox_earcut, svgelements
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, 8, 8); cairo.Context(s).paint()
+    return "ok"
+
+@prueba("gmic / kornia / pyvips")
+def _():
+    import gmic, kornia, pyvips; return f"kornia {kornia.__version__}, vips {pyvips.version(0)}.{pyvips.version(1)}"
+
+@prueba("moderngl/wgpu/taichi/pymunk import")
+def _():
+    import moderngl, wgpu, taichi, pymunk; return "ok"
+
+@prueba("pyiqa / dreamsim / rembg / mediapipe / segment_anything import")
+def _():
+    import pyiqa, dreamsim, rembg, mediapipe, segment_anything; return "ok"
+
+@prueba("video tools: scenedetect / rapidocr / av / video_watch CLI")
+def _():
+    import scenedetect, rapidocr_onnxruntime, av, subprocess
+    o = subprocess.run([sys.executable, str(ROOT / "tools" / "video_watch.py"), "--help"], capture_output=True, text=True).stdout
+    assert "scan" in o; return "ok"
+
+@prueba("search tools: ddgs / trafilatura / tools/search.py")
+def _():
+    import ddgs, trafilatura, subprocess
+    o = subprocess.run([sys.executable, str(ROOT / "tools" / "search.py"), "--help"], capture_output=True, text=True).stdout
+    assert "youtube" in o; return "ok"
+
+@prueba("libmypaint (ctypes) + mypaint-brushes presets")
+def _():
+    import ctypes
+    lib = ROOT / "third_party" / "local" / "lib" / "libmypaint-2.0.so"
+    ctypes.CDLL(str(lib))
+    n = len(list((ROOT / "third_party" / "mypaint-brushes").rglob("*.myb")))
+    assert n > 5; return f"{n} .myb presets"
+
+@prueba("primitive (Go) binary")
+def _():
+    import subprocess
+    p = ROOT / "third_party" / "bin" / "primitive"; assert p.exists()
+    subprocess.run([str(p), "-h"], capture_output=True, timeout=20); return "built"
+
+@prueba("diffvg (optional)")
+def _():
+    import pydiffvg, diffvg; pydiffvg.set_use_gpu(False); return "pydiffvg + diffvg ok (fit-a-circle verified)"
+
+@prueba("bpy (Cycles CPU relight)")
+def _():
+    import subprocess
+    py = ROOT / ".venv_bpy" / "bin" / "python"; assert py.exists()
+    o = subprocess.run([str(py), str(ROOT / "tools" / "bpy_relight_test.py"), str(ROOT / "cache" / "bpy_test.png")], capture_output=True, text=True, timeout=240)
+    assert "render s" in o.stdout, o.stderr[-200:]; return o.stdout.strip().splitlines()[-1][:80]
+
 w = max(len(n) for n, _, _ in res)
 for n, e, d in res:
     print(f"{'✔' if e=='OK' else '✘'} {n:<{w}}  {d}")

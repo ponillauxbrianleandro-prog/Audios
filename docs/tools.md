@@ -1,29 +1,52 @@
-# Herramientas instaladas y para qué se usan
+# Tool catalogue
 
-Todo se reinstala con `bash tools/bootstrap.sh` (venv `.venv`; motores de voz en `.venv-tts*`). Versiones fijadas en `requirements-lock.txt`. `source tools/env.sh` activa el entorno.
+Everything is rebuilt by `bash tools/bootstrap.sh <group>` (`core|art|video|search|voice|blender|all`; the container is ephemeral). `source tools/env.sh` activates the environment (it also sets `LD_LIBRARY_PATH` for the libEGL stub that skia needs). `python tools/smoke_test.py` tests every tool; `tools/manifest.yaml` lists source, pinned version, use and test for each. Third-party sources that have no wheel are cloned into git-ignored `third_party/` at a pinned commit by `tools/build_third_party.sh`.
 
-| Área | Herramienta | Uso |
+Policy: **no AI image generators** (they look generic), no downloaded 3D models, Blender only as a final lighting varnish; references are analysed, never reused or committed (git holds URLs and original work only).
+
+## Art by code
+
+| Area | Tools | Use |
 |---|---|---|
-| Render | `skia-python` (CPU) | Pintura vectorial con AA, trazados, degradés, filtros. OJO: el formato nativo es BGRA; pedir RGBA con `ImageInfo`. Necesita el stub `tools/shim/egl_stub.c` (lo crea bootstrap) |
-| Render | `numpy` + `numba` + `scipy` | Pasadas por píxel: normales por SDF, luz 2.5D, AO, sombras, GI barato |
-| Render | `opencv-contrib` (`xphoto`, `edgePreservingFilter`, `stylization`) | Aspecto pictórico, bordes, bloom |
-| Render | `opensimplex`, `shapely`, `svgpathtools` | Ruido fBm, geometría, curvas |
-| Análisis de imagen | `scikit-image`, `scikit-learn`, `colour-science`, `lpips`, `open_clip_torch` | Paleta/tono dominante, ΔE, SSIM, similitud de estilo (CLIP/LPIPS) |
-| Video | `ffmpeg` (libx264, lut3d, sidechaincompress, loudnorm, rubberband) | Mux, color, mezcla final |
-| Escuchar | `faster-whisper` + `silero-vad` | Transcribir con tiempos por palabra, VAD |
-| Medir voz | `praat-parselmouth`, `pyworld`, `torchcrepe`, `librosa`, `pyloudnorm` | F0, jitter/shimmer/HNR, formantes, LUFS/LRA |
-| Modificar voz | `pyworld` (WORLD), Praat/PSOLA, `pedalboard`, `noisereduce`, ffmpeg `rubberband` | Remodelar F0/duración, EQ, compresión, reverb, limpieza |
-| Generar voz | **Chatterbox multilingüe** (MIT) en `.venv-chatterbox` (Python 3.11, torch 2.6 CPU): `audio/voice/synth_chatterbox.py` clona el timbre de la voz *generada* de referencia, español (`language_id="es"`), `exaggeration`/`cfg` por frase. XTTS-v2 se descartó (licencia no comercial). Mantiene la marca de agua Perth |
-| Humanizar voz | `audio/voice/humanize.py` (Praat/PSOLA vía parselmouth): escala/expande F0, declinación, caída final, jitter de duraciones, respiraciones sintéticas, EQ/compresor/reverb, −16 LUFS. Métricas en `audio/analysis/metrics.py` |
-| Música | `audio/music/compose.py` (numpy + pedalboard, 118 BPM, La menor: batería, bajo, guitarra Karplus-Strong, lead/pad saw) | Música **original** estilo rock 80s/Vice City; `pretty_midi`, `mido`, `tinysoundfont` quedan disponibles |
-| SFX | `audio/sfx/synth.py` | whoosh, impactos, clics de UI, sirena, motor, derrape, vuelco, zumbido de error (todo sintetizado) |
-| Estudiar canciones | `librosa`, `demucs` (stems), APIs iTunes/Deezer (previews de 30 s) | Tempo, tonalidad, instrumentación |
-| Investigación | `yt-dlp`, `youtube-transcript-api`, `musicbrainzngs`, `pyacoustid`, WebSearch | Fuentes, subtítulos, metadatos |
-| Montaje | `episodios/epNNN-*/build.py` + `engine/backdrops.py` | Fondos horneados con margen (cache/bk), cámara, sprites skia, post numpy, ffmpeg; `mix.py` mezcla y hace mux |
-| Style gate | `tools/style_check.py` | Cuota de tonos dominantes, ΔE a paleta, espectro de detalle, contraste y grano |
-| Final opcional | `bpy` (Blender como módulo) | Solo luz/volumétricos al final, si ya pasa el style gate |
+| Canvas | `skia-python` | paths, text (kinetic subtitles), compositing. Native format is BGRA. |
+| Pixel passes | `numpy`, `numba`, `scipy` | sculpt z-buffer, strand rasteriser, lighting kernels, Delaunay |
+| Brushes | `libmypaint` + `mypaint-brushes` (built from GitHub), `pycairo` | brush dynamics, gradient meshes |
+| Facets | `triangle`, `mapbox_earcut`, `pyclipper`, `shapely`, `trimesh` | polygonal (low-poly) look, booleans, volume proxies built in code |
+| Filters / colour | `gmic`, `opencv-contrib`, `kornia`, `pyvips`, `coloraide`, `colour-science`, `opensimplex` | painterly filters, OKLab gradients (fur and aurora eyes) |
+| Shape fitting | `diffvg` (+`pydiffvg`, `cssutils`), `fogleman/primitive` (Go), `vtracer` | fit parametric shapes to a silhouette, mass block-in of references (analysis only) |
+| Extras | `moderngl`, `wgpu`, `taichi`, `pymunk` | experimental shaders on Lavapipe, spring chains for secondary motion |
+| Final varnish | `bpy` (Blender 5.3 module, Cycles CPU; EEVEE needs libEGL, which is not available) | `tools/bpy_relight_test.py` |
 
-## Notas de entorno
-- Sin GPU, 4 núcleos. PyTorch solo CPU (`download.pytorch.org/whl/cpu`); `torchvision` debe venir del mismo índice.
-- `setuptools<81` (pyworld usa `pkg_resources`). `tinysoundfont` se instala `--no-deps` (pyaudio no compila).
-- Bloqueados por la red: `gta.fandom.com`, Shazam, Genius, `web.archive.org`. No se evaden.
+**Engine (`engine/`)**: `forms/sculpt.py` (2.5D oriented-ellipsoid z-buffer: add / carve / bump strokes, normals, AO, cast shadow), `forms/{human,body,hair,animal}.py`, `strands.py` (clumps/strands, Kajiya-Kay, OKLab ramps), `fur.py` (coat recipes, gradient by clump), `materials.py` (skin/fur/eye shading, aurora irises, tone-map), `facets.py` (polygonal variant), `compare.py` (silhouette gates, ledger, flatness, overlay sheets), `vicecity.py` (dusk skyline with relief facades, palms, road). Legacy channel modules (`light.py`, `stylize.py`, `paintenv.py`, `backdrops.py`) are still used by ep001.
+
+## Seeing images and video
+
+| Tool | Use |
+|---|---|
+| `engine/compare.py` | silhouette IoU/Dice/Chamfer/HD95, curvature, width profile, `StageLedger`, flatness, side-by-side and overlay sheets (read them as images) |
+| `lpips`, `dreamsim`, `pyiqa`, `open_clip_torch` | perceptual / style / CLIP similarity and frame tagging |
+| `rembg`, `segment-anything`, `mediapipe` | silhouette and landmark extraction from references |
+| `tools/video_watch.py` | `search`, `info`, `transcript`, `fetch`, `scan` (cheap low-fps overview with motion/cut peaks and a contact sheet), `look` (dense frames of one window), `ocr`, `motion` (optical flow). Enter a long video cheaply, study a window, leave. |
+| `yt-dlp`, `youtube-transcript-api`, `scenedetect`, `rapidocr-onnxruntime`, `faster-whisper`, `silero-vad`, `av` | download low-res, captions, cuts, on-screen text, ASR |
+
+Measured: a 92 min 320x240 film (525 MB local) was scanned at 0.1 fps in 42 s (551 frames); a 12 s window at 2 fps took 0.46 s.
+
+**Known block: YouTube downloads.** From this cloud IP YouTube answers "confirm you're not a bot": `yt-dlp` can search and read metadata/captions, but cannot download video. We do not bypass this. To watch gameplay from YouTube the owner must provide cookies (`yt-dlp --cookies cookies.txt`) or another allowed source/host. Short and long video tooling was verified on archive.org files instead.
+
+## Searching
+
+`tools/search.py <channel> "query"` with channels `web` (ddgs), `reddit` (JSON is blocked, falls back to web), `forum` (gtaforums), `youtube` (yt-dlp search listing), `images` (Openverse, rate-limited, backs off), `archive` (archive.org), `fetch` (readable page text via trafilatura). Every hit keeps its URL in `cache/search/<slug>/sources.json`. Search quality of the scripted channels is mediocre; the native web search is preferred for facts.
+
+Blocked by the proxy (never evade, ask the owner to allow hosts): `gta.fandom.com`, ArtStation, reddit.com JSON, Wikimedia APIs rate-limit (429).
+
+## Voice (owner's own recording only)
+
+`voice_ai/` (recovered from branch `ccr-c679ebb5-prvaud`, round 4): Chatterbox multilingual cloning of `voice_ai/ref_nueva/voz_referencia.mp3` plus PSOLA montage (`ronda4/montar.py`, `voz_fx.py`, `ritmo_voz.py`). `bash tools/bootstrap.sh voice` rebuilds the venvs; `bash voice_ai/verify_voice.sh` regenerates lines and compares to the saved sample (ECAPA similarity 0.78/0.78/0.83, WER 0.00/0.39/0.00, final F0 fall OK). Any other human voice is only measured, never cloned.
+
+Measuring and shaping audio: `praat-parselmouth`, `pyworld`, `torchcrepe`, `librosa`, `pyloudnorm`, `pedalboard`, `noisereduce`, ffmpeg (`rubberband`, `loudnorm`). Music is original (`audio/music/compose.py`), SFX synthesised (`audio/sfx/synth.py`).
+
+## Environment notes
+
+CPU only (4 cores, ~15 GB). Python 3.13 `.venv`; `.venv_bpy` (Blender module), voice venvs under `voice_ai/`. PyTorch CPU wheels from `download.pytorch.org/whl/cpu`. `setuptools<81` (pyworld uses `pkg_resources`).
+
+diffvg builds on Python 3.13 only after replacing its bundled pybind11 with v2.13.6 (done in `tools/build_third_party.sh`); verified by fitting a circle to a silhouette (centre error < 1 px).

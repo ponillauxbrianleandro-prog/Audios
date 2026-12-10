@@ -1,20 +1,44 @@
-# Progreso
+# Progress
 
-- [x] F0 · Herramientas base instaladas y probadas (`bash tools/bootstrap.sh`, `python tools/smoke_test.py`)
-- [x] F1 · Investigación (≥2 fuentes por dato) + guion rioplatense → `episodios/ep001-gta6/{fuentes.md,guion.md}`
-- [x] F2 · Motor de arte (`engine/`) + Style Bible (`docs/style-bible.md`) + style gate (`tools/style_check.py`)
-- [x] F3 · Sprites: auto de los 80 con detalle, Jason/Lucia (perfil), avioneta, UI de mando
-- [x] F4 · Audio: voz generada con Chatterbox (clon de la voz generada, no de la humana) + humanización + música original + SFX + mezcla
-- [x] F5 · Episodio 001 (`episodios/ep001-gta6/`): `build.py` (render), `mix.py` (audio + mux), `final.mp4`
-- [ ] F6 · Pulido (siguiente): fondos con más detalle (texturas de fachada/asfalto), rostros más cercanos, Blender solo si el gate ya pasa
+## Done
+- [x] Channel base (ep001): research, script, art engine v1, audio pipeline, `episodios/ep001-gta6/`.
+- [x] Standing intent stored in English: `docs/brief.md`; owner's rules in `CLAUDE.md`.
+- [x] Voice recovered from `ccr-c679ebb5-prvaud` (round 4): `voice_ai/`, verified with `bash voice_ai/verify_voice.sh`.
+- [x] Tool kit (≥ 7 art-by-code tools merged in one engine) + one-command bootstrap (`tools/bootstrap.sh`), manifest, smoke test: all green, including diffvg and bpy.
+- [x] Engine v2: sculpt z-buffer, strands/fur, materials, facets, silhouette gates (`docs/workflow.md`).
+- [x] Niko Bellic from scratch with staged ledger and polygonal variant (`docs/showcase/`).
+- [x] Video watching verified (short and long, `tools/video_watch.py`) and search channels verified (`tools/search.py`).
+- [x] ep002 "new style" cat Short (9:16, 25 s, silent, kinetic subtitles) built by `episodios/ep002-gato-nuevo-estilo/build.py`.
 
-## Cómo rehacer el episodio 001
+## Open / honest limits
+- YouTube video download is blocked by YouTube's bot check from this IP (not bypassed). The Albion cat gait could therefore not be watched; the cat gait is an analytic trot/walk cycle with 2-bone IK. Needs owner cookies or another allowed source to copy real game motion.
+- Niko is a stylised painterly bust, not a close likeness; hands and leather need work.
+- Cat is a plush/stylised 3D look in the owner's palette, not photoreal fur.
+- Reddit JSON is blocked; `tools/search.py reddit` falls back to generic web results.
+- GTA research protocol (little-known facts, bugs, patch checks) is stored in `docs/brief.md` §5 and is executed in future chats, not here.
+
+## Rebuild everything
+```bash
+bash tools/bootstrap.sh all && source tools/env.sh
+python tools/smoke_test.py
+bash voice_ai/verify_voice.sh
+```
+
+## Rebuild ep002 (cat Short)
+```bash
+cd episodios/ep002-gato-nuevo-estilo && source ../../tools/env.sh
+python build.py layers            # parallax layers -> cache/ep002 (git-ignored)
+python build.py still 2 1.5 1.0   # one still: shot 2 at 1.5 s, quality 1.0
+python build.py render 1.0 --workers 4    # 750 frames, resumable, ~55 min on 4 cores
+python build.py assemble 1.0      # -> final.mp4 (1080x1920, 30 fps, no audio)
+```
+
+## Rebuild ep001
 ```bash
 bash tools/bootstrap.sh && source tools/env.sh
-.venv-chatterbox/bin/python audio/voice/synth_chatterbox.py episodios/ep001-gta6/frases.json episodios/ep001-gta6/audio/crudo   # (salta las que ya existen)
+.venv-chatterbox/bin/python audio/voice/synth_chatterbox.py episodios/ep001-gta6/frases.json episodios/ep001-gta6/audio/crudo
 python audio/voice/humanize.py episodios/ep001-gta6/frases.json episodios/ep001-gta6/audio/crudo episodios/ep001-gta6/audio/narracion
-python -m engine.backdrops                                  # hornea los fondos a cache/bk (gitignored)
-python episodios/ep001-gta6/build.py video 1.0              # 1547 cuadros, ~3 min con 4 núcleos
-python episodios/ep001-gta6/mix.py                          # mezcla (-14 LUFS) + mux -> final.mp4
-python tools/style_check.py --video episodios/ep001-gta6/final.mp4 12
+python -m engine.backdrops
+python episodios/ep001-gta6/build.py video 1.0
+python episodios/ep001-gta6/mix.py
 ```

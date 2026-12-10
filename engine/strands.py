@@ -217,7 +217,7 @@ def _raster(vx, vy, vz, vw, vc, va, field_z, cbuf, abuf, zbuf, bias):
 
 
 def render(st: Strands, field: Field, key_dir=(-0.55, -0.55, 0.65), key_color=(1.25, 1.02, 0.8), ambient=(0.2, 0.22, 0.28), rim_dir=(0.9, -0.3, -0.2),
-           rim_color=(0.5, 0.58, 0.8), shadow=None, ao=None, root_dark=0.55, bias=2.0, buffers=None, shadow_strength=0.85):
+           rim_color=(0.5, 0.58, 0.8), shadow=None, ao=None, root_dark=0.55, bias=2.0, buffers=None, shadow_strength=0.85, normal_mix=0.6):
     """Rasterise into premultiplied colour (h,w,3 linear), alpha (h,w) and depth buffers. Returns (cbuf, abuf, zbuf)."""
     cam = field.cam
     n, m, _ = st.pts.shape
@@ -236,6 +236,10 @@ def render(st: Strands, field: Field, key_dir=(-0.55, -0.55, 0.65), key_color=(1
     TV = T @ V
     sinTL = np.sqrt(np.clip(1 - TL * TL, 0, 1))
     diff = 0.25 + 0.75 * sinTL
+    if st.root_n is not None and normal_mix > 0:                  # thick tufts read as little surfaces: mix in the lighting of the body underneath
+        nv = cam.project_dir(st.root_n)
+        ndl = np.clip((nv @ K + 0.30) / 1.30, 0, 1)
+        diff = (1 - normal_mix) * diff + normal_mix * (0.10 + 0.95 * ndl[:, None])
     kk = sinTL * np.sqrt(np.clip(1 - TV * TV, 0, 1)) - TL * TV
     sp1 = np.clip(kk, 0, 1) ** st.spec_pow * st.spec
     sp2 = np.clip(kk, 0, 1) ** (st.spec_pow * 0.25) * st.spec * 0.25
@@ -247,7 +251,7 @@ def render(st: Strands, field: Field, key_dir=(-0.55, -0.55, 0.65), key_color=(1
     sh = np.ones(n, np.float32) if shadow is None else (1 - shadow_strength * (1 - shadow[ry, rx]))
     aoR = np.ones(n, np.float32) if ao is None else ao[ry, rx]
     # self-facing: hairs whose tangent points away from the light are darker
-    lit = (diff * (0.25 + 0.75 * sh[:, None])) * occl * (0.55 + 0.45 * aoR[:, None])
+    lit = (diff * (0.25 + 0.75 * sh[:, None])) * occl * (0.35 + 0.65 * aoR[:, None] ** 1.5)
     col = st.col * lit[..., None] * np.asarray(key_color, np.float32)
     col = col + st.col * np.asarray(ambient, np.float32) * occl[..., None] * aoR[:, None, None]
     col = col + (sp1 + sp2)[..., None] * np.asarray(st.spec_tint, np.float32) * np.asarray(key_color, np.float32) * sh[:, None, None]
