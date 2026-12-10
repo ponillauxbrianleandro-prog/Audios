@@ -4,5 +4,6 @@ youtube-transcript-api==1.2.6
 av==19.0.2
 imageio-ffmpeg==0.8.2
 scenedetect==0.7.4
-rapidocr-onnxruntime==1.4.4
+rapidocr>=3.0  # (rapidocr-onnxruntime==1.4.4 has no Python 3.13 wheel)
+onnxruntime
 playwright==1.65.3

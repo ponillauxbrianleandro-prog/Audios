@@ -14,13 +14,24 @@ art_by_code:
   - {name: vtracer, source: PyPI, use: "contour/blocks study of references (analysis only)", test: "smoke: pycairo..."}
   - {name: diffvg, source: "github.com/BachiLi/diffvg @85802a7", use: "OPTIONAL: fit parametric shapes to a silhouette", test: "smoke: diffvg (optional)", note: "built OK on Python 3.13 after swapping the bundled pybind11 for v2.13.6 (tools/build_third_party.sh does it); needs cssutils; fit-a-circle check recovers centre/radius"}
   - {name: bpy (Blender 5.3 module), source: PyPI, use: "final lighting varnish only, Cycles CPU", test: "smoke: bpy"}
+art_round3:   # ROUND 3 (Albion-clean, ep004): each tool does real work in the render path; proof = docs/pipeline_map.md
+  - {name: pykuwahara, version: "see requirements-art3.txt", source: "PyPI (yoch/pykuwahara)", use: "generalised Kuwahara -> flat painted planes (environment radius 5q, cat 2q) in engine/paintlayer.flatten", test: "smoke: R3 pykuwahara"}
+  - {name: fast-simplification, source: "PyPI (pyvista/fast-simplification)", use: "quadric decimation of the chunky head (A/B winner, docs/chunky_ab.json)", test: "smoke: R3 manifold3d..."}
+  - {name: pyfqmr, source: "PyPI (Kramer84/pyfqmr-Fast-Quadric-Mesh-Reduction)", use: "second decimator for the A/B (two-way Chamfer picks the winner)", test: "smoke: R3 manifold3d..."}
+  - {name: manifold3d, source: "PyPI (elalish/manifold)", use: "watertight boolean union of the head blobs before decimation (engine/mesh/chunky.py)", test: "smoke: R3 manifold3d..."}
+  - {name: skia-pathops, source: "PyPI (fonttools/skia-pathops)", use: "union of the visible facet polygons -> ONE silhouette path for the soft pastel rim (engine/paintlayer.rim)", test: "smoke: R3 skia-pathops"}
+  - {name: PyMaxflow, source: "PyPI (pmneila/PyMaxflow)", use: "graph-cut lit/shade labelling -> large clean painted shadow shapes (engine/paintlayer.shade_shapes)", test: "smoke: R3 PyMaxflow"}
+  - {name: colorgram.py, source: "PyPI (obskyr/colorgram.py)", use: "dominant colours of the owner's Albion image -> engine/albion_stats.json and the pastel grade", test: "smoke: R3 colorgram"}
+  - {name: "transformers + SmolVLM2", source: "PyPI + Hugging Face", use: "see videos (tools/video_watch.py describe/watch)", test: "smoke: R3 transformers"}
 seeing_images:
   - {name: engine/compare.py, source: ours, use: "silhouette gate (IoU, Dice, Chamfer, HD95, curvature, width profile), StageLedger, flatness detector, side-by-side + overlay sheets", test: "smoke: engine"}
   - {name: lpips, dreamsim, pyiqa, open_clip_torch, source: PyPI, use: "perceptual / style / CLIP similarity", test: "smoke: pyiqa..."}
   - {name: rembg, segment-anything, mediapipe, source: PyPI, use: "extract silhouettes and landmarks from references", test: "smoke: pyiqa..."}
 watching_video:
   - {name: tools/video_watch.py, source: ours, use: "search/info/transcript/fetch/scan/look/ocr/motion: short and long videos (enter, analyse a window, leave)", test: "smoke: video tools; docs/progress.md has timings"}
-  - {name: yt-dlp, youtube-transcript-api, scenedetect, rapidocr-onnxruntime, av, imageio-ffmpeg, faster-whisper, open_clip, source: PyPI, use: "download low-res, captions, cuts, on-screen text, ASR, CLIP tagging", test: "smoke: video tools"}
+  - {name: yt-dlp, youtube-transcript-api, scenedetect, rapidocr (+onnxruntime; rapidocr-onnxruntime 1.4.4 has no py3.13 wheel), av, imageio-ffmpeg, faster-whisper, open_clip, source: PyPI, use: "download low-res, captions, cuts, on-screen text, ASR, CLIP tagging", test: "smoke: video tools"}
+  - {name: "transformers + HuggingFaceTB/SmolVLM2-500M-Video-Instruct", source: "PyPI + Hugging Face", use: "ROUND 3: the analyst can SEE a video window locally: tools/video_watch.py describe/watch send frames to the VLM (reads on-screen text, camera, motion) on CPU, ~20 s per 4-frame window", test: "smoke: R3 transformers...; describe on ep003 final.mp4 read 'SE VIENE / UN NUEVO ESTILO' correctly"}
+  - {name: "video_watch thumbs", source: ours, use: "official i.ytimg.com thumbnails + oEmbed for any YouTube id: works while the watch page is bot-checked (no evasion)", test: "docs/progress.md"}
   - {name: "YouTube bot check", note: "cloud IP is challenged ('confirm you are not a bot'): downloads are blocked; captions/search/metadata still work. Owner can provide cookies (--cookies) or another source; we never bypass it."}
 searching:
   - {name: tools/search.py, source: ours, use: "web (ddgs), reddit (falls back to web), forum, youtube, images (Openverse), archive.org; every hit keeps its URL in cache/search/*/sources.json", test: "smoke: search tools"}

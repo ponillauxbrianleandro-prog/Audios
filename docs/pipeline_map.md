@@ -1,4 +1,33 @@
-# Pipeline map (ep003): tool -> pass -> proof
+# Pipeline map, ROUND 3 (ep004 "gato Albion limpio"): tool -> pass -> proof
+
+Look: clean, pastel, hand-painted, Albion-like (see `docs/brief.md` section 10). The code-built mesh is only an **invisible depth/normal/id guide**; the visible picture is paint.
+Run by `episodios/ep004-gato-albion-limpio/build.py` (frames), `gates.py` (checks) and `proof.py` (the stage sheet `docs/showcase/ep004_proof_stages.png`).
+A tool counts only if it sits in the render path (or a gate) and its output is visible/measurable. 8 new tools (items 1-8) + reused ones.
+
+| # | Tool | Pass in the ep004 render | Proof |
+|---|---|---|---|
+| 1 | **pykuwahara** | `engine/paintlayer.flatten`: generalised Kuwahara on separately Voronoi-filled copies of environment (r 5q) and cat (r 2q) -> flat painted planes, no colour bleeding across the silhouette | `ep004_proof_stages.png` tile 2 |
+| 2 | **fast-simplification** | `engine/mesh/chunky.py`: quadric decimation of the head (union ~5300 faces -> 298) | `docs/chunky_ab.json`, `ep004_proof_head.png` |
+| 3 | **pyfqmr** | same, second decimator: two-way Chamfer A/B, winner stored (fast-simplification: 0.2487 cm vs 0.249 cm) | `docs/chunky_ab.json` |
+| 4 | **manifold3d** | watertight boolean union of skull/cheek/muzzle/chin/brow blobs before decimation | `ep004_proof_head.png` |
+| 5 | **skia-pathops** | `paintlayer.rim`: union of the visible facet polygons -> ONE silhouette path -> soft inner pastel edge + painted ground contact shadow | tile 5 |
+| 6 | **PyMaxflow** | `paintlayer.shade_shapes`: graph-cut lit/shade labelling (Potts) -> a few big clean shadow shapes | tiles 4 and 4b |
+| 7 | **colorgram.py** (+ sklearn KMeans, OKLab) | `engine/palette_albion.py`: measures the owner's Albion image -> `engine/albion_stats.json` (L/C percentiles, clusters, regions/100k px) -> pastel band, lightness grade (`paintlayer.grade_cat`) and gate thresholds | `gates.json: pastel, facets`, tile 6 |
+| 8 | **transformers + SmolVLM2-500M-Video** | `tools/video_watch.py describe/watch`: the analyst SEES a video window locally (reads on-screen text/camera/motion); run on ep003 and on the final MP4 | `docs/progress.md` (outputs) |
+| - | libmypaint (reused, now anchored) | `paintlayer.anchored_strokes`: seeds live on triangle + barycentric, re-projected every frame, hidden-surface test with the depth buffer, direction = projected facet edge; clipped to their own layer | tile 3 |
+| - | scikit-image felzenszwalb, OpenCV Canny | `palette_albion.structure_metrics`: facet density / edge density / high-frequency energy at normalised size (Albion vs ours) | `gates.json: facets` |
+| - | coloraide / own OKLab | pastelising the poster ramp into the measured band (`pastelize`, `pastel_ramp_check`) | `gates.json: pastel` |
+| - | opensimplex | static paper grain (`paintlayer.grain`), no per-frame noise | any frame |
+| - | trimesh (Taubin smoothing) | smooths the unioned head before decimation | `ep004_proof_head.png` |
+| - | numba rasteriser (own) | depth/normal/id guide: turns, perspective, occlusion, shadow maps | any frame |
+| - | open_clip, OpenCV, rapidocr | gates: style similarity to Albion, frame diffs, OCR of the final MP4 (script gate) | `gates.json` |
+
+**Removed from the path in round 3** (they made ep003 look like glass): bloom, depth-of-field, specular, G'MIC anisotropic smoothing, xphoto oil painting, per-frame noise, asphalt noise.
+Honest note: the dense triangle-soup cat of ep003 is gone (tufts <= 70, head 298 faces), but the render still goes through a hidden mesh: without it there are no true turns/parallax on a CPU-only box.
+
+---
+
+# Pipeline map (ep003, round 2: kept as history)
 
 Rule: a tool only counts as "used" if it sits in the render path (or in a numeric gate) and its output is visible/measurable. Everything below is run by
 `episodios/ep003-gato-albion/build.py` (frames) and `.../gates.py` (checks). Proof stills live in `docs/showcase/` (own renders only).

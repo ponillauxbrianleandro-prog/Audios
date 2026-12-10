@@ -19,6 +19,9 @@ Policy: **no AI image generators** (they look generic), no downloaded 3D models,
 
 **Engine (`engine/`)**: `forms/sculpt.py` (2.5D oriented-ellipsoid z-buffer: add / carve / bump strokes, normals, AO, cast shadow), `forms/{human,body,hair,animal}.py`, `strands.py` (clumps/strands, Kajiya-Kay, OKLab ramps), `fur.py` (coat recipes, gradient by clump), `materials.py` (skin/fur/eye shading, aurora irises, tone-map), `facets.py` (polygonal variant), `compare.py` (silhouette gates, ledger, flatness, overlay sheets), `vicecity.py` (dusk skyline with relief facades, palms, road). Legacy channel modules (`light.py`, `stylize.py`, `paintenv.py`, `backdrops.py`) are still used by ep001.
 
+### Round 3 additions (ep004, Albion-clean)
+`pykuwahara`, `fast-simplification`, `pyfqmr`, `manifold3d`, `skia-pathops`, `PyMaxflow`, `colorgram.py`, `transformers` (+ HF SmolVLM2-500M-Video): `requirements-art3.txt`, installed by `bash tools/bootstrap.sh art`, tested by `python tools/smoke_test.py` ("R3 ..." lines). Each has a job and proof in `docs/pipeline_map.md` (round-3 table). New engine modules: `engine/paintlayer.py` (flatten / anchored strokes / graph-cut shade / skia rim / lightness grade / grain), `engine/palette_albion.py` (measures the owner's Albion image, pastel band), `engine/mesh/chunky.py` (union + decimation A/B head), `tools/compare_sheet.py` (own render next to the Albion reference).
+
 ### What is actually in the render path
 See `docs/pipeline_map.md` (tool -> pass -> proof, plus the honest list of installed-but-unused tools). In ep003: numba (own mesh rasteriser/shader), OpenCV (DoF/bloom/xphoto oil), G'MIC (anisotropic smoothing), libmypaint through `tools/mypaint_shim.c` + `engine/brush.py` (real brush strokes), skia (type), open_clip (style gate).
 
@@ -29,8 +32,8 @@ See `docs/pipeline_map.md` (tool -> pass -> proof, plus the honest list of insta
 | `engine/compare.py` | silhouette IoU/Dice/Chamfer/HD95, curvature, width profile, `StageLedger`, flatness, side-by-side and overlay sheets (read them as images) |
 | `lpips`, `dreamsim`, `pyiqa`, `open_clip_torch` | perceptual / style / CLIP similarity and frame tagging |
 | `rembg`, `segment-anything`, `mediapipe` | silhouette and landmark extraction from references |
-| `tools/video_watch.py` | `search`, `info`, `transcript`, `fetch`, `scan` (cheap low-fps overview with motion/cut peaks and a contact sheet), `look` (dense frames of one window), `ocr`, `motion` (optical flow). Enter a long video cheaply, study a window, leave. |
-| `yt-dlp`, `youtube-transcript-api`, `scenedetect`, `rapidocr-onnxruntime`, `faster-whisper`, `silero-vad`, `av` | download low-res, captions, cuts, on-screen text, ASR |
+| `tools/video_watch.py` | `search`, `info`, `transcript`, `fetch`, `scan` (cheap low-fps overview with motion/cut peaks and a contact sheet), `look` (dense frames of one window), `ocr`, `motion` (optical flow). Enter a long video cheaply, study a window, leave. **Round 3:** `thumbs <youtube id|url>` (oEmbed + 4 official thumbnails, works under the bot check), `describe <file> --t a-b` (local SmolVLM2-500M-Video describes a window, ~20 s per 4-frame window on CPU, reads on-screen text), `watch <file>` (windows -> OCR + description -> `watch.json`). The VLM is small: text/camera/motion are reliable, fine visual details sometimes hallucinate, so treat it as a first pass and open the contact sheets. |
+| `yt-dlp`, `youtube-transcript-api`, `scenedetect`, `rapidocr` (+`onnxruntime`; the old `rapidocr-onnxruntime` pin has no Python 3.13 wheel), `faster-whisper`, `silero-vad`, `av` | download low-res, captions, cuts, on-screen text, ASR |
 
 Measured: a 92 min 320x240 film (525 MB local) was scanned at 0.1 fps in 42 s (551 frames); a 12 s window at 2 fps took 0.46 s.
 

@@ -12,6 +12,9 @@ Output goes to cache/video_watch/<name>/ (git-ignored). Contact sheets are PNGs 
   python tools/video_watch.py look <file> --t 12:30-12:45 [--fps 4]          # dense frames + contact sheet for one window
   python tools/video_watch.py ocr  <file> --t 12:30-12:45 [--fps 1]          # on-screen text (HUD, subtitles)
   python tools/video_watch.py motion <file> --t 1-4 --points "320,240;400,260"   # Lucas-Kanade tracks + dominant period (gait cycles)
+  python tools/video_watch.py thumbs <youtube-url|id>                        # oEmbed metadata + the 4 official thumbnails (works when the watch page is bot-checked)
+  python tools/video_watch.py describe <file> --t 0-4 [--n 6] [--ask "..."]  # local vision-language model (SmolVLM2-500M-Video) describes a window
+  python tools/video_watch.py watch <file> [--t a-b] [--win 4]               # scan -> describe every window -> watch.json (the "see it" loop for a video)
 
 Rules: no bypassing of access controls. If a site answers with a bot check / login wall, `fetch` stops and says so; the
 owner can then supply cookies (--cookies) or another source. Third-party videos are only cached locally, never committed.
@@ -256,17 +259,35 @@ def cmd_look(a):
     print(f"{len(frames)} frames; sheet: {out}")
 
 
+def ocr_lines(path):
+    """[(text, conf)] for one image; works with the `rapidocr` package (py3.13) and falls back to the legacy `rapidocr_onnxruntime`."""
+    global _OCR
+    if _OCR is None:
+        try:
+            from rapidocr import RapidOCR
+            _OCR = ("new", RapidOCR())
+        except Exception:  # noqa: BLE001
+            from rapidocr_onnxruntime import RapidOCR
+            _OCR = ("old", RapidOCR())
+    kind, eng = _OCR
+    if kind == "new":
+        r = eng(str(path))
+        return list(zip(r.txts or [], [float(c) for c in (r.scores or [])]))
+    res, _ = eng(str(path))
+    return [(txt, float(conf)) for _, txt, conf in (res or [])]
+
+
+_OCR = None
+
+
 def cmd_ocr(a):
-    from rapidocr_onnxruntime import RapidOCR
     d = work_dir(a.src)
     t0, t1 = window(a.t)
     frames = extract_frames(a.src, d / "ocr", t0 or 0, t1 or (t0 or 0) + 5, a.fps, width=960, prefix="o")
-    eng = RapidOCR()
     seen = {}
     for t, p in frames:
-        res, _ = eng(str(p))
-        for box, txt, conf in (res or []):
-            if float(conf) > 0.6:
+        for txt, conf in ocr_lines(p):
+            if conf > 0.6:
                 seen.setdefault(txt, []).append(round(t, 1))
     for txt, ts in sorted(seen.items(), key=lambda kv: kv[1][0]):
         print(f"{fmt(ts[0])}-{fmt(ts[-1])}  {txt}")
@@ -307,6 +328,113 @@ def cmd_motion(a):
     print("tracks ->", out)
 
 
+# ---------------------------------------------------------------- round 3: see a video without downloading it (thumbnails) and understand frames (local VLM)
+def _yt_id(s: str) -> str:
+    m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})", s)
+    return m.group(1) if m else s
+
+
+def cmd_thumbs(a):
+    """oEmbed (title/author) + the official thumbnails i.ytimg.com/vi/ID/{0,1,2,3}.jpg. These are public and unaffected by the bot check; the 3 numbered ones are frames at ~25/50/75 % of the video."""
+    import urllib.request
+    vid = _yt_id(a.src)
+    d = work_dir(f"thumbs_{vid}")
+    meta = {}
+    try:
+        u = f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={vid}&format=json"
+        meta = json.loads(urllib.request.urlopen(u, timeout=20).read())
+    except Exception as e:  # noqa: BLE001
+        meta = {"oembed_error": repr(e)[:160]}
+    got = []
+    for name in ("hqdefault", "1", "2", "3", "maxresdefault"):
+        p = d / f"{name}.jpg"
+        try:
+            data = urllib.request.urlopen(f"https://i.ytimg.com/vi/{vid}/{name}.jpg", timeout=20).read()
+            if len(data) > 2000:
+                p.write_bytes(data)
+                got.append((0.0, p))
+        except Exception:  # noqa: BLE001  (maxresdefault is often 404)
+            pass
+    sheet = contact_sheet(got, d / "thumbs_sheet.png", cols=5, thumb_w=320) if got else None
+    print(json.dumps(dict(id=vid, title=meta.get("title"), author=meta.get("author_name"), thumbs=[str(p) for _, p in got], sheet=str(sheet) if sheet else None, oembed_error=meta.get("oembed_error")), indent=1, ensure_ascii=False))
+    if a.describe and got:
+        for _, p in got[:3]:
+            print(p.name, "->", vlm_describe([p], a.ask))
+
+
+_VLM = None
+VLM_ID = "HuggingFaceTB/SmolVLM2-500M-Video-Instruct"
+
+
+def vlm_describe(images, ask=None, max_new=120):
+    """Describe 1..8 images (frames of one window) with SmolVLM2-500M (CPU). Returns text."""
+    global _VLM
+    import os
+    os.environ.setdefault("HF_HOME", str(ROOT / "models" / "hf"))
+    import torch
+    from PIL import Image
+    from transformers import AutoModelForImageTextToText, AutoProcessor
+    if _VLM is None:
+        torch.set_num_threads(int(os.environ.get("VLM_THREADS", "2")))
+        proc = AutoProcessor.from_pretrained(VLM_ID, do_image_splitting=False, size={"longest_edge": 384})     # 64 visual tokens per frame instead of ~1000 (CPU)
+        model = AutoModelForImageTextToText.from_pretrained(VLM_ID, torch_dtype=torch.float32).eval()
+        _VLM = (proc, model)
+    proc, model = _VLM
+    ims = [Image.open(p).convert("RGB") for p in images]
+    q = ask or "Describe what happens in these consecutive frames: subjects, motion, camera, colours, on-screen text."
+    content = [{"type": "image"} for _ in ims] + [{"type": "text", "text": q}]
+    prompt = proc.apply_chat_template([{"role": "user", "content": content}], add_generation_prompt=True)
+    inp = proc(text=prompt, images=[ims], return_tensors="pt")
+    with torch.no_grad():
+        out = model.generate(**inp, max_new_tokens=max_new, do_sample=False)
+    txt = proc.batch_decode(out[:, inp["input_ids"].shape[1]:], skip_special_tokens=True)[0]
+    return txt.strip()
+
+
+def cmd_describe(a):
+    d = work_dir(a.src)
+    t0, t1 = window(a.t)
+    t0 = t0 or 0.0
+    t1 = t1 or t0 + 4.0
+    fps = max(a.n / max(t1 - t0, 0.5), 0.2)
+    frames = extract_frames(a.src, d / "describe", t0, t1, fps, width=384, prefix="d")[: a.n]
+    t = time.time()
+    txt = vlm_describe([p for _, p in frames], a.ask)
+    sheet = contact_sheet(frames, d / f"describe_{int(t0)}.png", cols=min(len(frames), 4), thumb_w=240)
+    print(json.dumps(dict(window=[t0, t1], frames=len(frames), sheet=str(sheet) if sheet else None, seconds=round(time.time() - t, 1), description=txt), indent=1, ensure_ascii=False))
+
+
+def cmd_watch(a):
+    """The whole loop for one video: cuts + OCR text + a VLM description per window -> cache/video_watch/<name>/watch.json (the analyst reads it, then opens the sheets)."""
+    d = work_dir(a.src)
+    pr = probe(a.src)
+    t0, t1 = window(a.t)
+    t0, t1 = t0 or 0.0, t1 or pr["duration"]
+    wins = []
+    x = t0
+    while x < t1 - 0.2:
+        wins.append((x, min(x + a.win, t1)))
+        x += a.win
+    rep = dict(src=a.src, probe=pr, windows=[])
+    t = time.time()
+    try:
+        from scenedetect import ContentDetector, detect
+        rep["cuts"] = [round(c[0].seconds, 2) for c in detect(a.src, ContentDetector(threshold=27.0), start_time=t0, end_time=t1)]
+    except Exception as e:  # noqa: BLE001
+        rep["cuts_error"] = repr(e)[:160]
+    for i, (w0, w1) in enumerate(wins[: a.max_windows]):
+        fr = extract_frames(a.src, d / f"watch{i}", w0, w1, max(a.n / (w1 - w0), 0.3), width=384, prefix="w")[: a.n]
+        if not fr:
+            continue
+        texts = sorted({tx for _, p in fr[:: max(1, len(fr) // 2)] for tx, c in ocr_lines(p) if c > 0.6}) if a.ocr else []
+        rep["windows"].append(dict(t=[round(w0, 1), round(w1, 1)], text_on_screen=texts, description=vlm_describe([p for _, p in fr], a.ask, max_new=90),
+                                   sheet=str(contact_sheet(fr, d / f"watch_{i}.png", cols=4, thumb_w=240) or "")))
+    rep["seconds_spent"] = round(time.time() - t, 1)
+    (d / "watch.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+    print(json.dumps(rep, ensure_ascii=False, indent=1))
+    print("full report:", d / "watch.json")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -319,6 +447,10 @@ def main():
     s = sp.add_parser("look"); s.add_argument("src"); s.add_argument("--t", required=True); s.add_argument("--fps", type=float, default=2); s.add_argument("--width", type=int, default=640)
     s.add_argument("--thumb", type=int, default=320); s.add_argument("--cols", type=int, default=4); s.add_argument("--max", type=int, default=24); s.set_defaults(f=cmd_look)
     s = sp.add_parser("ocr"); s.add_argument("src"); s.add_argument("--t", required=True); s.add_argument("--fps", type=float, default=1); s.set_defaults(f=cmd_ocr)
+    s = sp.add_parser("thumbs"); s.add_argument("src"); s.add_argument("--describe", action="store_true"); s.add_argument("--ask"); s.set_defaults(f=cmd_thumbs)
+    s = sp.add_parser("describe"); s.add_argument("src"); s.add_argument("--t", required=True); s.add_argument("--n", type=int, default=6); s.add_argument("--ask"); s.set_defaults(f=cmd_describe)
+    s = sp.add_parser("watch"); s.add_argument("src"); s.add_argument("--t"); s.add_argument("--win", type=float, default=4.0); s.add_argument("--n", type=int, default=5)
+    s.add_argument("--max-windows", type=int, default=12); s.add_argument("--ocr", action="store_true"); s.add_argument("--ask"); s.set_defaults(f=cmd_watch)
     s = sp.add_parser("motion"); s.add_argument("src"); s.add_argument("--t", required=True); s.add_argument("--points", required=True); s.set_defaults(f=cmd_motion)
     a = ap.parse_args()
     a.f(a)

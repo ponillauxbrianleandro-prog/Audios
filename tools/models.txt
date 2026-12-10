@@ -1,2 +1,3 @@
 # repo_id  [archivo opcional]   -> se descargan a models/hf (HF_HOME) con tools/fetch_models.py
 Systran/faster-whisper-small
+HuggingFaceTB/SmolVLM2-500M-Video-Instruct   # round 3: local vision-language model used by tools/video_watch.py describe/watch (CPU, ~2 GB)

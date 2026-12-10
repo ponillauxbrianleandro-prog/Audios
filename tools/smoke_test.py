@@ -147,7 +147,11 @@ def _():
 
 @prueba("video tools: scenedetect / rapidocr / av / video_watch CLI")
 def _():
-    import scenedetect, rapidocr_onnxruntime, av, subprocess
+    import scenedetect, av, subprocess
+    try:
+        import rapidocr
+    except ImportError:
+        import rapidocr_onnxruntime
     o = subprocess.run([sys.executable, str(ROOT / "tools" / "video_watch.py"), "--help"], capture_output=True, text=True).stdout
     assert "scan" in o; return "ok"
 
@@ -193,6 +197,53 @@ def _():
     py = ROOT / ".venv_bpy" / "bin" / "python"; assert py.exists()
     o = subprocess.run([str(py), str(ROOT / "tools" / "bpy_relight_test.py"), str(ROOT / "cache" / "bpy_test.png")], capture_output=True, text=True, timeout=240)
     assert "render s" in o.stdout, o.stderr[-200:]; return o.stdout.strip().splitlines()[-1][:80]
+
+# ---------------------------------------------------------------- round 3 (Albion-clean): 8 tools that do real work in the ep004 render path
+@prueba("R3 pykuwahara (painted planes)")
+def _():
+    from pykuwahara import kuwahara
+    im = np.random.rand(48, 48, 3).astype(np.float32); o = kuwahara(im, method="gaussian", radius=3, sigma=2.0, grayconv=__import__("cv2").COLOR_RGB2GRAY)
+    assert o.shape == im.shape and o.std() < im.std(); return f"noise std {im.std():.2f} -> {o.std():.2f}"
+
+@prueba("R3 manifold3d + fast-simplification + pyfqmr (chunky head)")
+def _():
+    sys.path.insert(0, str(ROOT))
+    import manifold3d, fast_simplification, pyfqmr, trimesh
+    a = trimesh.creation.icosphere(4); b = trimesh.creation.icosphere(4); b.apply_translation([0.6, 0, 0])
+    m = manifold3d.Manifold.batch_boolean([manifold3d.Manifold(manifold3d.Mesh(vert_properties=np.asarray(x.vertices, np.float32), tri_verts=np.asarray(x.faces, np.uint32))) for x in (a, b)], manifold3d.OpType.Add).to_mesh()
+    V, F = np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts)
+    v1, f1 = fast_simplification.simplify(V.astype(np.float32), F.astype(np.int32), target_reduction=0.97)
+    q = pyfqmr.Simplify(); q.setMesh(V.astype(np.float64), F.astype(np.int32)); q.simplify_mesh(target_count=len(f1), aggressiveness=7, preserve_border=True); v2, f2, _ = q.getMesh()
+    assert len(f1) < len(F) / 10 and len(f2) < len(F) / 10; return f"union {len(F)} faces -> {len(f1)} / {len(f2)}"
+
+@prueba("R3 skia-pathops (single silhouette)")
+def _():
+    import pathops
+    b = pathops.OpBuilder(fix_winding=True)
+    for x0 in (0, 5):
+        p = pathops.Path(); p.moveTo(x0, 0); p.lineTo(x0 + 8, 0); p.lineTo(x0, 8); p.close(); b.add(p, pathops.PathOp.UNION)
+    r = b.resolve(); assert len(list(r.segments)) > 3; return f"{len(list(r.segments))} segments"
+
+@prueba("R3 PyMaxflow (graph-cut shadow shapes)")
+def _():
+    import maxflow
+    g = maxflow.Graph[float](); ids = g.add_grid_nodes((20, 20)); g.add_grid_edges(ids, 0.4)
+    t = np.zeros((20, 20)); t[:, :10] = 1.0; g.add_grid_tedges(ids, t, 1.0 - t); f = g.maxflow(); seg = g.get_grid_segments(ids)
+    assert seg[:, :10].mean() != seg[:, 10:].mean(); return f"cut cost {f:.2f}"
+
+@prueba("R3 colorgram + albion palette stats")
+def _():
+    import colorgram
+    from PIL import Image
+    im = Image.fromarray((np.random.rand(32, 32, 3) * 255).astype(np.uint8)); c = colorgram.extract(im, 4)
+    sys.path.insert(0, str(ROOT)); from engine import palette_albion as PA
+    assert 0.3 < PA.stats()["L"]["50"] < 0.8; return f"{len(c)} colours; Albion L50 {PA.stats()['L']['50']}"
+
+@prueba("R3 transformers + SmolVLM2 (see videos)")
+def _():
+    import transformers, importlib.util
+    assert importlib.util.find_spec("accelerate"); return f"transformers {transformers.__version__}; VLM tools/video_watch.py describe"
+
 
 w = max(len(n) for n, _, _ in res)
 for n, e, d in res:
