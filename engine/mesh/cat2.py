@@ -16,7 +16,7 @@ from ..strands import srgb_to_lin
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "cache" / "cat2"
-VERSION = 5
+VERSION = 7
 
 
 def hexlin(h):
@@ -34,7 +34,7 @@ MAUVE = hexlin("#8577A9")      # grey plates -> periwinkle / mauve
 MAUVE2 = hexlin("#64568A")
 MAUVE3 = hexlin("#A99DC9")
 NOSE = hexlin("#E27E9B")
-INNER_EAR = hexlin("#7A2E4D")
+INNER_EAR = hexlin("#8C3350")
 
 
 def _mix(a, b, w):
@@ -67,12 +67,14 @@ def paint_body(p):
     col = _mix(col, MAUVE2, np.clip(upper, 0, 1) * 0.80 * (1 - tailm))
     col = _mix(col, GINGER, tailm * 0.85)
     g = np.zeros(len(p), np.float32); c = np.zeros(len(p), np.float32)
-    for ctr, r, sq in (((9, 17, 9), 10.5, (1, 1.5, 1)), ((-13, 21, 9.5), 10, (1, 1.2, 1)), ((17, 34, -5), 9, (1, 1, 1)), ((-17, 30, 2), 8, (1, 1, 1)),
+    for ctr, r, sq in (((9, 16, 9), 10.5, (1, 1.6, 1)), ((9, 16, -9), 9.5, (1, 1.6, 1)), ((-13, 20, 9.5), 10, (1, 1.3, 1)), ((-13, 20, -9.5), 8.5, (1, 1.3, 1)), ((17, 34, -5), 9, (1, 1, 1)), ((-17, 30, 2), 8, (1, 1, 1)),
                        ((13, 24, -9), 7, (1, 1.3, 1)), ((-3, 31, 8), 6.5, (1, 1, 1)), ((-26, 33, -3), 9, (1.8, 1, 1))):
         g += _blob(q, ctr, r, sq)
     for ctr, r, sq in (((2, 25, -11), 9, (1.5, 1, 1)), ((-8, 30, 3), 7, (1.3, 1, 1)), ((14, 38, 4), 6.5, (1, 1, 1)), ((-14, 17, -9), 7, (1, 1.2, 1))):
         c += _blob(q, ctr, r, sq)
-    col = _mix(col, GINGER, np.clip(g * 1.15, 0, 1))
+    chest = np.clip((x - 8.0) / 4.0, 0, 1) * np.clip((y - 11.0) / 4.0, 0, 1) * np.clip((31.0 - y) / 4.0, 0, 1) * np.clip((13.0 - np.abs(z)) / 4.0, 0, 1)
+    col = _mix(col, GINGER, np.clip(g * 1.7, 0, 1))
+    col = _mix(col, CHAR, np.clip(chest * (1.2 - np.clip(g, 0, 1) * 0.6), 0, 1) * 0.85)
     col = _mix(col, CHAR, np.clip(c * 1.25, 0, 1) * (1 - np.clip(g - 0.6, 0, 1)))
     col = _mix(col, GINGER2, np.clip((g - 0.55) * 1.4, 0, 0.5) * (y < 18))
     paws = np.clip((6.5 - y) / 3.0, 0, 1)                                       # paws and wrists stay cream, like the reference
@@ -277,7 +279,7 @@ def plate_specs(seed=11):
     def add(group, pos, flow, w, L, bend, cols):
         spec.append(dict(group=group, pos=np.asarray(pos, float), flow=np.asarray(flow, float) / np.linalg.norm(flow), w=w, L=L, bend=bend, cols=cols))
     # chest bib: cream plates hanging down-back
-    for (x, y, z) in [(18.5, 24, 0), (16.5, 18.5, 6.0), (16.5, 18.5, -6.0), (14.0, 13.5, 0.0)]:
+    for (x, y, z) in [(19.5, 27.5, 0), (18.5, 22.5, 6.5), (18.5, 22.5, -6.5), (17.5, 17.5, 0.0), (15.5, 14.0, 7.5), (15.5, 14.0, -7.5)]:
         add("bib", (x, y, z), (-0.35, -1.0, 0.12 * np.sign(z)), 10.0, 12.5, 0.34, (CREAM, CREAM2, hexlin("#F7C9BA")))
     # neck ruff
     for (x, y, z) in [(16, 37, 9.0), (16, 37, -9.0), (14, 32, 11.5), (14, 32, -11.5)]:
@@ -306,6 +308,8 @@ def plate_specs(seed=11):
         add("tail", (x, y - 1.0, z + 3.2 * (1 if i % 2 else -1)), (-1.0, 0.1, 0.3 * (1 if i % 2 else -1)), 6.0, 8.0, 0.30, (GINGER2, GINGER, CREAM)) if i in (1, 3) else None
     # leg feathers (back of forearm, hind shank)
     for s_ in (1, -1):
+        add("leg", (12.5, 16, s_ * 8.5), (-0.1, -1.0, s_ * 0.1), 7.5, 9.5, 0.30, (GINGER, GINGER2, CREAM))
+        add("leg", (14.5, 8.5, s_ * 7.6), (0.0, -1.0, 0.0), 7.0, 8.0, 0.30, (CREAM, CREAM2, hexlin("#F7C9BA")))
         add("leg", (9.0, 12, s_ * 8.0), (-0.3, -1.0, 0), 6.6, 8.0, 0.34, (CREAM, CREAM2, GINGER))
         add("leg", (-19, 9, s_ * 8.2), (-0.4, -1.0, 0), 6.6, 8.0, 0.34, (CREAM, GINGER, CREAM2))
     for sp in spec:
@@ -471,15 +475,15 @@ class Cat2:
         parts = []
         ears = P.get("ear", (0, 0))
         for sz, ef in ((1, ears[0]), (-1, ears[1])):
-            qa = np.array([1.2, 5.4, sz * 1.8]); qb = np.array([-4.0, 5.9, sz * 8.6]); mid = (qa + qb) / 2
-            tip = mid + np.array([-1.3, 9.6, sz * 1.5])
+            qa = np.array([2.4, 5.2, sz * 0.8]); qb = np.array([-4.6, 5.9, sz * 8.8]); mid = (qa + qb) / 2
+            tip = mid + np.array([-1.5, 8.6, sz * 1.8])
             rr = Rx_(sz * ef)
             T = lambda pts: (np.asarray(pts, np.float64) @ rr.T) @ Rh.T + hc
             ctr = (qa + qb + tip) / 3
-            ins = lambda q: q * 0.64 + ctr * 0.36 + np.array([0.7, 0.2, 0.0])
+            ins = lambda q: q * 0.70 + ctr * 0.30 + np.array([0.7, 0.2, 0.0])
             outer = T([[qa, qb, tip]]); back = T([[qb, qa, tip + np.array([-0.4, 0, 0])]])
             inner = T([[ins(qa), ins(qb), tip * 0.82 + ctr * 0.18 + np.array([0.7, -0.4, 0])]])
-            parts.append(make_soup(outer.astype(np.float32), np.stack([[CHAR2, CHAR2, CHAR]]).astype(np.float32), None, None, PT.FUR, 900040 + sz))
+            parts.append(make_soup(outer.astype(np.float32), np.stack([[GINGER2, GINGER2, CHAR2]]).astype(np.float32), None, None, PT.FUR, 900040 + sz))
             parts.append(make_soup(back.astype(np.float32), np.stack([[CHAR2, CHAR2, CHAR]]).astype(np.float32), None, None, PT.FUR, 900044 + sz))
             parts.append(make_soup(inner.astype(np.float32), np.stack([[INNER_EAR * 0.7, INNER_EAR * 0.7, INNER_EAR * 1.2]]).astype(np.float32), None, None, PT.SKIN, 900042 + sz))
         # eyes: small almond, aurora iris (EYE shader), upper lid darkened

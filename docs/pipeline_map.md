@@ -8,11 +8,11 @@ Owner's order: **tools first, then video** (`docs/brief.md` section 11). Status 
 | 2 | **POT** | earth-mover distance of OKLab colour cloud and value histogram (palette + value-range match) | smoke R4 POT |
 | 3 | **pystiche** | Gram-matrix style/texture distance (VGG16) | smoke R4 pystiche (shim for torchvision `model_urls`) |
 | 4 | **imagehash**, **image-similarity-measures** | phash and FSIM cross-checks | smoke R4 |
-| 5 | **fogleman/sdf** | cat v4 anatomy as SDF smooth unions -> marching cubes | pending (task R4-3) |
-| 6 | **libigl** | marching cubes, smooth normals split at creases, skin helpers | pending (R4-3) |
-| 7 | **pymeshlab** (+ **pymeshfix**) | quadric decimation to big planes, hole repair | pending (R4-3) |
-| 8 | **pyfastnoiselite** | cellular/warped 3D field -> calico patches painted per vertex | pending (R4-3) |
-| 9 | **mitsuba 3** | per-vertex baked AO of the rest pose | pending (R4-3) |
+| 5 | **fogleman/sdf** (+ own numpy SDF) | `engine/mesh/sdfcat.py`: smooth-union anatomy (rib cage, scapulae, barrel, haunches, belly, neck, thick legs, big paws with 4 toes, tail; wedge head) -> skimage marching cubes | `cache/cat2/preview_body*.png`, `docs/showcase/ep005_rest_views.png` |
+| 6 | **libigl** | per-vertex normals of the posed skin every frame (plate lift direction); marching-cubes API checked in smoke | smoke R4 libigl... |
+| 7 | **pymeshlab** (+ **pymeshfix**) | `cat2.build_rest`: repair -> quadric edge-collapse to 1100 body / 420 head faces (big planes) | `cache/cat2/rest_v7.npz`, shown in every frame |
+| 8 | **pyfastnoiselite** | domain-warped OpenSimplex2 field bends the calico patch borders (`cat2._warp`) | `docs/showcase/ep005_*` |
+| 9 | **mitsuba 3** | `cat2.bake_ao`: 48 cosine rays per vertex (CPU/Embree) -> baked ambient occlusion in the vertex colours | `cat2.build_rest` |
 | - | open_clip, lpips | CLIP / LPIPS in imgcmp | smoke |
 | - | DreamSim | **blocked**: checkpoint host (github.com release) returns 403; not evaded | n/a |
 

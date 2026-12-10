@@ -293,7 +293,7 @@ def car(rng, base, yaw, col, scale=1.0):
 
 def build_city(seed=3, z0=-3500.0, z1=9000.0, style=None) -> dict:
     rng = np.random.default_rng(seed)
-    simple = style == "albion"
+    simple = style in ("albion", "albion2")
     gaps = []
     bparts = []
     for side in (1, -1):
@@ -322,5 +322,5 @@ def build_city(seed=3, z0=-3500.0, z1=9000.0, style=None) -> dict:
     S["mat"] = np.where(S["mat"] == PT.DEFAULT, PT.WALL, S["mat"]).astype(S["mat"].dtype)
     if simple:                                                                      # pastel pull into the band measured on the Albion reference
         from ..palette_albion import pastelize
-        S["C"] = pastelize(S["C"], 1.0, l_shift=0.10).astype(np.float32)
+        S["C"] = pastelize(S["C"], 1.0, l_shift=0.10 if style == "albion" else -0.03, c_gain=1.0 if style == "albion" else 1.25).astype(np.float32)
     return S

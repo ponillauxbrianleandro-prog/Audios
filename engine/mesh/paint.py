@@ -384,7 +384,7 @@ def shade(vb: VisBuf, cam: Cam, light: Light, shadows=None, ao_radius=14.0, ao_s
     (l0, d0), (l1, d1), (l2, d2) = sh[0], sh[1], sh[2]
     f32 = lambda a: np.asarray(a, np.float32)
     out = np.zeros((H, W, 3), np.float32); alpha = np.zeros((H, W), np.float32)
-    pastel = light.style == "albion"
+    pastel = light.style in ("albion", "albion2")
     mt = mat_table(light.style)
     _shade(vb.tid, vb.b1, vb.b2, vb.depth, S["P"], S["C"], S["N"], S["UV"], S["mat"], S["gid"], S["em"], S["ex"], Nf, f32(cam.pos), f32(light.key),
            light.keycol, light.ambtop, light.ambbot, light.rimdir, light.rimcol, haze_lut(pastel=pastel), np.float32(light.haze_k), np.float32(light.haze_h), ao, mt,
