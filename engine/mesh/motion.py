@@ -45,6 +45,23 @@ def blink_curve(t, times, dur=0.20):
     return b
 
 
+def _solve_stop_exp(freq=1.9, t_start=5.9, dur=1.6, target=0.55):
+    """exponent p of the deceleration (1-ease)^p so that the trot phase after the stop is `target` (both diagonals on the ground, feet +-11.7 cm from home)."""
+    n = 4000; x = (np.arange(n) + 0.5) / n; base = 1 - ease(x)
+    lo, hi = 0.6, 3.0
+    for _ in range(60):
+        p = (lo + hi) / 2
+        ph = t_start * freq + freq * dur * float((base ** p).mean())
+        # total phase must end at k + target; pick k so p stays close to 1
+        goal = np.round(ph - target) + target
+        if ph > goal: lo = p
+        else: hi = p
+    return (lo + hi) / 2
+
+
+STOP_EXP = _solve_stop_exp()
+
+
 def pulse(t, t0, dur):
     x = (t - t0) / dur
     return float(np.sin(np.pi * x)) if 0 <= x <= 1 else 0.0
@@ -78,22 +95,20 @@ def build_timeline():
                 pos = np.array([pos[0], 0.0, pos[2]]); psi = np.radians(112)
             gphase = 0.0
         # ---------------- gait command
-        kind, amp, turn, wind = "idle", 1.0, 0.0, 0.5
+        kind, amp, turn, wind, rate = "idle", 1.0, 0.0, 0.5, 1.0
         if shot == 2:
             kind = "trot"; turn = 0.5 * np.sin(tl * 1.1)
             psi += np.radians(14) * np.cos(tl * 0.9) * (1 / FPS) * 0.6
         elif shot == 3:
-            sp_f = 1.0 - ease((tl - 5.9) / 1.6)           # slow down for the stop
-            kind = "trot"; amp = max(0.0, sp_f); turn = 0.4 * np.sin(tl * 0.8) * sp_f
+            x = np.clip((tl - 5.9) / 1.6, 0, 1)             # slow down for the stop: cadence falls, stride stays => stance feet never slip; the
+            sp_f = (1.0 - ease(x)) ** STOP_EXP                # exponent is solved so the cycle halts exactly in a "both diagonals planted" pose
+            kind = "trot"; amp = 1.0; rate = max(0.0, sp_f); turn = 0.4 * np.sin(tl * 0.8) * (1.0 - ease(x))
             psi += np.radians(10) * np.cos(tl * 0.7) * (1 / FPS) * 0.7
-        pose_move = CT.gait_pose(gphase, "trot", amp=max(amp, 1e-3), turn=turn) if kind == "trot" else CT.gait_pose(tl, "idle")
-        if kind == "trot" and amp < 0.55:                    # blend into idle while stopping
-            pose = CT.lerp_pose(CT.gait_pose(tl, "idle"), pose_move, float(ease(amp / 0.55)))
-        else:
-            pose = pose_move
-        speed = pose_move["speed"] if kind == "trot" else 0.0
+        pose_move = CT.gait_pose(gphase, "trot", amp=1.0, turn=turn) if kind == "trot" else CT.gait_pose(tl, "idle")
+        pose = pose_move
+        speed = pose_move["speed"] * rate if kind == "trot" else 0.0
         if kind == "trot":
-            gphase += (1 / FPS) * (1.0 if amp > 0.02 else 0.0)
+            gphase += (1 / FPS) * rate
         step = fwd(psi) * speed / FPS
         pos = pos + step
         vel_local = np.array([speed, 0.0, 0.0])
@@ -164,15 +179,15 @@ def camera(shot, tl, pos, psi, dur):
         return dict(pos=p, target=head + np.array([0, -1.0, 0]) + side * lerp(0, 4, e), fov=lerp(44, 36, e), roll=0.02 * np.sin(tl), focus=np.linalg.norm(p - head))
     if shot == 2:
         e = ease(tl / dur)
-        th = np.radians(keys(tl, [(0.0, -162.0), (1.6, -140.0), (3.6, -72.0), (6.0, -28.0)]))      # rear-left -> side -> front-left 3/4 (tracking arc)
+        th = np.radians(keys(tl, [(0.0, -166.0), (1.6, -152.0), (3.6, -118.0), (6.0, -64.0)]))      # rear-left -> side -> front-left 3/4 (tracking arc)
         r = lerp(205, 165, e)
         p = pos + (f * np.cos(th) - side * np.sin(th)) * r + np.array([0, lerp(46, 34, e), 0]) + sh * 2
         return dict(pos=p, target=body + f * 10 + np.array([0, 12.0, 0]), fov=48, roll=0.0, focus=np.linalg.norm(p - body))
     if shot == 3:
         e = ease(tl / dur)
-        th = np.radians(lerp(22, 46, e))
-        r = lerp(225, 135, e)
-        p = pos + (f * np.cos(th) + side * np.sin(th)) * r + np.array([0, lerp(42, 32, e), 0]) + sh
+        th = np.radians(lerp(8, 34, e))
+        r = lerp(235, 140, e)
+        p = pos + (f * np.cos(th) + side * np.sin(th)) * r + np.array([0, lerp(48, 36, e), 0]) + sh
         return dict(pos=p, target=pos + np.array([0, lerp(30, 38, e), 0]) + f * 10, fov=lerp(46, 40, e), roll=-0.03 * np.sin(tl * 0.7), focus=np.linalg.norm(p - head))
     e = ease(tl / dur)
     p = pos + f * lerp(190, 110, e) + side * lerp(-60, -25, e) + np.array([0, lerp(42, 40, e), 0]) + sh * 0.6
