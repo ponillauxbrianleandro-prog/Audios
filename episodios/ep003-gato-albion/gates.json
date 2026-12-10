@@ -8,22 +8,22 @@
    ],
    [
     202,
-    242
+    243
    ],
    [
-    296,
-    328
+    293,
+    333
    ],
    [
     388,
     420
    ],
    [
-    491,
+    506,
     570
    ],
    [
-    575,
+    574,
     615
    ],
    [
@@ -31,61 +31,79 @@
     650
    ]
   ],
-  "seconds_head_toward_camera_lt20deg": 11.6,
+  "seconds_head_toward_camera_lt20deg": 13.4,
   "blinks": 12,
   "passed": true
  },
  "foot_slip": {
-  "max_cm_per_frame": 0.98,
-  "stance_samples": 894,
-  "passed": false
+  "max_cm_per_frame": 0.103,
+  "stance_samples": 892,
+  "passed": true
  },
  "palette": {
   "frames": 25,
-  "mean_fraction_in_palette": 0.989,
-  "min_fraction": 0.976,
+  "mean_fraction_in_palette": 0.987,
+  "min_fraction": 0.969,
   "mean_foreign_hue": 0.0,
   "max_foreign_hue": 0.0,
   "per_frame_pass_rate": 1.0,
   "passed": true
  },
  "frame_diff": {
-  "median": 6.773,
+  "median": 6.908,
   "spikes": [],
   "spikes_outside_cuts": [],
   "passed": true
  },
  "parallax": {
-  "near_far_flow_ratio_per_sample": [
-   1.08,
-   2.87,
-   83.89,
-   0.57,
-   3.07
+  "raw_flow_ratio_near_far": [
+   2.1,
+   4.5,
+   0.7,
+   1.0,
+   2.5,
+   2.2
   ],
-  "median_ratio": 2.87,
-  "passed": false,
-  "note": "median optical-flow magnitude of the nearest 25 % vs farthest 25 % of non-cat geometry (true depth buffer); flat cut-out layers would give ~1-2"
+  "translation_parallax_ratio": [
+   4.3,
+   27.0,
+   1.7,
+   6.3,
+   6.1,
+   14.9
+  ],
+  "depth_range_p95_over_p5": [
+   21.0,
+   39.0,
+   3.0,
+   19.0,
+   5.0,
+   47.0
+  ],
+  "median_translation_ratio": 6.199999999999999,
+  "passed": true,
+  "note": "exact reprojection with the true depth buffer (frames 70,190,250,380,470,640); translation_parallax_ratio removes the camera-rotation part (depth independent) and compares the nearest vs farthest quarter of the non-cat geometry; raw ratio is what the eye sees"
  },
  "silhouette_vs_owner_drawing": {
-  "best_frame": 30,
+  "best_frame": 20,
   "flipped": true,
-  "iou": 0.634,
-  "dice": 0.776,
-  "chamfer": 0.0356,
-  "hausdorff95": 0.1855,
-  "curvature_corr": 0.207,
-  "width_profile_corr": 0.761,
-  "centroid_err": 0.0327,
-  "area_ratio": 1.313,
-  "aspect_ours": 0.893,
-  "aspect_ref": 1.132,
-  "passed": false
+  "iou": 0.7804,
+  "dice": 0.8767,
+  "chamfer": 0.0263,
+  "hausdorff95": 0.1619,
+  "curvature_corr": 0.342,
+  "width_profile_corr": 0.908,
+  "centroid_err": 0.0139,
+  "area_ratio": 1.029,
+  "aspect_ours": 0.9,
+  "aspect_ref": 1.086,
+  "passed": true,
+  "note": "hand-traced outline; restyle gate 0.72"
  },
  "style_clip": {
-  "ep003_vs_albion": 0.4352,
+  "ep003_vs_albion": 0.4508,
   "ep002v1_vs_albion": 0.3782,
-  "ep003_vs_poster": 0.4043,
+  "ep003_vs_poster": 0.4353,
   "ep002v1_vs_poster": 0.4299,
   "passed": true,
   "note": "CLIP ViT-B/32 cosine similarity of centre-cropped frames; higher = closer to the reference"

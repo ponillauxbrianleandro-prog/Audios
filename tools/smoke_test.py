@@ -165,6 +165,18 @@ def _():
     n = len(list((ROOT / "third_party" / "mypaint-brushes").rglob("*.myb")))
     assert n > 5; return f"{n} .myb presets"
 
+@prueba("libmypaint shim: real strokes (engine/brush.py) + gmic + xphoto painterly passes")
+def _():
+    import numpy as np, cv2, gmic
+    sys.path.insert(0, str(ROOT))
+    from engine import brush
+    pts = np.zeros((40, 4, 3), np.float32); pts[..., 0] = np.linspace(20, 100, 4)[None]; pts[..., 1] = np.linspace(10, 110, 40)[:, None]; pts[..., 2] = 0.8
+    o = brush.paint_strokes(128, 128, "deevad/basic_digital_brush", pts, np.tile(np.float32([0.75, 0.6, 0.3]), (40, 1)), np.full(40, np.log(6.0), np.float32), np.full(40, 0.9, np.float32))
+    cover = float((o[..., 3] > 0.02).mean()); assert 0.05 < cover < 0.95, f"surface not transparent / no ink (cover={cover})"
+    g = gmic.Image(np.random.rand(64, 64, 3).astype(np.float32) * 255); gmic.run("smooth 20,0.7,0.6,0.6,1.1,0.8,30,2", [g])
+    oil = cv2.xphoto.oilPainting(np.random.randint(0, 255, (64, 64, 3), np.uint8), 5, 3); assert oil.shape == (64, 64, 3)
+    return f"stroke cover {cover:.2f}, gmic smooth ok, xphoto oil ok"
+
 @prueba("primitive (Go) binary")
 def _():
     import subprocess

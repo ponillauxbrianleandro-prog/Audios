@@ -8,12 +8,14 @@
 - [x] Engine v2: sculpt z-buffer, strands/fur, materials, facets, silhouette gates (`docs/workflow.md`).
 - [x] Niko Bellic from scratch with staged ledger and polygonal variant (`docs/showcase/`).
 - [x] Video watching verified (short and long, `tools/video_watch.py`) and search channels verified (`tools/search.py`).
-- [x] ep002 "new style" cat Short (9:16, 25 s, silent, kinetic subtitles) built by `episodios/ep002-gato-nuevo-estilo/build.py`.
+- [x] ep002 "new style" cat Short (9:16, 25 s, silent, kinetic subtitles) built by `episodios/ep002-gato-nuevo-estilo/build.py`. REJECTED by the owner (flat, sideways, off-palette); kept as history/baseline.
+- [x] Round 2 (ep003, `episodios/ep003-gato-albion/`): own numba mesh rasteriser + code-built low-poly cat with shard tufts + real-geometry street canyon, poster palette measured from pixels, painterly passes with G'MIC + xphoto + libmypaint, numeric gates (`gates.py`). See `docs/pipeline_map.md`.
 
 ## Open / honest limits
-- YouTube video download is blocked by YouTube's bot check from this IP (not bypassed). The Albion cat gait could therefore not be watched; the cat gait is an analytic trot/walk cycle with 2-bone IK. Needs owner cookies or another allowed source to copy real game motion.
+- YouTube video download is blocked by YouTube's bot check from this IP (not bypassed). The Albion cat gait could therefore not be watched; the cat gait is an analytic trot cycle (slip-free by construction, verified in `gates.json`). Needs owner cookies (`cookies.txt`) or another allowed source to copy real game motion.
 - Niko is a stylised painterly bust, not a close likeness; hands and leather need work.
-- Cat is a plush/stylised 3D look in the owner's palette, not photoreal fur.
+- Cat is a faceted low-poly look with shard tufts in the poster palette (Albion-style), not photoreal fur. The owner's drawing could not be auto-segmented; the silhouette gate uses a hand-traced outline.
+- The painterly pass is screen-space (grid anchored to the screen), so strokes do not stick to surfaces; blend is kept light to avoid swimming.
 - Reddit JSON is blocked; `tools/search.py reddit` falls back to generic web results.
 - GTA research protocol (little-known facts, bugs, patch checks) is stored in `docs/brief.md` §5 and is executed in future chats, not here.
 

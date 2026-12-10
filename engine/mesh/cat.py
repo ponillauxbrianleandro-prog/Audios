@@ -102,6 +102,9 @@ TORSO_RX = np.array([4.2, 9.2, 11.5, 12.6, 12.6, 12.2, 11.6, 9.6, 5.4])
 LEGS = dict(LF=(12.0, 21.0, 7.4, "F"), RF=(12.0, 21.0, -7.4, "F"), LH=(-13.0, 20.5, 8.2, "H"), RH=(-13.0, 20.5, -8.2, "H"))
 
 
+TORSO_L, FLANK_L = 0.72, 0.68
+
+
 class Cat:
     def __init__(self, seed=7, fat=1.20, cheek=1.18, eye=1.28, tuft_scale=1.5, density=0.5):
         self.fat, self.cheek, self.eye, self.ts, self.dens = fat, cheek, eye, tuft_scale, density
@@ -127,6 +130,7 @@ class Cat:
             group("leg" + k, 46, (0.06, 0.96), (0, 2 * np.pi), (4.0, 7.0), (3.2, 5.0), 0.9, 0.5, 0.45, "down")
             group("boot" + k, 16, (0.78, 0.97), (0, 2 * np.pi), (5.0, 8.0), (3.8, 5.4), 0.9, 0.2, 0.8, "down")
         group("tail", 130, (0.05, 0.99), (0, 2 * np.pi), (5.5, 9.0), (4.2, 6.4), 0.85, 0.9, 0.2, "pos_tan")
+        g["torso"]["L"] = g["torso"]["L"] * TORSO_L; g["flank"]["L"] = g["flank"]["L"] * FLANK_L        # shorter body tufts: anatomy (shoulder, haunch) stays readable
         # head tufts anchored on icosphere vertices (cheek ruff, brow, crown)
         V = self._V
         Lh = self._head_local(0.0)

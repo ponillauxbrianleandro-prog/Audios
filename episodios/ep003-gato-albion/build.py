@@ -215,7 +215,7 @@ def main():
         q = float(a.a[0]) if a.a else 1.0
         d = CACHE / "frames" / f"q{q}"
         out = Path(__file__).parent / ("final.mp4" if q == 1.0 else f"preview_q{q}.mp4")
-        os.system(f'ffmpeg -y -loglevel error -framerate {FPS} -i "{d}/f%05d.png" -c:v libx264 -preset slow -crf 26 -maxrate 14M -bufsize 28M -pix_fmt yuv420p -movflags +faststart -an "{out}"')
+        os.system(f'ffmpeg -y -loglevel error -framerate {FPS} -i "{d}/f%05d.png" -c:v libx264 -preset slow -crf 23 -maxrate 12M -bufsize 24M -pix_fmt yuv420p -movflags +faststart -an "{out}"')
         print("->", out)
 
 

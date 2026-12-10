@@ -9,9 +9,11 @@ clone() { # name url commit
 if command -v apt-get >/dev/null; then (apt-get update -qq && apt-get install -y -qq libtool intltool libjson-c-dev libglib2.0-dev gettext autoconf automake) >/dev/null 2>&1 || echo "!! apt deps for libmypaint failed"; fi
 # --- libmypaint (brush engine) + mypaint-brushes (.myb presets)
 if clone libmypaint https://github.com/mypaint/libmypaint.git d5a88fb && [ ! -f third_party/local/lib/libmypaint-2.0.so ]; then
-  (cd third_party/libmypaint && ./autogen.sh >/dev/null 2>&1 && ./configure --prefix="$ROOT/third_party/local" --disable-introspection --disable-gegl >/dev/null 2>&1 && make -j4 >/dev/null 2>&1 && make install >/dev/null 2>&1) || echo "!! libmypaint build failed (plan B: engine/brush.py dab engine reads .myb presets itself)"
+  (cd third_party/libmypaint && ./autogen.sh >/dev/null 2>&1 && ./configure --prefix="$ROOT/third_party/local" --disable-introspection --disable-gegl >/dev/null 2>&1 && make -j4 >/dev/null 2>&1 && make install >/dev/null 2>&1) || echo "!! libmypaint build failed (no brush overpaint then; gmic/xphoto passes still work)"
 fi
 clone mypaint-brushes https://github.com/mypaint/mypaint-brushes.git 08da4a4 || true
+# --- C shim over libmypaint (batch strokes -> RGBA) used by engine/brush.py
+[ -f third_party/local/lib/libmypaint-2.0.so ] && make -C tools >/dev/null 2>&1 || echo "!! libmypaint shim not built (engine/brush.py overpaint unavailable)"
 # --- fogleman/primitive (Go): block-in masses of a reference (analysis only)
 if clone primitive https://github.com/fogleman/primitive.git 0373c21 && [ ! -x third_party/bin/primitive ] && command -v go >/dev/null; then
   (cd third_party/primitive && [ -f go.mod ] || go mod init github.com/fogleman/primitive >/dev/null 2>&1
