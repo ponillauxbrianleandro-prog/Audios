@@ -477,6 +477,21 @@ def cmd_animacion(a):
     return guardar("animacion", v, filas)
 
 
+def cmd_blues(a):
+    """Compuertas del blues generado con IA (ronda 5): corre musica/blues_r5/verificar_blues.py con los «oídos» (.venv_ears) sobre las pistas finales."""
+    pistas = a.audio or sorted(str(p) for p in (EP / "musica" / "blues_r5" / "gen" / "final").glob("blues_*.wav"))
+    salida = INFORMES / "blues_compuertas.json"
+    INFORMES.mkdir(exist_ok=True)
+    r = subprocess.run([str(EARS), "-u", str(EP / "musica" / "blues_r5" / "verificar_blues.py"), *pistas, "--json", str(salida)], capture_output=True, text=True)
+    print(r.stdout[-6000:])
+    if r.returncode != 0 or not salida.exists():
+        print(r.stderr[-1500:])
+        return guardar("blues", {}, [])
+    datos = json.loads(salida.read_text())
+    filas = [dict(nombre="%s · %s" % (Path(d["archivo"]).name, k), valor=v["valor"], ok=v["ok"]) for d in datos for k, v in d["pruebas"].items()]
+    return guardar("blues", {Path(d["archivo"]).name: d["pruebas"] for d in datos}, filas)
+
+
 def cmd_todo(a):
     informes = []
     muestra = RAIZ / "voice_ai" / "ronda2" / "muestra_nueva_1min.wav"
@@ -530,11 +545,12 @@ def main():
     p = sub.add_parser("tango"); p.add_argument("audio"); p.add_argument("--forma")
     p = sub.add_parser("mascota"); p.add_argument("imagenes", nargs="+"); p.add_argument("--roi-libro"); p.add_argument("--roi-canto"); p.add_argument("--textura")
     p = sub.add_parser("gato")
+    p = sub.add_parser("blues"); p.add_argument("audio", nargs="*")
     p = sub.add_parser("animacion"); p.add_argument("--base")
     p = sub.add_parser("color"); p.add_argument("--video", nargs="*"); p.add_argument("--shots"); p.add_argument("--cada", type=float)
     sub.add_parser("todo")
     a = ap.parse_args()
-    r = dict(voz=cmd_voz, tango=cmd_tango, mascota=cmd_mascota, gato=cmd_gato, animacion=cmd_animacion, escenas=cmd_escenas, color=cmd_color, todo=cmd_todo)[a.cmd](a)
+    r = dict(voz=cmd_voz, tango=cmd_tango, mascota=cmd_mascota, gato=cmd_gato, animacion=cmd_animacion, blues=cmd_blues, escenas=cmd_escenas, color=cmd_color, todo=cmd_todo)[a.cmd](a)
     reps = r if isinstance(r, list) else [r]
     return 0 if all(x["ok"] for x in reps) else 1
 
