@@ -1,0 +1,15 @@
+{
+  "task_type": "cover",
+  "synth_model": "acestep-v15-turbo-Q8_0.gguf",
+  "caption": "slow blues, 12-bar blues shuffle, warm clean electric guitar, upright bass, brushed drums, soft harmonica, vintage, mellow, instrumental, live band, analog warmth",
+  "lyrics": "[Instrumental]",
+  "bpm": 72,
+  "keyscale": "A minor",
+  "timesignature": "4",
+  "vocal_language": "unknown",
+  "inference_steps": 8,
+  "guidance_scale": 1.0,
+  "audio_cover_strength": 0.6,
+  "seed": 11,
+  "output_format": "wav16"
+}

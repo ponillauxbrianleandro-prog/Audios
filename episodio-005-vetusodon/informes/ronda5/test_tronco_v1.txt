@@ -1,0 +1,13 @@
+especie    dist(m)  ancho_px antes→después   redondez antes→después
+tree           5     49 → 49          0.457 → 0.560
+tree           9     28 → 27          0.443 → 0.565
+tree          15     17 → 17          0.520 → 0.575
+tree          25     11 → 10          0.462 → 0.576
+tree          40      7 → 7           0.541 → 0.692
+tree          70      3 → 5           0.002 → 0.791
+conifer        5     66 → 66          0.456 → 0.543
+conifer        9     37 → 37          0.403 → 0.519
+conifer       15     22 → 22          0.403 → 0.519
+conifer       25     14 → 14          0.471 → 0.562
+conifer       40      9 → 9           0.480 → 0.535
+conifer       70      6 → 6           0.659 → 0.659

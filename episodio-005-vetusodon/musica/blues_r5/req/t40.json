@@ -1,0 +1,22 @@
+{
+  "caption": "blues, slow blues, electric guitar, clean guitar, guitar solo with bends, upright bass, brush drums, shuffle, harmonica, vintage, warm, live recording, instrumental",
+  "seed": 28,
+  "lyrics": "[Instrumental]",
+  "audio_codes": "35811,25595,25595,28155,53244,22784,2063,5140,37946,2447,7179,7177,8241,60043,10241,11322,48273,50362,2067,61689,31218,32005,38605,7575,53249,16437,6781,51209,54841,4139,62512,19653,12288,40473,28091,2479,1544,14864,9232,23080,2242,16408,11824,52808,10619,18999,27655,5687,25110,1220,63869,51087,37903,21508,63496,2576,3632,29240,3080,17416,22536,13880,21000,60976,52344,50888,3648,14210,30683,25034,51652,477,48580,26603,30667,11236,53294,1548,25611,59940,38135,61479,4152,17455,11269,46471,55847,27839,57735,63708,1042,53777,570,2057,21552,32855,35847,35847",
+  "bpm": 72,
+  "duration": 20.0,
+  "keyscale": "A minor",
+  "timesignature": "4",
+  "vocal_language": "unknown",
+  "lm_seed": 574985155,
+  "use_cot_caption": false,
+  "inference_steps": 8,
+  "guidance_scale": 1.0,
+  "shift": 3.0,
+  "solver": "euler",
+  "lm_mode": "generate",
+  "output_format": "wav16",
+  "task_type": "text2music",
+  "synth_model": "acestep-v15-turbo-Q8_0.gguf",
+  "lm_model": "acestep-5Hz-lm-1.7B-Q8_0.gguf"
+}
