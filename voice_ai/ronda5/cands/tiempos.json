@@ -358,5 +358,17 @@
 "seg_audio": 6.7,
 "palabras": 26,
 "wpm": 232.1
+},
+"g_15_0__c3_t0.90_s11": {
+"seg_generacion": 50.3,
+"seg_audio": 12.8,
+"palabras": 35,
+"wpm": 164.1
+},
+"g_15_2__c3_t0.90_s11": {
+"seg_generacion": 26.5,
+"seg_audio": 6.2,
+"palabras": 19,
+"wpm": 185.1
 }
 }
