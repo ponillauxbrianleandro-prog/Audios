@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Master suave de una pista generada (cruda -> lista para mezclar): HPF 40 Hz, estante de agudos -3 dB desde 3,5 kHz, LPF 9 kHz,
-compresion muy leve, limitador a -1,5 dBTP, nivel -20 LUFS integrado. Escribe PCM float 48 kHz estereo.
+compresion muy leve, nivel -20 LUFS y pico <= -1,5 dBFS (sin limitador) integrado. Escribe PCM float 48 kHz estereo.
 Uso: python master_blues.py gen/blues_A.wav gen/final/blues_A.wav [--agudos -3]"""
 import argparse, numpy as np, soundfile as sf, pyloudnorm as pyln
 from pedalboard import Pedalboard, HighpassFilter, HighShelfFilter, LowpassFilter, Compressor, Limiter, PeakFilter
@@ -13,7 +13,9 @@ tabla = Pedalboard([HighpassFilter(40), PeakFilter(2500, a.muesca, 0.7), HighShe
 y = tabla(y.T.copy(), sr).T
 L = pyln.Meter(sr).integrated_loudness(y)
 y = y * 10 ** ((a.lufs - L) / 20)
-y = Pedalboard([Limiter(threshold_db=-1.5, release_ms=120)])(y.T.copy(), sr).T
+pico = np.abs(y).max()
+if pico > 10 ** (-1.5 / 20):                      # el limitador de pedalboard sube el nivel (makeup): se usa solo una reduccion de ganancia
+    y = y * (10 ** (-1.5 / 20) / pico)
 import os; os.makedirs(os.path.dirname(os.path.abspath(a.salida)), exist_ok=True)
 sf.write(a.salida, y, sr, subtype="FLOAT")
 print(a.salida, f"{len(y)/sr:.1f} s  LUFS {pyln.Meter(sr).integrated_loudness(y):.1f}  pico {20*np.log10(np.abs(y).max()):.1f} dBFS")

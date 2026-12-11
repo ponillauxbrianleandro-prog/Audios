@@ -77,3 +77,7 @@
 * **Voz (herramientas de procesado y medición, no forman parte del audio):** Praat/Parselmouth (GPL-3.0), PyWorld (MIT), Pedalboard (GPL-3.0), librosa (ISC), faster-whisper/Whisper small (MIT/Apache-2.0 según sus fichas), SpeechBrain ECAPA (Apache-2.0), DNSMOS vía `speechmos` (MIT). La voz sigue siendo el clon de Chatterbox multilingüe (MIT) de la referencia del autor.
 * **Escenas:** verificador propio (residuo espectral de saliencia, contraste WCAG con máscaras de tinta locales) sobre OpenCV/NumPy.
 
+### Ronda 5
+* **Voz:** clon de la voz del audio nuevo del autor con Qwen3-TTS 1.7B Base (Apache-2.0); mediciones con Whisper, SpeechBrain ECAPA, pyloudnorm.
+* **Música (generada con IA):** ACE-Step 1.5 (pesos MIT, ACE Studio / StepFun) con acestep.cpp (MIT, Serveurperso); timbre guiado por *Black And Green Guitars* y *Meatbass* de Karoryfer Samples (CC0) tocados con sfizz (BSD-2) y un esqueleto de 12 compases propio; master con Pedalboard. Mediciones con PANNs, CLAP (Apache-2.0), mosqito y madmom. Los 20 clips de GTZAN blues solo se midieron (no están en el repositorio ni en el video). Los datos de entrenamiento de ACE-Step no están documentados con detalle: riesgo residual declarado.
+* **Árboles y animal:** código propio (`render/pintura/`).
