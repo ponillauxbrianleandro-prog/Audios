@@ -5,10 +5,11 @@ Uso: python master_blues.py gen/blues_A.wav gen/final/blues_A.wav [--agudos -3]"
 import argparse, numpy as np, soundfile as sf, pyloudnorm as pyln
 from pedalboard import Pedalboard, HighpassFilter, HighShelfFilter, LowpassFilter, Compressor, Limiter, PeakFilter
 ap = argparse.ArgumentParser(); ap.add_argument("entrada"); ap.add_argument("salida"); ap.add_argument("--agudos", type=float, default=-3.0)
+ap.add_argument("--shelf-f", type=float, default=3500.0); ap.add_argument("--lpf", type=float, default=9000.0)
 ap.add_argument("--lufs", type=float, default=-20.0); ap.add_argument("--muesca", type=float, default=-2.0, help="dB a 2,5 kHz (hueco para la voz)")
 a = ap.parse_args()
 y, sr = sf.read(a.entrada, dtype="float32", always_2d=True)
-tabla = Pedalboard([HighpassFilter(40), PeakFilter(2500, a.muesca, 0.7), HighShelfFilter(3500, a.agudos, 0.7), LowpassFilter(9000),
+tabla = Pedalboard([HighpassFilter(40), PeakFilter(2500, a.muesca, 0.7), HighShelfFilter(a.shelf_f, a.agudos, 0.7), LowpassFilter(a.lpf),
                     Compressor(threshold_db=-22, ratio=1.4, attack_ms=40, release_ms=250)])
 y = tabla(y.T.copy(), sr).T
 L = pyln.Meter(sr).integrated_loudness(y)

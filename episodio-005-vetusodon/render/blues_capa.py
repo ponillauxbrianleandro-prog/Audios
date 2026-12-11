@@ -19,7 +19,7 @@ EP = Path(__file__).resolve().parent.parent
 DIR = EP / "musica" / "blues_r5" / "gen" / "final"
 SR = 48000
 PISTA_DE_NIVEL = {0: "calma", 1: "paseo", 2: "paseo", 3: "tenso"}
-ARCHIVO = {"calma": "blues_A.wav", "paseo": "blues_B.wav", "tenso": "blues_C.wav"}
+ARCHIVO = {"calma": "blues_A.wav", "paseo": "blues_B.wav", "tenso": "blues_C2.wav"}
 
 
 def db(x):

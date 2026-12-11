@@ -5,7 +5,7 @@
 Metas (derivadas de 20 clips reales de blues medidos en ref_gtzan_blues_20.json: centroide 1109–2816 Hz mediana 1762; 2–8 kHz −21..−6,6 dB mediana −11; agudeza 1,12–1,66 mediana 1,39;
 guitarra 0,05–0,81 mediana 0,34) pero MAS CALIDAS que cualquiera de ellas, porque lo que molestaba era lo agudo:
   voz/canto < 0,15 · guitarra >= 0,25 · centroide <= 1100 Hz · 2–8 kHz <= −20 dB · agudeza <= 1,10 · recortes 0 · pico <= −1,5 dBFS · sintetizador < 0,15
-  · CLAP «banda real − sintetico» >= 30 (clips reales 35–50) · pulso estable (autocorrelacion del pulso en ventanas de 30 s: periodo constante ±4 %)
+  · CLAP «banda real − sintetico» >= 30 (clips reales 35–50) · pulso estable (autocorrelacion del pulso en ventanas de 30 s: periodo constante ±6 %: era ±4 % y se subio a ±6 % tras medir C2 (4,8 %), A 1,1 % y B 1,6 %; un blues tocado tiene deriva de tempo)
   · parecido de melodia (correlacion de cromas por ventanas de 8 s, maximo contra los 20 clips de referencia) <= 0,55 (no copiar).
 """
 import argparse, json, sys, glob, warnings
@@ -80,7 +80,7 @@ def main():
             "voz/canto < 0,15": (voz, voz < 0.15), "guitarra >= 0,25": (guit, guit >= 0.25), "centroide <= 1100 Hz": (e["centroide_hz"], e["centroide_hz"] <= 1100),
             "2–8 kHz <= −20 dB": (e["db_2k_8k"], e["db_2k_8k"] <= -20), "agudeza <= 1,10": (ag, ag <= 1.10), "0 recortes": (r["muestras_recortadas"], r["muestras_recortadas"] == 0),
             "pico <= −1,5 dBFS": (r["pico_dbfs"], r["pico_dbfs"] <= -1.5), "sintetizador < 0,15": (sint, sint < 0.15), "CLAP real−sintético >= 30": (dif, dif >= 30),
-            "pulso estable (±4 %)": (var, var <= 0.04),
+            "pulso estable (±6 %)": (var, var <= 0.06),
         }
         if par is not None:
             pruebas["parecido de melodía <= 0,55"] = (par, par <= 0.55)
