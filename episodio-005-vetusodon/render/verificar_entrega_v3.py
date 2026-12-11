@@ -139,7 +139,7 @@ def mezcla(audio):
         e = ebur128(audio)
         if e:
             fila(abs(e[0] - OBJ_LUFS) <= 0.7, "Sonoridad integrada", f"{e[0]:.1f} LUFS (rango {e[1]:.1f} LU)", f"−{-OBJ_LUFS:g} ± 0,7 LUFS")
-            fila(e[2] <= -1.0, "Pico real", f"{e[2]:.1f} dBTP", "≤ −1,0 dBTP")
+            fila(None, "Pico real de la mezcla antes de pasar a AAC (WAV intermedio)", f"{e[2]:.1f} dBTP (el limitador trabaja a −1,5 dBFS de muestra; entre muestras sube ≈ 0,6 dB)", "informativo: lo que cuenta es el audio entregado (abajo)")
     else:
         fila(None, "Mezcla final", "sin archivo", "")
     if blues_filas():
@@ -216,6 +216,14 @@ def entrega(carpeta):
             tot_mb += mb
             fila(mb < 95, f"Parte {p['parte']}", f"{mb:.1f} MB · {d / 60:.2f} min", "< 95 MB")
     fila(tot_d >= 21 * 60, "Suma de partes", f"{tot_d / 60:.2f} min · {tot_mb:.0f} MB", "≥ 21:00")
+    lista = Path(carpeta) / "partes.txt"                                      # audio realmente entregado: las partes unidas, decodificadas de AAC
+    if lista.exists():
+        r = subprocess.run(["ffmpeg", "-nostats", "-f", "concat", "-safe", "0", "-i", str(lista), "-vn", "-af", "ebur128=peak=true", "-f", "null", "-"],
+                           capture_output=True, text=True, cwd=str(carpeta)).stderr
+        m = re.search(r"Integrated loudness:\s+I:\s+(-?[\d.]+) LUFS.*?Loudness range:\s+LRA:\s+([\d.]+) LU.*?True peak:\s+Peak:\s+(-?[\d.]+) dBFS", r, re.S)
+        if m:
+            fila(abs(float(m.group(1)) - OBJ_LUFS) <= 0.7, "Audio ENTREGADO (6 partes unidas, AAC 128 k): sonoridad", f"{float(m.group(1)):.1f} LUFS (rango {float(m.group(2)):.1f} LU)", f"−{-OBJ_LUFS:g} ± 0,7 LUFS")
+            fila(float(m.group(3)) <= -1.0, "Audio ENTREGADO: pico real", f"{float(m.group(3)):.1f} dBTP", "≤ −1,0 dBTP")
 
 
 def escribir(ruta):
