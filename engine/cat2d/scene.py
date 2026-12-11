@@ -74,7 +74,7 @@ def _buildings(cv, tile_w, base_y, hmin, hmax, color, win_alpha, seed, win=(14, 
         h = float(rng.uniform(hmin, hmax))
         w = min(w, tile_w - x) if tile_w - x < 260 else w
         top = base_y - h
-        shade = D.mix(color, D.deep(0.85), 0.25)
+        shade = D.mix(color, D.DARKEST, 0.35)
         _rect(cv, x, top, w, h, color)
         _rect(cv, x + w * 0.62, top, w * 0.38, h, shade, 0.55)                                    # shade plane (the building's far face)
         if rng.random() < 0.5:                                                                      # setback tier
@@ -112,7 +112,7 @@ class Scene:
     def __init__(self, horizon=1010, ground=1330):
         self.hz, self.gy = horizon, ground
         c_far = D.mix(D.air(0.62), D.deep(0.55), 0.30)
-        c_mid = D.mix(D.air(0.75), D.deep(0.80), 0.55)
+        c_mid = D.mix(D.air(0.75), D.DARKEST, 0.55)
         # sky: the poster gradient, hot pink at the top to periwinkle at the horizon, with a faint orange glow low (not a sun)
         self.sky = self._sky(horizon)
         self.far = _strip(lambda cv: _buildings(cv, 2400, 640, 160, 420, c_far, 0.30, 11, win=(8, 12), width=(90, 200)), 2400, 700)
@@ -158,7 +158,7 @@ class Scene:
         hz, gy = self.hz, self.gy
         # far pavement/street band, then the sidewalk where the cat walks
         _grad_rect(cv, 0, hz, W, gy - hz + 80, D.mix(D.air(0.70), D.deep(0.6), 0.3), D.mix(D.air(0.62), D.deep(0.85), 0.5))
-        _grad_rect(cv, 0, gy - 26, W, H - gy + 26, D.mix(D.air(0.55), D.deep(0.9), 0.40), D.deep(0.97))
+        _grad_rect(cv, 0, gy - 26, W, H - gy + 26, D.mix(D.air(0.6), D.DARKEST, 0.62), D.mix(D.deep(1.0), D.DARKEST, 0.8))
         _rect(cv, 0, gy - 30, W, 8, D.light_of(D.air(0.6), 0.8), 0.55)                                 # curb light edge
         # pink reflection sheen under the skyline
         _grad_rect(cv, 0, hz, W, 120, D.air(0.12), D.air(0.45), 0.35, 0.0)

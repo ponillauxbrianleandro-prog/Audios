@@ -1,0 +1,143 @@
+{
+ "clumps": {
+  "max_per_frame": 21,
+  "limit": 48,
+  "invalid_polygons": 0,
+  "non_simple": 0,
+  "min_area_frac_of_frame": 0.00314,
+  "fixed_z_order_per_shot": true,
+  "z_order_variants": {
+   "shot1_bust": 1,
+   "shot2_side": 1,
+   "shot3_side": 1,
+   "shot4_bust": 1
+  },
+  "max_vertex_motion_px_per_frame": 8.12,
+  "p99_vertex_motion_px_per_frame": 6.2,
+  "motion_limit": 14.0,
+  "passed": true
+ },
+ "palette": {
+  "min_fraction_in_poster_palette": 1.0,
+  "mean_fraction": 1.0,
+  "tol_dE_oklab": 0.08,
+  "need": 0.95,
+  "max_foreign_hue": 0.0,
+  "passed": true
+ },
+ "face": {
+  "eye_to_nose_over_head_len": 0.269,
+  "recipe": 0.227,
+  "within_band": true,
+  "nose_width_over_head_len": 0.071,
+  "nose_limit": 0.1,
+  "head_solidity": 1.0,
+  "head_solidity_min": 0.9,
+  "note": "eye is drawn larger than Albion's mount eye on purpose (owner's sketch: big dark eyes); nose is small, dark violet, never a bump",
+  "passed": true
+ },
+ "foot_slip": {
+  "max_px_per_frame": 0.39,
+  "p95": 0.16,
+  "limit": 3.0,
+  "passed": true,
+  "samples": 388
+ },
+ "life": {
+  "blink_peak_hero": 0.98,
+  "passed": true
+ },
+ "structure": {
+  "ours": {
+   "cat_area_px": 242585,
+   "planes_total": 66,
+   "planes_big": 27,
+   "big_plane_area_frac_median": 0.0182,
+   "big_plane_area_frac_p10_p90": [
+    0.0135,
+    0.0271
+   ],
+   "plane_vertices_median": 8.0,
+   "plane_vertices_p10_p90": [
+    6.0,
+    11.0
+   ],
+   "step_L_median": 0.0943,
+   "step_L_p25_p75": [
+    0.0404,
+    0.2152
+   ],
+   "crease_angle_deg_p10_p50_p90": [
+    9.4,
+    78.7,
+    145.9
+   ],
+   "note": "planes = felzenszwalb regions of the bilateral-smoothed Lab cat (rider excluded); area_frac relative to the cat; L is OKLab lightness"
+  },
+  "albion": {
+   "cat_area_px": 285357,
+   "planes_total": 54,
+   "planes_big": 27,
+   "big_plane_area_frac_median": 0.0192,
+   "big_plane_area_frac_p10_p90": [
+    0.0124,
+    0.0374
+   ],
+   "plane_vertices_median": 10.0,
+   "plane_vertices_p10_p90": [
+    6.0,
+    12.0
+   ],
+   "step_L_median": 0.0976,
+   "step_L_p25_p75": [
+    0.059,
+    0.1356
+   ],
+   "crease_angle_deg_p10_p50_p90": [
+    20.9,
+    82.7,
+    135.4
+   ],
+   "note": "planes = felzenszwalb regions of the bilateral-smoothed Lab cat (rider excluded); area_frac relative to the cat; L is OKLab lightness"
+  },
+  "bands": {
+   "planes_big": {
+    "ours": 27,
+    "albion": 27,
+    "within_x0_5_to_x2": true
+   },
+   "big_plane_area_frac_median": {
+    "ours": 0.0182,
+    "albion": 0.0192,
+    "within_x0_5_to_x2": true
+   },
+   "plane_vertices_median": {
+    "ours": 8.0,
+    "albion": 10.0,
+    "within_x0_5_to_x2": true
+   },
+   "step_L_median": {
+    "ours": 0.0943,
+    "albion": 0.0976,
+    "within_x0_5_to_x2": true
+   }
+  },
+  "passed": true
+ },
+ "ffprobe": {
+  "codec_name": "h264",
+  "width": 1080,
+  "height": 1920,
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "nb_read_frames": "672",
+  "audio_streams": "none",
+  "passed": true
+ },
+ "flicker": {
+  "mean_abs_diff_median": 1.432,
+  "max_outside_cuts": 6.367,
+  "limit": 9.0,
+  "passed": true
+ }
+}

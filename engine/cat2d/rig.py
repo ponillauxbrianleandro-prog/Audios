@@ -144,5 +144,5 @@ def pose(t, gait: Gait | None = None, n_sway=24, moving=1.0, blink_times=(1.3, 3
     p.tail = np.array(pts)
     # --- clump sway: travelling lag along the body, bounded
     k = np.arange(n_sway)
-    p.sway = np.clip((0.05 * m + 0.012) * np.sin(TAU * (2 * cyc if m > 0.1 else t / 2.0) - 0.55 * k) + 0.012 * np.sin(TAU * t / 3.0 + k), -SWAY_MAX, SWAY_MAX)
+    p.sway = np.clip((0.035 * m + 0.012) * np.sin(TAU * (cyc if m > 0.1 else t / 2.0) - 0.55 * k) + 0.012 * np.sin(TAU * t / 3.0 + k), -SWAY_MAX, SWAY_MAX)
     return p

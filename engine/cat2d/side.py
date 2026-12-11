@@ -252,20 +252,20 @@ def finish(cv, items, strength=1.0):
     pt = skia.Paint(AntiAlias=True)
     pt.setBlendMode(skia.BlendMode.kSrcATop)
     a, b = skia.Point(x0 + 0.35 * (x1 - x0), y0), skia.Point(x1, y1)
-    c0, c1 = skia.Color4f(*D.deep(0.9), 0.0), skia.Color4f(*D.deep(0.95), 0.20 * strength)
+    c0, c1 = skia.Color4f(*D.DARKEST, 0.0), skia.Color4f(*D.DARKEST, 0.40 * strength)
     pt.setShader(skia.GradientShader.MakeLinear([a, b], [c0, c1], [0.0, 1.0], skia.TileMode.kClamp))
     cv.cv.drawRect(skia.Rect(x0 - 5, y0 - 5, x1 + 5, y1 + 5), pt)
     rim = sil.difference(affinity.translate(sil, 7, 10))
     cv.fill(rim, D.light_of(D.PALE, 0.5), alpha=0.60 * strength, blend=skia.BlendMode.kSrcATop)
     under = sil.difference(affinity.translate(sil, 0, -40))
-    cv.fill(under, D.deep(0.9), alpha=0.20 * strength, blend=skia.BlendMode.kSrcATop)
+    cv.fill(under, D.DARKEST, alpha=0.42 * strength, blend=skia.BlendMode.kSrcATop)
 
 
 def draw_all(cv, items):
     for it in items:
         k = it["kind"]
         if k == "ground":
-            cv.ellipse(it["cx"], it["cy"], it["rx"], it["ry"], D.deep(0.9), alpha=0.32)
+            cv.ellipse(it["cx"], it["cy"], it["rx"], it["ry"], D.DARKEST, alpha=0.42)
         elif k == "part":
             draw_part(cv, it)
         elif k == "facet":

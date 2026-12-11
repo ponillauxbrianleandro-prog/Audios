@@ -54,11 +54,10 @@ def make(root, angle, length, width, teeth=5, bend=0.12, flip=None, base=(1, 1, 
         bot.append((s - gap * 0.55, depth * (1.0 - tooth_depth * 2.2)))   # notch between this tooth and the next one (sawtooth: tips lead to the tip)
     bot = bot[:-1]
     bot.append((0.10, 0.20 * W))
-    bot.append((0.0, 0.0))
     bot_s = np.array([b[0] for b in bot])
     bot_v = np.array([b[1] for b in bot])
     ridge_s = np.array([0.0, 0.3, 0.6, 0.85, 1.0])
-    ridge_v = np.array([0.02, -0.12, -0.10, -0.05, 0.0]) * W
+    ridge_v = np.array([0.0, -0.12, -0.10, -0.05, 0.0]) * W
 
     def to_xy(s, v):
         u = s * L
@@ -84,7 +83,7 @@ def draw(cv: D.Canvas, c: Clump, shade_amt=1.0):
     sh = D.shade_of(base, shade_amt)
     li = D.light_of(base, 1.0)
     # 1) shadow ADDED on whatever lies under the clump: same outline shifted down-right, in the poster's indigo, translucent
-    cv.fill(c.outline + np.array(c.shadow_off), D.deep(0.95), alpha=0.30)
+    cv.fill(c.outline + np.array(c.shadow_off), D.DARKEST, alpha=0.38)
     # 2) shade plane (lower facet with the toothed border): shade -> deeper toward the border
     cv.fill(c.lower, sh, D.shade_of(sh, 0.8), angle=90)
     # 3) lit facet: base -> light

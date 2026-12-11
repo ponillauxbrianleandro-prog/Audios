@@ -48,7 +48,7 @@ def lightness(c, dL):
 
 def shade_of(c, amt=1.0):
     """Cool shadow of a colour: slides toward the poster's violet/indigo (never black) and darkens."""
-    return mix(lightness(c, -0.12 * amt), PAL_DEEP_VIOLET, 0.35 * amt)
+    return mix(lightness(c, -0.16 * amt), PAL_DEEP_VIOLET, 0.42 * amt)
 
 
 def light_of(c, amt=1.0):
@@ -56,7 +56,11 @@ def light_of(c, amt=1.0):
     return mix(lightness(c, 0.06 * amt), PALE, 0.30 * amt)
 
 
-PAL_DEEP_VIOLET = deep(0.75)
+PAL_DEEP_VIOLET = None  # set below (needs mix)
+
+
+DARKEST = mix(deep(0.9), PALM, 0.55)          # the poster's own darkest value (palm silhouettes): core shadows, contact shadows, city silhouettes
+PAL_DEEP_VIOLET = mix(deep(0.8), DARKEST, 0.50)
 
 
 # ----------------------------------------------------------------------------- geometry

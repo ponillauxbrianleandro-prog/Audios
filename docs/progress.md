@@ -95,3 +95,11 @@ cd episodios/ep004-gato-albion-limpio && python build.py render 1.0 --workers 4 
 bash tools/bootstrap.sh all && source tools/env.sh && make -C tools
 cd episodios/ep003-gato-albion && python build.py render 1.0 --workers 4 && python build.py assemble 1.0 && python gates.py ../../cache/ep003/frames/q1.0 1.0
 ```
+
+## Round 5 — ep006 (2D cat, Albion way, poster colours) — verified
+- Engine: `engine/cat2d/` (skia vector art, no 3D mesh): `clumps.py` leaf-shaped folded-shard clumps (all polygons valid, 0/2916 stress variants invalid), `side.py` profile cat built from a `rig.Pose`, `bust.py` front bust (owner's sketch), `scene.py` poster city with parallax, `rig.py` deterministic gait / tail wave / bounded clump sway (<= 0.10 of length).
+- Render engine decided by `tools/bench_render.py` (`docs/showcase/ep006_bench.json`): skia. Blender GP fills fail headless in 5.3.1, Cycles works but was not needed; Blender is NOT in the render path.
+- Video: `episodios/ep006-gato-albion-2d/final.mp4` (1080x1920, 30 fps, 672 frames, silent, h264). Render of all frames: ~60 s on 4 cores.
+- Gates (`episodios/ep006-gato-albion-2d/gates.json`): clumps 21 <= 48, 0 invalid, fixed z-order per shot, max clump deformation 8.1 px/frame (limit 14); palette 100 % of cat pixels within dE 0.08 of the poster family, 0 foreign hue; face eye-to-nose 0.269 (Albion 0.227), nose 0.071 of head length, head solidity 1.0; foot slip <= 0.39 px/frame; plane statistics vs Albion (felzenszwalb): 27 vs 27 big planes, median area 1.82 % vs 1.92 %, vertices 8 vs 10, step L 0.094 vs 0.098; ffprobe OK; flicker max 6.4 outside cuts.
+- imgcmp scoreboard (luminance only, cat in context vs Albion image, `docs/showcase/ep006_imgcmp.json`): ep006 beats ep005 on 6/9 (LPIPS, DISTS, GMSD, Gram, phash, MS-SSIM edges); loses emd_color, emd_L, CLIP. Plan target was >= 7/9: NOT met. Silhouette IoU against the Albion pose was not measured (poses differ; no reference-pose render).
+- Known limits: profile body is slimmer/less chunky than Albion's; clumps have 3-4 teeth (Albion 5-7); the poster palette itself is pastel (L 0.53-0.66) so deeper darks come only from the poster's palm-silhouette value (`D.DARKEST`); DreamSim blocked (n/a); big turns are avoided (cuts between profile and front views).
