@@ -69,7 +69,15 @@ def main():
         if a.mitad:
             img = cv2.resize(img, (960, 540), interpolation=cv2.INTER_AREA)
         cv2.imwrite(str(f), img[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 92])
-        print("plano %d (%s/%s/%s) %.0f s" % (i, pl["bioma"], pl["accion"], pl["modo"], time.time() - t0), flush=True)
+        try:                                                  # máscara del animal (de la última escena 3D dibujada) para medir el contraste entre partes
+            m = getattr(P, "_E3", None)
+            m = None if m is None else m.mask_animal
+            if m is not None and float(m.max()) > 0.5 and pl["modo"] == "paisaje":
+                mm = cv2.resize((m > 0.95).astype("uint8") * 255, (960, 540), interpolation=cv2.INTER_NEAREST)
+                cv2.imwrite(str(out / ("m_%04d.png" % i)), mm)
+        except Exception as ex:                               # pragma: no cover
+            print("sin máscara:", ex)
+        print("plano %d (%s/%s/%s) %.0f s  foco %.1f m" % (i, pl["bioma"], pl["accion"], pl["modo"], time.time() - t0, getattr(getattr(P, "_E3", None), "zf_ult", -1.0)), flush=True)
     (out / "planos.json").write_text(json.dumps(ids))
 
 

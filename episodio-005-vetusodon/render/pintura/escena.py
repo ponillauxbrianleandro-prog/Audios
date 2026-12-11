@@ -15,6 +15,11 @@ from . import raster as R
 from . import flora, mundo
 from .mundo import world, biomes
 
+TINT_J1 = 0.10                   # variación de luminosidad por planta (antes 0,07 → 0,05 de matiz)
+TINT_J2 = 0.08
+RAYOS = 0.26                     # intensidad máxima de los rayos de luz entre troncos (0 = apagado)
+FOG_MIN = 1.5                    # niebla mínima (algunos biomas tenían 1,0 = casi nada)
+FOG_ESC = 190.0                  # metros de «e-pliegue» de la niebla (antes 380: casi nada se veía velado a 10–60 m)
 BORDES = np.array([0.05, 0.25, 0.45, 0.7, 1.0, 1.4, 1.9, 2.6, 3.6, 5.0, 7.0, 9.8, 13.5, 19.0, 27.0, 38.0, 54.0, 77.0, 110.0, 160.0, 250.0, 400.0], np.float64)
 
 
@@ -50,6 +55,8 @@ class Escena:
         self.k = W / 1920.0
         self._kcache = {}
         self.t_perf = {}
+        self.mask_animal = np.zeros((H, W), np.float32)
+        self._alto_ie = np.array([flora.ALTURA[n] for n in flora.ESPECIES], np.float64)
 
     # ------------------------------------------------------------------ plantas
     def _kinds(self, S):
@@ -112,7 +119,7 @@ class Escena:
         kl = W / 1280.0
         lod = np.where(hp >= 210 * kl, 0, np.where(hp >= 80 * kl, 1, np.where(hp >= 26 * kl, 2, 3)))
         kk = S["kind"][idx]
-        tint = tint_k[kk] * np.asarray(ptint, np.float32) * (0.93 + 0.07 * S["jit"][idx][:, :1]) * (1 + 0.05 * S["jit"][idx])
+        tint = tint_k[kk] * np.asarray(ptint, np.float32) * (1.0 - TINT_J1 + TINT_J1 * S["jit"][idx][:, :1]) * (1 + TINT_J2 * S["jit"][idx])
         sh = np.where(hp > 14, np.where(alt_k[kk] > 2.0, 0.55, 0.30), 0.0)
         inst = np.zeros((len(idx), 15), np.float64)
         inst[:, 0], inst[:, 1], inst[:, 2], inst[:, 3] = X[idx], Z[idx], S["yaw"][idx], S["sc"][idx]
@@ -222,6 +229,11 @@ class Escena:
         if npush:
             push[:npush] = empujes[:npush]
         fogc = world.FOG_COL
+        # la niebla nueva (más fuerte) solo en planos con el foco lejos: en primeros planos (macro) el fondo es una mancha desenfocada y una copa lejana velada se vería como un borrón claro
+        kfog = float(np.clip((zf - 0.6) / 0.8, 0.0, 1.0))
+        esc_e = 380.0 + (FOG_ESC - 380.0) * kfog
+        fog_e = fogd + (max(fogd, FOG_MIN) - fogd) * kfog
+        self.zf_ult = float(zf)
         # banda de cada instancia
         bi = np.searchsorted(BORDES, z, side="right") - 1 if len(z) else np.zeros(0, int)
         # objetos extra (animales): cada uno ocupa su propia banda (z, dibujar(layer))
@@ -250,6 +262,7 @@ class Escena:
             if prev < len(sel):
                 orden.append(("p", b, sel[prev], sel[-1] + 1))
         capa = self.capa
+        self.mask_animal = np.zeros((H, W), np.float32)
         for item in orden:
             capa[:] = 0
             if item[0] == "p":
@@ -259,7 +272,8 @@ class Escena:
             else:
                 _, b, a, zb = item
                 a["dibujar"](capa, camv, luz, viento, t)
-            f = float(1 - np.exp(-zb * fogd / 380.0))
+                self.mask_animal = np.maximum(self.mask_animal, capa[..., 3])      # para medir el contraste entre partes
+            f = float(min(0.90, 1 - np.exp(-zb * fog_e / esc_e)))          # perspectiva aérea: lo lejano se aclara y pierde contraste
             sig = float(_coc(cam, zb, zf, ap)) * 0.8
             if sig > 0.45:
                 capa_d = R.desenfoque(capa, sig)
@@ -267,5 +281,48 @@ class Escena:
                 capa_d = capa
             _componer_banda(acc, capa_d, 0, H, float(fogc[0]), float(fogc[1]), float(fogc[2]), f)
         t3 = time.time()
+        if len(inst) and RAYOS > 0.0:
+            ntall = float(np.sum(self._alto_ie[inst[:, 5].astype(int)] > 2.0))
+            if zf >= 2.0:                                      # en primeros planos muy cercanos (enfoque a < 2 m) no hay rayos: el fondo es puro desenfoque
+                self._rayos(acc, cam, RAYOS * min(1.0, ntall / 40.0))
         self.t_perf = dict(cielo=t1 - t0, suelo=t2 - t1, plantas=t3 - t2, n=len(inst))
         return np.ascontiguousarray(acc[..., :3])
+
+    def _rayos(self, acc, cam, fuerza):
+        """Rayos de luz entre los troncos: desenfoque radial (a 1/4 de resolución) de lo más brillante hacia la posición del sol en pantalla, sumado con el color del sol
+        solo donde NO hay cielo (el cielo no se «enciende»). Si el sol queda detrás de la cámara no hay rayos."""
+        if fuerza < 0.01:
+            return
+        W, H = self.W, self.H
+        P = np.asarray(cam.pos, np.float64) + world.SUN * 1000.0
+        su, sv, zc = cam.project(P)
+        su, sv, zc = float(su), float(sv), float(zc)
+        if zc < 1.0:
+            return
+        s4 = 4
+        w4, h4 = W // s4, H // s4
+        small = cv2.resize(acc[..., :3], (w4, h4), interpolation=cv2.INTER_AREA)
+        lum = small[..., 0] * 0.2126 + small[..., 1] * 0.7152 + small[..., 2] * 0.0722
+        src = np.clip((lum - 0.60) / 0.28, 0.0, 1.0) ** 2
+        cx, cy = su / s4, sv / s4
+        # el sol fuera de cuadro: se acota la distancia para que las muestras no se vayan lejísimos
+        dx, dy = cx - w4 / 2, cy - h4 / 2
+        dd = np.hypot(dx, dy)
+        lim = 3.0 * max(w4, h4)
+        if dd > lim:
+            cx, cy = w4 / 2 + dx * lim / dd, h4 / 2 + dy * lim / dd
+        ray = np.zeros_like(src)
+        wsum = 0.0
+        n = 26
+        for i in range(n):
+            tt = 0.60 * (i + 0.5) / n
+            M = np.array([[1.0 - tt, 0.0, cx * tt], [0.0, 1.0 - tt, cy * tt]], np.float64)
+            w = 0.93 ** i
+            ray += w * cv2.warpAffine(src, M, (w4, h4), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_CONSTANT, borderValue=0.0)
+            wsum += w
+        ray /= wsum
+        ray = cv2.GaussianBlur(ray, (0, 0), 1.2)
+        ray = cv2.resize(ray, (W, H), interpolation=cv2.INTER_LINEAR)
+        srcf = cv2.resize(src, (W, H), interpolation=cv2.INTER_LINEAR)
+        add = (ray * (1.0 - srcf) * fuerza)[..., None] * np.asarray(world.SUN_COL, np.float32)[None, None, :]
+        acc[..., :3] += add.astype(np.float32)

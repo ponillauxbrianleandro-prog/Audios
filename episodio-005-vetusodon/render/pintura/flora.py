@@ -237,11 +237,20 @@ def _tronco(b, rng, o, H, r0, r1, curva, nseg=6, col=(BARK, BARK2), ph=0.0):
     for k in range(nseg + 1):
         u = k / nseg
         pts.append(o + np.array([curva[0] * u * u * H, H * u, curva[1] * u * u * H], np.float32))
+    jl = 0.80 + 0.40 * rng.random()                              # cada árbol tiene su propia corteza: más clara u oscura, un poco más cálida o fría
+    jt = (1.0 + rng.normal(0.0, 0.07, 3)).astype(np.float32)
+    c_a = np.asarray(col[0], np.float32) * jl * jt
+    c_b = np.asarray(col[1], np.float32) * jl * jt
     for k in range(nseg):
         r_a = r0 + (r1 - r0) * k / nseg
         r_b = r0 + (r1 - r0) * (k + 1) / nseg
-        ca = np.asarray(col[0], np.float32) * (1 - k / nseg) + np.asarray(col[1], np.float32) * (k / nseg)           # color continuo a lo largo del tronco (sin bandas)
-        cb = np.asarray(col[0], np.float32) * (1 - (k + 1) / nseg) + np.asarray(col[1], np.float32) * ((k + 1) / nseg)
+        if k == 0:                                                # base ensanchada (raíces) y oscura (oclusión del suelo)
+            r_a *= 1.38
+            r_b *= 1.10
+        ca = c_a * (1 - k / nseg) + c_b * (k / nseg)             # color continuo a lo largo del tronco (sin bandas)
+        cb = c_a * (1 - (k + 1) / nseg) + c_b * ((k + 1) / nseg)
+        ca = ca * (0.74 + 0.26 * min(1.0, k / 2.0))
+        cb = cb * (0.74 + 0.26 * min(1.0, (k + 1) / 2.0))
         b.tallo(pts[k], r_a, pts[k + 1], r_b, 0.05 * k / nseg, 0.05 * (k + 1) / nseg, ph, ca, cb, 2)
     return pts
 
@@ -249,7 +258,7 @@ def _tronco(b, rng, o, H, r0, r1, curva, nseg=6, col=(BARK, BARK2), ph=0.0):
 def _tree(rng, d):
     b = _B()
     H = _u(rng, 5.0, 8.0)
-    curva = (rng.normal(0, 0.06), rng.normal(0, 0.06))
+    curva = (rng.normal(0, 0.10), rng.normal(0, 0.10))
     tr = _tronco(b, rng, np.zeros(3, np.float32), H, 0.13, 0.05, curva, 14)
     nb = max(4, int(round(int(rng.integers(8, 12)) * (0.45 + 0.55 * d))))
     for i in range(nb):
@@ -261,9 +270,9 @@ def _tree(rng, d):
         pts = _arco(p0, az, el, l, 0.25, 3)
         for k in range(3):
             b.tallo(pts[k], 0.035 * (1 - u * 0.5) * (1 - k / 3), pts[k + 1], 0.035 * (1 - u * 0.5) * (1 - (k + 1) / 3) + 0.004, 0.1 + 0.2 * k / 3, 0.1 + 0.2 * (k + 1) / 3, 0.0, BARK, BARK2, 1)
-        for tf in range(max(1, int(round(3 * d ** 0.5)))):
+        for tf in range(max(1, int(round(4 * d ** 0.5)))):
             cpos = _interp(pts, 0.55 + 0.45 * rng.random())
-            nl = max(3, int(round(int(rng.integers(12, 20)) * d)))
+            nl = max(3, int(round(int(rng.integers(15, 26)) * d)))
             for w in range(nl):
                 a = _u(rng, 0, 6.28)
                 el2 = _u(rng, -0.1, 1.0)
@@ -279,21 +288,21 @@ def _tree(rng, d):
 def _conifer(rng, d):
     b = _B()
     H = _u(rng, 7.5, 11.0)
-    tr = _tronco(b, rng, np.zeros(3, np.float32), H, 0.16, 0.03, (rng.normal(0, 0.03), rng.normal(0, 0.03)), 12)
-    nw = max(4, int(round(13 * (0.4 + 0.6 * d))))
+    tr = _tronco(b, rng, np.zeros(3, np.float32), H, 0.16, 0.03, (rng.normal(0, 0.05), rng.normal(0, 0.05)), 12)
+    nw = max(5, int(round(19 * (0.4 + 0.6 * d))))
     for w in range(nw):
-        u = 0.30 + 0.68 * w / nw
+        u = 0.26 + 0.72 * w / nw
         p0 = _interp(tr, u)
-        nb = 4 if d > 0.3 else 3
+        nb = 5 if d > 0.3 else 3
         for i in range(nb):
             az = w * 1.1 + 2 * np.pi * i / nb + rng.normal(0, 0.2)
-            l = (1.0 - 0.8 * (u - 0.3) / 0.7) * _u(rng, 1.6, 2.6)
+            l = (1.0 - 0.8 * (u - 0.26) / 0.72) * _u(rng, 1.6, 2.7)
             dirv = np.array([np.cos(az) * 0.95, -0.15 + 0.2 * rng.random(), np.sin(az) * 0.95], np.float32)
             dirv /= np.linalg.norm(dirv)
             S = np.cross(dirv, np.array([0, 1, 0], np.float32))
-            S = S / (np.linalg.norm(S) + 1e-6) * (0.17 * (0.6 + 0.4 * (1 - u)))
+            S = S / (np.linalg.norm(S) + 1e-6) * (0.21 * (0.6 + 0.4 * (1 - u)))
             b.hoja(p0, dirv * l, S, np.array([0, -0.18 * l, 0], np.float32), 0, 0.15, 0.4, _u(rng, 0, 6.28), 3 if d > 0.4 else 1,
-                   _verde(rng, (0.10, 0.24, 0.12)), _verde(rng, (0.30, 0.46, 0.20)), 0.95, 0)
+                   _verde(rng, (0.07, 0.18, 0.09)), _verde(rng, (0.30, 0.46, 0.20)), 0.95, 0)
     return b
 
 
@@ -736,14 +745,14 @@ def dibujar(fb, cam, luz, viento, push, npush, inst, tab, PR, t, tint_g):
                 c0r, c0g, c0b = PR[q, 12] * tr, PR[q, 13] * tg, PR[q, 14] * tb
                 c1r, c1g, c1b = PR[q, 15] * tr, PR[q, 16] * tg, PR[q, 17] * tb
                 kl = luz[7] + 0.55 * luz[6]
-                if max(r0, r1) > 2.2 and sty >= 1:                       # cilindro: cinta con degradé lateral (sin «píldoras» en las uniones)
+                if max(r0, r1) > 1.7 and sty >= 1:                       # cilindro: cinta con degradé lateral (sin «píldoras» en las uniones)
                     dxs, dys = us[1] - us[0], vs[1] - vs[0]
                     ln = np.sqrt(dxs * dxs + dys * dys) + 1e-6
                     nxs, nys = -dys / ln, dxs / ln
                     sgn = 1.0 if (nxs * luz[3] + nys * luz[4]) > 0 else -1.0       # lado de la luz en pantalla
                     # 4 posiciones a lo ancho: sombra (-1) · penumbra (-0.35) · luz (+0.45) · borde (+1)
                     ps = (-1.0, -0.35, 0.45, 1.0)
-                    ks = (0.60, 0.95, 1.20, 0.88)
+                    ks = (0.50, 0.92, 1.28, 0.84)
                     for j in range(3):
                         a0, a1 = ps[j] * sgn, ps[j + 1] * sgn
                         k0_, k1_ = ks[j], ks[j + 1]
@@ -768,7 +777,7 @@ def dibujar(fb, cam, luz, viento, push, npush, inst, tab, PR, t, tint_g):
                     # corteza: surcos oscuros y crestas claras (más con más ancho en pantalla), tramos de largo variable
                     h0 = (q * 2654435761) % 1000 / 1000.0
                     h1 = (q * 40503 + 17) % 1000 / 1000.0
-                    nv = int(min(14.0, 2.0 + max(r0, r1) / 7.0))
+                    nv = int(min(16.0, 3.0 + max(r0, r1) / 4.0))
                     for vv in range(nv):
                         hh = ((h0 * 977.0 + vv * 0.6180339 * 1000.0 + h1 * 311.0) % 1000.0) / 1000.0
                         hl = ((h1 * 733.0 + vv * 0.7548776 * 1000.0) % 1000.0) / 1000.0
@@ -793,6 +802,15 @@ def dibujar(fb, cam, luz, viento, push, npush, inst, tab, PR, t, tint_g):
                                 ar = 0.30
                             wpx = 0.5 + 0.22 * hh * min(3.0, max(r0, r1) / 10.0)
                             R.capsula(fb, xa0, ya0, wpx, xa1, ya1, wpx * 0.7, c0r * kl * kk, c0g * kl * kk, c0b * kl * kk, c1r * kl * kk, c1g * kl * kk, c1b * kl * kk, ar * al)
+                elif sty >= 1 and max(r0, r1) > 0.8:
+                    # tronco fino: dos tonos (lado en sombra + hebra clara del lado de la luz) para que no sea una raya plana
+                    dxs, dys = us[1] - us[0], vs[1] - vs[0]
+                    ln = np.sqrt(dxs * dxs + dys * dys) + 1e-6
+                    nxs, nys = -dys / ln, dxs / ln
+                    sgn = 1.0 if (nxs * luz[3] + nys * luz[4]) > 0 else -1.0
+                    R.capsula(fb, us[0], vs[0], r0, us[1], vs[1], r1, c0r * kl * 0.78, c0g * kl * 0.78, c0b * kl * 0.78, c1r * kl * 0.78, c1g * kl * 0.78, c1b * kl * 0.78, al)
+                    R.capsula(fb, us[0] + nxs * sgn * r0 * 0.40, vs[0] + nys * sgn * r0 * 0.40, r0 * 0.58, us[1] + nxs * sgn * r1 * 0.40, vs[1] + nys * sgn * r1 * 0.40, r1 * 0.58,
+                              c0r * kl * 1.24, c0g * kl * 1.24, c0b * kl * 1.24, c1r * kl * 1.24, c1g * kl * 1.24, c1b * kl * 1.24, al * 0.92)
                 else:
                     R.capsula(fb, us[0], vs[0], r0, us[1], vs[1], r1, c0r * kl, c0g * kl, c0b * kl, c1r * kl, c1g * kl, c1b * kl, al)
             else:

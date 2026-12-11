@@ -123,8 +123,8 @@ class Especie:
         self.paso_largo = 0.17 * e
         # color por región (se pasa por color_script al final)
         self.col = dict(lomo=(0.40, 0.29, 0.19), flanco=(0.55, 0.42, 0.30), vientre=(0.82, 0.72, 0.54), cuello=(0.64, 0.32, 0.17),
-                        cara=(0.88, 0.80, 0.66), antifaz=(0.20, 0.14, 0.11), hocico=(0.86, 0.76, 0.62), pata=(0.30, 0.22, 0.16),
-                        pata_in=(0.46, 0.36, 0.27), cola=(0.40, 0.29, 0.19), anillo=(0.86, 0.77, 0.58), garra=(0.22, 0.16, 0.12),
+                        cara=(0.88, 0.80, 0.66), antifaz=(0.20, 0.14, 0.11), hocico=(0.86, 0.76, 0.62), pata=(0.41, 0.31, 0.23),
+                        pata_in=(0.55, 0.44, 0.34), cola=(0.40, 0.29, 0.19), anillo=(0.86, 0.77, 0.58), garra=(0.22, 0.16, 0.12),
                         nariz=(0.14, 0.09, 0.08), ojo=(0.05, 0.04, 0.04), colmillo=(0.93, 0.88, 0.72))
         self.pelo_largo = dict(espina=0.016, cuello=0.030, cabeza=0.007, cola=0.015, pata=0.009, mandibula=0.006)
         self.pelo_dens = 10.0                   # hebras por cm² (≈ 15000 / m²)
@@ -170,7 +170,7 @@ def _vert(C, U, Lf, A, Bw, k, phi):
 
 
 @njit(cache=True, fastmath=True)
-def malla(fb, cam, luz, C, T, U, Lf, A, Bw, col, alfa):
+def malla(fb, cam, luz, C, T, U, Lf, A, Bw, col, alfa, tapas, kcap):
     """Subpelo del tubo: triángulos Gouraud de las caras visibles + contorno suave en la silueta. col[M, NR, 3] = color por vértice."""
     M, NR = col.shape[0], col.shape[1]
     # proyecciones y normales de cada vértice
@@ -231,6 +231,8 @@ def malla(fb, cam, luz, C, T, U, Lf, A, Bw, col, alfa):
                   c01[0] * k01, c01[1] * k01, c01[2] * k01, c11[0] * k11, c11[1] * k11, c11[2] * k11, c10[0] * k10, c10[1] * k10, c10[2] * k10, alfa, 0)
     # tapas en los extremos del tubo (solo si miran a la cámara): evitan el «vaso» abierto en cabeza, muñones y puntas
     for end in range(2):
+        if (tapas >> end) & 1 == 0:
+            continue
         k = 0 if end == 0 else M - 1
         sg = -1.0 if end == 0 else 1.0
         vx, vy, vz = cam[0] - C[k, 0], cam[1] - C[k, 1], cam[2] - C[k, 2]
@@ -245,15 +247,14 @@ def malla(fb, cam, luz, C, T, U, Lf, A, Bw, col, alfa):
         cy = cam[7] - cam[5] * ry / zc
         nd = sg * (T[k, 0] * luz[0] + T[k, 1] * luz[1] + T[k, 2] * luz[2])
         dif = nd if nd > 0.0 else 0.0
-        kc = (luz[7] + luz[6] * (0.5 * dif + 0.25)) * 0.85
         mr = 0.0
         mg = 0.0
         mb = 0.0
-        for j in range(NR):
-            mr += col[k, j, 0]
-            mg += col[k, j, 1]
-            mb += col[k, j, 2]
-        mr, mg, mb = mr / NR * kc * 0.55, mg / NR * kc * 0.55, mb / NR * kc * 0.55         # tapa en sombra (nuca/muñón): oscura, no un «disco» pálido
+        for j in range(NR):                                   # la tapa toma el tono YA iluminado del último anillo del tubo (sin disco pálido ni agujero negro)
+            mr += col[k, j, 0] * Kc[k, j]
+            mg += col[k, j, 1] * Kc[k, j]
+            mb += col[k, j, 2] * Kc[k, j]
+        mr, mg, mb = mr / NR * kcap, mg / NR * kcap, mb / NR * kcap
         for j in range(NR):
             j2 = (j + 1) % NR
             if ok[k, j] and ok[k, j2]:
@@ -363,6 +364,11 @@ def color_region(esp, nombre, sn, phi, rng=None):
 
 
 # ------------------------------------------------------------------------------------------------ animal
+KCAP_PIE = 0.55      # brillo de la tapa de la punta de las zarpas
+TAPA_INICIO = True   # tapas también en el arranque de cada tubo (sin ellas, el tubo abierto deja ver lo de atrás: «huevos» claros en las caderas)
+HALO = 0.34          # opacidad del borde oscuro entre partes del animal (0 = apagado)
+
+
 class Parte:
     pass
 
@@ -594,6 +600,8 @@ class Animal:
             if nombre.startswith("pie"):
                 nombre_col = "pata"
             col = color_region(e, nombre_col, sn, phi)
+            fpie = 0.70 if nombre.startswith("pie") else 1.0                   # las zarpas más oscuras que la pata (como en el dibujo de referencia); si no, se leían como «huevos» claros
+            col = col * fpie
             jit = 0.86 + 0.28 * rng.random((n, 1))
             col = col * jit
             col = np.where(guard[:, None], col * 0.78, col)
@@ -608,7 +616,8 @@ class Animal:
             # color de subpelo (malla): mismo mapa, más oscuro
             sj = np.linspace(0, 1, M)[:, None] * np.ones((1, NR))
             pj = np.ones((M, 1)) * (2 * np.pi * np.arange(NR) / NR)[None, :]
-            P.colvert = np.ascontiguousarray(np.clip(color_region(e, nombre_col, sj, pj) * 0.66, 0, 1), np.float64)
+            P.colvert = np.ascontiguousarray(np.clip(color_region(e, nombre_col, sj, pj) * (0.88 if tipo == "pata" else 0.66) * fpie, 0, 1), np.float64)         # piel de patas más clara: con poco pelo a la vista se leía como un «agujero negro»
+            P.colhalo = np.ascontiguousarray(P.colvert * 0.30, np.float64)          # contorno oscuro suave de la parte (oclusión entre partes)
             P.area_cm2 = area_cm2
             self.partes[nombre] = P
             total += n
@@ -673,11 +682,23 @@ class Animal:
     def dibujar(self, fb, camv, luz, viento, t):
         e = self.esp
         d = self.d
-        # orden de pintor de las partes por distancia a la cámara
+        # orden de pintor de las partes por distancia a la cámara; cada pie va justo después de su pata (si no, a veces queda debajo de ella)
         def zc(nombre):
             C = d[nombre]["C"].mean(0)
             return (C[0] - camv[0]) * camv[4] + (C[2] - camv[2]) * camv[3]
-        orden = sorted(self.partes.keys(), key=lambda n: -zc(n))
+        zcen = zc("espina")
+        pata_de = {"pie0": "pata_di", "pie1": "pata_dd", "pie2": "pata_ti", "pie3": "pata_td"}
+        clave = {n: (zc(pata_de[n]) - 1e-3 if n in pata_de else zc(n)) for n in self.partes}
+        orden = sorted(self.partes.keys(), key=lambda n: -clave[n])
+        # tono por profundidad: las patas del lado lejano van más oscuras (en sombra) y las cercanas un poco más claras → se distinguen del cuerpo
+        un = 0.07 * e.e
+        tono = {}
+        for n in self.partes:
+            if n.startswith("pata_") or n.startswith("pie"):
+                rel = (clave[n] - zcen) / un
+                tono[n] = 1.0 - 0.24 * float(np.clip(rel, 0.0, 1.0)) + 0.12 * float(np.clip(-rel, 0.0, 1.0))
+            else:
+                tono[n] = 1.0
         # distancia → densidad de hebras mostradas
         zA = max(0.25, self.z_cam(camv))
         pxcm = 0.01 * camv[5] / zA                    # px por cm en el animal
@@ -694,8 +715,13 @@ class Animal:
         for nombre in orden:
             P = self.partes[nombre]
             C, T, U, L, A, B = self._cuerpo(nombre)
-            malla(fb, camv, luz, C, T, U, L, A, B, P.colvert, 1.0)
-            PL.dibujar_pelos(fb, camv, luz, P.P, P.N, P.Tg, P.O, P.par[:, 4], P.rcol, P.rrad, P.par, P.dloc, erect, paso, esc_r, 0.92, copias)
+            kt = tono[nombre]
+            tp = 3 if (nombre == "espina" or TAPA_INICIO) else 2
+            if HALO > 0.0:                                     # borde oscuro suave alrededor de la parte: separa patas, cabeza y cuerpo cuando se superponen
+                ah = HALO * (0.55 if nombre == "espina" else 1.0)
+                malla(fb, camv, luz, C, T, U, L, A * 1.10 + 0.004 * e.e, B * 1.10 + 0.004 * e.e, P.colhalo * kt, ah, 0, 0.55)
+            malla(fb, camv, luz, C, T, U, L, A, B, P.colvert if kt == 1.0 else np.ascontiguousarray(P.colvert * kt), 1.0, tp, (0.62 if nombre in ("espina", "cola", "cabeza", "mandibula") else (KCAP_PIE if nombre.startswith("pie") else 0.80)))
+            PL.dibujar_pelos(fb, camv, luz, P.P, P.N, P.Tg, P.O, P.par[:, 4], P.rcol if kt == 1.0 else np.ascontiguousarray(P.rcol * kt), P.rrad, P.par, P.dloc, erect, paso, esc_r, 0.92, copias)
             if nombre == "cabeza":
                 self._cara(fb, camv, luz, t, viento)
             if nombre.startswith("pie"):
@@ -767,7 +793,7 @@ class Animal:
         k = e.e
         side = np.cross(np.array([0.0, 1.0, 0.0]), fd)
         tip = pie["C"][-1]
-        cp = e.col["pata"]
+        cp = tuple(0.74 * c for c in e.col["pata"])                # dedos más oscuros que la pata (con el color nuevo de la pata se veían como «píldoras» claras en los primeros planos)
         cg = e.col["garra"]
         for j in range(5):
             off = (j - 2) * 0.0125 * k

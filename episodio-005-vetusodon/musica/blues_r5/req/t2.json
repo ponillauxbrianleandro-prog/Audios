@@ -1,0 +1,17 @@
+{
+ "synth_model": "acestep-v15-turbo-Q8_0.gguf",
+ "caption": "Slow 12-bar blues shuffle in A, relaxed 12/8 groove, warm clean electric guitar playing gentle blues licks with bends, upright bass walking line, brushed drums, soft hammond organ pads, mellow harmonica phrases, instrumental, warm analog sound, intimate late-night mood, no vocals",
+ "lyrics": "[Instrumental]",
+ "bpm": 72,
+ "duration": 30,
+ "keyscale": "A minor",
+ "timesignature": "4",
+ "vocal_language": "unknown",
+ "inference_steps": 8,
+ "guidance_scale": 1.0,
+ "shift": 3.0,
+ "seed": 7,
+ "output_format": "wav16",
+ "lm_model": "acestep-5Hz-lm-1.7B-Q8_0.gguf",
+ "use_cot_caption": false
+}

@@ -1,0 +1,22 @@
+{
+  "caption": "Slow 12-bar blues shuffle in A, relaxed 12/8 groove, warm clean electric guitar playing gentle blues licks with bends, upright bass walking line, brushed drums, soft hammond organ pads, mellow harmonica phrases, instrumental, warm analog sound, intimate late-night mood, no vocals",
+  "seed": 7,
+  "lyrics": "[Instrumental]",
+  "audio_codes": "5074,7552,7552,51704,13812,13379,52098,24018,54722,57916,5634,2666,5226,63939,3010,17866,5056,36801,23937,34112,24009,8131,13322,27664,20667,25409,7191,26686,23765,21251,37658,62467,28712,52010,962,11233,11137,10689,24000,10180,8162,12738,28665,11210,6114,8681,12754,8146,12771,10186,35810,12737,53697,1465,53241,11201,8685,17346,11257,11218,13249,36816,38337,7445,38456,46593,33320,38916,26181,63782,26678,23639,60934,40252,16285,4875,24931,23954,1476,63920,26617,15796,62956,13770,3,646,25060,14882,4622,39468,18637,15302,10948,5060,24420,7635,12034,35777,908,11141,33292,18511,12151,36864,12162,15290,8633,7673,11261,11242,8129,60402,12778,17913,36337,12281,60921,12738,21418,12793,30201,24035,6139,12777,10746,7668,10747,11249,10746,28154,12258,17898,25594,10226,17247,23063,44072,58947,26735,21560,5672,51304,38040,4484,52201,9089,30303,37127,35855,35847",
+  "bpm": 72,
+  "duration": 30.0,
+  "keyscale": "A minor",
+  "timesignature": "4",
+  "vocal_language": "unknown",
+  "lm_seed": 2600929428,
+  "use_cot_caption": false,
+  "inference_steps": 8,
+  "guidance_scale": 1.0,
+  "shift": 3.0,
+  "solver": "euler",
+  "lm_mode": "generate",
+  "output_format": "wav16",
+  "task_type": "text2music",
+  "synth_model": "acestep-v15-turbo-Q8_0.gguf",
+  "lm_model": "acestep-5Hz-lm-1.7B-Q8_0.gguf"
+}

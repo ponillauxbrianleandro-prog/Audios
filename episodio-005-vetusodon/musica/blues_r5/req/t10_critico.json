@@ -1,0 +1,49 @@
+{
+ "archivo": "musica/blues_r5/req/t10.wav",
+ "seg": 30.0,
+ "pulso": {
+  "bpm": 73.17073170731705,
+  "regularidad": 0.041458090301856466,
+  "pulsos_estables": 1.0,
+  "tiene_compas_4": 1.0,
+  "n_pulsos": 36
+ },
+ "etiquetas_top": {
+  "Music": 0.6281153559684753,
+  "Electric piano": 0.28877168893814087,
+  "Keyboard (musical)": 0.2761947810649872,
+  "Piano": 0.24682621657848358,
+  "Musical instrument": 0.1884339600801468,
+  "Synthesizer": 0.09216368198394775,
+  "Organ": 0.08682158589363098,
+  "New-age music": 0.08139417320489883
+ },
+ "etiquetas_clave": {
+  "Accordion": 0.0007743650930933654,
+  "Music": 0.6281153559684753,
+  "Musical instrument": 0.1884339600801468,
+  "Plucked string instrument": 0.010905873030424118,
+  "Piano": 0.24682621657848358,
+  "Keyboard (musical)": 0.2761947810649872,
+  "Harmonica": 0.0005663256160914898,
+  "Organ": 0.08682158589363098,
+  "Bass guitar": 0.0029582343995571136,
+  "Double bass": 0.0009808816248551011,
+  "String section": 0.00016405776841565967,
+  "Noise": 0.00031290765036828816,
+  "Buzz": 0.0003794965741690248,
+  "Static": 0.0003768063907045871,
+  "Distortion": 0.0042045023292303085,
+  "Speech": 0.020781034603714943,
+  "Hiss": 0.000355385709553957
+ },
+ "espectro": {
+  "centroide_hz": 401.5915786658163,
+  "planitud_4k": 0.580930769443512,
+  "pico_db": 0.0006554166750796641,
+  "rms_db": -28.63127373307254,
+  "cresta_db": 28.63192914974762,
+  "energia_bajo_200hz": 86.75967407226562,
+  "energia_alto_6khz": 6.818265063657236e-08
+ }
+}
