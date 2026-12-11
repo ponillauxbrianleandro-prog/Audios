@@ -1600,5 +1600,11 @@
 "seg_audio": 1.4,
 "palabras": 5,
 "wpm": 208.3
+},
+"g_01_3__c3_t0.95_s44": {
+"seg_generacion": 17.6,
+"seg_audio": 3.5,
+"palabras": 10,
+"wpm": 170.5
 }
 }

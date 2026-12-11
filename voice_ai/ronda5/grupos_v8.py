@@ -18,6 +18,9 @@ TOMAS = {
     1: dict(ref="c3", temp=0.90, semilla=11),     # en el experimento de ritmo, 0,95 dio la mejor vitalidad (83,7) y parecido (0,795); 0,60–0,75 salían más planas
     2: dict(ref="c4", temp=0.85, semilla=22),
     3: dict(ref="c1", temp=0.95, semilla=33),
+    4: dict(ref="c3", temp=0.95, semilla=44),    # tomas extra: solo para bloques que no pasaron los filtros con las tres primeras
+    5: dict(ref="c4", temp=0.95, semilla=55),
+    6: dict(ref="c1", temp=0.85, semilla=66),
 }
 
 
