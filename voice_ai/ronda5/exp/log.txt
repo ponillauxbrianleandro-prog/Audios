@@ -14,3 +14,12 @@ SoX could not be found!
     
 Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 3076.13it/s]
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+a_t060 12.9 s audio en 52 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+b_coma 12.7 s audio en 51 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+c_c4 12.2 s audio en 47 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+d_xvec 13.4 s audio en 47 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+e_t095 13.2 s audio en 52 s

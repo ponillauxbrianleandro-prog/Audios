@@ -25,9 +25,7 @@
     "p": 1.156,
     "sim": 0.769,
     "wer": 0.147,
-    "fallas": [
-     "ritmo 5.1 síl/s"
-    ]
+    "fallas": []
    },
    {
     "t": "g_01_0__c3_t0.75_s11",
@@ -93,25 +91,21 @@
    "04_1"
   ],
   "calidad_alineacion": 0.972,
-  "aviso": "ninguna toma cumple los filtros: ritmo 5.3 síl/s",
+  "aviso": null,
   "tomas": [
    {
     "t": "g_04_0__c1_t0.85_s22",
     "p": 1.461,
     "sim": 0.739,
     "wer": 0.188,
-    "fallas": [
-     "ritmo 5.3 síl/s"
-    ]
+    "fallas": []
    },
    {
     "t": "g_04_0__c3_t0.75_s11",
     "p": 1.124,
     "sim": 0.768,
     "wer": 0.125,
-    "fallas": [
-     "ritmo 5.2 síl/s"
-    ]
+    "fallas": []
    }
   ]
  },
@@ -132,7 +126,7 @@
    "04_2"
   ],
   "calidad_alineacion": 1.0,
-  "aviso": "ninguna toma cumple los filtros: caída final -3.6 st",
+  "aviso": null,
   "tomas": [
    {
     "t": "g_04_2__c1_t0.85_s22",
@@ -140,8 +134,7 @@
     "sim": 0.724,
     "wer": 0.0,
     "fallas": [
-     "caída final -6.5 st",
-     "ritmo 5.2 síl/s"
+     "caída final -6.5 st"
     ]
    },
    {
@@ -149,40 +142,36 @@
     "p": 0.813,
     "sim": 0.708,
     "wer": 0.0,
-    "fallas": [
-     "caída final -3.6 st"
-    ]
+    "fallas": []
    }
   ]
  },
  "g_04b_0": {
-  "elegida": "g_04b_0__c3_t0.75_s11",
-  "puntaje": 1.635,
+  "elegida": "g_04b_0__c1_t0.85_s22",
+  "puntaje": 1.512,
   "similitud": 0.771,
-  "wer": 0.057,
-  "arousal": 0.541,
-  "dnsmos": 3.31,
-  "vitalidad": 75.8,
-  "sps": 6.1,
-  "wpm": 192.1,
-  "caida_final_st": -6.03,
-  "cortes_min": 15.69,
-  "saltos_min": 21.97,
+  "wer": 0.075,
+  "arousal": 0.532,
+  "dnsmos": 3.32,
+  "vitalidad": 83.6,
+  "sps": 6.27,
+  "wpm": 201.5,
+  "caida_final_st": -2.87,
+  "cortes_min": 13.57,
+  "saltos_min": 23.76,
   "lineas": [
    "04b_0",
    "04b_1"
   ],
   "calidad_alineacion": 0.961,
-  "aviso": "ninguna toma cumple los filtros: caída final -6.0 st",
+  "aviso": null,
   "tomas": [
    {
     "t": "g_04b_0__c1_t0.85_s22",
     "p": 1.512,
     "sim": 0.771,
     "wer": 0.075,
-    "fallas": [
-     "caída final -2.9 st"
-    ]
+    "fallas": []
    },
    {
     "t": "g_04b_0__c3_t0.75_s11",
