@@ -1,321 +1,321 @@
 1
-00:00:00,514 --> 00:00:03,997
+00:00:00,510 --> 00:00:05,209
 ¿Qué comía? Misterio con pistas.
 Dientes de adelante grandes, de atrás
 
 2
-00:00:04,037 --> 00:00:06,748
+00:00:05,249 --> 00:00:08,910
 simples: algo de carne, algo de
 bichos, quizás raíces.
 
 3
-00:00:07,088 --> 00:00:11,030
+00:00:09,250 --> 00:00:13,547
 Eso opina Abdala. Es una inferencia
 razonable, pero nadie encontró un
 
 4
-00:00:11,070 --> 00:00:13,076
+00:00:13,587 --> 00:00:15,775
 estómago con el almuerzo adentro.
 
 5
-00:00:13,416 --> 00:00:16,950
+00:00:16,115 --> 00:00:20,252
 Lo que sí había: cucarachas,
 escarabajos, libélulas primitivas,
 
 6
-00:00:16,990 --> 00:00:20,633
+00:00:20,292 --> 00:00:24,555
 anfibios. Una cadena alimentaria
 completa en un valle sin flores.
 
 7
-00:00:21,623 --> 00:00:24,707
+00:00:25,545 --> 00:00:29,058
 Del otro lado del río, una manada
 enorme de herbívoros: los
 
 8
-00:00:24,747 --> 00:00:28,587
+00:00:29,098 --> 00:00:33,470
 dicinodontes. Sinápsidos también, con
 un pico sin dientes y dos colmillos.
 
 9
-00:00:28,927 --> 00:00:32,810
+00:00:33,810 --> 00:00:37,501
 Eran tan abundantes que mandaban en el
 valle. Algunos del tamaño de una
 
 10
-00:00:32,850 --> 00:00:34,559
+00:00:37,541 --> 00:00:39,165
 oveja, otros del de una vaca.
 
 11
-00:00:34,899 --> 00:00:38,523
+00:00:39,505 --> 00:00:43,451
 Si el Karoo hubiera tenido ganado,
 hubieran sido ellos. Y Vetusodon, el
 
 12
-00:00:38,563 --> 00:00:40,504
+00:00:43,491 --> 00:00:45,605
 vecino que miraba el campo de lejos.
 
 13
-00:00:41,494 --> 00:00:45,167
+00:00:46,595 --> 00:00:51,132
 Al lado vive un Diictodon, que cava
 como un campeón. Era tan común que
 
 14
-00:00:45,207 --> 00:00:48,728
+00:00:51,172 --> 00:00:55,520
 casi la mitad de los fósiles de
 vertebrados de ese valle son suyos.
 
 15
-00:00:49,068 --> 00:00:52,566
+00:00:55,860 --> 00:00:59,569
 Se encontraron madrigueras de hasta
 medio metro de profundidad para
 
 16
-00:00:52,606 --> 00:00:55,901
+00:00:59,609 --> 00:01:03,104
 escapar del calor. Y en algunas,
 adultos con crías adentro. Los
 
 17
-00:00:55,941 --> 00:00:58,681
+00:01:03,144 --> 00:01:06,050
 investigadores las interpretan como
 cámaras de cría.
 
 18
-00:00:59,021 --> 00:01:03,384
+00:01:06,390 --> 00:01:10,727
 Un estudio con escáner sugiere que los
 adultos eran machos. Si es así, hay un
 
 19
-00:01:03,424 --> 00:01:07,347
+00:01:10,767 --> 00:01:14,667
 papá cuidando a sus crías hace
 doscientos cincuenta millones de años.
 
 20
-00:01:07,387 --> 00:01:09,603
+00:01:14,707 --> 00:01:16,910
 Ojo: es una interpretación tentativa.
 
 21
-00:01:09,943 --> 00:01:13,810
+00:01:17,250 --> 00:01:21,219
 Si el vecino tiene una casa fresca,
 ¿por qué el grande no iba a querer
 
 22
-00:01:13,850 --> 00:01:16,967
+00:01:21,259 --> 00:01:24,460
 una? Pura inferencia: nadie vio a un
 Vetusodon con pala.
 
 23
-00:01:17,957 --> 00:01:22,477
+00:01:25,450 --> 00:01:29,354
 Cuando hace calor, tu perro cava un
 pozo en el jardín y se tira adentro.
 
 24
-00:01:22,517 --> 00:01:27,038
+00:01:29,394 --> 00:01:33,298
 La tierra de abajo está más fresca que
 el aire. Eso no lo inventó él: es
 
 25
-00:01:27,078 --> 00:01:28,740
+00:01:33,338 --> 00:01:34,770
 sabiduría de madriguera.
 
 26
-00:01:29,080 --> 00:01:32,765
+00:01:35,110 --> 00:01:39,040
 Y antes de echarse, da vueltas. Se
 explica por sus parientes lobos: pisar
 
 27
-00:01:32,805 --> 00:01:36,588
+00:01:39,080 --> 00:01:43,114
 el pasto, espantar bichos, mirar para
 todos lados. Es un ritual heredado. Y
 
 28
-00:01:36,628 --> 00:01:38,254
+00:01:43,154 --> 00:01:44,890
 se acepta que no está probado.
 
 29
-00:01:38,594 --> 00:01:41,798
+00:01:45,230 --> 00:01:48,733
 Ahora imaginá a Vetusodon, con sus
 patas cortas y esas garras de
 
 30
-00:01:41,838 --> 00:01:45,671
+00:01:48,773 --> 00:01:52,962
 escarbar: raspa, gira una vez, otra, y
 se deja caer en la fosa fresca, con el
 
 31
-00:01:45,711 --> 00:01:46,978
+00:01:53,002 --> 00:01:54,390
 hocico sobre las patas.
 
 32
-00:01:47,318 --> 00:01:50,952
+00:01:54,730 --> 00:01:58,819
 Ciencia dura: acá no hay ni una sola
 evidencia. Pero si tuviera que
 
 33
-00:01:50,992 --> 00:01:52,474
+00:01:58,859 --> 00:02:00,530
 apostar, apuesto al giro.
 
 34
-00:01:53,464 --> 00:01:57,762
+00:02:01,520 --> 00:02:05,676
 ¿Vivían en grupo? No hay pruebas. Con
 cuatro fósiles, ni siquiera sabemos
 
 35
-00:01:57,802 --> 00:02:00,102
+00:02:05,716 --> 00:02:07,940
 cuántos había por kilómetro cuadrado.
 
 36
-00:02:00,442 --> 00:02:03,918
+00:02:08,280 --> 00:02:12,308
 Lo que sigue es reconstrucción pura.
 Imaginá una reunión de consorcio donde
 
 37
-00:02:03,958 --> 00:02:06,848
+00:02:12,348 --> 00:02:15,698
 nadie sabe de qué se trata: tres
 adultos, tres opiniones y una
 
 38
-00:02:06,888 --> 00:02:07,930
+00:02:15,738 --> 00:02:16,950
 cucaracha sin dueño.
 
 39
-00:02:08,270 --> 00:02:12,193
+00:02:17,290 --> 00:02:21,450
 Se pelean por la cucaracha. La
 anatomía permite la pelea; el motivo
 
 40
-00:02:12,233 --> 00:02:15,929
+00:02:21,490 --> 00:02:25,410
 lo inventamos nosotros. La cucaracha,
 que sabe todo, se escapa.
 
 41
-00:02:16,919 --> 00:02:20,952
+00:02:26,400 --> 00:02:31,024
 La pregunta más tierna de todo el
 video: ¿jugaban? Respuesta corta: el
 
 42
-00:02:20,992 --> 00:02:22,403
+00:02:31,064 --> 00:02:32,685
 juego no deja fósiles.
 
 43
-00:02:22,743 --> 00:02:26,758
+00:02:33,025 --> 00:02:37,539
 Lo que sí sabemos es que hoy juegan
 sobre todo los mamíferos, y unas pocas
 
 44
-00:02:26,798 --> 00:02:30,707
+00:02:37,579 --> 00:02:41,974
 aves y reptiles. Tu gato y una hojita
 seca: una cacería en miniatura. Tu
 
 45
-00:02:30,747 --> 00:02:33,129
+00:02:42,014 --> 00:02:44,695
 perro y una pelota: lo mismo, con
 ladridos.
 
 46
-00:02:33,469 --> 00:02:37,159
+00:02:45,035 --> 00:02:49,535
 Entonces, hipótesis: si el juego ya
 existía, no me sorprende. Un gordo
 
 47
-00:02:37,199 --> 00:02:40,838
+00:02:49,575 --> 00:02:54,014
 pelusón, una pelusa de esporas
 flotando en el aire, y un salto que no
 
 48
-00:02:40,878 --> 00:02:42,729
+00:02:54,054 --> 00:02:56,315
 llega. Otro salto. Y un tropezón.
 
 49
-00:02:43,069 --> 00:02:47,138
+00:02:56,655 --> 00:03:00,832
 Nadie va a poder demostrarlo. Pero si
 tu perro persigue una pelusa, mirá
 
 50
-00:02:47,178 --> 00:02:50,425
+00:03:00,872 --> 00:03:04,205
 cómo se divierte. A lo mejor eso viene
 de muy, muy lejos.
 
 51
-00:02:51,415 --> 00:02:55,382
+00:03:05,195 --> 00:03:08,922
 ¿Cómo era un día ahí? Empezaba con
 frío, porque estaban muy al sur, y las
 
 52
-00:02:55,422 --> 00:02:58,018
+00:03:08,962 --> 00:03:11,400
 rocas dicen que había estaciones bien
 marcadas.
 
 53
-00:02:58,358 --> 00:03:02,192
+00:03:11,740 --> 00:03:15,560
 Al mediodía el aire temblaba por el
 calor, y los animales buscaban sombra,
 
 54
-00:03:02,232 --> 00:03:05,764
+00:03:15,600 --> 00:03:19,120
 agua o un buen pozo. Los ríos
 cambiaban de curso con cada temporada.
 
 55
-00:03:06,104 --> 00:03:09,807
+00:03:19,460 --> 00:03:23,526
 De noche, el cielo era oscuro de
 verdad. Sin ciudades, sin humo, sin
 
 56
-00:03:09,847 --> 00:03:13,445
+00:03:23,566 --> 00:03:27,516
 luces. Una cantidad de estrellas que
 hoy casi no vemos. Y un bicho
 
 57
-00:03:13,485 --> 00:03:17,240
+00:03:27,556 --> 00:03:31,680
 enroscado, con la cola sobre el
 hocico, como tu gato en invierno: así
 
 58
-00:03:17,280 --> 00:03:19,191
+00:03:31,720 --> 00:03:33,820
 se conserva calor. Pura analogía.
 
 59
-00:03:19,531 --> 00:03:23,054
+00:03:34,160 --> 00:03:39,365
 Y de fondo, un zumbido constante:
 insectos, viento, ramas. Una orquesta
 
 60
-00:03:23,094 --> 00:03:23,872
+00:03:39,405 --> 00:03:40,570
 sin cantores.
 
 61
-00:03:24,862 --> 00:03:28,501
+00:03:41,560 --> 00:03:45,257
 Hoy, para ir de Sudáfrica a la
 Antártida, necesitás un barco y un
 
 62
-00:03:28,541 --> 00:03:31,315
+00:03:45,297 --> 00:03:48,115
 buen abrigo. En esa época, se podía ir
 caminando.
 
 63
-00:03:31,655 --> 00:03:35,089
+00:03:48,455 --> 00:03:52,179
 Los mismos fósiles de plantas y
 animales aparecen en Sudáfrica, en la
 
 64
-00:03:35,129 --> 00:03:38,321
+00:03:52,219 --> 00:03:55,682
 India, en la Antártida y en
 Sudamérica: un mismo bicho repartido
 
 65
-00:03:38,361 --> 00:03:40,926
+00:03:55,722 --> 00:03:58,505
 en continentes que hoy están a miles
 de kilómetros.
 
 66
-00:03:41,266 --> 00:03:44,870
+00:03:58,845 --> 00:04:02,582
 Fue una de las pruebas más fuertes de
 que los continentes se mueven. Y de
 
 67
-00:03:44,910 --> 00:03:47,699
+00:04:02,622 --> 00:04:05,515
 que Vetusodon vivía en un mundo sin
 océanos en el medio.
 

@@ -1,281 +1,281 @@
 1
-00:00:00,481 --> 00:00:02,112
+00:00:00,505 --> 00:00:02,390
 Pero este valle tiene un dueño.
 
 2
-00:00:02,452 --> 00:00:06,274
+00:00:02,730 --> 00:00:06,980
 Un gorgonopsio: un sinápsido carnívoro
 con caninos como sables. Podía abrir
 
 3
-00:00:06,314 --> 00:00:09,592
+00:00:07,020 --> 00:00:10,665
 la boca más allá de noventa grados. El
 más grande que conocemos,
 
 4
-00:00:09,632 --> 00:00:11,771
+00:00:10,705 --> 00:00:13,085
 Inostrancevia, medía tres metros y
 medio.
 
 5
-00:00:12,111 --> 00:00:15,555
+00:00:13,425 --> 00:00:17,393
 Para un bicho de dieciocho centímetros
 de cráneo, una boca que se abre
 
 6
-00:00:15,595 --> 00:00:17,417
+00:00:17,433 --> 00:00:19,535
 noventa grados es una mala noticia.
 
 7
-00:00:17,757 --> 00:00:21,701
+00:00:19,875 --> 00:00:24,372
 Vetusodon huele. Vetusodon entiende. Y
 no tiene sables ni garras de cazador.
 
 8
-00:00:21,741 --> 00:00:24,374
+00:00:24,412 --> 00:00:27,415
 Tiene patas cortas y un buen lugar
 adonde meterse.
 
 9
-00:00:25,364 --> 00:00:29,227
+00:00:28,405 --> 00:00:32,647
 Corre. Se esconde. Es lo único que
 puede hacer un gordo pelusón contra un
 
 10
-00:00:29,267 --> 00:00:29,740
+00:00:32,687 --> 00:00:33,210
 sable.
 
 11
-00:00:30,080 --> 00:00:32,630
+00:00:33,550 --> 00:00:36,400
 El gorgonopsio raspa la tierra, se
 cansa y se va.
 
 12
-00:00:32,970 --> 00:00:36,590
+00:00:36,740 --> 00:00:41,075
 Esta escena no está demostrada. Es lo
 que dice la lógica: si tenés patas
 
 13
-00:00:36,630 --> 00:00:39,665
+00:00:41,115 --> 00:00:44,750
 cortas y garras para escarbar, el
 refugio es tu mejor amigo.
 
 14
-00:00:40,655 --> 00:00:44,400
+00:00:45,740 --> 00:00:49,957
 Ahora, la parte que más me gusta. En
 Vetusodon, el hueso de adelante de la
 
 15
-00:00:44,440 --> 00:00:48,086
+00:00:49,997 --> 00:00:54,104
 mandíbula, el dentario, es grande. Y
 los de atrás son chicos. Más chicos
 
 16
-00:00:48,126 --> 00:00:49,905
+00:00:54,144 --> 00:00:56,150
 que en los cinodontes más viejos.
 
 17
-00:00:50,245 --> 00:00:54,312
+00:00:56,490 --> 00:01:00,634
 Esos huesitos de atrás son la clave de
 todo. Gaetano, otro investigador del
 
 18
-00:00:54,352 --> 00:00:57,788
+00:01:00,674 --> 00:01:04,175
 CONICET en el equipo, explica para qué
 sirven en los mamíferos.
 
 19
-00:00:58,128 --> 00:01:01,610
+00:01:04,515 --> 00:01:07,811
 No te lo voy a decir ahora. Es lo
 mejor que tengo, y lo voy a guardar
 
 20
-00:01:01,650 --> 00:01:02,490
+00:01:07,851 --> 00:01:08,645
 para el final.
 
 21
-00:01:03,480 --> 00:01:07,039
+00:01:09,635 --> 00:01:13,605
 Richard Owen conoció el Karoo sin
 pisarlo. En mil ochocientos cuarenta y
 
 22
-00:01:07,079 --> 00:01:10,541
+00:01:13,645 --> 00:01:17,508
 cinco describió el Dicynodon con
 cráneos que le mandó un geólogo desde
 
 23
-00:01:10,581 --> 00:01:11,117
+00:01:17,548 --> 00:01:18,150
 el Cabo.
 
 24
-00:01:11,457 --> 00:01:15,015
+00:01:18,490 --> 00:01:22,272
 En mil ochocientos sesenta y uno le
 puso nombre a los cinodontes: dientes
 
 25
-00:01:15,055 --> 00:01:18,708
+00:01:22,312 --> 00:01:26,194
 de perro. Y en mil ochocientos setenta
 y seis catalogó los reptiles fósiles
 
 26
-00:01:18,748 --> 00:01:20,460
+00:01:26,234 --> 00:01:28,055
 de Sudáfrica del Museo Británico.
 
 27
-00:01:20,800 --> 00:01:24,714
+00:01:28,395 --> 00:01:32,624
 Para Owen, todos eran reptiles. No se
 le puede reprochar: nadie sabía
 
 28
-00:01:24,754 --> 00:01:26,911
+00:01:32,664 --> 00:01:34,995
 todavía que había una rama distinta.
 
 29
-00:01:27,901 --> 00:01:31,532
+00:01:35,985 --> 00:01:40,381
 Owen fue un anatomista descomunal.
 Inventó la palabra Dinosauria e
 
 30
-00:01:31,572 --> 00:01:34,245
+00:01:40,421 --> 00:01:43,660
 impulsó el Museo de Historia Natural
 de Londres.
 
 31
-00:01:34,585 --> 00:01:38,270
+00:01:44,000 --> 00:01:48,266
 Pero también fue rival de Darwin y de
 Huxley. Se peleó con Huxley por una
 
 32
-00:01:38,310 --> 00:01:41,504
+00:01:48,306 --> 00:01:52,005
 estructura del cerebro, el hipocampo
 menor, y perdió esa pelea.
 
 33
-00:01:41,844 --> 00:01:45,641
+00:01:52,345 --> 00:01:58,146
 De estos bichos, Darwin nunca habló.
 Owen sí. Aunque sea para clasificarlos
 
 34
-00:01:45,681 --> 00:01:46,034
+00:01:58,186 --> 00:01:58,745
 mal.
 
 35
-00:01:47,024 --> 00:01:50,869
+00:01:59,735 --> 00:02:03,416
 Un juego. ¿Qué pasaría si Vetusodon
 viviera hoy, en tu casa? Primero,
 
 36
-00:01:50,909 --> 00:01:53,567
+00:02:03,456 --> 00:02:06,000
 sería el terror de las cucarachas de
 la cocina.
 
 37
-00:01:53,907 --> 00:01:58,071
+00:02:06,340 --> 00:02:10,307
 Segundo, no le interesaría el pasto
 del patio, porque no existía cuando él
 
 38
-00:01:58,111 --> 00:02:00,309
+00:02:10,347 --> 00:02:12,440
 vivió. Ni los pájaros. Ni las flores.
 
 39
-00:02:00,649 --> 00:02:04,668
+00:02:12,780 --> 00:02:16,843
 Tercero, seguramente se llevaría mal
 con tu perro. Y cuarto, amasaría el
 
 40
-00:02:04,708 --> 00:02:08,349
+00:02:16,883 --> 00:02:20,564
 sillón, giraría tres veces y se
 escondería debajo de la cama. Por
 
 41
-00:02:08,389 --> 00:02:10,027
+00:02:20,604 --> 00:02:22,260
 instinto, no por vergüenza.
 
 42
-00:02:10,367 --> 00:02:14,235
+00:02:22,600 --> 00:02:26,438
 Es un juego, claro. Pero sirve para
 ver algo: el mundo que conocía no
 
 43
-00:02:14,275 --> 00:02:16,514
+00:02:26,478 --> 00:02:28,700
 tenía casi nada de lo que hoy te
 rodea.
 
 44
-00:02:17,504 --> 00:02:20,731
+00:02:29,690 --> 00:02:33,412
 Sabemos que tenía dientes
 diferenciados: incisivos, caninos,
 
 45
-00:02:20,771 --> 00:02:24,777
+00:02:33,452 --> 00:02:38,071
 postcaninos. Como vos. Los reptiles,
 en general, tenían una fila de dientes
 
 46
-00:02:24,817 --> 00:02:25,814
+00:02:38,111 --> 00:02:39,265
 todos parecidos.
 
 47
-00:02:26,154 --> 00:02:29,719
+00:02:39,605 --> 00:02:43,468
 Sabemos que tenía ventanas enormes
 detrás de los ojos, por donde pasaban
 
 48
-00:02:29,759 --> 00:02:33,276
+00:02:43,508 --> 00:02:47,319
 los músculos de la mordida. Cuanto más
 grande la ventana, más fuerte el
 
 49
-00:02:33,316 --> 00:02:35,775
+00:02:47,359 --> 00:02:50,025
 mordisco: un hocico serio en un cuerpo
 simpático.
 
 50
-00:02:36,115 --> 00:02:40,004
+00:02:50,365 --> 00:02:54,474
 Y sabemos que sus parientes ya iban
 camino al calor propio. De Vetusodon
 
 51
-00:02:40,044 --> 00:02:44,037
+00:02:54,514 --> 00:02:58,733
 específicamente, no hay estudios. En
 paleontología, lo que falta suele ser
 
 52
-00:02:44,077 --> 00:02:45,242
+00:02:58,773 --> 00:03:00,005
 lo más interesante.
 
 53
-00:02:46,232 --> 00:02:50,363
+00:03:00,995 --> 00:03:05,941
 Un dato general, para cambiar de aire.
 A estos animales se los llamaba antes
 
 54
-00:02:50,403 --> 00:02:53,742
+00:03:05,981 --> 00:03:09,980
 «reptiles mamiferoides». Es un nombre
 malo: no eran reptiles.
 
 55
-00:02:54,082 --> 00:02:58,056
+00:03:10,320 --> 00:03:14,957
 Eran sinápsidos. Nuestra rama. Hoy se
 los llama parientes de los mamíferos,
 
 56
-00:02:58,096 --> 00:03:00,372
+00:03:14,997 --> 00:03:17,655
 según qué tan prolijo sea el
 paleontólogo.
 
 57
-00:03:00,712 --> 00:03:04,501
+00:03:17,995 --> 00:03:22,554
 Si te gusta ver cómo se corrigen estas
 cosas en tiempo real, suscribite al
 
 58
-00:03:04,541 --> 00:03:06,938
+00:03:22,594 --> 00:03:25,480
 canal. Es gratis, y la mascota te lo
 agradece.
 
 59
-00:03:26,278 --> 00:03:26,778
+00:03:44,820 --> 00:03:45,460
 Seguimos.
 
