@@ -370,5 +370,47 @@
 "seg_audio": 6.2,
 "palabras": 19,
 "wpm": 185.1
+},
+"g_15_3__c3_t0.90_s11": {
+"seg_generacion": 32.1,
+"seg_audio": 7.6,
+"palabras": 21,
+"wpm": 165.8
+},
+"g_16_0__c3_t0.90_s11": {
+"seg_generacion": 32.2,
+"seg_audio": 7.8,
+"palabras": 25,
+"wpm": 193.3
+},
+"g_16_2__c3_t0.90_s11": {
+"seg_generacion": 30.9,
+"seg_audio": 7.6,
+"palabras": 25,
+"wpm": 197.4
+},
+"g_17_0__c3_t0.90_s11": {
+"seg_generacion": 41.8,
+"seg_audio": 10.5,
+"palabras": 34,
+"wpm": 194.7
+},
+"g_17_1__c3_t0.90_s11": {
+"seg_generacion": 46.6,
+"seg_audio": 11.9,
+"palabras": 44,
+"wpm": 221.5
+},
+"g_19_0__c3_t0.90_s11": {
+"seg_generacion": 69.8,
+"seg_audio": 18.5,
+"palabras": 57,
+"wpm": 185.1
+},
+"g_19_2__c3_t0.90_s11": {
+"seg_generacion": 28.2,
+"seg_audio": 6.6,
+"palabras": 18,
+"wpm": 162.7
 }
 }
