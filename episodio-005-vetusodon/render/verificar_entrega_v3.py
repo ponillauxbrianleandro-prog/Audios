@@ -21,6 +21,7 @@ RAIZ = EP.parent
 sys.path.insert(0, str(AQUI))
 
 FILAS = []          # (estado, tema, medido, criterio)
+OBJ_LUFS = -14.0    # ronda 5: referencia de YouTube (antes −16)
 
 
 def fila(ok, tema, medido, criterio):
@@ -60,7 +61,31 @@ def voz_v7(f):
     fila(True, "Voz v7: líneas sin toma que cumpla todos los filtros (se usó la de mejor puntaje)", f"{len(sf_)}: {', '.join(sf_) if sf_ else '—'}", "declaradas")
 
 
+def voz_v8(f):
+    """Voz de la ronda 5 (narracion_v8, voz del audio nuevo del autor, Qwen3-TTS por bloques): métricas por BLOQUE del selector (parecido ECAPA con su audio, WER, caída final, cortes, ritmo)."""
+    M = json.loads(f.read_text())
+    B = {k: v for k, v in M.items() if isinstance(v, dict) and "similitud" in v}
+    n_lin = len(json.loads((f.parent / "durs_v8.json").read_text())) if (f.parent / "durs_v8.json").exists() else 0
+    sim = np.array([x["similitud"] for x in B.values()])
+    wer = np.array([x["wer"] or 0.0 for x in B.values()])
+    cai = np.array([x["caida_final_st"] for x in B.values()])
+    cor = np.array([x["cortes_min"] for x in B.values()])
+    sps = np.array([x["sps"] or 0.0 for x in B.values()])
+    wpm = np.array([x["wpm"] or 0.0 for x in B.values()])
+    avisos = [k for k, x in B.items() if x.get("aviso")]
+    fila(n_lin >= 171, "Voz v8: líneas generadas", f"{n_lin} de 171 ({len(B)} bloques)", "las 171 del guion")
+    fila(float(np.median(sim)) >= 0.70, "Voz v8: parecido con el audio nuevo del autor (ECAPA)", f"mediana {np.median(sim):.3f}, mínima {sim.min():.3f} (techo de su audio contra sí mismo 0,835)", "mediana ≥ 0,70 (filtro duro por bloque ≥ 0,68)")
+    fila(float(wer.mean()) <= 0.12, "Voz v8: se entiende (Whisper)", f"error de palabras medio {wer.mean() * 100:.1f} %, peor bloque {wer.max() * 100:.0f} %", "medio ≤ 12 %")
+    fila(float(np.median(cai)) >= -4.5, "Voz v8: caída de F0 al final del bloque", f"mediana {np.median(cai):+.2f} st (su audio −1,89)", "mediana ≥ −4,5 st (más caída que la suya: declarado)")
+    fila(float(np.median(cor)) <= 55.0, "Voz v8: cortes sonoro-sordo-sonoro por minuto", f"mediana {np.median(cor):.1f}/min (su audio 30)", "mediana ≤ 55")
+    fila(4.8 <= float(np.median(sps)) <= 8.6, "Voz v8: ritmo de articulación", f"mediana {np.median(sps):.2f} síl/s, {np.median(wpm):.0f} palabras/min (su audio 219)", "4,8–8,6 síl/s")
+    fila(True, "Voz v8: bloques sin toma que pase todos los filtros (se usó la de mejor puntaje)", f"{len(avisos)}: {', '.join(avisos) if avisos else '—'}", "declarados")
+
+
 def voz():
+    f8 = RAIZ / "voice_ai" / "narracion_v8" / "informe.json"
+    if f8.exists():
+        return voz_v8(f8)
     f7 = RAIZ / "voice_ai" / "narracion_v7" / "metricas.json"
     if f7.exists():
         return voz_v7(f7)
@@ -91,18 +116,37 @@ def voz():
         fila(True, "Voz: líneas aceptadas a mano", f"{len(manual)}: {', '.join(manual)}", "declaradas")
 
 
+def blues_filas():
+    """Música de la ronda 5: compuertas de verificar.py blues (informes/blues_compuertas.json) sobre las 3 pistas que usa la mezcla."""
+    f = EP / "informes" / "blues_compuertas.json"
+    if not f.exists():
+        fila(None, "Música (blues con IA): compuertas", "falta informes/blues_compuertas.json (correr verificar.py blues)", "")
+        return False
+    for d in json.loads(f.read_text()):
+        P = d["pruebas"]
+        ok = sum(1 for v in P.values() if v["ok"])
+        val = {k: v["valor"] for k, v in P.items()}
+        g = [v for k, v in val.items() if k.startswith("guitarra")]
+        c = [v for k, v in val.items() if k.startswith("centroide")]
+        fila(ok == len(P), f"Música (blues IA) {Path(d['archivo']).name}: compuertas", f"{ok}/{len(P)} · guitarra {g[0] if g else '—'} · centroide {c[0] if c else '—'} Hz", "todas (umbrales calibrados con 20 blues reales)")
+    return True
+
+
 def mezcla(audio):
     if audio and Path(audio).exists():
         d = ffprobe_dur(audio)
         fila(d >= 21 * 60, "Duración total", f"{d / 60:.2f} min", "≥ 21:00")
         e = ebur128(audio)
         if e:
-            fila(abs(e[0] + 16) <= 0.7, "Sonoridad integrada", f"{e[0]:.1f} LUFS (rango {e[1]:.1f} LU)", "−16 ± 0,7 LUFS")
+            fila(abs(e[0] - OBJ_LUFS) <= 0.7, "Sonoridad integrada", f"{e[0]:.1f} LUFS (rango {e[1]:.1f} LU)", f"−{-OBJ_LUFS:g} ± 0,7 LUFS")
             fila(e[2] <= -1.0, "Pico real", f"{e[2]:.1f} dBTP", "≤ −1,0 dBTP")
     else:
         fila(None, "Mezcla final", "sin archivo", "")
-    f13 = EP / "informes" / "informe_tango.json"                      # tango v13 (ronda 2): lo que usa la mezcla (musica/stems_v13)
-    f = EP / "musica" / "medicion_final.json"                         # tango v11 (viejo): solo si no existe la medición v13
+    if blues_filas():
+        f13 = Path("/nonexistent")
+    else:
+        f13 = EP / "informes" / "informe_tango.json"                      # tango v13 (ronda 2): lo que usa la mezcla (musica/stems_v13)
+    f = EP / "musica" / "medicion_final.json" if not f13.exists() and not (EP / "informes" / "blues_compuertas.json").exists() else Path("/nonexistent")   # tango v11 (viejo)
     if f13.exists() and "bpm_plegado" in json.loads(f13.read_text()).get("valores", {}):
         v = json.loads(f13.read_text())["valores"]
         fila(132 <= v["bpm_plegado"] <= 138, "Música (tango v13): tempo (madmom, plegado)", f"{v['bpm_plegado']:.0f} BPM, pulsos estables {v['pulsos_estables'] * 100:.0f} %", "132–138 BPM")
@@ -118,9 +162,11 @@ def mezcla(audio):
         fila(112 <= p["bpm"] <= 130, "Música: tempo (madmom)", f"{p['bpm']:.0f} BPM, pulsos estables {p['pulsos_estables'] * 100:.0f} %", "112–130 BPM")
         fila(c.get("Accordion", 0) >= 0.5, "Música: suena a acordeón (PANNs)", f"Accordion {c.get('Accordion', 0):.2f}", "≥ 0,5")
         fila(c.get("Noise", 0) < 0.2 and c.get("Clipping", 0) < 0.1, "Música: sin ruido ni rotura", f"Noise {c.get('Noise', 0):.2f}, Clipping {c.get('Clipping', 0):.2f}", "< 0,2 / < 0,1")
-    else:
+    elif not (EP / "informes" / "blues_compuertas.json").exists():
         fila(None, "Música: medición con los oídos", "falta informes/informe_tango.json", "")
-    g = EP / "video" / "cache" / "v5" / "audio" / "mezcla_v13.log"
+    g = EP / "video" / "cache" / "v5" / "mezcla_v14.log"
+    if not g.exists():
+        g = EP / "video" / "cache" / "v5" / "audio" / "mezcla_v13.log"
     if g.exists():
         t = g.read_text()
         m = re.search(r"música.*?(-?\d+\.\d) dB bajo la voz", t)
@@ -190,7 +236,7 @@ def escribir(ruta):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--audio", default=str(EP / "video" / "cache" / "v5" / "audio" / "mezcla_v13.wav"))
+    ap.add_argument("--audio", default=str(EP / "video" / "cache" / "v5" / "audio" / "mezcla_v14.wav"))
     ap.add_argument("--partes", default=str(EP / "video" / "entrega_v5"))
     ap.add_argument("--escribir", action="store_true")
     a = ap.parse_args()

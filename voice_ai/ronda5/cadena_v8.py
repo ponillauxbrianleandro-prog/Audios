@@ -34,3 +34,49 @@ def voz_final(x, sr, lufs=-15.0, presencia_db=1.5, techo_db=-1.5):
         if abs(D.lufs(y, sr) - lufs) < 0.1:
             break
     return y.astype(np.float32)
+
+
+def _cortes_en_silencio(x, sr, trozo_s=90.0, hueco_s=0.25):
+    """Índices donde partir `x` en trozos de ≈ `trozo_s`: el primer silencio (≥ `hueco_s`) que aparece después de cada múltiplo; si no hay, se corta ahí mismo."""
+    paso = int(0.05 * sr)
+    m = len(x) // paso
+    r = np.sqrt((np.asarray(x[: m * paso], np.float32).reshape(m, paso) ** 2).mean(1) + 1e-12)
+    callado = 20 * np.log10(r) < -55
+    k = int(round(hueco_s / 0.05))
+    cortes = [0]
+    objetivo = int(trozo_s / 0.05)
+    while objetivo < m - k:
+        j = objetivo
+        lim = min(m - k, objetivo + int(30 / 0.05))
+        while j < lim and not callado[j:j + k].all():
+            j += 1
+        j = j if j < lim else objetivo
+        cortes.append((j + k // 2) * paso)
+        objetivo = j + int(trozo_s / 0.05)
+    cortes.append(len(x))
+    return cortes
+
+
+def voz_final_por_trozos(x, sr, lufs=-15.0, presencia_db=1.5, techo_db=-1.5, trozo_s=90.0, lufs_fn=None):
+    """Igual que `voz_final` (mismos filtros, de-esser, compresor, sonoridad y limitador) pero por trozos de ≈ 90 s cortados en silencios: una narración de 23 minutos a 48 kHz
+    no cabe en memoria de una sola vez (de-esser y limitador sobremuestreado crean copias float64). La sonoridad se mide sobre TODO el audio con `lufs_fn` (por trozos) y la
+    ganancia es única; el limitador de pico real corre por trozo (en silencios, sin efecto en las uniones)."""
+    from pedalboard import Compressor, HighpassFilter, PeakFilter, Pedalboard
+    x = np.asarray(x, np.float32)
+    cortes = _cortes_en_silencio(x, sr, trozo_s)
+    pb1 = Pedalboard([HighpassFilter(70.0), PeakFilter(3000.0, presencia_db, 0.9)])
+    pb2 = Pedalboard([Compressor(threshold_db=-24.0, ratio=1.5, attack_ms=15.0, release_ms=180.0)])
+    y = np.zeros(len(x), np.float32)
+    for a, b in zip(cortes[:-1], cortes[1:]):
+        t = pb1(x[None, a:b], sr)[0]
+        t, _ = D.de_esser(t.astype(np.float64), sr)
+        y[a:b] = pb2(t.astype(np.float32)[None, :], sr)[0]
+    medir = lufs_fn or (lambda z: D.lufs(z, sr))
+    for _ in range(3):
+        g = 10 ** ((lufs - medir(y)) / 20)
+        for a, b in zip(cortes[:-1], cortes[1:]):
+            t, _ = D.limitador(y[a:b].astype(np.float64) * g, sr, techo_db=techo_db)
+            y[a:b] = t.astype(np.float32)
+        if abs(medir(y) - lufs) < 0.1:
+            break
+    return y

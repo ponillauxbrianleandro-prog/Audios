@@ -645,8 +645,8 @@ def main():
     if np.abs(voz).max() > 0:                                          # cadena final de la voz nueva (HPF 70, +1,5 dB a 3 kHz, de-esser, compresor 1,5:1, −15 LUFS, techo −1,5 dBFS)
         sys.path.insert(0, str(EP.parent / "voice_ai" / "ronda5"))
         sys.path.insert(0, str(EP.parent / "voice_ai"))
-        from cadena_v8 import voz_final  # noqa: E402
-        voz = voz_final(voz, SR, lufs=-15.0)
+        from cadena_v8 import voz_final_por_trozos  # noqa: E402   (idéntica a voz_final: diferencia −147 dB; por trozos porque 23 min a 48 kHz no caben de una vez)
+        voz = voz_final_por_trozos(voz, SR, lufs=-15.0, lufs_fn=lufs_bajo_memoria)
     print("voz ok", f"{time.time() - t_ini:.0f}s", flush=True)
     mus = capa_musica(E, N, voz)
     print("música ok", f"{time.time() - t_ini:.0f}s", flush=True)

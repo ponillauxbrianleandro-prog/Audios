@@ -1,0 +1,311 @@
+{
+ "tipo": "blues",
+ "ok": true,
+ "compuertas": [
+  {
+   "nombre": "blues_A.wav · voz/canto < 0,15",
+   "valor": 0.02303192764520645,
+   "ok": true
+  },
+  {
+   "nombre": "blues_A.wav · guitarra >= 0,25",
+   "valor": 0.5806646943092346,
+   "ok": true
+  },
+  {
+   "nombre": "blues_A.wav · centroide <= 1100 Hz",
+   "valor": 939.3436626986086,
+   "ok": true
+  },
+  {
+   "nombre": "blues_A.wav · 2–8 kHz <= −20 dB",
+   "valor": -21.374368087551247,
+   "ok": true
+  },
+  {
+   "nombre": "blues_A.wav · agudeza <= 1,10",
+   "valor": 0.999908829310499,
+   "ok": true
+  },
+  {
+   "nombre": "blues_A.wav · 0 recortes",
+   "valor": 0.0,
+   "ok": true
+  },
+  {
+   "nombre": "blues_A.wav · pico <= −1,5 dBFS",
+   "valor": -4.008792848071741,
+   "ok": true
+  },
+  {
+   "nombre": "blues_A.wav · sintetizador < 0,15",
+   "valor": 0.009882364422082901,
+   "ok": true
+  },
+  {
+   "nombre": "blues_A.wav · CLAP real−sintético >= 30",
+   "valor": 47.727821350097656,
+   "ok": true
+  },
+  {
+   "nombre": "blues_A.wav · pulso estable (±6 %)",
+   "valor": 0.011494252873563234,
+   "ok": true
+  },
+  {
+   "nombre": "blues_A.wav · parecido de melodía <= 0,55",
+   "valor": 0.4777893748649024,
+   "ok": true
+  },
+  {
+   "nombre": "blues_B.wav · voz/canto < 0,15",
+   "valor": 0.038898371160030365,
+   "ok": true
+  },
+  {
+   "nombre": "blues_B.wav · guitarra >= 0,25",
+   "valor": 0.2637545168399811,
+   "ok": true
+  },
+  {
+   "nombre": "blues_B.wav · centroide <= 1100 Hz",
+   "valor": 1040.1296343900776,
+   "ok": true
+  },
+  {
+   "nombre": "blues_B.wav · 2–8 kHz <= −20 dB",
+   "valor": -22.84101168269924,
+   "ok": true
+  },
+  {
+   "nombre": "blues_B.wav · agudeza <= 1,10",
+   "valor": 1.0985703235375541,
+   "ok": true
+  },
+  {
+   "nombre": "blues_B.wav · 0 recortes",
+   "valor": 0.0,
+   "ok": true
+  },
+  {
+   "nombre": "blues_B.wav · pico <= −1,5 dBFS",
+   "valor": -5.819224653641154,
+   "ok": true
+  },
+  {
+   "nombre": "blues_B.wav · sintetizador < 0,15",
+   "valor": 0.03339051827788353,
+   "ok": true
+  },
+  {
+   "nombre": "blues_B.wav · CLAP real−sintético >= 30",
+   "valor": 41.88728713989258,
+   "ok": true
+  },
+  {
+   "nombre": "blues_B.wav · pulso estable (±6 %)",
+   "valor": 0.016326530612244924,
+   "ok": true
+  },
+  {
+   "nombre": "blues_B.wav · parecido de melodía <= 0,55",
+   "valor": 0.43452409006213305,
+   "ok": true
+  },
+  {
+   "nombre": "blues_C2.wav · voz/canto < 0,15",
+   "valor": 0.017412271350622177,
+   "ok": true
+  },
+  {
+   "nombre": "blues_C2.wav · guitarra >= 0,25",
+   "valor": 0.5258030891418457,
+   "ok": true
+  },
+  {
+   "nombre": "blues_C2.wav · centroide <= 1100 Hz",
+   "valor": 827.2142699754658,
+   "ok": true
+  },
+  {
+   "nombre": "blues_C2.wav · 2–8 kHz <= −20 dB",
+   "valor": -20.192348813143365,
+   "ok": true
+  },
+  {
+   "nombre": "blues_C2.wav · agudeza <= 1,10",
+   "valor": 1.0972967268409854,
+   "ok": true
+  },
+  {
+   "nombre": "blues_C2.wav · 0 recortes",
+   "valor": 0.0,
+   "ok": true
+  },
+  {
+   "nombre": "blues_C2.wav · pico <= −1,5 dBFS",
+   "valor": -3.3790877739008462,
+   "ok": true
+  },
+  {
+   "nombre": "blues_C2.wav · sintetizador < 0,15",
+   "valor": 0.015113258734345436,
+   "ok": true
+  },
+  {
+   "nombre": "blues_C2.wav · CLAP real−sintético >= 30",
+   "valor": 39.227806091308594,
+   "ok": true
+  },
+  {
+   "nombre": "blues_C2.wav · pulso estable (±6 %)",
+   "valor": 0.048484848484848436,
+   "ok": true
+  },
+  {
+   "nombre": "blues_C2.wav · parecido de melodía <= 0,55",
+   "valor": 0.45194591763061437,
+   "ok": true
+  }
+ ],
+ "valores": {
+  "blues_A.wav": {
+   "voz/canto < 0,15": {
+    "valor": 0.02303192764520645,
+    "ok": true
+   },
+   "guitarra >= 0,25": {
+    "valor": 0.5806646943092346,
+    "ok": true
+   },
+   "centroide <= 1100 Hz": {
+    "valor": 939.3436626986086,
+    "ok": true
+   },
+   "2–8 kHz <= −20 dB": {
+    "valor": -21.374368087551247,
+    "ok": true
+   },
+   "agudeza <= 1,10": {
+    "valor": 0.999908829310499,
+    "ok": true
+   },
+   "0 recortes": {
+    "valor": 0.0,
+    "ok": true
+   },
+   "pico <= −1,5 dBFS": {
+    "valor": -4.008792848071741,
+    "ok": true
+   },
+   "sintetizador < 0,15": {
+    "valor": 0.009882364422082901,
+    "ok": true
+   },
+   "CLAP real−sintético >= 30": {
+    "valor": 47.727821350097656,
+    "ok": true
+   },
+   "pulso estable (±6 %)": {
+    "valor": 0.011494252873563234,
+    "ok": true
+   },
+   "parecido de melodía <= 0,55": {
+    "valor": 0.4777893748649024,
+    "ok": true
+   }
+  },
+  "blues_B.wav": {
+   "voz/canto < 0,15": {
+    "valor": 0.038898371160030365,
+    "ok": true
+   },
+   "guitarra >= 0,25": {
+    "valor": 0.2637545168399811,
+    "ok": true
+   },
+   "centroide <= 1100 Hz": {
+    "valor": 1040.1296343900776,
+    "ok": true
+   },
+   "2–8 kHz <= −20 dB": {
+    "valor": -22.84101168269924,
+    "ok": true
+   },
+   "agudeza <= 1,10": {
+    "valor": 1.0985703235375541,
+    "ok": true
+   },
+   "0 recortes": {
+    "valor": 0.0,
+    "ok": true
+   },
+   "pico <= −1,5 dBFS": {
+    "valor": -5.819224653641154,
+    "ok": true
+   },
+   "sintetizador < 0,15": {
+    "valor": 0.03339051827788353,
+    "ok": true
+   },
+   "CLAP real−sintético >= 30": {
+    "valor": 41.88728713989258,
+    "ok": true
+   },
+   "pulso estable (±6 %)": {
+    "valor": 0.016326530612244924,
+    "ok": true
+   },
+   "parecido de melodía <= 0,55": {
+    "valor": 0.43452409006213305,
+    "ok": true
+   }
+  },
+  "blues_C2.wav": {
+   "voz/canto < 0,15": {
+    "valor": 0.017412271350622177,
+    "ok": true
+   },
+   "guitarra >= 0,25": {
+    "valor": 0.5258030891418457,
+    "ok": true
+   },
+   "centroide <= 1100 Hz": {
+    "valor": 827.2142699754658,
+    "ok": true
+   },
+   "2–8 kHz <= −20 dB": {
+    "valor": -20.192348813143365,
+    "ok": true
+   },
+   "agudeza <= 1,10": {
+    "valor": 1.0972967268409854,
+    "ok": true
+   },
+   "0 recortes": {
+    "valor": 0.0,
+    "ok": true
+   },
+   "pico <= −1,5 dBFS": {
+    "valor": -3.3790877739008462,
+    "ok": true
+   },
+   "sintetizador < 0,15": {
+    "valor": 0.015113258734345436,
+    "ok": true
+   },
+   "CLAP real−sintético >= 30": {
+    "valor": 39.227806091308594,
+    "ok": true
+   },
+   "pulso estable (±6 %)": {
+    "valor": 0.048484848484848436,
+    "ok": true
+   },
+   "parecido de melodía <= 0,55": {
+    "valor": 0.45194591763061437,
+    "ok": true
+   }
+  }
+ }
+}
