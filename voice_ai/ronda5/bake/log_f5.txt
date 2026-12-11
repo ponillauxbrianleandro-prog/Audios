@@ -14,4 +14,16 @@ gen_text 0 Doscientos cincuenta y dos millones de años. Pérmico: el final del 
 
 
 Generating audio in 1 batches...
-  0%|          | 0/1 [00:00<?, ?it/s]
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [01:44<00:00, 104.57s/it]100%|██████████| 1/1 [01:44<00:00, 104.57s/it]
+f5_c3__01_0.wav: 4.0s en 105s RTF=26.16
+Converting audio...
+Using cached preprocessed reference audio...
+Using custom reference text...
+
+ref_text   Amigos, ahora sí, comenzamos, pero antes me gustaría agradecerles a todos los que se dieron una vuelta este domingo por mi canal, quien fue donde presenté un caso después de mucho tiempo, un caso sucedido en la provincia de Mendoza,. 
+gen_text 0 Vetusodón elikúlu. Vetus es «viejo» en latín. Odontos es «diente» en griego. Y elikúlu es «grande» en zulú. O sea: el diente viejo grande. Los paleontólogos serán muchas cosas, pero poéticos no. Eso sí: es honesto. Y en ciencia, la honestidad es un buen punto de partida.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]100%|██████████| 1/1 [03:27<00:00, 207.83s/it]100%|██████████| 1/1 [03:27<00:00, 207.83s/it]
+f5_c3__p2.wav: 14.4s en 208s RTF=14.43

@@ -26,8 +26,22 @@ REFS = sorted((AQUI / "ref").glob("c[1-5].wav"))
 META = json.loads((VOZ / "ronda4" / "diag_nueva2.json").read_text())
 
 
+def _acotar(ruta):
+    """Si el audio pasa de ±1 (algunos motores lo entregan así) se escala a pico 0,80 en un .wav temporal: DNSMOS no acepta más y el nivel no es una métrica aquí."""
+    import numpy as np
+    import soundfile as sf
+    x, sr = sf.read(str(ruta), dtype="float32")
+    pico = float(np.abs(x).max())
+    if pico <= 0.85:
+        return ruta
+    tmp = AQUI / "bake" / "_tmp_acotado.wav"
+    sf.write(tmp, x * (0.80 / pico), sr)
+    return tmp
+
+
 def medir_todo(o, ruta, clave=None):
     texto = TODOS.get(clave) if clave else None
+    ruta = _acotar(ruta)
     r = o.medir(ruta, texto=texto)
     x = RV.cargar16(ruta)
     pal = RV.palabras_whisper(x)
