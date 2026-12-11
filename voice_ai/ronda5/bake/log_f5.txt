@@ -1,0 +1,17 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Download Vocos from huggingface charactr/vocos-mel-24khz
+
+vocab :  /root/.cache/huggingface/hub/models--jpgallegoar--F5-Spanish/snapshots/4765c14ffd01075479c2fde8615831acc0adca9a/vocab.txt
+token :  custom
+model :  /root/.cache/huggingface/hub/models--jpgallegoar--F5-Spanish/snapshots/4765c14ffd01075479c2fde8615831acc0adca9a/model_1250000.safetensors 
+
+Converting audio...
+Audio is over 12s, clipping short. (3)
+Using custom reference text...
+
+ref_text   Amigos, ahora sí, comenzamos, pero antes me gustaría agradecerles a todos los que se dieron una vuelta este domingo por mi canal, quien fue donde presenté un caso después de mucho tiempo, un caso sucedido en la provincia de Mendoza,. 
+gen_text 0 Doscientos cincuenta y dos millones de años. Pérmico: el final del Paleozoico.
+
+
+Generating audio in 1 batches...
+  0%|          | 0/1 [00:00<?, ?it/s]
