@@ -1,0 +1,55 @@
+{
+ "clip": "final.mp4",
+ "window": {
+  "start": 262,
+  "n": 9,
+  "crop": [
+   0,
+   1000,
+   1080,
+   1700
+  ],
+  "scale": 0.5
+ },
+ "results": {
+  "farneback": {
+   "fb_err_median_px": 0.078,
+   "fb_err_p90_px": 1.541,
+   "sec_per_pair": 0.19,
+   "samples": 806426
+  },
+  "dis": {
+   "fb_err_median_px": 0.485,
+   "fb_err_p90_px": 3.624,
+   "sec_per_pair": 0.05,
+   "samples": 1358724
+  },
+  "raft_small": {
+   "fb_err_median_px": 0.569,
+   "fb_err_p90_px": 3.138,
+   "sec_per_pair": 0.96,
+   "samples": 1385261
+  },
+  "raft_large": {
+   "fb_err_median_px": 0.481,
+   "fb_err_p90_px": 4.834,
+   "sec_per_pair": 2.36,
+   "samples": 1356998
+  },
+  "cotracker3": {
+   "fb_err_median_px": 1.802,
+   "fb_err_p90_px": 27.359,
+   "sec_per_pair": 5.28,
+   "samples": 334
+  }
+ },
+ "rule": "lowest p90 forward-backward error among methods <= time limit",
+ "time_limit_s": 20.0,
+ "winner": "farneback",
+ "discarded": [
+  "dis",
+  "raft_small",
+  "raft_large",
+  "cotracker3"
+ ]
+}
