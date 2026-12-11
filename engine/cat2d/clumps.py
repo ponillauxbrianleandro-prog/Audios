@@ -23,7 +23,7 @@ class Clump:
     z: int = 0
     teeth: int = 5
     name: str = ""
-    shadow_off: tuple = (6.0, 12.0)
+    shadow_off: tuple = (5.0, 9.0)
     meta: dict = field(default_factory=dict)
 
 
@@ -42,8 +42,8 @@ def make(root, angle, length, width, teeth=5, bend=0.12, flip=None, base=(1, 1, 
         flip = 1 if float(nrm @ np.array([0.55, 0.83])) >= 0 else -1
     bend_total = bend + sway
     # outline in local (u along the spine, v across); v>0 is the toothed / shaded side
-    top_s = np.array([0.0, 0.22, 0.50, 0.78, 0.93, 1.0])
-    top_v = np.array([-0.10, -0.46, -0.44, -0.30, -0.14, 0.0]) * W
+    top_s = np.array([0.0, 0.12, 0.30, 0.55, 0.80, 0.94, 1.0])      # leaf-shaped: pointed root AND tip, so no plank-like cut ends
+    top_v = np.array([0.0, -0.28, -0.46, -0.42, -0.27, -0.12, 0.0]) * W
     n = int(teeth)
     tip_s = np.linspace(0.93, 0.30, n)                          # outer points of the teeth, from the tip toward the root
     gap = (0.93 - 0.30) / max(n - 1, 1)
@@ -53,7 +53,8 @@ def make(root, angle, length, width, teeth=5, bend=0.12, flip=None, base=(1, 1, 
         bot.append((s, depth))                                   # outer point of the tooth
         bot.append((s - gap * 0.55, depth * (1.0 - tooth_depth * 2.2)))   # notch between this tooth and the next one (sawtooth: tips lead to the tip)
     bot = bot[:-1]
-    bot.append((0.0, 0.18 * W))
+    bot.append((0.10, 0.20 * W))
+    bot.append((0.0, 0.0))
     bot_s = np.array([b[0] for b in bot])
     bot_v = np.array([b[1] for b in bot])
     ridge_s = np.array([0.0, 0.3, 0.6, 0.85, 1.0])
@@ -83,7 +84,7 @@ def draw(cv: D.Canvas, c: Clump, shade_amt=1.0):
     sh = D.shade_of(base, shade_amt)
     li = D.light_of(base, 1.0)
     # 1) shadow ADDED on whatever lies under the clump: same outline shifted down-right, in the poster's indigo, translucent
-    cv.fill(c.outline + np.array(c.shadow_off), D.deep(0.95), alpha=0.40)
+    cv.fill(c.outline + np.array(c.shadow_off), D.deep(0.95), alpha=0.30)
     # 2) shade plane (lower facet with the toothed border): shade -> deeper toward the border
     cv.fill(c.lower, sh, D.shade_of(sh, 0.8), angle=90)
     # 3) lit facet: base -> light
