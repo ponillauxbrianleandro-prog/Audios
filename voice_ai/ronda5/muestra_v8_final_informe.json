@@ -1,0 +1,290 @@
+{
+ "por_bloque": {
+  "g_01_0": {
+   "elegida": "g_01_0__c4_t0.85_s22",
+   "puntaje": 0.762,
+   "similitud": 0.757,
+   "wer": 0.118,
+   "arousal": 0.575,
+   "dnsmos": 3.42,
+   "vitalidad": 82.5,
+   "sps": 5.65,
+   "wpm": 159.5,
+   "caida_final_st": -1.77,
+   "cortes_min": 29.56,
+   "saltos_min": 33.25,
+   "lineas": [
+    "01_0",
+    "01_1",
+    "01_2"
+   ],
+   "calidad_alineacion": 0.987,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "g_01_0__c3_t0.90_s11",
+     "p": 0.719,
+     "sim": 0.773,
+     "wer": 0.059,
+     "fallas": []
+    },
+    {
+     "t": "g_01_0__c4_t0.85_s22",
+     "p": 0.762,
+     "sim": 0.757,
+     "wer": 0.118,
+     "fallas": []
+    }
+   ]
+  },
+  "g_01_3": {
+   "elegida": "g_01_3__c3_t0.95_s44",
+   "puntaje": 1.143,
+   "similitud": 0.732,
+   "wer": 0.0,
+   "arousal": 0.564,
+   "dnsmos": 2.69,
+   "vitalidad": 72.5,
+   "sps": 7.67,
+   "wpm": 200.0,
+   "caida_final_st": -2.53,
+   "cortes_min": 17.05,
+   "saltos_min": 34.09,
+   "lineas": [
+    "01_3"
+   ],
+   "calidad_alineacion": 1.0,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "g_01_3__c1_t0.95_s33",
+     "p": 1.298,
+     "sim": 0.722,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -5.5 st"
+     ]
+    },
+    {
+     "t": "g_01_3__c3_t0.90_s11",
+     "p": 0.969,
+     "sim": 0.711,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -7.1 st"
+     ]
+    },
+    {
+     "t": "g_01_3__c3_t0.95_s44",
+     "p": 1.143,
+     "sim": 0.732,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "g_01_3__c4_t0.85_s22",
+     "p": 1.664,
+     "sim": 0.72,
+     "wer": 0.0,
+     "fallas": [
+      "caída final -8.2 st"
+     ]
+    },
+    {
+     "t": "g_01_3__c4_t0.95_s55",
+     "p": -0.715,
+     "sim": 0.662,
+     "wer": 0.3,
+     "fallas": [
+      "parecido 0.66 < 0.68",
+      "WER 0.30 > 0.25"
+     ]
+    }
+   ]
+  },
+  "g_04_0": {
+   "elegida": "g_04_0__c3_t0.90_s11",
+   "puntaje": 2.571,
+   "similitud": 0.788,
+   "wer": 0.125,
+   "arousal": 0.518,
+   "dnsmos": 3.42,
+   "vitalidad": 85.8,
+   "sps": 6.07,
+   "wpm": 176.5,
+   "caida_final_st": 2.69,
+   "cortes_min": 23.15,
+   "saltos_min": 27.78,
+   "lineas": [
+    "04_0",
+    "04_1"
+   ],
+   "calidad_alineacion": 0.978,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "g_04_0__c3_t0.90_s11",
+     "p": 2.571,
+     "sim": 0.788,
+     "wer": 0.125,
+     "fallas": []
+    },
+    {
+     "t": "g_04_0__c4_t0.85_s22",
+     "p": 2.113,
+     "sim": 0.742,
+     "wer": 0.156,
+     "fallas": []
+    }
+   ]
+  },
+  "g_04_2": {
+   "elegida": "g_04_2__c3_t0.90_s11",
+   "puntaje": 1.099,
+   "similitud": 0.747,
+   "wer": 0.0,
+   "arousal": 0.539,
+   "dnsmos": 2.83,
+   "vitalidad": 73.2,
+   "sps": 5.79,
+   "wpm": 208.3,
+   "caida_final_st": -4.04,
+   "cortes_min": 26.32,
+   "saltos_min": 52.63,
+   "lineas": [
+    "04_2"
+   ],
+   "calidad_alineacion": 1.0,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "g_04_2__c3_t0.90_s11",
+     "p": 1.099,
+     "sim": 0.747,
+     "wer": 0.0,
+     "fallas": []
+    },
+    {
+     "t": "g_04_2__c4_t0.85_s22",
+     "p": 0.488,
+     "sim": 0.724,
+     "wer": 0.133,
+     "fallas": [
+      "ritmo 4.7 síl/s"
+     ]
+    }
+   ]
+  },
+  "g_04b_0": {
+   "elegida": "g_04b_0__c1_t0.95_s33",
+   "puntaje": 1.833,
+   "similitud": 0.782,
+   "wer": 0.057,
+   "arousal": 0.537,
+   "dnsmos": 3.41,
+   "vitalidad": 83.0,
+   "sps": 6.08,
+   "wpm": 189.8,
+   "caida_final_st": -3.42,
+   "cortes_min": 9.78,
+   "saltos_min": 6.52,
+   "lineas": [
+    "04b_0",
+    "04b_1"
+   ],
+   "calidad_alineacion": 0.961,
+   "aviso": null,
+   "tomas": [
+    {
+     "t": "g_04b_0__c1_t0.95_s33",
+     "p": 1.833,
+     "sim": 0.782,
+     "wer": 0.057,
+     "fallas": []
+    },
+    {
+     "t": "g_04b_0__c3_t0.90_s11",
+     "p": 1.805,
+     "sim": 0.775,
+     "wer": 0.057,
+     "fallas": [
+      "caída final -5.2 st"
+     ]
+    },
+    {
+     "t": "g_04b_0__c4_t0.85_s22",
+     "p": 1.652,
+     "sim": 0.759,
+     "wer": 0.094,
+     "fallas": [
+      "caída final -5.0 st"
+     ]
+    }
+   ]
+  }
+ },
+ "total": {
+  "archivo": "ronda5/muestra_v8_final.wav",
+  "dur_s": 58.5,
+  "similitud_hablante": 0.742,
+  "dnsmos_ovrl": 3.24,
+  "dnsmos_sig": 3.58,
+  "dnsmos_bak": 3.89,
+  "f0_mediana_hz": 124.6,
+  "f0_rango_p5_p95_st": 13.6,
+  "f0_desvio_st": 4.11,
+  "energia_desvio_db": 8.16,
+  "energia_rango_p10_p95_db": 22.6,
+  "duracion_s": 58.5,
+  "palabras": 139,
+  "pal_min_totales": 145.5,
+  "pal_min_articulacion": 173.8,
+  "silabas": 278,
+  "sil_por_palabra": 2.0,
+  "sil_s_totales": 4.85,
+  "sil_s_articulacion": 5.79,
+  "cortes_de_edicion_mayores_2s": 0,
+  "pausas_n": 25,
+  "pausa_media_s": 0.37,
+  "pausa_desvio_s": 0.17,
+  "pausa_cv": 0.44,
+  "pct_tiempo_en_pausa": 16.3,
+  "frases_n": 12,
+  "pal_min_frase_media": 162.8,
+  "pal_min_frase_desvio": 30.6,
+  "pal_min_frase_cv": 0.188,
+  "f0_desvio_por_frase_st": 3.91,
+  "f0_cambio_inicio_fin_frase_st": -4.17,
+  "vitalidad_0_100": 88.0,
+  "wer": 0.083,
+  "_texto_oido": "252 millones de años. Pérmico, el final del palio zóico. Sudáfrica, cuenca del carú, 600 mil kilómetros cuadrados. Un solo continente, Panjea. Cuatro fósiles, un cráneo de 18 centímetros. Se llama Bet",
+  "arousal": 0.585,
+  "dominancia": 0.636,
+  "valencia": 0.569,
+  "est_f0_mediana_hz": 124.6,
+  "est_saltos_f0_intra_min": 32.82,
+  "est_saltos_entre_palabras_min": 2.05,
+  "est_paso_entre_palabras_p90": 2.69,
+  "est_zigzag_palabras_st": 2.32,
+  "est_rafagas_agudas_min": 24.61,
+  "est_cortes_sonoros_min": 15.38,
+  "est_caidas_envolvente_min": 27.69,
+  "est_caida_final_frase_st": -4.17,
+  "est_grupos_min": 26.7,
+  "est_palabras_por_grupo_mediana": 4.0,
+  "est_palabras_por_grupo_media": 5.3,
+  "est_pct_grupos_3pal_o_menos": 46.0,
+  "est_salto_f0_grupos_st": 3.18,
+  "est_salto_nivel_grupos_db": 1.4,
+  "est_salto_ritmo_grupos": 0.31,
+  "est_pct_tiempo_en_pausa": 16.3,
+  "est_centroide_hz": 508.0,
+  "est_grave_medio_db": 6.5,
+  "est_pendiente_db_oct": -7.18,
+  "est_f1_hz": 412.0,
+  "est_f2_hz": 1569.0,
+  "est_h1_h2_db": -2.0,
+  "lufs": -15.01,
+  "pico_real_dbtp": -1.5
+ }
+}
