@@ -1,0 +1,1235 @@
+[
+{
+"esc": "01",
+"ids": [
+"01_0",
+"01_1",
+"01_2"
+],
+"texto": "Doscientos cincuenta y dos millones de años. Pérmico: el final del Paleozoico. Sudáfrica, cuenca del Karú: seiscientos mil kilómetros cuadrados. Un solo continente: Panjea. Cuatro fósiles. Un cráneo de dieciocho centímetros. Se llama Vetusodón.",
+"pal": 34,
+"solo": false,
+"id": "g_01_0"
+},
+{
+"esc": "01",
+"ids": [
+"01_3"
+],
+"texto": "Quedate: su mandíbula guarda algo que estás usando ahora mismo.",
+"pal": 10,
+"solo": false,
+"id": "g_01_3"
+},
+{
+"esc": "04",
+"ids": [
+"04_0",
+"04_1"
+],
+"texto": "Vetusodón elikúlu. Vetus es «viejo» en latín. Odontos es «diente» en griego. Y elikúlu es «grande» en zulú. O sea: el diente viejo grande. Los paleontólogos serán muchas cosas, pero poéticos no.",
+"pal": 32,
+"solo": false,
+"id": "g_04_0"
+},
+{
+"esc": "04",
+"ids": [
+"04_2"
+],
+"texto": "Eso sí: es honesto. Y en ciencia, la honestidad es un buen punto de partida.",
+"pal": 15,
+"solo": false,
+"id": "g_04_2"
+},
+{
+"esc": "04b",
+"ids": [
+"04b_0",
+"04b_1"
+],
+"texto": "Para entender cuándo vivió, hagamos un truco. Comprimí los cuatro mil quinientos millones de años de historia de la Tierra en un solo año. La Tierra nace el primero de enero. Los primeros animales llegan recién a mediados de noviembre. Y Vetusodón camina por el Karú alrededor del once de diciembre. Casi Navidad.",
+"pal": 53,
+"solo": false,
+"id": "g_04b_0"
+},
+{
+"esc": "04b",
+"ids": [
+"04b_2",
+"04b_3"
+],
+"texto": "Los dinosaurios aparecen dos días después. Y toda nuestra especie, toda, ocupa los últimos treinta y cinco minutos del treinta y uno de diciembre. La historia escrita entera, los últimos treinta segundos. Para vos, Vetusodón es antiquísimo. Para la Tierra, es casi ayer a la noche.",
+"pal": 46,
+"solo": false,
+"id": "g_04b_2"
+},
+{
+"esc": "05",
+"ids": [
+"05_0",
+"05_1"
+],
+"texto": "Todo lo que sabemos de Vetusodón cabe en cuatro fósiles. De uno solo quedó el hocico. De otro, la parte de atrás. Otros dos estaban más completos, pero cada uno tenía lo que al otro le faltaba: mandíbula entera sin paladar, y paladar sin mandíbula.",
+"pal": 45,
+"solo": false,
+"id": "g_05_0"
+},
+{
+"esc": "05",
+"ids": [
+"05_2"
+],
+"texto": "Hacía falta alguien con paciencia para armar el rompecabezas. Entre otros, Fernando Abdala: un paleontólogo argentino que vivió catorce años en Sudáfrica, rodeado de cajones de huesos. Catorce años. Con cajones.",
+"pal": 31,
+"solo": false,
+"id": "g_05_2"
+},
+{
+"esc": "05b",
+"ids": [
+"05b_0",
+"05b_1"
+],
+"texto": "Pregunta justa: ¿cómo sabés que tiene doscientos cincuenta y dos millones de años? ¿Traía fecha de vencimiento? Más o menos. En esas rocas hay capas de ceniza volcánica con cristalitos llamados circones. Cuando se forman, atrapan uranio, y el uranio se convierte en plomo a un ritmo constante.",
+"pal": 48,
+"solo": false,
+"id": "g_05b_0"
+},
+{
+"esc": "05b",
+"ids": [
+"05b_2"
+],
+"texto": "Es un reloj que no se atrasa. Medís cuánto plomo hay y sabés cuánto tiempo pasó, con un margen de error de unos pocos cientos de miles de años.",
+"pal": 29,
+"solo": false,
+"id": "g_05b_2"
+},
+{
+"esc": "05b",
+"ids": [
+"05b_3"
+],
+"texto": "Un error de unos días, en una torta con doscientos cincuenta millones de velitas. Yo firmo.",
+"pal": 16,
+"solo": false,
+"id": "g_05b_3"
+},
+{
+"esc": "05c",
+"ids": [
+"05c_0",
+"05c_1"
+],
+"texto": "Con un cráneo y unos pedazos, ¿cómo se dibuja el animal entero? Con comparaciones, con paciencia y con un poquito de imaginación. Se mira cómo eran los parientes de los que sí hay esqueletos casi completos, y se estiran las proporciones hasta que todo cierra.",
+"pal": 45,
+"solo": false,
+"id": "g_05c_0"
+},
+{
+"esc": "05c",
+"ids": [
+"05c_2"
+],
+"texto": "Es cocinar con la mitad de los ingredientes: el plato se parece, pero nunca es idéntico. Si mañana aparece un fósil nuevo, alguien dibuja otro animal. Y no hay drama.",
+"pal": 30,
+"solo": true,
+"id": "g_05c_2"
+},
+{
+"esc": "06",
+"ids": [
+"06_0",
+"06_1"
+],
+"texto": "Un cráneo de dieciocho centímetros parece poco. Pero para el Pérmico, es el cinodonte más grande que se conoce. El animal entero pudo medir hasta un metro. Más que un gato, menos que un lobo: el largo de tu perro mediano, cuando se estira al sol. Un pelusón fornido, si es que había pelusa. Eso lo vemos enseguida.",
+"pal": 58,
+"solo": false,
+"id": "g_06_0"
+},
+{
+"esc": "06",
+"ids": [
+"06_2"
+],
+"texto": "Casi todos sus parientes tenían el tamaño de una rata o de un conejo. Al lado de ellos, Vetusodón era el vecino grandote del barrio.",
+"pal": 25,
+"solo": false,
+"id": "g_06_2"
+},
+{
+"esc": "06b",
+"ids": [
+"06b_0"
+],
+"texto": "Una aclaración antes de seguir. No existe ni un video del Pérmico. Ni una foto. Ni una huella de pata que diga «acá se echó a dormir».",
+"pal": 27,
+"solo": false,
+"id": "g_06b_0"
+},
+{
+"esc": "06b",
+"ids": [
+"06b_1"
+],
+"texto": "Pero hay un truco que usan los paleontólogos: mirar a los que viven hoy. Tu gato, tu perro, y todos esos mamíferos que se parecen en el esqueleto y en el apuro por comer.",
+"pal": 34,
+"solo": false,
+"id": "g_06b_1"
+},
+{
+"esc": "06b",
+"ids": [
+"06b_2"
+],
+"texto": "Ojo, que esto es analogía, no prueba. Es como adivinar la receta mirando la torta. Pero sirve para imaginar, y a veces imaginar bien es la mitad del trabajo.",
+"pal": 29,
+"solo": false,
+"id": "g_06b_2"
+},
+{
+"esc": "06b",
+"ids": [
+"06b_3"
+],
+"texto": "Entonces: cuando veas a tu perro girar tres veces antes de echarse, o a tu gato amasar la frazada, quedate mirando. Puede que estés viendo algo muy, muy viejo.",
+"pal": 29,
+"solo": false,
+"id": "g_06b_3"
+},
+{
+"esc": "07",
+"ids": [
+"07_0",
+"07_1"
+],
+"texto": "Mirá la boca. Incisivos grandes adelante. Caninos largos. Y atrás, unos dientes diminutos, simples, como conitos. Es el único cinodonte conocido con esa dentadura. Casi todos los demás tenían molares mucho más trabajados.",
+"pal": 33,
+"solo": false,
+"id": "g_07_0"
+},
+{
+"esc": "07",
+"ids": [
+"07_2"
+],
+"texto": "Un cuchillo, una pinza y poco más. Para qué servía eso es una pregunta abierta. Y no es la única rareza. Hay otra, en el paladar, que da para pensar.",
+"pal": 30,
+"solo": true,
+"id": "g_07_2"
+},
+{
+"esc": "08",
+"ids": [
+"08_0",
+"08_1"
+],
+"texto": "Cerrá los ojos un segundo. Colas de caballo gigantes en la orilla del río. Árboles de hojas como lenguas, las Glosópteris. Helechos con semillas. Ni una flor. Ni una brizna de pasto. Ni un pájaro. Ni un solo dinosaurio: faltaban unos veinte millones de años para los primeros.",
+"pal": 48,
+"solo": false,
+"id": "g_08_0"
+},
+{
+"esc": "08",
+"ids": [
+"08_2",
+"08_3"
+],
+"texto": "El silencio era raro. Solo viento, insectos y el chasquido de algo que caminaba entre las plantas. Y mandaban unos animales que, aunque no lo parezca, son parientes tuyos: los sinápsidos.",
+"pal": 31,
+"solo": false,
+"id": "g_08_2"
+},
+{
+"esc": "08b",
+"ids": [
+"08b_0",
+"08b_1"
+],
+"texto": "Te dije que mandaban los sinápsidos. ¿Qué es un sinápsido? Un animal con una sola ventana detrás de cada ojo, en el cráneo. Los reptiles, los dinosaurios y las aves tienen otras ventanas. Nosotros, los mamíferos, tenemos una. Esa es nuestra firma desde hace más de trescientos millones de años.",
+"pal": 50,
+"solo": false,
+"id": "g_08b_0"
+},
+{
+"esc": "08b",
+"ids": [
+"08b_2"
+],
+"texto": "Ojo: el Dimetrodón, el de la vela en el lomo, tampoco es un dinosaurio. Es un sinápsido, y vivió muchísimo antes, veinte o cuarenta millones de años antes de Vetusodón. Mucho más pariente tuyo que de un cocodrilo.",
+"pal": 38,
+"solo": false,
+"id": "g_08b_2"
+},
+{
+"esc": "08b",
+"ids": [
+"08b_3"
+],
+"texto": "Dicho de otra forma: antes de que los reptiles gobernaran el mundo, ya gobernaba nuestra rama.",
+"pal": 16,
+"solo": true,
+"id": "g_08b_3"
+},
+{
+"esc": "09",
+"ids": [
+"09_0",
+"09_1"
+],
+"texto": "La pregunta incómoda: ¿tenía pelo? Nadie lo sabe. No hay un solo fósil de Vetusodón que conserve la piel. El pelo más antiguo que se ve claro es de mamíferos del Jurásico, muchísimo después.",
+"pal": 34,
+"solo": false,
+"id": "g_09_0"
+},
+{
+"esc": "09",
+"ids": [
+"09_2"
+],
+"texto": "Algunos estudios sugieren que ciertos sinápsidos de la época ya eran más activos, quizás más calientes. Pero eso es una hipótesis, no un hallazgo.",
+"pal": 24,
+"solo": false,
+"id": "g_09_2"
+},
+{
+"esc": "09",
+"ids": [
+"09_3"
+],
+"texto": "Así que la versión con pelusa que ves es una suposición con buena cara. Si aparece una piel fósil, reeditamos el video.",
+"pal": 22,
+"solo": true,
+"id": "g_09_3"
+},
+{
+"esc": "09b",
+"ids": [
+"09b_0"
+],
+"texto": "Aunque, a favor de la pelusa, hay una pista curiosa. En rocas rusas del Pérmico tardío aparecieron cacas fosilizadas, coprolitos, con unas fibritas huecas que parecen pelos.",
+"pal": 27,
+"solo": false,
+"id": "g_09b_0"
+},
+{
+"esc": "09b",
+"ids": [
+"09b_1"
+],
+"texto": "Sí: la prueba más antigua es caca. La ciencia, a veces, no tiene glamour. Y ojo, el autor mismo dice «posible»: se discute.",
+"pal": 23,
+"solo": true,
+"id": "g_09b_1"
+},
+{
+"esc": "09b",
+"ids": [
+"09b_2"
+],
+"texto": "Y después está la leche. Una hipótesis muy bien armada, del biólogo Olav Oftedal, dice que las glándulas mamarias vienen de glándulas de la piel, ligadas a los folículos del pelo. Primero servían para mantener húmedos los huevos de cáscara blanda.",
+"pal": 41,
+"solo": false,
+"id": "g_09b_2"
+},
+{
+"esc": "09b",
+"ids": [
+"09b_3"
+],
+"texto": "O sea que la leche es más vieja que los mamíferos. Cuando tu gato amasa la frazada con las patitas, repite lo que hace una cría contra la panza de la madre para que salga la leche. Un gesto que, en su versión básica, puede tener más de doscientos millones de años. Inferencia, no prueba.",
+"pal": 55,
+"solo": false,
+"id": "g_09b_3"
+},
+{
+"esc": "10",
+"ids": [
+"10_0",
+"10_1"
+],
+"texto": "Un animal así se guiaba más por la nariz que por los ojos. Y acá hay un detalle fascinante. En los cinodontes más antiguos no había paladar secundario: ese techo de hueso que separa la boca de la nariz, para respirar mientras masticás.",
+"pal": 43,
+"solo": false,
+"id": "g_10_0"
+},
+{
+"esc": "10",
+"ids": [
+"10_2",
+"10_3"
+],
+"texto": "En Vetusodón, la parte de atrás del paladar está casi cerrada, y la de adelante, abierta. Los investigadores esperaban lo contrario. Es una casa con el techo terminado en el fondo y el frente todavía sin hacer. Algo se estaba construyendo ahí.",
+"pal": 42,
+"solo": false,
+"id": "g_10_2"
+},
+{
+"esc": "10b",
+"ids": [
+"10b_0",
+"10b_1"
+],
+"texto": "Pensá en tu perro en la vereda. No mira: huele. Un perro puede tener hasta trescientos millones de receptores olfativos. Vos, unos seis millones. Según el cálculo, su nariz es decenas de miles de veces más fina que la tuya. Por eso lee la vereda como un diario.",
+"pal": 48,
+"solo": false,
+"id": "g_10b_0"
+},
+{
+"esc": "10b",
+"ids": [
+"10b_2"
+],
+"texto": "De Vetusodón no sabemos cuántos receptores tenía. Pero un hocico ancho, un paladar a medio cerrar y esa tendencia a ir con el hocico en la tierra sugieren un animal de nariz. Hipótesis, otra vez.",
+"pal": 35,
+"solo": false,
+"id": "g_10b_2"
+},
+{
+"esc": "10b",
+"ids": [
+"10b_3"
+],
+"texto": "Imaginá al gordo pelusón siguiendo el rastro de una cucaracha con el hocico pegado al suelo, tan concentrado que ni te registra.",
+"pal": 22,
+"solo": false,
+"id": "g_10b_3"
+},
+{
+"esc": "11",
+"ids": [
+"11_0",
+"11_1"
+],
+"texto": "¿Qué comía? Misterio con pistas. Dientes de adelante grandes, de atrás simples: algo de carne, algo de bichos, quizás raíces. Eso opina Abdala. Es una inferencia razonable, pero nadie encontró un estómago con el almuerzo adentro.",
+"pal": 36,
+"solo": false,
+"id": "g_11_0"
+},
+{
+"esc": "11",
+"ids": [
+"11_2"
+],
+"texto": "Lo que sí había: cucarachas, escarabajos, libélulas primitivas, anfibios. Una cadena alimentaria completa en un valle sin flores.",
+"pal": 18,
+"solo": false,
+"id": "g_11_2"
+},
+{
+"esc": "11b",
+"ids": [
+"11b_0",
+"11b_1"
+],
+"texto": "Del otro lado del río, una manada enorme de herbívoros: los dicinodontes. Sinápsidos también, con un pico sin dientes y dos colmillos. Eran tan abundantes que mandaban en el valle. Algunos del tamaño de una oveja, otros del de una vaca.",
+"pal": 41,
+"solo": false,
+"id": "g_11b_0"
+},
+{
+"esc": "11b",
+"ids": [
+"11b_2"
+],
+"texto": "Si el Karú hubiera tenido ganado, hubieran sido ellos. Y Vetusodón, el vecino que miraba el campo de lejos.",
+"pal": 19,
+"solo": true,
+"id": "g_11b_2"
+},
+{
+"esc": "12",
+"ids": [
+"12_0",
+"12_1"
+],
+"texto": "Al lado vive un Diictodón, que cava como un campeón. Era tan común que casi la mitad de los fósiles de vertebrados de ese valle son suyos. Se encontraron madrigueras de hasta medio metro de profundidad para escapar del calor. Y en algunas, adultos con crías adentro. Los investigadores las interpretan como cámaras de cría.",
+"pal": 55,
+"solo": false,
+"id": "g_12_0"
+},
+{
+"esc": "12",
+"ids": [
+"12_2"
+],
+"texto": "Un estudio con escáner sugiere que los adultos eran machos. Si es así, hay un papá cuidando a sus crías hace doscientos cincuenta millones de años. Ojo: es una interpretación tentativa.",
+"pal": 31,
+"solo": false,
+"id": "g_12_2"
+},
+{
+"esc": "12",
+"ids": [
+"12_3"
+],
+"texto": "Si el vecino tiene una casa fresca, ¿por qué el grande no iba a querer una? Pura inferencia: nadie vio a un Vetusodón con pala.",
+"pal": 25,
+"solo": false,
+"id": "g_12_3"
+},
+{
+"esc": "12b",
+"ids": [
+"12b_0"
+],
+"texto": "Cuando hace calor, tu perro cava un pozo en el jardín y se tira adentro. La tierra de abajo está más fresca que el aire. Eso no lo inventó él: es sabiduría de madriguera.",
+"pal": 34,
+"solo": false,
+"id": "g_12b_0"
+},
+{
+"esc": "12b",
+"ids": [
+"12b_1"
+],
+"texto": "Y antes de echarse, da vueltas. Se explica por sus parientes lobos: pisar el pasto, espantar bichos, mirar para todos lados. Es un ritual heredado. Y se acepta que no está probado.",
+"pal": 32,
+"solo": false,
+"id": "g_12b_1"
+},
+{
+"esc": "12b",
+"ids": [
+"12b_2"
+],
+"texto": "Ahora imaginá a Vetusodón, con sus patas cortas y esas garras de escarbar: raspa, gira una vez, otra, y se deja caer en la fosa fresca, con el hocico sobre las patas.",
+"pal": 32,
+"solo": false,
+"id": "g_12b_2"
+},
+{
+"esc": "12b",
+"ids": [
+"12b_3"
+],
+"texto": "Ciencia dura: acá no hay ni una sola evidencia. Pero si tuviera que apostar, apuesto al giro.",
+"pal": 17,
+"solo": false,
+"id": "g_12b_3"
+},
+{
+"esc": "13",
+"ids": [
+"13_0"
+],
+"texto": "¿Vivían en grupo? No hay pruebas. Con cuatro fósiles, ni siquiera sabemos cuántos había por kilómetro cuadrado.",
+"pal": 17,
+"solo": false,
+"id": "g_13_0"
+},
+{
+"esc": "13",
+"ids": [
+"13_1"
+],
+"texto": "Lo que sigue es reconstrucción pura. Imaginá una reunión de consorcio donde nadie sabe de qué se trata: tres adultos, tres opiniones y una cucaracha sin dueño.",
+"pal": 27,
+"solo": true,
+"id": "g_13_1"
+},
+{
+"esc": "13",
+"ids": [
+"13_2"
+],
+"texto": "Se pelean por la cucaracha. La anatomía permite la pelea; el motivo lo inventamos nosotros. La cucaracha, que sabe todo, se escapa.",
+"pal": 22,
+"solo": false,
+"id": "g_13_2"
+},
+{
+"esc": "13b",
+"ids": [
+"13b_0",
+"13b_1"
+],
+"texto": "La pregunta más tierna de todo el video: ¿jugaban? Respuesta corta: el juego no deja fósiles. Lo que sí sabemos es que hoy juegan sobre todo los mamíferos, y unas pocas aves y reptiles. Tu gato y una hojita seca: una cacería en miniatura. Tu perro y una pelota: lo mismo, con ladridos.",
+"pal": 53,
+"solo": false,
+"id": "g_13b_0"
+},
+{
+"esc": "13b",
+"ids": [
+"13b_2"
+],
+"texto": "Entonces, hipótesis: si el juego ya existía, no me sorprende. Un gordo pelusón, una pelusa de esporas flotando en el aire, y un salto que no llega. Otro salto. Y un tropezón.",
+"pal": 32,
+"solo": false,
+"id": "g_13b_2"
+},
+{
+"esc": "13b",
+"ids": [
+"13b_3"
+],
+"texto": "Nadie va a poder demostrarlo. Pero si tu perro persigue una pelusa, mirá cómo se divierte. A lo mejor eso viene de muy, muy lejos.",
+"pal": 25,
+"solo": false,
+"id": "g_13b_3"
+},
+{
+"esc": "14",
+"ids": [
+"14_0",
+"14_1"
+],
+"texto": "¿Cómo era un día ahí? Empezaba con frío, porque estaban muy al sur, y las rocas dicen que había estaciones bien marcadas. Al mediodía el aire temblaba por el calor, y los animales buscaban sombra, agua o un buen pozo. Los ríos cambiaban de curso con cada temporada.",
+"pal": 48,
+"solo": false,
+"id": "g_14_0"
+},
+{
+"esc": "14",
+"ids": [
+"14_2"
+],
+"texto": "De noche, el cielo era oscuro de verdad. Sin ciudades, sin humo, sin luces. Una cantidad de estrellas que hoy casi no vemos. Y un bicho enroscado, con la cola sobre el hocico, como tu gato en invierno: así se conserva calor. Pura analogía.",
+"pal": 44,
+"solo": false,
+"id": "g_14_2"
+},
+{
+"esc": "14",
+"ids": [
+"14_3"
+],
+"texto": "Y de fondo, un zumbido constante: insectos, viento, ramas. Una orquesta sin cantores.",
+"pal": 13,
+"solo": false,
+"id": "g_14_3"
+},
+{
+"esc": "14b",
+"ids": [
+"14b_0",
+"14b_1"
+],
+"texto": "Hoy, para ir de Sudáfrica a la Antártida, necesitás un barco y un buen abrigo. En esa época, se podía ir caminando. Los mismos fósiles de plantas y animales aparecen en Sudáfrica, en la India, en la Antártida y en Sudamérica: un mismo bicho repartido en continentes que hoy están a miles de kilómetros.",
+"pal": 54,
+"solo": false,
+"id": "g_14b_0"
+},
+{
+"esc": "14b",
+"ids": [
+"14b_2"
+],
+"texto": "Fue una de las pruebas más fuertes de que los continentes se mueven. Y de que Vetusodón vivía en un mundo sin océanos en el medio.",
+"pal": 26,
+"solo": false,
+"id": "g_14b_2"
+},
+{
+"esc": "15",
+"ids": [
+"15_0",
+"15_1"
+],
+"texto": "Pero este valle tiene un dueño. Un gorgonopsio: un sinápsido carnívoro con caninos como sables. Podía abrir la boca más allá de noventa grados. El más grande que conocemos, Inostransévia, medía tres metros y medio.",
+"pal": 35,
+"solo": false,
+"id": "g_15_0"
+},
+{
+"esc": "15",
+"ids": [
+"15_2"
+],
+"texto": "Para un bicho de dieciocho centímetros de cráneo, una boca que se abre noventa grados es una mala noticia.",
+"pal": 19,
+"solo": true,
+"id": "g_15_2"
+},
+{
+"esc": "15",
+"ids": [
+"15_3"
+],
+"texto": "Vetusodón huele. Vetusodón entiende. Y no tiene sables ni garras de cazador. Tiene patas cortas y un buen lugar adonde meterse.",
+"pal": 21,
+"solo": false,
+"id": "g_15_3"
+},
+{
+"esc": "16",
+"ids": [
+"16_0",
+"16_1"
+],
+"texto": "Corre. Se esconde. Es lo único que puede hacer un gordo pelusón contra un sable. El gorgonopsio raspa la tierra, se cansa y se va.",
+"pal": 25,
+"solo": false,
+"id": "g_16_0"
+},
+{
+"esc": "16",
+"ids": [
+"16_2"
+],
+"texto": "Esta escena no está demostrada. Es lo que dice la lógica: si tenés patas cortas y garras para escarbar, el refugio es tu mejor amigo.",
+"pal": 25,
+"solo": true,
+"id": "g_16_2"
+},
+{
+"esc": "17",
+"ids": [
+"17_0"
+],
+"texto": "Ahora, la parte que más me gusta. En Vetusodón, el hueso de adelante de la mandíbula, el dentario, es grande. Y los de atrás son chicos. Más chicos que en los cinodontes más viejos.",
+"pal": 34,
+"solo": false,
+"id": "g_17_0"
+},
+{
+"esc": "17",
+"ids": [
+"17_1",
+"17_2"
+],
+"texto": "Esos huesitos de atrás son la clave de todo. Gaetáno, otro investigador del Conicét en el equipo, explica para qué sirven en los mamíferos. No te lo voy a decir ahora. Es lo mejor que tengo, y lo voy a guardar para el final.",
+"pal": 44,
+"solo": false,
+"id": "g_17_1"
+},
+{
+"esc": "19",
+"ids": [
+"19_0",
+"19_1"
+],
+"texto": "Richard Owen conoció el Karú sin pisarlo. En mil ochocientos cuarenta y cinco describió el Dicinodón con cráneos que le mandó un geólogo desde el Cabo. En mil ochocientos sesenta y uno le puso nombre a los cinodontes: dientes de perro. Y en mil ochocientos setenta y seis catalogó los reptiles fósiles de Sudáfrica del Museo Británico.",
+"pal": 57,
+"solo": false,
+"id": "g_19_0"
+},
+{
+"esc": "19",
+"ids": [
+"19_2"
+],
+"texto": "Para Owen, todos eran reptiles. No se le puede reprochar: nadie sabía todavía que había una rama distinta.",
+"pal": 18,
+"solo": false,
+"id": "g_19_2"
+},
+{
+"esc": "20",
+"ids": [
+"20_0",
+"20_1"
+],
+"texto": "Owen fue un anatomista descomunal. Inventó la palabra Dinosáuria e impulsó el Museo de Historia Natural de Londres. Pero también fue rival de Darwin y de Jáxli. Se peleó con Jáxli por una estructura del cerebro, el hipocampo menor, y perdió esa pelea.",
+"pal": 43,
+"solo": false,
+"id": "g_20_0"
+},
+{
+"esc": "20",
+"ids": [
+"20_2"
+],
+"texto": "De estos bichos, Darwin nunca habló. Owen sí. Aunque sea para clasificarlos mal.",
+"pal": 13,
+"solo": false,
+"id": "g_20_2"
+},
+{
+"esc": "20b",
+"ids": [
+"20b_0",
+"20b_1"
+],
+"texto": "Un juego. ¿Qué pasaría si Vetusodón viviera hoy, en tu casa? Primero, sería el terror de las cucarachas de la cocina. Segundo, no le interesaría el pasto del patio, porque no existía cuando él vivió. Ni los pájaros. Ni las flores.",
+"pal": 41,
+"solo": false,
+"id": "g_20b_0"
+},
+{
+"esc": "20b",
+"ids": [
+"20b_2"
+],
+"texto": "Tercero, seguramente se llevaría mal con tu perro. Y cuarto, amasaría el sillón, giraría tres veces y se escondería debajo de la cama. Por instinto, no por vergüenza.",
+"pal": 28,
+"solo": false,
+"id": "g_20b_2"
+},
+{
+"esc": "20b",
+"ids": [
+"20b_3"
+],
+"texto": "Es un juego, claro. Pero sirve para ver algo: el mundo que conocía no tenía casi nada de lo que hoy te rodea.",
+"pal": 23,
+"solo": true,
+"id": "g_20b_3"
+},
+{
+"esc": "21",
+"ids": [
+"21_0",
+"21_1"
+],
+"texto": "Sabemos que tenía dientes diferenciados: incisivos, caninos, postcaninos. Como vos. Los reptiles, en general, tenían una fila de dientes todos parecidos. Sabemos que tenía ventanas enormes detrás de los ojos, por donde pasaban los músculos de la mordida. Cuanto más grande la ventana, más fuerte el mordisco: un hocico serio en un cuerpo simpático.",
+"pal": 54,
+"solo": false,
+"id": "g_21_0"
+},
+{
+"esc": "21",
+"ids": [
+"21_2"
+],
+"texto": "Y sabemos que sus parientes ya iban camino al calor propio. De Vetusodón específicamente, no hay estudios. En paleontología, lo que falta suele ser lo más interesante.",
+"pal": 27,
+"solo": true,
+"id": "g_21_2"
+},
+{
+"esc": "24",
+"ids": [
+"24_0",
+"24_1"
+],
+"texto": "Un dato general, para cambiar de aire. A estos animales se los llamaba antes «reptiles mamiferoides». Es un nombre malo: no eran reptiles. Eran sinápsidos. Nuestra rama. Hoy se los llama parientes de los mamíferos, según qué tan prolijo sea el paleontólogo.",
+"pal": 42,
+"solo": false,
+"id": "g_24_0"
+},
+{
+"esc": "24",
+"ids": [
+"24_2",
+"24_3"
+],
+"texto": "Si te gusta ver cómo se corrigen estas cosas en tiempo real, suscribite al canal. Es gratis, y la mascota te lo agradece. Seguimos.",
+"pal": 24,
+"solo": false,
+"id": "g_24_2"
+},
+{
+"esc": "25",
+"ids": [
+"25_0",
+"25_1"
+],
+"texto": "Un detalle importante: Vetusodón no era el único cinodonte del valle. Al menos otras cuatro especies vivían en esa época. Y, en realidad, ni siquiera es el famoso antepasado de los mamíferos. Esa historia tiene muchos protagonistas.",
+"pal": 37,
+"solo": false,
+"id": "g_25_0"
+},
+{
+"esc": "25",
+"ids": [
+"25_2",
+"25_3"
+],
+"texto": "Más adelante en el tiempo aparecen Trinaxodón, Cinógnatus y Probainógnatus, que se encontró en La Rioja, acá nomás, en Argentina. Si te interesa alguno de ellos, o algún otro bicho de esta época, dejalo en los comentarios. Lo tenemos en cuenta para el próximo video.",
+"pal": 45,
+"solo": false,
+"id": "g_25_2"
+},
+{
+"esc": "25b",
+"ids": [
+"25b_0",
+"25b_1"
+],
+"texto": "Mientras tanto, otros cinodontes del valle vivían a su manera: más chicos, más ágiles, más discretos. Cinosáurus, Nanictosáurus. Nombres difíciles para animales del tamaño de una rata. Para ellos, un Vetusodón era como una pared con patas. No era mala persona. Era solo una pared.",
+"pal": 45,
+"solo": false,
+"id": "g_25b_0"
+},
+{
+"esc": "26",
+"ids": [
+"26_0",
+"26_1"
+],
+"texto": "Vetusodón vivió en una época que no se repitió. Y el valle empezaba a secarse. En la parte alta de las rocas del Karú aparecen más arenas y ríos que cambian de curso. Los geólogos lo interpretan como señal de clima más seco. Algunos estudios discuten el detalle.",
+"pal": 48,
+"solo": false,
+"id": "g_26_0"
+},
+{
+"esc": "26",
+"ids": [
+"26_2"
+],
+"texto": "La ciencia, cuando no está de acuerdo, es más divertida.",
+"pal": 10,
+"solo": true,
+"id": "g_26_2"
+},
+{
+"esc": "27",
+"ids": [
+"27_0",
+"27_1"
+],
+"texto": "Ahí aparece un vecino que va a hacerse famoso: Listrosáurus. Un dicinodonte rechoncho, con dos colmillos, y con una habilidad que le va a salvar la vida: ser mediocre en todo.",
+"pal": 31,
+"solo": false,
+"id": "g_27_0"
+},
+{
+"esc": "27",
+"ids": [
+"27_2"
+],
+"texto": "Vetusodón y Listrosáurus se cruzan en el valle. Uno va a desaparecer. El otro va a heredar la Tierra.",
+"pal": 19,
+"solo": false,
+"id": "g_27_2"
+},
+{
+"esc": "28",
+"ids": [
+"28_0",
+"28_1"
+],
+"texto": "El calor sube. El agua baja. Los ríos se angostan. Lo que viene no es una sequía cualquiera. A miles de kilómetros, en lo que hoy es Siberia, la tierra se está abriendo.",
+"pal": 33,
+"solo": false,
+"id": "g_28_0"
+},
+{
+"esc": "28b",
+"ids": [
+"28b_0",
+"28b_1"
+],
+"texto": "Pongamos números. La peor extinción de la historia. De las especies del mar, desaparecen entre ocho y nueve de cada diez, según quién cuente. De las familias de vertebrados terrestres, siete de cada diez. Y más del ochenta por ciento de los géneros de insectos.",
+"pal": 45,
+"solo": false,
+"id": "g_28b_0"
+},
+{
+"esc": "28b",
+"ids": [
+"28b_2"
+],
+"texto": "Si viajás en un colectivo con diez familias de bichos, bajan siete. Y no es la hora pico.",
+"pal": 18,
+"solo": false,
+"id": "g_28b_2"
+},
+{
+"esc": "29",
+"ids": [
+"29_0",
+"29_1"
+],
+"texto": "Las Trámpas Siberiánas. Durante cientos de miles de años, la tierra escupe lava. Entre dos y siete millones de kilómetros cúbicos, según el cálculo. Con tres millones, taparías toda la Argentina con más de un kilómetro de lava. De Jujuy a Tierra del Fuego.",
+"pal": 44,
+"solo": false,
+"id": "g_29_0"
+},
+{
+"esc": "29",
+"ids": [
+"29_2"
+],
+"texto": "Y con la lava, gases: dióxido de carbono, azufre, metano. Las aguas tropicales del mar se calentaron entre seis y ocho grados, según los isótopos guardados en unos dientecitos marinos llamados conodóntes. Cuál vino primero, la muerte o el calor, todavía se discute.",
+"pal": 43,
+"solo": true,
+"id": "g_29_2"
+},
+{
+"esc": "29",
+"ids": [
+"29_3"
+],
+"texto": "Para un animal, eso es un cambio de clima. Para el Karú, es el final.",
+"pal": 15,
+"solo": false,
+"id": "g_29_3"
+},
+{
+"esc": "29b",
+"ids": [
+"29b_0",
+"29b_1"
+],
+"texto": "Cuando mueren los bosques, algo se alegra: los hongos. En esos años de colapso, algunos registros muestran un pico de esporas en las rocas. Hay discusión sobre si fueron realmente hongos o algas. Pero la imagen es potente: árboles caídos, ríos secos y moho por todos lados.",
+"pal": 47,
+"solo": false,
+"id": "g_29b_0"
+},
+{
+"esc": "29b",
+"ids": [
+"29b_2"
+],
+"texto": "Un mundo que se pudre más rápido de lo que se reconstruye.",
+"pal": 12,
+"solo": false,
+"id": "g_29b_2"
+},
+{
+"esc": "30",
+"ids": [
+"30_0",
+"30_1",
+"30_2"
+],
+"texto": "Llegan las cenizas. Cae lluvia ácida. Las plantas se queman. Los herbívoros grandes se quedan sin comida. Los carnívoros grandes, sin herbívoros. Y los gorgonopsios desaparecen. Es el final de un mundo entero. Y el cielo, durante años, es del color de la ceniza.",
+"pal": 44,
+"solo": false,
+"id": "g_30_0"
+},
+{
+"esc": "30b",
+"ids": [
+"30b_0",
+"30b_1"
+],
+"texto": "En el mar, la cosa era peor. Los trilobites, esos bichos con forma de cochinilla gigante, llevaban casi trescientos millones de años en los océanos. En esta extinción, se acabaron. Para siempre. Y con ellos, corales enteros, moluscos, peces. Zonas enormes del mar se quedaron sin oxígeno.",
+"pal": 47,
+"solo": false,
+"id": "g_30b_0"
+},
+{
+"esc": "31",
+"ids": [
+"31_0",
+"31_1"
+],
+"texto": "¿Y Vetusodón? Los fósiles de este momento se parecen a una foto movida: se ve que pasó algo, pero no el detalle. Abdala lo resume así: es el único cinodonte hallado en niveles tan cercanos a la extinción.",
+"pal": 38,
+"solo": false,
+"id": "g_31_0"
+},
+{
+"esc": "31",
+"ids": [
+"31_2"
+],
+"texto": "Si cavaba, bajo tierra el aire es más fresco. Si no, quizás se escondió en grietas, en troncos caídos o cerca del agua. O quizás no sobrevivió.",
+"pal": 27,
+"solo": false,
+"id": "g_31_2"
+},
+{
+"esc": "31",
+"ids": [
+"31_3"
+],
+"texto": "Lo más honesto que se puede decir es que el registro nos muestra a un animal grande, poco antes del final... y después, silencio. Y ese silencio, en ciencia, no es ausencia de dato. Es el dato.",
+"pal": 37,
+"solo": false,
+"id": "g_31_3"
+},
+{
+"esc": "31b",
+"ids": [
+"31b_0",
+"31b_1"
+],
+"texto": "Después de la extinción, el mundo no se arregló de golpe. Tardó entre cinco y diez millones de años en recuperarse. Diez millones de años de ecosistemas pobres, con muy pocas especies repetidas por todas partes. Un mundo en reconstrucción lenta.",
+"pal": 41,
+"solo": false,
+"id": "g_31b_0"
+},
+{
+"esc": "31b",
+"ids": [
+"31b_2"
+],
+"texto": "Es lo que pasa cuando se rompe algo muy grande: no se arregla con un parche. Se arregla con tiempo, y mucho.",
+"pal": 22,
+"solo": true,
+"id": "g_31b_2"
+},
+{
+"esc": "32",
+"ids": [
+"32_0"
+],
+"texto": "Entre los sobrevivientes está Listrosáurus. Un estudio reciente, con casi seiscientos fósiles de la cuenca del Karú, calculó que ya era más de la mitad de los hallazgos antes de la extinción, y alrededor del setenta por ciento después.",
+"pal": 39,
+"solo": false,
+"id": "g_32_0"
+},
+{
+"esc": "32",
+"ids": [
+"32_1"
+],
+"texto": "Y también sobreviven cinodontes pequeños. Trinaxodón, que aparece en el Triásico temprano, es uno de los más conocidos.",
+"pal": 18,
+"solo": false,
+"id": "g_32_1"
+},
+{
+"esc": "32",
+"ids": [
+"32_2"
+],
+"texto": "De Trinaxodón hay una madriguera fósil que parece cuento: él, dormido para pasar la sequía, y a su lado un anfibio herido que se coló a refugiarse. Dos vecinos, una cueva y cero almuerzos. Eso también es vida social, aunque sea de casualidad.",
+"pal": 43,
+"solo": false,
+"id": "g_32_2"
+},
+{
+"esc": "32",
+"ids": [
+"32_3"
+],
+"texto": "Vetusodón, en cambio, no vuelve a aparecer. Su rama se corta. Su familia, no.",
+"pal": 14,
+"solo": false,
+"id": "g_32_3"
+},
+{
+"esc": "33",
+"ids": [
+"33_0",
+"33_1"
+],
+"texto": "Importante: Vetusodón no es tu abuelo. Es un primo, de una rama cercana a la que llegó hasta nosotros. La ciencia discute dónde exactamente va en el árbol. Y eso, lejos de ser un problema, es lo que mantiene vivo el tema.",
+"pal": 42,
+"solo": false,
+"id": "g_33_0"
+},
+{
+"esc": "33",
+"ids": [
+"33_2"
+],
+"texto": "La evolución hacia los mamíferos no fue una escalera. Fue un arbusto con ramas que crecieron, se cortaron y, a veces, se parecían demasiado a lo que vendría.",
+"pal": 28,
+"solo": false,
+"id": "g_33_2"
+},
+{
+"esc": "33b",
+"ids": [
+"33b_0",
+"33b_1"
+],
+"texto": "Pensá en esto. Entre el último Vetusodón y los primeros mamíferos verdaderos pasaron unos treinta o cincuenta millones de años. Treinta millones de años de pequeños cambios. Un diente que se achica, un hueso que se acomoda, un paladar que se cierra.",
+"pal": 42,
+"solo": false,
+"id": "g_33b_0"
+},
+{
+"esc": "33b",
+"ids": [
+"33b_2"
+],
+"texto": "Nadie lo planeó. Nadie lo supo. Y hoy, cada vez que escuchás una canción, estás usando el resultado.",
+"pal": 18,
+"solo": false,
+"id": "g_33b_2"
+},
+{
+"esc": "34a",
+"ids": [
+"34a_0",
+"34a_1"
+],
+"texto": "Llegó el momento. Lo que te vengo guardando. En los primeros sinápsidos, la mandíbula de abajo tenía varios huesos. Dos de ellos, el articular y el cuadrado, eran la bisagra: lo que abría y cerraba la boca.",
+"pal": 37,
+"solo": false,
+"id": "g_34a_0"
+},
+{
+"esc": "34a",
+"ids": [
+"34a_2"
+],
+"texto": "Con los millones de años, en esta familia, la bisagra se mudó. Se armó una articulación nueva, y esos dos huesitos quedaron libres. Se achicaron. Y se fueron al oído.",
+"pal": 30,
+"solo": false,
+"id": "g_34a_2"
+},
+{
+"esc": "34a",
+"ids": [
+"34a_3",
+"34a_4"
+],
+"texto": "Hoy se llaman martillo y yunque. El tercero, el estribo, ya estaba ahí desde antes. Mientras escuchás mi voz, el sonido hace vibrar tu tímpano. El tímpano mueve el martillo, el martillo mueve el yunque, el yunque mueve el estribo, y el estribo llega al cerebro.",
+"pal": 46,
+"solo": false,
+"id": "g_34a_3"
+},
+{
+"esc": "34a",
+"ids": [
+"34a_5"
+],
+"texto": "Dos de esos huesos fueron la bisagra de una mandíbula, hace doscientos cincuenta millones de años. Estás escuchando con pedazos de un animal como Vetusodón.",
+"pal": 25,
+"solo": false,
+"id": "g_34a_5"
+},
+{
+"esc": "34",
+"ids": [
+"34_0",
+"34_1"
+],
+"texto": "Mirá lo que viene de esa familia. De aquellos cinodontes nacieron los mamíferos. Hoy hay más de seis mil setecientas especies. Perros, murciélagos, ballenas, elefantes. Y vos. Todos con pelo, todos con leche, todos con un corazón que genera su propio calor. Y todos con esos huesitos en el oído.",
+"pal": 50,
+"solo": false,
+"id": "g_34_0"
+},
+{
+"esc": "34",
+"ids": [
+"34_2"
+],
+"texto": "Es una herencia que no se ve: oír, masticar con cuidado, respirar mientras comemos.",
+"pal": 14,
+"solo": false,
+"id": "g_34_2"
+},
+{
+"esc": "35",
+"ids": [
+"35_0",
+"35_1"
+],
+"texto": "Y Vetusodón, en todo esto, no sabía nada. Nunca supo que su familia iba a cambiar el mundo. No supo que su mandíbula sería nuestro oído. No supo que dejaría un cajón de huesos y una pregunta.",
+"pal": 37,
+"solo": false,
+"id": "g_35_0"
+},
+{
+"esc": "35",
+"ids": [
+"35_2"
+],
+"texto": "Fue, simplemente, un animal pequeño. Un pelusón. Que vivió su día, comió su cucaracha y murió sin saber todo lo que nos regalaba.",
+"pal": 23,
+"solo": false,
+"id": "g_35_2"
+},
+{
+"esc": "36",
+"ids": [
+"36_0",
+"36_1"
+],
+"texto": "Vetusodón elikúlu. El grande. El pariente. Un animal pequeño que nunca imaginó cuánto iba a significar. Si te interesan más criaturas de este período, podés ver alguno de estos videos para enterarte de más cosas sobre esta época.",
+"pal": 38,
+"solo": false,
+"id": "g_36_0"
+},
+{
+"esc": "36",
+"ids": [
+"36_2"
+],
+"texto": "Nos vemos en el próximo.",
+"pal": 5,
+"solo": false,
+"id": "g_36_2"
+}
+]
