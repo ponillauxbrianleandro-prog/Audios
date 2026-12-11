@@ -1414,5 +1414,11 @@
 "seg_audio": 1.5,
 "palabras": 5,
 "wpm": 197.4
+},
+"g_01_3__c1_t0.95_s33": {
+"seg_generacion": 18.1,
+"seg_audio": 3.9,
+"palabras": 10,
+"wpm": 153.1
 }
 }

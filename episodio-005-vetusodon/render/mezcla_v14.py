@@ -642,6 +642,11 @@ def main():
         print(f"AVISO: faltan {len(faltan)} líneas de voz (se deja silencio): {faltan[:6]}…", flush=True)
     if a.sin_voz:
         voz[:] = 0
+    if np.abs(voz).max() > 0:                                          # cadena final de la voz nueva (HPF 70, +1,5 dB a 3 kHz, de-esser, compresor 1,5:1, −15 LUFS, techo −1,5 dBFS)
+        sys.path.insert(0, str(EP.parent / "voice_ai" / "ronda5"))
+        sys.path.insert(0, str(EP.parent / "voice_ai"))
+        from cadena_v8 import voz_final  # noqa: E402
+        voz = voz_final(voz, SR, lufs=-15.0)
     print("voz ok", f"{time.time() - t_ini:.0f}s", flush=True)
     mus = capa_musica(E, N, voz)
     print("música ok", f"{time.time() - t_ini:.0f}s", flush=True)

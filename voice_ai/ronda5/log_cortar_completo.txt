@@ -2,3 +2,119 @@
 g_01_0 g_01_0__c4_t0.85_s22 p=0.76 sim=0.757 wer=0.118 vit=82.5 wpm=159.5 alin=0.99 | ok
 g_01_3 g_01_3__c4_t0.85_s22 p=1.66 sim=0.720 wer=0.0 vit=75.0 wpm=142.9 alin=1.00 | ninguna toma cumple los filtros: caída final -8.2 st
 g_04_0 g_04_0__c3_t0.90_s11 p=2.57 sim=0.788 wer=0.125 vit=85.8 wpm=176.5 alin=0.98 | ok
+g_04_2 g_04_2__c3_t0.90_s11 p=1.10 sim=0.747 wer=0.0 vit=73.2 wpm=208.3 alin=1.00 | ok
+g_04b_0 g_04b_0__c3_t0.90_s11 p=1.80 sim=0.775 wer=0.057 vit=77.5 wpm=202.1 alin=0.96 | ninguna toma cumple los filtros: caída final -5.2 st
+g_04b_2 g_04b_2__c4_t0.85_s22 p=1.48 sim=0.776 wer=0.087 vit=84.7 wpm=206.2 alin=1.00 | ok
+g_05_0 g_05_0__c3_t0.90_s11 p=1.89 sim=0.779 wer=0.022 vit=79.4 wpm=198.2 alin=1.00 | ninguna toma cumple los filtros: caída final -5.1 st
+g_05_2 g_05_2__c4_t0.85_s22 p=1.02 sim=0.757 wer=0.129 vit=82.8 wpm=179.0 alin=1.00 | ok
+g_05b_0 g_05b_0__c3_t0.90_s11 p=1.96 sim=0.786 wer=0.0 vit=85.9 wpm=179.0 alin=1.00 | ok
+g_05b_2 g_05b_2__c4_t0.85_s22 p=1.46 sim=0.770 wer=0.138 vit=72.1 wpm=270.4 alin=1.00 | ninguna toma cumple los filtros: caída final -5.2 st
+g_05b_3 g_05b_3__c4_t0.85_s22 p=0.99 sim=0.745 wer=0.062 vit=71.8 wpm=183.9 alin=1.00 | ninguna toma cumple los filtros: caída final -7.9 st
+g_05c_0 g_05c_0__c3_t0.90_s11 p=2.09 sim=0.809 wer=0.0 vit=67.7 wpm=204.5 alin=1.00 | ok
+g_05c_2 g_05c_2__c3_t0.90_s11 p=2.73 sim=0.741 wer=0.0 vit=86.6 wpm=219.5 alin=1.00 | ok
+g_06_0 g_06_0__c3_t0.90_s11 p=2.25 sim=0.809 wer=0.052 vit=79.5 wpm=213.5 alin=0.99 | ok
+g_06_2 g_06_2__c3_t0.90_s11 p=2.16 sim=0.801 wer=0.04 vit=71.8 wpm=219.3 alin=1.00 | ninguna toma cumple los filtros: caída final -6.9 st
+g_06b_0 g_06b_0__c4_t0.85_s22 p=1.55 sim=0.736 wer=0.037 vit=83.1 wpm=230.1 alin=1.00 | ok
+g_06b_1 g_06b_1__c4_t0.85_s22 p=1.80 sim=0.754 wer=0.029 vit=83.3 wpm=245.3 alin=1.00 | ninguna toma cumple los filtros: caída final -5.3 st
+g_06b_2 g_06b_2__c4_t0.85_s22 p=2.35 sim=0.749 wer=0.034 vit=81.0 wpm=218.4 alin=1.00 | ok
+g_06b_3 g_06b_3__c3_t0.90_s11 p=2.43 sim=0.729 wer=0.172 vit=68.9 wpm=241.6 alin=1.00 | ok
+g_07_0 g_07_0__c3_t0.90_s11 p=1.96 sim=0.800 wer=0.03 vit=75.4 wpm=165.0 alin=1.00 | ok
+g_07_2 g_07_2__c4_t0.85_s22 p=1.52 sim=0.725 wer=0.033 vit=83.4 wpm=230.2 alin=1.00 | ninguna toma cumple los filtros: caída final -5.3 st
+g_08_0 g_08_0__c4_t0.85_s22 p=2.37 sim=0.762 wer=0.167 vit=77.1 wpm=221.2 alin=0.98 | ok
+g_08_2 g_08_2__c4_t0.85_s22 p=2.15 sim=0.771 wer=0.032 vit=75.0 wpm=188.6 alin=0.99 | ninguna toma cumple los filtros: caída final -5.2 st
+g_08b_0 g_08b_0__c4_t0.85_s22 p=2.84 sim=0.767 wer=0.0 vit=84.5 wpm=224.2 alin=1.00 | ok
+g_08b_2 g_08b_2__c3_t0.90_s11 p=3.19 sim=0.792 wer=0.026 vit=70.7 wpm=195.5 alin=1.00 | ok
+g_08b_3 g_08b_3__c3_t0.90_s11 p=1.19 sim=0.696 wer=0.062 vit=67.3 wpm=228.6 alin=1.00 | ninguna toma cumple los filtros: caída final -6.6 st
+g_09_0 g_09_0__c3_t0.90_s11 p=3.25 sim=0.794 wer=0.088 vit=66.6 wpm=215.6 alin=0.99 | ok
+g_09_2 g_09_2__c3_t0.90_s11 p=2.13 sim=0.783 wer=0.042 vit=71.2 wpm=188.0 alin=1.00 | ninguna toma cumple los filtros: caída final -4.9 st
+g_09_3 g_09_3__c3_t0.90_s11 p=2.20 sim=0.773 wer=0.0 vit=64.7 wpm=216.4 alin=1.00 | ok
+g_09b_0 g_09b_0__c3_t0.90_s11 p=1.94 sim=0.774 wer=0.074 vit=70.0 wpm=180.8 alin=1.00 | ok
+g_09b_1 g_09b_1__c3_t0.90_s11 p=1.83 sim=0.767 wer=0.0 vit=83.1 wpm=235.5 alin=1.00 | ok
+g_09b_2 g_09b_2__c4_t0.85_s22 p=1.98 sim=0.759 wer=0.098 vit=74.5 wpm=210.0 alin=1.00 | ninguna toma cumple los filtros: caída final -7.3 st
+g_09b_3 g_09b_3__c3_t0.90_s11 p=2.09 sim=0.797 wer=0.018 vit=82.8 wpm=230.8 alin=1.00 | ninguna toma cumple los filtros: caída final -4.7 st
+g_10_0 g_10_0__c4_t0.85_s22 p=1.49 sim=0.756 wer=0.093 vit=80.4 wpm=237.1 alin=0.98 | ok
+g_10_2 g_10_2__c4_t0.85_s22 p=2.52 sim=0.761 wer=0.048 vit=75.2 wpm=221.6 alin=1.00 | ok
+g_10b_0 g_10b_0__c4_t0.85_s22 p=1.78 sim=0.756 wer=0.0 vit=90.3 wpm=238.8 alin=1.00 | ninguna toma cumple los filtros: caída final -6.3 st
+g_10b_2 g_10b_2__c3_t0.90_s11 p=0.41 sim=0.719 wer=0.143 vit=83.3 wpm=200.4 alin=1.00 | ok
+g_10b_3 g_10b_3__c4_t0.85_s22 p=0.86 sim=0.722 wer=0.045 vit=70.9 wpm=157.5 alin=1.00 | ok
+g_11_0 g_11_0__c3_t0.90_s11 p=1.30 sim=0.776 wer=0.083 vit=82.6 wpm=180.0 alin=0.99 | ninguna toma cumple los filtros: caída final -5.9 st
+g_11_2 g_11_2__c3_t0.90_s11 p=1.75 sim=0.732 wer=0.222 vit=81.4 wpm=167.6 alin=1.00 | ok
+g_11b_0 g_11b_0__c4_t0.85_s22 p=3.34 sim=0.764 wer=0.049 vit=76.0 wpm=201.3 alin=1.00 | ok
+g_11b_2 g_11b_2__c4_t0.85_s22 p=1.58 sim=0.735 wer=0.211 vit=74.5 wpm=229.9 alin=1.00 | ok
+g_12_0 g_12_0__c4_t0.85_s22 p=2.62 sim=0.765 wer=0.036 vit=70.7 wpm=178.6 alin=0.99 | ok
+g_12_2 g_12_2__c4_t0.85_s22 p=1.57 sim=0.760 wer=0.032 vit=85.6 wpm=189.5 alin=1.00 | ninguna toma cumple los filtros: caída final -8.2 st
+g_12_3 g_12_3__c3_t0.90_s11 p=1.82 sim=0.775 wer=0.04 vit=68.8 wpm=221.2 alin=1.00 | ok
+g_12b_0 g_12b_0__c3_t0.90_s11 p=1.65 sim=0.770 wer=0.059 vit=79.2 wpm=239.4 alin=1.00 | ninguna toma cumple los filtros: caída final -5.5 st
+g_12b_1 g_12b_1__c4_t0.85_s22 p=1.61 sim=0.723 wer=0.0 vit=85.3 wpm=206.9 alin=1.00 | ninguna toma cumple los filtros: caída final -7.4 st
+g_12b_2 g_12b_2__c3_t0.90_s11 p=2.87 sim=0.760 wer=0.062 vit=71.2 wpm=221.2 alin=1.00 | ok
+g_12b_3 g_12b_3__c3_t0.90_s11 p=1.26 sim=0.756 wer=0.118 vit=82.4 wpm=222.2 alin=1.00 | ok
+g_13_0 g_13_0__c3_t0.90_s11 p=0.91 sim=0.713 wer=0.0 vit=67.7 wpm=183.5 alin=1.00 | ninguna toma cumple los filtros: caída final -6.7 st
+g_13_1 g_13_1__c4_t0.85_s22 p=3.26 sim=0.740 wer=0.0 vit=75.0 wpm=199.5 alin=1.00 | ok
+g_13_2 g_13_2__c3_t0.90_s11 p=1.85 sim=0.769 wer=0.0 vit=78.9 wpm=192.4 alin=1.00 | ok
+g_13b_0 g_13b_0__c3_t0.90_s11 p=1.74 sim=0.766 wer=0.038 vit=89.5 wpm=202.1 alin=0.99 | ok
+g_13b_2 g_13b_2__c3_t0.90_s11 p=1.20 sim=0.782 wer=0.031 vit=81.4 wpm=197.9 alin=1.00 | ok
+g_13b_3 g_13b_3__c3_t0.90_s11 p=3.16 sim=0.775 wer=0.04 vit=77.9 wpm=231.5 alin=1.00 | ok
+g_14_0 g_14_0__c4_t0.85_s22 p=2.23 sim=0.784 wer=0.042 vit=73.0 wpm=223.7 alin=1.00 | ok
+g_14_2 g_14_2__c3_t0.90_s11 p=1.51 sim=0.780 wer=0.045 vit=76.2 wpm=211.9 alin=1.00 | ok
+g_14_3 g_14_3__c3_t0.90_s11 p=0.08 sim=0.728 wer=0.0 vit=79.6 wpm=147.7 alin=1.00 | ok
+g_14b_0 g_14b_0__c3_t0.90_s11 p=2.23 sim=0.753 wer=0.0 vit=80.7 wpm=210.9 alin=1.00 | ninguna toma cumple los filtros: caída final -4.7 st
+g_14b_2 g_14b_2__c3_t0.90_s11 p=2.32 sim=0.809 wer=0.038 vit=73.8 wpm=237.8 alin=1.00 | ok
+g_15_0 g_15_0__c4_t0.85_s22 p=2.98 sim=0.759 wer=0.114 vit=77.5 wpm=200.4 alin=1.00 | ok
+g_15_2 g_15_2__c3_t0.90_s11 p=2.49 sim=0.775 wer=0.053 vit=64.9 wpm=209.1 alin=1.00 | ok
+g_15_3 g_15_3__c3_t0.90_s11 p=1.33 sim=0.763 wer=0.19 vit=69.1 wpm=190.8 alin=1.00 | ok
+g_16_0 g_16_0__c4_t0.85_s22 p=1.23 sim=0.726 wer=0.08 vit=80.7 wpm=236.8 alin=0.94 | ok
+g_16_2 g_16_2__c4_t0.85_s22 p=1.85 sim=0.765 wer=0.04 vit=79.2 wpm=237.8 alin=1.00 | ok
+g_17_0 g_17_0__c3_t0.90_s11 p=1.59 sim=0.794 wer=0.118 vit=74.7 wpm=231.8 alin=1.00 | ok
+g_17_1 g_17_1__c3_t0.90_s11 p=1.61 sim=0.771 wer=0.023 vit=82.8 wpm=258.8 alin=1.00 | ok
+g_19_0 g_19_0__c4_t0.85_s22 p=1.21 sim=0.749 wer=0.088 vit=83.4 wpm=165.3 alin=0.99 | ok
+g_19_2 g_19_2__c3_t0.90_s11 p=2.52 sim=0.778 wer=0.111 vit=72.0 wpm=194.5 alin=1.00 | ok
+g_20_0 g_20_0__c4_t0.85_s22 p=2.14 sim=0.759 wer=0.07 vit=85.0 wpm=183.8 alin=0.98 | ok
+g_20_2 g_20_2__c4_t0.85_s22 p=1.03 sim=0.688 wer=0.231 vit=75.0 wpm=161.9 alin=1.00 | ok
+g_20b_0 g_20b_0__c3_t0.90_s11 p=1.84 sim=0.776 wer=0.024 vit=75.1 wpm=213.9 alin=1.00 | ok
+g_20b_2 g_20b_2__c3_t0.90_s11 p=1.57 sim=0.760 wer=0.0 vit=86.2 wpm=182.6 alin=1.00 | ninguna toma cumple los filtros: caída final -5.1 st
+g_20b_3 g_20b_3__c3_t0.90_s11 p=1.30 sim=0.761 wer=0.0 vit=70.2 wpm=245.6 alin=1.00 | ok
+g_21_0 g_21_0__c3_t0.90_s11 p=1.86 sim=0.805 wer=0.056 vit=78.7 wpm=182.3 alin=0.99 | ok
+g_21_2 g_21_2__c4_t0.85_s22 p=2.35 sim=0.783 wer=0.222 vit=74.3 wpm=200.0 alin=1.00 | ok
+g_24_0 g_24_0__c3_t0.90_s11 p=1.68 sim=0.780 wer=0.048 vit=81.5 wpm=188.9 alin=1.00 | ninguna toma cumple los filtros: caída final -4.7 st
+g_24_2 g_24_2__c4_t0.85_s22 p=1.22 sim=0.755 wer=0.125 vit=74.1 wpm=197.1 alin=0.91 | ninguna toma cumple los filtros: caída final -6.2 st
+g_25_0 g_25_0__c3_t0.90_s11 p=1.65 sim=0.779 wer=0.054 vit=80.4 wpm=178.5 alin=0.99 | ok
+g_25_2 g_25_2__c3_t0.90_s11 p=1.72 sim=0.783 wer=0.133 vit=74.6 wpm=197.1 alin=0.99 | ok
+g_25b_0 g_25b_0__c3_t0.90_s11 p=1.43 sim=0.806 wer=0.111 vit=77.0 wpm=198.8 alin=0.99 | ok
+g_26_0 g_26_0__c3_t0.90_s11 p=2.28 sim=0.801 wer=0.083 vit=79.2 wpm=213.0 alin=0.98 | ninguna toma cumple los filtros: caída final -4.6 st
+g_26_2 g_26_2__c4_t0.85_s22 p=1.50 sim=0.743 wer=0.1 vit=75.0 wpm=193.0 alin=1.00 | ninguna toma cumple los filtros: caída final -5.4 st
+g_27_0 g_27_0__c4_t0.85_s22 p=1.30 sim=0.755 wer=0.194 vit=73.9 wpm=217.0 alin=0.97 | ok
+g_27_2 g_27_2__c4_t0.85_s22 p=1.25 sim=0.762 wer=0.105 vit=66.6 wpm=206.2 alin=1.00 | ok
+g_28_0 g_28_0__c4_t0.85_s22 p=1.33 sim=0.699 wer=0.03 vit=87.7 wpm=258.2 alin=1.00 | ok
+g_28b_0 g_28b_0__c3_t0.90_s11 p=2.51 sim=0.765 wer=0.044 vit=87.9 wpm=187.8 alin=0.96 | ok
+g_28b_2 g_28b_2__c3_t0.90_s11 p=1.98 sim=0.736 wer=0.0 vit=62.3 wpm=207.7 alin=1.00 | ok
+g_29_0 g_29_0__c4_t0.85_s22 p=2.61 sim=0.735 wer=0.091 vit=85.3 wpm=218.4 alin=0.99 | ok
+g_29_2 g_29_2__c4_t0.85_s22 p=2.52 sim=0.771 wer=0.023 vit=79.3 wpm=180.8 alin=1.00 | ok
+g_29_3 g_29_3__c3_t0.90_s11 p=2.41 sim=0.685 wer=0.067 vit=74.1 wpm=255.7 alin=1.00 | ok
+g_29b_0 g_29b_0__c3_t0.90_s11 p=1.66 sim=0.770 wer=0.043 vit=79.1 wpm=195.6 alin=0.99 | ok
+g_29b_2 g_29b_2__c3_t0.90_s11 p=1.29 sim=0.695 wer=0.0 vit=75.0 wpm=218.2 alin=1.00 | ninguna toma cumple los filtros: caída final -13.9 st
+g_30_0 g_30_0__c3_t0.90_s11 p=2.31 sim=0.769 wer=0.0 vit=70.9 wpm=182.3 alin=1.00 | ok
+g_30b_0 g_30b_0__c3_t0.90_s11 p=1.24 sim=0.759 wer=0.0 vit=79.5 wpm=180.8 alin=1.00 | ok
+g_31_0 g_31_0__c3_t0.90_s11 p=1.94 sim=0.801 wer=0.079 vit=83.1 wpm=219.9 alin=0.99 | ok
+g_31_2 g_31_2__c4_t0.85_s22 p=1.22 sim=0.774 wer=0.185 vit=70.5 wpm=194.9 alin=1.00 | ok
+g_31_3 g_31_3__c3_t0.90_s11 p=2.96 sim=0.746 wer=0.0 vit=78.7 wpm=230.3 alin=1.00 | ok
+g_31b_0 g_31b_0__c3_t0.90_s11 p=2.10 sim=0.806 wer=0.0 vit=78.8 wpm=209.9 alin=1.00 | ok
+g_31b_2 g_31b_2__c3_t0.90_s11 p=1.49 sim=0.765 wer=0.0 vit=72.9 wpm=262.9 alin=1.00 | ok
+g_32_0 g_32_0__c4_t0.85_s22 p=1.14 sim=0.763 wer=0.154 vit=72.3 wpm=194.2 alin=1.00 | ok
+g_32_1 g_32_1__c3_t0.90_s11 p=1.34 sim=0.749 wer=0.056 vit=70.7 wpm=157.9 alin=1.00 | ninguna toma cumple los filtros: caída final -5.4 st
+g_32_2 g_32_2__c3_t0.90_s11 p=1.65 sim=0.775 wer=0.0 vit=72.7 wpm=200.3 alin=1.00 | ok
+g_32_3 g_32_3__c4_t0.85_s22 p=1.89 sim=0.719 wer=0.143 vit=64.7 wpm=217.4 alin=1.00 | ok
+g_33_0 g_33_0__c3_t0.90_s11 p=1.43 sim=0.749 wer=0.024 vit=85.6 wpm=221.1 alin=1.00 | ninguna toma cumple los filtros: caída final -4.8 st
+g_33_2 g_33_2__c3_t0.90_s11 p=2.15 sim=0.762 wer=0.0 vit=72.1 wpm=202.4 alin=1.00 | ok
+g_33b_0 g_33b_0__c4_t0.85_s22 p=1.72 sim=0.760 wer=0.071 vit=73.8 wpm=221.5 alin=1.00 | ok
+g_33b_2 g_33b_2__c3_t0.90_s11 p=2.57 sim=0.740 wer=0.0 vit=75.0 wpm=179.4 alin=1.00 | ok
+g_34a_0 g_34a_0__c3_t0.90_s11 p=3.10 sim=0.788 wer=0.0 vit=75.1 wpm=213.1 alin=1.00 | ok
+g_34a_2 g_34a_2__c4_t0.85_s22 p=3.04 sim=0.739 wer=0.033 vit=83.7 wpm=216.8 alin=1.00 | ok
+g_34a_3 g_34a_3__c3_t0.90_s11 p=2.59 sim=0.732 wer=0.065 vit=89.1 wpm=199.7 alin=0.99 | ok
+g_34a_5 g_34a_5__c3_t0.90_s11 p=1.56 sim=0.786 wer=0.08 vit=67.7 wpm=191.8 alin=1.00 | ninguna toma cumple los filtros: caída final -5.5 st
+g_34_0 g_34_0__c3_t0.90_s11 p=1.38 sim=0.782 wer=0.04 vit=80.8 wpm=192.4 alin=0.98 | ok
+g_34_2 g_34_2__c4_t0.85_s22 p=1.22 sim=0.727 wer=0.0 vit=74.8 wpm=196.3 alin=1.00 | ninguna toma cumple los filtros: caída final -7.9 st
+g_35_0 g_35_0__c4_t0.85_s22 p=1.99 sim=0.745 wer=0.027 vit=74.8 wpm=249.4 alin=0.99 | ok
+g_35_2 g_35_2__c3_t0.90_s11 p=2.84 sim=0.758 wer=0.043 vit=74.2 wpm=195.5 alin=1.00 | ok
+g_36_0 g_36_0__c3_t0.90_s11 p=1.79 sim=0.785 wer=0.053 vit=76.6 wpm=179.2 alin=0.99 | ok
+g_36_2 g_36_2__c3_t0.90_s11 p=2.02 sim=0.468 wer=0.0 vit=67.9 wpm=254.2 alin=1.00 | ninguna toma cumple los filtros: parecido 0.47 < 0.68
+líneas escritas: 171 | duración total 1293.0 s
