@@ -25,7 +25,7 @@ def voz_final(x, sr, lufs=-15.0, presencia_db=1.5, techo_db=-1.5):
     x = np.asarray(x, np.float32)
     pb = Pedalboard([HighpassFilter(70.0), PeakFilter(3000.0, presencia_db, 0.9)])
     y = pb(x[None, :], sr)[0]
-    y = D.de_esser(y.astype(np.float64), sr)
+    y, _ = D.de_esser(y.astype(np.float64), sr)
     y = Pedalboard([Compressor(threshold_db=-24.0, ratio=1.5, attack_ms=15.0, release_ms=180.0)])(y.astype(np.float32)[None, :], sr)[0]
     y = y.astype(np.float64)
     for _ in range(3):                                        # el limitador quita algo de sonoridad: se corrige hasta quedar en el objetivo

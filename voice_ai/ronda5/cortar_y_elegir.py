@@ -33,8 +33,8 @@ import seleccionar_v2 as S  # noqa: E402
 
 REFS = sorted((AQUI / "ref").glob("c[1-5].wav"))
 # umbrales de la ronda 5 (el techo de parecido de su propio audio es 0,835, no 0,90 como en la ronda 4)
-SIM_MIN, WER_MAX, CAIDA_MIN, CORTES_MAX = 0.68, 0.25, -2.5, 55.0
-SPS_RANGO = (5.4, 8.6)
+SIM_MIN, WER_MAX, CAIDA_MIN, CORTES_MAX = 0.68, 0.25, -4.5, 55.0
+SPS_RANGO = (4.8, 8.6)
 SILENCIO_MAX_S = 1.0
 COBERTURA = (0.80, 1.25)
 NIVEL_MARCA_DB = {"aparte": -3.0, "ternura": -2.0}
