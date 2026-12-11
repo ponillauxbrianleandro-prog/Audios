@@ -15,3 +15,42 @@ SoX could not be found!
 Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 3192.62it/s]
 carga 5.4 s
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+q17_c1__01_0.wav: 4.7s audio en 23s  RTF=4.98
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+q17_c1__01_3.wav: 3.8s audio en 19s  RTF=5.06
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+q17_c1__04_1.wav: 5.2s audio en 24s  RTF=4.67
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+q17_c1__05_0.wav: 7.0s audio en 32s  RTF=4.50
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+q17_c1__p1.wav: 19.5s audio en 80s  RTF=4.08
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+q17_c1__p2.wav: 17.9s audio en 72s  RTF=4.03
+
+********
+Warning: flash-attn is not installed. Will only run the manual PyTorch version. Please install flash-attn for faster inference.
+********
+ 
+/bin/sh: 1: sox: not found
+SoX could not be found!
+
+    If you do not have SoX, proceed here:
+     - - - http://sox.sourceforge.net/ - - -
+
+    If you do (or think that you should) have SoX, double-check your
+    path variables.
+    
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 3344.07it/s]
+carga 4.6 s
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+q17_c4__01_0.wav: 5.0s audio en 23s  RTF=4.58
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+q17_c4__01_3.wav: 3.3s audio en 16s  RTF=4.90
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+q17_c4__04_1.wav: 5.5s audio en 24s  RTF=4.36
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+q17_c4__05_0.wav: 7.2s audio en 31s  RTF=4.26
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+q17_c4__p1.wav: 18.0s audio en 73s  RTF=4.06
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+q17_c4__p2.wav: 15.9s audio en 62s  RTF=3.91
