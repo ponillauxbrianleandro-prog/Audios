@@ -20,6 +20,7 @@ import guion_lineas  # noqa: E402
 GUION = AQUI.parent / "guion_v6.md"
 NAR6 = RAIZ / "voice_ai" / "narracion_v6"
 NAR7 = RAIZ / "voice_ai" / "narracion_v7"            # ronda 4: voz más gruesa, sin saltos (se usa SOLO si está completa: 171 líneas)
+NAR8 = RAIZ / "voice_ai" / "narracion_v8"            # ronda 5: voz del audio nuevo del autor (Qwen3-TTS por bloques); se usa SOLO si está completa
 
 
 def _v7_completa():
@@ -30,8 +31,16 @@ def _v7_completa():
         return False
 
 
-NAR = NAR7 if _v7_completa() else NAR6
-DURS_NOMBRE = "durs_v7.json" if NAR is NAR7 else "durs_v6.json"
+def _v8_completa():
+    f = NAR8 / "durs_v8.json"
+    try:
+        return f.exists() and len(json.loads(f.read_text())) >= 171
+    except Exception:  # noqa: BLE001
+        return False
+
+
+NAR = NAR8 if _v8_completa() else (NAR7 if _v7_completa() else NAR6)
+DURS_NOMBRE = "durs_v8.json" if NAR is NAR8 else ("durs_v7.json" if NAR is NAR7 else "durs_v6.json")
 GAP_LINEA = 0.30            # silencio entre líneas de una escena
 LEAD_ESC = 0.50             # arranque de escena (coincide con la transición de papel rasgado)
 COLA_ESC = 0.45

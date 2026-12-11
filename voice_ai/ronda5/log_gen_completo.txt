@@ -146,3 +146,5 @@ SoX could not be found!
 Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 3152.43it/s]
 modelo cargado en 7 s
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_14_3__c3_t0.90_s11 {'seg_generacion': 582.3, 'seg_audio': 6.5, 'palabras': 13, 'wpm': 120.4} RTF=89.86
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
