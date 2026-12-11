@@ -148,3 +148,7 @@ modelo cargado en 7 s
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
 g_14_3__c3_t0.90_s11 {'seg_generacion': 582.3, 'seg_audio': 6.5, 'palabras': 13, 'wpm': 120.4} RTF=89.86
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_14b_0__c3_t0.90_s11 {'seg_generacion': 816.0, 'seg_audio': 16.7, 'palabras': 54, 'wpm': 193.8} RTF=48.81
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_14b_2__c3_t0.90_s11 {'seg_generacion': 29.0, 'seg_audio': 6.7, 'palabras': 26, 'wpm': 232.1} RTF=4.31
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
