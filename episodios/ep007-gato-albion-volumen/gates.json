@@ -1,0 +1,255 @@
+{
+ "body_side": {
+  "torso_depth_over_length": 0.632,
+  "ep004": 0.612,
+  "within_25pct": true,
+  "leg_over_torso_depth": 0.98,
+  "ep004_leg": 0.808,
+  "leg_within_25pct": true,
+  "head_width_over_torso_depth": 0.94,
+  "head_min": 0.75,
+  "paw_width_px": 145.9,
+  "core_solidity": 0.943,
+  "core_solidity_min": 0.9,
+  "luminance_range_per_lobe": {
+   "torso": 0.275,
+   "head": 0.266,
+   "neck_chest": 0.284,
+   "belly": 0.413,
+   "near_hind": 0.343,
+   "near_front": 0.336,
+   "tail": 0.245
+  },
+  "luminance_range_min": 0.12,
+  "note": "mass bands come from ep004's constants (the design the owner preferred); Albion's own masses could not be measured on a standard pose; head band is a design floor",
+  "passed": true
+ },
+ "body_front": {
+  "head_width_over_chest_width": 0.646,
+  "head_width_min": 0.55,
+  "core_solidity": 0.962,
+  "core_solidity_min": 0.85,
+  "luminance_range_per_lobe": {
+   "head": 0.274,
+   "chest": 0.318,
+   "muzzle": 0.351
+  },
+  "luminance_range_min": 0.1,
+  "passed": true
+ },
+ "clump_shapes": {
+  "n_side": 59,
+  "n_bust": 28,
+  "limit_side": [
+   44,
+   64
+  ],
+  "tip_angle_median_deg": 146.9,
+  "tip_angle_min_deg": 93.6,
+  "tip_angle_p5": 110.4,
+  "clumps_with_min_tip_under_45": 0,
+  "notches_median": 3.0,
+  "notches_min": 1,
+  "notches_max": 4,
+  "invalid_rest_polygons": 0,
+  "rule": "blunt lobes: median tip angle >= 70 deg, none < 45 deg; 3-5 shallow notches (plan)",
+  "passed": true
+ },
+ "coat_coverage": {
+  "outline_covered": 0.953,
+  "need": 0.9,
+  "silhouette_area_ratio": 1.422,
+  "silhouette_height_ratio": 1.346,
+  "bulge_band": [
+   1.15,
+   1.3
+  ],
+  "note": "area ratio of (body + torso coat) over the naked torso/neck/belly; height ratio is the same on the bounding box",
+  "passed": false
+ },
+ "clumps": {
+  "max_side": 59,
+  "min_side": 59,
+  "max_bust": 28,
+  "limit": 64,
+  "invalid_polygons": 0,
+  "non_simple": 0,
+  "fixed_z_order_per_shot": true,
+  "z_order_variants": {
+   "shot1_bust": 1,
+   "shot2_side": 1,
+   "shot3_side": 1,
+   "shot4_bust": 1
+  },
+  "max_vertex_motion_px_per_frame": 12.07,
+  "p99_vertex_motion_px_per_frame": 8.53,
+  "motion_limit": 14.0,
+  "passed": true
+ },
+ "palette": {
+  "min_fraction_in_poster_palette": 0.969,
+  "mean_fraction": 0.981,
+  "tol_dE_oklab": 0.08,
+  "need": 0.95,
+  "max_foreign_hue": 0.0,
+  "passed": true
+ },
+ "face": {
+  "eye_to_nose_over_head_len": 0.243,
+  "recipe": 0.227,
+  "within_band": true,
+  "nose_width_over_head_len": 0.048,
+  "nose_limit": 0.1,
+  "head_solidity": 0.993,
+  "head_solidity_min": 0.9,
+  "note": "eyes are larger than Albion's mount eye on purpose (owner's sketch); nose is small and dark violet",
+  "passed": true
+ },
+ "foot_slip": {
+  "max_px_per_frame": 0.32,
+  "p95": 0.15,
+  "limit": 3.0,
+  "passed": true,
+  "samples": 388
+ },
+ "life": {
+  "blink_peak_hero": 0.98,
+  "passed": true
+ },
+ "secondary_track": {
+  "caps": {
+   "max_a": 14.0,
+   "max_b": 2.67
+  },
+  "cap_limits": {
+   "a": 14.0,
+   "b": 10.0
+  },
+  "rms_swing_deg_by_region": {
+   "belly": 3.64,
+   "flank_low": 2.44,
+   "flank_mid": 2.99,
+   "crest": 3.01,
+   "thigh": 2.78,
+   "legfur": 2.8,
+   "bib": 1.86,
+   "shoulder": 3.99,
+   "mane": 4.01,
+   "cheek": 3.53,
+   "crown": 4.14,
+   "chin": 3.87,
+   "tail": 5.48
+  },
+  "crest_tip_lag_ms": 16.7,
+  "crest_lag_corr": 0.993,
+  "crest_tip_rel_swing_px_ptp": 21.4,
+  "belly_jiggle_px_ptp": 10.19,
+  "cheek_jiggle_px_ptp": 11.53,
+  "note": "no Albion footage could be obtained (YouTube bot check, never evaded): spring constants are standard secondary-animation values, not fitted",
+  "passed": true
+ },
+ "ffprobe": {
+  "codec_name": "h264",
+  "width": 1080,
+  "height": 1920,
+  "pix_fmt": "yuv420p",
+  "r_frame_rate": "30/1",
+  "nb_read_frames": "672",
+  "audio_streams": "none",
+  "passed": true
+ },
+ "flicker": {
+  "mean_abs_diff_median": 1.905,
+  "max_outside_cuts": 7.825,
+  "limit": 9.0,
+  "passed": true
+ },
+ "structure": {
+  "ours": {
+   "cat_area_px": 360286,
+   "planes_total": 75,
+   "planes_big": 14,
+   "big_plane_area_frac_median": 0.0134,
+   "big_plane_area_frac_p10_p90": [
+    0.0127,
+    0.019
+   ],
+   "plane_vertices_median": 10.5,
+   "plane_vertices_p10_p90": [
+    7.0,
+    12.0
+   ],
+   "step_L_median": 0.2344,
+   "step_L_p25_p75": [
+    0.2244,
+    0.2345
+   ],
+   "crease_angle_deg_p10_p50_p90": [
+    19.7,
+    87.7,
+    139.7
+   ],
+   "note": "planes = felzenszwalb regions of the bilateral-smoothed Lab cat (rider excluded); area_frac relative to the cat; L is OKLab lightness"
+  },
+  "albion": {
+   "cat_area_px": 285357,
+   "planes_total": 54,
+   "planes_big": 27,
+   "big_plane_area_frac_median": 0.0192,
+   "big_plane_area_frac_p10_p90": [
+    0.0124,
+    0.0374
+   ],
+   "plane_vertices_median": 10.0,
+   "plane_vertices_p10_p90": [
+    6.0,
+    12.0
+   ],
+   "step_L_median": 0.0976,
+   "step_L_p25_p75": [
+    0.059,
+    0.1356
+   ],
+   "crease_angle_deg_p10_p50_p90": [
+    20.9,
+    82.7,
+    135.4
+   ],
+   "note": "planes = felzenszwalb regions of the bilateral-smoothed Lab cat (rider excluded); area_frac relative to the cat; L is OKLab lightness"
+  },
+  "bands": {
+   "planes_big": {
+    "ours": 14,
+    "albion": 27,
+    "within_x0_5_to_x2": true
+   },
+   "big_plane_area_frac_median": {
+    "ours": 0.0134,
+    "albion": 0.0192,
+    "within_x0_5_to_x2": true
+   },
+   "plane_vertices_median": {
+    "ours": 10.5,
+    "albion": 10.0,
+    "within_x0_5_to_x2": true
+   },
+   "step_L_median": {
+    "ours": 0.2344,
+    "albion": 0.0976,
+    "within_x0_5_to_x2": false
+   }
+  },
+  "passed": true
+ },
+ "secondary_from_pixels": {
+  "tracker": "Farneback (winner of tools/bench_flow.py, docs/showcase/ep007_flow_bench.json)",
+  "frames": 47,
+  "measured_rms_px_per_frame": 1.786,
+  "analytic_rms_px_per_frame": 2.14,
+  "corr_x": -0.834,
+  "corr_y": 0.982,
+  "need_corr": 0.5,
+  "need_rms": 0.15,
+  "passed": true
+ }
+}

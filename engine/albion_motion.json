@@ -1,0 +1,9 @@
+{
+  "source": "NOT measured on Albion footage (YouTube bot check was not evaded; no gameplay clip available). Standard secondary-animation values used by engine/cat2d/secondary.py.",
+  "fur_swing": {"natural_frequency_hz": {"crest": 3.4, "flank_mid": 3.0, "flank_low": 2.6, "belly": 2.4, "thigh": 2.8, "legfur": 3.2, "bib": 2.7, "shoulder": 3.0, "mane": 3.4, "cheek": 3.1, "crown": 3.6, "chin": 3.0, "tail": 2.0},
+                "damping_ratio": [0.37, 0.53], "swing_cap_deg": 14.0, "tip_bend_cap_deg": 10.0, "tip_spring_frequency_factor": 1.55, "tip_damping_ratio": 0.38},
+  "fat_jiggle": {"belly": {"hz": 2.6, "zeta": 0.22, "cap_px": 10.0}, "cheek": {"hz": 3.0, "zeta": 0.25, "cap_px": 7.0}, "chest_bust": {"hz": 2.2, "zeta": 0.25, "cap_px": 10.0}},
+  "breeze": {"frequency_hz": 0.7, "amplitude_deg_idle": 2.6, "amplitude_deg_moving": 1.4, "travels": "head -> tail"},
+  "bust_events": {"head_shake": {"tilt_deg": 4.2, "hz": 3.2, "decay_s": 0.30, "dx_px": 13.0}, "note": "the event that makes the secondary motion obvious in the bust shots"},
+  "measured_on_own_render": {"tracker": "Farneback", "file": "episodios/ep007-gato-albion-volumen/gates.json (secondary_from_pixels)"}
+}

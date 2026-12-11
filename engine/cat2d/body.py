@@ -58,7 +58,7 @@ def ramp(top, bot):
     key = (tuple(np.round(top, 3)), tuple(np.round(bot, 3)))
     if key not in _LUTS:
         mid = D.mix(top, bot, 0.5)
-        _LUTS[key] = _ramp_lut(D.shade_of(bot, 2.1), D.mix(mid, bot, 0.35), D.mix(top, mid, 0.25), D.light_of(top, 1.5))
+        _LUTS[key] = _ramp_lut(D.shade_of(bot, 2.1), D.mix(mid, bot, 0.35), D.mix(top, mid, 0.25), D.light_of(top, 1.1))
     return _LUTS[key]
 
 
@@ -109,7 +109,7 @@ def volume_tile(shape, top, bot, bulge=1.0, facets=36, seed=1, softness=0.10, ri
     fn[yy, xx] = 0.80 * nl[lab] + 0.20 * nrm[yy, xx]
     fn /= np.linalg.norm(fn, axis=-1, keepdims=True)
     lam = np.clip(fn @ KEY, 0, 1)
-    lam = np.clip((lam - 0.12) / 0.88, 0, 1) ** 1.05
+    lam = 0.10 + 0.90 * np.clip((lam - 0.12) / 0.88, 0, 1) ** 1.05
     q = lam * BANDS
     fl = np.floor(q)
     fr = np.clip((q - fl) / max(softness, 1e-3), 0, 1)

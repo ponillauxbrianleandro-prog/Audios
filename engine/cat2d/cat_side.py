@@ -61,6 +61,12 @@ class Frame:
 
 E = BD.ellipse
 
+BARREL_PARTS = [(-6, -306, 262, 176), (176, -312, 132, 172), (-178, -300, 150, 168)]
+
+
+def barrel_geom():
+    return BD.blob([E(*p) for p in BARREL_PARTS], close=36)
+
 
 def paw_shape(contact, toe_deg, ankle):
     cx, cy = contact
@@ -78,8 +84,8 @@ def leg_shape(joints, widths, extra=None):
     return BD.smooth(sh.buffer(10, 10).buffer(-10, 10), 3)
 
 
-def head_shapes():
-    skull = BD.blob([E(0, 0, 168, 152), E(-6, 58, 168, 104), E(120, 58, 84, 66), E(56, 94, 116, 58)], close=30)
+def head_shapes(jc=0.0):
+    skull = BD.blob([E(0, 0, 168, 152), E(-6, 58 + jc, 168, 104 + 0.4 * abs(jc)), E(120, 58, 84, 66), E(56, 94 + 0.5 * jc, 116, 58)], close=30)
     muzzle = BD.blob([E(132, 56, 70, 54), E(92, 78, 64, 40)], close=10)
     ear_n = BD.smooth(Polygon([(-70, -92), (-18, -268), (86, -110)]), 4).buffer(10, 8)
     ear_f = BD.smooth(Polygon([(-120, -70), (-96, -240), (-6, -112)]), 4).buffer(10, 8)
@@ -115,10 +121,12 @@ def build(pose, ox=0.0, oy=0.0, s=1.0, coat=True, coat_fn=None):
     tail = BD.smooth(D.poly(ring).buffer(8, 10), 2)
     tail = unary_union([tail, E(pose.tail[-1][0], pose.tail[-1][1], pose.tail_w[-1] * 0.5, pose.tail_w[-1] * 0.5)])
     lobe(F.ground(tail), D.air(0.14), D.air(0.50), "tail", bulge=0.95, facets=8, seed=11)
+    if coat_fn:
+        out += coat_fn("tail", F, pose)
     # barrel + belly pouch (the pouch jiggles with pose.sec['belly'])
     sec = getattr(pose, "sec", None) or {}
     jb, jc = float(sec.get("belly", 0.0)), float(sec.get("cheek", 0.0))
-    barrel = BD.blob([E(-6, -306, 262, 176), E(176, -312, 132, 172), E(-178, -300, 150, 168)], close=36)
+    barrel = barrel_geom()
     lobe(F.torso(barrel), top_t, bot_t, "torso", bulge=0.97, facets=18, seed=3)
     pouch = E(-4, -168 + jb, 214, 86 + 6 * abs(jb) / 10)
     lobe(F.torso(pouch), D.mix(D.PALE, D.air(0.2), 0.25), D.air(0.46), "belly", bulge=0.9, facets=6, seed=5, shadow=False)
@@ -134,8 +142,7 @@ def build(pose, ox=0.0, oy=0.0, s=1.0, coat=True, coat_fn=None):
     if coat_fn:
         out += coat_fn("chest", F, pose)
     # head
-    skull, muzzle, ear_n, ear_f = head_shapes()
-    skull = affinity.translate(skull, 0, 0)
+    skull, muzzle, ear_n, ear_f = head_shapes(jc)
     lobe(F.head(ear_f), D.shade_of(D.air(0.18), 1.0), D.shade_of(D.air(0.40), 1.4), "ear_far", bulge=1.0, facets=4, seed=2, shadow=False)
     lobe(F.head(skull), D.air(0.08), D.air(0.40), "head", bulge=0.96, facets=16, seed=21)
     lobe(F.head(muzzle), D.mix(D.PALE, D.air(0.14), 0.18), D.mix(D.PALE, D.air(0.42), 0.5), "muzzle", bulge=1.0, facets=5, seed=4, shadow=False)

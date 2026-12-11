@@ -40,5 +40,38 @@
   "planes_per_clump": "2-3 flat planes: base, shadow added on the underside, light on the upper edge",
   "teeth_per_clump": "5-7 jagged teeth on the lower border, pointed tip",
   "layering": "2 rows stacked, later row in front; fixed z-order, no crossing"
+ },
+ "mass_v2": {
+  "note": "Round 6 mass recipe. Albion's cat is chunky: big head even without fur, deep round barrel, short thick legs, huge paws. Bands are taken from ep004's constants (the design the owner preferred) because Albion's own masses were not measured on a standard pose.",
+  "torso_depth_over_length": 0.612,
+  "leg_over_torso_depth": 0.808,
+  "head_width_over_torso_depth_min": 0.75,
+  "core_solidity_min": 0.9,
+  "luminance_range_per_lobe_min": 0.12,
+  "band": 0.25
+ },
+ "fur_v2": {
+  "note": "Round 6 fur recipe: blunt rounded lobes, never spears or shark teeth.",
+  "clumps_profile": [
+   44,
+   64
+  ],
+  "tip_angle_median_deg_min": 70,
+  "tip_angle_min_deg": 45,
+  "notches_per_clump": [
+   3,
+   5
+  ],
+  "lobes_per_clump": [
+   3,
+   4
+  ],
+  "coverage_of_body_outline_min": 0.9,
+  "silhouette_bulge_band_planned": [
+   1.15,
+   1.3
+  ],
+  "layering": "lower rows first, crest last, rear before front inside a row; fixed z-order",
+  "planes_per_clump": "base, shadow plane added on the shaded side, light sliver, creases between lobes"
  }
 }

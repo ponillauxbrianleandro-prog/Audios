@@ -345,6 +345,26 @@ def _():
     assert len(t["triangles"]) >= 3; return f"offset area {p.area:.1f}->{q.area:.1f}, {len(t['triangles'])} tris"
 
 
+# ---------------------------------------------------------------- round 6 (fat body + blunt coat + secondary motion)
+@prueba("R6 flow tools: OpenCV Farneback + torchvision RAFT-small import")
+def _():
+    import cv2
+    a = np.zeros((64, 64), np.uint8); a[20:40, 20:40] = 255; b = np.roll(a, 3, axis=1)
+    fl = cv2.calcOpticalFlowFarneback(a, b, None, 0.5, 3, 15, 3, 5, 1.2, 0)
+    assert fl[30, 30, 0] > 1.0
+    from torchvision.models.optical_flow import raft_small
+    assert raft_small is not None; return f"farneback dx at the square = {fl[30, 30, 0]:.2f} px (true 3)"
+
+@prueba("R6 engine/cat2d: naked body volume tile + blunt clump + spring track")
+def _():
+    from engine.cat2d import body as BD, coat as CT, secondary as SE
+    arr, x0, y0 = BD.volume_tile(BD.ellipse(100, 100, 60, 40), (1.0, 0.6, 0.8), (0.4, 0.3, 0.7), facets=6, seed=1)
+    assert arr[..., 3].max() == 255 and arr[..., :3].std() > 5
+    rs = CT.rest_shape(120.0, 90.0, 4, 3); ta = CT.tip_angles(rs["outline"])
+    assert rs["outline"].is_valid and ta and min(ta) > 45, ta
+    assert 44 <= len(CT.specs()) <= 64; return f"tip angles min {min(ta):.0f} deg, {len(CT.specs())} side clumps"
+
+
 w = max(len(n) for n, _, _ in res)
 for n, e, d in res:
     print(f"{'✔' if e=='OK' else '✘'} {n:<{w}}  {d}")

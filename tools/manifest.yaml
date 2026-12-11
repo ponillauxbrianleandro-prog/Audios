@@ -66,3 +66,13 @@ discarded_round5:   # removed from the render path (kept in git history); reason
   - {name: "Kuwahara/paint layer on the cat", reason: "smudged forms"}
   - {name: "Blender Grease Pencil as render engine", reason: "filled strokes do not render through the 5.3.1 Python API (bench note)"}
 
+art_round6:   # ROUND 6 (ep007): fat naked body + blunt-lobed coat + secondary motion; motion tracker chosen by tools/bench_flow.py (docs/showcase/ep007_flow_bench.json)
+  - {name: "OpenCV Farneback optical flow", source: "opencv (already installed)", use: "tracker WON the bench (forward-backward error p90 1.54 px, 0.19 s/pair); gates.py motion_video re-measures the secondary motion from video pixels with it", test: "smoke: R6 flow tools"}
+  - {name: "tools/bench_flow.py (Farneback / DIS / RAFT-small / RAFT-large / CoTracker3)", source: ours + torchvision RAFT + facebookresearch/co-tracker (cache/r6_tools, weights from HF)", use: "picks the tracker by forward-backward warp error on the same clip", test: "docs/showcase/ep007_flow_bench.json"}
+  - {name: "engine/cat2d/body.py (inflated-height volume tiles)", source: ours (scipy cKDTree facets + cv2 distanceTransform)", use: "the naked fat body: every lobe is painted as a dome (normals, hard-edged facets, bounce, rim)", test: "gates.py body"}
+discarded_round6:   # removed from the render path in round 6
+  - {name: "RAFT-small / RAFT-large (torchvision)", reason: "bench: forward-backward p90 3.1 / 4.8 px on the stylised clip (Farneback 1.5 px), 0.96 / 2.4 s per pair"}
+  - {name: "DIS optical flow (OpenCV)", reason: "bench: p90 3.6 px, flat-shaded regions drift"}
+  - {name: "CoTracker3 (facebookresearch/co-tracker)", reason: "bench: p90 27 px on the flat-shaded clip (point tracks slide on untextured planes), 5.3 s per pair"}
+  - {name: "ep006 plank clump generator (engine/cat2d/clumps.py make) with sawtooth teeth", reason: "read as shark teeth / spears; the owner rejected it (round 6)"}
+  - {name: "ep006 sinusoidal clump sway with fixed phase", reason: "static-looking fur; replaced by damped springs driven by the body's acceleration (engine/cat2d/secondary.py)"}
