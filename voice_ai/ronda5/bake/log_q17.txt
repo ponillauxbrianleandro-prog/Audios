@@ -17,3 +17,4 @@ carga 22.6 s
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
 q17_c3__01_0.wav: 4.4s audio en 25s  RTF=5.74
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+q17_c3__p2.wav: 20.2s audio en 80s  RTF=3.97
