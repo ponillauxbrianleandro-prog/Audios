@@ -610,5 +610,245 @@
 "seg_audio": 7.0,
 "palabras": 18,
 "wpm": 155.2
+},
+"g_32_2__c3_t0.90_s11": {
+"seg_generacion": 57.7,
+"seg_audio": 14.0,
+"palabras": 43,
+"wpm": 184.3
+},
+"g_32_3__c3_t0.90_s11": {
+"seg_generacion": 22.0,
+"seg_audio": 4.6,
+"palabras": 14,
+"wpm": 184.2
+},
+"g_33_0__c3_t0.90_s11": {
+"seg_generacion": 52.2,
+"seg_audio": 13.0,
+"palabras": 42,
+"wpm": 194.4
+},
+"g_33_2__c3_t0.90_s11": {
+"seg_generacion": 37.3,
+"seg_audio": 8.6,
+"palabras": 28,
+"wpm": 196.3
+},
+"g_33b_0__c3_t0.90_s11": {
+"seg_generacion": 54.7,
+"seg_audio": 13.4,
+"palabras": 42,
+"wpm": 187.5
+},
+"g_33b_2__c3_t0.90_s11": {
+"seg_generacion": 29.5,
+"seg_audio": 6.6,
+"palabras": 18,
+"wpm": 164.6
+},
+"g_34a_0__c3_t0.90_s11": {
+"seg_generacion": 48.9,
+"seg_audio": 11.8,
+"palabras": 37,
+"wpm": 187.5
+},
+"g_34a_2__c3_t0.90_s11": {
+"seg_generacion": 39.8,
+"seg_audio": 9.7,
+"palabras": 30,
+"wpm": 186.0
+},
+"g_34a_3__c3_t0.90_s11": {
+"seg_generacion": 64.2,
+"seg_audio": 15.8,
+"palabras": 46,
+"wpm": 175.1
+},
+"g_34a_5__c3_t0.90_s11": {
+"seg_generacion": 33.9,
+"seg_audio": 7.8,
+"palabras": 25,
+"wpm": 191.3
+},
+"g_34_0__c3_t0.90_s11": {
+"seg_generacion": 71.2,
+"seg_audio": 17.4,
+"palabras": 50,
+"wpm": 172.0
+},
+"g_34_2__c3_t0.90_s11": {
+"seg_generacion": 23.0,
+"seg_audio": 4.7,
+"palabras": 14,
+"wpm": 178.0
+},
+"g_35_0__c3_t0.90_s11": {
+"seg_generacion": 47.5,
+"seg_audio": 11.2,
+"palabras": 37,
+"wpm": 198.2
+},
+"g_35_2__c3_t0.90_s11": {
+"seg_generacion": 34.2,
+"seg_audio": 7.8,
+"palabras": 23,
+"wpm": 177.8
+},
+"g_36_0__c3_t0.90_s11": {
+"seg_generacion": 57.6,
+"seg_audio": 13.9,
+"palabras": 38,
+"wpm": 163.8
+},
+"g_36_2__c3_t0.90_s11": {
+"seg_generacion": 9.8,
+"seg_audio": 1.2,
+"palabras": 5,
+"wpm": 250.0
+},
+"g_01_0__c4_t0.85_s22": {
+"seg_generacion": 64.6,
+"seg_audio": 16.2,
+"palabras": 34,
+"wpm": 125.6
+},
+"g_01_3__c4_t0.85_s22": {
+"seg_generacion": 20.3,
+"seg_audio": 4.4,
+"palabras": 10,
+"wpm": 136.4
+},
+"g_04_0__c4_t0.85_s22": {
+"seg_generacion": 50.8,
+"seg_audio": 12.7,
+"palabras": 32,
+"wpm": 150.9
+},
+"g_04_2__c4_t0.85_s22": {
+"seg_generacion": 21.8,
+"seg_audio": 4.7,
+"palabras": 15,
+"wpm": 190.7
+},
+"g_04b_0__c4_t0.85_s22": {
+"seg_generacion": 73.3,
+"seg_audio": 18.2,
+"palabras": 53,
+"wpm": 175.1
+},
+"g_04b_2__c4_t0.85_s22": {
+"seg_generacion": 63.0,
+"seg_audio": 15.1,
+"palabras": 46,
+"wpm": 182.5
+},
+"g_05_0__c4_t0.85_s22": {
+"seg_generacion": 56.0,
+"seg_audio": 13.5,
+"palabras": 45,
+"wpm": 199.7
+},
+"g_05_2__c4_t0.85_s22": {
+"seg_generacion": 49.1,
+"seg_audio": 12.2,
+"palabras": 31,
+"wpm": 152.0
+},
+"g_05b_0__c4_t0.85_s22": {
+"seg_generacion": 65.2,
+"seg_audio": 16.4,
+"palabras": 48,
+"wpm": 175.6
+},
+"g_05b_2__c4_t0.85_s22": {
+"seg_generacion": 31.2,
+"seg_audio": 7.8,
+"palabras": 29,
+"wpm": 224.2
+},
+"g_05b_3__c4_t0.85_s22": {
+"seg_generacion": 26.0,
+"seg_audio": 5.8,
+"palabras": 16,
+"wpm": 164.4
+},
+"g_05c_0__c4_t0.85_s22": {
+"seg_generacion": 53.1,
+"seg_audio": 13.4,
+"palabras": 45,
+"wpm": 202.1
+},
+"g_05c_2__c4_t0.85_s22": {
+"seg_generacion": 39.9,
+"seg_audio": 10.0,
+"palabras": 30,
+"wpm": 180.0
+},
+"g_06_0__c4_t0.85_s22": {
+"seg_generacion": 68.0,
+"seg_audio": 17.8,
+"palabras": 58,
+"wpm": 195.9
+},
+"g_06_2__c4_t0.85_s22": {
+"seg_generacion": 30.8,
+"seg_audio": 7.8,
+"palabras": 25,
+"wpm": 193.3
+},
+"g_06b_0__c4_t0.85_s22": {
+"seg_generacion": 35.4,
+"seg_audio": 8.8,
+"palabras": 27,
+"wpm": 184.1
+},
+"g_06b_1__c4_t0.85_s22": {
+"seg_generacion": 40.7,
+"seg_audio": 9.9,
+"palabras": 34,
+"wpm": 205.6
+},
+"g_06b_2__c4_t0.85_s22": {
+"seg_generacion": 38.0,
+"seg_audio": 9.3,
+"palabras": 29,
+"wpm": 187.5
+},
+"g_06b_3__c4_t0.85_s22": {
+"seg_generacion": 38.2,
+"seg_audio": 9.3,
+"palabras": 29,
+"wpm": 187.5
+},
+"g_07_0__c4_t0.85_s22": {
+"seg_generacion": 49.4,
+"seg_audio": 12.5,
+"palabras": 33,
+"wpm": 158.7
+},
+"g_07_2__c4_t0.85_s22": {
+"seg_generacion": 39.4,
+"seg_audio": 10.0,
+"palabras": 30,
+"wpm": 180.0
+},
+"g_08_0__c4_t0.85_s22": {
+"seg_generacion": 60.9,
+"seg_audio": 15.9,
+"palabras": 48,
+"wpm": 180.9
+},
+"g_08_2__c4_t0.85_s22": {
+"seg_generacion": 39.9,
+"seg_audio": 10.2,
+"palabras": 31,
+"wpm": 183.1
+},
+"g_08b_0__c4_t0.85_s22": {
+"seg_generacion": 60.3,
+"seg_audio": 15.7,
+"palabras": 50,
+"wpm": 191.3
 }
 }
