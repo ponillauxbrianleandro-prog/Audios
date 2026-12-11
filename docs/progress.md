@@ -66,6 +66,23 @@ python episodios/ep001-gta6/mix.py
 - Visual limits: the side view (shot 2) still shows long flat flank tufts (a bit spiky); the cat is more cartoon (big eyes) than Albion's; background is soft lilac blocks, not Albion's detailed grass. Gait is the analytic trot cycle (no Albion footage was available); the code-built mesh still drives the render as a hidden guide.
 - Tools: 8 new (pykuwahara, fast-simplification, pyfqmr, manifold3d, skia-pathops, PyMaxflow, colorgram.py, transformers+SmolVLM2) installed, smoke-tested ("R3" lines in `tools/smoke_test.py`) and used in the render path (`docs/pipeline_map.md`). `video_watch.py` got `thumbs` (official thumbnails + oEmbed; works under YouTube's bot check), `describe` and `watch` (local SmolVLM2: ~14-20 s per 4-frame window; read the on-screen text of our own MP4 correctly, coarse on fine visual detail and it hallucinated on Albion thumbnails, so contact sheets are still read by eye). YouTube downloads remain blocked by the bot check and were NOT bypassed; the owner can give cookies or allow another source.
 
+## ep005 verification (final.mp4, round 4: Albion-look cat v4) - read this first
+- ffprobe: h264 yuv420p, 1080x1920, 30 fps, 672 frames, 22.4 s, no audio, 8.4 MB. Render: 672 frames at q=1.0 on 4 workers, 1516 s. Same choreography/cuts (150/252/492) and script as ep004 (no "by code" wording; OCR gate clean).
+- Tools (round 4, step 1): piq, DISTS-pytorch, torchmetrics, imagehash, POT, pystiche, libigl, pymeshlab, pymeshfix, pyfastnoiselite, mitsuba, meshio + fogleman/sdf (cloned) installed and smoke-tested ("R4 ..." tests); `tools/imgcmp.py` = image-comparison scoreboard (LPIPS, DISTS, CLIP, MS-SSIM of edges, GMSD, Gram/VGG, OKLab EMD colour + value EMD, phash). DreamSim not available: its checkpoint is a github.com release asset and the proxy returns 403 (not evaded).
+- Reference re-measured WITH darks (`engine/albion_stats_v2.json`, cat only; ep004 had excluded them): L p5/p50/p95 = 0.29/0.51/0.80.
+- Cat v4: SDF anatomy -> marching cubes -> pymeshfix -> quadric decimation -> LBS on 34 bones -> crease-split normals -> painted vertex colours (calico via warped noise) + mitsuba-baked AO + 60 draped fur plates + almond eyes. Shading `albion2` (smooth ramp, no cel bands, no spec), paint layer on the environment only.
+- `python gates.py` -> `episodios/ep005-gato-albion-pintado/gates.json`. PASS: gaze (7 intervals, 12.9 s toward camera, 12 blinks), foot slip 0.103 cm/frame, frame-diff spikes only at cuts, pastel/value band incl. darks (cat L p5..p95 0.31/0.33/0.41/0.52/0.65/0.74/0.78 vs Albion 0.29/0.32/0.42/0.51/0.62/0.73/0.80), facets (420 regions/100k px vs limit 452.6; 60 plates <= 70; hf_std 0.0257 vs 0.0334), env burn <= 0.2 % (limit 5 %), clean, parallax, script OCR, imgcmp vs ep004 (wins 8/9, see below).
+- FAIL (honest): silhouette vs the owner's drawing, IoU 0.624 vs the 0.72 gate (ep004: 0.599; hand-traced outline of an older pose; aspect ours 0.72 vs 1.09).
+- Scoreboard (ep004 -> ep005, both vs the Albion image, 7 frames): DISTS 0.391 -> 0.362, Gram 1.061 -> 0.895, colour EMD 0.173 -> 0.128, value EMD 0.090 -> 0.049, CLIP 0.490 -> 0.506, MS-SSIM edges 0.053 -> 0.083. LPIPS (0.745 -> 0.743), phash (128 -> 127) and GMSD (0.282 -> 0.284, slightly worse) are within noise: structure/texture similarity to Albion did NOT improve materially; the gain is in value and colour distribution. `docs/showcase/ep005_scoreboard.json`.
+- Visual limits (own reading next to the reference, `docs/showcase/ep005_vs_albion.png`): clearly better value range and colour than ep004, but NOT Albion-grade: frontal chest reads beige/mauve with small noisy plates instead of big clean cream-pink planes; head is bulbous with puffy cheek masses; ears thin; legs are columns without readable toes; hf_std a bit under the reference; environment still hazy lilac with soft value structure. Showcase: `docs/showcase/ep005_*`.
+
+## Rebuild ep005
+```bash
+bash tools/bootstrap.sh all && source tools/env.sh && bash tools/build_third_party.sh
+cd episodios/ep005-gato-albion-pintado && python build.py render 1.0 --workers 4 && python build.py assemble 1.0 && python gates.py
+# needs refs/albion/albion_cat.jpg (git-ignored copy of the owner's Albion image)
+```
+
 ## Rebuild ep004
 ```bash
 bash tools/bootstrap.sh art video && source tools/env.sh

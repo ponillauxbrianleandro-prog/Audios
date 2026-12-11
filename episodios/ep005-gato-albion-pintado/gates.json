@@ -1,0 +1,273 @@
+{
+ "gaze": {
+  "head_yaw_off_travel_gt35deg_intervals": 7,
+  "intervals_frames": [
+   [
+    2,
+    49
+   ],
+   [
+    181,
+    204
+   ],
+   [
+    232,
+    255
+   ],
+   [
+    310,
+    342
+   ],
+   [
+    428,
+    492
+   ],
+   [
+    496,
+    537
+   ],
+   [
+    541,
+    572
+   ]
+  ],
+  "seconds_head_toward_camera_lt20deg": 12.9,
+  "blinks": 12,
+  "passed": true
+ },
+ "foot_slip": {
+  "max_cm_per_frame": 0.103,
+  "stance_samples": 722,
+  "passed": true
+ },
+ "frame_diff": {
+  "median": 2.95,
+  "spikes": [
+   149,
+   150,
+   151,
+   152,
+   153,
+   249,
+   250,
+   251,
+   252,
+   254,
+   255,
+   489,
+   490,
+   491,
+   492,
+   495
+  ],
+  "spikes_outside_cuts": [],
+  "cuts": [
+   150,
+   252,
+   492
+  ],
+  "passed": true
+ },
+ "pastel": {
+  "frames": 7,
+  "cat_L_pct": [
+   0.31,
+   0.332,
+   0.405,
+   0.515,
+   0.648,
+   0.743,
+   0.782
+  ],
+  "albion_L_pct": [
+   0.29,
+   0.324,
+   0.419,
+   0.506,
+   0.615,
+   0.726,
+   0.795
+  ],
+  "cat_C_pct": [
+   0.044,
+   0.047,
+   0.052,
+   0.063,
+   0.084,
+   0.118,
+   0.14
+  ],
+  "albion_C_pct": [
+   0.022,
+   0.025,
+   0.034,
+   0.06,
+   0.089,
+   0.114,
+   0.122
+  ],
+  "mean_foreign_hue": 0.0023,
+  "passed": true
+ },
+ "facets": {
+  "regions_per_100k_px_mean": 420.0,
+  "regions_limit": 452.6,
+  "albion_regions": 362.09,
+  "hf_std_mean": 0.0257,
+  "albion_hf_std": 0.0334,
+  "tufts": 60,
+  "tufts_limit": 70,
+  "hf_ok": true,
+  "passed": true
+ },
+ "env_burn": {
+  "frac_env_L_gt_085": [
+   0.0019,
+   0.0011,
+   0.0,
+   0.0008,
+   0.0,
+   0.0012,
+   0.002
+  ],
+  "limit": 0.05,
+  "passed": true
+ },
+ "clean_env_hf": {
+  "env_hf_std_mean": 0.01569,
+  "per_frame": [
+   0.02055,
+   0.02003,
+   0.00741,
+   0.01053,
+   0.00952,
+   0.01933,
+   0.02247
+  ]
+ },
+ "clean": {
+  "ep003_hf_std": 0.02957,
+  "ep004_hf_std": 0.02473,
+  "ratio": 0.836,
+  "sky_shimmer_mean_abs_diff": 0.00353,
+  "passed": true
+ },
+ "parallax": {
+  "raw_flow_ratio_near_far": [
+   7.3,
+   1.6,
+   2.4,
+   11.0,
+   0.3,
+   2.5
+  ],
+  "translation_parallax_ratio": [
+   34.8,
+   19.5,
+   60.4,
+   29.5,
+   18.1,
+   74.0
+  ],
+  "depth_range_p95_over_p5": [
+   57.0,
+   23.0,
+   46.0,
+   28.0,
+   24.0,
+   62.0
+  ],
+  "median_translation_ratio": 32.15,
+  "passed": true,
+  "note": "frames 70,190,260,380,470,600; exact reprojection with the true depth buffer"
+ },
+ "silhouette_vs_owner_drawing": {
+  "best_frame": 10,
+  "flipped": false,
+  "iou": 0.6241,
+  "dice": 0.7686,
+  "chamfer": 0.0414,
+  "hausdorff95": 0.1802,
+  "curvature_corr": 0.245,
+  "width_profile_corr": 0.846,
+  "centroid_err": 0.0372,
+  "area_ratio": 0.712,
+  "aspect_ours": 0.723,
+  "aspect_ref": 1.086,
+  "passed": false,
+  "note": "hand-traced outline; restyle gate 0.72"
+ },
+ "imgcmp_vs_ep004": {
+  "frames": 7,
+  "ep004": {
+   "lpips": 0.7445,
+   "dists": 0.3914,
+   "gmsd": 0.2817,
+   "gram": 1.0614,
+   "emd_color": 0.1731,
+   "emd_L": 0.0897,
+   "phash": 128.0,
+   "clip": 0.4896,
+   "msssim_edges": 0.0532
+  },
+  "ep005": {
+   "lpips": 0.7425,
+   "dists": 0.3618,
+   "gmsd": 0.2843,
+   "gram": 0.8952,
+   "emd_color": 0.1275,
+   "emd_L": 0.0492,
+   "phash": 127.4286,
+   "clip": 0.5062,
+   "msssim_edges": 0.0828
+  },
+  "wins": [
+   "lpips",
+   "dists",
+   "gram",
+   "emd_color",
+   "emd_L",
+   "phash",
+   "clip",
+   "msssim_edges"
+  ],
+  "total": 9,
+  "passed": true,
+  "note": "both vs the owner's Albion image, centre-cover crop; ep005 must win >= 6 metrics and CLIP"
+ },
+ "script": {
+  "frames_ocr": 56,
+  "forbidden_hits": [],
+  "lines_seen": [
+   "1",
+   "AS\u00cd",
+   "ESTILO",
+   "GRACIAS POR",
+   "LOS",
+   "MIRAR",
+   "M\u00c1S 3D yM\u00c1S",
+   "M\u00c1S3Dy",
+   "PR\u00d3XIMOS",
+   "REAL",
+   "SE VER\u00c1N",
+   "SET",
+   "SEVER\u00c1N",
+   "SEVIENE",
+   "SEVIENEI",
+   "SEVIENG",
+   "T",
+   "UN NUEVO",
+   "UNNUEVO",
+   "VIDEOS",
+   "_",
+   "el link del canal",
+   "est\u00e1 en la descripci\u00f3n",
+   "luz y volumen de",
+   "luz yvolumen de",
+   "verdad",
+   "yM\u00c1S",
+   "\u798f"
+  ],
+  "passed": true
+ }
+}
