@@ -4,7 +4,7 @@
  "compuertas": [
   {
    "nombre": "planos_verificados",
-   "valor": 117,
+   "valor": 121,
    "meta": ">= 100",
    "ok": true,
    "nota": "cuadros finales medidos: los 63 planos que no son paisaje + globos/cameos + 40 paisajes con tarjeta"
@@ -18,21 +18,21 @@
   },
   {
    "nombre": "color_gris_muerto_medio",
-   "valor": 0.0009,
+   "valor": 0.0008,
    "meta": "<= 0.01",
    "ok": true,
    "nota": "fracción media de píxeles de gris muerto"
   },
   {
    "nombre": "color_masa_3_matices_medio",
-   "valor": 0.98,
+   "valor": 0.979,
    "meta": ">= 0.85",
    "ok": true,
    "nota": "masa de croma en ≤ 3 matices guía (color v3)"
   },
   {
    "nombre": "composicion_ok_pct",
-   "valor": 76.9,
+   "valor": 77.7,
    "meta": ">= 70.0",
    "ok": true,
    "nota": "saliencia: centro de masa en el 56 % central y pico a ≥ 4 % del borde (los planos de gag/info con acercamientos son intencionales)"
@@ -67,7 +67,7 @@
   },
   {
    "nombre": "tarjetas_margen_min_pct",
-   "valor": 3.87,
+   "valor": 4.17,
    "meta": ">= 3.5",
    "ok": true,
    "nota": "% de margen de la tarjeta al borde (nominal 4,17 %; el giro de ±1,6° resta hasta 0,3 %)"
@@ -81,28 +81,28 @@
   },
   {
    "nombre": "tarjetas_choque_animal_max_pct",
-   "valor": 8.8,
+   "valor": 7.8,
    "meta": "<= 10.0",
    "ok": true,
    "nota": "solape medio de la tarjeta con la caja del animal en el plano (antes 54 %, la cámara lo deja en el centro)"
   },
   {
    "nombre": "tarjetas_contraste_p10",
-   "valor": 4.13,
+   "valor": 4.28,
    "meta": ">= 4.0",
    "ok": true,
    "nota": "contraste WCAG tinta/papel de las tarjetas (percentil 10; mediana sobre píxeles de tinta: las tarjetas con relleno rayado dan menos)"
   },
   {
    "nombre": "tarjetas_contraste_min",
-   "valor": 2.91,
+   "valor": 2.86,
    "meta": ">= 2.5",
    "ok": true,
    "nota": "peor tarjeta (la del tamaño de animales: silueta rayada)"
   },
   {
    "nombre": "paginas_contraste_p10",
-   "valor": 4.45,
+   "valor": 4.27,
    "meta": ">= 4.0",
    "ok": true,
    "nota": "contraste de las páginas a pantalla completa (info/libreta; percentil 10, sin cameos)"
@@ -116,39 +116,39 @@
   },
   {
    "nombre": "paginas_tinta_borde_max_pct",
-   "valor": 7.183,
+   "valor": 29.117,
    "meta": "informativo",
    "ok": null,
    "nota": "% de tinta en el 4 % exterior del cuadro: la cámara de las páginas panea y se acerca a lo que se escribe (intencional)"
   }
  ],
  "valores": {
-  "planos_verificados": 117,
-  "no_paisaje": 63,
+  "planos_verificados": 121,
+  "no_paisaje": 69,
   "paisajes_con_tarjeta": 40,
   "color_fuera_de_limite": 0,
-  "color_gris_muerto_medio": 0.0009,
-  "composicion_ok_pct": 76.9,
-  "tarjetas_medidas": 49,
-  "tarjetas_margen_min_pct": 3.87,
-  "tarjetas_contraste_min": 2.91,
+  "color_gris_muerto_medio": 0.0008,
+  "composicion_ok_pct": 77.7,
+  "tarjetas_medidas": 47,
+  "tarjetas_margen_min_pct": 4.17,
+  "tarjetas_contraste_min": 2.86,
   "tarjetas_tinta_borde_max_pct": 0.0,
-  "tarjetas_choque_animal_max_pct": 8.8,
-  "tarjetas_choque_animal_medio_pct": 1.8,
+  "tarjetas_choque_animal_max_pct": 7.8,
+  "tarjetas_choque_animal_medio_pct": 2.4,
   "tarjetas_reducidas": 33,
-  "tarjetas_contraste_p10": 4.13,
+  "tarjetas_contraste_p10": 4.28,
   "laminas_n": 23,
   "laminas_margen_min_pct": 2.97,
-  "paginas_medidas": 40,
-  "paginas_contraste_min": 3.06,
-  "paginas_contraste_p10": 4.45,
-  "paginas_tinta_borde_max_pct": 7.183,
+  "paginas_medidas": 44,
+  "paginas_contraste_min": 2.18,
+  "paginas_contraste_p10": 4.27,
+  "paginas_tinta_borde_max_pct": 29.117,
   "cientificos_medidos": 11,
   "cientificos_margen_min_pct": 4.17,
   "cientificos_dE_max": 0.0,
-  "tarjetas_con_globo": 8,
+  "tarjetas_con_globo": 6,
   "tarjeta_globo_solape_max_pct": 0.0,
   "cientificos_piel_dh_max": 0.0,
-  "color_masa_3_matices_medio": 0.98
+  "color_masa_3_matices_medio": 0.979
  }
 }
