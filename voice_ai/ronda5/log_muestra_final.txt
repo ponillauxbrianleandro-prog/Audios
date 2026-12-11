@@ -1,0 +1,8 @@
+Loading weights:   0%|          | 0/234 [00:00<?, ?it/s]Loading weights:  32%|███▏      | 74/234 [00:00<00:00, 735.14it/s]Loading weights: 100%|██████████| 234/234 [00:00<00:00, 1731.01it/s]
+g_01_0 g_01_0__c4_t0.85_s22 p=0.76 sim=0.757 wer=0.118 vit=82.5 wpm=159.5 alin=0.99 | ok
+g_01_3 g_01_3__c3_t0.95_s44 p=1.14 sim=0.732 wer=0.0 vit=72.5 wpm=200.0 alin=1.00 | ok
+g_04_0 g_04_0__c3_t0.90_s11 p=2.57 sim=0.788 wer=0.125 vit=85.8 wpm=176.5 alin=0.98 | ok
+g_04_2 g_04_2__c3_t0.90_s11 p=1.10 sim=0.747 wer=0.0 vit=73.2 wpm=208.3 alin=1.00 | ok
+g_04b_0 g_04b_0__c1_t0.95_s33 p=1.83 sim=0.782 wer=0.057 vit=83.0 wpm=189.8 alin=0.96 | ok
+líneas escritas: 9 | duración total 55.6 s
+{"dur_s": 58.5, "similitud_hablante": 0.742, "dnsmos_ovrl": 3.24, "f0_rango_p5_p95_st": 13.6, "pal_min_articulacion": 173.8, "pausa_media_s": 0.37, "vitalidad_0_100": 88.0, "wer": 0.083, "arousal": 0.585, "est_f0_mediana_hz": 124.6, "est_saltos_f0_intra_min": 32.82, "est_saltos_entre_palabras_min": 2.05, "est_paso_entre_palabras_p90": 2.69, "est_zigzag_palabras_st": 2.32, "est_rafagas_agudas_min": 24.61, "est_cortes_sonoros_min": 15.38, "est_caidas_envolvente_min": 27.69, "est_caida_final_frase_st": -4.17, "est_grupos_min": 26.7, "est_palabras_por_grupo_mediana": 4.0, "est_palabras_por_grupo_media": 5.3, "est_pct_grupos_3pal_o_menos": 46.0, "est_salto_f0_grupos_st": 3.18, "est_salto_nivel_grupos_db": 1.4, "est_salto_ritmo_grupos": 0.31, "est_pct_tiempo_en_pausa": 16.3, "est_centroide_hz": 508.0, "est_grave_medio_db": 6.5, "est_pendiente_db_oct": -7.18, "est_f1_hz": 412.0, "est_f2_hz": 1569.0, "est_h1_h2_db": -2.0, "lufs": -15.01, "pico_real_dbtp": -1.5}
