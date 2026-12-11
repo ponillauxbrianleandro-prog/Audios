@@ -1,0 +1,3 @@
+Loading weights:   0%|          | 0/234 [00:00<?, ?it/s]Loading weights: 100%|██████████| 234/234 [00:00<00:00, 3388.04it/s]
+g_01_0 g_01_0__c4_t0.85_s22 p=0.76 sim=0.757 wer=0.118 vit=82.5 wpm=159.5 alin=0.99 | ok
+g_01_3 g_01_3__c4_t0.85_s22 p=1.66 sim=0.720 wer=0.0 vit=75.0 wpm=142.9 alin=1.00 | ninguna toma cumple los filtros: caída final -8.2 st
