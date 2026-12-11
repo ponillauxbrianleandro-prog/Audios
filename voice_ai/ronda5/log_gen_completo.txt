@@ -406,3 +406,85 @@ g_19_0__c4_t0.85_s22 {'seg_generacion': 66.3, 'seg_audio': 18.2, 'palabras': 57,
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
 g_19_2__c4_t0.85_s22 {'seg_generacion': 27.7, 'seg_audio': 7.2, 'palabras': 18, 'wpm': 150.0} RTF=3.85
 Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_20_0__c4_t0.85_s22 {'seg_generacion': 59.0, 'seg_audio': 15.8, 'palabras': 43, 'wpm': 163.7} RTF=3.74
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_20_2__c4_t0.85_s22 {'seg_generacion': 26.0, 'seg_audio': 6.5, 'palabras': 13, 'wpm': 120.4} RTF=4.02
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_20b_0__c4_t0.85_s22 {'seg_generacion': 55.0, 'seg_audio': 14.6, 'palabras': 41, 'wpm': 168.0} RTF=3.75
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_20b_2__c4_t0.85_s22 {'seg_generacion': 37.8, 'seg_audio': 9.9, 'palabras': 28, 'wpm': 169.4} RTF=3.81
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_20b_3__c4_t0.85_s22 {'seg_generacion': 26.7, 'seg_audio': 6.6, 'palabras': 23, 'wpm': 207.8} RTF=4.03
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_21_0__c4_t0.85_s22 {'seg_generacion': 72.4, 'seg_audio': 19.5, 'palabras': 54, 'wpm': 166.0} RTF=3.71
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_21_2__c4_t0.85_s22 {'seg_generacion': 38.3, 'seg_audio': 9.7, 'palabras': 27, 'wpm': 167.4} RTF=3.95
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_24_0__c4_t0.85_s22 {'seg_generacion': 59.8, 'seg_audio': 15.5, 'palabras': 42, 'wpm': 162.4} RTF=3.85
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_24_2__c4_t0.85_s22 {'seg_generacion': 33.4, 'seg_audio': 8.2, 'palabras': 24, 'wpm': 174.8} RTF=4.05
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_25_0__c4_t0.85_s22 {'seg_generacion': 53.6, 'seg_audio': 14.0, 'palabras': 37, 'wpm': 158.6} RTF=3.83
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_25_2__c4_t0.85_s22 {'seg_generacion': 58.4, 'seg_audio': 15.3, 'palabras': 45, 'wpm': 176.7} RTF=3.82
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_25b_0__c4_t0.85_s22 {'seg_generacion': 68.4, 'seg_audio': 18.1, 'palabras': 45, 'wpm': 149.3} RTF=3.78
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_26_0__c4_t0.85_s22 {'seg_generacion': 55.8, 'seg_audio': 14.6, 'palabras': 48, 'wpm': 196.7} RTF=3.81
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_26_2__c4_t0.85_s22 {'seg_generacion': 16.2, 'seg_audio': 3.4, 'palabras': 10, 'wpm': 174.4} RTF=4.72
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_27_0__c4_t0.85_s22 {'seg_generacion': 38.8, 'seg_audio': 10.0, 'palabras': 31, 'wpm': 186.0} RTF=3.88
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_27_2__c4_t0.85_s22 {'seg_generacion': 26.1, 'seg_audio': 6.5, 'palabras': 19, 'wpm': 175.9} RTF=4.02
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_28_0__c4_t0.85_s22 {'seg_generacion': 39.2, 'seg_audio': 9.8, 'palabras': 33, 'wpm': 201.2} RTF=3.98
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_28b_0__c4_t0.85_s22 {'seg_generacion': 51.4, 'seg_audio': 13.1, 'palabras': 45, 'wpm': 205.8} RTF=3.92
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_28b_2__c4_t0.85_s22 {'seg_generacion': 23.4, 'seg_audio': 5.4, 'palabras': 18, 'wpm': 198.5} RTF=4.30
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_29_0__c4_t0.85_s22 {'seg_generacion': 57.6, 'seg_audio': 14.9, 'palabras': 44, 'wpm': 177.4} RTF=3.87
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_29_2__c4_t0.85_s22 {'seg_generacion': 65.1, 'seg_audio': 17.0, 'palabras': 43, 'wpm': 151.4} RTF=3.82
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_29_3__c4_t0.85_s22 {'seg_generacion': 16.0, 'seg_audio': 3.5, 'palabras': 15, 'wpm': 255.7} RTF=4.54
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_29b_0__c4_t0.85_s22 {'seg_generacion': 58.3, 'seg_audio': 14.8, 'palabras': 47, 'wpm': 190.5} RTF=3.94
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_29b_2__c4_t0.85_s22 {'seg_generacion': 17.3, 'seg_audio': 3.7, 'palabras': 12, 'wpm': 195.7} RTF=4.70
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_30_0__c4_t0.85_s22 {'seg_generacion': 60.4, 'seg_audio': 15.5, 'palabras': 44, 'wpm': 170.1} RTF=3.89
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_30b_0__c4_t0.85_s22 {'seg_generacion': 69.8, 'seg_audio': 18.0, 'palabras': 47, 'wpm': 156.7} RTF=3.88
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_31_0__c4_t0.85_s22 {'seg_generacion': 47.3, 'seg_audio': 11.8, 'palabras': 38, 'wpm': 192.6} RTF=4.00
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_31_2__c4_t0.85_s22 {'seg_generacion': 35.4, 'seg_audio': 8.6, 'palabras': 27, 'wpm': 187.5} RTF=4.09
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_31_3__c4_t0.85_s22 {'seg_generacion': 45.7, 'seg_audio': 11.4, 'palabras': 37, 'wpm': 194.1} RTF=3.99
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_31b_0__c4_t0.85_s22 {'seg_generacion': 52.8, 'seg_audio': 13.5, 'palabras': 41, 'wpm': 182.0} RTF=3.91
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_31b_2__c4_t0.85_s22 {'seg_generacion': 26.8, 'seg_audio': 6.2, 'palabras': 22, 'wpm': 211.5} RTF=4.29
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_32_0__c4_t0.85_s22 {'seg_generacion': 50.8, 'seg_audio': 13.1, 'palabras': 39, 'wpm': 178.4} RTF=3.87
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_32_1__c4_t0.85_s22 {'seg_generacion': 32.5, 'seg_audio': 8.1, 'palabras': 18, 'wpm': 133.7} RTF=4.02
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_32_2__c4_t0.85_s22 {'seg_generacion': 58.6, 'seg_audio': 15.0, 'palabras': 43, 'wpm': 171.5} RTF=3.90
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_32_3__c4_t0.85_s22 {'seg_generacion': 23.8, 'seg_audio': 5.3, 'palabras': 14, 'wpm': 159.1} RTF=4.52
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_33_0__c4_t0.85_s22 {'seg_generacion': 51.3, 'seg_audio': 13.0, 'palabras': 42, 'wpm': 193.3} RTF=3.93
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_33_2__c4_t0.85_s22 {'seg_generacion': 35.7, 'seg_audio': 8.7, 'palabras': 28, 'wpm': 192.7} RTF=4.10
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_33b_0__c4_t0.85_s22 {'seg_generacion': 51.5, 'seg_audio': 13.0, 'palabras': 42, 'wpm': 194.4} RTF=3.97
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_33b_2__c4_t0.85_s22 {'seg_generacion': 28.7, 'seg_audio': 6.9, 'palabras': 18, 'wpm': 157.0} RTF=4.17
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_34a_0__c4_t0.85_s22 {'seg_generacion': 46.8, 'seg_audio': 11.8, 'palabras': 37, 'wpm': 188.8} RTF=3.98
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
+g_34a_2__c4_t0.85_s22 {'seg_generacion': 39.7, 'seg_audio': 9.8, 'palabras': 30, 'wpm': 182.9} RTF=4.03
+Setting `pad_token_id` to `eos_token_id`:2150 for open-end generation.
