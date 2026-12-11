@@ -15,7 +15,11 @@ Canonical working branch: `ccr-4599e90d-nweddx` (everything reusable lives here)
 10. Shorts: 9:16, 1080×1920, 30 fps, very dynamic cuts. Silent pieces get music from the owner.
 11. Never bypass network blocks: ask the owner to allow hosts instead.
 
-## Round 4 (CURRENT, `docs/brief.md` §11): ep004 REJECTED, ep005 = the real Albion look
+## Round 5 (CURRENT, `docs/brief.md` §12): ep005 REJECTED, ep006 = 2D cat built the Albion way
+"Round 5. ep005 is rejected. Albion makes ONE BIG fur clump first and then adds shadow colours; nose and eyes stay a normal cat's; the fur is simple, clean, moves without glitches or crossing itself. Keep the GTA VI poster colours (gradient), constant. Match Albion's form of making the style, not its colours/textures. Do it in 2D, not 3D modelling. Install new tools (Blender/render/GitHub), choose by measured results, discard what produced the junk. Looks 3D, unique style, never ugly."
+Cat = 2D vector art by code (`engine/cat2d/`, skia), <= 48 big fur clumps (folded shards of 2-3 flat planes), fixed z-order (cannot cross), poster ramp colours, pale-pink chest/ears/whiskers, normal cat face. Render engine chosen by `tools/bench_render.py` (skia; Blender installed, GP fills fail headless in 5.3.1, Cycles optional). Gates: palette vs poster, clump crossing/size, face proportions, structure vs Albion on luminance.
+
+## Round 4 (history, `docs/brief.md` §11): ep004 REJECTED, ep005 = the real Albion look
 "Round 4. ep004 is rejected. Install the tools first (incl. an image-comparison tool), then redo the video so it genuinely matches the Albion image: real cat anatomy, big smooth planes with hard creases, wide layered fur plates, strong value range, hand-painted gradients, poster palette. No more betas." Step 1 = tools (`tools/imgcmp.py` scoreboard, `requirements-art4.txt`, smoke tests "R4 ..."), step 2 = video. Judge every change in the reference's own pose/camera with `python tools/imgcmp.py CAND.png --baseline ...` + a side-by-side sheet; measured reference band **includes darks** (L p5 0.14, p50 0.47, p95 0.78).
 
 ## Style target and delivery gate (round 3, history: clean pastel Albion, see `docs/brief.md` §10)

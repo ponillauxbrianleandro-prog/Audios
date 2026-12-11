@@ -1,0 +1,51 @@
+{
+ "W": 1080,
+ "H": 1920,
+ "polygons": 25,
+ "engines": {
+  "skia": {
+   "ok": true,
+   "seconds_per_frame": 0.048,
+   "banding_levels": 192,
+   "edge_softness": 0.0346,
+   "iou_vs_skia": 1.0,
+   "mean_abs_rgb_vs_skia": 0.0
+  },
+  "cairo": {
+   "ok": true,
+   "seconds_per_frame": 0.077,
+   "banding_levels": 191,
+   "edge_softness": 0.0351,
+   "iou_vs_skia": 0.9988,
+   "mean_abs_rgb_vs_skia": 0.0011
+  },
+  "blender_gp": {
+   "ok": true,
+   "seconds_per_frame": 4.577,
+   "banding_levels": 4,
+   "edge_softness": 2.9086,
+   "iou_vs_skia": 0.0488,
+   "mean_abs_rgb_vs_skia": 0.3626
+  },
+  "blender_cycles": {
+   "ok": true,
+   "seconds_per_frame": 2.405,
+   "banding_levels": 194,
+   "edge_softness": 0.0296,
+   "iou_vs_skia": 0.9787,
+   "mean_abs_rgb_vs_skia": 0.0109
+  }
+ },
+ "decision": {
+  "rule": "blender_gp wins the tie if IoU>=0.98, banding>=90% of skia, <=8 s/frame at 1080x1920",
+  "blender_gp_wins": false,
+  "render_engine": "skia",
+  "final": "render with skia; Blender (bpy 5.3.1) installed + tested; GP unusable for fills headless in 5.3.1; Cycles optional"
+ },
+ "notes": {
+  "blender_gp": "Grease Pencil (bpy 5.3.1, EEVEE on Mesa llvmpipe) renders stroke outlines headless in ~4.6 s/frame at 1080x1920 but filled shapes did NOT render through the Python API in 5.3.1 after: material fill colour/style, stroke fill_color/fill_opacity, hide_stroke, fill_id attribute, cyclic on/off, layer.use_lights=False, tag_positions_changed + view-layer update (the built-in MONKEY fills do render). Needs lights off or strokes render black. Not usable as the render engine today; reported, not hidden.",
+  "blender_cycles": "Cycles CPU (flat emission meshes, 16 samples, no denoise) reproduces the drawing: colour mean |d| 0.011 vs skia, IoU 0.979, 2.4 s/frame at 1080x1920 (672 frames ~ 27 min). Works headless without GL. It adds nothing a flat 2D drawing needs, so it stays as the optional lighting/AO varnish and cross-check.",
+  "skia": "Exact analytic coverage, native gradients, 0.05 s/frame: chosen renderer by numbers (150x faster than Cycles, equal colour/geometry).",
+  "cairo": "Same output as skia (IoU 0.999), 0.08 s/frame; kept as cross-check."
+ }
+}

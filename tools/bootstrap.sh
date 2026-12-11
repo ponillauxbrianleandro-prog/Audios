@@ -31,7 +31,8 @@ want video  && { step "video tools";       . .venv/bin/activate; pip install -q 
 want search && { step "search tools";      . .venv/bin/activate; pip install -q -r requirements-search.txt; }
 want voice  && { step "voice (Chatterbox clone of the owner's recording + eval venvs)"; bash tools/install_voice.sh; }
 if want blender; then
-  step "blender (bpy, final lighting varnish only)"
+  step "blender (bpy 5.3.1; Cycles CPU + Grease Pencil/EEVEE on Mesa software GL)"
+  (apt-get install -y -qq libegl1 libegl-mesa0 libgl1-mesa-dri libgbm1 xvfb libxkbcommon0 libxi6 libxxf86vm1 libxfixes3 libsm6 >/dev/null 2>&1 || echo "!! Mesa/xvfb missing: Grease Pencil/EEVEE will not render")
   [ -d .venv_bpy ] || uv venv --python 3.13 .venv_bpy 2>/dev/null || python3.13 -m venv .venv_bpy
   uv pip install -q --python .venv_bpy/bin/python bpy==5.3.1 numpy pillow 2>/dev/null || .venv_bpy/bin/python -m pip install -q bpy==5.3.1 numpy pillow
 fi

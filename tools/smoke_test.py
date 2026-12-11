@@ -314,6 +314,37 @@ def _():
     assert len(pts) > 300; return f"{len(pts) // 3} triangles"
 
 
+# ---------------------------------------------------------------- round 5 (2D cat drawn by code, Blender evaluated)
+@prueba("R5 bpy 5.3.1 + Cycles flat-poly render (tools/bench_blender.py)")
+def _():
+    import subprocess, json, os
+    py = ROOT / ".venv_bpy" / "bin" / "python"; assert py.exists()
+    sc = {"polys": [dict(poly=[(0.1, 0.1), (0.9, 0.1), (0.5, 0.8)], c0=[1, 0.3, 0.6], c1=[0.4, 0.4, 1], ang=1.0)], "bg": [[0.9, 0.3, 0.6], [0.4, 0.4, 0.9]]}
+    (ROOT / "cache").mkdir(exist_ok=True); sp = ROOT / "cache" / "r5_smoke_scene.json"; sp.write_text(json.dumps(sc))
+    env = {k: v for k, v in os.environ.items() if k != "LD_LIBRARY_PATH"}
+    o = subprocess.run([str(py), str(ROOT / "tools" / "bench_blender.py"), str(sp), str(ROOT / "cache" / "r5_smoke.npz"), "cycles", "128", "192", "--reps", "1"], capture_output=True, text=True, timeout=240, env=env)
+    assert "bench_blender cycles" in o.stdout, (o.stdout + o.stderr)[-200:]; return o.stdout.strip().splitlines()[-1][:80]
+
+@prueba("R5 bpy Grease Pencil strokes + EEVEE on Mesa (no GPU)")
+def _():
+    import subprocess, os
+    py = ROOT / ".venv_bpy" / "bin" / "python"; assert py.exists()
+    code = ("import bpy,math;bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;sc.render.resolution_x=sc.render.resolution_y=64;sc.render.engine='BLENDER_EEVEE';"
+            "bpy.ops.object.grease_pencil_add(type='MONKEY');gp=bpy.context.object.data\n"
+            "for L in gp.layers: L.use_lights=False\n"
+            "c=bpy.data.objects.new('c',bpy.data.cameras.new('c'));sc.collection.objects.link(c);sc.camera=c;c.data.type='ORTHO';c.data.ortho_scale=3;c.location=(0,-5,0);c.rotation_euler=(math.pi/2,0,0);sc.render.filepath='/tmp/r5_gp.png';bpy.ops.render.render(write_still=True);print('GP_OK')")
+    env = {k: v for k, v in os.environ.items() if k != "LD_LIBRARY_PATH"}; env["LIBGL_ALWAYS_SOFTWARE"] = "1"
+    o = subprocess.run([str(py), "-c", code], capture_output=True, text=True, timeout=240, env=env)
+    assert "GP_OK" in o.stdout, (o.stdout + o.stderr)[-200:]; return "GP renders (fills via the Python API do not: see docs/showcase/ep006_bench.json)"
+
+@prueba("R5 2D toolchain: skia + shapely mitre offsets + triangle")
+def _():
+    import skia, shapely.geometry as sg, triangle
+    p = sg.Polygon([(0, 0), (4, 0), (2, 3)]); q = p.buffer(-0.3, join_style=2); assert q.is_valid and q.area < p.area
+    t = triangle.triangulate(dict(vertices=np.array([[0, 0], [4, 0], [2, 3], [2, 1]], float)), "")
+    assert len(t["triangles"]) >= 3; return f"offset area {p.area:.1f}->{q.area:.1f}, {len(t['triangles'])} tris"
+
+
 w = max(len(n) for n, _, _ in res)
 for n, e, d in res:
     print(f"{'✔' if e=='OK' else '✘'} {n:<{w}}  {d}")

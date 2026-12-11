@@ -55,3 +55,14 @@ searching:
   - {name: "blocked hosts", note: "gta.fandom.com and ArtStation (403 by the proxy); reddit.com JSON (403); Wikimedia APIs rate-limit (429). Ask the owner to allow hosts instead of evading."}
 voice:
   - {name: Chatterbox multilingual 0.1.7 + round-4 PSOLA montage, source: "voice_ai/ (recovered from branch ccr-c679ebb5-prvaud)", use: "clone of the owner's own recording only", test: "bash voice_ai/verify_voice.sh"}
+art_round5:   # ROUND 5 (ep006): 2D cat drawn by code; Blender evaluated by a bench; proof = docs/showcase/ep006_bench.json
+  - {name: "bpy 5.3.1 (Blender) + Mesa llvmpipe/xvfb", source: "PyPI bpy + apt libegl-mesa0 libgl1-mesa-dri xvfb", use: "Cycles CPU cross-check/varnish; Grease Pencil EEVEE evaluated (fills do not render via the Python API in 5.3.1)", test: "smoke: R5 bpy ..."}
+  - {name: "tools/bench_render.py + tools/bench_blender.py", source: ours, use: "same 2D drawing in skia / pycairo / Blender GP / Blender Cycles -> seconds, IoU, banding, colour error; picks the engine by numbers", test: "docs/showcase/ep006_bench.json"}
+  - {name: "skia-python, shapely (mitre offsets), skia-pathops, triangle, pycairo", source: "PyPI (already installed)", use: "engine/cat2d: vector fills with gradients, hard-edged shade planes by polygon offsets, clump validity/crossing gates, 2D meshing for limbs", test: "smoke: R5 2D toolchain"}
+discarded_round5:   # removed from the render path (kept in git history); reason = produced the melted/lumpy 3D look the owner rejected
+  - {name: "fogleman/sdf + marching cubes (engine/mesh/sdfcat.py)", reason: "organic blob surface, bulging muzzle ('tumour'), no clean planes"}
+  - {name: "pymeshlab / pymeshfix decimation + LBS skinning of the 3D mesh", reason: "melted deformation, crossing plates"}
+  - {name: "mitsuba baked AO for the cat; engine/mesh/cat2.py + deferred shader on the cat", reason: "3D look in the bad sense; replaced by drawn 2D planes"}
+  - {name: "Kuwahara/paint layer on the cat", reason: "smudged forms"}
+  - {name: "Blender Grease Pencil as render engine", reason: "filled strokes do not render through the 5.3.1 Python API (bench note)"}
+
