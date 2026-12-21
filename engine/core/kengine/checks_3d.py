@@ -176,3 +176,47 @@ def _retopo():
     dv = abs(a["volume"] - b["volume"]) / b["volume"]
     ok = (a["tris"] == 0 and a["quads"] > 250 and a["faces"] < b["faces"] / 4 and a["non_manifold_edges"] == 0 and dv < 0.05)
     return ok, f"caras {b['faces']} -> {a['faces']} (cuadriláteros {a['quads']}, tris {a['tris']}), no-manifold={a['non_manifold_edges']}, Δvolumen={dv:.3f}", []
+
+
+MM_EXAMPLES = env.HOME / "material-maker" / "material_maker" / "examples"
+
+
+@check("material-maker", "CLI headless (Vulkan por software): rock.ptex -> albedo/normal/ORM con contenido real; archivo inexistente falla", quick=False)
+def _material_maker():
+    import numpy as np
+    from PIL import Image
+    from . import matmaker
+    src = MM_EXAMPLES / "rock.ptex"
+    if not src.exists():
+        return False, f"falta Material Maker en {matmaker.MM_DIR} (bootstrap)", []
+    out = Path(tempfile.mkdtemp(prefix="kmm_"))
+    r = matmaker.export_material(src, out, size=256)
+    png = {k: next((Path(f) for f in r["files"] if f.endswith(f"_{k}.png")), None) for k in ("albedo", "normal", "orm")}
+    if not all(png.values()):
+        return False, f"faltan mapas: {png}; log: {r['log'][-300:]}", []
+    st = {}
+    for k, p in png.items():
+        a = np.asarray(Image.open(p).convert("RGB")).astype(float)
+        flat = a.reshape(-1, 3)
+        st[k] = (a.shape[:2], [round(float(x), 1) for x in flat.std(0)], [round(float(x), 1) for x in flat.mean(0)])  # std POR canal
+    size_ok = all(v[0] == (256, 256) for v in st.values())
+    varied = min(st["albedo"][1]) > 4 and min(st["normal"][1][:2]) > 4  # variación real dentro de cada canal (no un color plano)
+    normal_ok = st["normal"][2][2] > st["normal"][2][0] and st["normal"][2][2] > 150  # mapa de normales: azul dominante (z arriba)
+    neg = matmaker.export_material(out / "no_existe.ptex", out, size=64)
+    detected = not neg["ok"]
+    # repetibilidad: antes del parche 0001 la carrera del RenderingDevice dejaba normales planas en ~5 de 6 corridas
+    import hashlib
+    def digest(d):
+        return {k: hashlib.sha256((d / f"rock_{k}.png").read_bytes()).hexdigest()[:12] for k in ("albedo", "normal", "orm")}
+    ref = digest(out)
+    reps = []
+    for i in range(3):
+        d = out / f"rep{i}"
+        rr = matmaker.export_material(src, d, size=256)
+        reps.append(rr["ok"] and digest(d) == ref and rr["attempts"] == 1)
+    repeatable = all(reps)
+    sheet = imaging.contact_sheet([png["albedo"], png["normal"], png["orm"]], ev("material-maker") / "rock_maps.jpg", cols=3, thumb=256,
+                                  labels=["albedo", "normal", "ORM (occlusion/rough/metal)"])
+    ok = r["ok"] and size_ok and varied and normal_ok and detected and repeatable
+    return ok, (f"{r['seconds']} s, intentos={r['attempts']}, parche={r['patch']}; stats(size,std por canal,media)={st}; "
+                f"control negativo detectado={detected}; 3 repeticiones idénticas byte a byte sin reintentos={repeatable} (sha256[:12]={ref})"), [sheet]
