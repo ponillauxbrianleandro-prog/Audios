@@ -63,7 +63,7 @@ def analyze(rgb, mask=None, side=320):
     hp = L - ndi.gaussian_filter(L, 1.5)
     gy, gx = np.gradient(ndi.gaussian_filter(L, 1.0))
     mag = np.hypot(gx, gy)
-    flat = inner & (mag < np.percentile(mag[inner], 40))
+    flat = inner & (mag <= np.percentile(mag[inner], 40))          # «≤»: en imágenes perfectamente planas el percentil es 0 y «<» no elegía nada (grano None)
     grain = float(hp[flat].std()) if flat.sum() > 50 else None
     flat_fraction = float((mag[inner] < 0.004).mean())
     # dureza de bordes: razón entre percentiles de gradiente

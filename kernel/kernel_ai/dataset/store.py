@@ -79,6 +79,14 @@ def license_status(lic: str) -> str:
     return "desconocida"
 
 
+def content_sha(rgb, alpha, has_alpha) -> str:
+    """Identidad de una imagen = sha256 de sus píxeles decodificados (8 bits) y su alfa si lo tiene; no depende del formato del archivo."""
+    raw = np.ascontiguousarray((rgb * 255 + .5).astype(np.uint8)).tobytes()
+    if has_alpha:
+        raw += np.ascontiguousarray((alpha * 255 + .5).astype(np.uint8)).tobytes()
+    return hashlib.sha256(raw).hexdigest()
+
+
 def dhash(rgb) -> str:
     g = Image.fromarray((np.clip(np.asarray(rgb, np.float32), 0, 1) * 255 + .5).astype(np.uint8)).convert("L").resize((9, 8), Image.LANCZOS)
     a = np.asarray(g, np.int16)
@@ -134,7 +142,7 @@ class Store:
         if kind not in KINDS:
             raise ValueError(f"tipo desconocido: {kind}")
         rgb, alpha, info = imageio.load_rgba(src, max_side=4096)
-        sha = hashlib.sha256(np.ascontiguousarray((rgb * 255 + .5).astype(np.uint8)).tobytes() + (np.ascontiguousarray((alpha * 255 + .5).astype(np.uint8)).tobytes() if info["has_alpha"] else b"")).hexdigest()
+        sha = content_sha(rgb, alpha, info["has_alpha"])
         with self._lock:
             ex = self.db.execute("SELECT * FROM items WHERE sha256=? AND has_pixels=1 AND kind=?", (sha, kind)).fetchone()
             if ex:
@@ -222,6 +230,27 @@ class Store:
                     pass
             self.db.execute("DELETE FROM items WHERE seq=?", (int(seq),))
         self._recluster()
+
+    def verify(self) -> dict:
+        """Integridad del dataset: cada imagen guardada se vuelve a decodificar y su identidad (sha256 de contenido) debe coincidir
+        con la registrada. -> {ok, checked, missing[seq], corrupt[seq]}"""
+        missing, corrupt, n = [], [], 0
+        for it in self.items():
+            if not it.has_pixels:
+                continue
+            n += 1
+            p = self.dir / it.path
+            if not p.exists():
+                missing.append(it.seq)
+                continue
+            try:
+                rgb, alpha, info = imageio.load_rgba(p, max_side=4096)
+            except Exception:
+                corrupt.append(it.seq)
+                continue
+            if content_sha(rgb, alpha, info["has_alpha"]) != it.sha256:
+                corrupt.append(it.seq)
+        return {"ok": not missing and not corrupt, "checked": n, "missing": missing, "corrupt": corrupt}
 
     # ---------------------------------------------------------------- duplicados y particiones
     def _recluster(self, max_dist=6):

@@ -31,3 +31,4 @@ kernel_ai = ["data/*.json", "data/**/*.json"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q -p no:cacheprovider"
+markers = ["slow: pruebas largas (B0 quick completo con entrenamiento, ajuste real con refinamiento); correr con `pytest -m slow`"]

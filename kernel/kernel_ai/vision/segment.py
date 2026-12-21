@@ -59,8 +59,50 @@ def _clean(m, min_frac=0.004):
     return m
 
 
+def _enclosed_similar(fg, lab, dist, min_area=0.004, min_diff=2.0, edge_t=2.5):
+    """Partes del objeto con color parecido al fondo (paredes claras, piel sobre papel) pero ENCERRADAS por sus contornos: el
+    umbral de color las pierde. Se calcula el fondo alcanzable desde el borde sin cruzar objeto ni contornos fuertes; lo que
+    queda encerrado y difiere un poco del modelo de fondo (≥ min_diff, en ΔE×100) se suma al objeto. Un hueco que es fondo de
+    verdad (mismo color que el fondo) no se suma."""
+    mag = np.zeros(fg.shape, np.float32)
+    for i in range(3):
+        gy, gx = np.gradient(ndi.gaussian_filter(lab[..., i], 0.6))
+        mag += gx * gx + gy * gy
+    edge = ndi.binary_dilation(100 * np.sqrt(mag) > edge_t)
+    free = ~(fg | edge)
+    lbl, n = ndi.label(free)
+    if n == 0:
+        return fg
+    border = set(np.unique(np.concatenate([lbl[0], lbl[-1], lbl[:, 0], lbl[:, -1]]))) - {0}
+    idx = np.arange(1, n + 1)
+    sizes = ndi.sum(free, lbl, idx)
+    means = ndi.mean(dist, lbl, idx)
+    keep = [i for i, a, d in zip(idx, sizes, means) if i not in border and a >= min_area * fg.size and d >= min_diff]
+    if not keep:
+        return fg
+    add = np.isin(lbl, keep)
+    return fg | add | (ndi.binary_dilation(add, iterations=2) & edge)
+
+
+def _group_near(lbl, n, best, gap_frac=0.05, min_rel=0.02):
+    """El «objeto» puede venir en varias piezas separadas por un hueco chico (sombrero y pie de un hongo, mano suelta, capa): se
+    suman las componentes que están a ≤ gap_frac del lado mayor de la principal y no son motas (≥ min_rel de su área).
+    Lo que está lejos (otros objetos, distractores en las esquinas) no se suma."""
+    main = lbl == best
+    h, w = main.shape
+    gap = max(2.0, gap_frac * max(h, w))
+    near = ndi.distance_transform_edt(~main) <= gap
+    for i in range(1, n + 1):
+        if i == best:
+            continue
+        comp = lbl == i
+        if comp.sum() >= min_rel * main.sum() and (comp & near).any():
+            main = main | comp
+    return main
+
+
 def _pick_main(m):
-    """Elige la componente más relevante: grande, cercana al centro y sin pegarse a todos los bordes."""
+    """Elige la componente más relevante: grande, cercana al centro y sin pegarse a todos los bordes; le suma las piezas vecinas."""
     lbl, n = ndi.label(m)
     if n <= 1:
         return m, n
@@ -75,7 +117,7 @@ def _pick_main(m):
         sc = area * (0.4 + centr) * (0.6 if border >= 3 else 1.0)
         if sc > best_s:
             best, best_s = i, sc
-    return lbl == best, n
+    return _group_near(lbl, n, best), n
 
 
 def _bbox(m):
@@ -113,6 +155,8 @@ def main_object(rgb, alpha=None, use_grabcut=True):
     fg = dist > thr
     method = "border-background"
     conf = uniformity
+    if uniformity >= 0.35:
+        fg = _enclosed_similar(fg, lab, dist)
     if uniformity < 0.35:                                                        # fondo complejo: foto o escena llena
         sal = saliency(rgb)
         fg = sal > max(otsu(sal), 0.25)
