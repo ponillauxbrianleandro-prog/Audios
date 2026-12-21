@@ -38,6 +38,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	frames += 1
 	cube.rotate_y(delta * 2.0)
+	if shot_path != "" and frames == 6:  # captura propia (sirve también dentro de un binario exportado)
+		get_viewport().get_texture().get_image().save_png(shot_path)
+		get_tree().quit()
 	if shot_path != "" and frames == 8:
 		var img := get_viewport().get_texture().get_image()
 		img.save_png(shot_path)

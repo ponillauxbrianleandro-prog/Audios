@@ -37,6 +37,8 @@ def tool_env(extra: dict | None = None) -> dict:
     env["PATH"] = ":".join(str(p) for p in paths if p.exists()) + ":" + env.get("PATH", "")
     env.setdefault("LIBGL_ALWAYS_SOFTWARE", "1")
     env.setdefault("BLENDER_USER_RESOURCES", str(HOME / "blender-user"))  # add-ons/extensiones de Blender contenidos en el prefijo
+    env.setdefault("XDG_DATA_HOME", str(HOME / "xdg" / "data"))      # plantillas de exportación y datos de Godot contenidos
+    env.setdefault("XDG_CONFIG_HOME", str(HOME / "xdg" / "config"))
     env.pop("WAYLAND_DISPLAY", None)
     env.setdefault("XDG_SESSION_TYPE", "x11")
     if extra:

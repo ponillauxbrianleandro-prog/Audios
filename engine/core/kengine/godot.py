@@ -97,7 +97,9 @@ def capture_frames(project, out_dir, *, frames: int = 30, fps: int = 30, scene: 
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in list(out_dir.glob("frame*.png")) + list(out_dir.glob("frame.wav")):
         old.unlink()
-    cmd = [env.GODOT, "--rendering-driver", driver, "--path", p, "--write-movie", out_dir / "frame.png",
+    method = {"opengl3": "gl_compatibility", "vulkan": "forward_plus", "mobile": "mobile"}.get(driver, "gl_compatibility")
+    drv = "vulkan" if driver in ("vulkan", "mobile") else driver
+    cmd = [env.GODOT, "--rendering-method", method, "--rendering-driver", drv, "--path", p, "--write-movie", out_dir / "frame.png",
            "--fixed-fps", str(fps), "--quit-after", str(frames)]
     if scene:
         cmd.append(scene)
@@ -105,8 +107,10 @@ def capture_frames(project, out_dir, *, frames: int = 30, fps: int = 30, scene: 
         cmd += ["--", *user_args]
     wh = _size(size) or (1280, 720)
     t0 = time.time()
+    lvp = Path("/usr/share/vulkan/icd.d/lvp_icd.json")  # Vulkan por software (lavapipe) cuando no hay GPU
+    xenv = env.tool_env({"VK_ICD_FILENAMES": str(lvp)}) if (drv == "vulkan" and lvp.exists()) else None
     with _Override(p, size):
-        r = env.run(env.with_xvfb(cmd, f"{max(wh[0], 1280)}x{max(wh[1], 720)}"), timeout=timeout)
+        r = env.run(env.with_xvfb(cmd, f"{max(wh[0], 1280)}x{max(wh[1], 720)}"), timeout=timeout, env=xenv)
     pngs = sorted(out_dir.glob("frame*.png"))
     log = env.clean(r.stdout + r.stderr)
     return {"ok": len(pngs) >= frames, "frames": len(pngs), "dir": str(out_dir), "fps": fps,
