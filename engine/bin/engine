@@ -167,6 +167,18 @@ def cmd_perf(a):
     return 0 if all(r.get("ok") for r in rows.values()) and all(b["ok"] for b in res.get("budget", {}).values()) else 1
 
 
+def cmd_roblox(a):
+    from kengine import roblox
+    if a.action == "new":
+        out({"project": str(roblox.copy_template(a.project))})
+        return 0
+    rep = roblox.verify_project(a.project, a.out)
+    summ = {k: rep[k]["ok"] for k in ("build_rbxl", "build_rbxlx", "place", "tests", "format", "lint")}
+    out({"ok": rep["ok"], "etapas": summ, "tests": {k: rep["tests"][k] for k in ("passed", "failed", "failures")}, "lint": rep["lint"]["errors_warnings_parse"],
+         "rbxl": rep["build_rbxl"]["file"]})
+    return 0 if rep["ok"] else 1
+
+
 def main():
     ap = argparse.ArgumentParser(prog="engine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -252,6 +264,11 @@ def main():
     pf.add_argument("--md", help="escribe la tabla en este archivo Markdown")
     pf.add_argument("--user", nargs="*", default=[], help="argumentos para el juego (después de --)")
     pf.set_defaults(fn=cmd_perf)
+    rb = sp.add_parser("roblox", help="Toolchain Roblox: new CARPETA (copia la plantilla) | verify CARPETA [--out DIR] (Rojo + Lune + StyLua + selene)")
+    rb.add_argument("action", choices=["new", "verify"])
+    rb.add_argument("project")
+    rb.add_argument("--out", help="verify: carpeta de salida del .rbxl/.rbxlx")
+    rb.set_defaults(fn=cmd_roblox)
     argv = sys.argv[1:]
     user = []
     if "--" in argv:  # todo lo que sigue a un '--' literal va al juego/escena (p. ej. --model=... --yaw=30)

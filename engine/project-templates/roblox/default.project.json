@@ -1,0 +1,47 @@
+{
+	"name": "KernelRobloxTemplate",
+	"tree": {
+		"$className": "DataModel",
+		"Lighting": {
+			"$className": "Lighting",
+			"$properties": {
+				"Brightness": 2,
+				"Ambient": [0.45, 0.47, 0.55],
+				"ClockTime": 15
+			}
+		},
+		"ReplicatedStorage": {
+			"$className": "ReplicatedStorage",
+			"Shared": {
+				"$path": "src/shared"
+			}
+		},
+		"ServerScriptService": {
+			"$className": "ServerScriptService",
+			"Server": {
+				"$path": "src/server"
+			}
+		},
+		"StarterPlayer": {
+			"$className": "StarterPlayer",
+			"StarterPlayerScripts": {
+				"$className": "StarterPlayerScripts",
+				"Client": {
+					"$path": "src/client"
+				}
+			}
+		},
+		"Workspace": {
+			"$className": "Workspace",
+			"Baseplate": {
+				"$className": "Part",
+				"$properties": {
+					"Anchored": true,
+					"Size": [512, 20, 512],
+					"Position": [0, -10, 0],
+					"Color": [0.38, 0.52, 0.32]
+				}
+			}
+		}
+	}
+}

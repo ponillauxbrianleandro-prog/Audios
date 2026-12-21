@@ -1,8 +1,8 @@
 # QA_REPORT (acumulado por `engine verify`; una corrida parcial solo actualiza sus filas)
 
-Última corrida: 2026-12-21 11:14:21Z · Godot: 4.8.stable.official.6b1d9928d
+Última corrida: 2026-12-21 11:18:01Z · Godot: 4.8.stable.official.6b1d9928d
 
-Filas: 27 · OK: 26 · fallan: 0 · omitidas: 1
+Filas: 28 · OK: 27 · fallan: 0 · omitidas: 1
 
 | Herramienta | Comprobación | Resultado | Nota | s | Fecha |
 |---|---|---|---|---|---|
@@ -28,6 +28,7 @@ Filas: 27 · OK: 26 · fallan: 0 · omitidas: 1
 | music-procedural | música procedural: 5 estilos cumplen el perfil music; determinista; en escala y en tempo (con controles negativos); bucle sin costura | ✅ | 5 estilos; fallan=[]; determinista=True; control tonal: en-escala 0.25 (< 0.65) y ritmo -0.88 (< 1.0, tempo declarado x1.2) detectados=True; | 65.3 | 2026-12-21 |
 | performance-engine | mide cuadros reales por perfil (LOW..CINEMATIC), responde a la carga, presupuestos con control negativo y genera PERFORMANCE_REPORT.md | ✅ | perfiles ms/cuadro={'LOW': 23.8, 'MEDIUM': 106.5, 'HIGH': 136.6, 'CINEMATIC': 156.8}; CINEMATIC/LOW=6.6x (>=1.5); carga 1->36 copias: primit | 69.2 | 2026-12-21 |
 | retopo | Quadriflow (Blender): elipsoide de 3072 caras -> ~400 cuadriláteros estancos con el volumen conservado | ✅ | caras 3072 -> 322 (cuadriláteros 322, tris 0), no-manifold=0, Δvolumen=0.023 | 0.7 | 2026-12-21 |
+| rojo-lune | Rojo construye .rbxl/.rbxlx; Lune lee el árbol y los scripts; pruebas Luau con simulación; StyLua y selene; con controles negativos | ✅ | rbxl 4014 B (rbxl(binario)), rbxlx 6901 B; árbol esperado=True; fuentes idénticas a los archivos=True; propiedades=True; clases del XML == c | 0.2 | 2026-12-21 |
 | sfx-procedural | catálogo de 13 SFX/ambientes: determinista, cumple su perfil, espectros coherentes y bucles continuos | ✅ | 13 efectos; fallan=[]; determinista=True; espectros coherentes=True (explosión 212.3 Hz < moneda 2334.4 Hz) | 0.4 | 2026-12-21 |
 | trimesh | malla analítica: volumen, estanqueidad, escala y exportación GLB/STL ida y vuelta | ✅ | trimesh 5.2.5: volumen esfera error relativo 0.0022 (<1 %), estanca=True, STL ida y vuelta | 0.0 | 2026-12-21 |
 | ucupaint | instalado (versión fijada), capas + máscara + horneado headless con UI virtual; control negativo sin máscara | ✅ | instalada 3.0.2=True; rojo/verde con máscara=(0.2344, 0.7635) (círculo esperado 0.235); sin máscara=(0.0, 1.0) | 5.8 | 2026-12-21 |

@@ -1,0 +1,42 @@
+{
+ "project": "/tmp/krbx_92whm_n7/game",
+ "build_rbxl": {
+  "ok": true,
+  "file": "/tmp/krbx_92whm_n7/out/game.rbxl",
+  "bytes": 4014,
+  "format": "rbxl(binario)",
+  "log": "Building project 'KernelRobloxTemplate'\nBuilt project to game.rbxl"
+ },
+ "build_rbxlx": {
+  "ok": true,
+  "file": "/tmp/krbx_92whm_n7/out/game.rbxlx",
+  "bytes": 6901,
+  "format": "rbxlx(xml)",
+  "log": "Building project 'KernelRobloxTemplate'\nBuilt project to game.rbxlx"
+ },
+ "place": {
+  "descendants": 14
+ },
+ "tests": {
+  "ok": true,
+  "exit": 0,
+  "passed": 13,
+  "failed": 0,
+  "failures": [],
+  "log": "por segundo crece por nivel\nPASS el costo y el ingreso son estrictamente crecientes hasta el nivel máximo\nPASS comprar descuenta monedas, sube de nivel y no muta el estado de entrada\nPASS no se compra sin saldo ni por encima del nivel máximo\nPASS ganancias sin conexión: con tope y sin negativos\nPASS secuencia pseudoaleatoria de compras: las monedas nunca son negativas y el nivel nunca baja\nPASS al entrar un jugador se crea leaderstats con Coins=0 y Level=0\nPASS el ingreso pasivo suma 1 moneda por segundo en el nivel 0\nPASS comprar con saldo suficiente sube de nivel y descuenta el costo en el servidor\nPASS comprar sin saldo no hace nada\nPASS un cliente no registrado o ya salido no puede comprar ni rompe el servidor\nPASS dos jugadores tienen economías independientes\nRESULT passed=13 failed=0"
+ },
+ "format": {
+  "ok": true,
+  "log": ""
+ },
+ "lint": {
+  "ok": true,
+  "errors_warnings_parse": [
+   0,
+   0,
+   0
+  ],
+  "log": "Results:\n0 errors\n0 warnings\n0 parse errors\n"
+ },
+ "ok": true
+}

@@ -310,7 +310,20 @@
     "engine/QA/evidence/performance-engine/profiles.json"
    ],
    "at": "2026-12-21 11:13:51Z"
+  },
+  "rojo-lune::Rojo construye .rbxl/.rbxlx; Lune lee el árbol y los scripts; pruebas Luau con simulación; StyLua y selene; con controles negativos": {
+   "tool": "rojo-lune",
+   "check": "Rojo construye .rbxl/.rbxlx; Lune lee el árbol y los scripts; pruebas Luau con simulación; StyLua y selene; con controles negativos",
+   "ok": true,
+   "note": "rbxl 4014 B (rbxl(binario)), rbxlx 6901 B; árbol esperado=True; fuentes idénticas a los archivos=True; propiedades=True; clases del XML == clases leídas del binario=True; pruebas Luau 13/13; stylua=True selene=(0, 0, 0); controles negativos={'pruebas detectan una fórmula rota': True, 'rojo rechaza u",
+   "seconds": 0.2,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/rojo-lune/verify_report.json",
+    "engine/QA/evidence/rojo-lune/place_tree.json"
+   ],
+   "at": "2026-12-21 11:18:01Z"
   }
  },
- "updated": "2026-12-21 11:14:21Z"
+ "updated": "2026-12-21 11:18:01Z"
 }

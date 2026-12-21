@@ -13,7 +13,7 @@ from pathlib import Path
 from . import env, godot, manifest
 from .registry import CHECKS
 
-MODULES = ["checks_core", "checks_3d", "checks_audio", "checks_perf"]  # se amplía con audio, rojo, inspección, rendimiento...
+MODULES = ["checks_core", "checks_3d", "checks_audio", "checks_perf", "checks_game"]  # se amplía con audio, rojo, inspección, rendimiento...
 STORE = env.ENGINE / "QA" / "results.json"
 
 

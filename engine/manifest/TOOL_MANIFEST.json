@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "engine/bin/engine",
-  "updated_at": "2026-12-21T11:14:21Z",
+  "updated_at": "2026-12-21T11:18:13Z",
   "status_legend": [
     "rejected",
     "deferred",
@@ -344,19 +344,25 @@
       "checked_at": "2026-12-21T10:53:12Z"
     },
     "rojo": {
-      "role": "Roblox: proyecto de archivos a .rbxl",
+      "role": "Construye proyectos Roblox (.rbxl/.rbxlx) desde archivos .luau",
       "decision": "adopt",
-      "status": "installed",
+      "status": "verified",
       "version": "7.8.1",
-      "license": "MPL-2.0",
+      "license": "MPL-2.0 (crates.io)",
       "license_verified": false,
-      "notes": "cargo install --locked rojo"
+      "notes": "Instalado con cargo (--locked). Probado: build binario y XML de la plantilla, error con $path inexistente. No sincroniza con Studio (no hay Studio en Linux).",
+      "checked_at": "2026-12-21T11:18:13Z",
+      "verified_by": "check rojo-lune (QA_REPORT.md)"
     },
     "lune": {
-      "role": "Runtime Luau independiente",
+      "role": "Runtime Luau independiente: lee lugares .rbxl y ejecuta pruebas de scripts con simulación",
       "decision": "adopt",
-      "status": "selected",
-      "notes": "cargo install --locked lune (compilando)."
+      "status": "verified",
+      "notes": "Instalado con cargo. roblox.deserializePlace lee el binario construido por Rojo; luau.load con environment simulado prueba scripts de servidor fuera de Roblox. Es una simulación, no Roblox.",
+      "license": "MPL-2.0 (crates.io)",
+      "version": "0.11.2",
+      "checked_at": "2026-12-21T11:18:13Z",
+      "verified_by": "check rojo-lune (QA_REPORT.md)"
     },
     "pytorch": {
       "role": "Entrenamiento CPU",
@@ -589,6 +595,34 @@
       "decision": "adopt",
       "license": "código propio sobre Godot (MIT)",
       "notes": "Monitor inyectado por override.cfg temporal (no modifica el proyecto). Cifras de ESTA VM con render por software (llvmpipe): línea base comparativa, no requisitos de hardware. CINEMATIC/LOW ≈ 6.6x con 10 copias; 1→36 copias: primitivas ×51, draw calls ×41. Presupuestos de diseño orientativos (no medidos en hardware real)."
+    },
+    "rojo-lune": {
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/rojo-lune/place_tree.json",
+        "engine/QA/evidence/rojo-lune/verify_report.json"
+      ],
+      "checked_at": "2026-12-21T11:18:01Z"
+    },
+    "stylua": {
+      "role": "Formateador Luau",
+      "decision": "adopt",
+      "license": "MPL-2.0 (Cargo.toml)",
+      "version": "2.7.0",
+      "notes": "cargo install --locked --features luau. Control negativo: detecta código mal formateado.",
+      "checked_at": "2026-12-21T11:18:13Z",
+      "status": "verified",
+      "verified_by": "check rojo-lune (QA_REPORT.md)"
+    },
+    "selene": {
+      "role": "Linter Luau/Lua",
+      "decision": "adopt",
+      "license": "MPL-2.0 (Cargo.toml)",
+      "version": "0.33.0",
+      "notes": "cargo install --locked. `selene generate-roblox-std` falla aquí (su cliente TLS no usa la CA del proxy, y no se desactiva la verificación): se usa un estándar mínimo propio roblox_min.yml (base luau + globales de Roblox como 'any'). Detecta variables sin usar y globales inexistentes (control negativo).",
+      "checked_at": "2026-12-21T11:18:13Z",
+      "status": "verified",
+      "verified_by": "check rojo-lune (QA_REPORT.md)"
     }
   }
 }
