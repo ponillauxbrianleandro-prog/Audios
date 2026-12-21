@@ -1,0 +1,523 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-21T11:41:18Z",
+  "rules": [
+    "La licencia del código y la de los pesos de un modelo se verifican por separado.",
+    "Sin licencia verificable = no se adopta ni se redistribuye.",
+    "Los add-ons GPL (Ucupaint) se usan como proceso/instalación aparte, sin enlazarlos con código propio."
+  ],
+  "adopted_without_license_info": [],
+  "tools": {
+    "accelerate": {
+      "status": "rejected",
+      "decision": "reject",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "ace-step-1.5": {
+      "status": "deferred",
+      "decision": "audited-needs-gpu",
+      "license": "MIT (tarjeta del modelo)",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "aim": {
+      "status": "deferred",
+      "decision": "defer",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "android-sdk-minimal": {
+      "status": "tested",
+      "decision": "adopt-limited",
+      "license": "Apache-2.0 (paquetes de Ubuntu)",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "aseprite": {
+      "status": "rejected",
+      "decision": "reject",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "audio-qa": {
+      "status": "verified",
+      "decision": "build",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "blender": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "GPL-2.0-or-later (herramienta, proceso aparte)",
+      "license_verified": false,
+      "weights_license": null
+    },
+    "blender-mcp-ahujasid": {
+      "status": "deferred",
+      "decision": "optional-user",
+      "license": "GPL (archivo LICENSE de 674 líneas)",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "blender-mcp-tamerkarakan": {
+      "status": "rejected",
+      "decision": "reject",
+      "license": "NONE",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "cad": {
+      "status": "verified",
+      "decision": "build123d 0.15.0",
+      "license": "Apache-2.0",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "colmap": {
+      "status": "deferred",
+      "decision": "defer",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "crm": {
+      "status": "rejected",
+      "decision": "reject",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "cvat": {
+      "status": "deferred",
+      "decision": "defer",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "dialogue-manager": {
+      "status": "deferred",
+      "decision": "evaluate",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "dinov2": {
+      "status": "deferred",
+      "decision": "optional",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "dvc": {
+      "status": "deferred",
+      "decision": "defer",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "edge-tts": {
+      "status": "verified",
+      "decision": "adopt-fallback",
+      "license": "LGPL-3.0-only AND MIT (metadatos del paquete); se usa como biblioteca instalada por pip, sin modificarla",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "elevenlabs": {
+      "status": "tested",
+      "decision": "adopt",
+      "license": "Servicio comercial de terceros: términos del proveedor; el cliente es código propio (requests, Apache-2.0)",
+      "license_verified": false,
+      "weights_license": null
+    },
+    "faster-whisper": {
+      "status": "tested",
+      "decision": "adopt-qa-only",
+      "license": "MIT (código y modelo Systran/faster-whisper-small)",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "ffmpeg": {
+      "status": "installed",
+      "decision": "adopt",
+      "license": "GPL (la compilación de Ubuntu usa --enable-gpl); se invoca solo como proceso externo, sin enlazar ni redistribuir",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "fiftyone": {
+      "status": "deferred",
+      "decision": "defer",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "florence-2": {
+      "status": "deferred",
+      "decision": "defer",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "gdunit4": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "MIT",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "godot": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "MIT",
+      "license_verified": false,
+      "weights_license": null
+    },
+    "godot-audio": {
+      "status": "verified",
+      "decision": "build",
+      "license": "propia",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "godot-export-templates": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "MIT",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "godot-mcp-fulviuus": {
+      "status": "verified",
+      "decision": "adopt-optional",
+      "license": "MIT",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "godot-mcp-orebron": {
+      "status": "rejected",
+      "decision": "reject",
+      "license": "NONE",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "godot-mcp-slangwald": {
+      "status": "deferred",
+      "decision": "compare-only",
+      "license": "MIT",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "godot-mcp-sods2": {
+      "status": "deferred",
+      "decision": "compare-only",
+      "license": "MIT",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "grounding-dino": {
+      "status": "deferred",
+      "decision": "defer",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "hunyuan3d-2.1": {
+      "status": "rejected",
+      "decision": "reject",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "krita": {
+      "status": "deferred",
+      "decision": "defer",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "lavapipe": {
+      "status": "tested",
+      "decision": "adopt",
+      "license": "MIT (Mesa)",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "ldtk": {
+      "status": "deferred",
+      "decision": "evaluate",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "libresprite": {
+      "status": "rejected",
+      "decision": "evaluate",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "lightning": {
+      "status": "rejected",
+      "decision": "reject",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "limboai": {
+      "status": "deferred",
+      "decision": "evaluate",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "llama-cpp": {
+      "status": "deferred",
+      "decision": "optional",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "lune": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "MPL-2.0 (crates.io)",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "material-maker": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "MIT",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "mlflow": {
+      "status": "deferred",
+      "decision": "optional-export",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "music-procedural": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "código propio (sin muestras ni modelos de terceros)",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "nerfstudio": {
+      "status": "deferred",
+      "decision": "defer",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "numpy": {
+      "status": "tested",
+      "decision": null,
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "open-clip": {
+      "status": "deferred",
+      "decision": "optional",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "open3d": {
+      "status": "deferred",
+      "decision": "defer",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "opencv": {
+      "status": "installed",
+      "decision": "adopt",
+      "license": "Apache-2.0 (rueda opencv-python-headless 5.1.0.95; la rueda incluye FFmpeg bajo LGPL)",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "openscad": {
+      "status": "deferred",
+      "decision": "optional",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "paddleocr": {
+      "status": "deferred",
+      "decision": "defer",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "performance-engine": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "código propio sobre Godot (MIT)",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "pixelorama": {
+      "status": "deferred",
+      "decision": "evaluate",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "pytorch": {
+      "status": "selected",
+      "decision": "adopt-optional",
+      "license": "BSD-3-Clause",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "retopo": {
+      "status": "verified",
+      "decision": "Quadriflow (integrado en Blender)",
+      "license": "GPL (parte de Blender, proceso aparte)",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "rojo": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "MPL-2.0 (crates.io)",
+      "license_verified": false,
+      "weights_license": null
+    },
+    "rojo-lune": {
+      "status": "verified",
+      "decision": null,
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "sam2": {
+      "status": "deferred",
+      "decision": "optional",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "scikit-image": {
+      "status": "tested",
+      "decision": "adopt",
+      "license": "BSD-3-Clause (texto de LICENSE del paquete)",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "scipy": {
+      "status": "tested",
+      "decision": "adopt",
+      "license": "BSD-3-Clause (texto de LICENSE del paquete)",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "selene": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "MPL-2.0 (Cargo.toml)",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "sfx-procedural": {
+      "status": "verified",
+      "decision": "build",
+      "license": "propia",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "stable-audio-open-small": {
+      "status": "blocked",
+      "decision": "audited-gated",
+      "license": "Stability AI Community License",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "stable-fast-3d": {
+      "status": "rejected",
+      "decision": "reject",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "stylua": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "MPL-2.0 (Cargo.toml)",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "sverchok": {
+      "status": "deferred",
+      "decision": "defer",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "tiled": {
+      "status": "deferred",
+      "decision": "evaluate",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "trimesh": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "MIT",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "tripo-sr": {
+      "status": "rejected",
+      "decision": "reject",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    },
+    "ucupaint": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "GPL-3.0-or-later",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "visual-inspect": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "código propio sobre Godot (MIT), NumPy/SciPy/scikit-image (BSD)",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "voice-profiles": {
+      "status": "verified",
+      "decision": "build",
+      "license": "propia",
+      "license_verified": null,
+      "weights_license": null
+    },
+    "xvfb-mesa": {
+      "status": "tested",
+      "decision": "adopt",
+      "license": "X11/MIT (Xvfb) y MIT (Mesa); paquetes de apt, uso como procesos del sistema",
+      "license_verified": true,
+      "weights_license": null
+    },
+    "zero123plus": {
+      "status": "rejected",
+      "decision": "reject",
+      "license": null,
+      "license_verified": null,
+      "weights_license": null
+    }
+  }
+}

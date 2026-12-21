@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-21T11:41:18Z",
+  "principle": "Nada pasa a 'verified' sin salida real inspeccionada, controles negativos cuando son posibles y evidencia en engine/QA/evidence/.",
+  "checks": {
+    "godot": [
+      {
+        "name": "versión 4.8 estable",
+        "quick": true
+      },
+      {
+        "name": "render por software: captura con luz y color",
+        "quick": true
+      },
+      {
+        "name": "Movie Maker: 1 s a 30 fps, 30 fotogramas, con movimiento",
+        "quick": false
+      }
+    ],
+    "gdunit4": [
+      {
+        "name": "suite con render 3/3 + control negativo (un fallo provocado se detecta)",
+        "quick": true
+      }
+    ],
+    "godot-mcp-fulviuus": [
+      {
+        "name": "MCP real: 11 pasos contra Godot 4.8 (info, validar, build, run, árbol, eval, captura, stop)",
+        "quick": false
+      }
+    ],
+    "godot-export-templates": [
+      {
+        "name": "exporta Linux (el binario corre y dibuja), Windows (PE x86_64 válido), Web (corre en Chromium) y Android (APK firmado verificado)",
+        "quick": false
+      }
+    ],
+    "blender": [
+      {
+        "name": "versión 4.5 LTS",
+        "quick": true
+      },
+      {
+        "name": "script headless: personaje modular + clip 'walk' + GLB; un script con error se detecta",
+        "quick": false
+      },
+      {
+        "name": "GLB validado con Trimesh (estanco, normales, UV, escala, presupuesto) + control negativo",
+        "quick": false
+      },
+      {
+        "name": "Godot importa el GLB (18 huesos, animación, medidas iguales) y la animación deforma la malla",
+        "quick": false
+      }
+    ],
+    "ucupaint": [
+      {
+        "name": "instalado (versión fijada), capas + máscara + horneado headless con UI virtual; control negativo sin máscara",
+        "quick": false
+      }
+    ],
+    "trimesh": [
+      {
+        "name": "malla analítica: volumen, estanqueidad, escala y exportación GLB/STL ida y vuelta",
+        "quick": true
+      }
+    ],
+    "cad": [
+      {
+        "name": "build123d: pieza paramétrica con volumen analítico exacto + STL estanco + STEP",
+        "quick": true
+      }
+    ],
+    "retopo": [
+      {
+        "name": "Quadriflow (Blender): elipsoide de 3072 caras -> ~400 cuadriláteros estancos con el volumen conservado",
+        "quick": false
+      }
+    ],
+    "visual-inspect": [
+      {
+        "name": "vistas múltiples (siluetas ortogonales, arcilla, normales): espejo izquierda/derecha, IoU/SSIM/bordes con controles negativos",
+        "quick": false
+      }
+    ],
+    "material-maker": [
+      {
+        "name": "CLI headless (Vulkan por software): rock.ptex -> albedo/normal/ORM con contenido real; archivo inexistente falla",
+        "quick": false
+      }
+    ],
+    "audio-qa": [
+      {
+        "name": "métricas exactas con señales analíticas (pico, RMS, LUFS, true-peak, duración)",
+        "quick": true
+      },
+      {
+        "name": "controles negativos: recorte, silencio inicial, fase invertida, bucle con salto y ancho de banda bajo se detectan",
+        "quick": true
+      },
+      {
+        "name": "espectrograma PNG: un tono de 1 kHz aparece en la fila de 1 kHz (eje de frecuencia correcto)",
+        "quick": true
+      }
+    ],
+    "sfx-procedural": [
+      {
+        "name": "catálogo de 13 SFX/ambientes: determinista, cumple su perfil, espectros coherentes y bucles continuos",
+        "quick": true
+      }
+    ],
+    "music-procedural": [
+      {
+        "name": "música procedural: 5 estilos cumplen el perfil music; determinista; en escala y en tempo (con controles negativos); bucle sin costura",
+        "quick": false
+      }
+    ],
+    "voice-profiles": [
+      {
+        "name": "perfiles de voz persistentes: todos validan contra el esquema; uno inválido se rechaza",
+        "quick": true
+      }
+    ],
+    "edge-tts": [
+      {
+        "name": "síntesis real (red) con el perfil del narrador: QA de voz OK, LUFS -16 y ida y vuelta ASR (WER <= 0.2; texto ajeno >= 0.6)",
+        "quick": false
+      }
+    ],
+    "elevenlabs": [
+      {
+        "name": "cliente contra un servidor local simulado: forma de la petición, reintento 429, error 401 sin filtrar la clave",
+        "quick": true
+      },
+      {
+        "name": "API real de ElevenLabs (requiere ELEVENLABS_API_KEY y voice_id)",
+        "quick": false
+      }
+    ],
+    "godot-audio": [
+      {
+        "name": "plantilla de audio: 5 pruebas GdUnit4 (buses, envíos, limitador, sidechain, API) + ducking medido grabando con Movie Maker",
+        "quick": false
+      }
+    ],
+    "performance-engine": [
+      {
+        "name": "mide cuadros reales por perfil (LOW..CINEMATIC), responde a la carga, presupuestos con control negativo y genera PERFORMANCE_REPORT.md",
+        "quick": false
+      }
+    ],
+    "rojo-lune": [
+      {
+        "name": "Rojo construye .rbxl/.rbxlx; Lune lee el árbol y los scripts; pruebas Luau con simulación; StyLua y selene; con controles negativos",
+        "quick": false
+      }
+    ]
+  },
+  "audio_qa_profiles": {
+    "schema_version": 1,
+    "note": "Umbrales de AUDIO_QA por categoría. Son criterios técnicos medibles, no juicio perceptivo.",
+    "voice": {
+      "lufs": [
+        -20,
+        -12
+      ],
+      "true_peak_max": -1.0,
+      "clip_max": 0,
+      "lead_silence_max": 0.6,
+      "trail_silence_max": 1.2,
+      "internal_silence_max": 1.6,
+      "sample_rate_min": 22050,
+      "dc_max": 0.01,
+      "bandwidth_min": 5500,
+      "phase_min": -0.3
+    },
+    "music": {
+      "lufs": [
+        -22,
+        -10
+      ],
+      "true_peak_max": -1.0,
+      "clip_max": 0,
+      "sample_rate_min": 32000,
+      "dc_max": 0.01,
+      "bandwidth_min": 9000,
+      "phase_min": -0.3,
+      "mono_cancel_min_db": -6
+    },
+    "ambient": {
+      "lufs": [
+        -36,
+        -18
+      ],
+      "true_peak_max": -1.0,
+      "clip_max": 0,
+      "loop_required": true,
+      "sample_rate_min": 32000,
+      "dc_max": 0.01,
+      "phase_min": -0.3
+    },
+    "sfx": {
+      "true_peak_max": -1.0,
+      "clip_max": 0,
+      "lead_silence_max": 0.05,
+      "duration_max": 6.0,
+      "sample_rate_min": 32000,
+      "dc_max": 0.02,
+      "phase_min": -0.3
+    },
+    "ui": {
+      "true_peak_max": -1.0,
+      "clip_max": 0,
+      "lead_silence_max": 0.03,
+      "duration_max": 1.2,
+      "sample_rate_min": 32000,
+      "dc_max": 0.02
+    }
+  },
+  "visual": {
+    "orthographic_mirror_iou_min": 0.97,
+    "view_difference_iou_max": 0.85
+  },
+  "performance": {
+    "note": "presupuestos de diseño orientativos (no medidos en hardware real)",
+    "budgets": {
+      "mobile": {
+        "draw_calls": 150,
+        "primitives": 150000,
+        "rss_peak_mb": 700,
+        "build_mb": 150
+      },
+      "desktop": {
+        "draw_calls": 1500,
+        "primitives": 3000000,
+        "rss_peak_mb": 3000,
+        "build_mb": 1500
+      },
+      "web": {
+        "draw_calls": 400,
+        "primitives": 500000,
+        "rss_peak_mb": 1000,
+        "build_mb": 60
+      }
+    }
+  },
+  "status_meaning": {
+    "selected": "elegida",
+    "installed": "instalada",
+    "integrated": "conectada al motor",
+    "tested": "probada con evidencia parcial u omisiones",
+    "verified": "batería completa sin fallos ni omisiones",
+    "deferred": "pospuesta con motivo",
+    "blocked": "bloqueada por algo externo",
+    "rejected": "descartada con motivo"
+  }
+}

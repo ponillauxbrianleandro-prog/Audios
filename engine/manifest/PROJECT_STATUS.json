@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-21T11:41:18Z",
+  "tools_by_status": {
+    "verified": [
+      "audio-qa",
+      "blender",
+      "cad",
+      "edge-tts",
+      "gdunit4",
+      "godot",
+      "godot-audio",
+      "godot-export-templates",
+      "godot-mcp-fulviuus",
+      "lune",
+      "material-maker",
+      "music-procedural",
+      "performance-engine",
+      "retopo",
+      "rojo",
+      "rojo-lune",
+      "selene",
+      "sfx-procedural",
+      "stylua",
+      "trimesh",
+      "ucupaint",
+      "visual-inspect",
+      "voice-profiles"
+    ],
+    "rejected": [
+      "accelerate",
+      "aseprite",
+      "blender-mcp-tamerkarakan",
+      "crm",
+      "godot-mcp-orebron",
+      "hunyuan3d-2.1",
+      "libresprite",
+      "lightning",
+      "stable-fast-3d",
+      "tripo-sr",
+      "zero123plus"
+    ],
+    "deferred": [
+      "ace-step-1.5",
+      "aim",
+      "blender-mcp-ahujasid",
+      "colmap",
+      "cvat",
+      "dialogue-manager",
+      "dinov2",
+      "dvc",
+      "fiftyone",
+      "florence-2",
+      "godot-mcp-slangwald",
+      "godot-mcp-sods2",
+      "grounding-dino",
+      "krita",
+      "ldtk",
+      "limboai",
+      "llama-cpp",
+      "mlflow",
+      "nerfstudio",
+      "open-clip",
+      "open3d",
+      "openscad",
+      "paddleocr",
+      "pixelorama",
+      "sam2",
+      "sverchok",
+      "tiled"
+    ],
+    "tested": [
+      "android-sdk-minimal",
+      "elevenlabs",
+      "faster-whisper",
+      "lavapipe",
+      "numpy",
+      "scikit-image",
+      "scipy",
+      "xvfb-mesa"
+    ],
+    "blocked": [
+      "stable-audio-open-small"
+    ],
+    "selected": [
+      "pytorch"
+    ],
+    "installed": [
+      "ffmpeg",
+      "opencv"
+    ]
+  },
+  "counts": {
+    "verified": 23,
+    "rejected": 11,
+    "deferred": 27,
+    "tested": 8,
+    "blocked": 1,
+    "selected": 1,
+    "installed": 2
+  },
+  "qa": {
+    "checks_total": 28,
+    "passed": 27,
+    "failed": 0,
+    "skipped": 1
+  },
+  "stages": {
+    "1_engine": "en curso (ver QA_REPORT.md)",
+    "2_kernel": "pendiente",
+    "3_app": "pendiente"
+  },
+  "honest_limits": [
+    "sin GPU: render por software y entrenamiento a escala chica",
+    "Roblox Studio no corre en Linux: pruebas con Rojo + Lune + simulación",
+    "exportación Windows/Android no ejecutada aquí (solo cabecera PE / apksigner)",
+    "ElevenLabs sin clave: solo cliente probado contra servidor simulado",
+    "ACE-Step 1.5 diferido (GPU), Stable Audio Open Small bloqueado (token HF)",
+    "SHA-256 de Godot fijado por primera descarga (sin SUMS oficial accesible)"
+  ]
+}

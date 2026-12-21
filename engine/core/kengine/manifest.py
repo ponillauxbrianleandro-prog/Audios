@@ -27,6 +27,9 @@ def set_tool(tool_id: str, **fields) -> dict:
     if "status" in fields and fields["status"] not in STATUSES:
         raise ValueError(f"estado inválido: {fields['status']} (válidos: {STATUSES})")
     tool.update({k: v for k, v in fields.items() if v is not None})
+    for k in ("last_failure", "skipped"):          # None = borrar (antes un fallo viejo quedaba para siempre)
+        if k in fields and fields[k] is None:
+            tool.pop(k, None)
     tool["checked_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     save(data)
     return tool

@@ -236,7 +236,7 @@ def _material_maker():
     from . import matmaker
     src = MM_EXAMPLES / "rock.ptex"
     if not src.exists():
-        return False, f"falta Material Maker en {matmaker.MM_DIR} (bootstrap)", []
+        return None, f"omitido: Material Maker no está instalado en {matmaker.MM_DIR} (paso opcional de bootstrap.sh; requiere que la sesión tenga el repo rodzill4/material-maker adjunto con add_repo)", []
     out = Path(tempfile.mkdtemp(prefix="kmm_"))
     r = matmaker.export_material(src, out, size=256)
     png = {k: next((Path(f) for f in r["files"] if f.endswith(f"_{k}.png")), None) for k in ("albedo", "normal", "orm")}
