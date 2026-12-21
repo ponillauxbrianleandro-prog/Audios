@@ -93,6 +93,53 @@ def _sfx_catalog():
     return (not fails) and det and coherent, f"{len(rows)} efectos; fallan={fails}; determinista={det}; espectros coherentes={coherent} (explosión {rows['explosion']['centroid']} Hz < moneda {rows['coin']['centroid']} Hz)", [sheet, e / "catalog_report.json"]
 
 
+@check("music-procedural", "música procedural: 5 estilos cumplen el perfil music; determinista; en escala y en tempo (con controles negativos); bucle sin costura", quick=False)
+def _music_procedural():
+    import hashlib
+    from . import music
+    d = Path(tempfile.mkdtemp(prefix="kmus_"))
+    rows, fails, specs = {}, [], []
+    for style in music.STYLES:
+        meta = music.write(style, d / f"{style}.wav", seed=3)
+        x, sr = audioqa.load(d / f"{style}.wav")
+        r = audioqa.analyze(d / f"{style}.wav", "music")
+        frac = music.scale_fraction(x, sr, meta["scale_pitch_classes"])
+        beat = music.beat_strength(x, sr, meta["bpm_effective"])
+        exact = abs(meta["duration_s"] - meta["bars"] * 16 * round(60 / meta["bpm"] / 4 * SR) / SR) < 1e-3
+        rows[style] = {"dur": r["duration_s"], "lufs": r["lufs_integrated"], "tp": r["true_peak_dbtp"], "scale_fraction": round(frac, 3),
+                       "beat_ratio": float(beat["ratio"]), "qa_ok": r["ok"], "duration_exact": exact}
+        if not (r["ok"] and frac >= 0.80 and beat["ratio"] >= 3.0 and exact):
+            fails.append((style, [k for k, v in r["checks"].items() if not v["ok"]], round(frac, 2), float(beat["ratio"]), exact))
+        if style in ("adventure", "battle"):
+            specs.append(audioqa.spectrogram_png(d / f"{style}.wav", d / f"{style}.png", width=520, height=220))
+    # determinismo: misma semilla -> mismos bytes; otra semilla -> otro audio
+    h = lambda seed: hashlib.sha256(music.render("adventure", seed)[0].tobytes()).hexdigest()   # noqa: E731
+    det = h(5) == h(5) and h(5) != h(6)
+    # controles negativos musicales: subir un semitono saca el audio de la escala; declarar otro tempo rompe la periodicidad
+    x, sr = audioqa.load(d / "adventure.wav")
+    meta = json.loads((d / "adventure.music.json").read_text())
+    from scipy.signal import resample_poly
+    shifted = resample_poly(x, 1000, 1059, axis=0)       # remuestreo: sube ~1 semitono (2^(1/12) = 1.0595) y acelera
+    frac_ctrl = music.scale_fraction(shifted, sr, meta["scale_pitch_classes"])
+    beat_ctrl = music.beat_strength(x, sr, meta["bpm_effective"] * 1.2)   # x1.2 cae fuera de la rejilla de corcheas/semicorcheas (x1.37 o x0.83 coinciden con múltiplos y no sirven de control)
+    ctrl_ok = frac_ctrl < 0.65 and beat_ctrl["ratio"] < 1.0
+    # bucle: dos pasadas seguidas == el bucle repetido dos veces (error relativo < -40 dB); sin plegar la cola, no
+    one, _ = music.render("calm", 2)
+    two, _ = music.render("calm", 2, loops=2)
+    n = len(one)
+    err = lambda a, b: 10 * np.log10(((a - b) ** 2).sum() / ((b ** 2).sum() + 1e-12) + 1e-12)   # noqa: E731
+    e_fold = err(np.concatenate([one, one]), two)
+    cut, _ = music.render("calm", 2, fold=False)
+    e_cut = err(np.concatenate([cut, cut]), two)
+    seam_ok = e_fold < -40 and e_cut > -30
+    e = ev("music-procedural")
+    sheet = imaging.contact_sheet(specs, e / "music_spectrograms.jpg", cols=2, thumb=520, labels=["adventure", "battle"])
+    (e / "music_report.json").write_text(json.dumps(rows, indent=1) + "\n")
+    return (not fails) and det and ctrl_ok and seam_ok, (
+        f"{len(rows)} estilos; fallan={fails}; determinista={det}; control tonal: en-escala {frac_ctrl:.2f} (< 0.65) y ritmo {float(beat_ctrl['ratio']):.2f} (< 1.0, tempo declarado x1.2) detectados={ctrl_ok}; "
+        f"bucle: error de costura {e_fold:.1f} dB (< -40) frente a {e_cut:.1f} dB sin plegar (> -30) -> {seam_ok}"), [sheet, e / "music_report.json"]
+
+
 # ----------------------------------------------------------------------------- voz
 @check("voice-profiles", "perfiles de voz persistentes: todos validan contra el esquema; uno inválido se rechaza")
 def _voice_profiles():

@@ -113,22 +113,9 @@ def synth_elevenlabs(text: str, p: dict, out: Path, retries: int = 3) -> Path:
 
 # ----------------------------------------------------------------------------- posproceso
 def _limit(y: np.ndarray, sr: int, ceiling_db: float, lookahead_s: float = 0.005, release_s: float = 0.06) -> np.ndarray:
-    """Limitador de pico con anticipación: la reducción de ganancia empieza antes del pico y se suelta suavemente."""
-    from scipy.ndimage import maximum_filter1d, uniform_filter1d
-    c = 10 ** (ceiling_db / 20)
-    a = np.abs(y[:, 0])
-    need = np.minimum(1.0, c / np.maximum(a, 1e-9))                     # ganancia necesaria muestra a muestra
-    la = max(1, int(lookahead_s * sr))
-    red = 1.0 - need                                                    # reducción requerida (0..1)
-    red = maximum_filter1d(red, size=2 * la + 1)                        # anticipación: se aplica antes y después del pico
-    red = uniform_filter1d(red, size=la)                                # ataque suave
-    rel = max(1, int(release_s * sr))
-    red = np.maximum(red, uniform_filter1d(maximum_filter1d(red, size=rel), size=rel // 2 + 1))   # liberación: la reducción se sostiene y decae suave
-    g = np.minimum(1.0, 1.0 - red)
-    out = (y[:, 0] * g)[:, None]
-    over = np.abs(out[:, 0]) > c                                        # recorte duro residual (casi nunca)
-    out[over, 0] = np.sign(out[over, 0]) * c
-    return out.astype(np.float32)
+    """Limitador de pico con anticipación (implementación compartida en kengine.dsp)."""
+    from . import dsp
+    return dsp.limit(y, sr, ceiling_db, lookahead_s, release_s)
 
 
 def postprocess(src: Path, dst: Path, post: dict) -> dict:

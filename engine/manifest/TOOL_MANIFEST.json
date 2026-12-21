@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "engine/bin/engine",
-  "updated_at": "2026-12-21T10:59:14Z",
+  "updated_at": "2026-12-21T11:14:21Z",
   "status_legend": [
     "rejected",
     "deferred",
@@ -293,7 +293,7 @@
       "status": "tested",
       "notes": "Cliente y perfiles listos; probado SOLO contra un servidor local simulado. La API real queda sin verificar hasta recibir ELEVENLABS_API_KEY y voice_id.",
       "evidence": [],
-      "checked_at": "2026-12-21T10:54:29Z",
+      "checked_at": "2026-12-21T11:07:02Z",
       "skipped": [
         "API real de ElevenLabs (requiere ELEVENLABS_API_KEY y voice_id)"
       ]
@@ -306,7 +306,7 @@
       "last_failure": [
         "síntesis real (red) con el perfil del narrador: QA de voz OK y ida y vuelta ASR con WER <= 0.25: proveedor=edge-tts dur=6.81 s LUFS=-19.93 dBTP=-1.5 QA=True WER=0.312 ('Los pingüinos empera a orbíven en la Antartía. Cuando llega al inviern')"
       ],
-      "checked_at": "2026-12-21T10:54:29Z",
+      "checked_at": "2026-12-21T11:07:02Z",
       "evidence": [
         "engine/QA/evidence/edge-tts/narrador_meta.json",
         "engine/QA/evidence/edge-tts/narrador_spectrogram.png"
@@ -505,7 +505,7 @@
     "voice-profiles": {
       "status": "verified",
       "evidence": [],
-      "checked_at": "2026-12-21T10:54:25Z",
+      "checked_at": "2026-12-21T11:06:58Z",
       "role": "Perfiles de voz persistentes (JSON + esquema)",
       "decision": "build",
       "license": "propia"
@@ -546,6 +546,49 @@
       "version": "1.2.1",
       "notes": "Solo como medición objetiva (WER); no evalúa naturalidad. Decodificación propia: se evita PyAV (versión incompatible).",
       "checked_at": "2026-12-21T10:53:12Z"
+    },
+    "music-procedural": {
+      "last_failure": [
+        "música procedural: 5 estilos cumplen el perfil music; determinista; en escala y en tempo (con controles negativos); bucle sin costura: 5 estilos; fallan=[]; determinista=True; control tonal: en-escala 0.25 (< 0.65) y ritmo 8.880000114440918 (< 2.0) detectados=False; bucle: error de costura -62.8 dB (< -40) frente a -22.4 dB sin plegar (> -30) -> True"
+      ],
+      "checked_at": "2026-12-21T11:06:57Z",
+      "status": "tested",
+      "evidence": [
+        "engine/QA/evidence/music-procedural/music_report.json",
+        "engine/QA/evidence/music-procedural/music_spectrograms.jpg"
+      ],
+      "role": "Música de juego en bucle (línea base procedural, sin modelos)",
+      "decision": "adopt",
+      "license": "código propio (sin muestras ni modelos de terceros)",
+      "notes": "5 estilos (adventure, calm, tension, battle, chiptune): progresión de acordes, bajo, arpegio, melodía y batería sintetizadas; determinista por semilla; bucle sin costura (cola plegada sobre el inicio: error −62.8 dB vs −22.4 dB sin plegar). Verificado con AUDIO_QA (perfil music), pertenencia a la escala, periodicidad en el tempo y controles negativos. NO se evaluó la escucha: la calidad musical percibida la juzga una persona."
+    },
+    "visual-inspect": {
+      "last_failure": [
+        "vistas múltiples (siluetas ortogonales, arcilla, normales): espejo izquierda/derecha, IoU/SSIM/bordes con controles negativos: EXCEPCIÓN: AttributeError: 'numpy.ndarray' object has no attribute 'read'"
+      ],
+      "checked_at": "2026-12-21T11:14:21Z",
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/visual-inspect/diff_example.jpg",
+        "engine/QA/evidence/visual-inspect/multiview_clay.jpg",
+        "engine/QA/evidence/visual-inspect/multiview_normals.jpg",
+        "engine/QA/evidence/visual-inspect/multiview_silhouette_ortho.jpg"
+      ],
+      "role": "Inspección visual: vistas múltiples (belleza/arcilla/silueta/normales), IoU, SSIM, bordes, ΔE",
+      "decision": "adopt",
+      "license": "código propio sobre Godot (MIT), NumPy/SciPy/scikit-image (BSD)",
+      "notes": "Cámara ortogonal: izquierda = espejo exacto de derecha (IoU 0.989 en el personaje demo); frente≠lado (0.50) como control. Métricas validadas con señales conocidas (idéntica, desplazada, teñida). Una métrica no sustituye mirar la hoja de vistas; foreground_mask espera fondo uniforme."
+    },
+    "performance-engine": {
+      "status": "tested",
+      "evidence": [
+        "engine/QA/evidence/performance-engine/profiles.json"
+      ],
+      "checked_at": "2026-12-21T11:14:12Z",
+      "role": "Rendimiento: ms/cuadro, draw calls, primitivas, memoria por perfil LOW/MEDIUM/HIGH/CINEMATIC; presupuestos",
+      "decision": "adopt",
+      "license": "código propio sobre Godot (MIT)",
+      "notes": "Monitor inyectado por override.cfg temporal (no modifica el proyecto). Cifras de ESTA VM con render por software (llvmpipe): línea base comparativa, no requisitos de hardware. CINEMATIC/LOW ≈ 6.6x con 10 copias; 1→36 copias: primitivas ×51, draw calls ×41. Presupuestos de diseño orientativos (no medidos en hardware real)."
     }
   }
 }

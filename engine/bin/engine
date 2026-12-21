@@ -100,6 +100,73 @@ def cmd_verify(a):
     return 0 if res["failed"] == 0 else 1
 
 
+def cmd_audio_qa(a):
+    from kengine import audioqa
+    met = audioqa.analyze(a.file, a.profile, loop=a.loop or None)
+    if a.spectrogram:
+        met["spectrogram"] = str(audioqa.spectrogram_png(a.file, a.spectrogram))
+    out(met)
+    return 0 if met.get("ok", True) else 1
+
+
+def cmd_sfx(a):
+    from kengine import sfx
+    if a.action == "list":
+        out({n: c for n, (_, c) in sfx.CATALOG.items()})
+        return 0
+    path, cat = sfx.render(a.name, a.out, seed=a.seed)
+    out({"file": str(path), "category": cat, "hint": f"engine audio-qa {path} --profile {cat}"})
+
+
+def cmd_music(a):
+    from kengine import music
+    if a.action == "styles":
+        out({k: {x: v[x] for x in ("bpm", "key", "mode", "bars", "target_lufs")} for k, v in music.STYLES.items()})
+        return 0
+    meta = music.write(a.style, a.out, seed=a.seed, bars=a.bars, bpm=a.bpm, key=a.key, mode=a.mode, loops=a.loops, target_lufs=a.lufs)
+    out({k: meta[k] for k in ("file", "style", "seed", "bpm_effective", "key", "mode", "bars", "duration_s", "target_lufs")})
+
+
+def cmd_voice(a):
+    from kengine import voice
+    if a.action == "profiles":
+        rows = {}
+        for i in voice.list_profiles():
+            pr = voice.load_profile(i)
+            rows[i] = {"language": pr["language"], "edge_tts": pr["edge_tts"]["voice"], "elevenlabs_voice_id": (pr.get("elevenlabs") or {}).get("voice_id"),
+                       "proveedor_por_defecto": voice.pick_provider(pr)}
+        out(rows)
+        return 0
+    meta = voice.synthesize(a.profile, a.text, a.out, provider=a.provider, asr=a.asr)
+    out(meta)
+    return 0 if meta.get("qa", {}).get("ok", True) else 1
+
+
+def cmd_inspect(a):
+    from kengine import visual
+    if a.action == "multiview":
+        r = visual.multiview(a.a, a.b, mode=a.mode, ortho=a.ortho, size=a.size, anim=a.anim, t=a.t, views=tuple(a.views))
+        out(r)
+        return 0 if r["ok"] else 1
+    r = visual.compare(a.a, a.b)
+    if a.sheet:
+        r["sheet"] = str(visual.diff_sheet(a.a, a.b, a.sheet))
+    out(r)
+
+
+def cmd_perf(a):
+    from kengine import perf
+    qs = list(perf.PROFILES) if a.quality == "ALL" else [a.quality]
+    rows = {q: perf.profile(a.project, quality=q, frames=a.frames, size=a.size, scene=a.scene, user_args=a.user) for q in qs}
+    if a.md and all(r.get("ok") for r in rows.values()):
+        Path(a.md).write_text(perf.markdown_report(rows, f"Informe de rendimiento — {Path(a.project).name}"))
+    res = {"profiles": rows}
+    if a.budget:
+        res["budget"] = {q: perf.budget_check(r, a.budget) for q, r in rows.items() if r.get("ok")}
+    out(res)
+    return 0 if all(r.get("ok") for r in rows.values()) and all(b["ok"] for b in res.get("budget", {}).values()) else 1
+
+
 def main():
     ap = argparse.ArgumentParser(prog="engine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -131,6 +198,60 @@ def main():
     v.add_argument("--quick", action="store_true")
     v.add_argument("--only", nargs="*")
     v.set_defaults(fn=cmd_verify)
+    q = sp.add_parser("audio-qa", help="Mide un audio (pico, true-peak, LUFS, silencios, espectro, bucle, fase) contra un perfil")
+    q.add_argument("file")
+    q.add_argument("--profile", choices=["voice", "music", "ambient", "sfx", "ui"])
+    q.add_argument("--loop", action="store_true", help="comprueba la costura del bucle aunque el perfil no lo exija")
+    q.add_argument("--spectrogram", metavar="PNG")
+    q.set_defaults(fn=cmd_audio_qa)
+    f = sp.add_parser("sfx", help="SFX/ambientes procedurales: list | render NOMBRE SALIDA.wav")
+    f.add_argument("action", choices=["list", "render"])
+    f.add_argument("name", nargs="?")
+    f.add_argument("out", nargs="?")
+    f.add_argument("--seed", type=int, default=0)
+    f.set_defaults(fn=cmd_sfx)
+    mu = sp.add_parser("music", help="Música procedural en bucle: styles | render ESTILO SALIDA.wav")
+    mu.add_argument("action", choices=["styles", "render"])
+    mu.add_argument("style", nargs="?")
+    mu.add_argument("out", nargs="?")
+    mu.add_argument("--seed", type=int, default=0)
+    mu.add_argument("--bars", type=int)
+    mu.add_argument("--bpm", type=float)
+    mu.add_argument("--key", choices=["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"])
+    mu.add_argument("--mode", choices=["major", "minor", "dorian", "mixolydian", "phrygian"])
+    mu.add_argument("--loops", type=int, default=1)
+    mu.add_argument("--lufs", type=float)
+    mu.set_defaults(fn=cmd_music)
+    vo = sp.add_parser("voice", help="Voz con perfiles persistentes: profiles | synth PERFIL \"texto\" SALIDA.wav")
+    vo.add_argument("action", choices=["profiles", "synth"])
+    vo.add_argument("profile", nargs="?")
+    vo.add_argument("text", nargs="?")
+    vo.add_argument("out", nargs="?")
+    vo.add_argument("--provider", choices=["edge-tts", "elevenlabs"])
+    vo.add_argument("--asr", action="store_true", help="ida y vuelta con reconocimiento de voz (WER)")
+    vo.set_defaults(fn=cmd_voice)
+    i = sp.add_parser("inspect", help="Vistas múltiples de un GLB (multiview) y comparación de imágenes (compare)")
+    i.add_argument("action", choices=["multiview", "compare"])
+    i.add_argument("a", help="multiview: modelo .glb; compare: imagen A")
+    i.add_argument("b", help="multiview: carpeta de salida; compare: imagen B")
+    i.add_argument("--mode", default="beauty", choices=["beauty", "clay", "silhouette", "normals"])
+    i.add_argument("--ortho", action="store_true", help="cámara ortogonal (las vistas opuestas son espejos exactos)")
+    i.add_argument("--size", type=int, default=384)
+    i.add_argument("--anim")
+    i.add_argument("--t", type=float, default=0.0)
+    i.add_argument("--views", nargs="*", default=["front", "right", "back", "left", "top", "three_quarter"])
+    i.add_argument("--sheet", help="compare: hoja A|B|diferencia")
+    i.set_defaults(fn=cmd_inspect)
+    pf = sp.add_parser("perf", help="Mide cuadros reales (ms/cuadro, draw calls, primitivas, memoria) por perfil de calidad")
+    pf.add_argument("project")
+    pf.add_argument("--quality", default="ALL", choices=["ALL", "LOW", "MEDIUM", "HIGH", "CINEMATIC"])
+    pf.add_argument("--frames", type=int, default=120)
+    pf.add_argument("--size", default="1280x720")
+    pf.add_argument("--scene")
+    pf.add_argument("--budget", choices=["mobile", "desktop", "web"])
+    pf.add_argument("--md", help="escribe la tabla en este archivo Markdown")
+    pf.add_argument("--user", nargs="*", default=[], help="argumentos para el juego (después de --)")
+    pf.set_defaults(fn=cmd_perf)
     argv = sys.argv[1:]
     user = []
     if "--" in argv:  # todo lo que sigue a un '--' literal va al juego/escena (p. ej. --model=... --yaw=30)

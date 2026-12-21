@@ -1,0 +1,196 @@
+{
+ "profiles": {
+  "LOW": {
+   "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+   "draw_calls": 55.0,
+   "driver": "opengl3",
+   "fps_avg": 42.0149825427748,
+   "frame_ms": {
+    "avg": 23.8010333333333,
+    "max": 30.847,
+    "p50": 23.72,
+    "p95": 26.925,
+    "p99": 30.847
+   },
+   "frames": 60,
+   "godot": "4.8-stable (official)",
+   "node_count": 61.0,
+   "object_count": 1608.0,
+   "objects_in_frame": 55.0,
+   "ok": true,
+   "primitives": 40538.0,
+   "profile": "LOW",
+   "renderer": "gl_compatibility",
+   "rss_peak_mb": 328.9609375,
+   "software_render_baseline": true,
+   "static_mem_mb": 56.026762008667,
+   "video_mem_mb": 18.0928258895874,
+   "viewport": [
+    1280.0,
+    720.0
+   ],
+   "warmup": 20,
+   "wall_seconds": 2.59
+  },
+  "MEDIUM": {
+   "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+   "draw_calls": 166.0,
+   "driver": "opengl3",
+   "fps_avg": 9.39278465068704,
+   "frame_ms": {
+    "avg": 106.4647,
+    "max": 128.018,
+    "p50": 102.473,
+    "p95": 126.806,
+    "p99": 128.018
+   },
+   "frames": 60,
+   "godot": "4.8-stable (official)",
+   "node_count": 61.0,
+   "object_count": 1608.0,
+   "objects_in_frame": 166.0,
+   "ok": true,
+   "primitives": 121616.0,
+   "profile": "MEDIUM",
+   "renderer": "gl_compatibility",
+   "rss_peak_mb": 385.390625,
+   "software_render_baseline": true,
+   "static_mem_mb": 56.1465091705322,
+   "video_mem_mb": 29.0615758895874,
+   "viewport": [
+    1280.0,
+    720.0
+   ],
+   "warmup": 20,
+   "wall_seconds": 9.22
+  },
+  "HIGH": {
+   "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+   "draw_calls": 166.0,
+   "driver": "opengl3",
+   "fps_avg": 7.32272417055503,
+   "frame_ms": {
+    "avg": 136.5612,
+    "max": 159.36,
+    "p50": 135.663,
+    "p95": 156.607,
+    "p99": 159.36
+   },
+   "frames": 60,
+   "godot": "4.8-stable (official)",
+   "node_count": 61.0,
+   "object_count": 1608.0,
+   "objects_in_frame": 166.0,
+   "ok": true,
+   "primitives": 121616.0,
+   "profile": "HIGH",
+   "renderer": "gl_compatibility",
+   "rss_peak_mb": 415.609375,
+   "software_render_baseline": true,
+   "static_mem_mb": 56.1458683013916,
+   "video_mem_mb": 43.6865758895874,
+   "viewport": [
+    1280.0,
+    720.0
+   ],
+   "warmup": 20,
+   "wall_seconds": 11.84
+  },
+  "CINEMATIC": {
+   "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+   "draw_calls": 166.0,
+   "driver": "opengl3",
+   "fps_avg": 6.37798557491002,
+   "frame_ms": {
+    "avg": 156.789316666667,
+    "max": 178.16,
+    "p50": 155.062,
+    "p95": 177.437,
+    "p99": 178.16
+   },
+   "frames": 60,
+   "godot": "4.8-stable (official)",
+   "node_count": 61.0,
+   "object_count": 1608.0,
+   "objects_in_frame": 166.0,
+   "ok": true,
+   "primitives": 121616.0,
+   "profile": "CINEMATIC",
+   "renderer": "gl_compatibility",
+   "rss_peak_mb": 514.37890625,
+   "software_render_baseline": true,
+   "static_mem_mb": 56.1459255218506,
+   "video_mem_mb": 43.6865758895874,
+   "viewport": [
+    1280.0,
+    720.0
+   ],
+   "warmup": 20,
+   "wall_seconds": 13.3
+  }
+ },
+ "light": {
+  "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "draw_calls": 15.0,
+  "driver": "opengl3",
+  "fps_avg": 15.9573789047706,
+  "frame_ms": {
+   "avg": 62.6669333333333,
+   "max": 70.747,
+   "p50": 62.136,
+   "p95": 68.368,
+   "p99": 70.747
+  },
+  "frames": 60,
+  "godot": "4.8-stable (official)",
+  "node_count": 13.0,
+  "object_count": 1552.0,
+  "objects_in_frame": 15.0,
+  "ok": true,
+  "primitives": 9014.0,
+  "profile": "HIGH",
+  "renderer": "gl_compatibility",
+  "rss_peak_mb": 376.1171875,
+  "software_render_baseline": true,
+  "static_mem_mb": 55.8023090362549,
+  "video_mem_mb": 42.7880163192749,
+  "viewport": [
+   1280.0,
+   720.0
+  ],
+  "warmup": 20,
+  "wall_seconds": 5.78
+ },
+ "heavy": {
+  "device": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "draw_calls": 615.0,
+  "driver": "opengl3",
+  "fps_avg": 4.30318521769814,
+  "frame_ms": {
+   "avg": 232.386,
+   "max": 275.426,
+   "p50": 230.219,
+   "p95": 256.412,
+   "p99": 275.426
+  },
+  "frames": 60,
+  "godot": "4.8-stable (official)",
+  "node_count": 223.0,
+  "object_count": 1797.0,
+  "objects_in_frame": 615.0,
+  "ok": true,
+  "primitives": 459414.0,
+  "profile": "HIGH",
+  "renderer": "gl_compatibility",
+  "rss_peak_mb": 485.0546875,
+  "software_render_baseline": true,
+  "static_mem_mb": 57.1721076965332,
+  "video_mem_mb": 46.7192144393921,
+  "viewport": [
+   1280.0,
+   720.0
+  ],
+  "warmup": 20,
+  "wall_seconds": 19.39
+ }
+}

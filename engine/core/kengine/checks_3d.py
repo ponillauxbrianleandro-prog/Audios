@@ -181,6 +181,54 @@ def _retopo():
 MM_EXAMPLES = env.HOME / "material-maker" / "material_maker" / "examples"
 
 
+@check("visual-inspect", "vistas múltiples (siluetas ortogonales, arcilla, normales): espejo izquierda/derecha, IoU/SSIM/bordes con controles negativos", quick=False)
+def _visual_inspect():
+    import numpy as np
+    from PIL import Image
+    from . import visual
+    d, _ = _build()
+    glb = d / "hero.glb"
+    out = Path(tempfile.mkdtemp(prefix="kvis_"))
+    sil = visual.multiview(glb, out, mode="silhouette", ortho=True, size=320, views=("front", "right", "back", "left", "top"))
+    clay = visual.multiview(glb, out, mode="clay", size=320, views=("front", "three_quarter", "right"), sheet_cols=3)
+    nrm = visual.multiview(glb, out, mode="normals", size=320, views=("front", "three_quarter"), sheet_cols=2)
+    if not (sil["ok"] and clay["ok"] and nrm["ok"]):
+        return False, f"fallo el render de vistas: sil={sil['ok']} clay={clay['ok']} normales={nrm['ok']}", []
+    m = {k: visual.mask_from_silhouette_render(p) for k, p in sil["views"].items()}
+    area_ok = all(0.03 < v.mean() < 0.6 for v in m.values())
+    mirror = visual.iou(m["left"], m["right"][:, ::-1])                      # cámara ortogonal: izquierda = espejo exacto de derecha (personaje simétrico)
+    differ = visual.iou(m["front"], m["right"])                                # control: vistas distintas NO se parecen
+    top_diff = visual.iou(m["front"], m["top"])
+    binary = float(((np.asarray(Image.open(sil["views"]["front"]).convert("L")) < 20) | (np.asarray(Image.open(sil["views"]["front"]).convert("L")) > 235)).mean())
+    # modos: normales con color variado (no plano), arcilla distinta de belleza, determinismo de la misma vista
+    nimg = np.asarray(Image.open(nrm["views"]["front"]).convert("RGB")).astype(float)
+    subj = visual.mask_from_silhouette_render(sil["views"]["front"])
+    nstd = [round(float(nimg[..., c][subj].std()), 1) for c in range(3)] if subj.shape == nimg.shape[:2] else [0, 0, 0]
+    beauty = out / "beauty_front.png"
+    visual.render_view(glb, beauty, yaw=0, pitch=8, size="320x320")
+    again = out / "beauty_front2.png"
+    visual.render_view(glb, again, yaw=0, pitch=8, size="320x320")
+    mode_diff = imaging.changed_fraction(beauty, clay["views"]["front"])
+    repeat = imaging.changed_fraction(beauty, again)
+    # métricas de comparación con señales conocidas (sin Godot): idéntica -> 1; desplazada y recoloreada -> menor
+    ref = np.asarray(Image.open(beauty).convert("RGB"))
+    shifted = np.roll(ref, 14, axis=1)
+    tinted = np.clip(ref.astype(int) + np.array([40, -20, 25]), 0, 255).astype(np.uint8)
+    c_same, c_shift, c_tint = visual.compare(beauty, beauty), visual.compare(ref, shifted), visual.compare(ref, tinted)
+    metrics_ok = (c_same["ssim"] > 0.999 and c_same["silhouette_iou"] > 0.999 and c_same["mean_delta_e"] < 0.01
+                  and c_shift["ssim"] < 0.85 and c_shift["silhouette_iou"] < 0.95 and c_tint["mean_delta_e"] > 8 and c_tint["silhouette_iou"] > 0.9)
+    e = ev("visual-inspect")
+    shutil.copy(sil["sheet"], e / "multiview_silhouette_ortho.jpg")
+    shutil.copy(clay["sheet"], e / "multiview_clay.jpg")
+    shutil.copy(nrm["sheet"], e / "multiview_normals.jpg")
+    diff = visual.diff_sheet(ref, shifted, e / "diff_example.jpg", labels=("original", "desplazada 14 px", "|diferencia|"))
+    ok = area_ok and mirror >= 0.97 and differ < 0.85 and top_diff < 0.7 and binary > 0.95 and min(nstd) > 10 and mode_diff > 0.1 and repeat < 0.0005 and metrics_ok
+    note = (f"áreas={[round(float(v.mean()), 3) for v in m.values()]}; espejo izq/der IoU={mirror:.3f} (>=0.97); control frente vs lado={differ:.3f} (<0.85), frente vs arriba={top_diff:.3f} (<0.7); "
+            f"silueta binaria={binary:.3f}; normales std={nstd}; arcilla vs belleza cambia {mode_diff:.2f}; repetición idéntica={repeat < 0.0005}; "
+            f"métricas: igual ssim={c_same['ssim']}, desplazada ssim={c_shift['ssim']} iou={c_shift['silhouette_iou']}, teñida ΔE={c_tint['mean_delta_e']}")
+    return ok, note, [e / "multiview_silhouette_ortho.jpg", e / "multiview_clay.jpg", e / "multiview_normals.jpg", diff]
+
+
 @check("material-maker", "CLI headless (Vulkan por software): rock.ptex -> albedo/normal/ORM con contenido real; archivo inexistente falla", quick=False)
 def _material_maker():
     import numpy as np

@@ -226,7 +226,7 @@
    "seconds": 0.1,
    "mode": "full",
    "evidence": [],
-   "at": "2026-12-21 10:54:36Z"
+   "at": "2026-12-21 11:07:02Z"
   },
   "elevenlabs::cliente contra un servidor local simulado: forma de la petición, reintento 429, error 401 sin filtrar la clave": {
    "tool": "elevenlabs",
@@ -236,7 +236,7 @@
    "seconds": 0.5,
    "mode": "full",
    "evidence": [],
-   "at": "2026-12-21 10:54:36Z"
+   "at": "2026-12-21 11:07:02Z"
   },
   "elevenlabs::API real de ElevenLabs (requiere ELEVENLABS_API_KEY y voice_id)": {
    "tool": "elevenlabs",
@@ -246,20 +246,20 @@
    "seconds": 0.0,
    "mode": "full",
    "evidence": [],
-   "at": "2026-12-21 10:54:36Z"
+   "at": "2026-12-21 11:07:02Z"
   },
   "edge-tts::síntesis real (red) con el perfil del narrador: QA de voz OK, LUFS -16 y ida y vuelta ASR (WER <= 0.2; texto ajeno >= 0.6)": {
    "tool": "edge-tts",
    "check": "síntesis real (red) con el perfil del narrador: QA de voz OK, LUFS -16 y ida y vuelta ASR (WER <= 0.2; texto ajeno >= 0.6)",
    "ok": true,
    "note": "proveedor=edge-tts dur=6.81 s LUFS=-16.11 (obj. -16) dBTP=-1.58 QA=True WER=0.0 ('Los pingüinos emperador viven en la Antártida. Cuando llega '); control negativo (texto ajeno) WER=1.00",
-   "seconds": 3.6,
+   "seconds": 3.9,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/edge-tts/narrador_spectrogram.png",
     "engine/QA/evidence/edge-tts/narrador_meta.json"
    ],
-   "at": "2026-12-21 10:54:36Z"
+   "at": "2026-12-21 11:07:02Z"
   },
   "godot-audio::plantilla de audio: 5 pruebas GdUnit4 (buses, envíos, limitador, sidechain, API) + ducking medido grabando con Movie Maker": {
    "tool": "godot-audio",
@@ -270,7 +270,47 @@
    "mode": "full",
    "evidence": [],
    "at": "2026-12-21 10:54:36Z"
+  },
+  "music-procedural::música procedural: 5 estilos cumplen el perfil music; determinista; en escala y en tempo (con controles negativos); bucle sin costura": {
+   "tool": "music-procedural",
+   "check": "música procedural: 5 estilos cumplen el perfil music; determinista; en escala y en tempo (con controles negativos); bucle sin costura",
+   "ok": true,
+   "note": "5 estilos; fallan=[]; determinista=True; control tonal: en-escala 0.25 (< 0.65) y ritmo -0.88 (< 1.0, tempo declarado x1.2) detectados=True; bucle: error de costura -62.8 dB (< -40) frente a -22.4 dB sin plegar (> -30) -> True",
+   "seconds": 65.3,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/music-procedural/music_spectrograms.jpg",
+    "engine/QA/evidence/music-procedural/music_report.json"
+   ],
+   "at": "2026-12-21 11:06:16Z"
+  },
+  "visual-inspect::vistas múltiples (siluetas ortogonales, arcilla, normales): espejo izquierda/derecha, IoU/SSIM/bordes con controles negativos": {
+   "tool": "visual-inspect",
+   "check": "vistas múltiples (siluetas ortogonales, arcilla, normales): espejo izquierda/derecha, IoU/SSIM/bordes con controles negativos",
+   "ok": true,
+   "note": "áreas=[0.205, 0.135, 0.204, 0.136, 0.09]; espejo izq/der IoU=0.989 (>=0.97); control frente vs lado=0.500 (<0.85), frente vs arriba=0.337 (<0.7); silueta binaria=1.000; normales std=[61.7, 61.8, 71.3]; arcilla vs belleza cambia 0.19; repetición idéntica=True; métricas: igual ssim=1.0, desplazada ssi",
+   "seconds": 8.5,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/visual-inspect/multiview_silhouette_ortho.jpg",
+    "engine/QA/evidence/visual-inspect/multiview_clay.jpg",
+    "engine/QA/evidence/visual-inspect/multiview_normals.jpg",
+    "engine/QA/evidence/visual-inspect/diff_example.jpg"
+   ],
+   "at": "2026-12-21 11:14:21Z"
+  },
+  "performance-engine::mide cuadros reales por perfil (LOW..CINEMATIC), responde a la carga, presupuestos con control negativo y genera PERFORMANCE_REPORT.md": {
+   "tool": "performance-engine",
+   "check": "mide cuadros reales por perfil (LOW..CINEMATIC), responde a la carga, presupuestos con control negativo y genera PERFORMANCE_REPORT.md",
+   "ok": true,
+   "note": "perfiles ms/cuadro={'LOW': 23.8, 'MEDIUM': 106.5, 'HIGH': 136.6, 'CINEMATIC': 156.8}; CINEMATIC/LOW=6.6x (>=1.5); carga 1->36 copias: primitivas x51 (>=20), draw calls x41 (>=10), tiempo x3.7 (>=1.5); conteos estables=True, tiempos estables=True; presupuestos (1 copia móvil OK, 36 copias móvil falla",
+   "seconds": 69.2,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/performance-engine/profiles.json"
+   ],
+   "at": "2026-12-21 11:13:51Z"
   }
  },
- "updated": "2026-12-21 10:59:01Z"
+ "updated": "2026-12-21 11:14:21Z"
 }
