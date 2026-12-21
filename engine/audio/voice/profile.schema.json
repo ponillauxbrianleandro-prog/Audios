@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Perfil de voz del motor (persistente, versionado)",
+  "type": "object",
+  "required": ["schema_version", "id", "label", "language", "edge_tts", "post"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+    "label": {"type": "string"},
+    "language": {"type": "string"},
+    "description": {"type": "string"},
+    "elevenlabs": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "voice_id": {"type": ["string", "null"]},
+        "model_id": {"type": "string"},
+        "output_format": {"type": "string"},
+        "seed": {"type": ["integer", "null"]},
+        "voice_settings": {"type": "object", "additionalProperties": false, "properties": {
+          "stability": {"type": "number", "minimum": 0, "maximum": 1},
+          "similarity_boost": {"type": "number", "minimum": 0, "maximum": 1},
+          "style": {"type": "number", "minimum": 0, "maximum": 1},
+          "use_speaker_boost": {"type": "boolean"},
+          "speed": {"type": "number", "minimum": 0.7, "maximum": 1.2}}}
+      }
+    },
+    "edge_tts": {
+      "type": "object", "additionalProperties": false, "required": ["voice"],
+      "properties": {"voice": {"type": "string"}, "rate": {"type": "string"}, "pitch": {"type": "string"}, "volume": {"type": "string"}}
+    },
+    "pronunciation": {"type": "object", "additionalProperties": {"type": "string"}},
+    "post": {
+      "type": "object", "additionalProperties": false, "required": ["target_lufs", "true_peak_limit_db", "sample_rate"],
+      "properties": {
+        "target_lufs": {"type": "number"}, "true_peak_limit_db": {"type": "number"}, "sample_rate": {"type": "integer"},
+        "trim_silence": {"type": "boolean"}, "silence_threshold_db": {"type": "number"}, "keep_margin_s": {"type": "number"},
+        "lead_pad_s": {"type": "number"}, "tail_pad_s": {"type": "number"}
+      }
+    }
+  }
+}
