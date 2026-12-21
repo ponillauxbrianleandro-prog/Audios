@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "engine/bin/engine",
-  "updated_at": "2026-12-21T11:18:13Z",
+  "updated_at": "2026-12-21T11:40:45Z",
   "status_legend": [
     "rejected",
     "deferred",
@@ -24,10 +24,7 @@
       "source": "https://downloads.godotengine.org/?version=4.8&flavor=stable&slug=linux.x86_64.zip&platform=linux.64",
       "sha256": "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893",
       "notes": "Sin SHA oficial accesible (SUMS 403): pin por primera descarga HTTPS oficial (TOFU). Render por software: xvfb + opengl3 (llvmpipe).",
-      "last_failure": [
-        "Movie Maker: 1 s a 30 fps, 30 fotogramas, con movimiento: EXCEPCIÓN: UnboundLocalError: cannot access local variable 'ev' where it is not associated with a value"
-      ],
-      "checked_at": "2026-12-21T10:53:14Z",
+      "checked_at": "2026-12-21T11:37:05Z",
       "evidence": [
         "engine/QA/evidence/godot/smoke_movie.capture.json",
         "engine/QA/evidence/godot/smoke_movie_sheet.jpg",
@@ -43,7 +40,7 @@
         "engine/QA/evidence/godot-export-templates/linux_export_run.png",
         "engine/QA/evidence/godot-export-templates/web_export_run.png"
       ],
-      "checked_at": "2026-12-21T10:54:08Z",
+      "checked_at": "2026-12-21T11:37:58Z",
       "version": "4.8.stable",
       "sha256": "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78",
       "license": "MIT"
@@ -61,10 +58,7 @@
         "engine/QA/evidence/godot-mcp-fulviuus/mcp_godot_transcript.json",
         "engine/QA/evidence/godot-mcp-fulviuus/mcp_screenshot.png"
       ],
-      "checked_at": "2026-12-21T10:53:35Z",
-      "last_failure": [
-        "MCP real: 11 pasos contra Godot 4.8 (info, validar, build, run, árbol, eval, captura, stop): EXCEPCIÓN: UnboundLocalError: cannot access local variable 'ev' where it is not associated with a value"
-      ]
+      "checked_at": "2026-12-21T11:37:26Z"
     },
     "godot-mcp-orebron": {
       "role": "MCP de Godot (candidato inicial)",
@@ -103,10 +97,7 @@
         "engine/QA/evidence/gdunit4/results_negative_control.xml",
         "engine/QA/evidence/gdunit4/results_ok.xml"
       ],
-      "checked_at": "2026-12-21T10:53:24Z",
-      "last_failure": [
-        "suite con render 3/3 + control negativo (un fallo provocado se detecta): EXCEPCIÓN: UnboundLocalError: cannot access local variable 'ev' where it is not associated with a value"
-      ]
+      "checked_at": "2026-12-21T11:37:15Z"
     },
     "blender": {
       "role": "Producción 3D headless",
@@ -118,10 +109,7 @@
       "source": "https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz",
       "sha256": "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad",
       "notes": "SHA-256 verificado contra blender.org.",
-      "last_failure": [
-        "GLB validado con Trimesh (estanco, normales, UV, escala, presupuesto) + control negativo: tris=4504 cuerpos=36 estancos=1.00 uv=True huesos=18 walk=1.0417s; control negativo detectado=False"
-      ],
-      "checked_at": "2026-12-21T10:54:12Z",
+      "checked_at": "2026-12-21T11:38:02Z",
       "evidence": [
         "engine/QA/evidence/blender/glb_report.json",
         "engine/QA/evidence/blender/hero.glb",
@@ -156,7 +144,7 @@
       "evidence": [
         "engine/QA/evidence/ucupaint/bake_sheet.jpg"
       ],
-      "checked_at": "2026-12-21T10:54:18Z"
+      "checked_at": "2026-12-21T11:38:08Z"
     },
     "material-maker": {
       "role": "Texturas procedurales (CLI headless)",
@@ -166,14 +154,11 @@
       "evidence": [
         "engine/QA/evidence/material-maker/rock_maps.jpg"
       ],
-      "checked_at": "2026-12-21T10:59:14Z",
+      "checked_at": "2026-12-21T11:38:29Z",
       "version": "1.8-dev @8ab66fa760e2",
       "license": "MIT",
       "license_verified": true,
       "source": "https://github.com/RodZill4/material-maker",
-      "last_failure": [
-        "CLI headless (Vulkan por software): rock.ptex -> albedo/normal/ORM con contenido real; archivo inexistente falla: 2.63 s; stats(size,std por canal,media)={'albedo': ((256, 256), [12.9, 11.8, 7.2], [102.5, 91.4, 74.1]), 'normal': ((256, 256), [0.0, 0.0, 0.0], [128.0, 128.0, 255.0]), 'orm': ((256, 256), [0.0, 14.2, 5.8], [255.0, 180.3, 35.8])}; control negativo detectado=True"
-      ],
       "patches": [
         "engine/patches/material-maker/0001-wait-rendering-device.patch"
       ]
@@ -184,7 +169,7 @@
       "status": "verified",
       "license": "MIT",
       "evidence": [],
-      "checked_at": "2026-12-21T10:54:18Z",
+      "checked_at": "2026-12-21T11:38:08Z",
       "version": "5.2.5",
       "notes": "OJO: Trimesh.split() rellena agujeros (da falsos positivos de estanqueidad); el motor usa su propio análisis de aristas dirigidas (blender.shell_stats)."
     },
@@ -194,7 +179,7 @@
       "status": "verified",
       "notes": "Instant Meshes diferido: exige compilar con GUI/OpenGL y no aporta frente a Quadriflow para este flujo.",
       "evidence": [],
-      "checked_at": "2026-12-21T10:54:20Z",
+      "checked_at": "2026-12-21T11:38:09Z",
       "license": "GPL (parte de Blender, proceso aparte)"
     },
     "cad": {
@@ -203,7 +188,7 @@
       "status": "verified",
       "notes": "Elegido sobre CadQuery (menos dependencias: sin VTK). Verificado con volumen analítico exacto.",
       "evidence": [],
-      "checked_at": "2026-12-21T10:54:19Z",
+      "checked_at": "2026-12-21T11:38:08Z",
       "license": "Apache-2.0"
     },
     "openscad": {
@@ -248,32 +233,44 @@
     "limboai": {
       "role": "Árboles de comportamiento / máquinas de estado",
       "decision": "evaluate",
-      "status": "selected"
+      "status": "deferred",
+      "notes": "Decisión de diseño sin instalar ni probar: extensión nativa (MIT) con binarios por plataforma: las versiones compiladas viven en releases de GitHub (403 desde aquí) y compilarla es costoso. Las plantillas del motor usan máquinas de estados en GDScript.",
+      "checked_at": "2026-12-21T11:18:48Z"
     },
     "dialogue-manager": {
       "role": "Diálogo ramificado",
       "decision": "evaluate",
-      "status": "selected"
+      "status": "deferred",
+      "notes": "Decisión de diseño sin instalar ni probar: complemento GDScript (MIT) para diálogos; ninguna de las pruebas T1–T3 lo necesita. Se integrará (con prueba GdUnit4) cuando un juego generado requiera diálogos ramificados.",
+      "checked_at": "2026-12-21T11:18:48Z"
     },
     "ldtk": {
       "role": "Niveles (LDtk)",
       "decision": "evaluate",
-      "status": "selected"
+      "status": "deferred",
+      "notes": "Decisión de diseño sin instalar ni probar: editor de niveles con interfaz gráfica; Kernel genera sus propios niveles en JSON/escenas. Se evaluará solo si un juego necesita importar niveles externos.",
+      "checked_at": "2026-12-21T11:18:48Z"
     },
     "tiled": {
       "role": "Niveles (Tiled)",
       "decision": "evaluate",
-      "status": "selected"
+      "status": "deferred",
+      "notes": "Decisión de diseño sin instalar ni probar: editor de mapas con interfaz gráfica; Godot ya importa TileMap por código. Sin necesidad en T1–T3.",
+      "checked_at": "2026-12-21T11:18:48Z"
     },
     "pixelorama": {
       "role": "Editor de pixel-art (Godot)",
       "decision": "evaluate",
-      "status": "selected"
+      "status": "deferred",
+      "notes": "Decisión de diseño sin instalar ni probar: aplicación de pixel art con interfaz gráfica sin API de automatización fiable; Kernel usa su propio motor de pinceles de píxel.",
+      "checked_at": "2026-12-21T11:18:48Z"
     },
     "libresprite": {
       "role": "Editor de pixel-art",
       "decision": "evaluate",
-      "status": "selected"
+      "status": "rejected",
+      "notes": "Decisión de diseño sin instalar ni probar: editor gráfico GPL sin API para generar arte por programa; no encaja con la automatización. El pintor de píxeles de Kernel lo reemplaza.",
+      "checked_at": "2026-12-21T11:18:48Z"
     },
     "aseprite": {
       "role": "Editor de pixel-art",
@@ -293,36 +290,35 @@
       "status": "tested",
       "notes": "Cliente y perfiles listos; probado SOLO contra un servidor local simulado. La API real queda sin verificar hasta recibir ELEVENLABS_API_KEY y voice_id.",
       "evidence": [],
-      "checked_at": "2026-12-21T11:07:02Z",
+      "checked_at": "2026-12-21T11:39:33Z",
       "skipped": [
         "API real de ElevenLabs (requiere ELEVENLABS_API_KEY y voice_id)"
-      ]
+      ],
+      "license": "Servicio comercial de terceros: términos del proveedor; el cliente es código propio (requests, Apache-2.0)",
+      "license_verified": false,
+      "license_source": "sin clave ni cuenta: términos no evaluados"
     },
     "edge-tts": {
       "role": "Voz de respaldo (ya usada en el repo)",
       "decision": "adopt-fallback",
       "status": "verified",
       "notes": "El nombre del contexto SSL cambió (SSL_CTX en 7.4.2; el script del episodio 002 usa _SSL_CTX y fallaría con esta versión: aviso aparte).",
-      "last_failure": [
-        "síntesis real (red) con el perfil del narrador: QA de voz OK y ida y vuelta ASR con WER <= 0.25: proveedor=edge-tts dur=6.81 s LUFS=-19.93 dBTP=-1.5 QA=True WER=0.312 ('Los pingüinos empera a orbíven en la Antartía. Cuando llega al inviern')"
-      ],
-      "checked_at": "2026-12-21T11:07:02Z",
+      "checked_at": "2026-12-21T11:39:33Z",
       "evidence": [
         "engine/QA/evidence/edge-tts/narrador_meta.json",
         "engine/QA/evidence/edge-tts/narrador_spectrogram.png"
       ],
       "version": "7.4.2",
-      "license": "LGPL-3.0 (biblioteca; usa el servicio en línea de Edge, sin garantía de continuidad)"
+      "license": "LGPL-3.0-only AND MIT (metadatos del paquete); se usa como biblioteca instalada por pip, sin modificarla",
+      "license_verified": true,
+      "license_source": "metadatos del paquete instalado"
     },
     "audio-qa": {
       "role": "AUDIO_QA_ENGINE",
       "decision": "build",
       "status": "verified",
       "notes": "Análisis numérico real; sin escucha perceptiva.",
-      "last_failure": [
-        "controles negativos: recorte, silencio inicial, fase invertida, bucle con salto y ancho de banda bajo se detectan: recorte=detectado; silencio_inicial=detectado; fase_invertida=detectado; bucle_con_salto=detectado; bucle_sin_fundido=detectado; ancho_de_banda=NO detectado; demasiado_bajo=detectado"
-      ],
-      "checked_at": "2026-12-21T10:54:25Z",
+      "checked_at": "2026-12-21T11:38:29Z",
       "evidence": [
         "engine/QA/evidence/audio-qa/spectrogram_1khz.png"
       ]
@@ -374,17 +370,32 @@
     "opencv": {
       "role": "Visión clásica",
       "decision": "adopt",
-      "status": "selected"
+      "status": "installed",
+      "notes": "opencv-python-headless instalado en el venv del motor; aún sin usar (se prueba al construir el núcleo de Kernel).",
+      "checked_at": "2026-12-21T11:22:32Z",
+      "license": "Apache-2.0 (rueda opencv-python-headless 5.1.0.95; la rueda incluye FFmpeg bajo LGPL)",
+      "license_verified": true,
+      "license_source": "metadatos del paquete instalado"
     },
     "scikit-image": {
       "role": "Imagen",
       "decision": "adopt",
-      "status": "selected"
+      "status": "tested",
+      "notes": "Usado y verificado de hecho por visual-inspect (SSIM, bordes, CIELAB).",
+      "checked_at": "2026-12-21T11:22:32Z",
+      "license": "BSD-3-Clause (texto de LICENSE del paquete)",
+      "license_verified": true,
+      "license_source": "metadatos del paquete instalado"
     },
     "scipy": {
       "role": "Ciencia numérica",
       "decision": "adopt",
-      "status": "selected"
+      "status": "tested",
+      "notes": "Usado y verificado de hecho por AUDIO_QA, SFX, música, métricas visuales.",
+      "checked_at": "2026-12-21T11:22:32Z",
+      "license": "BSD-3-Clause (texto de LICENSE del paquete)",
+      "license_verified": true,
+      "license_source": "metadatos del paquete instalado"
     },
     "lightning": {
       "role": "Bucles de entrenamiento",
@@ -485,20 +496,24 @@
       "decision": "adopt",
       "status": "installed",
       "version": "6.1.1",
-      "notes": "Del sistema."
+      "notes": "Del sistema.",
+      "license": "GPL (la compilación de Ubuntu usa --enable-gpl); se invoca solo como proceso externo, sin enlazar ni redistribuir",
+      "license_verified": true,
+      "license_source": "ffmpeg -version (flags de compilación)",
+      "checked_at": "2026-12-21T11:22:32Z"
     },
     "xvfb-mesa": {
       "role": "Pantalla virtual + OpenGL por software",
       "decision": "adopt",
       "status": "tested",
       "notes": "Requiere en apt: libegl1 libegl-mesa0 libopengl0 (Blender aborta sin libEGL), mesa-vulkan-drivers libvulkan1 (Forward+).",
-      "checked_at": "2026-12-21T10:53:12Z"
+      "checked_at": "2026-12-21T11:22:32Z",
+      "license": "X11/MIT (Xvfb) y MIT (Mesa); paquetes de apt, uso como procesos del sistema",
+      "license_verified": true,
+      "license_source": "/usr/share/doc/xvfb/copyright"
     },
     "sfx-procedural": {
-      "last_failure": [
-        "catálogo de 13 SFX/ambientes: determinista, cumple su perfil, espectros coherentes y bucles continuos: 13 efectos; fallan=[('rain_loop', ['lufs'])]; determinista=True; espectros coherentes=True (explosión 212.3 Hz < moneda 2334.4 Hz)"
-      ],
-      "checked_at": "2026-12-21T10:54:25Z",
+      "checked_at": "2026-12-21T11:38:29Z",
       "status": "verified",
       "evidence": [
         "engine/QA/evidence/sfx-procedural/catalog_report.json",
@@ -511,16 +526,13 @@
     "voice-profiles": {
       "status": "verified",
       "evidence": [],
-      "checked_at": "2026-12-21T11:06:58Z",
+      "checked_at": "2026-12-21T11:39:30Z",
       "role": "Perfiles de voz persistentes (JSON + esquema)",
       "decision": "build",
       "license": "propia"
     },
     "godot-audio": {
-      "last_failure": [
-        "plantilla de audio: 5 pruebas GdUnit4 (buses, envíos, limitador, sidechain, API) + ducking medido grabando con Movie Maker: GdUnit4 5 pruebas ok=True; nivel de la música al hablar la voz: con sidechain -27.6 dB, sin sidechain +3.7 dB; moneda a los 5.977 s (esperado 6.0)"
-      ],
-      "checked_at": "2026-12-21T10:54:36Z",
+      "checked_at": "2026-12-21T11:39:39Z",
       "status": "verified",
       "evidence": [],
       "role": "Plantilla de buses de audio + ducking por sidechain + gestor",
@@ -554,11 +566,8 @@
       "checked_at": "2026-12-21T10:53:12Z"
     },
     "music-procedural": {
-      "last_failure": [
-        "música procedural: 5 estilos cumplen el perfil music; determinista; en escala y en tempo (con controles negativos); bucle sin costura: 5 estilos; fallan=[]; determinista=True; control tonal: en-escala 0.25 (< 0.65) y ritmo 8.880000114440918 (< 2.0) detectados=False; bucle: error de costura -62.8 dB (< -40) frente a -22.4 dB sin plegar (> -30) -> True"
-      ],
-      "checked_at": "2026-12-21T11:06:57Z",
-      "status": "tested",
+      "checked_at": "2026-12-21T11:39:30Z",
+      "status": "verified",
       "evidence": [
         "engine/QA/evidence/music-procedural/music_report.json",
         "engine/QA/evidence/music-procedural/music_spectrograms.jpg"
@@ -569,10 +578,7 @@
       "notes": "5 estilos (adventure, calm, tension, battle, chiptune): progresión de acordes, bajo, arpegio, melodía y batería sintetizadas; determinista por semilla; bucle sin costura (cola plegada sobre el inicio: error −62.8 dB vs −22.4 dB sin plegar). Verificado con AUDIO_QA (perfil music), pertenencia a la escala, periodicidad en el tempo y controles negativos. NO se evaluó la escucha: la calidad musical percibida la juzga una persona."
     },
     "visual-inspect": {
-      "last_failure": [
-        "vistas múltiples (siluetas ortogonales, arcilla, normales): espejo izquierda/derecha, IoU/SSIM/bordes con controles negativos: EXCEPCIÓN: AttributeError: 'numpy.ndarray' object has no attribute 'read'"
-      ],
-      "checked_at": "2026-12-21T11:14:21Z",
+      "checked_at": "2026-12-21T11:38:16Z",
       "status": "verified",
       "evidence": [
         "engine/QA/evidence/visual-inspect/diff_example.jpg",
@@ -586,11 +592,11 @@
       "notes": "Cámara ortogonal: izquierda = espejo exacto de derecha (IoU 0.989 en el personaje demo); frente≠lado (0.50) como control. Métricas validadas con señales conocidas (idéntica, desplazada, teñida). Una métrica no sustituye mirar la hoja de vistas; foreground_mask espera fondo uniforme."
     },
     "performance-engine": {
-      "status": "tested",
+      "status": "verified",
       "evidence": [
         "engine/QA/evidence/performance-engine/profiles.json"
       ],
-      "checked_at": "2026-12-21T11:14:12Z",
+      "checked_at": "2026-12-21T11:40:45Z",
       "role": "Rendimiento: ms/cuadro, draw calls, primitivas, memoria por perfil LOW/MEDIUM/HIGH/CINEMATIC; presupuestos",
       "decision": "adopt",
       "license": "código propio sobre Godot (MIT)",
@@ -602,7 +608,7 @@
         "engine/QA/evidence/rojo-lune/place_tree.json",
         "engine/QA/evidence/rojo-lune/verify_report.json"
       ],
-      "checked_at": "2026-12-21T11:18:01Z"
+      "checked_at": "2026-12-21T11:40:45Z"
     },
     "stylua": {
       "role": "Formateador Luau",
@@ -623,6 +629,13 @@
       "checked_at": "2026-12-21T11:18:13Z",
       "status": "verified",
       "verified_by": "check rojo-lune (QA_REPORT.md)"
+    },
+    "numpy": {
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "license_verified": true,
+      "license_source": "metadatos del paquete instalado",
+      "status": "tested",
+      "checked_at": "2026-12-21T11:22:32Z"
     }
   }
 }
