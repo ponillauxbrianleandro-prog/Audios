@@ -1,0 +1,434 @@
+{
+  "schema_version": 1,
+  "generated_by": "engine/bin/engine",
+  "updated_at": "2026-12-21T10:36:42Z",
+  "status_legend": [
+    "rejected",
+    "deferred",
+    "blocked",
+    "selected",
+    "installed",
+    "integrated",
+    "tested",
+    "verified"
+  ],
+  "rule": "Nada pasa a 'verified' sin salida real inspeccionada y evidencia en engine/QA/evidence/.",
+  "tools": {
+    "godot": {
+      "role": "Motor principal (juego, render, Movie Maker, export)",
+      "decision": "adopt",
+      "status": "verified",
+      "version": "4.8-stable",
+      "license": "MIT",
+      "license_verified": false,
+      "source": "https://downloads.godotengine.org/?version=4.8&flavor=stable&slug=linux.x86_64.zip&platform=linux.64",
+      "sha256": "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893",
+      "notes": "Sin SHA oficial accesible (SUMS 403): pin por primera descarga HTTPS oficial (TOFU). Render por software: xvfb + opengl3 (llvmpipe).",
+      "last_failure": [
+        "render por software: captura con luz y color: {'size': [640, 360], 'unique_colors': 17, 'mean': [27.5, 31.7, 46.0], 'std': 14.44}",
+        "Movie Maker: 1 s a 30 fps, 30 fotogramas, con movimiento: mp4 fotogramas=30, diferencia primer/último=0.0016"
+      ],
+      "checked_at": "2026-12-21T10:23:39Z",
+      "evidence": [
+        "engine/QA/evidence/godot/smoke_movie.capture.json",
+        "engine/QA/evidence/godot/smoke_movie_sheet.jpg",
+        "engine/QA/evidence/godot/smoke_shot.png"
+      ]
+    },
+    "godot-export-templates": {
+      "role": "Plantillas de exportación 4.8",
+      "decision": "adopt",
+      "status": "selected",
+      "notes": "Descarga pesada (~1 GB), pendiente."
+    },
+    "godot-mcp-fulviuus": {
+      "role": "MCP de Godot (principal elegido)",
+      "decision": "adopt-optional",
+      "status": "verified",
+      "license": "MIT",
+      "license_verified": true,
+      "source": "https://github.com/Fulviuus/godot-mcp",
+      "version": "2.0.2",
+      "notes": "MIT + NOTICE (código vendored de tugcantopaloglu/godot-mcp, MIT, que extiende Coding-Solo/godot-mcp, MIT). Apunta a Godot 4.7: probar con 4.8. GODOT_MCP_ADVANCED=0 deja 28 herramientas.",
+      "evidence": [
+        "engine/QA/evidence/godot-mcp-fulviuus/mcp_godot_transcript.json",
+        "engine/QA/evidence/godot-mcp-fulviuus/mcp_screenshot.png"
+      ],
+      "checked_at": "2026-12-21T10:24:03Z"
+    },
+    "godot-mcp-orebron": {
+      "role": "MCP de Godot (candidato inicial)",
+      "decision": "reject",
+      "status": "rejected",
+      "license": "NONE",
+      "license_verified": true,
+      "notes": "El módulo (commit ff65bf18f128, 2026-12-10) no trae LICENSE ni la menciona en el README: todos los derechos reservados. No se integra ni redistribuye."
+    },
+    "godot-mcp-sods2": {
+      "role": "MCP de Godot (alternativa)",
+      "decision": "compare-only",
+      "status": "deferred",
+      "license": "MIT",
+      "license_verified": true,
+      "notes": "84 herramientas, Node, integración con editor en vivo. Comparado por README."
+    },
+    "godot-mcp-slangwald": {
+      "role": "MCP de Godot (alternativa)",
+      "decision": "compare-only",
+      "status": "deferred",
+      "license": "MIT",
+      "license_verified": true,
+      "notes": "Python, apunta a Godot 4.6, editor+juego por TCP. Comparado por README."
+    },
+    "gdunit4": {
+      "role": "Pruebas automatizadas de Godot",
+      "decision": "adopt",
+      "status": "verified",
+      "version": "7.0.0",
+      "license": "MIT",
+      "license_verified": true,
+      "source": "https://github.com/godot-gdunit-labs/gdUnit4",
+      "notes": "v7.0.0 (master) declara Godot 4.7, 4.7.1 y 4.8.dev7; probar con 4.8-stable.",
+      "evidence": [
+        "engine/QA/evidence/gdunit4/results_negative_control.xml",
+        "engine/QA/evidence/gdunit4/results_ok.xml"
+      ],
+      "checked_at": "2026-12-21T10:23:52Z"
+    },
+    "blender": {
+      "role": "Producción 3D headless",
+      "decision": "adopt",
+      "status": "verified",
+      "version": "4.5.18 LTS",
+      "license": "GPL-2.0-or-later (herramienta, proceso aparte)",
+      "license_verified": false,
+      "source": "https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz",
+      "sha256": "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad",
+      "notes": "SHA-256 verificado contra blender.org.",
+      "last_failure": [
+        "GLB validado con Trimesh (estanco, normales, UV, escala, presupuesto) + control negativo: tris=4504 cuerpos=36 estancos=1.00 uv=True huesos=18 walk=1.0417s; control negativo detectado=False"
+      ],
+      "checked_at": "2026-12-21T10:32:17Z",
+      "evidence": [
+        "engine/QA/evidence/blender/glb_report.json",
+        "engine/QA/evidence/blender/hero.glb",
+        "engine/QA/evidence/blender/views_sheet.jpg"
+      ]
+    },
+    "blender-mcp-tamerkarakan": {
+      "role": "MCP de Blender (candidato)",
+      "decision": "reject",
+      "status": "rejected",
+      "license": "NONE",
+      "license_verified": true,
+      "notes": "README: 'No formal release license has been selected yet.' Experimental, v0.1.0. No se integra ni redistribuye; la capa Python headless propia es la vía principal."
+    },
+    "blender-mcp-ahujasid": {
+      "role": "MCP de Blender (alternativa)",
+      "decision": "optional-user",
+      "status": "deferred",
+      "license": "GPL (archivo LICENSE de 674 líneas)",
+      "license_verified": true,
+      "notes": "Copyleft: solo como herramienta aparte; no se vendoriza."
+    },
+    "ucupaint": {
+      "role": "Pintura por capas en Blender",
+      "decision": "adopt",
+      "status": "verified",
+      "version": "3.0.2",
+      "license": "GPL-3.0-or-later",
+      "license_verified": true,
+      "source": "https://extensions.blender.org/add-ons/ucupaint/",
+      "notes": "Blender >= 4.2.0, sin máximo. Se usa como proceso/add-on aparte.",
+      "evidence": [
+        "engine/QA/evidence/ucupaint/bake_sheet.jpg"
+      ],
+      "checked_at": "2026-12-21T10:35:50Z"
+    },
+    "material-maker": {
+      "role": "Materiales procedurales (Godot)",
+      "decision": "attempt",
+      "status": "selected",
+      "notes": "Intentar CLI headless bajo xvfb; si no corre sin GPU, generador procedural propio."
+    },
+    "trimesh": {
+      "role": "Validación de mallas",
+      "decision": "adopt",
+      "status": "verified",
+      "license": "MIT",
+      "evidence": [],
+      "checked_at": "2026-12-21T10:36:40Z"
+    },
+    "retopo": {
+      "role": "Retopología (Instant Meshes vs Quadriflow)",
+      "decision": "choose-one",
+      "status": "verified",
+      "notes": "Se elige uno por prueba.",
+      "evidence": [],
+      "checked_at": "2026-12-21T10:36:42Z"
+    },
+    "cad": {
+      "role": "CAD paramétrico (build123d o CadQuery)",
+      "decision": "choose-one",
+      "status": "verified",
+      "notes": "Una sola herramienta; depende de rueda OCP en Python 3.13.",
+      "evidence": [],
+      "checked_at": "2026-12-21T10:36:41Z"
+    },
+    "openscad": {
+      "role": "CSG por script",
+      "decision": "optional",
+      "status": "deferred"
+    },
+    "sverchok": {
+      "role": "Nodos procedurales en Blender",
+      "decision": "defer",
+      "status": "deferred",
+      "notes": "Sin valor en headless."
+    },
+    "tripo-sr": {
+      "role": "Imagen a 3D",
+      "decision": "reject",
+      "status": "rejected",
+      "notes": "Generativo y sin GPU; contradice la regla de arte sin IA generativa."
+    },
+    "hunyuan3d-2.1": {
+      "role": "Imagen a 3D",
+      "decision": "reject",
+      "status": "rejected",
+      "notes": "Generativo, requiere GPU; licencia Tencent Community con restricciones territoriales."
+    },
+    "stable-fast-3d": {
+      "role": "Imagen a 3D",
+      "decision": "reject",
+      "status": "rejected",
+      "notes": "Generativo; pesos con licencia comunitaria de Stability."
+    },
+    "crm": {
+      "role": "Imagen a 3D",
+      "decision": "reject",
+      "status": "rejected"
+    },
+    "zero123plus": {
+      "role": "Multivista generativa",
+      "decision": "reject",
+      "status": "rejected"
+    },
+    "limboai": {
+      "role": "Árboles de comportamiento / máquinas de estado",
+      "decision": "evaluate",
+      "status": "selected"
+    },
+    "dialogue-manager": {
+      "role": "Diálogo ramificado",
+      "decision": "evaluate",
+      "status": "selected"
+    },
+    "ldtk": {
+      "role": "Niveles (LDtk)",
+      "decision": "evaluate",
+      "status": "selected"
+    },
+    "tiled": {
+      "role": "Niveles (Tiled)",
+      "decision": "evaluate",
+      "status": "selected"
+    },
+    "pixelorama": {
+      "role": "Editor de pixel-art (Godot)",
+      "decision": "evaluate",
+      "status": "selected"
+    },
+    "libresprite": {
+      "role": "Editor de pixel-art",
+      "decision": "evaluate",
+      "status": "selected"
+    },
+    "aseprite": {
+      "role": "Editor de pixel-art",
+      "decision": "reject",
+      "status": "rejected",
+      "notes": "EULA: binarios no redistribuibles; se usa Pixelorama/LibreSprite o el pintor propio de Kernel."
+    },
+    "krita": {
+      "role": "Ilustración",
+      "decision": "defer",
+      "status": "deferred",
+      "notes": "Sin API de trazos automatizable; el motor de pinceles propio de Kernel cubre el caso."
+    },
+    "elevenlabs": {
+      "role": "Voces originales (proveedor elegido)",
+      "decision": "adopt",
+      "status": "selected",
+      "notes": "Requiere API key del usuario: sin clave = no verificado."
+    },
+    "edge-tts": {
+      "role": "Voz de respaldo (ya usada en el repo)",
+      "decision": "adopt-fallback",
+      "status": "selected",
+      "notes": "es-PY-MarioNeural en episodio-002; requiere internet."
+    },
+    "audio-qa": {
+      "role": "AUDIO_QA_ENGINE",
+      "decision": "build",
+      "status": "selected",
+      "notes": "Análisis numérico real; sin escucha perceptiva."
+    },
+    "ace-step-1.5": {
+      "role": "Música original",
+      "decision": "audit",
+      "status": "selected",
+      "notes": "Verificar licencia de pesos, tamaño y viabilidad en CPU."
+    },
+    "stable-audio-open-small": {
+      "role": "SFX/ambiente",
+      "decision": "audit",
+      "status": "selected",
+      "notes": "Pesos con licencia comunitaria y acceso restringido en HF."
+    },
+    "rojo": {
+      "role": "Roblox: proyecto de archivos a .rbxl",
+      "decision": "adopt",
+      "status": "installed",
+      "version": "7.8.1",
+      "license": "MPL-2.0",
+      "license_verified": false,
+      "notes": "cargo install --locked rojo"
+    },
+    "lune": {
+      "role": "Runtime Luau independiente",
+      "decision": "adopt",
+      "status": "selected",
+      "notes": "cargo install --locked lune (compilando)."
+    },
+    "pytorch": {
+      "role": "Entrenamiento CPU",
+      "decision": "adopt-optional",
+      "status": "selected",
+      "version": "2.16.0+cpu",
+      "license": "BSD-3-Clause"
+    },
+    "opencv": {
+      "role": "Visión clásica",
+      "decision": "adopt",
+      "status": "selected"
+    },
+    "scikit-image": {
+      "role": "Imagen",
+      "decision": "adopt",
+      "status": "selected"
+    },
+    "scipy": {
+      "role": "Ciencia numérica",
+      "decision": "adopt",
+      "status": "selected"
+    },
+    "lightning": {
+      "role": "Bucles de entrenamiento",
+      "decision": "reject",
+      "status": "rejected",
+      "notes": "Entrenador propio: menos dependencias, portable a Android."
+    },
+    "accelerate": {
+      "role": "Entrenamiento distribuido",
+      "decision": "reject",
+      "status": "rejected",
+      "notes": "Innecesario en CPU; entrenador propio."
+    },
+    "mlflow": {
+      "role": "Seguimiento de experimentos",
+      "decision": "optional-export",
+      "status": "deferred",
+      "notes": "Tracker propio liviano (JSONL+SQLite) con exportador MLflow."
+    },
+    "aim": {
+      "role": "Seguimiento visual",
+      "decision": "defer",
+      "status": "deferred"
+    },
+    "dvc": {
+      "role": "Versionado de datos",
+      "decision": "defer",
+      "status": "deferred",
+      "notes": "Manifiestos hash propios."
+    },
+    "fiftyone": {
+      "role": "Inspección de datasets",
+      "decision": "defer",
+      "status": "deferred"
+    },
+    "cvat": {
+      "role": "Anotación",
+      "decision": "defer",
+      "status": "deferred",
+      "notes": "Requiere daemon de Docker (no disponible)."
+    },
+    "nerfstudio": {
+      "role": "Reconstrucción neuronal",
+      "decision": "defer",
+      "status": "deferred",
+      "notes": "CUDA."
+    },
+    "colmap": {
+      "role": "SfM/MVS",
+      "decision": "defer",
+      "status": "deferred",
+      "notes": "Denso requiere CUDA."
+    },
+    "open3d": {
+      "role": "Geometría 3D",
+      "decision": "defer",
+      "status": "deferred"
+    },
+    "paddleocr": {
+      "role": "OCR",
+      "decision": "defer",
+      "status": "deferred"
+    },
+    "dinov2": {
+      "role": "Profesor visual opcional",
+      "decision": "optional",
+      "status": "deferred",
+      "notes": "Descarga bajo demanda tras verificar licencia de pesos."
+    },
+    "open-clip": {
+      "role": "Imagen-texto opcional",
+      "decision": "optional",
+      "status": "deferred"
+    },
+    "sam2": {
+      "role": "Segmentación opcional",
+      "decision": "optional",
+      "status": "deferred"
+    },
+    "grounding-dino": {
+      "role": "Detección por texto",
+      "decision": "defer",
+      "status": "deferred"
+    },
+    "florence-2": {
+      "role": "Visión-lenguaje",
+      "decision": "defer",
+      "status": "deferred"
+    },
+    "llama-cpp": {
+      "role": "LLM local opcional",
+      "decision": "optional",
+      "status": "deferred",
+      "notes": "Sin modelo por defecto."
+    },
+    "ffmpeg": {
+      "role": "Video/audio",
+      "decision": "adopt",
+      "status": "installed",
+      "version": "6.1.1",
+      "notes": "Del sistema."
+    },
+    "xvfb-mesa": {
+      "role": "Pantalla virtual + OpenGL por software",
+      "decision": "adopt",
+      "status": "tested",
+      "notes": "xvfb + Mesa llvmpipe 25.2.8: render de Godot verificado."
+    }
+  }
+}

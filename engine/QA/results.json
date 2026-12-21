@@ -1,0 +1,92 @@
+{
+ "rows": {
+  "blender::versión 4.5 LTS": {
+   "tool": "blender",
+   "check": "versión 4.5 LTS",
+   "ok": true,
+   "note": "Blender 4.5.18 LTS",
+   "seconds": 0.1,
+   "mode": "full",
+   "evidence": [],
+   "at": "2026-12-21 10:32:17Z"
+  },
+  "blender::script headless: personaje modular + clip 'walk' + GLB; un script con error se detecta": {
+   "tool": "blender",
+   "check": "script headless: personaje modular + clip 'walk' + GLB; un script con error se detecta",
+   "ok": true,
+   "note": "construido=True (1.15 s); control negativo detectado=True",
+   "seconds": 1.5,
+   "mode": "full",
+   "evidence": [],
+   "at": "2026-12-21 10:32:17Z"
+  },
+  "blender::GLB validado con Trimesh (estanco, normales, UV, escala, presupuesto) + control negativo": {
+   "tool": "blender",
+   "check": "GLB validado con Trimesh (estanco, normales, UV, escala, presupuesto) + control negativo",
+   "ok": true,
+   "note": "tris=4504 cuerpos=36 estancos=1.00 uv=True huesos=18 walk=1.0417s; controles negativos (caja abierta, caja invertida) detectados=True",
+   "seconds": 0.4,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/blender/glb_report.json",
+    "engine/QA/evidence/blender/hero.glb"
+   ],
+   "at": "2026-12-21 10:32:17Z"
+  },
+  "blender::Godot importa el GLB (18 huesos, animación, medidas iguales) y la animación deforma la malla": {
+   "tool": "blender",
+   "check": "Godot importa el GLB (18 huesos, animación, medidas iguales) y la animación deforma la malla",
+   "ok": true,
+   "note": "huesos=18 walk=1.04166662693024 medidas_iguales=True píxeles que cambian con la animación=0.0317 (misma pose=0.00000) cobertura del personaje=0.998",
+   "seconds": 2.5,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/blender/views_sheet.jpg"
+   ],
+   "at": "2026-12-21 10:32:17Z"
+  },
+  "ucupaint::instalado (versión fijada), capas + máscara + horneado headless con UI virtual; control negativo sin máscara": {
+   "tool": "ucupaint",
+   "check": "instalado (versión fijada), capas + máscara + horneado headless con UI virtual; control negativo sin máscara",
+   "ok": true,
+   "note": "instalada 3.0.2=True; rojo/verde con máscara=(0.2344, 0.7635) (círculo esperado 0.235); sin máscara=(0.0, 1.0)",
+   "seconds": 5.7,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/ucupaint/bake_sheet.jpg"
+   ],
+   "at": "2026-12-21 10:35:50Z"
+  },
+  "trimesh::malla analítica: volumen, estanqueidad, escala y exportación GLB/STL ida y vuelta": {
+   "tool": "trimesh",
+   "check": "malla analítica: volumen, estanqueidad, escala y exportación GLB/STL ida y vuelta",
+   "ok": true,
+   "note": "trimesh 5.2.5: volumen esfera error relativo 0.0022 (<1 %), estanca=True, STL ida y vuelta",
+   "seconds": 0.4,
+   "mode": "full",
+   "evidence": [],
+   "at": "2026-12-21 10:36:42Z"
+  },
+  "cad::build123d: pieza paramétrica con volumen analítico exacto + STL estanco + STEP": {
+   "tool": "cad",
+   "check": "build123d: pieza paramétrica con volumen analítico exacto + STL estanco + STEP",
+   "ok": true,
+   "note": "volumen CAD=7664.071 analítico=7664.071 (err 1.2e-16); STL err 9.7e-06, estanco=True",
+   "seconds": 0.8,
+   "mode": "full",
+   "evidence": [],
+   "at": "2026-12-21 10:36:42Z"
+  },
+  "retopo::Quadriflow (Blender): elipsoide de 3072 caras -> ~400 cuadriláteros estancos con el volumen conservado": {
+   "tool": "retopo",
+   "check": "Quadriflow (Blender): elipsoide de 3072 caras -> ~400 cuadriláteros estancos con el volumen conservado",
+   "ok": true,
+   "note": "caras 3072 -> 337 (cuadriláteros 337, tris 0), no-manifold=0, Δvolumen=0.021",
+   "seconds": 0.7,
+   "mode": "full",
+   "evidence": [],
+   "at": "2026-12-21 10:36:42Z"
+  }
+ },
+ "updated": "2026-12-21 10:36:42Z"
+}

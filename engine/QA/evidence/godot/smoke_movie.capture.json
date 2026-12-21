@@ -1,0 +1,19 @@
+{
+  "video": "smoke_movie.mp4",
+  "godot": "4.8.stable.official.6b1d9928d",
+  "project": "/home/user/Audios/engine/project-templates/smoke",
+  "project_hash": "2aea4b08711fe2d1",
+  "scene": null,
+  "fps": 30,
+  "frames": 30,
+  "seconds": 1.0,
+  "size": [
+    640,
+    360
+  ],
+  "driver": "opengl3",
+  "user_args": [],
+  "audio_track": true,
+  "render_seconds": 0.53,
+  "created_at": "2026-12-21T10:23:39Z"
+}

@@ -1,1 +1,14 @@
 __pycache__/
+*.pyc
+.godot/
+.venv/
+node_modules/
+*.egg-info/
+dist/
+build/
+engine/cache/
+engine/logs/
+reports/
+.pytest_cache/
+.DS_Store
+engine/project-templates/**/addons/gdUnit4/

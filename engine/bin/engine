@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""engine: CLI único del motor Kernel (Godot, Blender, QA, audio, rendimiento).
+
+Uso rápido:  engine status | ensure | godot ... | blender ... | verify | inspect ... | audio-qa ... | perf ...
+Se re-ejecuta solo con el Python del venv del motor si existe (numpy/Pillow/trimesh disponibles).
+"""
+import os
+import sys
+
+_VENV = os.environ.get("KERNEL_ENGINE_HOME", "/opt/kernel-engine") + "/venv"
+if os.path.exists(_VENV + "/bin/python") and os.path.abspath(sys.prefix) != os.path.abspath(_VENV) \
+        and not os.environ.get("KENGINE_NO_REEXEC"):
+    os.execv(_VENV + "/bin/python", [_VENV + "/bin/python"] + sys.argv)
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "core"))
+
+import argparse  # noqa: E402
+import json  # noqa: E402
+import subprocess  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from kengine import env, manifest  # noqa: E402
+
+
+def out(obj):
+    print(json.dumps(obj, ensure_ascii=False, indent=2) if not isinstance(obj, str) else obj)
+
+
+def cmd_status(a):
+    from kengine import godot
+    info = {"home": str(env.HOME), "installed": env.HOME.exists()}
+    info["godot"] = godot.version() if env.GODOT.exists() else "NO INSTALADO"
+    if env.BLENDER.exists():
+        r = env.run([env.BLENDER, "--background", "--factory-startup", "--version"], timeout=60)
+        info["blender"] = r.stdout.splitlines()[0] if r.stdout else "?"
+    else:
+        info["blender"] = "NO INSTALADO"
+    for b in ("rojo", "lune", "godot-mcp"):
+        info[b] = env.which(b) or "no"
+    info["venv"] = (env.VENV / "bin" / "python").exists()
+    info["tools_by_status"] = {k: len(v) for k, v in manifest.summary().items()}
+    out(info)
+
+
+def cmd_ensure(a):
+    lock = env.ENGINE / "versions.lock.json"
+    state = env.HOME / "installed.json"
+    import hashlib
+    want = hashlib.sha256(lock.read_bytes()).hexdigest()[:16] if lock.exists() else None
+    if state.exists() and want and json.loads(state.read_text()).get("lock_hash") == want:
+        return
+    boot = env.ENGINE / "bootstrap.sh"
+    if not boot.exists():
+        print("engine: falta engine/bootstrap.sh", file=sys.stderr)
+        return 1
+    if a.background:
+        log = env.HOME / "logs" / "bootstrap.log"
+        log.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.Popen(["nohup", "bash", str(boot)], stdout=open(log, "ab"), stderr=subprocess.STDOUT, start_new_session=True)
+        print(f"engine: instalación iniciada en segundo plano (log: {log}). Usá 'engine status' para ver el avance.")
+        return 0
+    return subprocess.call(["bash", str(boot)])
+
+
+def cmd_godot(a):
+    from kengine import godot
+    if a.action == "version":
+        out(godot.version())
+    elif a.action == "import":
+        ok, log = godot.import_project(a.project)
+        out({"ok": ok, "log": log[-1500:]})
+    elif a.action == "check":
+        ok, log = godot.check_script(a.project, a.arg)
+        out({"ok": ok, "log": log})
+    elif a.action == "shot":
+        out(godot.shot(a.project, a.arg, scene=a.scene, size=a.size, frames=a.frames, user_args=a.user))
+    elif a.action == "movie":
+        out(godot.movie(a.project, a.arg, seconds=a.seconds, fps=a.fps, scene=a.scene, size=a.size, user_args=a.user))
+    elif a.action == "test":
+        out(godot.run_tests(a.project, a.arg or "res://test", render=a.render))
+    elif a.action == "export":
+        out(godot.export(a.project, a.arg, a.dest))
+    return 0
+
+
+def cmd_blender(a):
+    from kengine import blender
+    if a.action == "version":
+        out(blender.version())
+    else:
+        r = blender.run_script(a.script, a.args, blend=a.blend, timeout=a.timeout)
+        out({"ok": r["ok"], "log": r["log"][-3000:]})
+        return 0 if r["ok"] else 1
+
+
+def cmd_verify(a):
+    from kengine import verify
+    res = verify.run(quick=a.quick, only=a.only)
+    out(res["summary"])
+    return 0 if res["failed"] == 0 else 1
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="engine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    sp.add_parser("status").set_defaults(fn=cmd_status)
+    p = sp.add_parser("ensure", help="Comprueba la instalación; si falta, ejecuta bootstrap.sh")
+    p.add_argument("--background", action="store_true")
+    p.set_defaults(fn=cmd_ensure)
+    g = sp.add_parser("godot", help="version|import|check|shot|movie|test|export")
+    g.add_argument("action", choices=["version", "import", "check", "shot", "movie", "test", "export"])
+    g.add_argument("project", nargs="?")
+    g.add_argument("arg", nargs="?", help="check: script res://; shot/movie: salida; test: ruta de tests; export: preset")
+    g.add_argument("dest", nargs="?", help="export: archivo de salida")
+    g.add_argument("--scene")
+    g.add_argument("--size", help="p. ej. 1280x720")
+    g.add_argument("--frames", type=int, default=8)
+    g.add_argument("--seconds", type=float, default=2.0)
+    g.add_argument("--fps", type=int, default=30)
+    g.add_argument("--render", action="store_true", help="test: con pantalla virtual y OpenGL")
+    g.add_argument("--user", nargs="*", default=[], help="argumentos para el juego (después de --)")
+    g.set_defaults(fn=cmd_godot)
+    b = sp.add_parser("blender", help="version|run")
+    b.add_argument("action", choices=["version", "run"])
+    b.add_argument("script", nargs="?")
+    b.add_argument("args", nargs="*")
+    b.add_argument("--blend")
+    b.add_argument("--timeout", type=int, default=900)
+    b.set_defaults(fn=cmd_blender)
+    v = sp.add_parser("verify", help="Ejecuta las comprobaciones y actualiza TOOL_MANIFEST.json")
+    v.add_argument("--quick", action="store_true")
+    v.add_argument("--only", nargs="*")
+    v.set_defaults(fn=cmd_verify)
+    argv = sys.argv[1:]
+    user = []
+    if "--" in argv:  # todo lo que sigue a un '--' literal va al juego/escena (p. ej. --model=... --yaw=30)
+        i = argv.index("--")
+        argv, user = argv[:i], argv[i + 1:]
+    a = ap.parse_args(argv)
+    if user:
+        a.user = list(a.user or []) + user
+    sys.exit(a.fn(a) or 0)
+
+
+if __name__ == "__main__":
+    main()

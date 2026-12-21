@@ -1,0 +1,53 @@
+{
+ "file": "hero.glb",
+ "bytes": 263000,
+ "generator": "Khronos glTF Blender I/O v4.5.51",
+ "nodes": 20,
+ "meshes": 1,
+ "materials": [
+  "Hero_cloth",
+  "Hero_metal",
+  "Hero_accent",
+  "Hero_armor",
+  "Hero_skin",
+  "Hero_glow"
+ ],
+ "skins": [
+  {
+   "joints": 18
+  }
+ ],
+ "animations": [
+  {
+   "name": "walk",
+   "duration": 1.0417,
+   "channels": 54
+  }
+ ],
+ "triangles": 4504,
+ "vertices": 2324,
+ "bodies": 36,
+ "watertight_bodies": 36,
+ "watertight_fraction": 1.0,
+ "degenerate_faces": 0,
+ "winding_consistent": true,
+ "inverted_bodies": 0,
+ "uv_all": true,
+ "extents": [
+  0.782,
+  1.325,
+  0.479
+ ],
+ "height_m": 1.325,
+ "checks": {
+  "carga": true,
+  "tiene_malla": true,
+  "escala_plausible": true,
+  "uv_en_todas_las_mallas": true,
+  "sin_caras_degeneradas": true,
+  "normales_consistentes": true,
+  "estanqueidad": true,
+  "presupuesto_triangulos": true
+ },
+ "ok": true
+}
