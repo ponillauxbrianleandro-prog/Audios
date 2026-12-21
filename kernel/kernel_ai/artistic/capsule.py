@@ -203,7 +203,7 @@ def _pixel_from(descs):
     cell = int(np.median([p["cell_size"] or 1 for p in P]))
     w = descs[0]["image"]["width"]
     grid_w = int(np.clip(round(w / max(1, cell)), 16, 192))
-    return {"is_pixel": True, "cell": cell, "grid_w": grid_w, "n_colors": int(np.median([p["n_colors"] or 16 for p in P])),
+    return {"is_pixel": True, "cell": cell, "grid_w": grid_w, "n_colors": int(np.median([p.get("n_colors_98") or p["n_colors"] or 16 for p in P])),
             "dithering": _avg([p.get("dithering") for p in P], 0.0), "antialiasing": _avg([p.get("antialiasing") for p in P], 0.0)}
 
 

@@ -38,8 +38,8 @@ def orientation_field(L, sigma_grad=1.0, sigma_int=4.0):
     return theta, coh, np.sqrt(np.maximum(tr, 0))
 
 
-def analyze(rgb, mask=None):
-    img, L, m = _prep(rgb, mask)
+def analyze(rgb, mask=None, side=320):
+    img, L, m = _prep(rgb, mask, side)
     h, w = L.shape
     inner = ndi.binary_erosion(m, iterations=2) if m.sum() > 200 else m
     theta, coh, energy = orientation_field(L)

@@ -16,6 +16,7 @@ DEFAULT_PALETTE = {
     "accent": "#d9553f", "leaf": "#4f9d4a", "leaf_dark": "#2f6f3a", "stone": "#9aa0a6", "sky": "#9fd4f2",
     "grass": "#6bb552", "earth": "#8b6a47", "water": "#4aa3d8", "fur": "#e08a3c", "fur_light": "#f7e3c4", "dark": "#2b2a33",
     "gold": "#f3c93e", "gem": "#4de0d0",
+    "cape": "#e8b43c", "hat": "#3f7fcf", "pants": "#3f7fcf", "blade": "#c9d3dc",      # roles propios para poder recolorear sin tocar el resto
 }
 
 
@@ -84,7 +85,7 @@ def humanoid(p=None, palette=None, seed=0):
     if q["cape"]:
         sc.add("cape", {"type": "poly", "pts": [(cx - tw * 0.55, torso_top + 0.02), (cx + tw * 0.55, torso_top + 0.02),
                                                  (cx + tw * 1.2, hip_y + leg_h * 0.7), (cx - tw * 1.2, hip_y + leg_h * 0.7)], "round": 0.015},
-               "cloth_b", z=-20, inflate=0.05, group="cape")
+               "cape", z=-20, inflate=0.05, group="cape")
     # pelo trasero largo
     if q["hair"] == "long":
         for sgn in (-1, 1):
@@ -193,9 +194,9 @@ def _hair(sc, c, rx, ry, q, hip_y, torso_top, torso_h):
 
 def _hat(sc, c, rx, ry, kind):
     if kind == "pointed":
-        sc.add("hat_brim", {"type": "ellipse", "c": (c[0], c[1] - ry * 0.62), "r": (rx * 1.55, ry * 0.2)}, "cloth_a", z=34, inflate=0.025, group="hat")
+        sc.add("hat_brim", {"type": "ellipse", "c": (c[0], c[1] - ry * 0.62), "r": (rx * 1.55, ry * 0.2)}, "hat", z=34, inflate=0.025, group="hat")
         sc.add("hat", {"type": "poly", "pts": [(c[0] - rx * 0.92, c[1] - ry * 0.62), (c[0] + rx * 0.92, c[1] - ry * 0.62), (c[0] + rx * 0.2, c[1] - ry * 2.0), (c[0] - rx * 0.1, c[1] - ry * 2.2)], "round": 0.01},
-               "cloth_a", z=35, inflate=0.04, group="hat")
+               "hat", z=35, inflate=0.04, group="hat")
         sc.add("hat_band", {"type": "rbox", "c": (c[0], c[1] - ry * 0.7), "size": (rx * 1.7, ry * 0.18), "round": 0.006}, "cloth_b", z=36, inflate=0.01, group="hat")
     elif kind == "helmet":
         sc.add("hat", {"type": "inter", "a": {"type": "ellipse", "c": (c[0], c[1] - ry * 0.1), "r": (rx * 1.18, ry * 1.18)},
@@ -207,8 +208,8 @@ def _hat(sc, c, rx, ry, kind):
         sc.add("gem_hat", {"type": "circle", "c": (c[0], c[1] - ry * 0.95), "r": rx * 0.12}, "accent", z=35, inflate=0.012, spec=0.8, group="hat")
     elif kind == "cap":
         sc.add("hat", {"type": "inter", "a": {"type": "ellipse", "c": (c[0], c[1] - ry * 0.1), "r": (rx * 1.14, ry * 1.14)},
-                       "b": {"type": "rbox", "c": (c[0], c[1] - ry * 0.8), "size": (rx * 3, ry * 1.1), "round": 0.0}}, "cloth_a", z=34, inflate=0.04, group="hat")
-        sc.add("visor", {"type": "ellipse", "c": (c[0] + rx * 0.2, c[1] - ry * 0.12), "r": (rx * 0.75, ry * 0.16)}, "cloth_a", z=35, inflate=0.02, group="hat")
+                       "b": {"type": "rbox", "c": (c[0], c[1] - ry * 0.8), "size": (rx * 3, ry * 1.1), "round": 0.0}}, "hat", z=34, inflate=0.04, group="hat")
+        sc.add("visor", {"type": "ellipse", "c": (c[0] + rx * 0.2, c[1] - ry * 0.12), "r": (rx * 0.75, ry * 0.16)}, "hat", z=35, inflate=0.02, group="hat")
 
 
 def _held_item(sc, kind, hand, ang_deg, scale, z):
