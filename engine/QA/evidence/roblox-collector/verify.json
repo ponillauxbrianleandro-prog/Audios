@@ -1,0 +1,57 @@
+{
+ "ok": true,
+ "etapas": {
+  "build_rbxl": true,
+  "build_rbxlx": true,
+  "place": true,
+  "tests": true,
+  "format": true,
+  "lint": true
+ },
+ "tests": {
+  "passed": 80,
+  "failed": 0,
+  "failures": []
+ },
+ "lint": [
+  0,
+  0,
+  0
+ ],
+ "proyecto": {
+  "generador": "kernel_ai.game.rojo",
+  "arquetipo": "collector",
+  "spec": {
+   "archetype": "collector",
+   "codes": null,
+   "lang": "es",
+   "mechanics": {},
+   "name": "Jardín de Luz",
+   "palette": [
+    "#e0a85a",
+    "#3b2f55",
+    "#f6ecd0",
+    "#7ab8a0",
+    "#c0553a"
+   ],
+   "platform": "roblox",
+   "seed": 7,
+   "style_name": "demo",
+   "theme": "luz",
+   "tuning": {}
+  },
+  "archivos": 51,
+  "huellas_sha256": {
+   "default.project.json": "05ab89d80aab020d58cb97aa0ef9dfc276665107428a247c6bec1a248e3e861a",
+   "src/shared/Content.luau": "2fb9ac4b2c6127275210660fc7c56671849e707087afae2c0a1c7de835a34bad",
+   "src/shared/Theme.luau": "dc578b54a1da35072ef49d6edf2f199f4357ff4367ad285949117363d1daa846",
+   "src/shared/Strings.luau": "a78a64e6e17d8d74a1c997497836797093802b63a067588691de6be031ed75ca"
+  }
+ },
+ "comando": "engine/bin/engine roblox verify <proyecto exportado con kernel_ai.game.rojo.export_collector>",
+ "lo_que_NO_prueba": [
+  "jugar el lugar dentro de Roblox Studio (no existe en Linux)",
+  "cómo se ve (distribución, tipografía, colores): solo se verifica que la interfaz se arma sin errores",
+  "diversión ni retención con personas reales"
+ ]
+}
