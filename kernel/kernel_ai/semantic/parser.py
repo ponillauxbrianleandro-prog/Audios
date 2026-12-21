@@ -1,0 +1,278 @@
+"""Parser de pedidos en español/inglés → especificaciones de activos (AssetSpec) y entorno (EnvSpec). Reglas + léxico, determinista.
+Todo lo que no entiende queda en `unparsed` (nunca se inventa). Las referencias «imagen N» se resuelven contra el almacén de referencias."""
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import asdict, dataclass, field
+
+from . import lexicon as L
+
+
+def _norm(s: str) -> str:
+    return unicodedata.normalize("NFC", s.lower())
+
+
+def _strip_acc(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
+
+
+@dataclass
+class AssetSpec:
+    kind: str = "humanoid"                      # humanoid | creature | blob | prop
+    name: str = ""
+    role: str = "main"                           # main | secondary | enemy | npc | ally | boss | pet
+    params: dict = field(default_factory=dict)  # parámetros de los constructores (hair, outfit, held, species, kind…)
+    colors: dict = field(default_factory=dict)  # rol de paleta -> #hex (hair, skin, outfit, cape, hat, boots…)
+    refs: dict = field(default_factory=dict)    # {"style": seq, "palette": seq, "shape": seq}
+    count: int = 1
+    text: str = ""
+    notes: list = field(default_factory=list)
+
+    def to_dict(self):
+        return asdict(self)
+
+
+@dataclass
+class EnvSpec:
+    biome: str = ""
+    time: str = "day"
+    mood: list = field(default_factory=list)
+    props: list = field(default_factory=list)
+    colors: dict = field(default_factory=dict)
+    text: str = ""
+
+    def to_dict(self):
+        return asdict(self)
+
+
+@dataclass
+class Request:
+    assets: list = field(default_factory=list)
+    env: EnvSpec | None = None
+    style_ref: int | None = None
+    platform: str | None = None
+    unparsed: list = field(default_factory=list)
+    unresolved_refs: list = field(default_factory=list)
+
+    def to_dict(self):
+        return {"assets": [a.to_dict() for a in self.assets], "env": self.env.to_dict() if self.env else None, "style_ref": self.style_ref,
+                "platform": self.platform, "unparsed": self.unparsed, "unresolved_refs": self.unresolved_refs}
+
+
+NUM = r"(?:n[º°o]?\s*)?#?\s*(\d+)"
+REF_PAT = [("style", rf"(?:estilo|style|manera|forma de pintar)\s+(?:de|of|from)\s+(?:la\s+|the\s+)?(?:imagen|image|img|foto|referencia)?\s*{NUM}"),
+           ("palette", rf"(?:colores|paleta|colors|palette)\s+(?:de|of|from)\s+(?:la\s+|the\s+)?(?:imagen|image|img|foto|referencia)?\s*{NUM}"),
+           ("shape", rf"(?:forma|silueta|dise[ñn]o|shape|silhouette|design|personaje|character)\s+(?:de|of|from)\s+(?:la\s+|the\s+)?(?:imagen|image|img|foto|referencia)?\s*{NUM}"),
+           ("shape", rf"(?:como|igual\s+a|parecido\s+a|similar\s+a|basado\s+en|like|similar\s+to|based\s+on)\s+(?:la\s+|the\s+)?(?:imagen|image|img|foto|referencia|#)\s*{NUM}")]
+STOP = set("un una unos unas el la los las de del al con y e o a en para por que su sus mi tu me te se lo le les es son esta este eso esa ese muy mas más como the a an of with and or in on for to is are it its my your that this these those please por favor haceme hacé hace hacer quiero want make create crear creá agregá agregar add dame give necesito need un poco algo".split())
+
+
+def split_clauses(text: str) -> list:
+    t = re.sub(r"\s+", " ", text.strip())
+    parts = re.split(r"[.;\n]|,\s*(?=(?:y|and|un|una|a|an|con|with)\b)|\s+(?:y\s+además|and\s+also|además|also)\s+", t, flags=re.I)
+    return [p.strip(" ,") for p in parts if p and p.strip(" ,")]
+
+
+def _words(clause: str) -> list:
+    return re.findall(r"[\wáéíóúüñÁÉÍÓÚÜÑ'-]+", _norm(clause))
+
+
+def _lookup(table, w):
+    return table.get(w, table.get(_strip_acc(w)))
+
+
+def _find_color(words, i):
+    """Color asociado a la palabra i: el vecino inmediato después (español: «capa azul») o antes (inglés: «red cape»);
+    a distancia 2 solo si lo que está en medio es un conector («capa de azul», «cape of red»)."""
+    def col(j):
+        return (L.COLORS.get(words[j]) or L.COLORS.get(_strip_acc(words[j]))) if 0 <= j < len(words) else None
+    for j in (i + 1, i - 1):
+        if col(j):
+            return col(j), j
+    for j, mid in ((i + 2, i + 1), (i - 2, i - 1)):
+        if col(j) and 0 <= mid < len(words) and words[mid] in ("de", "of", "color", "colored", "en", "in"):
+            return col(j), j
+    return None, None
+
+
+def parse_asset(clause: str, resolve=None) -> tuple[AssetSpec | None, set, bool]:
+    """Interpreta UNA cláusula como un activo. -> (spec o None, índices de palabras usadas, ¿nombra un sujeto?)
+    Una cláusula sin sujeto («con capa roja y espada») es un modificador del activo anterior."""
+    words = _words(clause)
+    used = set()
+    spec = AssetSpec(text=clause)
+    subject = False
+    # referencias «imagen N»
+    low = _norm(clause)
+    for kind, pat in REF_PAT:
+        m = re.search(pat, low)
+        if m:
+            spec.refs.setdefault(kind, int(m.group(1)))
+    # tipo
+    for i, w in enumerate(words):
+        if (sp := _lookup(L.CREATURES, w)):
+            spec.kind, spec.params["species"] = "creature", sp
+            spec.name = spec.name or sp
+            used.add(i)
+            subject = True
+        elif (b := _lookup(L.BLOBS, w)):
+            spec.kind, spec.params["kind"] = "blob", b
+            spec.name = spec.name or b
+            used.add(i)
+            subject = True
+    if spec.kind == "humanoid":
+        for i, w in enumerate(words):
+            if (h := _lookup(L.HUMANOID_WORDS, w)) is not None:
+                spec.params.update(h)
+                spec.name = spec.name or w
+                used.add(i)
+                subject = True
+        found_h = any(_lookup(L.HUMANOID_WORDS, w) is not None for w in words)
+        if not found_h:
+            prop = next(((i, _lookup(L.PROPS, w)) for i, w in enumerate(words) if _lookup(L.PROPS, w)), None)
+            # una espada o un arco SUELE ser accesorio del personaje: solo es «prop» si no hay otro sujeto en la cláusula
+            if prop and not any(_lookup(L.CREATURES, w) or _lookup(L.BLOBS, w) for w in words):
+                held_only = prop[1] == "sword" and found_h
+                if not held_only:
+                    spec.kind, spec.params["kind"], spec.name = "prop", prop[1], prop[1]
+                    used.add(prop[0])
+                    subject = True
+    # rol
+    for i, w in enumerate(words):
+        if (r := _lookup(L.ROLE_WORDS, w)):
+            spec.role = r
+            used.add(i)
+    # atributos
+    table_for = [("hair", L.HAIR), ("outfit", L.OUTFIT), ("held", L.HELD), ("hat", L.HAT), ("build", L.BUILD), ("pose", L.POSE)]
+    if spec.kind == "humanoid":
+        for i, w in enumerate(words):
+            for key, tab in table_for:
+                v = _lookup(tab, w)
+                if v and not (key == "hair" and w in ("long", "short") and not any(x in words for x in ("hair", "pelo", "cabello", "haired"))):
+                    if key in ("hair", "outfit", "held", "hat", "build", "pose"):
+                        spec.params[key] = v
+                        used.add(i)
+        if "capa" in words or "cape" in words or "cloak" in words:
+            spec.params["cape"] = True
+    elif spec.kind in ("creature", "blob"):
+        for i, w in enumerate(words):
+            if (v := _lookup(L.POSE, w)):
+                spec.params["pose"] = v
+                used.add(i)
+    # colores: pelo por palabra (pelirrojo…), accesorios por adyacencia
+    for i, w in enumerate(words):
+        if w in L.HAIR_COLOR_WORDS:
+            spec.colors["hair"] = L.HAIR_COLOR_WORDS[w]
+            used.add(i)
+        elif (role := _lookup(L.COLORABLE, w)):
+            c, j = _find_color(words, i)
+            if c:
+                spec.colors[role] = c
+                used.update({i, j})
+    # color general no asignado («un zorro azul») -> pelaje/cuerpo
+    for i, w in enumerate(words):
+        c = L.COLORS.get(w) or L.COLORS.get(_strip_acc(w))
+        if c and i not in used:
+            if spec.kind == "creature":
+                spec.colors.setdefault("fur", c)
+                used.add(i)
+            elif spec.kind == "blob":
+                spec.colors.setdefault("body", c)
+                used.add(i)
+            elif spec.kind == "humanoid" and "outfit" not in spec.colors:
+                spec.colors["outfit"] = c
+                used.add(i)
+            elif spec.kind == "prop":
+                spec.colors.setdefault("main", c)
+                used.add(i)
+    m = re.search(r"\b(\d+|dos|tres|cuatro|cinco|two|three|four|five)\s+(?:de\s+)?(?:\w+\s+)?(?:enemigos|enemies|aldeanos|villagers|zorros|foxes|gatos|cats|slimes|arboles|árboles|trees|rocas|rocks|monedas|coins|gemas|gems)", low)
+    if m:
+        n = {"dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "two": 2, "three": 3, "four": 4, "five": 5}.get(m.group(1)) or int(m.group(1))
+        spec.count = max(1, min(12, n))
+    if not used and not spec.refs:
+        return None, used, subject
+    return spec, used, subject
+
+
+def parse_env(text: str) -> tuple[EnvSpec | None, set]:
+    words = _words(text)
+    env = EnvSpec(text=text)
+    used = set()
+    for i, w in enumerate(words):
+        if (b := _lookup(L.BIOMES, w)):
+            env.biome = env.biome or b
+            used.add(i)
+        if (t := _lookup(L.TIMES, w)):
+            if t in ("dark", "storm"):
+                env.mood.append(t)
+            else:
+                env.time = t
+            used.add(i)
+        if (p := _lookup(L.PROPS, w)) and p in ("tree", "pine", "bush", "rock", "house", "flower", "cloud"):
+            env.props.append(p)
+            used.add(i)
+    for i, w in enumerate(words):
+        c = L.COLORS.get(w)
+        if c and i > 0 and (_lookup(L.BIOMES, words[i - 1]) or _lookup(L.BIOMES, words[min(len(words) - 1, i + 1)]) or words[min(len(words) - 1, i + 1)] in ("cielo", "sky")):
+            env.colors["sky" if (i + 1 < len(words) and words[i + 1] in ("cielo", "sky")) else "ground"] = c
+            used.add(i)
+    has_context = bool(env.biome) or any(_lookup(L.TIMES, w) for w in words)
+    if not has_context:                                       # «una roca» sola es un activo, no un entorno
+        return None, set()
+    return env, used
+
+
+def parse(text: str, resolve=None) -> Request:
+    """Texto libre → Request. `resolve(seq)` (opcional) dice si una «imagen N» existe."""
+    req = Request()
+    low = _norm(text)
+    for key, pat in L.PLATFORMS.items():
+        if re.search(rf"\b{re.escape(key)}\b", low):
+            req.platform = pat
+            break
+    m = re.search(rf"(?:en\s+el\s+)?(?:estilo|style)\s+(?:de|of|from)\s+(?:la\s+|the\s+)?(?:imagen|image|img|foto|referencia)?\s*{NUM}", low)
+    if m:
+        seq = int(m.group(1))
+        if resolve is not None and not resolve(seq):
+            req.unresolved_refs.append(seq)
+        else:
+            req.style_ref = seq
+    for clause in split_clauses(text):
+        words = _words(clause)
+        spec, used, subject = parse_asset(clause, resolve)
+        env, eused = parse_env(clause)
+        if env and (not spec or (spec.kind == "prop" and len(eused) >= len(used))):
+            req.env = env if req.env is None else req.env
+            if spec and spec.kind == "prop":
+                spec = None if (eused >= used) else spec
+        if spec and not subject:
+            if req.assets:                                    # modificador: se suma al activo anterior
+                prev = req.assets[-1]
+                prev.params.update({k: v for k, v in spec.params.items() if k != "kind"})
+                prev.colors.update(spec.colors)
+                for k, v in spec.refs.items():
+                    prev.refs.setdefault(k, v)
+                prev.notes += spec.notes
+                spec = None
+            elif not (spec.params or spec.colors or spec.refs):
+                spec = None
+            else:
+                spec.notes.append("no nombraste un sujeto: asumí un personaje")
+        if spec:
+            req.assets.append(spec)
+        known = used | eused
+        for i, w in enumerate(words):
+            if i not in known and w not in STOP and not w.isdigit() and not any(w in tab for tab in (L.COLORS,)) and len(w) > 2 \
+                    and not re.fullmatch(r"imagen|image|img|foto|referencia|estilo|style|plataforma|platform|juego|game|colores|colors|paleta|palette|forma|silueta|shape", w) \
+                    and not (_lookup(L.PLATFORMS, w)):
+                if w not in req.unparsed:
+                    req.unparsed.append(w)
+    for a in req.assets:
+        for k, v in list(a.refs.items()):
+            if resolve is not None and not resolve(v):      # una «imagen N» que no existe no se inventa: se informa
+                req.unresolved_refs.append(v)
+                a.notes.append(f"la imagen {v} no existe todavía")
+                del a.refs[k]
+    req.unresolved_refs = sorted(set(req.unresolved_refs))
+    return req
