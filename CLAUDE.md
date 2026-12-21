@@ -1,0 +1,27 @@
+# Audios — motor creativo (engine/) + IA Kernel (kernel/)
+
+Rama de trabajo: `claude/sweet-knuth-32qz5u`. No crear PR si no lo piden. Commits con los trailers que indique el sistema.
+Idioma con el usuario: español rioplatense. Es perfeccionista: el resultado tiene que ser **final**, no demo.
+
+## Empezar siempre así (gasta pocos tokens)
+1. `engine/bin/engine status` → si `up_to_date` es `false`: `engine/bin/engine ensure --background` y seguir; `engine/bin/engine ensure --wait` bloquea hasta terminar (primera vez ≈ 20–30 min; después 0,1 s).
+2. El motor vive FUERA del repo en `/opt/kernel-engine` (Godot 4.8, Blender 4.5 LTS, venv Python, rojo/lune/stylua/selene). Se reconstruye con `engine/bootstrap.sh` (versiones y SHA-256 en `engine/versions.lock.json`). **No commitear binarios.**
+3. Estado real de cada herramienta: `engine/manifest/TOOL_MANIFEST.json` y `engine/docs/QA_REPORT.md` (los genera `engine verify`). Límites y problemas: `engine/docs/KNOWN_ISSUES.md`. Arquitectura: `engine/docs/SYSTEM_ARCHITECTURE.md`. Módulos: `engine/docs/MODULES.md`.
+
+## CLI único: `engine/bin/engine <cmd>`
+`godot version|import|check|shot|movie|test|export` · `blender run SCRIPT.py` · `inspect multiview|compare` · `perf PROYECTO` · `audio-qa ARCHIVO` · `sfx|music|voice ...` · `roblox new|verify` · `verify [--quick] [--only X]` · `manifests`.
+Sin GPU: render por software (xvfb + llvmpipe; Vulkan = lavapipe). Las cifras de rendimiento son línea base, no requisitos.
+
+## Reglas que no se negocian
+- Estados: seleccionado → instalado → integrado → probado → verificado. Solo `engine verify` promueve a *verificado*, con evidencia en `engine/QA/evidence/`. Si algo se omitió o falló, se dice así.
+- Código y pesos se licencian por separado. Antes de adoptar un repo ajeno: licencia verificada y `add_repo`; clonar con `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1`, de a uno, y revisar que no haya nombres con `:`.
+- **Nada de IA generativa de imágenes** (difusión/GAN) para arte de producción. Kernel pinta con trazos/píxeles/3D propios.
+- Claves (ElevenLabs, Hugging Face): solo con `request_credential`, nunca en el chat ni en el repo. No desactivar TLS ni quitar el proxy.
+- La información del usuario es privada: no va a servicios externos (ni en cabeceras, URL o payloads).
+- Controles negativos: una comprobación que no puede fallar no prueba nada. Reportar también las métricas malas.
+
+## Kernel (`kernel/`)
+IA propia, local, sin dependencias de Anthropic. Aprende estilos en «cápsulas» (paleta, ADN de pincelada, formas, luz) y pinta con su motor de pinceles. App = servidor local + interfaz web (PC y Android/Termux). Para actualizarla sin perder datos del usuario: leer `kernel/CLAUDE_DEV.md` (datos en `~/.kernel/`, migraciones con `schema_version` y copia previa). Al tocar Kernel: `cd kernel && python -m pytest -q`.
+
+## Dónde dejar cosas
+Evidencia chica (PNG/WAV/JSON) en `engine/QA/evidence/` o `demo/`; temporales en el scratchpad de la sesión; nada de claves ni de archivos >25 MB en git.
