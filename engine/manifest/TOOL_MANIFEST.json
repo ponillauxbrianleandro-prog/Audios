@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "engine/bin/engine",
-  "updated_at": "2026-12-21T10:36:42Z",
+  "updated_at": "2026-12-21T10:59:14Z",
   "status_legend": [
     "rejected",
     "deferred",
@@ -25,10 +25,9 @@
       "sha256": "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893",
       "notes": "Sin SHA oficial accesible (SUMS 403): pin por primera descarga HTTPS oficial (TOFU). Render por software: xvfb + opengl3 (llvmpipe).",
       "last_failure": [
-        "render por software: captura con luz y color: {'size': [640, 360], 'unique_colors': 17, 'mean': [27.5, 31.7, 46.0], 'std': 14.44}",
-        "Movie Maker: 1 s a 30 fps, 30 fotogramas, con movimiento: mp4 fotogramas=30, diferencia primer/último=0.0016"
+        "Movie Maker: 1 s a 30 fps, 30 fotogramas, con movimiento: EXCEPCIÓN: UnboundLocalError: cannot access local variable 'ev' where it is not associated with a value"
       ],
-      "checked_at": "2026-12-21T10:23:39Z",
+      "checked_at": "2026-12-21T10:53:14Z",
       "evidence": [
         "engine/QA/evidence/godot/smoke_movie.capture.json",
         "engine/QA/evidence/godot/smoke_movie_sheet.jpg",
@@ -38,8 +37,16 @@
     "godot-export-templates": {
       "role": "Plantillas de exportación 4.8",
       "decision": "adopt",
-      "status": "selected",
-      "notes": "Descarga pesada (~1 GB), pendiente."
+      "status": "verified",
+      "notes": "Subconjunto extraído: Linux/Windows x86_64, Web, Android (apk+source), macOS. Linux se ejecuta; Web corre en Chromium; Windows (PE) y Android (APK firmado) verificados SIN ejecutarse. iOS/visionOS no incluidos. SHA-256 de la descarga registrado (TOFU: godotengine.org no publica un SHA512-SUMS alcanzable).",
+      "evidence": [
+        "engine/QA/evidence/godot-export-templates/linux_export_run.png",
+        "engine/QA/evidence/godot-export-templates/web_export_run.png"
+      ],
+      "checked_at": "2026-12-21T10:54:08Z",
+      "version": "4.8.stable",
+      "sha256": "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78",
+      "license": "MIT"
     },
     "godot-mcp-fulviuus": {
       "role": "MCP de Godot (principal elegido)",
@@ -54,7 +61,10 @@
         "engine/QA/evidence/godot-mcp-fulviuus/mcp_godot_transcript.json",
         "engine/QA/evidence/godot-mcp-fulviuus/mcp_screenshot.png"
       ],
-      "checked_at": "2026-12-21T10:24:03Z"
+      "checked_at": "2026-12-21T10:53:35Z",
+      "last_failure": [
+        "MCP real: 11 pasos contra Godot 4.8 (info, validar, build, run, árbol, eval, captura, stop): EXCEPCIÓN: UnboundLocalError: cannot access local variable 'ev' where it is not associated with a value"
+      ]
     },
     "godot-mcp-orebron": {
       "role": "MCP de Godot (candidato inicial)",
@@ -93,7 +103,10 @@
         "engine/QA/evidence/gdunit4/results_negative_control.xml",
         "engine/QA/evidence/gdunit4/results_ok.xml"
       ],
-      "checked_at": "2026-12-21T10:23:52Z"
+      "checked_at": "2026-12-21T10:53:24Z",
+      "last_failure": [
+        "suite con render 3/3 + control negativo (un fallo provocado se detecta): EXCEPCIÓN: UnboundLocalError: cannot access local variable 'ev' where it is not associated with a value"
+      ]
     },
     "blender": {
       "role": "Producción 3D headless",
@@ -108,7 +121,7 @@
       "last_failure": [
         "GLB validado con Trimesh (estanco, normales, UV, escala, presupuesto) + control negativo: tris=4504 cuerpos=36 estancos=1.00 uv=True huesos=18 walk=1.0417s; control negativo detectado=False"
       ],
-      "checked_at": "2026-12-21T10:32:17Z",
+      "checked_at": "2026-12-21T10:54:12Z",
       "evidence": [
         "engine/QA/evidence/blender/glb_report.json",
         "engine/QA/evidence/blender/hero.glb",
@@ -143,13 +156,27 @@
       "evidence": [
         "engine/QA/evidence/ucupaint/bake_sheet.jpg"
       ],
-      "checked_at": "2026-12-21T10:35:50Z"
+      "checked_at": "2026-12-21T10:54:18Z"
     },
     "material-maker": {
-      "role": "Materiales procedurales (Godot)",
-      "decision": "attempt",
-      "status": "selected",
-      "notes": "Intentar CLI headless bajo xvfb; si no corre sin GPU, generador procedural propio."
+      "role": "Texturas procedurales (CLI headless)",
+      "decision": "adopt",
+      "status": "verified",
+      "notes": "Usa shaders de cómputo: NO corre con GL Compatibility; necesita Vulkan (aquí lavapipe por software, ~3 s por material de 256 px). Copia fija en /opt/kernel-engine/material-maker (commit 8ab66fa7). Requiere el parche local engine/patches/material-maker/0001-wait-rendering-device.patch (carrera upstream: el RenderingDevice se crea en un hilo y la exportación CLI arranca antes; sin el parche 5 de 6 corridas daban normales planas). Con el parche: 8/8 corridas idénticas y 3 repeticiones byte a byte en el check.",
+      "evidence": [
+        "engine/QA/evidence/material-maker/rock_maps.jpg"
+      ],
+      "checked_at": "2026-12-21T10:59:14Z",
+      "version": "1.8-dev @8ab66fa760e2",
+      "license": "MIT",
+      "license_verified": true,
+      "source": "https://github.com/RodZill4/material-maker",
+      "last_failure": [
+        "CLI headless (Vulkan por software): rock.ptex -> albedo/normal/ORM con contenido real; archivo inexistente falla: 2.63 s; stats(size,std por canal,media)={'albedo': ((256, 256), [12.9, 11.8, 7.2], [102.5, 91.4, 74.1]), 'normal': ((256, 256), [0.0, 0.0, 0.0], [128.0, 128.0, 255.0]), 'orm': ((256, 256), [0.0, 14.2, 5.8], [255.0, 180.3, 35.8])}; control negativo detectado=True"
+      ],
+      "patches": [
+        "engine/patches/material-maker/0001-wait-rendering-device.patch"
+      ]
     },
     "trimesh": {
       "role": "Validación de mallas",
@@ -157,23 +184,27 @@
       "status": "verified",
       "license": "MIT",
       "evidence": [],
-      "checked_at": "2026-12-21T10:36:40Z"
+      "checked_at": "2026-12-21T10:54:18Z",
+      "version": "5.2.5",
+      "notes": "OJO: Trimesh.split() rellena agujeros (da falsos positivos de estanqueidad); el motor usa su propio análisis de aristas dirigidas (blender.shell_stats)."
     },
     "retopo": {
       "role": "Retopología (Instant Meshes vs Quadriflow)",
-      "decision": "choose-one",
+      "decision": "Quadriflow (integrado en Blender)",
       "status": "verified",
-      "notes": "Se elige uno por prueba.",
+      "notes": "Instant Meshes diferido: exige compilar con GUI/OpenGL y no aporta frente a Quadriflow para este flujo.",
       "evidence": [],
-      "checked_at": "2026-12-21T10:36:42Z"
+      "checked_at": "2026-12-21T10:54:20Z",
+      "license": "GPL (parte de Blender, proceso aparte)"
     },
     "cad": {
       "role": "CAD paramétrico (build123d o CadQuery)",
-      "decision": "choose-one",
+      "decision": "build123d 0.15.0",
       "status": "verified",
-      "notes": "Una sola herramienta; depende de rueda OCP en Python 3.13.",
+      "notes": "Elegido sobre CadQuery (menos dependencias: sin VTK). Verificado con volumen analítico exacto.",
       "evidence": [],
-      "checked_at": "2026-12-21T10:36:41Z"
+      "checked_at": "2026-12-21T10:54:19Z",
+      "license": "Apache-2.0"
     },
     "openscad": {
       "role": "CSG por script",
@@ -259,32 +290,58 @@
     "elevenlabs": {
       "role": "Voces originales (proveedor elegido)",
       "decision": "adopt",
-      "status": "selected",
-      "notes": "Requiere API key del usuario: sin clave = no verificado."
+      "status": "tested",
+      "notes": "Cliente y perfiles listos; probado SOLO contra un servidor local simulado. La API real queda sin verificar hasta recibir ELEVENLABS_API_KEY y voice_id.",
+      "evidence": [],
+      "checked_at": "2026-12-21T10:54:29Z",
+      "skipped": [
+        "API real de ElevenLabs (requiere ELEVENLABS_API_KEY y voice_id)"
+      ]
     },
     "edge-tts": {
       "role": "Voz de respaldo (ya usada en el repo)",
       "decision": "adopt-fallback",
-      "status": "selected",
-      "notes": "es-PY-MarioNeural en episodio-002; requiere internet."
+      "status": "verified",
+      "notes": "El nombre del contexto SSL cambió (SSL_CTX en 7.4.2; el script del episodio 002 usa _SSL_CTX y fallaría con esta versión: aviso aparte).",
+      "last_failure": [
+        "síntesis real (red) con el perfil del narrador: QA de voz OK y ida y vuelta ASR con WER <= 0.25: proveedor=edge-tts dur=6.81 s LUFS=-19.93 dBTP=-1.5 QA=True WER=0.312 ('Los pingüinos empera a orbíven en la Antartía. Cuando llega al inviern')"
+      ],
+      "checked_at": "2026-12-21T10:54:29Z",
+      "evidence": [
+        "engine/QA/evidence/edge-tts/narrador_meta.json",
+        "engine/QA/evidence/edge-tts/narrador_spectrogram.png"
+      ],
+      "version": "7.4.2",
+      "license": "LGPL-3.0 (biblioteca; usa el servicio en línea de Edge, sin garantía de continuidad)"
     },
     "audio-qa": {
       "role": "AUDIO_QA_ENGINE",
       "decision": "build",
-      "status": "selected",
-      "notes": "Análisis numérico real; sin escucha perceptiva."
+      "status": "verified",
+      "notes": "Análisis numérico real; sin escucha perceptiva.",
+      "last_failure": [
+        "controles negativos: recorte, silencio inicial, fase invertida, bucle con salto y ancho de banda bajo se detectan: recorte=detectado; silencio_inicial=detectado; fase_invertida=detectado; bucle_con_salto=detectado; bucle_sin_fundido=detectado; ancho_de_banda=NO detectado; demasiado_bajo=detectado"
+      ],
+      "checked_at": "2026-12-21T10:54:25Z",
+      "evidence": [
+        "engine/QA/evidence/audio-qa/spectrogram_1khz.png"
+      ]
     },
     "ace-step-1.5": {
       "role": "Música original",
-      "decision": "audit",
-      "status": "selected",
-      "notes": "Verificar licencia de pesos, tamaño y viabilidad en CPU."
+      "decision": "audited-needs-gpu",
+      "status": "deferred",
+      "notes": "Ver engine/docs/AUDIO_MODELS_AUDIT.md: ≈10 GB, sin GPU no se probó.",
+      "license": "MIT (tarjeta del modelo)",
+      "checked_at": "2026-12-21T10:53:12Z"
     },
     "stable-audio-open-small": {
       "role": "SFX/ambiente",
-      "decision": "audit",
-      "status": "selected",
-      "notes": "Pesos con licencia comunitaria y acceso restringido en HF."
+      "decision": "audited-gated",
+      "status": "blocked",
+      "notes": "Con puerta en Hugging Face: requiere token y aceptación de licencia del usuario. Ver AUDIO_MODELS_AUDIT.md.",
+      "license": "Stability AI Community License",
+      "checked_at": "2026-12-21T10:53:12Z"
     },
     "rojo": {
       "role": "Roblox: proyecto de archivos a .rbxl",
@@ -428,7 +485,67 @@
       "role": "Pantalla virtual + OpenGL por software",
       "decision": "adopt",
       "status": "tested",
-      "notes": "xvfb + Mesa llvmpipe 25.2.8: render de Godot verificado."
+      "notes": "Requiere en apt: libegl1 libegl-mesa0 libopengl0 (Blender aborta sin libEGL), mesa-vulkan-drivers libvulkan1 (Forward+).",
+      "checked_at": "2026-12-21T10:53:12Z"
+    },
+    "sfx-procedural": {
+      "last_failure": [
+        "catálogo de 13 SFX/ambientes: determinista, cumple su perfil, espectros coherentes y bucles continuos: 13 efectos; fallan=[('rain_loop', ['lufs'])]; determinista=True; espectros coherentes=True (explosión 212.3 Hz < moneda 2334.4 Hz)"
+      ],
+      "checked_at": "2026-12-21T10:54:25Z",
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/sfx-procedural/catalog_report.json",
+        "engine/QA/evidence/sfx-procedural/catalog_spectrograms.jpg"
+      ],
+      "role": "SFX y ambientes procedurales",
+      "decision": "build",
+      "license": "propia"
+    },
+    "voice-profiles": {
+      "status": "verified",
+      "evidence": [],
+      "checked_at": "2026-12-21T10:54:25Z",
+      "role": "Perfiles de voz persistentes (JSON + esquema)",
+      "decision": "build",
+      "license": "propia"
+    },
+    "godot-audio": {
+      "last_failure": [
+        "plantilla de audio: 5 pruebas GdUnit4 (buses, envíos, limitador, sidechain, API) + ducking medido grabando con Movie Maker: GdUnit4 5 pruebas ok=True; nivel de la música al hablar la voz: con sidechain -27.6 dB, sin sidechain +3.7 dB; moneda a los 5.977 s (esperado 6.0)"
+      ],
+      "checked_at": "2026-12-21T10:54:36Z",
+      "status": "verified",
+      "evidence": [],
+      "role": "Plantilla de buses de audio + ducking por sidechain + gestor",
+      "decision": "build",
+      "license": "propia"
+    },
+    "lavapipe": {
+      "role": "Vulkan por software (mesa-vulkan-drivers) para Forward+ y Material Maker",
+      "decision": "adopt",
+      "status": "tested",
+      "license": "MIT (Mesa)",
+      "version": "Mesa 25.2.8 / Vulkan 1.4.318",
+      "notes": "apt: mesa-vulkan-drivers libvulkan1 vulkan-tools. Godot Forward+ por software ~11 s para 6 cuadros de 800x600 (frente a 0,8 s en GL Compatibility).",
+      "checked_at": "2026-12-21T10:53:12Z"
+    },
+    "android-sdk-minimal": {
+      "role": "Firma/alineado de APK sin el SDK oficial",
+      "decision": "adopt-limited",
+      "status": "tested",
+      "license": "Apache-2.0 (paquetes de Ubuntu)",
+      "notes": "apksigner y zipalign de Ubuntu + estructura mínima de SDK falsa + keystore de depuración local. Suficiente para APK de depuración. NO sirve para AAB/Play Store (requiere Gradle + SDK oficial: aceptar la licencia del SDK de Android es decisión del usuario).",
+      "checked_at": "2026-12-21T10:53:12Z"
+    },
+    "faster-whisper": {
+      "role": "ASR local para ida y vuelta de inteligibilidad (QA)",
+      "decision": "adopt-qa-only",
+      "status": "tested",
+      "license": "MIT (código y modelo Systran/faster-whisper-small)",
+      "version": "1.2.1",
+      "notes": "Solo como medición objetiva (WER); no evalúa naturalidad. Decodificación propia: se evita PyAV (versión incompatible).",
+      "checked_at": "2026-12-21T10:53:12Z"
     }
   }
 }

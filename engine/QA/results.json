@@ -8,85 +8,269 @@
    "seconds": 0.1,
    "mode": "full",
    "evidence": [],
-   "at": "2026-12-21 10:32:17Z"
+   "at": "2026-12-21 10:54:36Z"
   },
   "blender::script headless: personaje modular + clip 'walk' + GLB; un script con error se detecta": {
    "tool": "blender",
    "check": "script headless: personaje modular + clip 'walk' + GLB; un script con error se detecta",
    "ok": true,
-   "note": "construido=True (1.15 s); control negativo detectado=True",
-   "seconds": 1.5,
+   "note": "construido=True (1.2 s); control negativo detectado=True",
+   "seconds": 1.6,
    "mode": "full",
    "evidence": [],
-   "at": "2026-12-21 10:32:17Z"
+   "at": "2026-12-21 10:54:36Z"
   },
   "blender::GLB validado con Trimesh (estanco, normales, UV, escala, presupuesto) + control negativo": {
    "tool": "blender",
    "check": "GLB validado con Trimesh (estanco, normales, UV, escala, presupuesto) + control negativo",
    "ok": true,
    "note": "tris=4504 cuerpos=36 estancos=1.00 uv=True huesos=18 walk=1.0417s; controles negativos (caja abierta, caja invertida) detectados=True",
-   "seconds": 0.4,
+   "seconds": 0.1,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/blender/glb_report.json",
     "engine/QA/evidence/blender/hero.glb"
    ],
-   "at": "2026-12-21 10:32:17Z"
+   "at": "2026-12-21 10:54:36Z"
   },
   "blender::Godot importa el GLB (18 huesos, animación, medidas iguales) y la animación deforma la malla": {
    "tool": "blender",
    "check": "Godot importa el GLB (18 huesos, animación, medidas iguales) y la animación deforma la malla",
    "ok": true,
-   "note": "huesos=18 walk=1.04166662693024 medidas_iguales=True píxeles que cambian con la animación=0.0317 (misma pose=0.00000) cobertura del personaje=0.998",
-   "seconds": 2.5,
+   "note": "huesos=18 walk=1.04166662693024 medidas_iguales=True píxeles que cambian con la animación=0.1251 (misma pose=0.00000) cobertura del personaje=0.998",
+   "seconds": 3.0,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/blender/views_sheet.jpg"
    ],
-   "at": "2026-12-21 10:32:17Z"
+   "at": "2026-12-21 10:54:36Z"
   },
   "ucupaint::instalado (versión fijada), capas + máscara + horneado headless con UI virtual; control negativo sin máscara": {
    "tool": "ucupaint",
    "check": "instalado (versión fijada), capas + máscara + horneado headless con UI virtual; control negativo sin máscara",
    "ok": true,
    "note": "instalada 3.0.2=True; rojo/verde con máscara=(0.2344, 0.7635) (círculo esperado 0.235); sin máscara=(0.0, 1.0)",
-   "seconds": 5.7,
+   "seconds": 5.8,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/ucupaint/bake_sheet.jpg"
    ],
-   "at": "2026-12-21 10:35:50Z"
+   "at": "2026-12-21 10:54:36Z"
   },
   "trimesh::malla analítica: volumen, estanqueidad, escala y exportación GLB/STL ida y vuelta": {
    "tool": "trimesh",
    "check": "malla analítica: volumen, estanqueidad, escala y exportación GLB/STL ida y vuelta",
    "ok": true,
    "note": "trimesh 5.2.5: volumen esfera error relativo 0.0022 (<1 %), estanca=True, STL ida y vuelta",
-   "seconds": 0.4,
+   "seconds": 0.0,
    "mode": "full",
    "evidence": [],
-   "at": "2026-12-21 10:36:42Z"
+   "at": "2026-12-21 10:54:36Z"
   },
   "cad::build123d: pieza paramétrica con volumen analítico exacto + STL estanco + STEP": {
    "tool": "cad",
    "check": "build123d: pieza paramétrica con volumen analítico exacto + STL estanco + STEP",
    "ok": true,
    "note": "volumen CAD=7664.071 analítico=7664.071 (err 1.2e-16); STL err 9.7e-06, estanco=True",
-   "seconds": 0.8,
+   "seconds": 0.9,
    "mode": "full",
    "evidence": [],
-   "at": "2026-12-21 10:36:42Z"
+   "at": "2026-12-21 10:54:36Z"
   },
   "retopo::Quadriflow (Blender): elipsoide de 3072 caras -> ~400 cuadriláteros estancos con el volumen conservado": {
    "tool": "retopo",
    "check": "Quadriflow (Blender): elipsoide de 3072 caras -> ~400 cuadriláteros estancos con el volumen conservado",
    "ok": true,
-   "note": "caras 3072 -> 337 (cuadriláteros 337, tris 0), no-manifold=0, Δvolumen=0.021",
+   "note": "caras 3072 -> 322 (cuadriláteros 322, tris 0), no-manifold=0, Δvolumen=0.023",
    "seconds": 0.7,
    "mode": "full",
    "evidence": [],
-   "at": "2026-12-21 10:36:42Z"
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "material-maker::CLI headless (Vulkan por software): rock.ptex -> albedo/normal/ORM con contenido real; archivo inexistente falla": {
+   "tool": "material-maker",
+   "check": "CLI headless (Vulkan por software): rock.ptex -> albedo/normal/ORM con contenido real; archivo inexistente falla",
+   "ok": true,
+   "note": "3.41 s, intentos=1, parche=already; stats(size,std por canal,media)={'albedo': ((256, 256), [12.9, 11.8, 7.2], [102.5, 91.4, 74.1]), 'normal': ((256, 256), [28.9, 28.5, 6.2], [127.4, 127.3, 248.2]), 'orm': ((256, 256), [0.0, 14.2, 5.8], [255.0, 180.3, 35.8])}; control negativo detectado=True; 3 repe",
+   "seconds": 14.9,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/material-maker/rock_maps.jpg"
+   ],
+   "at": "2026-12-21 10:59:01Z"
+  },
+  "godot-export-templates::exporta Linux (el binario corre y dibuja), Windows (PE x86_64 válido), Web (corre en Chromium) y Android (APK firmado verificado)": {
+   "tool": "godot-export-templates",
+   "check": "exporta Linux (el binario corre y dibuja), Windows (PE x86_64 válido), Web (corre en Chromium) y Android (APK firmado verificado)",
+   "ok": true,
+   "note": "Linux 75 MB, ejecutado=True, cubo=0.0137 | Windows 104 MB, PE x86_64=True (NO ejecutado) | Web index.wasm válido y corrido en Chromium=True, cubo=0.0149 | Android APK 27 MB, firma verificada con apksigner=True (NO ejecutado; AAB/Play Store requiere Gradle + SDK oficial)",
+   "seconds": 32.5,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/godot-export-templates/linux_export_run.png",
+    "engine/QA/evidence/godot-export-templates/web_export_run.png"
+   ],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "godot::versión 4.8 estable": {
+   "tool": "godot",
+   "check": "versión 4.8 estable",
+   "ok": true,
+   "note": "4.8.stable.official.6b1d9928d",
+   "seconds": 0.0,
+   "mode": "full",
+   "evidence": [],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "godot::render por software: captura con luz y color": {
+   "tool": "godot",
+   "check": "render por software: captura con luz y color",
+   "ok": true,
+   "note": "{'size': [640, 360], 'unique_colors': 17, 'mean': [27.5, 31.7, 46.0], 'std': 14.44} | fracción de píxeles del cubo=0.0154",
+   "seconds": 0.6,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/godot/smoke_shot.png"
+   ],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "godot::Movie Maker: 1 s a 30 fps, 30 fotogramas, con movimiento": {
+   "tool": "godot",
+   "check": "Movie Maker: 1 s a 30 fps, 30 fotogramas, con movimiento",
+   "ok": true,
+   "note": "mp4 fotogramas=30, píxeles que cambian entre primer y último=0.0142",
+   "seconds": 0.8,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/godot/smoke_movie_sheet.jpg",
+    "engine/QA/evidence/godot/smoke_movie.capture.json"
+   ],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "gdunit4::suite con render 3/3 + control negativo (un fallo provocado se detecta)": {
+   "tool": "gdunit4",
+   "check": "suite con render 3/3 + control negativo (un fallo provocado se detecta)",
+   "ok": true,
+   "note": "suite ok=True (3 tests); control negativo detectado=True (failures=1)",
+   "seconds": 10.2,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/gdunit4/results_ok.xml",
+    "engine/QA/evidence/gdunit4/results_negative_control.xml"
+   ],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "godot-mcp-fulviuus::MCP real: 11 pasos contra Godot 4.8 (info, validar, build, run, árbol, eval, captura, stop)": {
+   "tool": "godot-mcp-fulviuus",
+   "check": "MCP real: 11 pasos contra Godot 4.8 (info, validar, build, run, árbol, eval, captura, stop)",
+   "ok": true,
+   "note": "12 pasos; fallidos=[]",
+   "seconds": 10.7,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/godot-mcp-fulviuus/mcp_screenshot.png",
+    "engine/QA/evidence/godot-mcp-fulviuus/mcp_godot_transcript.json"
+   ],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "audio-qa::métricas exactas con señales analíticas (pico, RMS, LUFS, true-peak, duración)": {
+   "tool": "audio-qa",
+   "check": "métricas exactas con señales analíticas (pico, RMS, LUFS, true-peak, duración)",
+   "ok": true,
+   "note": "pico=-20.0 (esp. -20) rms=-23.01 (esp. -23.01) LUFS=-23.05 (esp. ~-23) dBTP=-19.99",
+   "seconds": 0.0,
+   "mode": "full",
+   "evidence": [],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "audio-qa::controles negativos: recorte, silencio inicial, fase invertida, bucle con salto y ancho de banda bajo se detectan": {
+   "tool": "audio-qa",
+   "check": "controles negativos: recorte, silencio inicial, fase invertida, bucle con salto y ancho de banda bajo se detectan",
+   "ok": true,
+   "note": "recorte=detectado; silencio_inicial=detectado; fase_invertida=detectado; bucle_con_salto=detectado; bucle_sin_fundido=detectado; ancho_de_banda=detectado; demasiado_bajo=detectado",
+   "seconds": 0.2,
+   "mode": "full",
+   "evidence": [],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "audio-qa::espectrograma PNG: un tono de 1 kHz aparece en la fila de 1 kHz (eje de frecuencia correcto)": {
+   "tool": "audio-qa",
+   "check": "espectrograma PNG: un tono de 1 kHz aparece en la fila de 1 kHz (eje de frecuencia correcto)",
+   "ok": true,
+   "note": "fila más brillante = 967 Hz (esperado 1000)",
+   "seconds": 0.0,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/audio-qa/spectrogram_1khz.png"
+   ],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "sfx-procedural::catálogo de 13 SFX/ambientes: determinista, cumple su perfil, espectros coherentes y bucles continuos": {
+   "tool": "sfx-procedural",
+   "check": "catálogo de 13 SFX/ambientes: determinista, cumple su perfil, espectros coherentes y bucles continuos",
+   "ok": true,
+   "note": "13 efectos; fallan=[]; determinista=True; espectros coherentes=True (explosión 212.3 Hz < moneda 2334.4 Hz)",
+   "seconds": 0.4,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/sfx-procedural/catalog_spectrograms.jpg",
+    "engine/QA/evidence/sfx-procedural/catalog_report.json"
+   ],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "voice-profiles::perfiles de voz persistentes: todos validan contra el esquema; uno inválido se rechaza": {
+   "tool": "voice-profiles",
+   "check": "perfiles de voz persistentes: todos validan contra el esquema; uno inválido se rechaza",
+   "ok": true,
+   "note": "3 perfiles válidos (hero_en, narrador_es_ar, narrador_es_py); perfiles inválidos rechazados=2/2",
+   "seconds": 0.1,
+   "mode": "full",
+   "evidence": [],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "elevenlabs::cliente contra un servidor local simulado: forma de la petición, reintento 429, error 401 sin filtrar la clave": {
+   "tool": "elevenlabs",
+   "check": "cliente contra un servidor local simulado: forma de la petición, reintento 429, error 401 sin filtrar la clave",
+   "ok": true,
+   "note": "petición correcta tras reintento 429=True; 401 lanza VoiceError=True sin filtrar la clave=True; proveedor con clave=elevenlabs, sin clave=edge-tts (SOLO servidor simulado)",
+   "seconds": 0.5,
+   "mode": "full",
+   "evidence": [],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "elevenlabs::API real de ElevenLabs (requiere ELEVENLABS_API_KEY y voice_id)": {
+   "tool": "elevenlabs",
+   "check": "API real de ElevenLabs (requiere ELEVENLABS_API_KEY y voice_id)",
+   "ok": null,
+   "note": "OMITIDA: no hay ELEVENLABS_API_KEY en el entorno (la clave se pide con request_credential)",
+   "seconds": 0.0,
+   "mode": "full",
+   "evidence": [],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "edge-tts::síntesis real (red) con el perfil del narrador: QA de voz OK, LUFS -16 y ida y vuelta ASR (WER <= 0.2; texto ajeno >= 0.6)": {
+   "tool": "edge-tts",
+   "check": "síntesis real (red) con el perfil del narrador: QA de voz OK, LUFS -16 y ida y vuelta ASR (WER <= 0.2; texto ajeno >= 0.6)",
+   "ok": true,
+   "note": "proveedor=edge-tts dur=6.81 s LUFS=-16.11 (obj. -16) dBTP=-1.58 QA=True WER=0.0 ('Los pingüinos emperador viven en la Antártida. Cuando llega '); control negativo (texto ajeno) WER=1.00",
+   "seconds": 3.6,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/edge-tts/narrador_spectrogram.png",
+    "engine/QA/evidence/edge-tts/narrador_meta.json"
+   ],
+   "at": "2026-12-21 10:54:36Z"
+  },
+  "godot-audio::plantilla de audio: 5 pruebas GdUnit4 (buses, envíos, limitador, sidechain, API) + ducking medido grabando con Movie Maker": {
+   "tool": "godot-audio",
+   "check": "plantilla de audio: 5 pruebas GdUnit4 (buses, envíos, limitador, sidechain, API) + ducking medido grabando con Movie Maker",
+   "ok": true,
+   "note": "GdUnit4 5 pruebas ok=True; nivel de la música al hablar la voz: con sidechain -31.4 dB, sin sidechain -0.0 dB; moneda a los 5.977 s (esperado 6.0)",
+   "seconds": 6.9,
+   "mode": "full",
+   "evidence": [],
+   "at": "2026-12-21 10:54:36Z"
   }
  },
- "updated": "2026-12-21 10:36:42Z"
+ "updated": "2026-12-21 10:59:01Z"
 }
