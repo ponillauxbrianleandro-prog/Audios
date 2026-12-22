@@ -252,8 +252,18 @@ PY
 declare -A SECTION=([apt]=apt [godot]=godot [templates]=export_templates [blender]=blender [ucupaint]=ucupaint [venv]=python [torch]=python [cargo]=cargo
                     [godot-mcp]=godot_mcp [android]=android [whisper]=whisper [material-maker]=material_maker [finalize]=schema_version)
 FAILED=()
+required_failed() {  # ¿falló algún paso que no sea opcional?
+  local f
+  for f in ${FAILED[@]+"${FAILED[@]}"}; do [[ " ${OPTIONAL[*]} " == *" $f "* ]] || return 0; done
+  return 1
+}
 for s in "${STEPS[@]}"; do
   want "$s" || continue
+  if [[ "$s" == finalize ]]; then
+    # Siempre se vuelve a registrar (es barato) y solo si no falló nada obligatorio: así `engine status` (up_to_date) ni se queda viejo tras cambiar el lock ni miente tras un fallo.
+    if required_failed; then log "· finalize: no se registra la instalación (falló un paso obligatorio)"; else step_finalize && log "✔ finalize"; fi
+    continue
+  fi
   m="$(marker "$s" "${SECTION[$s]}")"
   if done_already "$m"; then log "· $s: ya hecho"; continue; fi
   log "▶ $s"
@@ -262,8 +272,7 @@ done
 if [[ ${#FAILED[@]} -gt 0 ]]; then
   log "pasos con fallo: ${FAILED[*]}"
   # los pasos opcionales (OPTIONAL) no impiden dar el motor por instalado; cualquier otro, sí
-  for f in "${FAILED[@]}"; do [[ " ${OPTIONAL[*]} " == *" $f "* ]] || exit 1; done
+  required_failed && exit 1
   log "(opcionales sin instalar: ${FAILED[*]})"
-  exit 0
 fi
 exit 0
