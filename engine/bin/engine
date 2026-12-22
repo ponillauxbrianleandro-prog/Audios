@@ -19,57 +19,27 @@ import json  # noqa: E402
 import subprocess  # noqa: E402
 from pathlib import Path  # noqa: E402
 
-from kengine import env, manifest  # noqa: E402
+from kengine import env, install, manifest  # noqa: E402
 
 
 def out(obj):
     print(json.dumps(obj, ensure_ascii=False, indent=2) if not isinstance(obj, str) else obj)
 
 
-def _lock_hash():
-    import hashlib
-    lock = env.ENGINE / "versions.lock.json"
-    return hashlib.sha256(lock.read_bytes()).hexdigest()[:16] if lock.exists() else None
-
-
-def _install_running():
-    """True si un bootstrap.sh tiene tomado el cerrojo de instalación (flock sobre $HOME/bootstrap.lock)."""
-    import fcntl
-    path = env.HOME / "bootstrap.lock"
-    if not path.exists():
-        return False
-    with open(path, "a+") as fh:
-        try:
-            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            return True
-        fcntl.flock(fh, fcntl.LOCK_UN)
-    return False
-
-
-def _up_to_date():
-    state = env.HOME / "installed.json"
-    want = _lock_hash()
-    try:
-        return bool(want) and json.loads(state.read_text()).get("lock_hash") == want
-    except (OSError, ValueError):
-        return False
-
-
-def _last_log_line():
-    log = env.HOME / "logs" / "bootstrap.log"
-    try:
-        lines = log.read_text(errors="replace").splitlines()
-        return lines[-1] if lines else ""
-    except OSError:
-        return ""
+def _wait_for_install(timeout):
+    """Espera a que termine la instalación en curso mostrando el avance. False si se agotó el tiempo."""
+    ok = install.wait_install(timeout, echo=lambda line: print(line, flush=True))
+    if not ok:
+        print("engine: sigue instalando (tiempo de espera agotado): " + install.last_log_line(), file=sys.stderr)
+    return ok
 
 
 def cmd_status(a):
     from kengine import godot
-    info = {"home": str(env.HOME), "up_to_date": _up_to_date(), "install_running": _install_running()}
+    info = {"home": str(env.HOME), "up_to_date": install.up_to_date(), "core_ready": install.core_ready(), "pending": install.pending(),
+            "install_running": install.install_running()}
     if info["install_running"]:
-        info["progress"] = _last_log_line()
+        info["progress"] = install.last_log_line()
     info["godot"] = godot.version() if env.GODOT.exists() else "NO INSTALADO"
     if env.BLENDER.exists():
         r = env.run([env.BLENDER, "--background", "--factory-startup", "--version"], timeout=60)
@@ -83,48 +53,40 @@ def cmd_status(a):
     info["venv"] = (env.VENV / "bin" / "python").exists()
     info["tools_by_status"] = {k: len(v) for k, v in manifest.summary().items()}
     out(info)
-    if not info["up_to_date"] and not info["install_running"]:
-        print("engine: falta instalar o actualizar -> engine ensure --background  (la primera vez tarda unos 20-30 min)", file=sys.stderr)
+    if not info["up_to_date"]:
+        if info["core_ready"]:
+            donde = "siguen instalándose en segundo plano" if info["install_running"] else "faltan (`engine ensure --background` los completa)"
+            print(f"engine: el núcleo está listo (Godot, Blender, Python, PyTorch); {donde}: {', '.join(info['pending'])}. "
+                  "`engine ensure --wait` espera a que terminen; quien los necesita los espera solo.", file=sys.stderr)
+        elif not info["install_running"]:
+            print("engine: falta instalar o actualizar -> engine ensure --background  (desde cero: núcleo en ≈3 min; compilar las herramientas de Roblox suma ≈9 min más)", file=sys.stderr)
 
 
 def cmd_ensure(a):
-    """Deja el motor listo. Sin opciones: instala/actualiza en primer plano. --background: lo lanza separado y vuelve.
-    --wait: espera a que una instalación en curso termine (útil tras el hook de inicio de sesión)."""
-    import time
+    """Deja el motor completo (núcleo + pasos diferidos como las herramientas de Roblox). Sin opciones: instala/actualiza en primer plano. --background: lo lanza
+    separado y vuelve. --wait: espera a que una instalación en curso termine (útil tras el hook de inicio de sesión)."""
     boot = env.ENGINE / "bootstrap.sh"
     if a.wait:
-        t0 = time.time()
-        last = None
-        while _install_running():
-            if time.time() - t0 > a.timeout:
-                print("engine: sigue instalando (tiempo de espera agotado): " + _last_log_line(), file=sys.stderr)
-                return 2
-            line = _last_log_line()
-            if line != last:
-                print(line, flush=True)
-                last = line
-            time.sleep(10)
-        if not _up_to_date() and not a.background:
-            return subprocess.call(["bash", str(boot)])
-        print("engine: listo" if _up_to_date() else "engine: no está al día (revisá el log de instalación)")
-        return 0 if _up_to_date() else 1
-    if _up_to_date():
+        if not _wait_for_install(a.timeout):
+            return 2
+        if not install.up_to_date() and not a.background:
+            return install.run_bootstrap(["--all"])
+        print("engine: listo" if install.up_to_date() else "engine: no está al día (revisá el log de instalación)")
+        return 0 if install.up_to_date() else 1
+    if install.up_to_date():
         return 0
-    if _install_running():
-        print("engine: instalación en curso -> " + _last_log_line())
+    if install.install_running():
+        print("engine: instalación en curso -> " + install.last_log_line())
         return 0
     if not boot.exists():
         print("engine: falta engine/bootstrap.sh", file=sys.stderr)
         return 1
     if a.background:
-        log = env.HOME / "logs" / "bootstrap.log"
-        log.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.Popen(["nohup", "bash", str(boot)], stdout=open(log, "ab"), stderr=subprocess.STDOUT,
-                         stdin=subprocess.DEVNULL, start_new_session=True)
-        print(f"engine: instalación iniciada en segundo plano (log: {log}). 'engine status' muestra el avance; "
+        install.run_bootstrap(["--all"], background=True)
+        print(f"engine: instalación iniciada en segundo plano (log: {install.LOG}). 'engine status' muestra el avance; "
               "'engine ensure --wait' espera a que termine.")
         return 0
-    return subprocess.call(["bash", str(boot)])
+    return install.run_bootstrap(["--all"])
 
 
 def cmd_godot(a):
@@ -160,6 +122,16 @@ def cmd_blender(a):
 
 def cmd_verify(a):
     from kengine import verify
+    if not a.no_ensure and not install.up_to_date():
+        # medir con la instalación a medias da fallas falsas (rojo/lune/modelo de voz todavía no están): se completa antes, o se espera la que ya corre
+        print("engine: la instalación no está completa (pendiente: " + (", ".join(install.pending()) or "actualizar al lock actual") + "); la completo antes de verificar "
+              "(--no-ensure lo evita)", file=sys.stderr, flush=True)
+        if install.install_running():
+            _wait_for_install(3600)
+        if not install.up_to_date():
+            install.run_bootstrap(["--all"])
+        if not install.up_to_date():
+            print("engine: AVISO: sigue sin estar completa; las comprobaciones que dependan de lo que falta van a fallar", file=sys.stderr)
     res = verify.run(quick=a.quick, only=a.only)
     out(res["summary"])
     return 0 if res["failed"] == 0 else 1
@@ -283,6 +255,7 @@ def main():
     v = sp.add_parser("verify", help="Ejecuta las comprobaciones y actualiza TOOL_MANIFEST.json")
     v.add_argument("--quick", action="store_true")
     v.add_argument("--only", nargs="*")
+    v.add_argument("--no-ensure", action="store_true", help="no completar la instalación antes de medir")
     v.set_defaults(fn=cmd_verify)
     q = sp.add_parser("audio-qa", help="Mide un audio (pico, true-peak, LUFS, silencios, espectro, bucle, fase) contra un perfil")
     q.add_argument("file")

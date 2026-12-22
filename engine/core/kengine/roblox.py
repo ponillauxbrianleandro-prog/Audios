@@ -13,15 +13,18 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from . import env
+from . import env, install
 
 TEMPLATE = env.ENGINE / "project-templates" / "roblox"
 
 
 def _bin(name: str) -> str:
     p = env.which(name)
+    if not p and name in install.CARGO_TOOLS:
+        install.ensure_step("cargo")          # paso diferido (compila rojo/lune/stylua/selene, ≈9 min): espera la instalación en curso o la hace ahora
+        p = env.which(name)
     if not p:
-        raise FileNotFoundError(f"{name} no está instalado (engine/bootstrap.sh)")
+        raise FileNotFoundError(f"{name} no está instalado (engine/bootstrap.sh --all)")
     return p
 
 

@@ -3,8 +3,15 @@
 # Idempotente: cada paso deja una marca ligada al hash de su sección de versions.lock.json y se omite si ya está hecho.
 # Todo lo que se descarga se verifica contra el SHA-256 fijado en versions.lock.json.
 #
-# Uso:  engine/bootstrap.sh [--list] [--only paso[,paso]] [--skip paso[,paso]] [--force]
+# Uso:  engine/bootstrap.sh [--all] [--jobs N] [--list] [--only paso[,paso]] [--skip paso[,paso]] [--force]
 # Pasos: apt godot templates blender ucupaint venv torch cargo godot-mcp android whisper material-maker finalize
+#
+# DOS PERFILES (por qué): el script de instalación de un entorno de la nube solo se guarda en caché si termina en unos 5 minutos (docs de Claude Code, «Environment
+# caching»); si tarda más, TODOS los chats nuevos lo repiten entero antes de abrirse. Por eso:
+#   · sin opciones = NÚCLEO: lo que se instala en paralelo en ≈3 min (apt godot templates blender ucupaint venv torch godot-mcp android material-maker + whisper si la red llega).
+#   · --all        = núcleo + DIFERIDOS: cargo (rojo/lune/stylua/selene se compilan, ≈9 min) y los pasos «blandos» que el núcleo dejó pendientes (whisper). Lo hace
+#                    `engine ensure` (el hook de inicio lo lanza en segundo plano); `installed.json` anota qué quedó pendiente y `engine status` lo muestra.
+# Los pasos independientes corren a la vez (--jobs N, por defecto 4; 1 = en serie); cada uno espera a los que necesita (DEPS).
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -13,7 +20,12 @@ PREFIX="${KERNEL_ENGINE_HOME:-/opt/kernel-engine}"
 export KERNEL_ENGINE_HOME="$PREFIX"
 STEPS=(apt godot templates blender ucupaint venv torch cargo godot-mcp android whisper material-maker finalize)
 OPTIONAL=(material-maker torch)        # si solo fallan estos, el motor se da por instalado (el log dice cuál faltó)
-ONLY="" SKIP="" FORCE=0
+DEFERRED=(cargo)                       # fuera del núcleo: compilar rojo+lune+stylua+selene tarda ≈9 min y el script de la nube no entraría en el caché
+SOFT=(whisper)                         # en el núcleo, si la red de esa fase no llega al CDN del modelo, queda pendiente en vez de fallar (--all o --only lo vuelven obligatorio)
+declare -A DEPS=([godot]="apt" [ucupaint]="apt blender" [torch]="venv" [whisper]="venv" [android]="apt" [material-maker]="apt godot venv")
+declare -A SECTION=([apt]=apt [godot]=godot [templates]=export_templates [blender]=blender [ucupaint]=ucupaint [venv]=python [torch]=python [cargo]=cargo
+                    [godot-mcp]=godot_mcp [android]=android [whisper]=whisper [material-maker]=material_maker [finalize]=schema_version)
+ONLY="" SKIP="" FORCE=0 ALL=0 JOBS="${KENGINE_JOBS:-4}" MARKER_OF=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -21,17 +33,13 @@ while [[ $# -gt 0 ]]; do
     --only) ONLY="$2"; shift 2 ;;
     --skip) SKIP="$2"; shift 2 ;;
     --force) FORCE=1; shift ;;
+    --all) ALL=1; shift ;;
+    --jobs) JOBS="$2"; shift 2 ;;
+    --marker) MARKER_OF="$2"; shift 2 ;;   # consulta: imprime la ruta de la marca de ese paso con el hash actual de su sección (engine/core/kengine/install.py la usa)
     *) echo "opción desconocida: $1" >&2; exit 2 ;;
   esac
 done
-
-mkdir -p "$PREFIX"/{cache,logs,bin,installed.d}
-LOG="$PREFIX/logs/bootstrap.log"
-# Una sola instalación a la vez (el hook de inicio, `engine ensure` y otro chat podrían coincidir).
-exec 9>"$PREFIX/bootstrap.lock"
-if ! flock -n 9; then echo "bootstrap: ya hay otra instalación en curso en $PREFIX (log: $LOG)" >&2; exit 0; fi
-log() { printf '[%s] %s\n' "$(date +%H:%M:%S)" "$*" | tee -a "$LOG" >&2; }
-die() { log "ERROR: $*"; return 1; }
+[[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || { echo "--jobs: hace falta un entero ≥ 1 (recibí '$JOBS')" >&2; exit 2; }
 
 # --- lectura del lock (JSON) con el python del sistema
 jget() { python3 - "$LOCK" "$1" <<'PY'
@@ -57,6 +65,30 @@ print(hashlib.sha256(json.dumps(d.get(sys.argv[2]), sort_keys=True).encode()).he
 PY
 }
 
+want() {  # ¿hay que ejecutar este paso?
+  local s="$1"
+  [[ -n "$ONLY" && ",$ONLY," != *",$s,"* ]] && return 1
+  [[ ",$SKIP," == *",$s,"* ]] && return 1
+  return 0
+}
+marker() { echo "$PREFIX/installed.d/$1.$(section_hash "$2")"; }
+done_already() { [[ $FORCE -eq 0 && -f "$1" ]]; }
+
+
+# consulta sin efectos (no toma el cerrojo ni crea nada): ruta de la marca de un paso
+if [[ -n "$MARKER_OF" ]]; then
+  [[ -n "${SECTION[$MARKER_OF]:-}" ]] || { echo "paso desconocido: $MARKER_OF" >&2; exit 2; }
+  marker "$MARKER_OF" "${SECTION[$MARKER_OF]}"; exit 0
+fi
+
+mkdir -p "$PREFIX"/{cache,logs,bin,installed.d}
+LOG="$PREFIX/logs/bootstrap.log"
+# Una sola instalación a la vez (el hook de inicio, `engine ensure` y otro chat podrían coincidir).
+exec 9>"$PREFIX/bootstrap.lock"
+if ! flock -n 9; then echo "bootstrap: ya hay otra instalación en curso en $PREFIX (log: $LOG)" >&2; exit 0; fi
+log() { printf '[%s] %s%s\n' "$(date +%H:%M:%S)" "${CUR_STEP:+[$CUR_STEP] }" "$*" | tee -a "$LOG" >&2; }
+die() { log "ERROR: $*"; return 1; }
+
 fetch() {  # fetch URL DESTINO SHA256  (reutiliza el archivo si ya coincide; verifica siempre)
   local url="$1" dest="$2" sha="$3"
   if [[ -f "$dest" ]] && echo "$sha  $dest" | sha256sum -c - >/dev/null 2>&1; then return 0; fi
@@ -68,14 +100,6 @@ fetch() {  # fetch URL DESTINO SHA256  (reutiliza el archivo si ya coincide; ver
   mv "$dest.part" "$dest"
 }
 
-want() {  # ¿hay que ejecutar este paso?
-  local s="$1"
-  [[ -n "$ONLY" && ",$ONLY," != *",$s,"* ]] && return 1
-  [[ ",$SKIP," == *",$s,"* ]] && return 1
-  return 0
-}
-marker() { echo "$PREFIX/installed.d/$1.$(section_hash "$2")"; }
-done_already() { [[ $FORCE -eq 0 && -f "$1" ]]; }
 
 # ----------------------------------------------------------------------------- pasos
 step_apt() {
@@ -225,16 +249,18 @@ EOF
 
 step_whisper() {
   # El modelo de reconocimiento de voz se baja con curl, a una REVISIÓN FIJA del repo y verificando el SHA-256 de cada archivo (versions.lock.json), sin huggingface_hub:
-  # (1) en la fase del script de instalación de la nube Python no resolvía nombres (httpx «Name or service not known») aunque curl, git, uv y npm sí; (2) huggingface_hub usa el
-  # protocolo Xet (cas-server.xethub.hf.co), un host que un entorno de red restringida rechaza; (3) así el modelo queda fijado por hash, no por «lo último de main».
-  # Por HTTPS normal solo toca huggingface.co y us.aws.cdn.hf.co.
+  # (1) huggingface_hub usa el protocolo Xet (cas-server.xethub.hf.co), un host que un entorno de red restringida rechaza; (2) así el modelo queda fijado por hash, no por
+  # «lo último de main». Por HTTPS normal solo toca huggingface.co y el CDN al que huggingface.co redirige el archivo grande. Medido en el entorno restringido de la nube:
+  # desde la sesión (con el proxy) ese CDN es us.aws.cdn.hf.co (permitido) y desde la fase del script de instalación (sin proxy) es us.gcp.cdn.hf.co, que no resuelve
+  # («curl: (6) Could not resolve host») salvo que se agregue a los hosts permitidos del entorno. Por eso whisper es un paso BLANDO: en el núcleo, si falla, queda pendiente
+  # y lo completa `engine ensure` (--all) ya dentro de la sesión.
   [[ -x "$PREFIX/venv/bin/python" ]] || { die "falta el venv (paso venv)"; return 1; }
   local repo rev dst f sha
   repo="$(jget whisper.repo)"; rev="$(jget whisper.revision)"; dst="$PREFIX/$(jget whisper.dir)"
   mkdir -p "$dst"
   while read -r f sha; do
     fetch "https://huggingface.co/$repo/resolve/$rev/$f" "$dst/$f" "$sha" \
-      || { die "no se pudo bajar $f del modelo de reconocimiento de voz (si la red es restringida, hacen falta huggingface.co y us.aws.cdn.hf.co)"; return 1; }
+      || { die "no se pudo bajar $f del modelo de reconocimiento de voz (si la red es restringida, hacen falta huggingface.co y el CDN al que redirige: us.aws.cdn.hf.co y, desde la fase de instalación de la nube, us.gcp.cdn.hf.co)"; return 1; }
   done < <(python3 - "$LOCK" <<'PY'
 import json, sys
 for name, sha in json.load(open(sys.argv[1]))["whisper"]["files"].items():
@@ -267,40 +293,99 @@ step_material_maker() {
 }
 
 step_finalize() {
-  python3 - "$LOCK" "$PREFIX" <<'PY'
+  # `pending` = pasos diferidos o blandos que todavía no tienen su marca: el núcleo queda registrado (engine status: core_ready) pero up_to_date solo es true sin pendientes.
+  local pend=() s
+  for s in "${DEFERRED[@]}" "${SOFT[@]}"; do
+    [[ -f "$(marker "$s" "${SECTION[$s]}")" ]] || pend+=("$s")
+  done
+  python3 - "$LOCK" "$PREFIX" ${pend[@]+"${pend[@]}"} <<'PY'
 import hashlib, json, sys, time
-lock, prefix = sys.argv[1:3]
+lock, prefix, *pending = sys.argv[1:]
 h = hashlib.sha256(open(lock, "rb").read()).hexdigest()[:16]
-json.dump({"lock_hash": h, "finished": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "prefix": prefix}, open(f"{prefix}/installed.json", "w"), indent=1)
-print("instalación registrada (lock", h + ")")
+json.dump({"lock_hash": h, "finished": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "prefix": prefix, "pending": pending},
+          open(f"{prefix}/installed.json", "w"), indent=1)
+print("instalación registrada (lock", h + ")" + ("; pendiente: " + ", ".join(pending) if pending else ""))
 PY
 }
 
 # ----------------------------------------------------------------------------- ejecución
-declare -A SECTION=([apt]=apt [godot]=godot [templates]=export_templates [blender]=blender [ucupaint]=ucupaint [venv]=python [torch]=python [cargo]=cargo
-                    [godot-mcp]=godot_mcp [android]=android [whisper]=whisper [material-maker]=material_maker [finalize]=schema_version)
-FAILED=()
+# Solo para pruebas (comprobación «bootstrap» de engine verify): un archivo que redefine pasos, dependencias y listas con pasos de mentira, para probar el planificador sin instalar nada.
+[[ -n "${KENGINE_BOOTSTRAP_TEST:-}" ]] && source "$KENGINE_BOOTSTRAP_TEST"
+
+FAILED=() PENDING_SOFT=()
+in_list() { [[ " $2 " == *" $1 "* ]]; }   # in_list ELEMENTO "a b c"
 required_failed() {  # ¿falló algún paso que no sea opcional?
   local f
-  for f in ${FAILED[@]+"${FAILED[@]}"}; do [[ " ${OPTIONAL[*]} " == *" $f "* ]] || return 0; done
+  for f in ${FAILED[@]+"${FAILED[@]}"}; do in_list "$f" "${OPTIONAL[*]}" || return 0; done
   return 1
 }
+soft_ok() { [[ $ALL -eq 0 && -z "$ONLY" ]] && in_list "$1" "${SOFT[*]}"; }   # un paso blando que falla en el núcleo queda pendiente; pedido a propósito (--all/--only) es fallo
+
+# Estado de cada paso: todo (por hacer) · run (corriendo) · ok · fail · skip (fuera por --only/--skip: se da por presente) · deferred (fuera del núcleo)
+declare -A ST=() T0=() DUR=() PID2S=()
 for s in "${STEPS[@]}"; do
-  want "$s" || continue
-  if [[ "$s" == finalize ]]; then
-    # Siempre se vuelve a registrar (es barato) y solo si no falló nada obligatorio: así `engine status` (up_to_date) ni se queda viejo tras cambiar el lock ni miente tras un fallo.
-    if required_failed; then log "· finalize: no se registra la instalación (falló un paso obligatorio)"; else step_finalize && log "✔ finalize"; fi
+  [[ "$s" == finalize ]] && continue
+  if ! want "$s"; then ST[$s]=skip; continue; fi
+  if in_list "$s" "${DEFERRED[*]}" && [[ $ALL -eq 0 && ",$ONLY," != *",$s,"* ]]; then
+    ST[$s]=deferred; log "· $s: diferido (lo completa engine ensure / bootstrap.sh --all)"; continue
+  fi
+  ST[$s]=todo
+done
+
+# Planificador: arranca cada paso apenas están listos los que necesita (DEPS), con a lo sumo $JOBS a la vez, y espera a que termine uno cualquiera.
+T_START=$SECONDS
+running=0
+while :; do
+  progressed=0
+  for s in "${STEPS[@]}"; do
+    [[ "${ST[$s]:-}" == todo ]] || continue
+    blocked=0 baddep=""
+    for d in ${DEPS[$s]:-}; do
+      case "${ST[$d]:-skip}" in
+        ok|skip|deferred) ;;
+        fail) baddep="$d" ;;
+        *) blocked=1 ;;
+      esac
+    done
+    if [[ -n "$baddep" ]]; then ST[$s]=fail; FAILED+=("$s"); log "✘ $s (no se intenta: falló $baddep)"; progressed=1; continue; fi
+    [[ $blocked -eq 1 ]] && continue
+    m="$(marker "$s" "${SECTION[$s]}")"
+    if done_already "$m"; then ST[$s]=ok; log "· $s: ya hecho"; progressed=1; continue; fi
+    (( running >= JOBS )) && continue
+    log "▶ $s"
+    T0[$s]=$SECONDS
+    ( CUR_STEP="$s"; "step_${s//-/_}" ) &
+    PID2S[$!]="$s"; ST[$s]=run; running=$((running + 1)); progressed=1
+  done
+  if (( running > 0 )); then
+    wait -n -p donepid; rc=$?
+    s="${PID2S[$donepid]}"; running=$((running - 1)); DUR[$s]=$((SECONDS - T0[$s]))
+    if [[ $rc -eq 0 ]]; then
+      touch "$(marker "$s" "${SECTION[$s]}")"; ST[$s]=ok; log "✔ $s (${DUR[$s]} s)"
+    else
+      ST[$s]=fail
+      if soft_ok "$s"; then PENDING_SOFT+=("$s"); log "· $s: queda pendiente (ver $LOG); lo reintenta engine ensure (${DUR[$s]} s)"
+      else FAILED+=("$s"); log "✘ $s (ver $LOG; ${DUR[$s]} s)"; fi
+    fi
     continue
   fi
-  m="$(marker "$s" "${SECTION[$s]}")"
-  if done_already "$m"; then log "· $s: ya hecho"; continue; fi
-  log "▶ $s"
-  if "step_${s//-/_}"; then touch "$m"; log "✔ $s"; else FAILED+=("$s"); log "✘ $s (ver $LOG)"; fi
+  (( progressed )) && continue
+  break
 done
+for s in "${STEPS[@]}"; do   # lo que nunca pudo arrancar (no debería pasar: dependencias sin resolver)
+  if [[ "${ST[$s]:-}" == todo ]]; then ST[$s]=fail; FAILED+=("$s"); log "✘ $s (dependencias sin resolver)"; fi
+done
+
+if want finalize; then
+  # Siempre se vuelve a registrar (es barato) y solo si no falló nada obligatorio: así `engine status` (up_to_date) ni se queda viejo tras cambiar el lock ni miente tras un fallo.
+  if required_failed; then log "· finalize: no se registra la instalación (falló un paso obligatorio)"; else step_finalize && log "✔ finalize"; fi
+fi
+log "tiempo total de esta corrida: $((SECONDS - T_START)) s (perfil: $([[ $ALL -eq 1 ]] && echo todo || echo núcleo), $JOBS en paralelo)"
 if [[ ${#FAILED[@]} -gt 0 ]]; then
   log "pasos con fallo: ${FAILED[*]}"
   # los pasos opcionales (OPTIONAL) no impiden dar el motor por instalado; cualquier otro, sí
   required_failed && exit 1
   log "(opcionales sin instalar: ${FAILED[*]})"
 fi
+[[ ${#PENDING_SOFT[@]} -gt 0 ]] && log "(pendientes que completa engine ensure: ${PENDING_SOFT[*]})"
 exit 0

@@ -13,7 +13,7 @@ from pathlib import Path
 from . import env, godot, manifest
 from .registry import CHECKS
 
-MODULES = ["checks_core", "checks_3d", "checks_audio", "checks_perf", "checks_game", "checks_cinematic", "checks_kernel"]  # se amplía con audio, rojo, inspección, rendimiento...
+MODULES = ["checks_core", "checks_3d", "checks_audio", "checks_perf", "checks_game", "checks_cinematic", "checks_kernel", "checks_install"]  # se amplía con audio, rojo, inspección, rendimiento...
 STORE = env.ENGINE / "QA" / "results.json"
 
 
@@ -58,8 +58,10 @@ def run(quick: bool = False, only: list[str] | None = None) -> dict:
         elif bad:
             manifest.set_tool(tool, last_failure=[f"{r['check']}: {r['note']}" for r in bad])
     _write_report(rows)
-    return {"failed": failed, "rows": rows, "summary": {"total": len(rows), "failed": failed,
-                                                     "by_tool": {t: all(r["ok"] is not False for r in rows if r["tool"] == t) for t in {r["tool"] for r in rows}}}}
+    return {"failed": failed, "rows": rows, "summary": {"total": len(rows), "failed": failed, "omitted": sum(r["ok"] is None for r in rows),
+                                                     # by_tool: true = ninguna fila FALLÓ; una herramienta con filas omitidas sigue en true pero aparece en omitted_in (y no pasa a «verified»)
+                                                     "by_tool": {t: all(r["ok"] is not False for r in rows if r["tool"] == t) for t in {r["tool"] for r in rows}},
+                                                     "omitted_in": sorted({r["tool"] for r in rows if r["ok"] is None})}}
 
 
 def _write_report(rows: list) -> None:

@@ -14,6 +14,7 @@
 | `voice.py`, `asr.py` | perfiles de voz persistentes, edge-tts (verificado) y ElevenLabs (cliente), posproceso a LUFS, ida y vuelta con reconocimiento (WER) | `voice profiles|synth` |
 | `dsp.py` | limitador de pico con anticipación (compartido) | — |
 | `roblox.py` | Rojo build, Lune (leer lugar, pruebas), StyLua, selene | `roblox new|verify` |
+| `install.py`, `checks_install.py` | estado de la instalación en dos fases (`core_ready`, `pending`, `up_to_date`), «instalar al usarlo» (`ensure_step`) para lo diferido (cargo, whisper) y sus comprobaciones: planificador de `bootstrap.sh` con pasos de mentira + 8 mutantes | `status`, `ensure [--wait|--background]`, `verify --only engine-bootstrap` |
 | `checks_cinematic.py` | comprobaciones de la cinemática «tiempo detenido» (compilación, línea de tiempo, toma fija, desfase del clip, pista sonora, vídeo entregado) | `verify --only timestop-cinematic` |
 | `manifest.py`, `manifests.py` | estados de herramientas y manifiestos derivados | `manifests` |
 | `verify.py`, `registry.py`, `checks_*.py` | comprobaciones con evidencia y controles negativos; `QA_REPORT.md` | `verify [--quick] [--only herramienta]` |
