@@ -12,9 +12,10 @@ En la rama `claude/sweet-knuth-32qz5u` se agregaron dos cosas independientes ent
 
 ## Estado (22/12/2026), sin maquillaje
 
-* **Motor:** `engine/bin/engine verify` midió 45 comprobaciones: 0 fallidas y 1 omitida (la API real de ElevenLabs, porque falta una clave tuya). El detalle por herramienta, con evidencia, está en `engine/docs/QA_REPORT.md`. «Verificado» solo lo promueve ese comando.
-* **Kernel:** 434 pruebas rápidas pasan (1 se omite), las 29 lentas también, y las pruebas de mutación detectaron 78 de 79 daños deliberados (el restante es equivalente y está declarado en `kernel/docs/MUTATIONS.md`).
-* **Lo que NO se pudo verificar acá:** Windows, macOS y el teléfono Android (el ejecutable de Linux y la rueda de Python sí están verificados; el resto está preparado en `kernel/packaging/`), el flujo de GitHub Actions, Roblox Studio (en Linux no corre: el juego se verifica con `rojo build`, Lune, StyLua y Selene, y la interfaz con una simulación), cualquier medición con GPU (no hay: los tiempos son una línea base por software) y la red neuronal de estilo con datos reales (se entrenó con datos sintéticos). Límites completos: `engine/docs/KNOWN_ISSUES.md`.
+* **Motor:** `engine/bin/engine verify` mide cada herramienta con evidencia (el resultado de la última corrida, con sus números, está en `engine/docs/QA_REPORT.md`). El detalle por herramienta, con evidencia, está en `engine/docs/QA_REPORT.md`. «Verificado» solo lo promueve ese comando.
+* **Kernel (código):** la suite rápida son 626 pruebas: 625 pasan, 1 se omite (declara su motivo) y ninguna falla; las 15 lentas de Godot 3D/híbrido también pasan con el motor real. Los juegos de Godot (2D, 3D, híbrido) se prueban además con el motor real: importa, pasa sus pruebas unitarias, un robot los juega con la física real, y en 3D se mide el color y la luz que salen en pantalla y el desvanecido del escenario cerca de la cámara (todo con controles negativos que tienen que fallar). Las pruebas de mutación de `kernel/docs/MUTATIONS.md` son de la entrega anterior (78 de 79 daños detectados) y no se repitieron.
+* **Kernel (la aplicación para PC y Android):** la arma y la prueba GitHub Actions en cada subida: Windows, Linux y macOS (Apple Silicon, macOS 14 o más nuevo) pasan 48/48 comprobaciones del programa ya extraído y 12/12 pasos de la interfaz en un navegador real; la rueda de Python se instala en un entorno limpio; el instalador de Android (Termux) pasa 32/32 dentro de un contenedor de Termux x86_64; y las 621 pruebas unitarias corren también en Windows (0 fallas, 16 omitidas con su motivo). Cifras y enlaces: `kernel/packaging/README.md`. Todo eso corrió en máquinas virtuales de GitHub: **no se probó en la computadora ni en el teléfono de una persona**.
+* **Lo que NO se pudo verificar:** una PC con Windows, una Mac (menos una con Intel) ni un teléfono Android de verdad (ahí no se probó la interfaz, la app instalable ni «Compartir → Kernel»); las firmas de código (por eso Windows y macOS avisan al abrir el programa; no hay APK, y `kernel/packaging/README.md` dice por qué); Roblox Studio (en Linux no corre: el juego se verifica con `rojo build`, Lune, StyLua y Selene y con una simulación de Roblox); la exportación de Godot a Android y macOS; cualquier medición con GPU (no hay: los tiempos son una línea base por software) y la red neuronal de estilo con datos reales (se entrenó con datos sintéticos). **Calidad:** la pintura al óleo de Kernel sale reconocible pero con aspecto de muñeco (medidas y ejemplos en `engine/docs/KNOWN_ISSUES.md`, «Calidad»). Límites completos: `engine/docs/KNOWN_ISSUES.md`.
 
 ## Las tres pruebas finales
 
@@ -24,9 +25,24 @@ En la rama `claude/sweet-knuth-32qz5u` se agregaron dos cosas independientes ent
 | **T2** — Kernel aprende un estilo al azar y lo aplica a un sujeto nuevo | `engine/QA/evidence/kernel-t2/T2_INFORME.md` (con las métricas buenas y las malas) |
 | **T3** — Kernel investiga juegos de Roblox y arma uno original como proyecto Rojo | `demo/roblox-jardin-de-luz/` (`README.md` dice cómo abrirlo en Studio) |
 
-Además: proyectos de Godot 2D/3D/híbrido generados por Kernel y probados con el motor en `demo/kernel-godot/` y `demo/kernel-godot-2d/`.
+Además: proyectos de Godot 2D/3D/híbrido generados por Kernel y probados con el motor en `demo/kernel-godot/` y `demo/kernel-godot-2d/`, y el recorrido de la app con referencias reales de internet (capturas del juego y medidas) en `demo/kernel-app/`.
 
-## Usar Kernel
+## Descargar la app
+
+El repositorio es público: la última compilación que pasó sus pruebas está en el pre-release fijo **[`kernel-latest`](https://github.com/ponillauxbrianleandro-prog/Audios/releases/tag/kernel-latest)** (se renueva en cada subida a la rama de trabajo y a `main`; sus notas dicen qué se probó y qué no en ESA compilación, y `SHA256SUMS.txt` trae la huella de cada archivo).
+
+| Sistema | Archivo | Cómo abrirlo |
+|---|---|---|
+| Windows 10/11 (64 bits) | `kernel-windows-x64.zip` | Extraé el zip COMPLETO y abrí `kernel\kernel.exe` (doble clic). SmartScreen avisa porque no está firmado: «Más información → Ejecutar de todas formas». |
+| Linux x86_64 | `kernel-linux-x64.tar.gz` | `tar -xzf kernel-linux-x64.tar.gz && ./kernel/kernel` |
+| macOS 14+ (solo Apple Silicon) | `kernel-macos-arm64.tar.gz` | Descomprimir y `./kernel/kernel`; la primera vez: `xattr -dr com.apple.quarantine kernel` (Gatekeeper). |
+| Android | `install-termux.sh` | En Termux: `pkg install -y curl && curl -fsSL https://github.com/ponillauxbrianleandro-prog/Audios/releases/download/kernel-latest/install-termux.sh \| bash`; después `kernel serve --open` y, en Chrome, «Instalar app». No hay APK. |
+| Python (cualquier sistema) | `kernel_ai-0.1.0-py3-none-any.whl` | `pip install "kernel_ai-0.1.0-py3-none-any.whl[server]"` y `kernel serve --open` |
+
+Cada archivo trae `LEEME_PRIMERO.txt` (avisos, primeros pasos, dónde quedan tus datos, cómo actualizar). Godot, Blender y Rojo **no** vienen dentro de la app: sin Godot, Kernel arma y exporta el proyecto del juego (un zip) pero no lo puede verificar ni exportar a ejecutables, y lo dice.
+Para que una sesión de Claude te entregue los archivos: `python kernel/packaging/ship.py --dispatch` (dispara el flujo, espera, baja lo publicado, verifica cada SHA-256 y deja todo en una carpeta).
+
+## Usar Kernel desde el código
 
 ```bash
 pip install "./kernel[server]"      # núcleo + servidor (PyTorch solo hace falta para ENTRENAR la red de estilo)
@@ -34,18 +50,19 @@ kernel serve --open                 # http://127.0.0.1:8765, solo esta máquina;
 kernel doctor                       # qué puede hacer esta máquina
 ```
 
-* Android: Kernel corre en Termux con la interfaz en el navegador (`kernel/packaging/termux/install.sh`, **sin verificar en un teléfono**). No hay un APK propio.
+* Referencias desde el navegador: soltar o pegar imágenes, arrastrar una imagen desde otra pestaña, pegar su enlace («Agregar desde un enlace») o, en la pestaña Investigación, **«Agregar como referencia»** en cada obra encontrada (Cleveland y el Art Institute of Chicago contestan; Openverse y Wikimedia Commons prohíben las consultas automáticas en su `robots.txt` y Kernel lo respeta: ahí se pega el enlace de la obra, que queda con licencia «sin verificar»).
+* Android: Kernel corre en Termux con la interfaz en el navegador (la instalación se probó en un contenedor de Termux x86_64, **no en un teléfono**). No hay un APK propio.
 * Tus datos viven en `~/.kernel/` (o `KERNEL_HOME`), fuera del código: actualizar Kernel no los toca (`kernel backup`, `kernel update`, `kernel migrate`).
 * Los estilos aprendidos se comparten como archivos `*.kernel-style.txt` (botón «Exportar»); `kernel capsule import` los trae desde un archivo, una carpeta o una rama de git.
 * Más: `kernel/README.md`, `kernel/packaging/README.md` (qué está verificado y qué no al empaquetar) y `kernel/CLAUDE_DEV.md` (cómo actualizarlo sin perder datos).
 
 ## Chats nuevos de Claude Code en la nube
 
-El motor vive fuera del repo (`/opt/kernel-engine`) y se reconstruye con `engine/bootstrap.sh`; no hay binarios en git. Para que un chat nuevo arranque con todo puesto:
+El motor (Godot, Blender, Python, PyTorch) vive fuera del repo (`/opt/kernel-engine`) y se reconstruye con `engine/bootstrap.sh`. La única excepción pedida es `engine/vendor/roblox-tools/`: Rojo, Lune, StyLua y selene **ya compilados** (12,4 MiB, MPL-2.0, SHA-256 verificado al extraerlos; solo Linux x86_64 con glibc ≥ 2.39: en otra plataforma los compila `cargo`, entre 8 y 17 minutos). Para que un chat nuevo arranque con todo puesto:
 
-1. Elegir el entorno personal **`audios-motor-kernel`** y la rama `claude/sweet-knuth-32qz5u` (los chats que parten de `main` no tienen el motor: vive solo en esta rama hasta que se fusione; no creo un PR si no me lo pedís).
-2. El chat abre en unos 8 segundos con Godot, Blender, Python y PyTorch listos (medido: el script de instalación entra en el caché del entorno). Las herramientas de Roblox (se compilan; se midieron entre 8 y 17 minutos) y el modelo de voz se completan solos en segundo plano; lo que las necesita las espera. `engine/bin/engine status` muestra el avance.
-3. Si abrís un chat con ese entorno **sin elegir la rama**, parte de `main`, que no tiene `engine/`, `kernel/` ni `CLAUDE.md`: con el caché vigente las herramientas están instaladas en `/opt/kernel-engine`, pero el chat no trae el comando que las maneja; con el caché vencido (≈ 2 días sin usarlo) el script del entorno falla (en `main` no existe `engine/bootstrap.sh`) y, según la documentación de Claude Code, la sesión puede no arrancar o arrancar sin lo instalado. Se arregla eligiendo la rama o fusionándola a `main` (pedime el PR y lo hago; no lo hago por mi cuenta).
-4. El motivo del diseño en dos fases y las mediciones: `engine/docs/SYSTEM_ARCHITECTURE.md` (Persistencia) y `engine/docs/KNOWN_ISSUES.md`.
+1. Elegir el entorno personal **`audios-motor-kernel`** y la rama `claude/sweet-knuth-32qz5u`. Los chats que parten de `main` no tienen el motor ni `CLAUDE.md` hasta que la rama se fusione (el PR a `main` lo revisás y lo fusionás vos).
+2. **Primera vez (arma el caché del entorno): 81–84 s** (medido en la nube: el script instala todo en paralelo, también las herramientas de Roblox —≈ 1 s— y el modelo de voz). **Los chats siguientes abren en ≈ 6 s** con `engine/bin/engine status` en `up_to_date: true`, sin nada pendiente en segundo plano. El host `us.gcp.cdn.hf.co` (modelo de voz) ya está permitido en el entorno.
+3. El script de instalación del entorno **nunca falla**: si la rama no trae `engine/` (otra rama u otro repositorio) avisa y sale bien. Un chat sin elegir la rama parte de `main`, que todavía no tiene `engine/`, `kernel/` ni `CLAUDE.md`: con el caché vigente las herramientas están instaladas en `/opt/kernel-engine`, pero el chat no trae el comando que las maneja. Se arregla eligiendo la rama o fusionándola a `main`.
+4. El motivo del diseño y las mediciones: `engine/docs/SYSTEM_ARCHITECTURE.md` (Persistencia) y `engine/docs/KNOWN_ISSUES.md`.
 
-Dos mejoras opcionales que dependen de vos (no las hice porque cambian la red del entorno): permitir el host exacto `us.gcp.cdn.hf.co` para que el modelo de voz entre también en el caché, y aportar una clave de ElevenLabs para verificar la voz real.
+Lo único opcional que depende de vos: una clave de ElevenLabs (se pide con `request_credential`, nunca por el chat) para verificar la voz real.

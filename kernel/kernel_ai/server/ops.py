@@ -789,7 +789,7 @@ def run_research_images(ctx, p):
             it = ws_dataset_add_features(ctx.ws, store_in, {**feat, "provenance": analysis["source"]}, c)
             row["stored_as"] = it.label
         results.append(row)
-    return {"query": query, "results": results, "errors": errors, "stored": bool(store_in), "pixels_saved": False,
+    return {"query": query, "results": results, "errors": errors, "sources": list(srcs), "stored": bool(store_in), "pixels_saved": False,
             "note": "Las imágenes se analizaron en memoria; no se guardó ningún píxel, solo rasgos y la procedencia (autor, licencia, enlace)."}
 
 

@@ -435,7 +435,7 @@ export default {
   "research.im_store_in": "Conjunto donde guardar",
   "research.im_need_query": "Escribí qué querés buscar.",
   "research.im_need_source": "Elegí al menos una fuente.",
-  "research.im_memory_only": "Las imágenes se analizaron en memoria y no se guardaron.",
+  "research.im_memory_only": "Las imágenes se analizan en memoria y no se guardan.",
   "research.im_empty": "No se encontró nada con esos términos en esas fuentes.",
   "research.im_error": "No se pudo analizar: {why}",
   "research.src_cleveland": "Museo de Arte de Cleveland (CC0)",

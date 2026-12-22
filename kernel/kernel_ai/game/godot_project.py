@@ -504,6 +504,8 @@ def _project_mode(pd: Path) -> str:
 # vuelven a linealizar el color o cambian las energías de las luces, estas razones se salen de rango (ver docs en godot_game_3d/shaders).
 PROBE_BOUNDS = {"terrain": {"lit": (0.85, 1.2), "shadow": (0.55, 0.9)}, "toon": {"lit": (1.0, 1.35), "shadow": (0.55, 0.9)}}
 PROBE_MIN_SUN_GAIN = 1.15       # la zona soleada es al menos un 15 % más clara que la sombra
+PROBE_FADE_SEEN = 0.15          # un cartel dibujado se distingue del fondo al menos así (0–1)
+PROBE_FADE_GONE = 0.03          # uno descartado por el desvanecido se confunde con el fondo (a lo sumo esto)
 
 
 def _luma(c) -> float:
@@ -522,6 +524,13 @@ def probe_checks(rep: dict) -> list[dict]:
         if "lit" in got and "shadow" in got and _luma(got["shadow"]) > 0:
             gain = _luma(got["lit"]) / _luma(got["shadow"])
             checks.append({"name": f"{kind}/sol_vs_sombra", "ratio": round(gain, 3), "min": PROBE_MIN_SUN_GAIN, "max": None, "ok": gain >= PROBE_MIN_SUN_GAIN})
+    # Desvanecido del escenario cerca de la cámara: si falta lo medido, la comprobación falla (no se salta en silencio).
+    fade = rep.get("fade") or {}
+    near, far, plain, sprite = (fade.get(k) for k in ("near", "far", "plain", "sprite"))
+    checks.append({"name": "escenario/cerca_desaparece", "ratio": near, "min": None, "max": PROBE_FADE_GONE, "ok": near is not None and near <= PROBE_FADE_GONE})
+    checks.append({"name": "escenario/lejos_se_ve", "ratio": far, "min": PROBE_FADE_SEEN, "max": None, "ok": far is not None and far >= PROBE_FADE_SEEN})
+    checks.append({"name": "escenario/control_sin_desvanecido_se_ve", "ratio": plain, "min": PROBE_FADE_SEEN, "max": None, "ok": plain is not None and plain >= PROBE_FADE_SEEN})
+    checks.append({"name": "escenario/cartel_cerca_desaparece", "ratio": sprite, "min": None, "max": PROBE_FADE_GONE, "ok": sprite is not None and sprite <= PROBE_FADE_GONE})
     return checks
 
 

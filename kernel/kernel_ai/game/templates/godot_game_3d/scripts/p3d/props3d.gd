@@ -38,6 +38,26 @@ static func toon(color: Color, glow: float = 0.0, outline: bool = true, vertex_c
 	return m
 
 
+const NEAR_FADE_MIN := 1.5     # a menos de esta distancia (m) de la cámara, el escenario desaparece
+const NEAR_FADE_MAX := 4.5     # a más, se ve entero; en el medio se «puntea» para no tapar al personaje
+
+
+static func near_fade(m: Material) -> Material:
+	## Desvanece el escenario (árboles, rocas, matas) cuando la cámara se le acerca. Es un punteado, no una transparencia: no cambia el orden de dibujo.
+	var sm := m as StandardMaterial3D
+	if sm != null:
+		sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+		sm.distance_fade_min_distance = NEAR_FADE_MIN
+		sm.distance_fade_max_distance = NEAR_FADE_MAX
+	var shm := m as ShaderMaterial
+	if shm != null:
+		shm.set_shader_parameter("near_fade_min", NEAR_FADE_MIN)
+		shm.set_shader_parameter("near_fade_max", NEAR_FADE_MAX)
+		if shm.next_pass != null:
+			near_fade(shm.next_pass)
+	return m
+
+
 static func outline_material(color: Color, width_px: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = shader("outline")

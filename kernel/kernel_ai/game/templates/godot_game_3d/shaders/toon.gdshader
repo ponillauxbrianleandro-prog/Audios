@@ -24,6 +24,9 @@ uniform float rim_power = 2.8;
 uniform float rim_strength = 0.06;
 uniform float shadow_lift = 0.05;
 uniform vec3 lift_tint : source_color = vec3(0.62, 0.72, 1.0);
+// Escenario (árboles, rocas, matas): si la cámara se acerca, se «puntea» y deja ver al personaje en vez de taparlo. 0 = desactivado.
+uniform float near_fade_min = 0.0;     // a menos de esta distancia de la cámara (m) no se ve
+uniform float near_fade_max = 0.0;     // a más de esta distancia se ve entero
 
 varying vec3 vcol;
 
@@ -40,6 +43,13 @@ void vertex() {
 }
 
 void fragment() {
+	if (near_fade_max > 0.0) {
+		// Punteado (sin transparencia): descarta píxeles según una trama fija, más cuanto más cerca está la cámara.
+		float fade = smoothstep(near_fade_min, near_fade_max, -VERTEX.z);
+		if (fade < 0.001 || fade < fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))))) {
+			discard;
+		}
+	}
 	vec3 c = albedo.rgb * (vertex_color ? vcol : vec3(1.0));
 	ALBEDO = c;
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), rim_power);

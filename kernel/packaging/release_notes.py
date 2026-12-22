@@ -14,6 +14,7 @@ import argparse
 import hashlib
 import json
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 for _flujo in (sys.stdout, sys.stderr):                  # en Windows la tubería de la consola puede ser cp1252: lo que se imprime acá (acentos, flechas) no tiene que romper la herramienta
@@ -23,8 +24,8 @@ for _flujo in (sys.stdout, sys.stderr):                  # en Windows la tuberí
         pass
 
 ORDER = ["Windows", "Linux", "macOS"]
-NAMES = {"Windows": "Windows 10/11 (64 bits)", "Linux": "Linux (64 bits, x86_64)", "macOS": "macOS (Apple Silicon: M1 o más nuevo)"}
-PARA = {"Windows": "Windows", "Linux": "Linux", "macOS": "macOS (Apple Silicon)"}
+NAMES = {"Windows": "Windows 10/11 (64 bits)", "Linux": "Linux (64 bits, x86_64)", "macOS": "macOS 14 o más nuevo (Apple Silicon: M1 o más nuevo)"}
+PARA = {"Windows": "Windows", "Linux": "Linux", "macOS": "macOS 14+ (Apple Silicon)"}
 
 
 def load(p) -> dict | None:
@@ -44,6 +45,23 @@ def sha256(path: Path) -> str:
 
 def mark(ok) -> str:
     return "✅" if ok else "❌"
+
+
+def junit_text(path) -> str:
+    """El resultado de las pruebas unitarias (`pytest --junitxml`) en una frase. Lo que no corrió, o no se puede leer, cuenta como que no corrió."""
+    if not path:
+        return "❌ no corrieron"
+    try:
+        root = ET.parse(path).getroot()
+    except (OSError, ET.ParseError):
+        return "❌ no se pudo leer su resultado"
+    suites = [root] if root.tag == "testsuite" else list(root)
+    total = sum(int(s.get("tests", 0)) for s in suites)
+    bad = sum(int(s.get("failures", 0)) + int(s.get("errors", 0)) for s in suites)
+    skipped = sum(int(s.get("skipped", 0)) for s in suites)
+    if total == 0:
+        return "❌ 0 pruebas"
+    return f"{mark(bad == 0)} {total} pruebas, {bad} con falla" + (f", {skipped} omitidas (cada una declara su motivo: procesos POSIX, xvfb, PyTorch…)" if skipped else "")
 
 
 def cmd_status(a) -> int:
@@ -80,6 +98,7 @@ def cmd_notes(a) -> int:
     find = lambda name: next(iter(sorted(root.rglob(name))), None)
     states = {o: (load(find(f"estado-{o}.json")) if find(f"estado-{o}.json") else None) for o in ORDER}
     termux = load(find("estado-termux.json")) if find("estado-termux.json") else None
+    unit_win = junit_text(find("pruebas-windows.xml"))
 
     rows, files, para = [], [], {}                               # files: [(para quién, Path)]
     published = {}
@@ -147,11 +166,12 @@ Antes de abrir un archivo comprobá su huella con `SHA256SUMS.txt` (en esta mism
 * **Interfaz:** abre la aplicación empaquetada, usa las imágenes de ejemplo (reales, CC0), aprende un estilo de óleo y uno de pixel art, pinta, repinta y arma un juego de Roblox,
   también en pantalla de celular; falla ante cualquier error de consola, violación de la política de seguridad o respuesta HTTP de error. Las capturas quedan como artefacto `ui-<sistema>` de la corrida.
 * Un archivo solo se adjunta si se extrae y corre, pasó **todas** las comprobaciones de la prueba de humo y su huella es la de la compilación.
+* **Pruebas unitarias del código en Windows** (`pytest`; informativa: no frena la publicación): {unit_win}.
 
 ## Límites, sin rodeos
 
 * **Ningún ejecutable está firmado.** Windows (SmartScreen), macOS (Gatekeeper) y algunos antivirus van a avisar; `LEEME_PRIMERO.txt` explica cómo seguir. Firmar requiere un certificado propio de quien publica.
-* **macOS:** solo Apple Silicon. {"Probado en la máquina de GitHub (ver tabla)." if published["macOS"] else "NO está verificado en esta compilación (ver tabla)."}
+* **macOS:** solo Apple Silicon (M1 o más nuevo) con macOS 14 (Sonoma) o más nuevo: es lo que piden las bibliotecas numéricas que lleva dentro (se midió en sus encabezados). {"Probado en la máquina de GitHub (ver tabla)." if published["macOS"] else "NO está verificado en esta compilación (ver tabla)."}
 * **Android:** no hay un APK. Kernel usa SciPy en unos 20 lugares y no existe una rueda de SciPy para el Python de las herramientas de APK; la app corre en Termux y la interfaz se instala como app web (PWA). Nada de Android está probado en un teléfono real.
 * **No incluye** Godot, Blender ni Rojo (se usan si están instalados en la PC); entrenar la red de estilo (StyleNet) necesita PyTorch, que no viene en el programa.
 """

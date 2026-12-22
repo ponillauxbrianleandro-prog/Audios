@@ -627,7 +627,7 @@ await step("investigación de imágenes abiertas: se analiza en memoria, una fue
   await page.locator("#src-artic").uncheck();
   await page.locator("#im-store").check();
   await page.getByRole("button", { name: "Buscar y analizar" }).click();
-  await page.waitForFunction(() => /no se guardaron/.test(document.body.innerText), null, { timeout: 60000 });
+  await page.waitForFunction(() => /Las imágenes se analizan en memoria y no se guardan/.test(document.body.innerText), null, { timeout: 60000 });
   const t = await page.locator("main").innerText();
   ok(/Paisaje 1/.test(t) && /CC0/.test(t) && /Ana Pintora/.test(t), "falta la obra con licencia y autora");
   ok(/No se pudo analizar/.test(t), "la imagen que no se pudo bajar tiene que figurar como error de esa fila");
@@ -650,7 +650,22 @@ await step("investigación: una fuente que prohíbe las consultas automáticas (
   ok(/robots\.txt/.test(t) && /Agregar desde un enlace/.test(t), "el aviso tiene que decir por qué y qué hacer en cambio");
   ok(/Paisaje 1/.test(t), "las obras de la otra fuente tienen que seguir apareciendo");
   ok((await page.locator("#toasts .toast.bad").count()) === 0, `una fuente que no contesta no es un error de la pantalla: ${await page.locator("#toasts .toast.bad").allInnerTexts()}`);
+  ok(!/No se encontró nada/.test(t), "con una fuente que sí contestó, el aviso de «nada» no corresponde: había obras");
+  // Solo la fuente que se niega: no se puede decir «no se encontró nada» (no se buscó en ningún lado); alcanza con explicar por qué.
+  await page.locator("#src-cleveland").uncheck();
+  await page.locator("#src-artic").uncheck();
+  await page.getByRole("button", { name: "Buscar y analizar" }).click();
+  await page.waitForFunction(() => /Openverse no permite consultas automáticas/.test(document.body.innerText), null, { timeout: 60000 });   // al tocar el botón se vacía el resultado anterior: este texto es el de la búsqueda nueva
+  await page.waitForTimeout(500);
+  const solo = await page.locator("main").innerText();
+  ok(/Openverse no permite consultas automáticas/.test(solo), "tiene que seguir explicando por qué");
+  ok(!/No se encontró nada/.test(solo), "si ninguna fuente contestó no se puede afirmar que «no se encontró nada»");
+  ok(!/Paisaje 1/.test(solo), "la búsqueda anterior no puede quedar en pantalla");
+  await page.locator("#src-cleveland").check();
+  await page.locator("#src-artic").check();
   await page.locator("#src-openverse").uncheck();
+  await page.getByRole("button", { name: "Buscar y analizar" }).click();                  // de vuelta a las fuentes que sí contestan: los pasos que siguen usan esas obras
+  await page.waitForFunction(() => /Paisaje 1/.test(document.body.innerText), null, { timeout: 60000 });
 });
 
 await step("investigación: «Agregar como referencia» manda la obra con su licencia, su autora y su página, y avisa cómo quedó (solo en las que se pudieron analizar)", async () => {

@@ -17,7 +17,7 @@ Windows
      segundos, tu navegador con la aplicación. Para cerrar Kernel: cerrá esa ventana
      o apretá Ctrl+C en ella. También está el botón «Cerrar Kernel» en Ajustes.
 
-macOS (solo Apple Silicon: M1 o más nuevo)
+macOS (solo Apple Silicon: M1 o más nuevo, con macOS 14 «Sonoma» o más nuevo)
   1. Descomprimí el .tar.gz (doble clic).
   2. La primera vez, el sistema dice que no puede verificar al desarrollador:
      clic derecho sobre «kernel» → Abrir → Abrir.  O, en Terminal:
@@ -88,7 +88,7 @@ DESINSTALAR: borrá la carpeta «kernel» y, si querés, la carpeta de datos.
 LÍMITES HONESTOS
 ----------------
 * Estos programas no están firmados (ver «Avisos»).
-* La versión de macOS es solo para Apple Silicon y puede no estar verificada: mirá las
+* La versión de macOS es solo para Apple Silicon con macOS 14 o más nuevo, y se probó en un servidor de GitHub, no en una Mac tuya: mirá las
   notas de la publicación (dicen qué se probó y qué no en cada sistema).
 * Entrenar la red de estilo (StyleNet) necesita PyTorch, que no viene en el programa;
   todo lo demás (aprender estilos, pintar, repintar, investigar, armar juegos) sí anda.

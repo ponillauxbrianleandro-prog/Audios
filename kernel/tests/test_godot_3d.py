@@ -182,8 +182,10 @@ def test_el_oraculo_de_pruebas_incluye_bordes_y_un_punto_fuera_del_mapa():
 
 
 # ───────────────────────────────────────────────────────────── calibración de color: lógica (rápida)
-def _probe(pal, terrain_lit, terrain_sh, toon_lit, toon_sh):
-    return {"palette": pal, "terrain": {"lit": terrain_lit, "shadow": terrain_sh}, "toon": {"lit": toon_lit, "shadow": toon_sh}}
+def _probe(pal, terrain_lit, terrain_sh, toon_lit, toon_sh, fade=None):
+    rep = {"palette": pal, "terrain": {"lit": terrain_lit, "shadow": terrain_sh}, "toon": {"lit": toon_lit, "shadow": toon_sh}}
+    rep["fade"] = {"near": 0.0, "far": 0.8, "plain": 0.8, "sprite": 0.0} if fade is None else fade       # lo que mide el motor: cerca (y el cartel) desaparece, lejos y el control se ven
+    return rep
 
 
 def test_la_plantilla_comun_no_nombra_lo_que_solo_existe_en_un_modo():
@@ -233,6 +235,26 @@ def test_la_calibracion_acepta_lo_medido_con_el_motor_y_rechaza_los_errores_cono
     # falta una zona: falla, no se salta en silencio
     faltan = godot_project.probe_checks({"palette": pal, "terrain": {"lit": k(1.0)}, "toon": {}})
     assert any(not c["ok"] for c in faltan)
+
+
+def test_la_calibracion_del_desvanecido_del_escenario_cerca_de_la_camara_puede_fallar():
+    pal = [163.0, 165.0, 73.0]
+    k = lambda r: [round(c * r, 1) for c in pal]
+    base = (pal, k(0.98), k(0.73), k(1.12), k(0.72))
+    nombre = lambda checks, n: next(c for c in checks if c["name"] == n)
+    assert all(c["ok"] for c in godot_project.probe_checks(_probe(*base)))
+    # el árbol pegado a la cámara se sigue viendo (el desvanecido no actúa): falla
+    assert not nombre(godot_project.probe_checks(_probe(*base, fade={"near": 0.8, "far": 0.8, "plain": 0.8, "sprite": 0.0})), "escenario/cerca_desaparece")["ok"]
+    # el cartel del modo híbrido pegado a la cámara se sigue viendo: falla
+    assert not nombre(godot_project.probe_checks(_probe(*base, fade={"near": 0.0, "far": 0.8, "plain": 0.8, "sprite": 0.8})), "escenario/cartel_cerca_desaparece")["ok"]
+    # el desvanecido borra también lo lejano: falla
+    assert not nombre(godot_project.probe_checks(_probe(*base, fade={"near": 0.0, "far": 0.0, "plain": 0.8, "sprite": 0.0})), "escenario/lejos_se_ve")["ok"]
+    # el control (sin desvanecido) tampoco se ve: la medición no distingue «dibujado» de «descartado», y no prueba nada
+    mal = godot_project.probe_checks(_probe(*base, fade={"near": 0.0, "far": 0.8, "plain": 0.0, "sprite": 0.0}))
+    assert not nombre(mal, "escenario/control_sin_desvanecido_se_ve")["ok"]
+    # el motor no devolvió la medición: falla, no se salta en silencio
+    sin = {"palette": pal, "terrain": {"lit": k(0.98), "shadow": k(0.73)}, "toon": {"lit": k(1.12), "shadow": k(0.72)}}
+    assert [c["name"] for c in godot_project.probe_checks(sin) if not c["ok"]] == ["escenario/cerca_desaparece", "escenario/lejos_se_ve", "escenario/control_sin_desvanecido_se_ve", "escenario/cartel_cerca_desaparece"]
 
 
 # ───────────────────────────────────────────────────────────── proyecto completo (lento)
@@ -365,11 +387,14 @@ HAY_PANTALLA = bool(os.environ.get("DISPLAY") or shutil.which("xvfb-run"))
 @pytest.mark.skipif(not GODOT or not HAY_PANTALLA, reason="hace falta Godot y una pantalla (xvfb-run)")
 def test_el_color_en_pantalla_es_fiel_a_la_paleta_con_el_motor_real(proyecto3d):
     out, _ = proyecto3d
+    _godot_run(out, ["--import"], 600)                # sin el caché de clases (`.godot`) el proyecto no compila: esta prueba no tiene que depender de que otra importe antes
     r = godot_project.probe(out)
     assert r["status"] == "pasó", r
     rep = r["report"]
     assert len(rep["palette"]) == 3 and all(0 <= c <= 255 for c in rep["palette"])
-    assert len(r["checks"]) == 6
+    assert len(r["checks"]) == 10
+    assert {c["name"] for c in r["checks"] if c["name"].startswith("escenario/")} == {"escenario/cerca_desaparece", "escenario/lejos_se_ve", "escenario/control_sin_desvanecido_se_ve",
+                                                                                       "escenario/cartel_cerca_desaparece"}
 
 
 @pytest.mark.slow
@@ -377,6 +402,10 @@ def test_el_color_en_pantalla_es_fiel_a_la_paleta_con_el_motor_real(proyecto3d):
 @pytest.mark.parametrize("error,archivo,viejo,nuevo,que_falla", [
     ("terreno con el color linealizado dos veces", "shaders/terrain.gdshader", "vcol = COLOR.rgb;", "vcol = to_lin(COLOR.rgb);", "terrain/lit"),
     ("sol sin calibrar para la pasada aditiva", "shaders/toon.gdshader", "if (LIGHT_IS_DIRECTIONAL) {", "if (false) {", "toon/lit"),
+    ("el escenario no se puntea cerca de la cámara (sombreador)", "shaders/toon.gdshader", "if (near_fade_max > 0.0) {", "if (false) {", "escenario/cerca_desaparece"),
+    ("el escenario no se puntea cerca de la cámara (material)", "scripts/p3d/props3d.gd", 'shm.set_shader_parameter("near_fade_max", NEAR_FADE_MAX)', "pass", "escenario/cerca_desaparece"),
+    ("los carteles del híbrido no se puntean cerca de la cámara", "scripts/p3d/props3d.gd", "sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER",
+     "sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_DISABLED", "escenario/cartel_cerca_desaparece"),
 ])
 def test_la_calibracion_de_color_falla_con_los_errores_que_ya_tuvimos(proyecto3d, tmp_path, error, archivo, viejo, nuevo, que_falla):
     """Control negativo: se vuelve a introducir cada error de color que costó encontrar y la calibración tiene que detectarlo."""

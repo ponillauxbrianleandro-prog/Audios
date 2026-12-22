@@ -119,6 +119,8 @@ def armar(tmp_path: Path, **kw):
     archivo(art / "kernel-rueda", "install-termux.sh", b"#!/bin/bash\n")
     if kw.get("termux"):
         archivo(art / "estado-termux", "estado-termux.json", json.dumps(kw["termux"]).encode())
+    if kw.get("junit"):
+        archivo(art / "pruebas-windows", "pruebas-windows.xml", kw["junit"].encode())
     out = tmp_path / "out"
     out.mkdir()
     sys.argv = ["x", "notes", "--artifacts", str(art), "--notes", str(out / "n.md"), "--sums", str(out / "S.txt"), "--publish", str(out / "p.txt"),
@@ -167,6 +169,31 @@ def test_la_interfaz_en_rojo_se_informa_pero_no_impide_adjuntar(tmp_path, capsys
     pub, notas, _ = armar(tmp_path, Windows={"ui": (10, 12), "problemas": 2})
     assert "kernel-windows-x64.zip" in pub
     assert "10/12 pasos" in notas and "Producir todo" in notas and "2 problemas" in notas
+
+
+def junit(tests: int, failures: int = 0, errors: int = 0, skipped: int = 0) -> str:
+    return f'<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="{errors}" failures="{failures}" skipped="{skipped}" tests="{tests}" time="1.0"></testsuite></testsuites>'
+
+
+def test_las_pruebas_unitarias_de_windows_figuran_con_sus_numeros_reales(tmp_path, capsys):
+    _, notas, _ = armar(tmp_path, junit=junit(621, skipped=16))
+    assert "✅ 621 pruebas, 0 con falla, 16 omitidas" in notas and "no frena la publicación" in notas
+
+
+def test_las_pruebas_unitarias_de_windows_en_rojo_se_ven_en_rojo_y_no_impiden_adjuntar(tmp_path, capsys):
+    """Control negativo: con fallas el texto no puede decir que está bien."""
+    pub, notas, _ = armar(tmp_path, junit=junit(621, failures=2, errors=1))
+    assert "❌ 621 pruebas, 3 con falla" in notas and "kernel-windows-x64.zip" in pub
+
+
+def test_sin_resultado_de_las_pruebas_unitarias_de_windows_se_dice_que_no_corrieron(tmp_path, capsys):
+    _, notas, _ = armar(tmp_path)
+    assert "unitarias del código en Windows" in notas and "❌ no corrieron" in notas
+
+
+def test_un_resultado_ilegible_o_vacio_de_las_pruebas_unitarias_no_cuenta_como_bueno(tmp_path, capsys):
+    assert "no se pudo leer" in armar(tmp_path / "a", junit="<esto no es xml")[1]
+    assert "❌ 0 pruebas" in armar(tmp_path / "b", junit=junit(0))[1]
 
 
 def test_sin_resultado_de_termux_se_dice_que_no_corrio(tmp_path, capsys):

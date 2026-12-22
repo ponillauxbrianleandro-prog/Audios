@@ -1,6 +1,6 @@
 // Recorrido de una persona con referencias REALES de internet, contra el programa EMPAQUETADO (el ejecutable), en un navegador real (Chromium + Playwright), con capturas.
 // NO es parte del flujo de CI (sale a internet y depende de que los museos contesten); se corre a mano:
-//   node tests/ui/ui_real_refs.mjs RUTA/AL/kernel CARPETA_DE_CAPTURAS [--home CARPETA_DE_DATOS]
+//   node tests/ui/ui_real_refs.mjs RUTA/AL/kernel CARPETA_DE_CAPTURAS [--home CARPETA_DE_DATOS] [--solo-juegos | --solo REGEX_DEL_NOMBRE_DEL_PASO]
 // Camino: Investigación (Museo de Cleveland + Instituto de Arte de Chicago, obras de dominio público) → la dirección de cada obra se pega en «Agregar desde un enlace» (así llegan los píxeles reales
 // como referencias numeradas) → pixel art de Wikimedia Commons por enlace → estilo pictórico y estilo de píxel → pintar un sujeto nuevo → repintar una referencia → juegos (Godot 2D, 3D, híbrido y Roblox).
 // Nada sintético: si una fuente no contesta, el paso falla y lo dice (no se reemplaza por una imagen de relleno).
@@ -28,6 +28,8 @@ const HOME = homeArg >= 0 ? args[homeArg + 1] : fs.mkdtempSync(path.join(os.tmpd
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const SOLO_JUEGOS = args.includes("--solo-juegos");                         // repite solo juegos y celular sobre los datos de --home (ya con referencias y estilos)
+const soloArg = args.indexOf("--solo");                                    // --solo REGEX: corre solo los pasos cuyo nombre coincide (el primero, que abre la página, corre siempre)
+const SOLO = soloArg >= 0 ? new RegExp(args[soloArg + 1]) : (SOLO_JUEGOS ? /^(Juego|Celular)/ : null);
 const steps = [];
 const problems = { console: [], pageerrors: [], csp: [], http: [] };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -66,7 +68,7 @@ async function stopServer() {
 }
 
 async function step(name, fn) {
-  if (SOLO_JUEGOS && !/^(Juego|Celular)/.test(name)) return;
+  if (SOLO && !/^abre vac/.test(name) && !SOLO.test(name)) return;
   const t0 = Date.now();
   try {
     await fn();
@@ -123,7 +125,7 @@ async function research(query, sources, n) {
   await page.locator("#im-q").fill(query);
   await page.locator("#im-n").fill(String(n));
   await page.getByRole("button", { name: "Buscar y analizar" }).click();
-  await page.waitForFunction(() => /Las imágenes se analizaron en memoria/.test(document.body.innerText), null, { timeout: 180000 });
+  await page.waitForFunction(() => /Las imágenes se analizan en memoria/.test(document.body.innerText), null, { timeout: 180000 });
   await sleep(600);                                                          // si algo falla al mostrar el resultado, el aviso rojo aparece un instante después
   const malos = await page.locator("#toasts .toast.bad").allInnerTexts();
   ok(malos.length === 0, `la búsqueda mostró un aviso de error: ${malos.join(" | ")}`);

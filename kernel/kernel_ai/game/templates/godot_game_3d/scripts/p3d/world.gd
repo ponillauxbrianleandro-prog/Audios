@@ -162,7 +162,7 @@ static func _scenery_meshes(root: Node3D, seed_: int, trees: Array, rocks: Array
 			tk.add(MeshKit.sphere(8, 5), MeshKit.xf(Vector3(x + cos(side) * big * 0.6, y + trunk_h + big * 0.35, z + sin(side) * big * 0.6), Vector3(big * 0.7, big * 0.62, big * 0.7)), lc.lightened(0.1))
 			tk.add(MeshKit.sphere(8, 5), MeshKit.xf(Vector3(x - cos(side) * big * 0.45, y + trunk_h + big * 0.95, z - sin(side) * big * 0.45), Vector3(big * 0.6, big * 0.55, big * 0.6)), lc.lerp(leaf_dark, 0.2))
 	if tk.verts.size() > 0:
-		var mi := Props3D.mesh_node(tk.build(), Props3D.toon(Color.WHITE, 0.0, true, true))
+		var mi := Props3D.mesh_node(tk.build(), Props3D.near_fade(Props3D.toon(Color.WHITE, 0.0, true, true)))
 		mi.name = "Trees"
 		root.add_child(mi)
 	var rk := MeshKit.new()
@@ -174,7 +174,7 @@ static func _scenery_meshes(root: Node3D, seed_: int, trees: Array, rocks: Array
 		if r > 1.0:
 			rk.add(MeshKit.sphere(6, 4), MeshKit.xf(Vector3(float(o.x) + r * 0.7, float(o.y) + r * 0.2, float(o.z) - r * 0.3), Vector3(r * 0.5, r * 0.4, r * 0.5)), c.lightened(0.08))
 	if rk.verts.size() > 0:
-		var mi2 := Props3D.mesh_node(rk.build(), Props3D.toon(Color.WHITE, 0.0, true, true))
+		var mi2 := Props3D.mesh_node(rk.build(), Props3D.near_fade(Props3D.toon(Color.WHITE, 0.0, true, true)))
 		mi2.name = "Rocks"
 		root.add_child(mi2)
 	var bk := MeshKit.new()
@@ -191,7 +191,7 @@ static func _scenery_meshes(root: Node3D, seed_: int, trees: Array, rocks: Array
 				var a := rng.randf() * TAU
 				bk.add(MeshKit.sphere(6, 4), MeshKit.xf(Vector3(x + cos(a) * 0.2, y + 0.2, z + sin(a) * 0.2), Vector3(0.32, 0.28, 0.32)), leaf.lerp(leaf_dark, rng.randf() * 0.5))
 	if bk.verts.size() > 0:
-		var mi3 := Props3D.mesh_node(bk.build(), Props3D.toon(Color.WHITE, 0.0, false, true))
+		var mi3 := Props3D.mesh_node(bk.build(), Props3D.near_fade(Props3D.toon(Color.WHITE, 0.0, false, true)))
 		mi3.name = "Tufts"
 		root.add_child(mi3)
 
@@ -231,7 +231,7 @@ static func sprite_multimesh(root: Node3D, name: String, items: Array, node_name
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = node_name
 	mmi.multimesh = mm
-	mmi.material_override = sprite_material(name)
+	mmi.material_override = Props3D.near_fade(sprite_material(name))
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mmi)
 

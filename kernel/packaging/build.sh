@@ -2,7 +2,8 @@
 # Arma el ejecutable de Kernel con PyInstaller (Linux y macOS) y lo prueba con packaging/smoke.py.
 #   packaging/build.sh [PYTHON]            → kernel/dist/kernel/kernel  (carpeta autosuficiente)
 # Usa un entorno virtual limpio en kernel/build/venv-package (solo lo que Kernel necesita + PyInstaller): así lo que se empaqueta es exactamente lo declarado en pyproject.toml.
-# Verificado en Linux x86_64. macOS: preparado, sin verificar (hace falta una Mac). Windows: packaging/build.ps1 (preparado, sin verificar).
+# Lo arma y lo prueba GitHub Actions en ubuntu-24.04 y macos-15 (Apple Silicon; solo macOS 14 o más nuevo) y esta máquina de desarrollo (Linux x86_64); nada se probó en una Mac de una persona.
+# Windows: packaging/build.ps1 (windows-2022 en GitHub Actions). Resultados con números: packaging/README.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${1:-python3}"

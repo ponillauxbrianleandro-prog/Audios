@@ -125,7 +125,10 @@ export function mount(root) {
   function renderImages(r) {
     clear(imOut);
     imOut.append(h("p", { class: "note" }, icon("info", "sm"), " ", t("research.im_memory_only")));
-    if (!r.results.length) imOut.append(h("p", { class: "note warn" }, t("research.im_empty")));
+    const fallidas = new Set(sourceErrors(r.errors).map(([src]) => src));
+    const consultadas = (r.sources || []).filter((s) => !fallidas.has(s));
+    // «No se encontró nada» solo es cierto si alguna fuente llegó a contestar; si todas se negaron, lo único que hay que decir es por qué.
+    if (!r.results.length && (consultadas.length || !fallidas.size)) imOut.append(h("p", { class: "note warn" }, t("research.im_empty")));
     for (const x of r.results) {
       const url = safeUrl(x.page_url);
       imOut.append(h("article", { class: "card", style: { boxShadow: "none" } },

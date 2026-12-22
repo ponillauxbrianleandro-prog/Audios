@@ -435,7 +435,7 @@ export default {
   "research.im_store_in": "Set to save into",
   "research.im_need_query": "Write what you want to look for.",
   "research.im_need_source": "Pick at least one source.",
-  "research.im_memory_only": "The images were analyzed in memory and not saved.",
+  "research.im_memory_only": "Images are analyzed in memory and are not saved.",
   "research.im_empty": "Nothing was found with those terms in those sources.",
   "research.im_error": "Could not analyze: {why}",
   "research.src_cleveland": "Cleveland Museum of Art (CC0)",
