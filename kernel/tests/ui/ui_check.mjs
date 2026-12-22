@@ -5,6 +5,7 @@
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
@@ -295,6 +296,42 @@ await step("importar texto inválido muestra el error sin romper nada", async ()
   await page.locator("#toasts .toast.bad").first().waitFor({ timeout: 10000 });
   ok((await page.locator("ul.styles li:not(.empty)").count()) === 2, "no tiene que haber un estilo nuevo");
   await page.locator("#paste").fill("");
+});
+
+await step("traer estilos de una rama de git: la dirección mala explica el motivo y la buena trae lo que hay", async () => {
+  const repo = process.env.KERNEL_UI_GIT_REPO;
+  ok(repo, "la prueba tiene que pasar un repositorio de git de prueba (KERNEL_UI_GIT_REPO)");
+  const traer = page.getByRole("button", { name: "Traer estilos" });
+  const antes = await page.locator("ul.styles li:not(.empty)").count();
+  // 1) una dirección que no es https: el trabajo falla y la pantalla dice por qué (y el botón vuelve a servir)
+  await page.locator("#git-url").fill("http://github.com/usuario/repo");
+  await traer.click();
+  await page.locator("#toasts .toast.bad", { hasText: /https:\/\// }).first().waitFor({ timeout: 30000 });
+  await page.waitForFunction(() => !document.querySelector("#git-url").closest("section").querySelector("button.primary").disabled);
+  ok((await page.locator("ul.styles li:not(.empty)").count()) === antes, "una dirección rechazada no puede crear estilos");
+  // 2) sin dirección: se pide, no se manda nada
+  await page.locator("#git-url").fill("");
+  await traer.click();
+  await page.locator("#toasts .toast.bad", { hasText: /dirección del repositorio/ }).first().waitFor({ timeout: 10000 });
+  // 3) un repositorio con el estilo exportado (el mismo contenido da el mismo estilo: entra como «ya estaba») y un archivo roto
+  fs.mkdirSync(path.join(repo, "estilos"), { recursive: true });
+  fs.writeFileSync(path.join(repo, "estilos", "oleo.kernel-style.txt"), exported);
+  fs.writeFileSync(path.join(repo, "estilos", "rota.kernel-style.txt"), "esto no es un estilo");
+  const gitEnv = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" };
+  execFileSync("git", ["-C", repo, "add", "-A"], { env: gitEnv });
+  execFileSync("git", ["-C", repo, "-c", "user.name=prueba", "-c", "user.email=prueba@example.invalid", "commit", "-q", "-m", "estilos"], { env: gitEnv });
+  await page.locator("#git-url").fill("file://" + repo);
+  await page.locator("#git-ref").fill("main");
+  await page.locator("#git-path").fill("estilos");
+  await traer.click();
+  await toast(/1 importado\(s\) · 0 salteado\(s\) · 1 con error/).waitFor({ timeout: 90000 });
+  const card = page.locator("#git-url").locator("xpath=ancestor::section");
+  const texto = await card.innerText();
+  ok(/ya estaba: se actualizó/.test(texto), "tiene que decir que el estilo ya estaba: " + texto.slice(0, 400));
+  ok(texto.includes("✘ estilos/rota.kernel-style.txt"), "el archivo roto aparece como error con su nombre");
+  ok(texto.includes(HOSTILE), "el nombre del estilo se muestra como texto, tal cual");
+  ok((await page.locator("ul.styles li:not(.empty)").count()) === antes, "importar lo que ya estaba no duplica estilos");
+  ok(!(await page.evaluate(() => window.__xss)), "el nombre hostil no puede ejecutarse");
 });
 
 await step("mezclar dos estilos con pesos", async () => {

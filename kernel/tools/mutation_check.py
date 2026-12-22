@@ -26,6 +26,7 @@ T_SRV, T_CLI, T_MCP = "tests/test_server.py", "tests/test_cli.py", "tests/test_m
 UI, T_UI = "kernel_ai/ui/", "tests/test_ui_static.py"
 PAL, CAP, NPR = "kernel_ai/vision/palette.py", "kernel_ai/artistic/capsule.py", "kernel_ai/artistic/npr.py"
 T_VIS, T_ART = "tests/test_vision.py", "tests/test_artistic.py"
+IMP, T_IMP = "kernel_ai/server/importer.py", "tests/test_importer.py"
 
 # (nombre, archivo, texto original, texto mutado, prueba que la cuida, nota)  — nota «equivalente» = no cambia el comportamiento observable
 M = [
@@ -101,6 +102,22 @@ M = [
     ("color-roto-ignora-la-mascara", NPR, "res = np.where(m, res, img)", "res = res", T_ART, ""),
     ("color-roto-dos-veces", NPR, "if do_bg and amount_bg > 0 and isinstance(bg, np.ndarray)", "if amount_bg > 0 and isinstance(bg, np.ndarray)", T_ART, ""),
     ("riqueza-ignora-el-modo", NPR, 'if cap.mode not in ("painterly", "smooth"):', "if False:", T_ART, ""),
+    # ── traer estilos de una carpeta o de una rama de git (solo se lee texto; nada del repositorio se ejecuta)
+    ("git-acepta-http", IMP, 'if parts.scheme != "https":', 'if parts.scheme not in ("https", "http"):', T_IMP, ""),
+    ("git-acepta-usuario-y-clave", IMP, 'if "@" in parts.netloc or parts.username or parts.password:', "if False:", T_IMP, ""),
+    ("git-acepta-otro-puerto", IMP, "if port not in (None, 443):", "if False:", T_IMP, ""),
+    ("git-acepta-maquinas-locales", IMP, "def _public_host(host: str) -> None:\n", "def _public_host(host: str) -> None:\n    return\n", T_IMP, ""),
+    ("git-acepta-nombres-numericos", IMP, '(not es_ip and not _TLD_RX.fullmatch(h.rsplit(".", 1)[-1] if "." in h else ""))', "False", T_IMP, ""),
+    ("git-acepta-ramas-raras", IMP, 'if not _REF_RX.fullmatch(ref) or ".." in ref or ref.endswith(("/", ".lock", ".")) or "//" in ref or "@{" in ref:', "if False:", T_IMP, ""),
+    ("git-acepta-enlaces-simbolicos", IMP, 'mode not in ("100644", "100755")', 'mode not in ("100644", "100755", "120000")', T_IMP, ""),
+    ("git-sin-tope-de-tamano", IMP, "elif not size.isdigit() or int(size) > MAX_FILE_BYTES:", "elif not size.isdigit():", T_IMP, ""),
+    ("git-sin-tope-de-archivos", IMP, "elif len(found) >= MAX_FILES:", "elif False:", T_IMP, ""),
+    ("git-deja-restos", IMP, "shutil.rmtree(tmp, ignore_errors=True)", "pass", T_IMP, ""),
+    ("importa-cualquier-txt", IMP, 'FILE_RX = re.compile(r"\\.kernel-?style(\\.(txt|json))?$", re.I)', 'FILE_RX = re.compile(r"\\.(txt|json)$", re.I)', T_IMP, ""),
+    ("carpeta-sigue-enlaces", IMP, "if f.is_symlink() or not f.is_file():", "if not f.is_file():", T_IMP, ""),
+    ("carpeta-recorre-ocultas", IMP, 'if not d.startswith(".") and depth < MAX_DEPTH', "if depth < MAX_DEPTH", T_IMP, ""),
+    ("carpeta-sin-tope-de-profundidad", IMP, "and depth < MAX_DEPTH and not (Path(dirpath) / d).is_symlink()", "and not (Path(dirpath) / d).is_symlink()", T_IMP, ""),
+    ("mcp-importa-dos-fuentes-a-la-vez", MCP, "    if len(given) != 1:", "    if len(given) < 1:", T_IMP, ""),
 ]
 
 

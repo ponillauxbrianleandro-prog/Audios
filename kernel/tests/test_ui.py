@@ -16,6 +16,7 @@ from conftest import make_scene
 from kernel_ai.game import godot
 from kernel_ai.research.http import Polite
 from kernel_ai.server import ops
+from test_importer import git_init, permitir_file
 from test_server import Running, png
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,12 +80,14 @@ def _recorrido(tmp_path, monkeypatch, con_godot):
     shots.mkdir(parents=True, exist_ok=True)
 
     monkeypatch.setattr(ops, "_polite", lambda: _fake_net())
+    repo = git_init(tmp_path / "repo_de_estilos")                # el recorrido le agrega un estilo y lo trae «de una rama» (solo file:// se deja pasar; el resto, validación real)
+    permitir_file(monkeypatch)
     srv = Running()
     try:
         cache = srv.ws.home / "cache"
         cache.mkdir(exist_ok=True)
         shutil.copy(FIX / "research_roblox_aggregate.json", cache / "research_roblox.json")
-        env = {**os.environ, **({"KERNEL_UI_GODOT": "1"} if con_godot else {})}
+        env = {**os.environ, "KERNEL_UI_GIT_REPO": str(repo), **({"KERNEL_UI_GODOT": "1"} if con_godot else {})}
         proc = subprocess.run([NODE, str(RUNNER), f"http://127.0.0.1:{srv.port}", str(shots), str(imgs)], capture_output=True, text=True, timeout=2400, env=env)
         home = srv.ws.home
         out = [ln for ln in proc.stdout.splitlines() if ln.startswith("RESULT:")]
@@ -99,7 +102,7 @@ def _recorrido(tmp_path, monkeypatch, con_godot):
         assert not p["console"], f"errores o avisos en la consola del navegador: {p['console']}"
         assert not p["csp"], f"la política de seguridad bloqueó algo (la interfaz usa estilos o scripts en línea): {p['csp']}"
         assert not p["http"], f"respuestas de error no previstas: {p['http']}"
-        assert len(res["steps"]) >= (46 if con_godot else 45), "el recorrido está incompleto"
+        assert len(res["steps"]) >= (47 if con_godot else 46), "el recorrido está incompleto"
         if con_godot:
             assert any("Godot" in s["name"] and s["ok"] for s in res["steps"]), "el paso del juego de Godot no corrió"
             assert (shots / "pc-produccion-godot.png").is_file()

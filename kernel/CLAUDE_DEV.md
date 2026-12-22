@@ -73,7 +73,7 @@ cd kernel
 | `evaluation/` | métricas (SSIM, PSNR, ΔE, bordes…) y el **benchmark B0** (10 comprobaciones) |
 | `game/` | `GameSpec`, juego Roblox «coleccionista» (plantilla Luau en `templates/`), exportador Rojo + `rojo.verify`. **Godot**: `godot_project.py` (entrada: `export_project` → 2D `platformer2d` o 3D/híbrido `explore3d`; `verify` = importar + pruebas unitarias + robot + calibración de color; `export`; `selftest_build` corre el ejecutable exportado), `godot3d.py` + `world3d.py` (isla, física y oráculo del 3D), `art.py` (sprites/tiles/fondos pintados con la cápsula), `levels.py` (2D), `synth.py` en `core/` (sonido procedural); plantillas GDScript en `templates/godot_game` (común + `p2d/`) y `templates/godot_game_3d` (`p3d/` + sombreadores) |
 | `research/` | investigación en línea **sin descargar** (cliente cortés: robots.txt, 1 s entre pedidos, UA genérico) |
-| `server/` | `workspace` (datos), `jobs` (cola SQLite + latido), `ops` (operaciones compartidas), `platforms` (cuestionario), `app` (HTTP+SSE) |
+| `server/` | `workspace` (datos), `jobs` (cola SQLite + latido), `ops` (operaciones compartidas), `platforms` (cuestionario), `app` (HTTP+SSE), `importer` (traer estilos de una carpeta o de una rama de git) |
 | `cli.py` · `mcp/server.py` · `service.py` | línea de comandos · MCP por stdio · arranque automático (systemd/launchd/Tareas/Termux:Boot) |
 
 **Una sola implementación de cada operación** (`server/ops.py`): la interfaz web, la CLI y el MCP llaman a lo mismo. Si agregás una operación, agregala ahí y exponela en las tres.
@@ -102,7 +102,7 @@ cd kernel
 claude mcp add kernel -- /opt/kernel-engine/venv/bin/python -m kernel_ai.mcp.server     # o:  kernel mcp
 ```
 
-Herramientas `kernel_*`: `status`, `doctor`, `add_reference`, `list_references`, `fit_style`, `list_styles`, `get_style`, `export_style`, `import_style`, `blend_styles`,
+Herramientas `kernel_*`: `status`, `doctor`, `add_reference`, `list_references`, `fit_style`, `list_styles`, `get_style`, `export_style`, `import_style` (texto pegado, archivo, **carpeta** o **rama de git**), `blend_styles`,
 `parse_request`, `paint`, `repaint`, `decompose`, `create_project`, `list_projects`, `get_project`, `platform_plan`, `generate_roblox_game`, `generate_godot_game`, `produce`,
 `research_roblox`, `research_images`, `job`, `list_jobs`, `cancel_job`, `backup`, `migrate`, `benchmark_b0`.
 Lo lento corre en la cola de trabajos (compartida con la aplicación, que puede estar abierta a la vez: los trabajos «laten» y un proceso no da por muerto el trabajo del otro).
@@ -116,6 +116,11 @@ stdout del MCP es solo protocolo; todo lo demás va a stderr.
 - El cliente **nunca manda rutas**: solo nombres simples (`output_file` rechaza `/`, `..`, ocultos). Subidas y JSON con tope de tamaño.
 - CSP estricta (`default-src 'self'`, sin `unsafe-inline`), `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`.
 - Estilos solo por **JSON** (nada se ejecuta al importar). Nada se borra de verdad: estilos y proyectos van a `backups/`.
+- **Traer estilos de una rama** (`server/importer.py`; `kernel capsule import --git URL --ref RAMA --path CARPETA`, la herramienta MCP `kernel_import_style` con `git_url`, el trabajo `capsule_import_git` y la tarjeta de Entrenamiento):
+  solo repositorios **públicos** por `https` (sin usuario ni clave, solo el puerto 443, nada de máquinas locales/privadas ni nombres numéricos como `127.1`; la comprobación de DNS es razonable, no absoluta).
+  `git fetch --depth 1` a un repositorio vacío y temporal, **sin checkout** (no corren ganchos, ni filtros, ni scripts; no se crea ningún archivo del repositorio en el disco), `git ls-tree`/`cat-file` solo de los archivos
+  `*.kernel-style.txt|json` / `*.kernelstyle.txt` (tope de 200 archivos y 12 MB cada uno; enlaces simbólicos y submódulos se saltean); `http.followRedirects=false`; lo que falla en un archivo se lista y no frena los demás;
+  la carpeta temporal se borra siempre. De una **carpeta** local se leen los mismos nombres (4 niveles, sin carpetas ocultas ni enlaces). Lo que entra se interpreta como JSON/bloque de texto con hash: nada se ejecuta.
 - Los datos de la persona no salen de la máquina. La investigación solo **lee** fuentes abiertas con un User-Agent genérico (`KernelResearch/0.1 …`), sin datos de la persona.
 - Claves (ElevenLabs, Hugging Face, Open Cloud): solo por `request_credential`, nunca en el chat ni en el repo.
 
@@ -144,4 +149,6 @@ stdout del MCP es solo protocolo; todo lo demás va a stderr.
 - Windows, macOS y Android: los generadores de arranque automático y el empaquetado están **preparados y sin verificar**. Lo que sí se probó de verdad, en Linux: el ejecutable de PyInstaller, la rueda en un entorno limpio, el modo segundo plano (`serve --daemon`) y el texto de systemd. El flujo de GitHub Actions (`.github/workflows/kernel.yml`) no corrió nunca: lo revisó `actionlint`, nada más.
 - Exportar un AAB para Play Store necesita el SDK de Android y que **la persona** acepte sus licencias; la llave de firma es **de la persona** (los presets no llevan ninguna).
 - Juegos de Godot: el robot prueba que los niveles se **pueden terminar** con la física real; no mide diversión, equilibrio con personas ni rendimiento en teléfonos o placas de video reales. El color y la luz del 3D se calibraron con dibujo por software (el diseño del renderizador de compatibilidad no depende del hardware, pero no se vio en una GPU).
+- Traer estilos de una rama: solo repositorios públicos por https (no ssh ni repositorios privados: para esos, bajar el archivo y usar «Importar archivo»), hace falta `git` instalado, y detrás de un proxy de empresa que
+  resuelve los nombres por su cuenta la comprobación de direcciones privadas la hace el proxy. Probado con repositorios locales reales en la suite y **una vez contra GitHub de verdad** (`engine/QA/evidence/kernel-import-git/`).
 - Pinterest: sus condiciones y su `robots.txt` no permiten análisis automático; Kernel usa fuentes abiertas (Cleveland, Art Institute of Chicago, Openverse, Wikimedia) o imágenes que la persona le da.

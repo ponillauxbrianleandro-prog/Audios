@@ -15,7 +15,7 @@ Uso: `python kernel/tools/mutation_check.py [nombres…] [--list] [--out resulta
 
 ## Resultado
 
-**64 mutaciones: 63 detectadas, 1 equivalente declarada, 0 sobrevivientes sin explicar.** El resumen sale del arnés, no de una transcripción: la tabla de abajo se genera a partir de sus JSON.
+**79 mutaciones: 78 detectadas, 1 equivalente declarada, 0 sobrevivientes sin explicar.** El resumen sale del arnés, no de una transcripción: la tabla de abajo se genera a partir de sus JSON.
 
 ### Servidor: acceso, origen, cabeceras, límites y datos
 
@@ -64,6 +64,28 @@ Uso: `python kernel/tools/mutation_check.py [nombres…] [--list] [--out resulta
 | `mcp-sin-validar-argumentos` | `_validate(args if args is not None else {}, t["inputSchema"])` | test_mcp.py::test_argumentos_invalidos_vuelven_como_error_de_la_herramienta | detectada |
 | `mcp-stdout-sucio` | `if stdout is None: sys.stdout = sys.stderr # ningún print suelto puede` | test_mcp.py::test_un_print_suelto_dentro_de_una_herramienta_no_ensucia_el_canal_del_protocolo | detectada |
 | `mcp-error-de-uso-como-protocolo` | `except UserError as e: return {"content": [_text(str(e))], "isError": ` | test_mcp.py::test_argumentos_invalidos_vuelven_como_error_de_la_herramienta | detectada |
+
+### Traer estilos de una carpeta o de una rama de git
+
+| Mutación | Qué se rompe | Prueba que la detecta | Estado |
+|---|---|---|---|
+| `git-acepta-http` | `if parts.scheme != "https":` | test_importer.py::test_direcciones_peligrosas_o_raras_se_rechazan_antes_de_llamar_a_git[http://github.com/a/b-https://] | detectada |
+| `git-acepta-usuario-y-clave` | `if "@" in parts.netloc or parts.username or parts.password:` | test_importer.py::test_direcciones_peligrosas_o_raras_se_rechazan_antes_de_llamar_a_git[https://usuario:clave@github.com/a/b-usuario ni clave] | detectada |
+| `git-acepta-otro-puerto` | `if port not in (None, 443):` | test_importer.py::test_direcciones_peligrosas_o_raras_se_rechazan_antes_de_llamar_a_git[https://github.com:22/a/b-443] | detectada |
+| `git-acepta-maquinas-locales` | `def _public_host(host: str) -> None:` | test_importer.py::test_direcciones_peligrosas_o_raras_se_rechazan_antes_de_llamar_a_git[https://localhost/a/b-local] | detectada |
+| `git-acepta-nombres-numericos` | `(not es_ip and not _TLD_RX.fullmatch(h.rsplit(".", 1)[-1] if "." in h ` | test_importer.py::test_direcciones_peligrosas_o_raras_se_rechazan_antes_de_llamar_a_git[https://2130706433/a/b-local] | detectada |
+| `git-acepta-ramas-raras` | `if not _REF_RX.fullmatch(ref) or ".." in ref or ref.endswith(("/", ".l` | test_importer.py::test_nombres_de_rama_y_de_carpeta | detectada |
+| `git-acepta-enlaces-simbolicos` | `mode not in ("100644", "100755")` | test_importer.py::test_importar_una_rama_trae_solo_estilos_y_no_ejecuta_nada | detectada |
+| `git-sin-tope-de-tamano` | `elif not size.isdigit() or int(size) > MAX_FILE_BYTES:` | test_importer.py::test_importar_una_rama_trae_solo_estilos_y_no_ejecuta_nada | detectada |
+| `git-sin-tope-de-archivos` | `elif len(found) >= MAX_FILES:` | test_importer.py::test_el_tope_de_archivos_y_el_avance | detectada |
+| `git-deja-restos` | `shutil.rmtree(tmp, ignore_errors=True)` | test_importer.py::test_importar_una_rama_trae_solo_estilos_y_no_ejecuta_nada | detectada |
+| `importa-cualquier-txt` | `FILE_RX = re.compile(r"\.kernel-?style(\.(txt|json))?$", re.I)` | test_importer.py::test_una_carpeta_importa_solo_archivos_de_estilo_y_lista_lo_que_falla | detectada |
+| `carpeta-sigue-enlaces` | `if f.is_symlink() or not f.is_file():` | test_importer.py::test_una_carpeta_importa_solo_archivos_de_estilo_y_lista_lo_que_falla | detectada |
+| `carpeta-recorre-ocultas` | `if not d.startswith(".") and depth < MAX_DEPTH` | test_importer.py::test_una_carpeta_importa_solo_archivos_de_estilo_y_lista_lo_que_falla | detectada |
+| `carpeta-sin-tope-de-profundidad` | `and depth < MAX_DEPTH and not (Path(dirpath) / d).is_symlink()` | test_importer.py::test_una_carpeta_importa_solo_archivos_de_estilo_y_lista_lo_que_falla | detectada |
+| `mcp-importa-dos-fuentes-a-la-vez` | `if len(given) != 1:` | test_importer.py::test_la_herramienta_mcp_importa_de_carpeta_y_de_rama | detectada |
+
+Además, a mano y con el navegador real (esa prueba es lenta y no entra en el arnés), se rompió la tarjeta «Traer estilos» de la interfaz de dos maneras: sin dibujar las filas de error y armando el nombre del estilo como HTML. Las dos las detectó el paso «traer estilos de una rama de git…» de `tests/ui/ui_check.mjs`.
 
 ### Interfaz web (pruebas estáticas)
 

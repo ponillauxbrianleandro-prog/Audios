@@ -36,7 +36,7 @@ from ..research.http import FetchError, Polite
 from ..semantic import factory, parser
 from ..vision import describe as describe_mod
 from ..vision import imageio, multi
-from . import platforms
+from . import importer, platforms
 from .jobs import JobError
 from .workspace import ID_RX, NAME_RX, Workspace, WorkspaceError
 
@@ -184,17 +184,24 @@ def capsule_export_text(ws: Workspace, cid: str) -> str:
 
 def capsule_import_text(ws: Workspace, text: str) -> dict:
     """Importa una cápsula desde un bloque de texto pegado o desde el contenido de un archivo (JSON o bloque). Nada se ejecuta: solo se lee JSON."""
-    if not isinstance(text, str) or not text.strip():
-        raise WorkspaceError("pegá el bloque de estilo o elegí un archivo")
-    if len(text) > 12 * 1024 * 1024:
-        raise WorkspaceError("el bloque de estilo es demasiado grande")
-    t = text.strip()
-    try:
-        cap = StyleCapsule.from_dict(json.loads(t)) if t.startswith("{") else StyleCapsule.from_text(t)
-    except (ValueError, KeyError, TypeError) as e:
-        raise WorkspaceError(f"no es un estilo válido de Kernel: {e}") from e
-    cid = ws.capsule_put(cap)
+    cid = ws.capsule_put(importer.parse_capsule_text(text))
     return ws.capsule_header(ws.capsule_get(cid))
+
+
+def capsule_import_folder(ws: Workspace, folder: str) -> dict:
+    """Importa todos los estilos (`*.kernel-style.txt`) de una carpeta. Ver server/importer.py."""
+    return importer.import_folder(ws, folder)
+
+
+def run_capsule_import_git(ctx, p):
+    """Trabajo: trae los estilos de una rama de un repositorio público de git (sin historial, sin checkout). Parámetros: url, ref (opcional), path (opcional)."""
+    ctx.check()
+    try:
+        res = importer.import_git(ctx.ws, _get(p, "url"), _get(p, "ref"), _get(p, "path") or "", progress=ctx.progress)
+    except WorkspaceError as e:
+        raise JobError(str(e)) from e
+    ctx.progress(1.0, "Listo")
+    return res
 
 
 def capsule_blend(ws: Workspace, parts: list, name: str | None = None) -> dict:
@@ -756,5 +763,5 @@ def run_b0(ctx, p):
     return {"gate": rep["summary"]["gate"], "summary": rep["summary"], "checks": [{"id": c["id"], "name": c.get("name"), "status": c["status"], "seconds": c.get("seconds")} for c in rep["checks"]]}
 
 
-RUNNERS = {"fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
+RUNNERS = {"capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
            "research_images": run_research_images, "produce": run_produce, "b0": run_b0}

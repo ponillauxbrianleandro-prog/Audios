@@ -1,7 +1,7 @@
 {
  "deliverable": "demo/timestop/timestop_clip.mp4",
- "sha256": "f9dff8908bb4186fece6736d7e5ec770fe1e181215eb415b35d84c70c7c887c6",
- "size_bytes": 11179699,
+ "sha256": "4fb665620778c7c8b4fbf4a321626c38fbf47b50b7de856f597aef804f888ec6",
+ "size_bytes": 11179814,
  "capture": {
   "tool": "Godot 4.8 Movie Maker (engine/project-templates/timestop/record_clip.py)",
   "godot": "4.8.stable.official.6b1d9928d",
@@ -50,9 +50,26 @@
    "channels": 2,
    "r_frame_rate": "0/0",
    "duration": "8.613991",
-   "bit_rate": "193572",
+   "bit_rate": "193679",
    "nb_read_frames": "371"
   }
  ],
- "nota": "El maestro sin pérdida (262 PNG) y el 4K de la imagen fija viven solo en el espacio temporal de la sesión; no se versionan."
+ "nota": "El maestro sin pérdida (262 PNG) y el 4K de la imagen fija viven solo en el espacio temporal de la sesión; no se versionan.",
+ "actualizado": {
+  "fecha": "2026-12-22",
+  "motivo": "el hash y el tamaño que figuraban eran de una unión anterior del mismo video con el audio rellenado de otra forma; ahora son los del archivo entregado en demo/timestop/timestop_clip.mp4",
+  "valores_anteriores": {
+   "sha256": "f9dff8908bb4186fece6736d7e5ec770fe1e181215eb415b35d84c70c7c887c6",
+   "size_bytes": 11179699,
+   "audio_nb_read_frames": "371",
+   "audio_bit_rate": "193572"
+  },
+  "campos_de_ffprobe_que_cambiaron": {
+   "stream1.bit_rate": [
+    "193572",
+    "193679"
+   ]
+  },
+  "video_igual": "la pista de video (bit_rate, cuadros, duración, etiquetas BT.709) no cambió"
+ }
 }

@@ -20,6 +20,7 @@ export function mount(root) {
   const cleanup = [];
   const selected = new Set();
   let active = null;
+  let gitActive = null;
 
   const refs = refsPanel({ mode: "select", selected, onSelection: () => updateFit(), license: "propia" });
   cleanup.push(refs.destroy);
@@ -64,15 +65,16 @@ export function mount(root) {
     } catch (e) { active = null; renderJob(); toast(errText(e), "bad"); }
     updateFit();
   }
-  function renderJob() {
-    clear(jobEl);
-    const j = active ? jobs.map.get(active) : null;
+  function renderJobInto(el, id) {
+    clear(el);
+    const j = id ? jobs.map.get(id) : null;
     if (!j) return;
-    jobEl.append(h("div", { class: "job" },
+    el.append(h("div", { class: "job" },
       h("div", { class: "t" }, h("span", { class: "grow" }, j.title || j.kind), h("button", { class: "btn sm danger", type: "button", onClick: () => cancelJob(j.id).catch((e) => toast(errText(e), "bad")) }, icon("stop", "sm"), t("common.cancel"))),
       bar(j.progress, { indeterminate: !(j.progress > 0), label: j.title }), h("div", { class: "m" }, j.message || t("jobs.starting"))));
   }
-  cleanup.push(bus.on("jobs", (j) => { if (j.id === active) renderJob(); }));
+  const renderJob = () => renderJobInto(jobEl, active);
+  cleanup.push(bus.on("jobs", (j) => { if (j.id === active) renderJob(); if (j.id === gitActive) renderJobInto(gitJobEl, gitActive); }));
 
   // ───────────────────────── estilos aprendidos
   const stylesEl = h("ul", { class: "styles" });
@@ -190,6 +192,49 @@ export function mount(root) {
     } catch (e) { toast(errText(e), "bad"); }
   }
 
+  // ───────────────────────── traer estilos de una rama de GitHub
+  const gitUrl = h("input", { type: "url", id: "git-url", inputmode: "url", autocomplete: "off", spellcheck: "false", maxlength: 300, placeholder: t("train.git_url_ph") });
+  const gitRef = h("input", { type: "text", id: "git-ref", autocomplete: "off", spellcheck: "false", maxlength: 100, placeholder: t("train.git_ref_ph") });
+  const gitPath = h("input", { type: "text", id: "git-path", autocomplete: "off", spellcheck: "false", maxlength: 120, placeholder: t("train.git_path_ph") });
+  const gitBtn = h("button", { class: "btn sm primary", type: "button", onClick: importGit }, icon("upload", "sm"), t("train.git_do"));
+  const gitJobEl = h("div", { class: "col", "aria-live": "polite" });
+  const gitOut = h("div", { class: "col", role: "status", "aria-live": "polite" });
+  function showGitResult(res) {
+    clear(gitOut);
+    const rows = [
+      ...res.imported.map((x) => h("li", { class: "ok" }, `✔ ${x.name} · ${x.new ? t("train.git_new") : t("train.git_upd")}`, h("span", { class: "small muted" }, ` ← ${x.file}`))),
+      ...res.skipped.map((x) => h("li", { class: "muted" }, `○ ${x.file}: ${x.why}`)),
+      ...res.errors.map((x) => h("li", { class: "bad" }, `✘ ${x.file}: ${x.error}`)),
+    ];
+    gitOut.append(h("p", { class: "small" }, t("train.git_summary", { n: res.imported.length, s: res.skipped.length, e: res.errors.length })), h("ul", { class: "small", style: { margin: 0, paddingLeft: "18px" } }, ...rows));
+  }
+  async function importGit() {
+    const url = gitUrl.value.trim();
+    if (!url) { toast(t("train.git_empty"), "bad"); gitUrl.focus(); return; }
+    const params = { url };
+    if (gitRef.value.trim()) params.ref = gitRef.value.trim();
+    if (gitPath.value.trim()) params.path = gitPath.value.trim();
+    gitBtn.disabled = true;
+    clear(gitOut);
+    try {
+      const job = await submitJob("capsule_import_git", params, t("train.git_title"));
+      gitActive = job.id;
+      renderJobInto(gitJobEl, gitActive);
+      const fin = await finished(job.id);
+      gitActive = null;
+      renderJobInto(gitJobEl, null);
+      if (fin.status === "done") {
+        await loadCapsules();
+        renderStyles();
+        showGitResult(fin.result);
+        const n = fin.result.imported.length;
+        toast(t("train.git_summary", { n, s: fin.result.skipped.length, e: fin.result.errors.length }), n ? "ok" : "bad");
+      } else if (fin.status === "cancelled") toast(t("produce.cancelled"));
+      else toast(fin.error || t("common.error"), "bad");
+    } catch (e) { gitActive = null; renderJobInto(gitJobEl, null); toast(errText(e), "bad"); }
+    gitBtn.disabled = false;
+  }
+
   // ───────────────────────── página
   const card = (title, ...kids) => h("section", { class: "card" }, h("header", null, h("h2", null, title)), ...kids);
   root.append(
@@ -207,7 +252,11 @@ export function mount(root) {
             h("a", { class: "btn sm", href: "#import", onClick: (e) => { e.preventDefault(); pasteIn.focus(); pasteIn.scrollIntoView({ block: "center" }); } }, icon("upload", "sm"), t("train.import"))),
           stylesEl),
         card(t("train.import_title"), h("p", { class: "hint", id: "paste-hint" }, t("train.import_hint")), pasteIn,
-          h("div", { class: "row", style: { marginTop: "10px" } }, h("label", { class: "btn sm", for: "style-file" }, icon("file", "sm"), t("train.import_file"), fileIn), h("button", { class: "btn sm primary", type: "button", onClick: importStyle }, icon("check", "sm"), t("train.import_do")))))));
+          h("div", { class: "row", style: { marginTop: "10px" } }, h("label", { class: "btn sm", for: "style-file" }, icon("file", "sm"), t("train.import_file"), fileIn), h("button", { class: "btn sm primary", type: "button", onClick: importStyle }, icon("check", "sm"), t("train.import_do")))),
+        card(t("train.git_title"), h("p", { class: "hint", id: "git-hint" }, t("train.git_hint")),
+          h("label", { class: "field", for: "git-url" }, t("train.git_url"), gitUrl),
+          h("div", { class: "grid-2" }, h("label", { class: "field", for: "git-ref" }, t("train.git_ref"), gitRef), h("label", { class: "field", for: "git-path" }, t("train.git_path"), gitPath)),
+          h("div", { class: "row", style: { marginTop: "10px" } }, gitBtn), gitJobEl, gitOut))));
 
   renderStyles(); updateFit(); refs.refresh();
   cleanup.push(bus.on("capsules", () => { renderStyles(); updateFit(); }), bus.on("items", updateFit));

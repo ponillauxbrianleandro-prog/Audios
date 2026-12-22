@@ -516,10 +516,22 @@ def cmd_capsule(a) -> int:
         else:
             say(text)
     elif a.action == "import":
-        src = a.arg[0]
-        text = sys.stdin.read() if src == "-" else Path(src).read_text(encoding="utf-8")
-        h = ops.capsule_import_text(ws, text)
-        say(f"Estilo «{h['name']}» importado · id {h['id']}")
+        from .server import importer
+        if a.git:                                                 # una rama de un repositorio público de git (solo se leen los archivos de estilo)
+            res = run_job(ws, "capsule_import_git", {"url": a.git, "ref": a.ref, "path": a.path}, a.quiet)
+        elif Path(a.arg[0]).is_dir():                             # una carpeta con archivos *.kernel-style.txt (p. ej. kernel/styles de un clon del repositorio)
+            res = ops.capsule_import_folder(ws, a.arg[0])
+        else:
+            src = a.arg[0]
+            text = sys.stdin.read() if src == "-" else Path(src).read_text(encoding="utf-8")
+            h = ops.capsule_import_text(ws, text)
+            say(f"Estilo «{h['name']}» importado · id {h['id']}")
+            return EXIT_OK
+        for line in importer.summary_lines(res):
+            say(line)
+        n = len(res["imported"])
+        say(f"{n} estilo(s) importado(s)" + (f", {len(res['errors'])} con error" if res["errors"] else "") + (f", {len(res['skipped'])} salteado(s)" if res["skipped"] else "") + ".")
+        return EXIT_FAIL if (res["errors"] and not n) else EXIT_OK
     elif a.action == "blend":
         parts = []
         for tok in a.arg:
@@ -740,6 +752,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out"); p.add_argument("--quiet", action="store_true")
     p = add("capsule", cmd_capsule, "estilos: list · show · export · import · blend · delete")
     p.add_argument("action", choices=["list", "show", "export", "import", "blend", "delete"]); p.add_argument("arg", nargs="*"); p.add_argument("--out"); p.add_argument("--name"); p.add_argument("--json", action="store_true")
+    p.add_argument("--git", metavar="URL", help="import: traer los estilos de un repositorio público (https://github.com/usuario/repo)"); p.add_argument("--ref", help="import --git: la rama (por defecto la principal)")
+    p.add_argument("--path", default="", help="import --git: carpeta del repositorio donde buscar (p. ej. kernel/styles)"); p.add_argument("--quiet", action="store_true")
     p = add("project", cmd_project, "proyectos: list · new · show · delete")
     p.add_argument("action", choices=["list", "new", "show", "delete"]); p.add_argument("arg", nargs="?"); p.add_argument("--capsule"); p.add_argument("--brief"); p.add_argument("--dataset")
     p.add_argument("--platform", choices=["roblox", "steam", "play_store", "other"]); p.add_argument("--lang", default="es", choices=["es", "en"]); p.add_argument("--json", action="store_true")
@@ -769,9 +783,14 @@ def main(argv=None) -> int:
             ap.error("research images necesita una consulta, p. ej.: kernel research images 'paisaje al óleo'")
         a.n = a.n or (40 if a.what == "roblox" else 4)
     if a.cmd == "capsule":
-        need = {"show": 1, "export": 1, "import": 1, "delete": 1}.get(a.action)
+        if (a.ref or a.path) and not a.git:
+            ap.error("--ref y --path van con --git: kernel capsule import --git https://github.com/usuario/repo --ref rama --path carpeta")
+        if a.git and a.action != "import":
+            ap.error("--git es solo para: kernel capsule import --git URL")
+        need = 0 if (a.git and a.action == "import") else {"show": 1, "export": 1, "import": 1, "delete": 1}.get(a.action)
         if need is not None and len(a.arg) != need:
-            ap.error(f"capsule {a.action} necesita {'el id del estilo' if a.action != 'import' else 'un archivo (o - para leer de la entrada)'}")
+            ap.error("capsule import --git no lleva archivo: la dirección va en --git" if need == 0 else
+                     f"capsule {a.action} necesita {'el id del estilo' if a.action != 'import' else 'un archivo, una carpeta (o - para leer de la entrada)'}")
         if a.action == "blend" and len(a.arg) < 2:
             ap.error("capsule blend necesita al menos dos estilos: kernel capsule blend ID1:2 ID2:1 --name Mezcla")
     if a.cmd == "project" and a.action in ("new", "show", "delete") and not a.arg:

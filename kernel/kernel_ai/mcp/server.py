@@ -232,12 +232,22 @@ def t_export_style(c: Ctx, a):
     return ops.capsule_export_text(c.ws, a["id"])
 
 
-@tool("kernel_import_style", "Importa un estilo desde un bloque de texto (pegado) o desde un archivo. Solo se lee JSON: nada se ejecuta.",
-      obj({"text": S("string", "El bloque de texto del estilo."), "path": S("string", "Ruta de un archivo con el estilo.")}), idempotent=True)
+@tool("kernel_import_style", "Importa estilos desde un bloque de texto (pegado), un archivo, una carpeta con archivos `*.kernel-style.txt` o una rama de un repositorio público de git. "
+      "Solo se lee texto/JSON: nada se ejecuta ni se instala. Con carpeta o repositorio devuelve qué entró, qué se salteó y qué falló.",
+      obj({"text": S("string", "El bloque de texto del estilo."), "path": S("string", "Ruta de un archivo con el estilo."), "folder": S("string", "Ruta de una carpeta con archivos `*.kernel-style.txt`."),
+           "git_url": S("string", "Repositorio público, p. ej. https://github.com/usuario/repositorio (solo https)."), "git_ref": S("string", "Rama o etiqueta (por defecto la principal)."),
+           "git_path": S("string", "Carpeta dentro del repositorio donde buscar, p. ej. kernel/styles."), "wait_seconds": WAIT}), idempotent=True)
 def t_import_style(c: Ctx, a):
     from ..server import ops
-    if bool(a.get("text")) == bool(a.get("path")):
-        raise UserError("pasá `text` o `path` (uno solo)")
+    given = [k for k in ("text", "path", "folder", "git_url") if a.get(k)]
+    if len(given) != 1:
+        raise UserError("pasá `text`, `path`, `folder` o `git_url` (uno solo)")
+    if (a.get("git_ref") or a.get("git_path")) and not a.get("git_url"):
+        raise UserError("`git_ref` y `git_path` van junto con `git_url`")
+    if a.get("git_url"):
+        return _run_job(c, "capsule_import_git", {"url": a["git_url"], "ref": a.get("git_ref"), "path": a.get("git_path") or ""}, a.get("wait_seconds"), "Traer estilos de git")
+    if a.get("folder"):
+        return ops.capsule_import_folder(c.ws, str(Path(a["folder"]).expanduser()))
     text = a.get("text")
     if a.get("path"):
         p = Path(a["path"]).expanduser()
