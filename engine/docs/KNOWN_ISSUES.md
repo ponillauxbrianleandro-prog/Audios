@@ -6,18 +6,26 @@
 - **Exportaciones:** Linux se ejecuta; Web se ejecuta en Chromium; Windows solo se valida la cabecera PE x86_64 (no se ejecuta); Android genera un APK de depuración firmado y `apksigner verify` lo acepta (no se ejecuta). macOS/iOS no se exportan. El SDK de Android es una **capa mínima** (apksigner/zipalign/adb de apt, `sdkmanager` simulado): el AAB para Play Store exige el SDK oficial y aceptar su licencia (decisión del usuario).
 - **Godot:** el SHA-256 está fijado por primera descarga (TOFU); el archivo SHA512-SUMS oficial respondió AccessDenied. La descarga de bootstrap coincidió con el hash fijado.
 - **Clonar repos ajenos** desde esta red exige que la sesión tenga el repo adjunto (`add_repo`); las descargas de releases/codeload de github.com devuelven 403.
-- **Entorno de nube restringido (`audios-motor-kernel`, el que deja el motor listo en los chats nuevos).** Su red es una lista de hosts permitidos; el primer arranque en frío real
-  (2026-12-22, clon limpio) encontró fallas que la simulación local no veía, ya corregidas: PyTorch lo sirve el índice desde `download-r2.pytorch.org` (no permitido) → la rueda se baja
-  directo de `download.pytorch.org` y se verifica con su SHA-256; el reconocimiento de voz usaba `huggingface_hub`, que habla el protocolo Xet (`cas-server.xethub.hf.co`, no permitido) y que en la
-  fase del script de instalación de la nube ni siquiera resolvía nombres (`httpx ConnectError: Name or service not known`, mientras curl, git, uv y npm sí) → ahora el modelo se baja con curl a una
-  revisión fija del repo y se verifica el SHA-256 de cada archivo (solo `huggingface.co` y `us.aws.cdn.hf.co`; `asr.py` lo abre desde `models/whisper-small` y nunca baja nada); y
-  `engine/vendor/godot-mcp/dist/` lo ignoraba el `dist/` global de `.gitignore` (clon limpio sin servidor MCP).
+- **Entorno de nube restringido (`audios-motor-kernel`, el que deja el motor listo en los chats nuevos).** Su red es una lista de hosts permitidos. Los arranques en frío reales
+  (2026-12-22, clones limpios) encontraron fallas que la simulación local no veía, ya corregidas: PyTorch lo sirve el índice desde `download-r2.pytorch.org` (no permitido) → la rueda se baja
+  directo de `download.pytorch.org` y se verifica con su SHA-256; el reconocimiento de voz usaba `huggingface_hub`, que habla el protocolo Xet (`cas-server.xethub.hf.co`, no permitido) → ahora
+  el modelo se baja con curl a una revisión fija del repo y se verifica el SHA-256 de cada archivo (`asr.py` lo abre desde `models/whisper-small`); y `engine/vendor/godot-mcp/dist/` lo
+  ignoraba el `dist/` global de `.gitignore` (clon limpio sin servidor MCP).
   Hosts que usa la instalación: `downloads.godotengine.org`, `godot-releases.nbg1.your-objectstorage.com`, `download.blender.org`, `extensions.blender.org`, `download.pytorch.org`,
   `huggingface.co`, `us.aws.cdn.hf.co`, `github.com` más los registros de paquetes (PyPI, npm, crates.io, apt). Si un host cambia o falta, el log de `bootstrap.sh` y las líneas
   `[agent-proxy]` dicen cuál; **no se prueba qué hosts andan ni se saltea la política**: se pide permitir el host exacto.
-- **En ese entorno quedan dos comprobaciones «omitidas», no falladas:** `material-maker` (se clona de GitHub y el proxy solo deja clonar repos adjuntos a la sesión: hay que pedir `add_repo` de
-  `rodzill4/material-maker`) y la síntesis real de `edge-tts` si no hay conexión con `speech.platform.bing.com` (un fallo de conexión se omite con el host a la vista; un fallo del servicio,
-  de TLS o del código sigue siendo fallo, y hay un control negativo con excepciones reales de aiohttp).
+- **El modelo de voz y la fase del script de instalación (host `us.gcp.cdn.hf.co`).** `huggingface.co` redirige el archivo grande (`model.bin`, 484 MB) a un CDN que depende de desde dónde sale la conexión:
+  desde la sesión (con proxy) fue `us.aws.cdn.hf.co` (permitido) y desde la fase del script de instalación (sin proxy) fue `us.gcp.cdn.hf.co`, que no resuelve
+  (`curl: (6) Could not resolve host: us.gcp.cdn.hf.co`, 5 intentos en 12 s; medido el 2026-12-22). Un diagnóstico anterior lo atribuía a «Python no resuelve nombres»: era este host. Por eso `whisper` es un
+  paso **blando**: en el núcleo, si falla, queda en `pending` (no rompe la instalación) y lo completa `engine ensure` ya dentro de la sesión (≈ 20 s) o `asr.py` al usarlo. Para que quede dentro del caché de la nube
+  (sin bajarlo en cada chat) hay que permitir `us.gcp.cdn.hf.co` en los hosts del entorno (decisión del usuario; no se probó ni se saltea).
+- **Caché del entorno de la nube.** El script de instalación solo se guarda en caché si termina en ≈ 5 min (documentación de Claude Code, «Environment caching»); el caché vence a los ≈ 2 días y se rehace si cambia el
+  script o la lista de hosts. La primera versión tardaba ≈ 16 min (compilar rojo+lune+stylua+selene ≈ 9 min) y nunca se cacheaba: cada chat nuevo la repetía entera. Ahora el script sin opciones instala solo el núcleo en paralelo
+  y lo diferido (cargo, whisper) lo hace `engine ensure` en segundo plano; ver `SYSTEM_ARCHITECTURE.md` → Persistencia para los tiempos medidos. Lo diferido NO queda en el caché: se rehace en cada chat nuevo (cargo ≈ 9 min en segundo plano).
+- **Resultado medido en ese entorno (2026-12-22, `engine verify` completo en un clon limpio, ≈ 19,5 min): 40 comprobaciones, 0 fallidas, 2 omitidas, no falladas:** ElevenLabs real (sin clave: se pide con
+  `request_credential`) y la síntesis real de `edge-tts` (`ClientConnectorDNSError: Cannot connect to host speech.platform.bing.com:443`; ese servicio habla por `wss://` y aiohttp solo usa
+  `WSS_PROXY`, no `HTTPS_PROXY`, así que ni pasa por el proxy). Un fallo de conexión se omite con el host a la vista; un fallo del servicio, de TLS o del código sigue siendo fallo, y hay un
+  control negativo con excepciones reales de aiohttp. Material Maker se clonó bien ahí (`github.com` está en la lista de hosts).
 
 ## Herramientas
 - **Material Maker** necesita Vulkan (shaders de cómputo): corre con lavapipe bajo Xvfb. Tenía una carrera upstream (el `RenderingDevice` se crea en un hilo mientras la exportación ya empezó → mapas de normales planos); se corrige con el parche local `engine/patches/material-maker/0001-wait-rendering-device.patch`. Su instalación es **opcional** en `bootstrap.sh`.

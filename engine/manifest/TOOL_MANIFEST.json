@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "engine/bin/engine",
-  "updated_at": "2026-12-22T15:20:42Z",
+  "updated_at": "2026-12-22T16:49:10Z",
   "status_legend": [
     "rejected",
     "deferred",
@@ -24,7 +24,7 @@
       "source": "https://downloads.godotengine.org/?version=4.8&flavor=stable&slug=linux.x86_64.zip&platform=linux.64",
       "sha256": "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893",
       "notes": "Sin SHA oficial accesible (SUMS 403): pin por primera descarga HTTPS oficial (TOFU). Render por software: xvfb + opengl3 (llvmpipe).",
-      "checked_at": "2026-12-22T15:05:25Z",
+      "checked_at": "2026-12-22T16:26:04Z",
       "evidence": [
         "engine/QA/evidence/godot/smoke_movie.capture.json",
         "engine/QA/evidence/godot/smoke_movie_sheet.jpg",
@@ -40,7 +40,7 @@
         "engine/QA/evidence/godot-export-templates/linux_export_run.png",
         "engine/QA/evidence/godot-export-templates/web_export_run.png"
       ],
-      "checked_at": "2026-12-22T15:06:37Z",
+      "checked_at": "2026-12-22T16:27:05Z",
       "version": "4.8.stable",
       "sha256": "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78",
       "license": "MIT"
@@ -58,7 +58,7 @@
         "engine/QA/evidence/godot-mcp-fulviuus/mcp_godot_transcript.json",
         "engine/QA/evidence/godot-mcp-fulviuus/mcp_screenshot.png"
       ],
-      "checked_at": "2026-12-22T15:05:54Z"
+      "checked_at": "2026-12-22T16:26:27Z"
     },
     "godot-mcp-orebron": {
       "role": "MCP de Godot (candidato inicial)",
@@ -97,7 +97,7 @@
         "engine/QA/evidence/gdunit4/results_negative_control.xml",
         "engine/QA/evidence/gdunit4/results_ok.xml"
       ],
-      "checked_at": "2026-12-22T15:05:38Z"
+      "checked_at": "2026-12-22T16:26:15Z"
     },
     "blender": {
       "role": "Producción 3D headless",
@@ -109,7 +109,7 @@
       "source": "https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz",
       "sha256": "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad",
       "notes": "SHA-256 verificado contra blender.org.",
-      "checked_at": "2026-12-22T15:06:52Z",
+      "checked_at": "2026-12-22T16:27:11Z",
       "evidence": [
         "engine/QA/evidence/blender/glb_report.json",
         "engine/QA/evidence/blender/hero.glb",
@@ -144,7 +144,7 @@
       "evidence": [
         "engine/QA/evidence/ucupaint/bake_sheet.jpg"
       ],
-      "checked_at": "2026-12-22T15:06:59Z"
+      "checked_at": "2026-12-22T16:27:17Z"
     },
     "material-maker": {
       "role": "Texturas procedurales (CLI headless)",
@@ -154,7 +154,7 @@
       "evidence": [
         "engine/QA/evidence/material-maker/rock_maps.jpg"
       ],
-      "checked_at": "2026-12-22T15:07:33Z",
+      "checked_at": "2026-12-22T16:27:44Z",
       "version": "1.8-dev @8ab66fa760e2",
       "license": "MIT",
       "license_verified": true,
@@ -169,7 +169,7 @@
       "status": "verified",
       "license": "MIT",
       "evidence": [],
-      "checked_at": "2026-12-22T15:06:59Z",
+      "checked_at": "2026-12-22T16:27:17Z",
       "version": "5.2.5",
       "notes": "OJO: Trimesh.split() rellena agujeros (da falsos positivos de estanqueidad); el motor usa su propio análisis de aristas dirigidas (blender.shell_stats)."
     },
@@ -179,7 +179,7 @@
       "status": "verified",
       "notes": "Instant Meshes diferido: exige compilar con GUI/OpenGL y no aporta frente a Quadriflow para este flujo.",
       "evidence": [],
-      "checked_at": "2026-12-22T15:07:07Z",
+      "checked_at": "2026-12-22T16:27:19Z",
       "license": "GPL (parte de Blender, proceso aparte)"
     },
     "cad": {
@@ -188,7 +188,7 @@
       "status": "verified",
       "notes": "Elegido sobre CadQuery (menos dependencias: sin VTK). Verificado con volumen analítico exacto.",
       "evidence": [],
-      "checked_at": "2026-12-22T15:07:06Z",
+      "checked_at": "2026-12-22T16:27:19Z",
       "license": "Apache-2.0"
     },
     "openscad": {
@@ -290,7 +290,7 @@
       "status": "tested",
       "notes": "Cliente y perfiles listos; probado SOLO contra un servidor local simulado. La API real queda sin verificar hasta recibir ELEVENLABS_API_KEY y voice_id.",
       "evidence": [],
-      "checked_at": "2026-12-22T15:09:08Z",
+      "checked_at": "2026-12-22T16:29:17Z",
       "skipped": [
         "API real de ElevenLabs (requiere ELEVENLABS_API_KEY y voice_id)"
       ],
@@ -303,7 +303,7 @@
       "decision": "adopt-fallback",
       "status": "verified",
       "notes": "El nombre del contexto SSL cambió (SSL_CTX en 7.4.2; el script del episodio 002 usa _SSL_CTX y fallaría con esta versión: aviso aparte).",
-      "checked_at": "2026-12-22T15:09:08Z",
+      "checked_at": "2026-12-22T16:29:16Z",
       "evidence": [
         "engine/QA/evidence/edge-tts/narrador_meta.json",
         "engine/QA/evidence/edge-tts/narrador_spectrogram.png"
@@ -318,7 +318,7 @@
       "decision": "build",
       "status": "verified",
       "notes": "Análisis numérico real; sin escucha perceptiva.",
-      "checked_at": "2026-12-22T15:07:33Z",
+      "checked_at": "2026-12-22T16:27:44Z",
       "evidence": [
         "engine/QA/evidence/audio-qa/spectrogram_1khz.png"
       ]
@@ -369,7 +369,7 @@
       "evidence": [
         "engine/QA/evidence/pytorch/torch_check.json"
       ],
-      "checked_at": "2026-12-22T15:12:06Z",
+      "checked_at": "2026-12-22T16:32:05Z",
       "notes": "Solo para ENTRENAR la red de estilo de Kernel (StyleNet) y sus pruebas lentas: pintar, ajustar estilos y armar juegos funcionan sin él (el paquete ejecutable de Kernel no lo lleva). La rueda +cpu sale del índice de PyTorch (en PyPI hay la de CUDA, varios GB). El paso `torch` de bootstrap.sh la baja DIRECTO de download.pytorch.org con el SHA-256 de versions.lock.json (el índice la entrega desde download-r2.pytorch.org, un host que el entorno restringido de la nube no dejaba pasar: así falló el primer arranque en frío) y el resto de engine/requirements.torch.txt sale de PyPI.",
       "license_verified": true,
       "license_check": "2026-12-22: leída de METADATA de la rueda torch-2.16.0+cpu (SHA-256 fc57e4c0…2595)"
@@ -520,7 +520,7 @@
       "license_source": "/usr/share/doc/xvfb/copyright"
     },
     "sfx-procedural": {
-      "checked_at": "2026-12-22T15:07:33Z",
+      "checked_at": "2026-12-22T16:27:45Z",
       "status": "verified",
       "evidence": [
         "engine/QA/evidence/sfx-procedural/catalog_report.json",
@@ -533,13 +533,13 @@
     "voice-profiles": {
       "status": "verified",
       "evidence": [],
-      "checked_at": "2026-12-22T15:08:45Z",
+      "checked_at": "2026-12-22T16:29:08Z",
       "role": "Perfiles de voz persistentes (JSON + esquema)",
       "decision": "build",
       "license": "propia"
     },
     "godot-audio": {
-      "checked_at": "2026-12-22T15:09:15Z",
+      "checked_at": "2026-12-22T16:29:24Z",
       "status": "verified",
       "evidence": [],
       "role": "Plantilla de buses de audio + ducking por sidechain + gestor",
@@ -573,7 +573,7 @@
       "checked_at": "2026-12-21T10:53:12Z"
     },
     "music-procedural": {
-      "checked_at": "2026-12-22T15:08:45Z",
+      "checked_at": "2026-12-22T16:29:08Z",
       "status": "verified",
       "evidence": [
         "engine/QA/evidence/music-procedural/music_report.json",
@@ -585,7 +585,7 @@
       "notes": "5 estilos (adventure, calm, tension, battle, chiptune): progresión de acordes, bajo, arpegio, melodía y batería sintetizadas; determinista por semilla; bucle sin costura (cola plegada sobre el inicio: error −62.8 dB vs −22.4 dB sin plegar). Verificado con AUDIO_QA (perfil music), pertenencia a la escala, periodicidad en el tempo y controles negativos. NO se evaluó la escucha: la calidad musical percibida la juzga una persona."
     },
     "visual-inspect": {
-      "checked_at": "2026-12-22T15:07:15Z",
+      "checked_at": "2026-12-22T16:27:27Z",
       "status": "verified",
       "evidence": [
         "engine/QA/evidence/visual-inspect/diff_example.jpg",
@@ -603,7 +603,7 @@
       "evidence": [
         "engine/QA/evidence/performance-engine/profiles.json"
       ],
-      "checked_at": "2026-12-22T15:10:31Z",
+      "checked_at": "2026-12-22T16:30:41Z",
       "role": "Rendimiento: ms/cuadro, draw calls, primitivas, memoria por perfil LOW/MEDIUM/HIGH/CINEMATIC; presupuestos",
       "decision": "adopt",
       "license": "código propio sobre Godot (MIT)",
@@ -615,7 +615,7 @@
         "engine/QA/evidence/rojo-lune/place_tree.json",
         "engine/QA/evidence/rojo-lune/verify_report.json"
       ],
-      "checked_at": "2026-12-22T15:10:32Z"
+      "checked_at": "2026-12-22T16:30:42Z"
     },
     "stylua": {
       "role": "Formateador Luau",
@@ -649,7 +649,7 @@
       "decision": "build",
       "license": "propia (código); sin modelos ni muestras de terceros",
       "notes": "Render por software (lavapipe): números de esta VM, no requisitos. Las pruebas miden estructura/tiempo/determinismo; la calidad artística se juzga mirando evidencia (engine/QA/evidence/engine-t1/).",
-      "checked_at": "2026-12-22T15:11:52Z",
+      "checked_at": "2026-12-22T16:32:01Z",
       "status": "verified",
       "evidence": [
         "engine/QA/evidence/timestop-cinematic/clip_frame_k6.png",
@@ -663,15 +663,33 @@
     "kernel": {
       "role": "IA local de estilos (pinceles, píxeles, 3D) + aplicación: servidor, interfaz web, CLI, MCP + exportadores de juegos (Roblox/Rojo y Godot 2D/3D/híbrido)",
       "decision": "adopt",
-      "status": "integrated",
+      "status": "verified",
       "version": "0.1.0",
       "license": "código propio (todos los derechos reservados hasta que la persona dueña decida otra); usa NumPy, SciPy y Pillow (BSD-3-Clause), Starlette y Uvicorn (BSD-3-Clause)",
       "license_verified": true,
       "notes": "Vive en kernel/ (guía para actualizarlo sin perder datos: kernel/CLAUDE_DEV.md; empaquetado: kernel/packaging/README.md). La batería de `engine verify --only kernel` es larga (≈15 min): suite rápida, rueda en un entorno limpio y un juego de Godot 2D con el motor real. NO verificado acá: Windows, macOS, Android/Termux, GPU real.",
-      "checked_at": "2026-12-22T15:20:42Z",
-      "last_failure": [
-        "suite rápida de pytest (todo salvo las pruebas lentas con motor real) en el Python del motor: sin fallas: 2 failed, 364 passed, 1 skipped, 29 deselected in 296.78s (0:04:56) (código 1)"
+      "checked_at": "2026-12-22T16:41:19Z",
+      "evidence": [
+        "engine/QA/evidence/kernel/godot-2d-menu.png",
+        "engine/QA/evidence/kernel/godot-2d-nivel1.png",
+        "engine/QA/evidence/kernel/godot-2d-web_despues.png",
+        "engine/QA/evidence/kernel/godot_2d_quick.json",
+        "engine/QA/evidence/kernel/pytest_fast.txt",
+        "engine/QA/evidence/kernel/wheel_smoke.txt"
       ]
+    },
+    "engine-bootstrap": {
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/engine-bootstrap/install_lib.json",
+        "engine/QA/evidence/engine-bootstrap/mutants.json",
+        "engine/QA/evidence/engine-bootstrap/scheduler.json"
+      ],
+      "checked_at": "2026-12-22T16:49:10Z",
+      "role": "Instalación reproducible en dos fases: núcleo en paralelo (entra en el caché del entorno de la nube) + pasos diferidos (cargo, whisper) en segundo plano o al usarlos",
+      "decision": "build",
+      "license": "propia",
+      "notes": "Planificador con dependencias y --jobs; perfiles núcleo / --all; installed.json con `pending`; engine status/ensure/verify al tanto; install.ensure_step para quien necesita un paso diferido. Probado con pasos de mentira (dependencias, solapamiento, perfiles, fallos, repetición) y 8 mutantes del script, todos detectados. La medición real en la nube (tiempo del script de instalación y reutilización del caché) está en SYSTEM_ARCHITECTURE.md → Persistencia."
     }
   }
 }
