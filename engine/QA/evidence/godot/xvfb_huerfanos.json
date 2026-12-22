@@ -1,0 +1,12 @@
+{
+  "servidores_previos_con_ese_tamano": 0,
+  "salida_normal_quedan": 0,
+  "plazo_vencido": true,
+  "plazo_vencido_quedan": 0,
+  "mcp_servidores_mientras_corre": 1,
+  "mcp_cerrado_quedan": 0,
+  "mcp_gracioso_quedan": 0,
+  "metodo_anterior_deja": 1,
+  "quedan_al_terminar": 0,
+  "candados_X_muertos_nuevos": 0
+}

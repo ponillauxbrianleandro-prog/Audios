@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import time
@@ -358,13 +359,82 @@ construyen y que los botones táctiles activan sus acciones. **No prueba que sea
 
 
 # ============================================================================================ verificación con Godot
-def _run(cmd, cwd, timeout, env=None):
-    t0 = time.time()
+def _xvfb_tmpdirs(pgid: int) -> set:
+    """Carpetas temporales de `xvfb-run` (`/tmp/xvfb-run.XXXX`, con la credencial de pantalla) de los servidores Xvfb del grupo de procesos `pgid`. Solo Linux (usa /proc);
+    vacío donde no hay /proc. Misma lógica que engine/core/kengine/env.py: Kernel no importa nada del motor."""
+    found = set()
     try:
-        r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
-        return {"rc": r.returncode, "out": r.stdout, "err": r.stderr, "seconds": round(time.time() - t0, 1), "timeout": False}
-    except subprocess.TimeoutExpired as e:
-        return {"rc": None, "out": (e.stdout or b"").decode(errors="ignore") if isinstance(e.stdout, bytes) else (e.stdout or ""), "err": "timeout", "seconds": round(time.time() - t0, 1), "timeout": True}
+        names = [e.name for e in os.scandir("/proc") if e.name.isdigit()]
+    except OSError:
+        return found
+    for n in names:
+        try:
+            if int(Path("/proc", n, "stat").read_text(errors="replace").rsplit(")", 1)[1].split()[2]) != pgid:     # tras «pid (nombre)»: estado, ppid, grupo
+                continue
+            argv = [a.decode(errors="replace") for a in Path("/proc", n, "cmdline").read_bytes().split(b"\0") if a]
+        except (OSError, ValueError, IndexError):
+            continue
+        if argv and Path(argv[0]).name == "Xvfb" and "-auth" in argv[:-1]:
+            d = Path(argv[argv.index("-auth") + 1]).parent
+            if d.name.startswith("xvfb-run."):
+                found.add(d)
+    return found
+
+
+def _stop_group(p: subprocess.Popen, grace: float = 3.0) -> None:
+    """Detiene a `p` y a todo su grupo de procesos (se lanzó con start_new_session): SIGTERM, `grace` s de gracia y SIGKILL; borra la carpeta temporal de los Xvfb que
+    haya matado. En Windows, mata solo a `p`."""
+    if os.name != "posix":
+        p.kill()
+        return
+    tmpdirs = _xvfb_tmpdirs(p.pid)
+    try:
+        os.killpg(p.pid, signal.SIGTERM)
+    except ProcessLookupError:                    # ya no queda nadie
+        pass
+    else:
+        # La gracia espera a TODO el grupo, no solo al líder: con SIGTERM `xvfb-run` muere al instante pero Xvfb necesita unos milisegundos para borrar su socket y su
+        # candado /tmp/.X<n>-lock; un SIGKILL inmediato los dejaba huérfanos.
+        deadline = time.monotonic() + grace
+        while time.monotonic() < deadline:
+            p.poll()                              # recoge al líder: un zombi todavía cuenta como miembro del grupo
+            try:
+                os.killpg(p.pid, 0)
+            except ProcessLookupError:
+                break
+            except PermissionError:
+                pass
+            time.sleep(0.05)
+        try:
+            os.killpg(p.pid, signal.SIGKILL)      # solo lo que no hizo caso en `grace` segundos
+        except ProcessLookupError:
+            pass
+    try:
+        p.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        pass
+    for d in tmpdirs:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def _run(cmd, cwd, timeout, env=None):
+    """Corre `cmd` con plazo. Vive en su propio grupo de procesos: al vencer el plazo se detiene el grupo entero, no solo el envoltorio (con `xvfb-run` delante,
+    matar solo al envoltorio dejaba el servidor Xvfb huérfano para siempre)."""
+    t0 = time.time()
+    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, start_new_session=(os.name == "posix"))
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        _stop_group(p)
+        try:
+            out, err = p.communicate(timeout=5)
+        except subprocess.TimeoutExpired:         # un nieto escapó del grupo y retiene las tuberías: no se espera más
+            out, err = "", ""
+        return {"rc": None, "out": out or "", "err": "timeout", "seconds": round(time.time() - t0, 1), "timeout": True}
+    except BaseException:                         # Ctrl+C u otra interrupción: no se deja nada corriendo
+        _stop_group(p)
+        raise
+    return {"rc": p.returncode, "out": out, "err": err, "seconds": round(time.time() - t0, 1), "timeout": False}
 
 
 def _engine_env() -> dict:

@@ -62,6 +62,83 @@ def _gdunit():
         [evd / "results_ok.xml", evd / "results_negative_control.xml"]
 
 
+@check("godot", "xvfb-run no deja servidores Xvfb huérfanos (salida normal, plazo vencido, cierre de un servidor MCP) y el método anterior SÍ los dejaba (control negativo)", quick=False)
+def _xvfb_sin_huerfanos():
+    import json
+    import os
+    import signal
+    import subprocess
+    import time
+    sys.path.insert(0, str(env.ENGINE / "tests"))
+    from mcp_client import McpClient
+    size, screen = "317x211", "317x211x24"            # tamaño de pantalla único: solo se cuentan los servidores de ESTA comprobación
+
+    def vivos():
+        return [pid for pid, _ in env.xvfb_servers(screen=screen)]
+
+    def esperar_cero(maximo=6.0):
+        t0 = time.time()
+        while vivos() and time.time() - t0 < maximo:
+            time.sleep(0.2)
+        return vivos()
+
+    def locks_muertos():                              # /tmp/.X<n>-lock cuyo servidor ya no existe: lo que deja un Xvfb matado a la fuerza
+        res = set()
+        for lock in Path("/tmp").glob(".X*-lock"):
+            try:
+                if not env.pid_alive(int(lock.read_text().strip())):
+                    res.add(lock.name)
+            except (OSError, ValueError):
+                pass
+        return res
+
+    previos, locks_antes = vivos(), locks_muertos()
+    med: dict = {"servidores_previos_con_ese_tamano": len(previos)}
+    env.run(env.with_xvfb(["true"], size), timeout=60)
+    med["salida_normal_quedan"] = len(esperar_cero())
+    venció = False
+    try:
+        env.run(env.with_xvfb(["sleep", "40"], size), timeout=2)
+    except subprocess.TimeoutExpired:
+        venció = True
+    med["plazo_vencido"] = venció
+    med["plazo_vencido_quedan"] = len(esperar_cero())
+    c = McpClient(["xvfb-run", "-a", "-s", f"-screen 0 {screen}", "sleep", "40"])     # un servidor que NO se va al cerrarle la entrada
+    time.sleep(1.5)
+    med["mcp_servidores_mientras_corre"] = len(vivos())
+    c.close(wait=1.0)
+    med["mcp_cerrado_quedan"] = len(esperar_cero())
+    for _ in range(3):                                 # servidor MCP que SÍ se va al cerrarle la entrada: xvfb-run limpia su Xvfb y no hay que pisarlo con un SIGKILL
+        g = McpClient(["xvfb-run", "-a", "-s", f"-screen 0 {screen}", sys.executable, "-c", "import sys; sys.stdin.read()"])
+        time.sleep(1.0)
+        g.close(wait=8.0)
+    med["mcp_gracioso_quedan"] = len(esperar_cero())
+    # control negativo: el método anterior (subprocess.run con plazo) tiene que dejar el servidor; si no lo deja, esta medición no podría detectar nada
+    try:
+        subprocess.run(env.with_xvfb(["sleep", "40"], size), capture_output=True, text=True, timeout=2, env=env.tool_env())
+    except subprocess.TimeoutExpired:
+        pass
+    time.sleep(1.0)
+    dejados = env.xvfb_servers(screen=screen)
+    med["metodo_anterior_deja"] = len(dejados)
+    for pid, tmp in dejados:                           # se limpia lo que dejó la propia demostración (SIGTERM: el servidor borra solo su socket y su candado)
+        try:
+            os.kill(pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+    med["quedan_al_terminar"] = len(esperar_cero(3.0))
+    for pid in vivos():
+        os.kill(pid, signal.SIGKILL)
+    med["candados_X_muertos_nuevos"] = len(locks_muertos() - locks_antes)
+    evid = ev("godot") / "xvfb_huerfanos.json"
+    evid.write_text(json.dumps(med, indent=2, ensure_ascii=False))
+    ok = (not previos and venció and med["salida_normal_quedan"] == 0 and med["plazo_vencido_quedan"] == 0 and med["mcp_servidores_mientras_corre"] == 1
+          and med["mcp_cerrado_quedan"] == 0 and med["mcp_gracioso_quedan"] == 0 and med["metodo_anterior_deja"] >= 1 and med["quedan_al_terminar"] == 0 and med["candados_X_muertos_nuevos"] == 0)
+    return ok, json.dumps(med, ensure_ascii=False), [evid]
+
+
 @check("godot-mcp-fulviuus", "MCP real: 11 pasos contra Godot 4.8 (info, validar, build, run, árbol, eval, captura, stop)", quick=False)
 def _mcp():
     sys.path.insert(0, str(env.ENGINE / "tests"))

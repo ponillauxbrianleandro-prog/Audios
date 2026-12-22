@@ -12,8 +12,8 @@ En la rama `claude/sweet-knuth-32qz5u` se agregaron dos cosas independientes ent
 
 ## Estado (22/12/2026), sin maquillaje
 
-* **Motor:** `engine/bin/engine verify` midió 44 comprobaciones: 0 fallidas y 1 omitida (la API real de ElevenLabs, porque falta una clave tuya). El detalle por herramienta, con evidencia, está en `engine/docs/QA_REPORT.md`. «Verificado» solo lo promueve ese comando.
-* **Kernel:** 429 pruebas rápidas pasan (1 se omite), las 29 lentas también, y las pruebas de mutación detectaron 78 de 79 daños deliberados (el restante es equivalente y está declarado en `kernel/docs/MUTATIONS.md`).
+* **Motor:** `engine/bin/engine verify` midió 45 comprobaciones: 0 fallidas y 1 omitida (la API real de ElevenLabs, porque falta una clave tuya). El detalle por herramienta, con evidencia, está en `engine/docs/QA_REPORT.md`. «Verificado» solo lo promueve ese comando.
+* **Kernel:** 434 pruebas rápidas pasan (1 se omite), las 29 lentas también, y las pruebas de mutación detectaron 78 de 79 daños deliberados (el restante es equivalente y está declarado en `kernel/docs/MUTATIONS.md`).
 * **Lo que NO se pudo verificar acá:** Windows, macOS y el teléfono Android (el ejecutable de Linux y la rueda de Python sí están verificados; el resto está preparado en `kernel/packaging/`), el flujo de GitHub Actions, Roblox Studio (en Linux no corre: el juego se verifica con `rojo build`, Lune, StyLua y Selene, y la interfaz con una simulación), cualquier medición con GPU (no hay: los tiempos son una línea base por software) y la red neuronal de estilo con datos reales (se entrenó con datos sintéticos). Límites completos: `engine/docs/KNOWN_ISSUES.md`.
 
 ## Las tres pruebas finales

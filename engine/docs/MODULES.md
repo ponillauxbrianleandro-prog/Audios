@@ -2,7 +2,7 @@
 
 | Módulo (`engine/core/kengine/`) | Qué hace | Subcomando |
 |---|---|---|
-| `env.py` | rutas, ejecución de procesos, xvfb, limpieza de ruido de logs | `status`, `ensure` |
+| `env.py` | rutas, ejecución de procesos en grupo propio (`run`, `stop_group`), xvfb (`with_xvfb`, `xvfb_servers`), limpieza de ruido de logs | `status`, `ensure` |
 | `godot.py` | versión, importar, comprobar script, captura (`shot`), toma con Movie Maker + ffmpeg (`movie`), GdUnit4 (`test`), exportar | `godot ...` |
 | `blender.py` | ejecutar scripts headless, informe de GLB (estanqueidad con análisis propio de aristas, UV, huesos, animaciones) | `blender ...` |
 | `matmaker.py` | Material Maker por CLI → albedo/normal/ORM | (vía verify) |

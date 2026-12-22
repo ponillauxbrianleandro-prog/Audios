@@ -7,7 +7,7 @@
   {
     "step": "project_info",
     "ok": true,
-    "out": "# EngineSmoke\n- Root: /tmp/mcpchk_46lqnlo2/p\n- Engine version: 4.8\n- Renderer: gl_compatibility\n- Main scene: res://main.tscn\n- Imported (.godot present): no\n- Features: 4.8\n\n## Resources\n- gdscripts: 3\n- images: 1\n- scenes: 1"
+    "out": "# EngineSmoke\n- Root: /tmp/mcpchk_lej2iwul/p\n- Engine version: 4.8\n- Renderer: gl_compatibility\n- Main scene: res://main.tscn\n- Imported (.godot present): no\n- Features: 4.8\n\n## Resources\n- gdscripts: 3\n- images: 1\n- scenes: 1"
   },
   {
     "step": "validate_script válido",
@@ -22,7 +22,7 @@
   {
     "step": "build/import",
     "ok": true,
-    "out": "✓ Import succeeded (4014ms)."
+    "out": "✓ Import succeeded (4192ms)."
   },
   {
     "step": "install_bridge",
@@ -32,7 +32,7 @@
   {
     "step": "run live",
     "ok": true,
-    "out": "Launched game-1 (pid 5239).\nRunning main scene.\nLive bridge: ready on port 40455\nUse godot_game_logs to read output, godot_stop to terminate."
+    "out": "Launched game-1 (pid 17668).\nRunning main scene.\nLive bridge: ready on port 42215\nUse godot_game_logs to read output, godot_stop to terminate."
   },
   {
     "step": "scene_tree",
@@ -42,7 +42,7 @@
   {
     "step": "engine_info",
     "ok": true,
-    "out": "current_scene: res://main.tscn\nfps: 503\nframes: 3370\nnode_count: 7\nversion: {\"build\":\"official\",\"hash\":\"6b1d9928daae3867beddb1110a99468b4b09cf34\",\"hex\":264192,\"major\":4,\"minor\":8,\"patch\":0,\"status\":\"stable\",\"string\":\"4.8-stable (official)\",\"timestamp\":0}"
+    "out": "current_scene: res://main.tscn\nfps: 438\nframes: 2893\nnode_count: 7\nversion: {\"build\":\"official\",\"hash\":\"6b1d9928daae3867beddb1110a99468b4b09cf34\",\"hex\":264192,\"major\":4,\"minor\":8,\"patch\":0,\"status\":\"stable\",\"string\":\"4.8-stable (official)\",\"timestamp\":0}"
   },
   {
     "step": "eval",
@@ -52,7 +52,7 @@
   {
     "step": "screenshot",
     "ok": true,
-    "out": "Captured 640×360 screenshot of game-1 (2469 bytes) → /home/user/Audios/engine/QA/evidence/godot-mcp-fulviuus/mcp_screenshot.png"
+    "out": "Captured 640×360 screenshot of game-1 (2422 bytes) → /home/user/Audios/engine/QA/evidence/godot-mcp-fulviuus/mcp_screenshot.png"
   },
   {
     "step": "stop",
