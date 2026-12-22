@@ -1,8 +1,8 @@
 // Arranque de la interfaz: idioma, tema, rutas (#/produce, #/train, #/research, #/settings), bandeja de trabajos, avisos y estados «sin conexión» / «pide clave».
-import { bus, cancelJob, errText, isTerminal, jobs, startJobs } from "./api.js";
+import { bus, cancelJob, enc, errText, isTerminal, jobs, post, startJobs, uploadImage } from "./api.js";
 import { $, bar, chip, clear, h, icon, toast } from "./dom.js";
 import { applyStatic, initLang, lang, onLang, setLang, t } from "./i18n.js";
-import { S, applyTheme, mem, refreshAll } from "./store.js";
+import { S, applyTheme, loadDatasets, loadItems, mem, refreshAll } from "./store.js";
 
 const VIEWS = {
   produce: { icon: "brush", load: () => import("./views/produce.js") },
@@ -168,6 +168,37 @@ async function boot() {
   window.addEventListener("hashchange", route);
   route();
   registerWorker();
+  consumeShare().catch((e) => toast(errText(e), "bad"));
+}
+
+/** Lo que llega por «Compartir → Kernel» (ver sw.js) o por /share?url=…: imágenes guardadas en la caché y enlaces. Se agregan al conjunto activo y la dirección se limpia. */
+async function consumeShare() {
+  const q = new URLSearchParams(location.search);
+  const nFiles = Math.min(Number(q.get("share_files")) || 0, 50);
+  const links = (q.get("share_links") || "").split(/\s+/).filter((u) => /^https?:\/\//i.test(u)).slice(0, 20);
+  if (!nFiles && !links.length) return;
+  history.replaceState(null, "", location.pathname + location.hash);           // recargar no tiene que volver a agregarlas
+  let ok = 0;
+  const fallos = [];
+  const una = async (nombre, fn) => {
+    try { const r = await fn(); if (r.new) ok++; else toast(t("refs.duplicate", { label: r.item.label }), ""); } catch (e) { fallos.push(`${nombre}: ${errText(e)}`); }
+  };
+  if (nFiles && "caches" in window) {
+    const cache = await caches.open("kernel-share");
+    for (let i = 0; i < nFiles; i++) {
+      const res = await cache.match(`/share-file/${i}`);
+      if (!res) continue;
+      const blob = await res.blob();
+      const nombre = decodeURIComponent(res.headers.get("X-Name") || "imagen-compartida");
+      await una(nombre, () => uploadImage(S.dataset, new File([blob], nombre, { type: blob.type }), { license: "sin verificar", origin: "compartida" }));
+      await cache.delete(`/share-file/${i}`);
+    }
+  }
+  for (const u of links) await una(u.replace(/^https?:\/\//i, "").slice(0, 50), () => post(`/api/datasets/${enc(S.dataset)}/items/url`, { url: u, license: "sin verificar" }));
+  await loadItems();
+  await loadDatasets();
+  if (ok) toast(t("share.done", { n: ok }), "");
+  for (const f of fallos) toast(f, "bad");
 }
 
 function registerWorker() {

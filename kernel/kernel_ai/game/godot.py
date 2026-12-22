@@ -32,7 +32,7 @@ def version(exe: str | None = None) -> str | None:
     if not exe:
         return None
     try:
-        r = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=30)
+        r = subprocess.run([exe, "--version"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
     except (OSError, subprocess.TimeoutExpired):
         return None
     out = (r.stdout or r.stderr).strip().splitlines()

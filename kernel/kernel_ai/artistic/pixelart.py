@@ -14,6 +14,7 @@ from scipy import ndimage as ndi
 from ..core.rng import rng
 from ..render import sdf
 from ..vision import color, palette as PAL
+from ..vision.imageio import area_resize
 from . import npr
 from .capsule import StyleCapsule
 
@@ -296,8 +297,6 @@ def pixelize_image(rgb, cap: StyleCapsule | None = None, spec: PixelSpec | None 
     reduce a la rejilla promediando por área, lleva los colores hacia la paleta del estilo, arma pocas rampas con cambio de tono
     (k-means en OKLab, las mismas que usa el agente) y asigna cada píxel al tono más cercano, con tramado ordenado si el estilo lo usa.
     Es reducción + cuantización + limpieza, todo determinista; no hay modelo generativo."""
-    import cv2
-
     spec = spec or (spec_from_capsule(cap) if cap else PixelSpec())
     arr = np.asarray(rgb, np.float32)
     if arr.ndim != 3 or arr.shape[2] < 3 or arr.shape[0] < 1 or arr.shape[1] < 1:
@@ -307,7 +306,7 @@ def pixelize_image(rgb, cap: StyleCapsule | None = None, spec: PixelSpec | None 
     G = max(4, int(spec.grid))
     sc = G / max(H, W)
     gw, gh = max(1, int(round(W * sc))), max(1, int(round(H * sc)))
-    small = cv2.resize(img, (gw, gh), interpolation=cv2.INTER_AREA)
+    small = area_resize(img, (gw, gh))                   # promedio por superficie (sin OpenCV: no viaja en el ejecutable ni en Termux)
     log = [{"step": "reduce_to_grid", "from": [int(W), int(H)], "to": [gw, gh]}]
     full = np.ones((gh, gw), np.float32)
     if cap is not None and cap.palette and palette_strength > 0:

@@ -5,13 +5,36 @@ import { t } from "../i18n.js";
 import { S, loadDatasets, loadItems, setDataset } from "../store.js";
 
 const isImage = (f) => (f.type || "").startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name || "");
+const isWebUrl = (s) => /^https?:\/\/\S+$/i.test(s);
+const unEntity = (s) => s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+
+/** Lo que trae un arrastre o un pegado desde OTRA pestaña: direcciones de imagen (text/uri-list, <img src> del HTML, o texto con enlaces) y archivos que vienen como data:. */
+export function linksFrom(dt) {
+  const urls = [];
+  const get = (k) => { try { return dt.getData(k) || ""; } catch { return ""; } };
+  for (const line of get("text/uri-list").split(/\r?\n/)) if (line.trim() && !line.startsWith("#")) urls.push(line.trim());
+  if (!urls.length) for (const m of get("text/html").matchAll(/<img\b[^>]*?\ssrc\s*=\s*(?:"([^"]+)"|'([^']+)')/gi)) urls.push(unEntity(m[1] || m[2]));
+  if (!urls.length) for (const line of get("text/plain").split(/\s+/)) if (isWebUrl(line)) urls.push(line);
+  return [...new Set(urls)];
+}
+
+/** data:image/png;base64,… → File (sin red; la política de seguridad de la página no deja hacer fetch() de data:). */
+function fileFromDataUrl(u, n) {
+  const m = /^data:(image\/[a-z0-9.+-]+)(;base64)?,(.*)$/is.exec(u);
+  if (!m) return null;
+  try {
+    const raw = m[2] ? atob(decodeURIComponent(m[3])) : decodeURIComponent(m[3]);
+    const bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+    return new File([bytes], `imagen-pegada-${n}.${m[1].split("/")[1].replace("jpeg", "jpg").replace(/\+.*/, "")}`, { type: m[1] });
+  } catch { return null; }
+}
 
 /**
  * mode «insert»: tocar una miniatura la nombra en la descripción (onInsert).  mode «select»: tocar marca/desmarca (selected + onSelection).
  * El detalle (nota, licencia, autor, quitar) está en el botón «⋯» de cada miniatura.
  */
 export function refsPanel({ mode = "insert", selected = new Set(), onInsert = null, onSelection = null, license = "propia" } = {}) {
-  const pending = [];                 // archivos subiéndose, en orden
+  const pending = [];                 // archivos y enlaces subiéndose, en orden: { file | url, name, state }
   let busy = false;
   const fileInput = h("input", { type: "file", accept: "image/*", multiple: true, class: "sr-only", id: `files-${mode}`, onChange: () => { addFiles([...fileInput.files]); fileInput.value = ""; } });
   const select = h("select", { id: `ds-${mode}`, onChange: async () => { setDataset(select.value); selected.clear(); await loadItems(); onSelection?.(selected); } });
@@ -21,18 +44,40 @@ export function refsPanel({ mode = "insert", selected = new Set(), onInsert = nu
     icon("upload"), h("strong", null, t("refs.drop")), h("span", { class: "small" }, t("refs.drop_hint")), fileInput);
   for (const ev of ["dragenter", "dragover"]) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); });
   for (const ev of ["dragleave", "drop"]) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); });
-  drop.addEventListener("drop", (e) => addFiles([...(e.dataTransfer?.files || [])]));
+  drop.addEventListener("drop", (e) => {
+    const files = [...(e.dataTransfer?.files || [])];
+    if (files.length) addFiles(files);
+    else if (e.dataTransfer) addLinks(linksFrom(e.dataTransfer));           // arrastrada desde otra pestaña: llega la dirección de la imagen, no el archivo
+  });
   const onPaste = (e) => {
+    if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
     const files = [...(e.clipboardData?.files || [])].filter(isImage);
-    if (files.length && !["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) { e.preventDefault(); addFiles(files); }
+    if (files.length) { e.preventDefault(); addFiles(files); return; }
+    const links = e.clipboardData ? linksFrom(e.clipboardData) : [];
+    if (links.length) { e.preventDefault(); addLinks(links); }
   };
   document.addEventListener("paste", onPaste);
+
+  // «Pegá un enlace»: la dirección de una imagen o de la página que la muestra (la imagen principal de la página se busca sola).
+  const linkInput = h("input", { type: "text", id: `link-${mode}`, placeholder: t("refs.link_placeholder"), inputmode: "url", autocomplete: "off", spellcheck: "false", maxlength: 2048 });
+  const linkForm = h("form", { class: "row link-row", onSubmit: (e) => {
+    e.preventDefault();
+    const urls = linkInput.value.split(/\s+/).filter(Boolean);
+    if (!urls.length) return;
+    linkInput.value = "";
+    addLinks(urls);
+  } },
+    h("label", { class: "field grow", for: linkInput.id }, t("refs.link_label"), linkInput),
+    h("button", { class: "btn sm", type: "submit" }, icon("link", "sm"), t("refs.link_add")));
+  const examples = h("div", { class: "examples" },
+    h("button", { class: "btn", type: "button", id: `examples-${mode}`, onClick: addExamples }, icon("image", "sm"), t("refs.examples")),
+    h("span", { class: "small muted" }, t("refs.examples_hint")));
 
   const el = h("div", { class: "col" },
     h("div", { class: "row" },
       h("label", { class: "field grow", for: select.id }, t("refs.dataset"), select),
       h("button", { class: "btn sm", type: "button", onClick: newDataset }, icon("plus", "sm"), t("refs.new_dataset"))),
-    drop, count, grid);
+    drop, linkForm, examples, count, grid);
 
   async function newDataset() {
     const name = await promptDialog({ title: t("refs.new_dataset"), label: t("refs.dataset_name"), confirm: t("common.create"), maxlength: 40 });
@@ -51,8 +96,24 @@ export function refsPanel({ mode = "insert", selected = new Set(), onInsert = nu
     const imgs = files.filter(isImage);
     const skipped = files.length - imgs.length;
     if (skipped) toast(t("refs.not_image", { n: skipped }), "bad");
-    for (const f of imgs) pending.push({ file: f, state: "wait" });
+    for (const f of imgs) pending.push({ file: f, name: f.name, state: "wait" });
     render();
+    return flush();
+  }
+
+  async function addLinks(urls) {
+    for (const [i, u] of urls.entries()) {
+      if (u.startsWith("data:")) {
+        const f = fileFromDataUrl(u, i + 1);
+        if (f) pending.push({ file: f, name: f.name, state: "wait" }); else toast(t("refs.not_image", { n: 1 }), "bad");
+      } else if (u.startsWith("blob:")) toast(t("refs.link_blob"), "bad");
+      else pending.push({ url: u, name: u.replace(/^https?:\/\//i, "").slice(0, 60), state: "wait" });
+    }
+    render();
+    return flush();
+  }
+
+  async function flush() {
     if (busy) return;
     busy = true;
     // De a una y en orden: el número de cada imagen es el de su llegada.
@@ -61,12 +122,14 @@ export function refsPanel({ mode = "insert", selected = new Set(), onInsert = nu
       p.state = "up";
       render();
       try {
-        const r = await uploadImage(S.dataset, p.file, { license, origin: "user" });
+        const r = p.file
+          ? await uploadImage(S.dataset, p.file, { license, origin: "user" })
+          : await post(`/api/datasets/${enc(S.dataset)}/items/url`, { url: p.url, license: license === "propia" ? "sin verificar" : license });
         if (!r.new) toast(t("refs.duplicate", { label: r.item.label }), "");
         p.state = "ok";
       } catch (e) {
         p.state = "err";
-        toast(`${p.file.name}: ${errText(e)}`, "bad");
+        toast(`${p.name}: ${errText(e)}`, "bad");
       }
       await loadItems();
     }
@@ -100,11 +163,23 @@ export function refsPanel({ mode = "insert", selected = new Set(), onInsert = nu
     for (const it of S.items) grid.append(thumb(it));
     for (const p of pending) {
       if (p.state === "ok") continue;
-      grid.append(h("li", { class: "thumb-wrap" }, h("div", { class: "thumb uploading" }, h("div", { class: "feat" }, icon("upload"), p.state === "err" ? t("common.error") : t("refs.uploading")), h("span", { class: "cap" }, p.file.name))));
+      grid.append(h("li", { class: "thumb-wrap" }, h("div", { class: "thumb uploading" }, h("div", { class: "feat" }, icon("upload"), p.state === "err" ? t("common.error") : t(p.url ? "refs.downloading" : "refs.uploading")), h("span", { class: "cap" }, p.name))));
     }
     const n = S.items.length;
     count.textContent = n ? t(mode === "select" ? "refs.count_select" : "refs.count", { n, sel: selected.size }) : t("refs.empty");
     drop.classList.toggle("compact", n > 0);
+    examples.hidden = n > 0 || pending.length > 0;                               // las imágenes de ejemplo se ofrecen solo con el conjunto vacío
+  }
+
+  async function addExamples() {
+    try {
+      const r = await post(`/api/datasets/${enc(S.dataset)}/examples`, {});
+      toast(r.added ? t("refs.examples_added", { n: r.added }) : t("refs.examples_already"), "");
+      await loadItems();
+      await loadDatasets();
+      onSelection?.(selected);
+      render();
+    } catch (e) { toast(errText(e), "bad"); }
   }
 
   async function details(it) {

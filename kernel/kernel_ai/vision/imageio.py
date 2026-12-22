@@ -112,6 +112,37 @@ def resize(rgb, size, resample=Image.LANCZOS):
     return np.asarray(to_pil(rgb).resize(tuple(size), resample), np.float32) / 255.0
 
 
+def _area_weights(n: int, m: int) -> np.ndarray:
+    """Matriz (m×n): cuánto aporta cada una de las n celdas de entrada a cada una de las m de salida. Es la superficie compartida, calculada con enteros
+    (la celda de salida i cubre [i·n, (i+1)·n) y la de entrada j cubre [j·m, (j+1)·m) en una unidad común), así que cada fila suma exactamente 1."""
+    j = np.arange(n, dtype=np.int64)
+    out = np.empty((m, n), np.float32)
+    step = max(1, 4_000_000 // max(1, n))                      # por bloques de filas: la matriz intermedia no crece con la imagen
+    for i0 in range(0, m, step):
+        i = np.arange(i0, min(m, i0 + step), dtype=np.int64)
+        lo = np.maximum(i[:, None] * n, j[None, :] * m)
+        hi = np.minimum((i[:, None] + 1) * n, (j[None, :] + 1) * m)
+        out[i0:i0 + len(i)] = np.clip(hi - lo, 0, None) / float(n)
+    return out
+
+
+def area_resize(img, size):
+    """Cambia el tamaño de una imagen en coma flotante (H×W o H×W×C) promediando por SUPERFICIE: cada píxel de salida es el promedio, ponderado por el
+    área que cubre, de los píxeles de entrada. Al reducir equivale a `cv2.resize(..., INTER_AREA)`, pero sin OpenCV (que no viaja en el ejecutable
+    ni en Termux). No inventa colores nuevos ni deja pasar un píxel suelto: conserva la media de la imagen. size=(w,h)."""
+    a = np.asarray(img, np.float32)
+    if a.ndim not in (2, 3) or a.shape[0] < 1 or a.shape[1] < 1:
+        raise ValueError(f"se esperaba una imagen de alto×ancho[×canales] y llegó {a.shape}")
+    w, h = int(size[0]), int(size[1])
+    if w < 1 or h < 1:
+        raise ValueError(f"el tamaño de salida tiene que ser positivo y llegó {tuple(size)}")
+    a3 = a if a.ndim == 3 else a[..., None]
+    rows = np.tensordot(_area_weights(a3.shape[0], h), a3, axes=([1], [0]))        # (h, W, C)
+    cols = np.tensordot(_area_weights(a3.shape[1], w), rows, axes=([1], [1]))      # (w, h, C)
+    out = np.ascontiguousarray(np.transpose(cols, (1, 0, 2)), dtype=np.float32)
+    return out if a.ndim == 3 else out[..., 0]
+
+
 def resize_mask(mask, size):
     m = Image.fromarray((np.asarray(mask, np.float32) * 255).astype(np.uint8)).resize(tuple(size), Image.BILINEAR)
     return np.asarray(m, np.float32) / 255.0

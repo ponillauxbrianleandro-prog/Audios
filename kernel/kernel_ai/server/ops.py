@@ -32,6 +32,7 @@ from ..render import sdf
 from ..research import images as research_images_mod
 from ..research import roblox as research_roblox_mod
 from ..research import sources as research_sources
+from ..research import webimage
 from ..research.http import FetchError, Polite
 from ..semantic import factory, parser
 from ..vision import describe as describe_mod
@@ -94,7 +95,8 @@ def item_json(it) -> dict:
     return d
 
 
-def add_reference(ws: Workspace, dataset: str, data: bytes, *, filename: str = "", origin: str = "user", license: str = "propia", note: str = "", tags=()) -> dict:
+def add_reference(ws: Workspace, dataset: str, data: bytes, *, filename: str = "", origin: str = "user", license: str = "propia", note: str = "", tags=(), url: str = "",
+                  author: str = "") -> dict:
     """Agrega una imagen al conjunto (el número lo da el orden de llegada). Devuelve {item, new}: si ya estaba, devuelve la existente con su número."""
     limit = ws.settings()["max_upload_mb"] * 1024 * 1024
     if not data:
@@ -103,14 +105,52 @@ def add_reference(ws: Workspace, dataset: str, data: bytes, *, filename: str = "
         raise WorkspaceError(f"el archivo pesa más de {ws.settings()['max_upload_mb']} MB (límite configurable en Ajustes)")
     if not isinstance(license, str) or len(license) > 60 or not isinstance(note, str) or len(note) > 300 or not isinstance(origin, str) or len(origin) > 40:
         raise WorkspaceError("licencia, nota u origen inválidos")
+    if not isinstance(url, str) or len(url) > 2048 or not isinstance(author, str) or len(author) > 300:
+        raise WorkspaceError("enlace o autor inválidos")
     tags = [str(t)[:30] for t in list(tags)[:12]]
     try:
-        item, new = ws.dataset(dataset).add(io.BytesIO(data), origin=origin or "user", license=license or "desconocida", note=note or Path(filename).name[:120], tags=tags)
+        item, new = ws.dataset(dataset).add(io.BytesIO(data), origin=origin or "user", url=url, author=author, license=license or "desconocida",
+                                            note=note or Path(filename).name[:120], tags=tags)
     except imageio.ImageError as e:
         raise WorkspaceError(f"no se pudo leer la imagen: {e}") from e
     except (OSError, ValueError) as e:
         raise WorkspaceError(f"no es una imagen válida ({type(e).__name__})") from e
     return {"item": item_json(item), "new": new}
+
+
+def add_reference_from_url(ws: Workspace, dataset: str, url: str, *, license: str = "sin verificar", note: str = "", tags=(), author: str = "", fetch=None) -> dict:
+    """Agrega como referencia la imagen de un enlace (o la imagen principal de una página). Se baja en memoria con las reglas de research/webimage.py
+    (solo http/https, nada de redes internas, tope de tamaño). La licencia queda «sin verificar» salvo que la persona diga otra: anotarla es cosa suya."""
+    limit = ws.settings()["max_upload_mb"] * 1024 * 1024
+    try:
+        got = (fetch or webimage.fetch_image)(url, max_bytes=limit)
+    except webimage.LinkError as e:
+        raise WorkspaceError(str(e)) from e
+    res = add_reference(ws, dataset, got.data, filename=got.filename, origin="web", license=license, note=(note or got.title or got.filename)[:300], tags=tags,
+                        url=(got.page_url or got.url)[:2048], author=author)
+    res["source"] = {"url": got.url, "page": got.page_url, "via": got.via, "content_type": got.content_type, "bytes": len(got.data)}
+    return res
+
+
+EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "data" / "examples"
+
+
+def examples_info() -> dict:
+    """Las imágenes de ejemplo que trae Kernel (todas CC0): para probarlo sin salir a buscar nada."""
+    return json.loads((EXAMPLES_DIR / "examples.json").read_text(encoding="utf-8"))
+
+
+def add_examples(ws: Workspace, dataset: str) -> dict:
+    """Agrega al conjunto las imágenes de ejemplo, en orden (primero las pinturas, al final el pixel art). Las que ya estaban conservan su número."""
+    store = ws.dataset(dataset)
+    out = []
+    for it in examples_info()["items"]:
+        try:
+            item, new = store.add(EXAMPLES_DIR / it["file"], origin="ejemplo", url=it["url"], author=it["author"], license=it["license"], note=it["note"], tags=[it["kind"]])
+        except (OSError, ValueError) as e:
+            raise WorkspaceError(f"no se pudo agregar el ejemplo {it['file']}: {e}") from e
+        out.append({"item": item_json(item), "new": new, "title": it["title"], "kind": it["kind"]})
+    return {"items": out, "added": sum(1 for o in out if o["new"]), "already": sum(1 for o in out if not o["new"])}
 
 
 def thumbnail(ws: Workspace, dataset: str, seq: int, side: int = 256) -> bytes:

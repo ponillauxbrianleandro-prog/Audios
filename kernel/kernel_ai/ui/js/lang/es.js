@@ -105,6 +105,17 @@ export default {
   "refs.remove_body": "Se quita del conjunto y se guarda una copia en la carpeta de copias de seguridad. Los números de las demás imágenes NO cambian: la numeración es por orden de llegada y no se reutiliza.",
   "refs.removed": "Se quitó {label}.",
   "refs.use_in_brief": "Usar en la descripción",
+  "share.done": "Se agregaron {n} referencias compartidas.",
+  "share.done_1": "Se agregó 1 referencia compartida.",
+  "refs.link_label": "Agregar desde un enlace",
+  "refs.link_placeholder": "Pegá la dirección de una imagen o de la página que la muestra (https://…)",
+  "refs.link_add": "Agregar enlace",
+  "refs.link_blob": "Ese enlace es temporal y solo funciona en la pestaña donde lo viste: guardá la imagen y soltala acá.",
+  "refs.downloading": "Bajando…",
+  "refs.examples": "Probar con imágenes de ejemplo",
+  "refs.examples_hint": "3 óleos y 1 pixel art, todos de dominio público (CC0): para probar Kernel sin buscar nada.",
+  "refs.examples_added": "Se agregaron {n} imágenes de ejemplo (CC0).",
+  "refs.examples_already": "Las imágenes de ejemplo ya estaban en este conjunto.",
 
   // ── estilos
   "styles.title": "Estilo",

@@ -81,10 +81,10 @@ def _slow(ctx, p):
 
 
 class Running:
-    def __init__(self, lan=False):
+    def __init__(self, lan=False, link_fetcher=None):
         self.ws = Workspace()
         self.jobs = Jobs(self.ws, {**ops.RUNNERS, "_slow": _slow})
-        self.app = create_app(self.ws, self.jobs, lan=lan)
+        self.app = create_app(self.ws, self.jobs, lan=lan, link_fetcher=link_fetcher)
         self.server = uvicorn.Server(uvicorn.Config(self.app, host="127.0.0.1", port=0, log_level="error", lifespan="on"))
         self.thread = threading.Thread(target=self.server.run, daemon=True)
         self.thread.start()

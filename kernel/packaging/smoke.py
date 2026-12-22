@@ -10,7 +10,10 @@ Pasos (cada uno dice OK o MAL; sale con código 0 solo si todos pasan):
   4. arma también un proyecto de Roblox (Rojo) → un zip con las plantillas Luau;
   5. levanta el servidor, baja la página y sus archivos con los encabezados de seguridad, y ve el estilo aprendido por la API;
   6. segundo plano: `serve --daemon` arranca, contesta, un segundo arranque no lo duplica, `stop` lo cierra y deja de contestar;
-  7. con --compare-source: repite 2–4 con el código fuente (otro PYTHON) y compara: el paquete tiene que dar EXACTAMENTE lo mismo
+  7. los 6 modos de estilo (pictórico, suave, plano, cel, línea y PÍXEL): cada uno se aprende y se usa para repintar una referencia (el modo píxel de una versión
+     anterior fallaba en el paquete porque nadie lo probaba ahí) y se mira que el resultado tenga la técnica que dice (pixel art = pocos colores);
+  8. sin argumentos (lo que pasa con un doble clic) arranca la aplicación, abre el navegador (simulado con BROWSER) y se cierra con `stop`;
+  9. con --compare-source: repite 2–4 con el código fuente (otro PYTHON) y compara: el paquete tiene que dar EXACTAMENTE lo mismo
      (si falta una plantilla o un dato en el paquete, esta es la comprobación que lo ve; solo se ignoran los tiempos de pared anotados en los informes).
 Usa una carpeta de datos temporal (KERNEL_HOME): no toca tus datos."""
 import argparse
@@ -32,6 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / "tests" / "fixtures"
 RESULTS: list[tuple[bool, str]] = []
+MODOS = ("painterly", "smooth", "flat", "cel", "line", "pixel")
 
 
 def check(ok: bool, name: str, detail: str = "") -> bool:
@@ -41,7 +45,7 @@ def check(ok: bool, name: str, detail: str = "") -> bool:
 
 
 def _run(cmd, env, timeout=600, cwd=None):
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env, cwd=cwd)
+    p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, env=env, cwd=cwd)
     return p.returncode, p.stdout, p.stderr
 
 
@@ -121,6 +125,22 @@ def work(cmd: list[str], tag: str, tmp: Path, cwd: Path | None = None) -> dict:
     rc, so, se = run(cmd + ["game", "--platform", "roblox", "--capsule", cid, "--name", "Humo", "--seed", "7", "--no-verify", "--no-research", "--out", str(r), "--quiet"], env, 900)
     check(rc == 0 and r.is_file(), f"[{tag}] armar un juego de Roblox (Rojo)", (so + se)[-400:])
     out["roblox_zip"] = r
+    # Los 6 modos de estilo: cada uno se aprende y repinta una referencia (el píxel se aprende del pixel art; los demás, de la pintura). Es el camino que una versión
+    # anterior del paquete tenía roto (el repintado en modo píxel pedía OpenCV, que no viaja): la comprobación existe para que no vuelva a pasar inadvertido.
+    rc, so, se = run(cmd + ["add", str(FIX / "kenney_tiny_dungeon.png"), "--license", "CC0", "--origin", "fixture"], env)
+    check(rc == 0, f"[{tag}] agregar una segunda referencia (pixel art)", (so + se)[-300:])
+    out["modos"] = {}
+    for modo in MODOS:
+        seq = 2 if modo == "pixel" else 1
+        rc, so, se = run(cmd + ["fit", "--seqs", str(seq), "--name", f"modo-{modo}", "--mode", modo, "--quiet"], env)
+        mm = re.search(r"\bid ([0-9a-f]{6,})", so)
+        dest = tmp / f"repintada-{modo}-{tag}.png"
+        ok, det = bool(rc == 0 and mm), (so + se)[-300:]
+        if ok:
+            rc, so, se = run(cmd + ["repaint", str(seq), "--capsule", mm.group(1), "--size", "128", "--seconds", "5", "--out", str(dest), "--quiet"], env)
+            ok, det = bool(rc == 0 and dest.is_file()), (so + se)[-300:]
+        check(ok, f"[{tag}] estilo «{modo}»: aprender y repintar una referencia", det)
+        out["modos"][modo] = dest
     return out
 
 
@@ -163,9 +183,58 @@ def main() -> int:
         names = set(zip_digest(pkg["roblox_zip"]))
         check(any(n.endswith("default.project.json") for n in names) and any(n.endswith(".luau") or n.endswith(".lua") for n in names), "el juego de Roblox lleva default.project.json y código Luau")
 
+    if all(p.is_file() for p in pkg["modos"].values()):
+        from PIL import Image
+        import numpy as np
+        colores = {}
+        for modo, f in pkg["modos"].items():
+            im = np.asarray(Image.open(f).convert("RGB"))
+            half = im[:, (im.shape[1] - 8) // 2 + 8:]                      # la mitad repintada (a la izquierda va el original)
+            colores[modo] = len({tuple(c) for c in half.reshape(-1, 3)})
+            check(im.shape[1] >= 192 and im.std() > 8, f"el repintado «{modo}» tiene tamaño y variación", f"{im.shape}, desvío {im.std():.1f}")
+        check(colores["pixel"] <= 80 and colores["painterly"] > 200 and colores["smooth"] > 200,
+              "el modo píxel da pocos colores y los pictóricos muchos matices (cada modo tiene su técnica)", json.dumps(colores))
+
+    # sin argumentos = lo que pasa con un doble clic: arranca la aplicación y abre el navegador
+    dc_port = free_port()
+    (pkg["home"] / "settings.json").write_text(json.dumps({"port": dc_port}), encoding="utf-8")
+    visitas = tmp / "visitas.txt"
+    falso = tmp / "navegador_falso.py"
+    falso.write_text("import sys\nopen(sys.argv[1], 'a', encoding='utf-8').write(sys.argv[2] + '\\n')\n", encoding="utf-8")
+    env_dc = dict(pkg["env"], BROWSER=f'"{sys.executable}" "{falso}" "{visitas}" %s')
+    dc = subprocess.Popen([exe], env=env_dc, cwd=tmp, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    dc_url = f"http://127.0.0.1:{dc_port}/"
+    try:
+        arriba = False
+        for _ in range(120):
+            if dc.poll() is not None:
+                break
+            try:
+                arriba = get(dc_url + "api/status", 2)[0] == 200
+            except (urllib.error.URLError, OSError, TimeoutError):
+                arriba = False
+            if arriba:
+                break
+            time.sleep(0.5)
+        abrio = False
+        for _ in range(40):
+            if visitas.is_file() and dc_url in visitas.read_text(encoding="utf-8"):
+                abrio = True
+                break
+            time.sleep(0.25)
+        check(arriba and abrio, "sin argumentos (doble clic): arranca la aplicación y abre el navegador en su dirección",
+              f"contesta={arriba} abrió el navegador={abrio} salió con {dc.poll()}")
+    finally:
+        _run([exe, "stop"], pkg["env"], 90, tmp)
+        try:
+            dc.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            dc.kill()
+        (pkg["home"] / "settings.json").unlink(missing_ok=True)
+
     # servidor
     port = free_port()
-    srv = subprocess.Popen([exe, "serve", "--port", str(port)], env=pkg["env"], cwd=tmp, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    srv = subprocess.Popen([exe, "serve", "--port", str(port)], env=pkg["env"], cwd=tmp, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
     base = f"http://127.0.0.1:{port}"
     try:
         up = False

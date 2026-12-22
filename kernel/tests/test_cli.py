@@ -321,6 +321,78 @@ def test_modo_segundo_plano_arranca_responde_no_se_duplica_y_se_cierra(tmp_path)
         _cli("stop", env=env)
 
 
+def test_sin_ordenes_arranca_la_aplicacion_y_abre_el_navegador(tmp_path):
+    """Doble clic en el ejecutable = `kernel` sin argumentos: arranca el servidor y abre el navegador. Antes mostraba un error de uso y la ventana se cerraba sola.
+    El navegador se simula con la variable BROWSER (el módulo webbrowser corre ese comando con la dirección)."""
+    import http.client
+    home = Path(os.environ["KERNEL_HOME"])
+    home.mkdir(parents=True, exist_ok=True)
+    port = _free_port()
+    (home / "settings.json").write_text(json.dumps({"port": port}), encoding="utf-8")
+    visitas = tmp_path / "visitas.txt"
+    falso = tmp_path / "navegador.py"
+    falso.write_text("import sys\nopen(sys.argv[1], 'a', encoding='utf-8').write(sys.argv[2] + '\\n')\n", encoding="utf-8")
+    env = {**os.environ, "PYTHONPATH": str(ROOT), "BROWSER": f"{sys.executable} {falso} {visitas} %s"}
+    p = subprocess.Popen([sys.executable, "-m", "kernel_ai.cli"], cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
+    try:
+        arriba = False
+        for _ in range(150):
+            try:
+                c = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+                c.request("GET", "/api/status")
+                arriba = c.getresponse().status == 200
+                c.close()
+            except OSError:
+                pass
+            if arriba or p.poll() is not None:
+                break
+            time.sleep(0.2)
+        assert arriba, f"`kernel` a secas no arrancó el servidor (salió con {p.poll()})"
+        for _ in range(50):
+            if visitas.is_file() and visitas.read_text(encoding="utf-8").strip():
+                break
+            time.sleep(0.1)
+        assert visitas.read_text(encoding="utf-8").split() == [f"http://127.0.0.1:{port}/"], "no abrió el navegador en la dirección de la aplicación"
+        otra = subprocess.run([sys.executable, "-m", "kernel_ai.cli"], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", timeout=60)
+        assert otra.returncode == 0 and "ya está corriendo" in otra.stdout, "un segundo doble clic no abre otra copia"
+        assert visitas.read_text(encoding="utf-8").split() == [f"http://127.0.0.1:{port}/"] * 2, "pero sí vuelve a mostrar la aplicación en el navegador"
+        stop = _cli("stop", env=env)
+        assert stop.returncode == 0 and "se cerró" in stop.stdout, stop.stdout + stop.stderr
+        assert p.wait(timeout=30) == 0
+    finally:
+        if p.poll() is None:
+            p.kill()
+        p.communicate(timeout=10)
+        _cli("stop", env=env)
+
+
+def test_la_salida_va_en_utf8_aunque_la_consola_sea_de_otra_pagina_de_codigos():
+    """La consola de Windows suele ser cp1252/cp850: sin esto, imprimir «→» o «✔» tira UnicodeEncodeError y el programa se cae."""
+    env = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}
+    code = "from kernel_ai import cli\ncli._utf8_streams()\ncli.say('listo → ✔ ñandú «ok»')"
+    r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env, capture_output=True, timeout=60)
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
+    assert r.stdout.decode("utf-8").strip() == "listo → ✔ ñandú «ok»"
+    # control negativo: sin la corrección, la misma salida revienta en cp1252 (si no, esta prueba no probaría nada)
+    sin = subprocess.run([sys.executable, "-c", "print('listo → ✔')"], cwd=ROOT, env=env, capture_output=True, timeout=60)
+    assert sin.returncode != 0 and b"UnicodeEncodeError" in sin.stderr
+
+
+def test_add_con_ejemplos_enlaces_invalidos_y_sin_nada_que_agregar():
+    env = {**os.environ, "PYTHONPATH": str(ROOT)}
+    r = _cli("add", env=env)
+    assert r.returncode != 0 and "--examples" in (r.stdout + r.stderr), "sin nada que agregar tiene que decir cómo se usa"
+    r = _cli("add", "--examples", env=env)
+    assert r.returncode == 0 and r.stdout.count("←") == 4 and "pixel art" in r.stdout, r.stdout + r.stderr
+    r = _cli("add", "--examples", env=env)
+    assert r.returncode == 0 and r.stdout.count("ya estaba") == 4, "repetirlo no duplica"
+    items = json.loads(_cli("items", "--json", env=env).stdout)
+    assert [(i["seq"], i["origin"], i["license"]) for i in items] == [(1, "ejemplo", "CC0"), (2, "ejemplo", "CC0"), (3, "ejemplo", "CC0"), (4, "ejemplo", "CC0")]
+    r = _cli("add", "--url", "http://127.0.0.1:1/x.png", "--url", "ftp://x.org/a.png", env=env)             # redes internas y esquemas raros: se rechazan, con motivo y código de error
+    assert r.returncode != 0 and "Por seguridad" in r.stderr + r.stdout and "http o https" in r.stderr + r.stdout, r.stdout + r.stderr
+    assert len(json.loads(_cli("items", "--json", env=env).stdout)) == 4
+
+
 # ───────────────────────────────────────────────────────────── juego de Godot por la línea de comandos
 def _falso_godot(monkeypatch, tmp_path, *, verifica=True, ejecutable_ok=True):
     """Doble del generador y del motor (la parte real se prueba en test_godot_game.py, test_godot_3d.py y test_server.py::slow)."""

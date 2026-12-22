@@ -266,3 +266,48 @@ def test_describe_compare_identity_and_difference():
     assert diff["palette_delta_e"] > 1.0 and diff["style_vector_l1"] > 0.01
     assert not diff["pixel_art_both"] and not diff["same_style_label"]
     assert diff["style_vector_cosine"] < same["style_vector_cosine"]
+
+
+# ------------------------------------------------------------------ area_resize: reducir por superficie, sin OpenCV
+AREA_CASOS = [(192, 192, 48, 48), (100, 160, 25, 40), (193, 257, 48, 64), (333, 500, 31, 47), (50, 70, 200, 280), (7, 9, 2, 4)]
+
+
+def test_area_resize_promedia_por_superficie_y_conserva_la_media():
+    r = np.random.default_rng(3)
+    for h, w, gh, gw in AREA_CASOS:
+        img = r.random((h, w, 3), dtype=np.float32)
+        out = imageio.area_resize(img, (gw, gh))
+        assert out.shape == (gh, gw, 3) and out.dtype == np.float32
+        assert abs(float(out.mean()) - float(img.mean())) < 1e-5, "la media se conserva: no se pierde ni se inventa luz"
+        assert out.min() >= img.min() - 1e-6 and out.max() <= img.max() + 1e-6, "un promedio no sale del rango de la entrada"
+    # relación entera: cada píxel de salida es EXACTAMENTE la media de su bloque 4×4
+    img = r.random((16, 24, 3), dtype=np.float32)
+    blocks = img.reshape(4, 4, 6, 4, 3).mean(axis=(1, 3))
+    assert np.abs(imageio.area_resize(img, (6, 4)) - blocks).max() < 1e-6
+    # una imagen lisa sigue lisa y una de 2 dimensiones sigue siendo de 2
+    assert np.abs(imageio.area_resize(np.full((37, 53, 3), 0.3, np.float32), (11, 7)) - 0.3).max() < 1e-6
+    assert imageio.area_resize(r.random((40, 30), dtype=np.float32), (10, 5)).shape == (5, 10)
+
+
+def test_area_resize_rechaza_lo_que_no_es_una_imagen_o_un_tamano_imposible():
+    for malo in (np.zeros((0, 4, 3), np.float32), np.zeros((8,), np.float32), np.zeros((2, 2, 2, 2), np.float32)):
+        with pytest.raises(ValueError, match="imagen"):
+            imageio.area_resize(malo, (2, 2))
+    for tam in ((0, 4), (4, 0), (-1, 3)):
+        with pytest.raises(ValueError, match="tamaño"):
+            imageio.area_resize(np.zeros((8, 8, 3), np.float32), tam)
+
+
+def test_area_resize_es_igual_a_opencv_inter_area_y_la_comparacion_puede_fallar():
+    cv2 = pytest.importorskip("cv2", reason="OpenCV no está instalado (es opcional): se omite la comparación; el resto de las pruebas de area_resize no lo necesita")
+    r = np.random.default_rng(4)
+    peor = 0.0
+    for h, w, gh, gw in AREA_CASOS:
+        img = r.random((h, w, 3), dtype=np.float32)
+        peor = max(peor, float(np.abs(imageio.area_resize(img, (gw, gh)) - cv2.resize(img, (gw, gh), interpolation=cv2.INTER_AREA)).max()))
+    assert peor < 1e-5, f"area_resize se aparta de INTER_AREA en {peor:.2e}"
+    # control negativo: con otros filtros la misma comparación SÍ da diferencias grandes (si no, esta prueba no probaría nada)
+    img = r.random((192, 192, 3), dtype=np.float32)
+    ref = cv2.resize(img, (48, 48), interpolation=cv2.INTER_AREA)
+    assert np.abs(img[::4, ::4] - ref).max() > 0.1, "vecino más cercano no es un promedio"
+    assert np.abs(imageio.resize(img, (48, 48)) - ref).max() > 0.05, "LANCZOS no es un promedio por superficie"

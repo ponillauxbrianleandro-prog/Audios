@@ -43,7 +43,7 @@ def _gpu():
     exe = shutil.which("nvidia-smi")
     if exe:
         try:
-            r = subprocess.run([exe, "--query-gpu=name,memory.total", "--format=csv,noheader"], capture_output=True, text=True, timeout=10)
+            r = subprocess.run([exe, "--query-gpu=name,memory.total", "--format=csv,noheader"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=10)
             out["nvidia_smi"] = r.stdout.strip() or None
         except Exception:
             pass

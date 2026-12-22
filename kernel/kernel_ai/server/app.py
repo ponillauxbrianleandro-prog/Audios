@@ -13,17 +13,18 @@ import asyncio
 import json
 import logging
 import mimetypes
+import re
 import secrets
 import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from starlette.applications import Starlette
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from starlette.routing import Route
 
 from .. import __version__
@@ -92,7 +93,7 @@ class Guard:
                 resp = RedirectResponse("/", status_code=303)
                 resp.set_cookie("kernel_token", self._token, httponly=True, samesite="strict", max_age=60 * 60 * 24 * 365)
                 return await resp(scope, receive, send)
-        if method not in ("GET", "HEAD", "OPTIONS"):
+        if method not in ("GET", "HEAD", "OPTIONS") and not (method == "POST" and path == "/share"):       # /share no cambia nada: solo explica (ver share_post)
             if headers.get("x-kernel") != "1":
                 return await self._deny(send, 403, "Falta la cabecera X-Kernel.")
             origin = headers.get("origin")
@@ -153,7 +154,8 @@ async def _body_json(request: Request, limit=MAX_JSON):
     return data
 
 
-def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bool = False) -> Starlette:
+def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bool = False, link_fetcher=None) -> Starlette:
+    """`link_fetcher`: SOLO para pruebas (cómo se baja la imagen de un enlace); por defecto el cliente seguro de research/webimage.py, que rechaza las redes internas."""
     ws = ws or Workspace()
     jobs = jobs or Jobs(ws, ops.RUNNERS)
 
@@ -249,6 +251,37 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         res = await run_in_threadpool(ops.add_reference, ws, ds_name(request), bytes(raw), filename=unquote(h.get("x-filename", "")), origin=unquote(h.get("x-origin", "user")),
                                       license=unquote(h.get("x-license", "propia")), note=unquote(h.get("x-note", "")), tags=[t for t in unquote(h.get("x-tags", "")).split(",") if t.strip()])
         return _json(res, 201 if res["new"] else 200)
+
+    async def items_add_url(request):
+        body = await _body_json(request)
+        tags = body.get("tags", [])
+        if not isinstance(body.get("url"), str) or not isinstance(tags, list) or not all(isinstance(t, str) for t in tags):
+            raise WorkspaceError("pasá el enlace en `url` (texto) y las etiquetas, si hay, como lista")
+        res = await run_in_threadpool(lambda: ops.add_reference_from_url(
+            ws, ds_name(request), body["url"], license=str(body.get("license") or "sin verificar")[:60], note=str(body.get("note") or "")[:300], tags=tags,
+            author=str(body.get("author") or "")[:300], fetch=link_fetcher))
+        return _json(res, 201 if res["new"] else 200)
+
+    async def share_get(request):
+        """`/share?url=…&text=…&title=…` (un marcador o «compartir» sin service worker): se reduce a los enlaces http(s) y se abre la app, que los agrega como referencias."""
+        q = request.query_params
+        texto = " ".join(q.get(k, "")[:2048] for k in ("url", "text", "title"))
+        links = list(dict.fromkeys(re.findall(r"https?://[^\s<>\"']+", texto)))[:20]
+        return RedirectResponse("/" + (("?" + urlencode({"share_links": " ".join(links)})) if links else "") + "#/produce", status_code=303)
+
+    async def share_post(request):
+        """Un POST /share que llegó al servidor es que el service worker todavía no estaba activo: no se lee nada ni se guarda nada, solo se explica qué hacer."""
+        html = ("<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Kernel</title>"
+                "<body style=\"font:16px system-ui;margin:2rem auto;max-width:32rem;padding:0 1rem\"><h1>Todavía no se pudo recibir lo compartido</h1>"
+                "<p>Para recibir imágenes desde «Compartir», Kernel tiene que estar instalado como app y haberse abierto al menos una vez en este teléfono.</p>"
+                "<p><a href=\"/\">Abrir Kernel</a> y después volvé a compartir la imagen. Mientras tanto podés agregarla soltándola en «Referencias» o pegando su enlace.</p></body></html>")
+        return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+
+    async def examples_info(request):
+        return _json(ops.examples_info())
+
+    async def examples_add(request):
+        return _json(await run_in_threadpool(ops.add_examples, ws, ds_name(request)), 201)
 
     async def item_patch(request):
         return _json(await run_in_threadpool(ops.update_item, ws, ds_name(request), int(request.path_params["seq"]), await _body_json(request)))
@@ -394,6 +427,8 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         Route("/api/platform/questions", G(platform_questions)), Route("/api/platform/plan", G(platform_plan), methods=["POST"]),
         Route("/api/datasets", G(datasets_list), methods=["GET"]), Route("/api/datasets", G(datasets_create), methods=["POST"]),
         Route("/api/datasets/{ds}/items", G(items_list), methods=["GET"]), Route("/api/datasets/{ds}/items", G(items_add), methods=["POST"]),
+        Route("/api/datasets/{ds}/items/url", G(items_add_url), methods=["POST"]), Route("/api/examples", G(examples_info), methods=["GET"]),
+        Route("/api/datasets/{ds}/examples", G(examples_add), methods=["POST"]), Route("/share", G(share_get), methods=["GET"]), Route("/share", G(share_post), methods=["POST"]),
         Route("/api/datasets/{ds}/items/{seq:int}", G(item_patch), methods=["PATCH"]), Route("/api/datasets/{ds}/items/{seq:int}", G(item_delete), methods=["DELETE"]),
         Route("/api/datasets/{ds}/items/{seq:int}/image", G(item_image)), Route("/api/datasets/{ds}/resolve", G(resolve)),
         Route("/api/capsules", G(capsules_list)), Route("/api/capsules/import", G(capsule_import), methods=["POST"]), Route("/api/capsules/blend", G(capsule_blend), methods=["POST"]),

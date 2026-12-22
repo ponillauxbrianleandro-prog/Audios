@@ -142,7 +142,7 @@ def install(target: str | None = None, *, lan: bool = False, port: int | None = 
             if shutil.which(c[0]) is None:
                 out["commands"].append({"cmd": c, "ok": False, "note": f"no está {c[0]} en esta máquina"})
                 break
-            r = subprocess.run(c, capture_output=True, text=True, timeout=60)
+            r = subprocess.run(c, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
             out["commands"].append({"cmd": c, "ok": r.returncode == 0, "note": (r.stderr or r.stdout).strip()[-300:]})
             if r.returncode != 0:
                 break
@@ -157,7 +157,7 @@ def uninstall(target: str | None = None, *, disable: bool = True) -> dict:
         for c in p["disable"]:
             if shutil.which(c[0]) is None:
                 continue
-            r = subprocess.run(c, capture_output=True, text=True, timeout=60)
+            r = subprocess.run(c, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
             out["commands"].append({"cmd": c, "ok": r.returncode == 0})
     if p["file"] is not None and Path(p["file"]).exists():
         Path(p["file"]).unlink()

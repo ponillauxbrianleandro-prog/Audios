@@ -421,7 +421,7 @@ def _run(cmd, cwd, timeout, env=None):
     """Corre `cmd` con plazo. Vive en su propio grupo de procesos: al vencer el plazo se detiene el grupo entero, no solo el envoltorio (con `xvfb-run` delante,
     matar solo al envoltorio dejaba el servidor Xvfb huérfano para siempre)."""
     t0 = time.time()
-    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, start_new_session=(os.name == "posix"))
+    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", env=env, start_new_session=(os.name == "posix"))
     try:
         out, err = p.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:

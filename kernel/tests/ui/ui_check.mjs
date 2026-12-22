@@ -180,6 +180,112 @@ await step("un archivo que no es imagen se ignora con aviso", async () => {
   ok((await thumbNums()).length === 3, "el texto no tiene que entrar como referencia");
 });
 
+// ── referencias «del navegador»: imágenes de ejemplo, enlaces y lo que llega al arrastrar/pegar desde otra pestaña (se usa un conjunto aparte para no alterar los demás pasos)
+expectHttp(/^400 .*\/api\/datasets\/nav\/items\/url$/);
+const dropOnZone = (data) => page.evaluate((d) => {
+  const dt = new DataTransfer();
+  for (const [k, v] of Object.entries(d)) dt.setData(k, v);
+  document.querySelector("label.drop").dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }));
+}, data);
+const pasteText = (text) => page.evaluate((x) => {
+  document.activeElement?.blur?.();
+  const dt = new DataTransfer();
+  dt.setData("text/plain", x);
+  document.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+}, text);
+
+await step("imágenes de ejemplo: el botón agrega las 4 (CC0) al conjunto vacío y se esconde", async () => {
+  const r = await desk.request.post(`${BASE}/api/datasets`, { data: { name: "nav" }, headers: { "X-Kernel": "1" } });
+  ok(r.ok(), `no se pudo crear el conjunto de prueba: ${r.status()}`);
+  await page.reload();
+  await page.waitForSelector("#shell:not([hidden])", { timeout: 15000 });
+  await page.selectOption("#ds-insert", "nav");
+  await page.waitForFunction(() => /no hay referencias/.test(document.querySelector("p.hint[role=status]")?.textContent || ""), null, { timeout: 10000 });
+  ok(await page.locator("#examples-insert").isVisible(), "el botón de ejemplos tiene que verse con el conjunto vacío");
+  await page.click("#examples-insert");
+  await toast(/Se agregaron 4 imágenes de ejemplo/).waitFor({ timeout: 20000 });
+  await page.waitForFunction(() => { const l = [...document.querySelectorAll("ul.thumbs img.pic")]; return l.length === 4 && l.every((i) => i.complete && i.naturalWidth > 0); }, null, { timeout: 20000 });
+  ok(JSON.stringify(await thumbNums()) === JSON.stringify(["1", "2", "3", "4"]), `números ${await thumbNums()}`);
+  ok(!(await page.locator("#examples-insert").isVisible()), "con referencias cargadas el botón se esconde");
+  const items = (await api("/api/datasets/nav/items")).items;
+  ok(items.every((i) => i.origin === "ejemplo" && i.license === "CC0" && i.url.startsWith("https://")), "los ejemplos traen origen, licencia y fuente");
+  await page.screenshot({ path: path.join(SHOTS, "refs-ejemplos.png"), fullPage: false });
+});
+
+await step("enlaces: una dirección interna se rechaza con motivo desde el campo, al soltar y al pegar, y no suma nada", async () => {
+  const interna = `${BASE}/ui/icons/icon-512.png`;                       // una imagen real, pero de 127.0.0.1: Kernel no la baja por seguridad
+  await page.fill("#link-insert", interna);
+  await page.press("#link-insert", "Enter");
+  await toast(/Por seguridad Kernel no baja nada de ahí/).waitFor({ timeout: 15000 });
+  await page.evaluate(() => document.getElementById("toasts")?.replaceChildren());
+  await dropOnZone({ "text/uri-list": `# comentario\r\n${interna}\r\n` });
+  await toast(/Por seguridad Kernel no baja nada de ahí/).waitFor({ timeout: 15000 });
+  await page.evaluate(() => document.getElementById("toasts")?.replaceChildren());
+  await pasteText(`mirá esta: ${interna}`);
+  await toast(/Por seguridad Kernel no baja nada de ahí/).waitFor({ timeout: 15000 });
+  ok((await thumbNums()).length === 4, "las direcciones rechazadas no tienen que sumar referencias");
+  ok((await page.inputValue("#link-insert")) === "", "el campo se vacía al enviar");
+});
+
+await step("arrastrar una imagen desde otra pestaña (HTML con la imagen incrustada) la agrega como referencia nueva", async () => {
+  const antes = (await thumbNums()).length;
+  const html = await page.evaluate(() => {                                // una imagen que no está todavía: un degradado único generado en el navegador
+    const c = document.createElement("canvas");
+    c.width = 90; c.height = 60;
+    const g = c.getContext("2d");
+    const grad = g.createLinearGradient(0, 0, 90, 60);
+    grad.addColorStop(0, "#c0392b"); grad.addColorStop(1, "#2980b9");
+    g.fillStyle = grad; g.fillRect(0, 0, 90, 60);
+    g.fillStyle = "#f1c40f"; g.beginPath(); g.arc(60, 25, 12, 0, 7); g.fill();
+    return `<meta charset="utf-8"><img src="${c.toDataURL("image/png")}" alt="x">`;
+  });
+  await dropOnZone({ "text/html": html });
+  await page.waitForFunction((n) => document.querySelectorAll("ul.thumbs button.thumb .num").length === n + 1 && !document.querySelector(".thumb.uploading"), antes, { timeout: 30000 });
+  const items = (await api("/api/datasets/nav/items")).items;
+  const last = items[items.length - 1];
+  ok(last.seq === antes + 1 && last.origin === "user" && /^imagen-pegada-1\.png$/.test(last.note), `la referencia nueva: ${JSON.stringify(last)}`);
+  ok(last.width === 90 && last.height === 60, "se guardó la imagen tal cual");
+});
+
+await step("«Compartir → Kernel» (Android): un POST a /share con una imagen y un enlace lo atiende el service worker y la app los agrega al conjunto activo", async () => {
+  const antes = (await thumbNums()).length;
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 15000 }).catch(() => { throw new Error("el service worker no controla la página: no se puede probar el compartir"); });
+  await page.evaluate(async () => {                                      // lo que hace el sistema: un formulario multipart con la imagen en el campo «image»
+    const c = document.createElement("canvas");
+    c.width = 77; c.height = 55;
+    const g = c.getContext("2d");
+    g.fillStyle = "#16a085"; g.fillRect(0, 0, 77, 55);
+    g.fillStyle = "#e67e22"; g.fillRect(10, 10, 30, 30);
+    g.fillStyle = "#2c3e50"; g.beginPath(); g.arc(55, 35, 14, 0, 7); g.fill();
+    const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+    const dt = new DataTransfer();
+    dt.items.add(new File([blob], "foto compartida.png", { type: "image/png" }));
+    const f = document.createElement("form");
+    f.method = "POST"; f.action = "/share"; f.enctype = "multipart/form-data";
+    const i = document.createElement("input");
+    i.type = "file"; i.name = "image"; i.files = dt.files;
+    const t = document.createElement("input");
+    t.type = "hidden"; t.name = "text"; t.value = "mirá esta imagen http://127.0.0.1:9/x.png";
+    f.append(i, t);
+    document.body.append(f);
+    f.submit();
+  });
+  await page.waitForFunction((n) => document.querySelectorAll("ul.thumbs button.thumb .num").length === n + 1 && !document.querySelector(".thumb.uploading"), antes, { timeout: 30000 });
+  ok(!/share_/.test(page.url()), `la dirección tiene que quedar limpia: ${page.url()}`);
+  const items = (await api("/api/datasets/nav/items")).items;
+  const last = items[items.length - 1];
+  ok(last.seq === antes + 1 && last.origin === "compartida" && last.license === "sin verificar" && last.note === "foto compartida.png" && last.width === 77, `lo compartido: ${JSON.stringify(last)}`);
+  await toast(/Se agregó 1 referencia compartida/).waitFor({ timeout: 10000 });
+  await toast(/Por seguridad Kernel no baja nada de ahí/).waitFor({ timeout: 15000 });          // el enlace compartido es interno: se rechaza con motivo, sin romper lo demás
+  const quedo = await page.evaluate(async () => (await (await caches.open("kernel-share")).keys()).length);
+  ok(quedo === 0, "la imagen compartida se borra de la caché al tomarla");
+});
+
+await step("de vuelta al conjunto principal", async () => {
+  await page.selectOption("#ds-insert", "default");
+  await page.waitForFunction(() => document.querySelectorAll("ul.thumbs button.thumb .num").length === 3, null, { timeout: 10000 });
+});
+
 await step("detalle: editar nota y licencia", async () => {
   await page.locator("button[aria-label^='Detalles de imagen 2']").click();
   const dlg = page.getByRole("dialog");

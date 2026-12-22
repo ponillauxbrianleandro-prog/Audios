@@ -12,6 +12,13 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+# Bibliotecas OPCIONALES: el ejecutable empaquetado, Termux y el entorno limpio de GitHub Actions NO las tienen, pero la máquina de desarrollo sí (y por eso un
+# `import cv2` olvidado en el camino normal pasó todas las pruebas locales y rompió el modo píxel del ejecutable). `KERNEL_BLOCK_OPTIONAL=1 pytest -m "not slow"`
+# las hace «no instaladas» para todo el proceso: es lo más parecido a esa corrida limpia que se puede hacer acá.
+if os.environ.get("KERNEL_BLOCK_OPTIONAL") == "1":
+    from ocultar import ocultar
+    ocultar()
+
 
 @pytest.fixture(autouse=True)
 def kernel_home(tmp_path, monkeypatch):

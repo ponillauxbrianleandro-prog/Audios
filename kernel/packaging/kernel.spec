@@ -2,6 +2,8 @@
 # Receta de PyInstaller para Kernel (carpeta con el ejecutable `kernel`). Se arma con `packaging/build.sh` (Linux/macOS) o `packaging/build.ps1` (Windows).
 # Qué lleva: Python, NumPy, SciPy, Pillow, Starlette+Uvicorn, la interfaz web, las plantillas de juegos (Roblox y Godot), los modelos chicos y los datos.
 # Qué NO lleva (a propósito): PyTorch (cientos de MB; solo hace falta para ENTRENAR StyleNet: pintar e inferir anda sin él con pesos .npz), OpenCV, scikit-image, trimesh.
+import sys
+
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 HERE = SPECPATH                                                      # carpeta kernel/packaging
@@ -11,5 +13,6 @@ excludes = ["torch", "torchvision", "torchaudio", "cv2", "skimage", "trimesh", "
 
 a = Analysis([f"{HERE}/kernel_launcher.py"], pathex=[f"{HERE}/.."], binaries=[], datas=datas, hiddenimports=hidden, hookspath=[], runtime_hooks=[], excludes=excludes, noarchive=False)
 pyz = PYZ(a.pure)
-exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="kernel", debug=False, strip=False, upx=False, console=True)
+icono = f"{HERE}/kernel.ico" if sys.platform == "win32" else None              # el ícono del .exe (Linux y macOS no lo usan en un ejecutable suelto)
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="kernel", debug=False, strip=False, upx=False, console=True, icon=icono)
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name="kernel")

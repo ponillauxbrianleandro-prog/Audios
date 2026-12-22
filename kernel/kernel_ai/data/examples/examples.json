@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "about": "Imágenes de ejemplo que vienen con Kernel para probarlo apenas se abre. Las cuatro son de dominio público / CC0: se pueden usar y redistribuir sin pedir permiso.",
+  "items": [
+    {"file": "kashmir-duncanson.jpg", "title": "Vale of Kashmir", "author": "Robert S. Duncanson", "kind": "óleo", "license": "CC0",
+     "source": "Cleveland Museum of Art, acceso abierto (acc. 2014.12)", "url": "https://clevelandart.org/art/2014.12",
+     "note": "Vale of Kashmir, 1867 · óleo sobre lienzo"},
+    {"file": "gainsborough-paisaje.jpg", "title": "Rocky, Wooded Landscape with a Dell and Weir", "author": "Thomas Gainsborough", "kind": "óleo", "license": "CC0",
+     "source": "Cleveland Museum of Art, acceso abierto (acc. 1984.59)", "url": "https://clevelandart.org/art/1984.59",
+     "note": "Paisaje boscoso con represa, c. 1782 · óleo sobre lienzo"},
+    {"file": "waldmuller-prater.jpg", "title": "Prater Landscape", "author": "Ferdinand Georg Waldmüller", "kind": "óleo", "license": "CC0",
+     "source": "Cleveland Museum of Art, acceso abierto (acc. 1983.155)", "url": "https://clevelandart.org/art/1983.155",
+     "note": "Paisaje del Prater, c. 1831 · óleo sobre tabla"},
+    {"file": "tiny-dungeon-kenney.png", "title": "Tiny Dungeon (vista previa)", "author": "Kenney", "kind": "pixel art", "license": "CC0",
+     "source": "kenney.nl, paquete Tiny Dungeon (CC0 1.0)", "url": "https://kenney.nl/assets/tiny-dungeon",
+     "note": "Mazmorra en pixel art, de Kenney · sirve para el estilo píxel"}
+  ]
+}

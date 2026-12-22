@@ -25,7 +25,7 @@ kernel = "kernel_ai.cli:main"
 include = ["kernel_ai*"]
 
 [tool.setuptools.package-data]
-kernel_ai = ["data/*.json", "data/**/*.json", "game/templates/**/*", "ui/**/*", "models/*.npz", "models/*.json"]
+kernel_ai = ["data/*.json", "data/**/*.json", "data/examples/*", "game/templates/**/*", "ui/**/*", "models/*.npz", "models/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -107,8 +107,8 @@ def export_collector(spec: GameSpec, out_dir, *, format: bool = True, research: 
         passes, ok, log = 0, False, ""
         while passes < 4 and not ok:
             passes += 1
-            r = subprocess.run([stylua, "."], cwd=out, capture_output=True, text=True, timeout=120)
-            chk = subprocess.run([stylua, "--check", "."], cwd=out, capture_output=True, text=True, timeout=120)
+            r = subprocess.run([stylua, "."], cwd=out, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+            chk = subprocess.run([stylua, "--check", "."], cwd=out, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
             ok, log = r.returncode == 0 and chk.returncode == 0, (r.stderr + chk.stdout + chk.stderr)[-400:]
         fmt = {"ran": True, "ok": ok, "passes": passes, "log": "" if ok else log}
     files = sorted(p for p in out.rglob("*") if p.is_file() and ".git" not in p.parts)
@@ -130,7 +130,7 @@ def verify(project_dir, progress=None) -> dict:
     rep: dict = {"missing_tools": []}
 
     def run(cmd, timeout):
-        r = subprocess.run(cmd, cwd=project_dir, capture_output=True, text=True, timeout=timeout)
+        r = subprocess.run(cmd, cwd=project_dir, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
         return r.returncode, (r.stdout + r.stderr)
 
     say("rojo build…")

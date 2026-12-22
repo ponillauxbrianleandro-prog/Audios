@@ -61,7 +61,9 @@ def test_catalogo_de_herramientas_es_coherente_y_no_ofrece_borrar(kernel_home):
     assert not [n for n in names if any(w in n for w in ("delete", "remove", "erase", "wipe"))], "borrar datos de la persona no se ofrece por MCP"
     ro = {t["name"] for t in tools if t["annotations"]["readOnlyHint"]}
     assert {"kernel_status", "kernel_list_styles", "kernel_parse_request", "kernel_job"} <= ro and "kernel_paint" not in ro and "kernel_fit_style" not in ro
-    assert {t["name"] for t in tools if t["annotations"]["openWorldHint"]} == {"kernel_research_roblox", "kernel_research_images"}, "solo la investigación sale a internet"
+    assert {t["name"] for t in tools if t["annotations"]["openWorldHint"]} == {"kernel_research_roblox", "kernel_research_images", "kernel_add_reference_url"}, \
+        "solo la investigación y bajar una imagen de un enlace salen a internet"
+    assert {"kernel_add_reference_url", "kernel_add_example_references"} <= set(names)
 
 
 def test_argumentos_invalidos_vuelven_como_error_de_la_herramienta(kernel_home):
@@ -71,7 +73,8 @@ def test_argumentos_invalidos_vuelven_como_error_de_la_herramienta(kernel_home):
             return mcp.handle(rpc("tools/call", {"name": name, "arguments": args}), c)["result"]
         for name, args, frag in (("kernel_paint", {}, "falta «text»"), ("kernel_paint", {"text": 5}, "tiene que ser string"), ("kernel_paint", {"text": "x", "size": 99999}, "fuera de rango"),
                                  ("kernel_paint", {"text": "x", "tamano": 1}, "desconocido"), ("kernel_fit_style", {"mode": "óleo"}, "uno de"), ("kernel_get_style", {"id": "../../x"}, ""),
-                                 ("kernel_add_reference", {"path": "/no/existe.png"}, "no existe"), ("kernel_import_style", {}, "uno solo"), ("kernel_blend_styles", {"parts": [{"id": "a"}]}, "entre 2 y 8")):
+                                 ("kernel_add_reference", {"path": "/no/existe.png"}, "no existe"), ("kernel_add_reference_url", {"url": "http://127.0.0.1:1/x.png"}, "no baja nada"),
+                                 ("kernel_add_reference_url", {}, "falta «url»"), ("kernel_import_style", {}, "uno solo"), ("kernel_blend_styles", {"parts": [{"id": "a"}]}, "entre 2 y 8")):
             r = call(name, args)
             assert r["isError"] is True and r["content"][0]["type"] == "text" and frag in r["content"][0]["text"], (name, args, r)
         r = call("kernel_paint", {"text": "un caballero", "wait_seconds": 30})

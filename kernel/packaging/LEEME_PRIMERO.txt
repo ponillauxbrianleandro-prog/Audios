@@ -1,0 +1,94 @@
+KERNEL — LEÉME PRIMERO
+======================
+
+Kernel es una IA que corre en tu propia computadora (no usa internet para pensar ni
+modelos generativos de imágenes). Aprende estilos de arte a partir de tus imágenes de
+referencia —paleta, pincelada, forma y luz— y los recrea con sus propios pinceles,
+píxeles y 3D. Con ese arte arma el proyecto de un videojuego (Godot o Roblox).
+
+
+CÓMO ABRIRLO
+------------
+Windows
+  1. Descomprimí el .zip COMPLETO (clic derecho → «Extraer todo»). No lo abras desde
+     adentro del zip: no funciona.
+  2. Entrá a la carpeta «kernel» y hacé doble clic en  kernel.exe
+  3. Se abre una ventana negra (es el motor de Kernel: dejala abierta) y, en unos
+     segundos, tu navegador con la aplicación. Para cerrar Kernel: cerrá esa ventana
+     o apretá Ctrl+C en ella. También está el botón «Cerrar Kernel» en Ajustes.
+
+macOS (solo Apple Silicon: M1 o más nuevo)
+  1. Descomprimí el .tar.gz (doble clic).
+  2. La primera vez, el sistema dice que no puede verificar al desarrollador:
+     clic derecho sobre «kernel» → Abrir → Abrir.  O, en Terminal:
+         xattr -dr com.apple.quarantine ruta/a/kernel
+  3. En Terminal:  ./kernel/kernel   (se abre el navegador solo).
+
+Linux
+  1. tar -xzf kernel-linux-x64.tar.gz
+  2. ./kernel/kernel          (si hiciera falta:  chmod +x kernel/kernel )
+
+Android
+  Kernel corre dentro de Termux (https://termux.dev, mejor la versión de F-Droid) y se
+  usa desde el navegador del teléfono. En Termux, una sola línea:
+      pkg install -y curl && curl -fsSL https://github.com/ponillauxbrianleandro-prog/Audios/releases/download/kernel-latest/install-termux.sh | bash
+  Después:  kernel serve --open   y, en Chrome, «Instalar app»: queda con su ícono y
+  aparece en «Compartir → Kernel» para mandarle imágenes desde otras apps.
+  No hay un APK: ver packaging/README.md para el motivo.
+
+El celular como pantalla de la PC
+  En la PC:  kernel serve --lan   muestra una dirección y una clave. Abrila desde el
+  celular (misma red Wi-Fi). La interfaz funciona igual; el trabajo pesado lo hace la PC.
+
+
+AVISOS QUE VAS A VER (son normales)
+-----------------------------------
+* Windows SmartScreen («Windows protegió su PC»): el programa no tiene firma digital
+  (la firma es un certificado de pago a nombre de una persona o empresa). Tocá
+  «Más información» → «Ejecutar de todas formas».
+* Antivirus: los programas empaquetados con PyInstaller a veces dan falsas alarmas.
+  Podés comprobar que el archivo es el que armó GitHub comparando su huella con
+  SHA256SUMS.txt de la misma página de descarga:
+      Windows (PowerShell):  Get-FileHash kernel-windows-x64.zip -Algorithm SHA256
+      macOS / Linux:         shasum -a 256 kernel-*.tar.gz     (o sha256sum)
+* macOS: ver más arriba (Gatekeeper).
+
+
+PRIMEROS PASOS (2 minutos)
+--------------------------
+ 1. «Producción» → en «Referencias» tocá «Probar con imágenes de ejemplo» (3 óleos y
+    1 pixel art, de dominio público). O usá las tuyas: arrastralas, pegalas con Ctrl+V,
+    arrastrá una imagen desde otra pestaña del navegador o pegá su enlace.
+ 2. «Entrenamiento» → elegí imágenes → «Aprender estilo».
+ 3. «Producción» → contá qué querés («un caballero con capa roja en un bosque de noche»)
+    → «Pintar»; o «Repintar y comparar» para rehacer una referencia con tu estilo.
+ 4. «Producir todo» arma además el juego: Godot (2D, 3D o híbrido) o Roblox.
+
+
+JUEGOS: LO QUE ARMA KERNEL Y LO QUE NO
+--------------------------------------
+* Godot: Kernel arma el proyecto completo (escenas, código, arte pintado con tu estilo,
+  sonido, datos y presets de exportación) en un .zip. Para abrirlo o exportarlo hace
+  falta Godot 4.x (gratis, godotengine.org). Si Godot está instalado y Kernel lo
+  encuentra, además lo prueba solo.
+* Roblox: el .zip trae un proyecto de Rojo (default.project.json) con código Luau.
+  Se sincroniza con Roblox Studio usando Rojo (rojo.space).
+* Godot, Blender y Rojo NO vienen dentro de Kernel.
+
+
+TUS DATOS
+---------
+Se guardan en  C:\Users\TU_USUARIO\.kernel  (Windows) o  ~/.kernel  (macOS, Linux,
+Android); si definís la variable KERNEL_HOME, ahí. La ruta exacta se ve en Ajustes (diagnóstico).
+ACTUALIZAR: reemplazá la carpeta «kernel» por la nueva. Tus imágenes, estilos y
+proyectos no se tocan (Kernel hace una copia de seguridad antes de migrar datos).
+DESINSTALAR: borrá la carpeta «kernel» y, si querés, la carpeta de datos.
+
+
+LÍMITES HONESTOS
+----------------
+* Estos programas no están firmados (ver «Avisos»).
+* La versión de macOS es solo para Apple Silicon y puede no estar verificada: mirá las
+  notas de la publicación (dicen qué se probó y qué no en cada sistema).
+* Entrenar la red de estilo (StyleNet) necesita PyTorch, que no viene en el programa;
+  todo lo demás (aprender estilos, pintar, repintar, investigar, armar juegos) sí anda.

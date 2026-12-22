@@ -24,6 +24,17 @@ from .core.errors import UserError
 EXIT_OK, EXIT_FAIL, EXIT_USAGE, EXIT_CANCEL = 0, 1, 2, 130
 
 
+def _utf8_streams():
+    """Los mensajes llevan tildes, «», ·, →… Con la página de códigos local de la consola de Windows (cp1252, cp850) o con la salida redirigida a un archivo, algunos
+    no se pueden escribir y el programa se caía al imprimirlos: se fuerza UTF-8 (lo que no se puede escribir sale como «?», nunca como un error)."""
+    for s in (sys.stdout, sys.stderr):
+        try:
+            if s is not None and (getattr(s, "encoding", None) or "").lower().replace("-", "") != "utf8":
+                s.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:        # noqa: BLE001  (un flujo que no se puede reconfigurar se deja como está)
+            pass
+
+
 def say(msg: str = ""):
     print(msg, flush=True)
 
@@ -149,7 +160,11 @@ def cmd_serve(a) -> int:
     host = a.host or ("0.0.0.0" if lan else "127.0.0.1")
     info = _read_info()
     if _alive(info):
-        say(f"Kernel ya está corriendo: {_urls(host, info['port'], info.get('lan'))['local']}")
+        url = _urls(host, info["port"], info.get("lan"))["local"]
+        say(f"Kernel ya está corriendo: {url}")
+        if a.open:                                                   # doble clic con la aplicación ya abierta: solo vuelve a mostrar la ventana del navegador
+            import webbrowser
+            webbrowser.open(url)
         return EXIT_OK
     if a.daemon:
         return _daemonize(a, host, port, lan)
@@ -159,6 +174,7 @@ def cmd_serve(a) -> int:
         _info_path().write_text(json.dumps({"pid": os.getpid(), "port": p, "host": h, "lan": lan, "version": __version__, "started": time.time()}), encoding="utf-8")
         urls = _urls(h, p, lan)
         say(f"Kernel {__version__} listo en {urls['local']}" + (f"\nDesde otro dispositivo de tu red (guardá este enlace, lleva la clave): {urls['lan']}" if lan else ""))
+        say("Para cerrar Kernel: cerrá esta ventana o apretá Ctrl+C (tus datos quedan guardados).")
         if a.open:
             import webbrowser
             webbrowser.open(urls["local"])
@@ -362,7 +378,7 @@ def cmd_update(a) -> int:
     if not git:
         warn("No encuentro git.")
         return EXIT_USAGE
-    run = lambda *args: subprocess.run([git, "-C", str(root), *args], capture_output=True, text=True, timeout=300)
+    run = lambda *args: subprocess.run([git, "-C", str(root), *args], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
     branch = run("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
     head = run("rev-parse", "--short", "HEAD").stdout.strip()
     dirty = bool(run("status", "--porcelain", "--untracked-files=no").stdout.strip())
@@ -381,7 +397,7 @@ def cmd_update(a) -> int:
         return EXIT_FAIL
     say((r.stdout.strip().splitlines() or ["Código al día."])[-1])
     # las migraciones corren con el código NUEVO, en un proceso nuevo
-    m = subprocess.run([sys.executable, "-m", "kernel_ai.cli", "migrate"], capture_output=True, text=True, timeout=300)
+    m = subprocess.run([sys.executable, "-m", "kernel_ai.cli", "migrate"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
     say((m.stdout or m.stderr).strip())
     return EXIT_OK if m.returncode == 0 else EXIT_FAIL
 
@@ -408,8 +424,21 @@ def cmd_service(a) -> int:
 # ======================================================================================= referencias y estilos
 def cmd_add(a) -> int:
     from .server import ops
+    if not (a.images or a.url or a.examples):
+        raise UserError("Indicá qué agregar: archivos (kernel add FOTO.png), enlaces (kernel add --url https://…) o --examples para las imágenes de ejemplo.")
     ws = _workspace()
     code = EXIT_OK
+    if a.examples:
+        r = ops.add_examples(ws, a.dataset)
+        for o in r["items"]:
+            say(f"{o['item']['label']}  ←  {o['title']} ({o['kind']}, {o['item']['license']})" + ("" if o["new"] else "  (ya estaba: conserva su número)"))
+    for u in a.url or []:
+        try:
+            r = ops.add_reference_from_url(ws, a.dataset, u, license=a.license if a.license != "propia" else "sin verificar", note=a.note, tags=a.tag or [])
+            say(f"{r['item']['label']}  ←  {u}" + (f"  (imagen principal de la página)" if r["source"]["via"] == "page" else "") + ("" if r["new"] else "  (ya estaba: conserva su número)"))
+        except (OSError, UserError) as e:
+            warn(f"{u}: {e}")
+            code = EXIT_FAIL
     for f in a.images:
         p = Path(f)
         try:
@@ -737,8 +766,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--lan", action="store_true"); p.add_argument("--port", type=int); p.add_argument("--enable", action="store_true", help="además activarlo ahora")
 
     p = add("add", cmd_add, "agrega imágenes de referencia (se numeran por orden de llegada)")
-    p.add_argument("images", nargs="+"); p.add_argument("--dataset", default="default"); p.add_argument("--license", default="propia"); p.add_argument("--origin", default="user")
+    p.add_argument("images", nargs="*", help="archivos de imagen"); p.add_argument("--dataset", default="default"); p.add_argument("--license", default="propia"); p.add_argument("--origin", default="user")
     p.add_argument("--note", default=""); p.add_argument("--tag", action="append")
+    p.add_argument("--url", action="append", help="enlace a una imagen (o a una página con su imagen principal); se puede repetir. La licencia queda «sin verificar» si no usás --license")
+    p.add_argument("--examples", action="store_true", help="agrega las imágenes de ejemplo (CC0) que trae Kernel")
     p = add("items", cmd_items, "lista las referencias"); p.add_argument("--dataset", default="default"); p.add_argument("--json", action="store_true")
     p = add("fit", cmd_fit, "aprende un estilo de tus referencias")
     p.add_argument("--dataset", default="default"); p.add_argument("--seqs", help="números de imagen, p. ej. 1,2,5 (por defecto, todas)"); p.add_argument("--name", default="estilo")
@@ -776,6 +807,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    _utf8_streams()
+    argv = sys.argv[1:] if argv is None else [str(x) for x in argv]
+    if not argv:
+        argv = ["serve", "--open"]            # sin órdenes (doble clic en el ejecutable, o `kernel` a secas): arranca la aplicación y abre el navegador
     ap = build_parser()
     a = ap.parse_args(argv)
     if a.cmd == "research":                           # valores por defecto según lo que se investiga

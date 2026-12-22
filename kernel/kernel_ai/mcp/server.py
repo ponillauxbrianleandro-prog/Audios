@@ -205,6 +205,23 @@ def t_add_reference(c: Ctx, a):
                              note=a.get("note", ""), tags=a.get("tags", []))
 
 
+@tool("kernel_add_reference_url", "Agrega una imagen de referencia desde un enlace http/https (o la imagen principal de una página). Se baja en memoria; no acepta redes internas ni localhost. "
+      "La licencia queda «sin verificar» salvo que se indique otra: la procedencia (enlace y autor) se guarda.",
+      obj({"url": S("string", "Enlace de la imagen o de la página que la muestra."), "dataset": DS, "license": S("string", "Licencia, si se conoce."), "author": S("string", "Autor, si se conoce."),
+           "note": S("string", "Nota corta."), "tags": S("array", "Etiquetas.", items={"type": "string"})}, ["url"]), idempotent=True, openworld=True)
+def t_add_reference_url(c: Ctx, a):
+    from ..server import ops
+    return ops.add_reference_from_url(c.ws, a.get("dataset", "default"), a["url"], license=a.get("license") or "sin verificar", note=a.get("note", ""), tags=a.get("tags", []),
+                                      author=a.get("author", ""))
+
+
+@tool("kernel_add_example_references", "Agrega al conjunto las imágenes de ejemplo que trae Kernel (3 óleos y 1 pixel art, todas CC0) para probarlo sin buscar nada.",
+      obj({"dataset": DS}), idempotent=True)
+def t_add_examples(c: Ctx, a):
+    from ..server import ops
+    return ops.add_examples(c.ws, a.get("dataset", "default"))
+
+
 @tool("kernel_list_references", "Lista las imágenes de referencia (número, tamaño, licencia, origen).", obj({"dataset": DS}), readonly=True)
 def t_list_refs(c: Ctx, a):
     return {"dataset": a.get("dataset", "default"), "items": [ops_item(i) for i in c.ws.dataset(a.get("dataset", "default")).items()]}

@@ -105,6 +105,17 @@ export default {
   "refs.remove_body": "It leaves the set and a copy is kept in the backups folder. The numbers of the other images do NOT change: numbering follows order of arrival and is never reused.",
   "refs.removed": "{label} was removed.",
   "refs.use_in_brief": "Use in the description",
+  "share.done": "Added {n} shared references.",
+  "share.done_1": "Added 1 shared reference.",
+  "refs.link_label": "Add from a link",
+  "refs.link_placeholder": "Paste the address of an image or of the page that shows it (https://…)",
+  "refs.link_add": "Add link",
+  "refs.link_blob": "That link is temporary and only works in the tab where you saw it: save the image and drop it here.",
+  "refs.downloading": "Downloading…",
+  "refs.examples": "Try the example images",
+  "refs.examples_hint": "3 oil paintings and 1 pixel-art scene, all public domain (CC0): try Kernel without searching for anything.",
+  "refs.examples_added": "Added {n} example images (CC0).",
+  "refs.examples_already": "The example images were already in this set.",
 
   // ── styles
   "styles.title": "Style",
