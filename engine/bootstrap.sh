@@ -201,7 +201,7 @@ step_torch() {  # PyTorch (CPU): entrenar la red de estilo de Kernel. Opcional. 
 
 step_cargo() {
   command -v cargo >/dev/null || { log "cargo no disponible: se omiten rojo/lune/stylua/selene"; return 1; }
-  export CARGO_INSTALL_ROOT="$PREFIX/cargo" CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-3}"
+  export CARGO_INSTALL_ROOT="$PREFIX/cargo" CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-$(nproc 2>/dev/null || echo 3)}"   # todos los núcleos pero con `nice 10`: si hay trabajo en primer plano, tiene prioridad
   local n i crate ver feat
   n=$(python3 -c "import json;print(len(json.load(open('$LOCK'))['cargo']))")
   for ((i = 0; i < n; i++)); do

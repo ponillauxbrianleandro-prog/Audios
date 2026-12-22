@@ -246,7 +246,7 @@ faltan = [n for n, p in HERRAMIENTAS.items() if not p]
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(bool(faltan), reason=f"faltan herramientas de Roblox en este equipo: {faltan} (engine/bootstrap.sh las instala)")
+@pytest.mark.skipif(bool(faltan), reason=f"faltan herramientas de Roblox en este equipo: {faltan} (engine/bootstrap.sh --all o engine ensure --wait las instalan)")
 def test_proyecto_exportado_pasa_rojo_lune_stylua_y_selene(tmp_path):
     out = tmp_path / "juego"
     rep = rojo.export_collector(spec(), out)

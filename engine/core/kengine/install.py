@@ -52,8 +52,11 @@ def core_ready() -> bool:
 
 
 def pending() -> list[str]:
+    """Pasos diferidos o blandos que faltan. `installed.json` solo se reescribe cuando una corrida termina bien, así que la lista que guarda puede estar vieja
+    (p. ej. cargo terminó pero whisper falló): las marcas de los pasos son la verdad y se consultan solo cuando la lista no está vacía (el caso común sigue siendo instantáneo)."""
     st = state()
-    return [str(p) for p in st.get("pending", [])] if st else []
+    listed = [str(p) for p in st.get("pending", [])] if st else []
+    return [p for p in listed if not step_done(p)]
 
 
 def up_to_date() -> bool:

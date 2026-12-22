@@ -268,6 +268,9 @@ def put(d): (home / "installed.json").write_text(json.dumps(d))
 def snap(): return [install.core_ready(), install.up_to_date(), install.pending()]
 out["vacío"] = snap()
 put({"lock_hash": h, "pending": ["cargo"]}); out["pendiente"] = snap()
+(home / "installed.d").mkdir(parents=True, exist_ok=True)
+_mk = subprocess.check_output(["bash", str(install.BOOT), "--marker", "cargo"], text=True).strip()
+open(_mk, "w").close(); out["pendiente pero con marca"] = snap(); os.remove(_mk)
 put({"lock_hash": h, "pending": []}); out["completo"] = snap()
 put({"lock_hash": h}); out["vieja sin pending"] = snap()
 put({"lock_hash": "0000000000000000", "pending": []}); out["lock distinto"] = snap()[:2]
@@ -313,7 +316,7 @@ def _install_lib():
         o = _py(home, _LIB_CODE)
     finally:
         shutil.rmtree(home, ignore_errors=True)
-    exp = {"vacío": [False, False, []], "pendiente": [True, False, ["cargo"]], "completo": [True, True, []], "vieja sin pending": [True, True, []],
+    exp = {"vacío": [False, False, []], "pendiente": [True, False, ["cargo"]], "pendiente pero con marca": [True, True, []], "completo": [True, True, []], "vieja sin pending": [True, True, []],
            "lock distinto": [False, False], "corrupto": [False, False], "marca ausente": False, "sin marca y sin autoinstalar": True, "marca presente": True,
            "corriendo": True, "libre después": False, "tiempo agotado": True}
     bad = {k: (o.get(k), v) for k, v in exp.items() if o.get(k) != v}

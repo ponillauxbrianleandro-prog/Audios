@@ -126,7 +126,7 @@ def verify(project_dir, progress=None) -> dict:
     tools = {n: find_tool(n) for n in ("rojo", "lune", "stylua", "selene")}
     missing = [n for n, p in tools.items() if not p]
     if missing:
-        return {"ok": None, "missing_tools": missing, "note": "No se pudo verificar: faltan herramientas (" + ", ".join(missing) + "). Se instalan con engine/bootstrap.sh."}
+        return {"ok": None, "missing_tools": missing, "note": "No se pudo verificar: faltan herramientas (" + ", ".join(missing) + "). Se instalan con engine/bootstrap.sh --all (en la nube: engine ensure --wait)."}
     rep: dict = {"missing_tools": []}
 
     def run(cmd, timeout):
