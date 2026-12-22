@@ -1,0 +1,672 @@
+// Prueba de la interfaz de Kernel en un navegador REAL (Chromium + Playwright), contra un servidor real.
+// La lanza tests/test_ui.py (que prepara el servidor, la red falsa de la investigación y las imágenes); también sirve a mano:
+//   node tests/ui/ui_check.mjs <url-base> <carpeta-de-capturas> <carpeta-de-imágenes>
+// Escribe en la salida estándar una línea «RESULT:{json}» con cada paso (ok/falla), errores de consola, violaciones de la CSP y respuestas HTTP ≥ 400.
+import { createRequire } from "node:module";
+import fs from "node:fs";
+import path from "node:path";
+
+const require = createRequire(import.meta.url);
+const { chromium, devices } = require("playwright");
+const [BASE, SHOTS, IMGS] = process.argv.slice(2);
+fs.mkdirSync(SHOTS, { recursive: true });
+
+const steps = [];
+const problems = { console: [], pageerrors: [], csp: [], http: [] };
+const img = (n) => path.join(IMGS, n);
+const EXPECTED_HTTP = [];            // respuestas ≥ 400 que una prueba provoca a propósito: se declaran con expectHttp()
+const expectHttp = (re) => EXPECTED_HTTP.push(re);
+
+function ok(cond, msg) { if (!cond) throw new Error(msg); }
+
+async function step(name, fn) {
+  const t0 = Date.now();
+  try {
+    await fn();
+    steps.push({ name, ok: true, ms: Date.now() - t0 });
+  } catch (e) {
+    steps.push({ name, ok: false, ms: Date.now() - t0, error: String(e && e.message || e).slice(0, 900) });
+    try { await currentPage?.screenshot({ path: path.join(SHOTS, `FALLA-${String(steps.length).padStart(2, "0")}.png`), fullPage: true }); } catch { /* sin captura */ }
+    await recover();
+  }
+}
+/** Un paso que falla no tiene que arrastrar a los siguientes: se cierran los diálogos y los avisos que hayan quedado abiertos. */
+async function recover() {
+  const p = currentPage;
+  if (!p) return;
+  try {
+    for (let i = 0; i < 3 && (await p.locator("dialog[open]").count()); i++) await p.keyboard.press("Escape");
+    await p.evaluate(() => { document.querySelectorAll("dialog[open]").forEach((d) => d.close()); document.getElementById("toasts")?.replaceChildren(); });
+  } catch { /* la página ya no está */ }
+}
+
+let currentPage = null;
+function watch(page, tag, { quiet = false } = {}) {
+  currentPage = page;
+  // «quiet»: contexto donde el servidor se corta o rechaza a propósito; el navegador avisa cada recurso que falla y eso es lo esperado
+  const expected = (m) => {
+    if (quiet && /Failed to load resource|Service Worker registration blocked/.test(m.text())) return true;
+    // el navegador registra en la consola cada respuesta 4xx; las que una prueba provoca a propósito (expectHttp) no cuentan
+    const f = /Failed to load resource: the server responded with a status of (\d+)/.exec(m.text());
+    return !!f && EXPECTED_HTTP.some((re) => re.test(`${f[1]} ${m.location().url}`));
+  };
+  page.on("console", (m) => { if ((m.type() === "error" || m.type() === "warning") && !expected(m)) problems.console.push(`[${tag}] ${m.type()}: ${m.text()}`); });
+  page.on("pageerror", (e) => problems.pageerrors.push(`[${tag}] ${e.message}`));
+  page.on("response", (r) => {
+    if (r.status() >= 400 && !EXPECTED_HTTP.some((re) => re.test(`${r.status()} ${r.url()}`))) problems.http.push(`[${tag}] ${r.status()} ${r.request().method()} ${r.url()}`);
+  });
+}
+async function collectCsp(page, tag) {
+  try { for (const v of await page.evaluate(() => window.__csp || [])) problems.csp.push(`[${tag}] ${v}`); } catch { /* la página ya se cerró */ }
+}
+const INIT = () => {
+  window.__csp = [];
+  document.addEventListener("securitypolicyviolation", (e) => window.__csp.push(`${e.violatedDirective} → ${e.blockedURI || "inline"} (${e.sourceFile || ""}:${e.lineNumber || 0})`));
+};
+
+// ───────────────────────── auditoría de accesibilidad (sobre el DOM visible)
+const AUDIT = () => {
+  const bad = [];
+  const visible = (el) => !el.closest("[hidden]") && !el.closest("dialog:not([open])");
+  const nameOf = (el) => {
+    const al = el.getAttribute("aria-label"); if (al && al.trim()) return al.trim();
+    const lb = el.getAttribute("aria-labelledby");
+    if (lb) { const s = lb.split(/\s+/).map((i) => document.getElementById(i)?.textContent || "").join(" ").trim(); if (s) return s; }
+    if (el.labels && el.labels.length) { const s = [...el.labels].map((l) => l.textContent).join(" ").trim(); if (s) return s; }
+    const wrap = el.closest("label"); if (wrap && wrap.textContent.trim()) return wrap.textContent.trim();
+    const tx = el.textContent.trim(); if (tx) return tx;
+    return (el.getAttribute("title") || "").trim();
+  };
+  for (const el of document.querySelectorAll("button, a[href], input:not([type=hidden]), select, textarea, [role=button]")) {
+    if (visible(el) && !nameOf(el)) bad.push(`sin nombre accesible: ${el.outerHTML.slice(0, 110)}`);
+  }
+  for (const im of document.querySelectorAll("img")) if (visible(im) && !im.hasAttribute("alt")) bad.push(`img sin alt: ${im.getAttribute("src")}`);
+  const ids = [...document.querySelectorAll("[id]")].map((e) => e.id);
+  const dup = [...new Set(ids.filter((x, i) => ids.indexOf(x) !== i))];
+  if (dup.length) bad.push(`ids repetidos: ${dup.join(", ")}`);
+  const h1 = document.querySelectorAll("main h1").length;
+  if (h1 !== 1) bad.push(`main tiene ${h1} <h1>`);
+  if (!document.querySelector("main") || !document.querySelector("nav")) bad.push("faltan los puntos de referencia main/nav");
+  if (!document.documentElement.lang) bad.push("html sin lang");
+  for (const el of document.querySelectorAll("[aria-labelledby]")) for (const i of el.getAttribute("aria-labelledby").split(/\s+/)) if (!document.getElementById(i)) bad.push(`aria-labelledby apunta a #${i}, que no existe`);
+  // los objetivos táctiles chicos se informan (WCAG 2.2 AA pide 24 px como mínimo)
+  const tiny = [];
+  for (const el of document.querySelectorAll("button, a.btn, a[href]:not(p a):not(li a), input[type=checkbox], input[type=radio], select")) {
+    if (!visible(el)) continue;
+    // un casillero o botón de opción se toca por la etiqueta que lo envuelve: esa es el área real de toque
+    const target = el.matches("input[type=checkbox], input[type=radio]") ? (el.closest("label") || el) : el;
+    const r = target.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    if (target.classList.contains("sr-only") || el.classList.contains("sr-only")) continue;
+    if (r.width < 24 || r.height < 24) tiny.push(`${target.tagName.toLowerCase()}.${target.className} ${Math.round(r.width)}×${Math.round(r.height)}`);
+  }
+  if (tiny.length) bad.push(`objetivos táctiles menores a 24 px: ${tiny.slice(0, 6).join(" | ")}`);
+  return bad;
+};
+
+const OVERFLOW = () => ({ sw: document.scrollingElement.scrollWidth, cw: document.scrollingElement.clientWidth });
+
+// ───────────────────────── escritorio
+const browser = await chromium.launch();
+const desk = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: "es-AR", timezoneId: "America/Argentina/Buenos_Aires", acceptDownloads: true });
+await desk.addInitScript(INIT);
+const page = await desk.newPage();
+page.setDefaultTimeout(15000);
+watch(page, "pc");
+const toast = (re) => page.locator("#toasts .toast", { hasText: re }).first();
+const navTo = async (name) => { await page.locator("#nav a", { hasText: name }).click(); };
+// la barra superior es «sticky»: se vuelve arriba antes de la captura para que no aparezca en el medio de la imagen
+// Los avisos son «fixed»: en una captura de página entera quedan flotando a mitad de la imagen, así que se despejan antes (lo que dicen ya se comprobó en cada paso).
+const clearToasts = (p) => p.evaluate(() => document.querySelectorAll("#toasts .toast").forEach((e) => e.remove()));
+const shot = async (n) => { await clearToasts(page); await page.evaluate(() => window.scrollTo(0, 0)); await page.screenshot({ path: path.join(SHOTS, `pc-${n}.png`), fullPage: true }); };
+const thumbNums = () => page.locator("ul.thumbs button.thumb .num").allInnerTexts();
+const api = async (p) => (await desk.request.get(BASE + p)).json();
+
+await step("carga inicial: marco, 4 secciones, idioma y título", async () => {
+  await page.goto(BASE);
+  await page.waitForSelector("#shell:not([hidden])", { timeout: 15000 });
+  ok((await page.locator("#nav a").count()) === 4, "la navegación tiene que tener 4 secciones");
+  ok((await page.locator("main h1").innerText()) === "Producción", "el h1 inicial es Producción");
+  ok((await page.locator("html").getAttribute("lang")) === "es", "html lang=es");
+  ok(/Producción · Kernel/.test(await page.title()), "título de la pestaña");
+  ok((await page.locator("#nav a[aria-current=page]").innerText()).includes("Producción"), "la sección activa está marcada");
+  ok(await page.locator("link[rel=manifest]").count() === 1, "manifiesto enlazado");
+});
+
+await step("ruta desconocida vuelve a Producción y los enlaces cambian de sección", async () => {
+  await page.goto(`${BASE}/#/no-existe`);
+  await page.waitForSelector("main h1");
+  ok((await page.locator("main h1").innerText()) === "Producción", "una ruta inventada cae en Producción");
+  await navTo("Investigación");
+  await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Investigación");
+  ok(page.url().endsWith("#/research"), "la URL refleja la sección");
+  await page.goBack();
+  await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Producción");
+});
+
+await step("service worker registrado (la app se puede instalar)", async () => {
+  const reg = await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration("/"); return !!r; });
+  ok(reg, "no hay service worker registrado");
+  const mf = await (await desk.request.get(`${BASE}/manifest.webmanifest`)).json();
+  ok(mf.icons.length >= 3, "el manifiesto trae íconos");
+});
+
+await step("sin estilos: aviso claro con enlace a Entrenamiento", async () => {
+  await page.waitForSelector("ul.styles .empty");
+  const t = await page.locator("ul.styles .empty").innerText();
+  ok(/Todavía no aprendiste ningún estilo/.test(t) && (await page.locator("ul.styles .empty a[href='#/train']").count()) === 1, "falta el aviso o el enlace");
+});
+
+await step("subir 3 imágenes juntas: la numeración sigue el orden de llegada", async () => {
+  await page.setInputFiles("#files-insert", [img("a.png"), img("b.png"), img("c.jpg")]);
+  await page.waitForFunction(() => document.querySelectorAll("ul.thumbs button.thumb .num").length === 3 && !document.querySelector(".thumb.uploading"), null, { timeout: 30000 });
+  ok(JSON.stringify(await thumbNums()) === JSON.stringify(["1", "2", "3"]), `números ${await thumbNums()}`);
+  const items = (await api("/api/datasets/default/items")).items;
+  ok(JSON.stringify(items.map((i) => i.note)) === JSON.stringify(["a.png", "b.png", "c.jpg"]), `el orden de llegada no es el de los archivos: ${items.map((i) => i.note)}`);
+  await page.waitForFunction(() => { const l = [...document.querySelectorAll("ul.thumbs img.pic")]; return l.length === 3 && l.every((i) => i.complete && i.naturalWidth > 0); }, null, { timeout: 15000 })
+    .catch(() => { throw new Error("las miniaturas no cargaron"); });
+});
+
+await step("subir una imagen repetida avisa y no suma otra", async () => {
+  await page.setInputFiles("#files-insert", [img("a.png")]);
+  await toast(/ya estaba cargada como imagen 1/).waitFor({ timeout: 15000 });
+  ok((await thumbNums()).length === 3, "no tiene que haber una cuarta referencia");
+});
+
+await step("un archivo que no es imagen se ignora con aviso", async () => {
+  await page.setInputFiles("#files-insert", [img("nota.txt")]);
+  await toast(/no son imágenes/).waitFor({ timeout: 8000 });
+  ok((await thumbNums()).length === 3, "el texto no tiene que entrar como referencia");
+});
+
+await step("detalle: editar nota y licencia", async () => {
+  await page.locator("button[aria-label^='Detalles de imagen 2']").click();
+  const dlg = page.getByRole("dialog");
+  await dlg.waitFor();
+  ok((await dlg.getByRole("heading", { name: "imagen 2" }).count()) === 1, "el diálogo titula la imagen");
+  await dlg.getByLabel("Nota").fill("fondo del bosque");
+  await dlg.getByLabel("Licencia").fill("CC0");
+  await dlg.getByRole("button", { name: "Guardar" }).click();
+  await dlg.waitFor({ state: "detached" });
+  await page.waitForFunction(() => [...document.querySelectorAll(".thumb .cap")].some((c) => c.textContent === "CC0"));
+  const it = (await api("/api/datasets/default/items")).items[1];
+  ok(it.note === "fondo del bosque" && it.license === "CC0", "el cambio no llegó al servidor");
+});
+
+await step("quitar una referencia pide confirmación; el número no se reutiliza", async () => {
+  await page.locator("button[aria-label^='Detalles de imagen 2']").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Quitar" }).click();
+  const confirm = page.getByRole("dialog");
+  ok((await confirm.innerText()).includes("NO cambian"), "la confirmación explica que los números no cambian");
+  await confirm.getByRole("button", { name: "Quitar" }).click();
+  await page.waitForFunction(() => document.querySelectorAll("ul.thumbs button.thumb .num").length === 2);
+  await page.setInputFiles("#files-insert", [img("d.png")]);
+  await page.waitForFunction(() => document.querySelectorAll("ul.thumbs button.thumb .num").length === 3 && !document.querySelector(".thumb.uploading"));
+  ok(JSON.stringify(await thumbNums()) === JSON.stringify(["1", "3", "4"]), `esperaba 1,3,4 y hay ${await thumbNums()}`);
+});
+
+await step("tocar una miniatura la nombra en la descripción", async () => {
+  await page.locator("button.thumb", { has: page.locator(".num", { hasText: /^3$/ }) }).click();
+  ok(/la imagen 3/.test(await page.locator("#brief").inputValue()), "no se insertó «la imagen 3»");
+  await page.locator("#brief").fill("");
+});
+
+// ── Entrenamiento
+const fitStyle = async (refIdx, name, mode) => {
+  const picks = page.locator("button.thumb");
+  for (const i of refIdx) await picks.nth(i).click();
+  await page.locator("#fit-name").fill(name);
+  if (mode) await page.locator("#fit-mode").selectOption(mode);
+  const before = await page.locator("ul.styles li:not(.empty)").count();         // «Todavía no hay estilos» es un <li> que no cuenta
+  await page.getByRole("button", { name: "Aprender estilo" }).click();
+  await page.waitForFunction((n) => document.querySelectorAll("ul.styles li:not(.empty)").length === n + 1, before, { timeout: 120000 });
+  await toast(/Kernel aprendió/).waitFor({ timeout: 10000 });
+  for (const i of refIdx) await picks.nth(i).click();        // se destilda para el próximo
+};
+const styleCard = (name) => page.locator("ul.styles li", { has: page.locator("h3", { hasText: name }) });
+const HOSTILE = "<img src=x onerror=window.__xss=1> Óleo";
+
+await step("entrenamiento: elegir dos referencias y aprender un estilo (con un nombre hostil)", async () => {
+  await navTo("Entrenamiento");
+  await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Entrenamiento");
+  const first = page.locator("button.thumb").nth(0);
+  await first.click();
+  await page.locator("button.thumb").nth(1).click();
+  ok((await first.getAttribute("aria-pressed")) === "true", "la miniatura elegida marca aria-pressed");
+  ok((await page.locator("main").innerText()).includes("2 imágenes elegidas"), "el resumen cuenta 2 elegidas");
+  await first.click();
+  await page.locator("button.thumb").nth(1).click();
+  await fitStyle([0, 1], HOSTILE);
+  ok((await styleCard("Óleo").locator("h3").innerText()).includes(HOSTILE), "el nombre se muestra literal");
+  ok((await page.locator("ul.styles img[src='x']").count()) === 0 && !(await page.evaluate(() => window.__xss)), "el nombre se interpretó como HTML");
+  await shot("entrenamiento");
+});
+
+await step("entrenamiento: una segunda técnica (pixel art) con otras referencias", async () => {
+  await fitStyle([2], "Pixel de prueba", "pixel");
+  ok((await styleCard("Pixel de prueba").innerText()).toLowerCase().includes("pixel"), "la tarjeta tiene que decir que es pixel art");
+});
+
+await step("estilo: detalle (paleta, tono, pincelada, límites) y cierre con Esc", async () => {
+  await styleCard("Óleo").getByRole("button", { name: "Detalle" }).click();
+  const dlg = page.getByRole("dialog");
+  await dlg.waitFor();
+  const txt = await dlg.innerText();
+  ok(/tono y luz/i.test(txt) && /pincelada/i.test(txt) && /origen/i.test(txt) && /límites de este estilo/i.test(txt), `faltan secciones en el detalle: ${txt.slice(0, 300)}`);
+  ok((await dlg.locator("[role=img][aria-label^='Paleta de']").count()) >= 1, "falta la paleta con su etiqueta");
+  ok(!/[a-z]_[a-z]/.test(txt), `el detalle muestra un identificador técnico en vez de texto para personas: ${txt.match(/\S*[a-z]_[a-z]\S*/)}`);
+  await page.keyboard.press("Escape");
+  await dlg.waitFor({ state: "detached" });
+});
+
+let exported = "";
+await step("exportar el estilo como bloque de texto", async () => {
+  await styleCard("Óleo").getByRole("button", { name: "Exportar" }).click();
+  const dlg = page.getByRole("dialog");
+  exported = await dlg.getByLabel("Bloque de texto del estilo").inputValue();
+  ok(exported.length > 200 && /KERNEL/i.test(exported.slice(0, 80)), `el bloque exportado no tiene la cabecera esperada: ${exported.slice(0, 60)}`);
+  ok(!/;base64,|data:image/.test(exported), "el estilo exportado no puede llevar píxeles de las referencias");
+  await page.keyboard.press("Escape");
+  await dlg.waitFor({ state: "detached" });
+});
+
+await step("borrar un estilo pide confirmación y deja copia", async () => {
+  await styleCard("Óleo").getByRole("button", { name: "Borrar" }).click();
+  const dlg = page.getByRole("dialog");
+  ok(/copias? de seguridad/.test(await dlg.innerText()), "la confirmación explica que queda una copia");
+  await dlg.getByRole("button", { name: "Borrar" }).click();
+  await page.waitForFunction(() => document.querySelectorAll("ul.styles li:not(.empty)").length === 1);
+  ok((await page.locator("ul.styles li h3", { hasText: "Óleo" }).count()) === 0, "el estilo borrado sigue en la lista");
+});
+
+await step("importar el bloque exportado devuelve el mismo estilo", async () => {
+  await page.locator("#paste").fill(exported);
+  await page.getByRole("button", { name: "Importar", exact: true }).last().click();
+  await toast(/Se importó/).waitFor({ timeout: 15000 });
+  await page.waitForFunction(() => document.querySelectorAll("ul.styles li:not(.empty)").length === 2);
+  ok((await styleCard("Óleo").locator("h3").innerText()).includes(HOSTILE), "el estilo importado perdió su nombre");
+  ok((await page.locator("#paste").inputValue()) === "", "el cuadro de pegado se vacía al importar");
+});
+
+await step("importar texto inválido muestra el error sin romper nada", async () => {
+  expectHttp(/^400 .*\/api\/capsules\/import$/);
+  await page.locator("#paste").fill("esto no es un estilo");
+  await page.getByRole("button", { name: "Importar", exact: true }).last().click();
+  await page.locator("#toasts .toast.bad").first().waitFor({ timeout: 10000 });
+  ok((await page.locator("ul.styles li:not(.empty)").count()) === 2, "no tiene que haber un estilo nuevo");
+  await page.locator("#paste").fill("");
+});
+
+await step("mezclar dos estilos con pesos", async () => {
+  await page.getByRole("button", { name: "Mezclar estilos" }).click();
+  const dlg = page.getByRole("dialog");
+  await dlg.waitFor();
+  const boxes = dlg.locator("input[type=checkbox]");
+  await boxes.nth(0).check();
+  ok(await dlg.locator("input[type=range]").nth(1).isDisabled(), "el peso de un estilo no elegido está deshabilitado");
+  await dlg.getByRole("button", { name: "Mezclar", exact: true }).click();
+  await dlg.locator(".note.bad").waitFor();
+  ok(/entre 2 y 8/.test(await dlg.locator(".note.bad").innerText()), "con un solo estilo tiene que pedir al menos 2");
+  await boxes.nth(1).check();
+  await dlg.locator("#bl-name").fill("Mezcla de prueba");
+  await dlg.getByRole("button", { name: "Mezclar", exact: true }).click();
+  await dlg.waitFor({ state: "detached" });
+  await page.waitForFunction(() => document.querySelectorAll("ul.styles li:not(.empty)").length === 3);
+  ok((await page.locator("ul.styles li h3", { hasText: "Mezcla de prueba" }).count()) === 1, "no apareció el estilo mezclado");
+  await styleCard("Mezcla de prueba").getByRole("button", { name: "Detalle" }).click();
+  ok(/Mezcla de/.test(await page.getByRole("dialog").innerText()), "el detalle de una mezcla dice de qué estilos sale");
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+});
+
+await step("borrar la mezcla (queda copia) y dejar dos estilos", async () => {
+  await styleCard("Mezcla de prueba").getByRole("button", { name: "Borrar" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Borrar" }).click();
+  await page.waitForFunction(() => document.querySelectorAll("ul.styles li:not(.empty)").length === 2);
+});
+
+// ── Producción
+await step("producción: el estilo aprendido aparece elegido y se resume", async () => {
+  await navTo("Producción");
+  await page.waitForSelector("ul.styles input[type=radio]");
+  ok((await page.locator("ul.styles input[type=radio]").count()) === 2, "los dos estilos aprendidos tienen que poder elegirse");
+  ok((await page.locator("ul.styles input[type=radio]:checked").count()) === 1, "tiene que haber exactamente un estilo elegido");
+  ok(/3 en «default»/.test(await page.locator("dl.kv").first().innerText()), "el resumen cuenta 3 referencias");
+});
+
+await step("lo que Kernel entiende: personajes, escenario, referencias inexistentes y palabras sin entender", async () => {
+  await page.locator("#brief").fill("un caballero con capa roja y espada, y dos slimes verdes enemigos en un bosque de noche, estilo de la imagen 1 y colores de la imagen 2, como la imagen 3 y la imagen 4");
+  await page.waitForFunction(() => /Esto es lo que entendió Kernel/.test(document.body.innerText), null, { timeout: 8000 });
+  const t = await page.locator("main").innerText();
+  ok(/La imagen 2 todavía no existe/.test(t), "la imagen 2 se quitó antes: tiene que avisar");
+  ok(/Personaje/.test(t) && /Escenario/.test(t), "faltan el personaje o el escenario");
+  ok(/Ropa: armadura/.test(t) && /\bbosque\b/.test(t) && /\bnoche\b/.test(t), `los rasgos que entendió el parser tienen que verse en español: ${t.slice(0, 400)}`);
+  ok(!/\b(forest|night|armor|outfit|held|body|helmet)\b/.test(t), `quedaron identificadores técnicos en inglés: ${t.match(/\b(forest|night|armor|outfit|held|body|helmet)\b/)}`);
+  ok(/Enemigo/.test(t), "el rol «enemigo» del slime no se muestra");
+  ok(/imagen 4/.test(t) && !/La imagen 4 todavía no existe/.test(t), "la imagen 4 existe: no tiene que avisar que no");
+  await page.locator("#brief").fill("la imagen 3 y la imagen 4");
+  await page.waitForFunction(() => /no dice qué tomar/.test(document.body.innerText), null, { timeout: 8000 });
+});
+
+await step("ejemplos de descripción y vista previa", async () => {
+  await page.getByRole("button", { name: /Un caballero con capa roja y espada en un bosque de noche/ }).click();
+  ok(/caballero/.test(await page.locator("#brief").inputValue()), "el ejemplo no llenó la descripción");
+  await page.waitForFunction(() => /Escenario/.test(document.body.innerText), null, { timeout: 8000 });
+});
+
+await step("cuestionario de plataforma: preguntas condicionales y plan honesto", async () => {
+  const plat = (v) => page.locator(`input[name="q-platform"][value="${v}"]`);
+  await plat("steam").check();
+  await page.waitForSelector('input[name="q-dimension"]');
+  await page.locator('input[name="q-dimension"][value="2d"]').check();
+  await page.waitForFunction(() => /planeado: todavía no disponible/.test(document.body.innerText));
+  ok(/Todavía no se puede producir/.test(await page.locator(".plan").innerText()), "con Steam el plan tiene que decir que todavía no se puede producir");
+  await plat("other").check();
+  await page.waitForSelector('input[name="q-target"]');
+  await plat("roblox").check();
+  await page.waitForFunction(() => !document.querySelector('input[name="q-dimension"]') && /Se puede producir/.test(document.body.innerText));
+  ok(/verificado/.test(await page.locator(".plan").innerText()) && /Roblox Studio/.test(await page.locator(".plan").innerText()), "el plan de Roblox debe mostrar su estado y lo que hace la persona");
+  ok(await page.locator('input[name="q-target"]').count() === 0, "una respuesta que ya no aplica no queda colgada");
+});
+
+await step("pintar: trabajo con progreso, resultado y archivo del proyecto", async () => {
+  await page.locator("summary", { hasText: "Opciones" }).click();
+  await page.locator("#size").selectOption("256");
+  await page.getByRole("button", { name: "Pintar", exact: true }).click();
+  await page.locator(".preview img").waitFor({ timeout: 120000 });
+  await page.waitForFunction(() => { const i = document.querySelector(".preview img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 30000 });
+  ok((await page.locator("ul.outputs li").count()) >= 1, "el archivo no aparece en la lista del proyecto");
+  ok((await page.locator("#project option:checked").innerText()).includes("Pinturas rápidas"), "se crea el proyecto «Pinturas rápidas» solo");
+  await shot("produccion-pintura");
+});
+
+const pickStyle = (name) => page.locator("ul.styles li", { hasText: name }).locator("input[type=radio]").check();
+const repaint = async () => {
+  await page.locator("#repq").selectOption({ label: "Rápido (unos 25 s)" });
+  await page.getByRole("button", { name: "Repintar y comparar" }).click();
+};
+const metricsText = () => page.locator(".kv").last().innerText();
+
+await step("repintar con un estilo pixel: rejilla y colores, no trazos", async () => {
+  await pickStyle("Pixel de prueba");
+  await repaint();
+  await page.waitForFunction(() => /Rejilla de píxeles/.test(document.body.innerText), null, { timeout: 150000 });
+  const t = await metricsText();
+  const ssim = /SSIM[^\n]*\n?\s*([0-9.]+)/.exec(t);
+  ok(ssim && Number(ssim[1]) >= 0 && Number(ssim[1]) <= 1, `SSIM no válido: ${t}`);
+  ok(/Colores usados\s*\n?\s*\d+/.test(t) && !/Trazos/.test(t), `un repintado pixel muestra rejilla y colores, no trazos: ${t}`);
+  ok(/lado a lado|izquierda/.test(await page.locator("main").innerText()), "falta explicar qué es cada mitad");
+  await shot("produccion-repintado-pixel");
+});
+
+await step("repintar con un estilo de trazos (control): trazos, no rejilla", async () => {
+  await pickStyle("Óleo");
+  await repaint();
+  await page.waitForFunction(() => [...document.querySelectorAll("dl.kv dt")].some((d) => d.textContent === "Trazos"), null, { timeout: 150000 });
+  const t = await metricsText();
+  ok(/Trazos\s*\n?\s*\d+/.test(t) && !/Rejilla de píxeles/.test(t), `un repintado con trazos muestra la cantidad de trazos: ${t}`);
+  await shot("produccion-repintado");
+});
+
+await step("producir todo con una plataforma sin exportador: lo hecho y lo omitido, sin mentir", async () => {
+  await page.locator('input[name="q-platform"][value="steam"]').check();
+  await page.waitForSelector('input[name="q-dimension"]');
+  await page.locator('input[name="q-dimension"][value="2d"]').check();
+  await page.getByRole("button", { name: "Producir todo" }).click();
+  await page.waitForFunction(() => /Omitido/.test(document.body.innerText), null, { timeout: 150000 });
+  const t = await page.locator("main").innerText();
+  ok(/Hecho/.test(t) && /Pintura/.test(t), "no muestra la pintura hecha");
+  ok(/El exportador de Godot todavía no está disponible/.test(t), "no explica por qué se omitió");
+  const wide = await page.evaluate(OVERFLOW);
+  ok(wide.sw <= wide.cw + 1, `la lista de archivos del proyecto desborda la pantalla de escritorio: ${wide.sw} px de contenido en ${wide.cw} px`);
+  await shot("produccion-producir");
+});
+
+// ── Investigación (red falsa en el servidor)
+await step("investigación: resumen de Roblox con porcentajes, estado y límites", async () => {
+  await navTo("Investigación");
+  await page.waitForSelector("ul.bars li", { timeout: 10000 });
+  const t = await page.locator("main").innerText();
+  ok(/12 juegos analizados/.test(t) && /estimación/.test(t) && /Límites/.test(t), "faltan datos básicos del resumen");
+  ok((await page.locator("ul.bars li").count()) >= 5, "pocas barras");
+  ok((await page.locator(".bar[role=progressbar]").count()) >= 5, "las barras son progressbar con valor");
+  ok(/implementado|parcial|no implementado|fuera del arquetipo/.test(t), "falta el estado de cada patrón");
+});
+
+await step("investigación de imágenes abiertas: se analiza en memoria, una fuente falla y se informa", async () => {
+  await page.locator("#im-q").fill("paisaje");
+  await page.locator("#src-artic").uncheck();
+  await page.locator("#im-store").check();
+  await page.getByRole("button", { name: "Buscar y analizar" }).click();
+  await page.waitForFunction(() => /no se guardaron/.test(document.body.innerText), null, { timeout: 60000 });
+  const t = await page.locator("main").innerText();
+  ok(/Paisaje 1/.test(t) && /CC0/.test(t) && /Ana Pintora/.test(t), "falta la obra con licencia y autora");
+  ok(/No se pudo analizar/.test(t), "la imagen que no se pudo bajar tiene que figurar como error de esa fila");
+  ok(!/Paisaje 3/.test(t), "una obra con licencia no abierta no se consulta");
+  ok(/Guardado como imagen 1/.test(t), "no dice dónde guardó los rasgos");
+  ok((await page.locator("main img").count()) === 0, "la investigación no muestra ni guarda píxeles");
+  ok(!(await page.evaluate(() => window.__xss)), "un título hostil se ejecutó como HTML");
+  await shot("investigacion");
+});
+
+// ── Ajustes
+await step("ajustes: guardar el límite de subida y rechazar valores inválidos", async () => {
+  await navTo("Ajustes");
+  await page.waitForSelector("#set-upload");
+  await page.locator("#set-upload").fill("30");
+  await page.locator("#set-upload").dispatchEvent("change");
+  await toast(/Guardado/).waitFor({ timeout: 8000 });
+  ok((await api("/api/settings")).max_upload_mb === 30, "no se guardó en el servidor");
+  expectHttp(/^400 .*\/api\/settings$/);
+  await page.locator("#set-upload").fill("5000");
+  await page.locator("#set-upload").dispatchEvent("change");
+  await page.locator("#toasts .toast.bad").first().waitFor({ timeout: 8000 });
+  ok((await api("/api/settings")).max_upload_mb === 30, "un valor inválido no tiene que guardarse");
+  ok((await page.locator("#set-upload").inputValue()) === "30", "el campo vuelve al valor válido");
+});
+
+await step("ajustes: diagnóstico de la máquina con estado de cada pieza", async () => {
+  await page.waitForSelector("ul.tools li");
+  const t = await page.locator("main").innerText();
+  ok(/Pintar con pinceles propios/.test(t) && /numpy/.test(t) && /núcleos/.test(t), "falta el diagnóstico");
+  ok((await page.locator("ul.tools li .sr-only", { hasText: /^disponible$/ }).count()) >= 5, "cada pieza dice (también para lectores de pantalla) si está disponible");
+});
+
+await step("tema oscuro: cambia colores y se recuerda", async () => {
+  await page.locator(".seg button", { hasText: "Oscuro" }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  ok(bg === "rgb(19, 20, 24)", `fondo oscuro inesperado: ${bg}`);
+  ok((await api("/api/settings")).theme === "dark", "el tema no se guardó");
+  await shot("ajustes-oscuro");
+  await page.reload();
+  await page.waitForSelector("#shell:not([hidden])");
+  ok((await page.evaluate(() => document.documentElement.dataset.theme)) === "dark", "el tema oscuro no sobrevive a recargar");
+  await page.locator(".seg button", { hasText: "Claro" }).click();
+  await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
+});
+
+await step("cambio de idioma: toda la interfaz pasa a inglés y vuelve", async () => {
+  await page.locator(".seg button", { hasText: "English" }).click();
+  await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Settings", null, { timeout: 8000 });
+  ok((await page.locator("html").getAttribute("lang")) === "en", "html lang");
+  const nav = (await page.locator("#nav a").allInnerTexts()).map((s) => s.trim());
+  ok(JSON.stringify(nav) === JSON.stringify(["Production", "Training", "Research", "Settings"]), `navegación en inglés: ${nav}`);
+  ok((await page.locator("#jobs-btn").innerText()).includes("Jobs"), "el botón de trabajos sigue en español");
+  ok((await api("/api/settings")).lang === "en", "el idioma no se guardó en el servidor");
+  for (const [name, h1] of [["Production", "Production"], ["Training", "Training"], ["Research", "Research"]]) {
+    await navTo(name);
+    await page.waitForFunction((x) => document.querySelector("main h1")?.textContent === x, h1);
+    const body = await page.locator("main").innerText();
+    ok(!/Todavía|Elegí|Subí|Soltá|Investigar\b|Aprender/.test(body), `quedó texto en español en ${name}: ${body.match(/Todavía|Elegí|Subí|Soltá|Investigar\b|Aprender/)}`);
+  }
+  await shot("ingles-produccion");
+  await navTo("Settings");
+  await page.locator(".seg button", { hasText: "Español" }).click();
+  await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Ajustes");
+  ok((await api("/api/settings")).lang === "es", "volver a español no se guardó");
+});
+
+await step("bandeja de trabajos: lista lo hecho y se cierra con Esc devolviendo el foco", async () => {
+  await page.locator("#jobs-btn").click();
+  const tray = page.locator("#tray");
+  await tray.waitFor({ state: "visible" });
+  const t = await tray.innerText();
+  ok(/Listo/.test(t) && /Aprender estilo/.test(t) && /Pintar/.test(t), `la bandeja no lista los trabajos: ${t.slice(0, 200)}`);
+  ok((await page.locator("#jobs-btn").getAttribute("aria-expanded")) === "true", "aria-expanded");
+  await page.keyboard.press("Escape");
+  await tray.waitFor({ state: "hidden" });
+  ok(await page.evaluate(() => document.activeElement?.id === "jobs-btn"), "el foco vuelve al botón");
+});
+
+await step("al abrir la página no llueven avisos de trabajos viejos", async () => {
+  await page.reload();
+  await page.waitForSelector("#shell:not([hidden])");
+  await page.waitForFunction(() => document.querySelectorAll("#tray-list li").length > 0, null, { timeout: 15000 });   // la lista de trabajos ya llegó
+  await page.waitForTimeout(1200);
+  ok((await page.locator("#toasts .toast").count()) === 0, `había ${await page.locator("#toasts .toast").count()} avisos de trabajos de antes`);
+});
+
+await step("un trabajo lanzado desde afuera (consola o Claude) avisa al terminar", async () => {
+  const caps = (await api("/api/capsules")).capsules;
+  const r = await desk.request.post(`${BASE}/api/jobs`, { headers: { "X-Kernel": "1", Origin: BASE }, data: { kind: "fit", title: "Desde afuera", params: { dataset: "default", seqs: [1], name: "Hecho desde afuera" } } });
+  ok(r.status() === 202 || r.status() === 201, `el servidor no aceptó el trabajo: ${r.status()}`);
+  await toast(/Desde afuera: Listo/).waitFor({ timeout: 40000 });
+  ok((await api("/api/capsules")).capsules.length === caps.length + 1, "el trabajo no dejó su estilo");
+});
+
+await step("teclado: el enlace «Saltar al contenido» lleva al contenido", async () => {
+  await page.goto("about:blank");
+  await page.goto(`${BASE}/#/produce`);
+  await page.waitForSelector("#shell:not([hidden])");
+  await page.keyboard.press("Tab");
+  ok(await page.evaluate(() => document.activeElement?.classList.contains("skip")), "el primer Tab tiene que ir al enlace de salto");
+  await page.keyboard.press("Enter");
+  ok(await page.evaluate(() => document.activeElement?.id === "main"), "Enter tiene que mover el foco al contenido");
+});
+
+for (const view of ["produce", "train", "research", "settings"]) {
+  await step(`accesibilidad (${view}): nombres, alt, ids, puntos de referencia`, async () => {
+    await page.goto(`${BASE}/#/${view}`);
+    await page.waitForSelector("#shell:not([hidden]) main h1");
+    await page.waitForTimeout(700);
+    const bad = await page.evaluate(AUDIT);
+    ok(bad.length === 0, bad.join("\n"));
+  });
+}
+
+await step("capturas finales de escritorio", async () => {
+  await page.goto(`${BASE}/#/produce`);
+  await page.waitForSelector("ul.styles input[type=radio]");
+  await page.locator("#brief").fill("un caballero con capa roja y espada, y dos slimes verdes enemigos en un bosque de noche, estilo de la imagen 1");
+  await page.waitForFunction(() => /Esto es lo que entendió Kernel/.test(document.body.innerText));
+  await page.waitForTimeout(500);
+  await shot("produccion");
+  await navTo("Investigación");
+  await page.waitForSelector("ul.bars li");
+  await shot("investigacion-resumen");
+  await navTo("Ajustes");
+  await page.waitForSelector("ul.tools li");
+  await shot("ajustes");
+});
+await collectCsp(page, "pc");
+
+// ───────────────────────── celular
+const phone = await browser.newContext({ ...devices["Pixel 7"], locale: "es-AR" });
+await phone.addInitScript(INIT);
+const mp = await phone.newPage();
+mp.setDefaultTimeout(15000);
+watch(mp, "celular");
+// celular: la navegación es fija abajo, así que se captura la pantalla tal cual se ve (arriba y, si hace falta, más abajo), no la página entera
+const mshot = async (n, y = 0) => { await clearToasts(mp); await mp.evaluate((v) => window.scrollTo(0, v), y); await mp.waitForTimeout(150); await mp.screenshot({ path: path.join(SHOTS, `celular-${n}.png`) }); };
+
+await step("celular: barra de navegación abajo, sin desborde horizontal en ninguna sección", async () => {
+  await mp.goto(`${BASE}/#/produce`);
+  await mp.waitForSelector("#shell:not([hidden]) main h1");
+  const nav = await mp.locator("#nav").boundingBox();
+  const vh = mp.viewportSize().height;
+  ok(nav && Math.abs(nav.y + nav.height - vh) <= 2, `la navegación tiene que quedar pegada abajo: ${JSON.stringify(nav)} (alto ${vh})`);
+  for (const v of ["produce", "train", "research", "settings"]) {
+    await mp.goto(`${BASE}/#/${v}`);
+    await mp.waitForSelector("main h1");
+    await mp.waitForTimeout(600);
+    const o = await mp.evaluate(OVERFLOW);
+    ok(o.sw <= o.cw + 1, `desborde horizontal en ${v}: contenido ${o.sw} px en una pantalla de ${o.cw} px`);
+  }
+});
+
+await step("celular: tocar para elegir miniaturas, diálogo de detalle ajustado a la pantalla", async () => {
+  await mp.goto(`${BASE}/#/train`);
+  await mp.waitForSelector("button.thumb");
+  await mp.locator("button.thumb").first().tap();
+  ok((await mp.locator("button.thumb").first().getAttribute("aria-pressed")) === "true", "el toque no eligió la miniatura");
+  await mp.locator("button[aria-label^='Detalles de']").first().tap();
+  const dlg = mp.getByRole("dialog");
+  await dlg.waitFor();
+  const box = await dlg.boundingBox();
+  const vw = mp.viewportSize().width;
+  ok(box && box.x >= 0 && box.x + box.width <= vw + 1, `el diálogo se sale de la pantalla: ${JSON.stringify(box)} (ancho ${vw})`);
+  await mp.keyboard.press("Escape");
+  await dlg.waitFor({ state: "detached" });
+  await mshot("entrenamiento");
+});
+
+await step("celular: producción y ajustes (capturas) y bandeja como hoja inferior", async () => {
+  await mp.goto(`${BASE}/#/produce`);
+  await mp.waitForSelector("ul.styles input[type=radio]");
+  await mp.locator("#brief").fill("una princesa de pelo largo con corona y un zorro naranja en una aldea al atardecer");
+  await mp.waitForFunction(() => /Esto es lo que entendió Kernel/.test(document.body.innerText));
+  await mshot("produccion");
+  await mshot("produccion-2", 1400);
+  await mp.locator("#jobs-btn").tap();
+  const tray = await mp.locator("#tray").boundingBox();
+  const nav = await mp.locator("#nav").boundingBox();
+  ok(tray && nav && tray.y + tray.height <= nav.y + 2, `la bandeja no tiene que tapar la navegación: ${JSON.stringify({ tray, nav })}`);
+  await mshot("bandeja");
+  await mp.keyboard.press("Escape");
+  await mp.goto(`${BASE}/#/settings`);
+  await mp.waitForSelector("ul.tools li");
+  await mshot("ajustes");
+  const bad = await mp.evaluate(AUDIT);
+  ok(bad.length === 0, bad.join("\n"));
+});
+await collectCsp(mp, "celular");
+await phone.close();
+
+// ───────────────────────── sin conexión y con clave
+const off = await browser.newContext({ viewport: { width: 900, height: 700 }, locale: "es-AR", serviceWorkers: "block" });
+await off.addInitScript(INIT);
+const op = await off.newPage();
+op.setDefaultTimeout(15000);
+watch(op, "sin-conexion", { quiet: true });
+await step("sin conexión: pantalla clara con «Reintentar»", async () => {
+  await op.route("**/api/**", (r) => r.abort());
+  await op.goto(BASE);
+  await op.locator("#offline").waitFor({ state: "visible", timeout: 10000 });
+  ok(/Kernel no está respondiendo/.test(await op.locator("#offline").innerText()), "falta el mensaje");
+  ok(await op.locator("#shell").isHidden(), "el marco no tiene que verse sin conexión");
+  await op.screenshot({ path: path.join(SHOTS, "pc-sin-conexion.png") });
+  await op.unroute("**/api/**");
+  await op.getByRole("button", { name: "Reintentar" }).click();
+  await op.waitForSelector("#shell:not([hidden])", { timeout: 15000 });
+});
+
+await step("pide clave: pantalla de acceso y la clave sale de la barra de direcciones", async () => {
+  expectHttp(/^401 /);
+  await op.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ error: "Falta la clave" }) }));
+  await op.goto(BASE);
+  await op.locator("#gate").waitFor({ state: "visible", timeout: 10000 });
+  ok(/Kernel pide una clave/.test(await op.locator("#gate").innerText()), "falta el mensaje de la clave");
+  await op.screenshot({ path: path.join(SHOTS, "pc-clave.png") });
+  await op.unroute("**/api/**");
+  await op.locator("#gate-token").fill("una-clave-de-prueba");
+  await op.getByRole("button", { name: "Entrar" }).click();
+  await op.waitForSelector("#shell:not([hidden])", { timeout: 15000 });
+  ok(!op.url().includes("token="), `la clave no puede quedar en la barra de direcciones: ${op.url()}`);
+});
+await collectCsp(op, "sin-conexion");
+await off.close();
+
+await desk.close();
+await browser.close();
+console.log("RESULT:" + JSON.stringify({ steps, problems }));

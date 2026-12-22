@@ -11,3 +11,7 @@ Se usan solo como entradas de las pruebas de Kernel (análisis, aprendizaje de e
 
 Las pinturas se redujeron a un máximo de 900 px de lado (JPEG calidad 90) para mantener liviano el repositorio.
 La vista previa de Kenney incluye la insignia «CC0» y el logo de la página (superposiciones con anti-aliasing): sirve justamente de control de robustez.
+
+## research_roblox_aggregate.json
+Resumen agregado (sin nombres de juegos) de una consulta real a los listados públicos de Roblox (12 juegos, dic. 2026), recortado de la salida de `kernel research roblox`.
+Solo sirve para dibujar la pantalla «Investigación» en la prueba del navegador sin salir a internet. Las etiquetas son una estimación por léxico (ver `limits` en el archivo).

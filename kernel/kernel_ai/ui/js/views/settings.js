@@ -1,0 +1,163 @@
+// Ajustes: idioma, tema, límite de subida, red local (con clave), segundo plano, conexión con Claude por MCP, diagnóstico y cierre.
+import { bus, errText, get, post, put } from "../api.js";
+import { chip, clear, confirmDialog, copyText, h, icon, toast } from "../dom.js";
+import { lang, setLang, t } from "../i18n.js";
+import { S, applyTheme, loadDoctor, loadSettings, loadStatus } from "../store.js";
+
+const MODULES = ["numpy", "PIL", "scipy", "cv2", "skimage", "torch", "trimesh", "starlette", "uvicorn"];
+const CAPS = [["pintar", "set.cap_paint"], ["aprender_estilo", "set.cap_learn"], ["entrenar_redes", "set.cap_train"], ["investigacion_en_linea", "set.cap_research"],
+  ["juego_roblox", "set.cap_roblox"], ["verificar_roblox", "set.cap_roblox_verify"], ["proyecto_godot", "set.cap_godot"]];
+
+/** Un comando para copiar: bloque de texto + botón. */
+function cmd(text, label) {
+  const pre = h("pre", { class: "cmd", tabindex: "0", "aria-label": label || false }, text);
+  return h("div", { class: "copyrow" }, pre, h("button", { class: "btn sm", type: "button", onClick: async () => { toast((await copyText(text)) ? t("common.copied") : t("common.copy_failed")); } }, icon("copy", "sm"), t("common.copy")));
+}
+
+export function mount(root) {
+  const cleanup = [];
+
+  function seg(options, current, onPick, label) {
+    const box = h("div", { class: "seg", role: "group", "aria-label": label });
+    for (const [value, text] of options) {
+      box.append(h("button", { type: "button", "aria-pressed": String(value === current), onClick: () => onPick(value) }, text));
+    }
+    return box;
+  }
+
+  async function change(patch) {
+    try {
+      S.settings = await put("/api/settings", patch);
+      bus.emit("settings");
+      return true;
+    } catch (e) { toast(errText(e), "bad"); return false; }
+  }
+
+  // ───────────────────────── general
+  const general = h("section", { class: "card" });
+  function renderGeneral() {
+    clear(general);
+    const s = S.settings || {};
+    const upload = h("input", { type: "number", id: "set-upload", min: 1, max: 200, value: s.max_upload_mb ?? 25, inputmode: "numeric" });
+    upload.addEventListener("change", async () => {
+      const v = Math.round(Number(upload.value));
+      if (await change({ max_upload_mb: v })) toast(t("set.saved"), "ok"); else upload.value = S.settings?.max_upload_mb ?? 25;
+    });
+    general.append(
+      h("header", null, h("h2", null, t("set.general"))),
+      h("div", { class: "grid-2" },
+        h("div", { class: "field" }, h("span", { id: "lbl-lang", style: { fontWeight: 600, fontSize: ".92rem" } }, t("set.language")),
+          seg([["es", "Español"], ["en", "English"]], lang(), async (v) => { if (await change({ lang: v })) setLang(v); }, t("set.language"))),
+        h("div", { class: "field" }, h("span", { style: { fontWeight: 600, fontSize: ".92rem" } }, t("set.theme")),
+          seg([["auto", t("set.theme_auto")], ["light", t("set.theme_light")], ["dark", t("set.theme_dark")]], s.theme || "auto", async (v) => { if (await change({ theme: v })) { applyTheme(v); renderGeneral(); } }, t("set.theme")))),
+      h("label", { class: "field", for: "set-upload", style: { maxWidth: "16em", marginTop: "14px" } }, t("set.upload_limit"), upload, h("span", { class: "hint" }, t("set.upload_hint"))));
+  }
+
+  // ───────────────────────── red local
+  const net = h("section", { class: "card" });
+  let tokenShown = false;
+  let tokenValue = "";
+  async function renderNet() {
+    clear(net);
+    const s = S.settings || {};
+    const st = S.status || {};
+    const pending = st.lan_active != null && !!s.lan !== !!st.lan_active;
+    const lanCb = h("input", { type: "checkbox", id: "set-lan", checked: !!s.lan });
+    lanCb.addEventListener("change", async () => { await change({ lan: lanCb.checked }); await loadStatus().catch(() => {}); renderNet(); });
+    const body = [h("header", null, h("h2", null, t("set.network"))),
+      h("p", { class: "hint" }, t("set.network_hint")),
+      h("label", { class: "check", for: "set-lan" }, lanCb, h("span", null, t("set.lan"), h("span", { class: "hint", style: { display: "block" } }, t("set.lan_hint")))),
+      pending ? h("p", { class: "note warn" }, t(s.lan ? "set.lan_pending_on" : "set.lan_pending_off")) : null,
+      st.lan_active ? chip(t("set.lan_active"), "ok") : chip(t("set.lan_off"))];
+    if (st.lan_active || s.lan) {
+      const tokenBox = h("div", { class: "col" });
+      const showBtn = h("button", { class: "btn sm", type: "button", onClick: async () => {
+        if (tokenShown) { tokenShown = false; renderNet(); return; }
+        try { tokenValue = (await get("/api/token")).token; tokenShown = true; renderNet(); } catch (e) { toast(errText(e), "bad"); }
+      } }, tokenShown ? t("set.token_hide") : t("set.token_show"));
+      tokenBox.append(h("div", { class: "row" }, h("strong", null, t("set.token")), showBtn));
+      if (tokenShown) tokenBox.append(h("div", { class: "copyrow" }, h("pre", { class: "cmd", id: "set-token", tabindex: "0" }, tokenValue),
+        h("button", { class: "btn sm", type: "button", onClick: async () => { toast((await copyText(tokenValue)) ? t("common.copied") : t("common.copy_failed")); } }, icon("copy", "sm"), t("common.copy"))));
+      tokenBox.append(h("p", { class: "hint" }, t("set.token_hint")));
+      body.push(tokenBox);
+    }
+    net.append(...body.filter(Boolean));
+  }
+
+  // ───────────────────────── segundo plano y Claude
+  const bg = h("section", { class: "card" },
+    h("header", null, h("h2", null, t("set.background"))),
+    h("p", { class: "hint" }, t("set.background_hint")),
+    h("h3", { class: "small" }, t("set.bg_daemon")), cmd("kernel serve --daemon", t("set.bg_daemon")),
+    h("h3", { class: "small", style: { marginTop: "12px" } }, t("set.bg_service")), cmd("kernel service print --target linux", t("set.bg_service")),
+    h("p", { class: "hint", style: { marginTop: "6px" } }, t("set.bg_service_hint")),
+    h("h3", { class: "small" }, t("set.bg_stop")), cmd("kernel stop", t("set.bg_stop")));
+  const mcp = h("section", { class: "card" },
+    h("header", null, h("h2", null, t("set.mcp"))),
+    h("p", { class: "hint" }, t("set.mcp_hint")),
+    h("h3", { class: "small" }, t("set.mcp_cmd")), cmd("claude mcp add kernel -- kernel mcp", t("set.mcp_cmd")),
+    h("h3", { class: "small", style: { marginTop: "12px" } }, t("set.mcp_json")), cmd('{\n  "mcpServers": {\n    "kernel": { "command": "kernel", "args": ["mcp"] }\n  }\n}', t("set.mcp_json")),
+    h("p", { class: "hint", style: { marginTop: "6px" } }, t("set.mcp_safe")));
+
+  // ───────────────────────── diagnóstico
+  const diag = h("section", { class: "card" });
+  function renderDiag() {
+    clear(diag);
+    diag.append(h("header", null, h("h2", null, t("set.diag"))));
+    const d = S.doctor;
+    if (!d) { diag.append(h("p", { class: "hint" }, t("set.diag_loading"))); return; }
+    const hw = d.hardware || {};
+    const cpu = hw.cpu || {};
+    const mem = hw.memory || {};
+    const gpu = hw.gpu || {};
+    const on = (ok, text) => h("li", null, icon(ok ? "check" : "x", "sm"), h("span", { class: ok ? "ok" : "off" }, text), h("span", { class: "sr-only" }, ok ? t("set.available") : t("set.missing")));
+    diag.append(
+      h("dl", { class: "kv" },
+        h("dt", null, t("set.d_version")), h("dd", null, `Kernel ${d.kernel} · ${t("set.d_data")} v${d.workspace?.schema_version ?? "—"}`),
+        h("dt", null, t("set.d_system")), h("dd", null, `${d.platform || "—"} · Python ${d.python}`),
+        h("dt", null, t("set.d_cpu")), h("dd", null, `${cpu.logical_cores ?? "—"} ${t("set.d_cores")} · ${mem.total_gb ?? "—"} GB RAM`),
+        h("dt", null, t("set.d_gpu")), h("dd", null, gpu.torch_cuda || gpu.nvidia_smi ? t("set.d_gpu_yes") : t("set.d_gpu_no")),
+        h("dt", null, t("set.d_tier")), h("dd", null, t("tier." + (hw.tier || "inference"))),
+        h("dt", null, t("set.d_home")), h("dd", null, h("code", null, d.workspace?.home || "—")),
+        h("dt", null, t("set.d_disk")), h("dd", null, d.workspace?.disk_free_gb != null ? `${d.workspace.disk_free_gb} GB` : "—")),
+      h("h3", { class: "small", style: { marginTop: "14px" } }, t("set.d_caps")),
+      h("ul", { class: "tools" }, ...CAPS.map(([k, key]) => on(!!d.capabilities?.[k], t(key)))),
+      h("h3", { class: "small", style: { marginTop: "14px" } }, t("set.d_modules")),
+      h("ul", { class: "tools" }, ...MODULES.map((m) => on(!!d.modules?.[m], m)), ...Object.entries(d.tools || {}).map(([k, v]) => on(!!v, k)), on(!!d.godot, "godot")),
+      h("p", { class: "hint", style: { marginTop: "10px" } }, t("set.d_optional")),
+      hw.notes?.length ? h("div", { class: "note" }, h("ul", null, ...hw.notes.map((n) => h("li", null, n)))) : null);
+  }
+
+  // ───────────────────────── datos y cierre
+  const data = h("section", { class: "card" },
+    h("header", null, h("h2", null, t("set.data"))),
+    h("p", { class: "hint" }, t("set.data_hint")),
+    h("h3", { class: "small" }, t("set.backup")), cmd("kernel backup", t("set.backup")),
+    h("h3", { class: "small", style: { marginTop: "12px" } }, t("set.update")), cmd("kernel update --pull", t("set.update")),
+    h("p", { class: "hint", style: { marginTop: "6px" } }, t("set.update_hint")));
+  const quit = h("section", { class: "card danger-zone" },
+    h("header", null, h("h2", null, t("set.quit"))),
+    h("p", { class: "hint" }, t("set.quit_hint")),
+    h("button", { class: "btn danger", type: "button", onClick: async () => {
+      if (!(await confirmDialog({ title: t("set.quit_title"), body: t("set.quit_body"), confirm: t("set.quit_do"), danger: true }))) return;
+      try { await post("/api/shutdown"); toast(t("set.quit_done"), "ok"); } catch (e) { toast(errText(e), "bad"); }
+    } }, icon("power"), t("set.quit_do")));
+
+  root.append(
+    h("div", { class: "page-head" }, h("div", null, h("h1", null, t("nav.settings")), h("p", null, t("set.lead")))),
+    h("div", { class: "stack narrow" }, general, net, bg, mcp, diag, data, quit));
+
+  renderGeneral();
+  renderNet();
+  renderDiag();
+  (async () => {
+    try {
+      await Promise.all([loadSettings(), loadStatus()]);
+      renderGeneral();
+      renderNet();
+      await loadDoctor();
+      renderDiag();
+    } catch (e) { toast(errText(e), "bad"); }
+  })();
+  return { unmount() { cleanup.forEach((f) => f()); } };
+}

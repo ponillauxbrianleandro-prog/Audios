@@ -1,0 +1,19 @@
+{
+  "name": "Kernel",
+  "short_name": "Kernel",
+  "description": "IA local que aprende estilos de arte y los recrea con pinceles, píxeles y 3D. / Local AI that learns art styles and recreates them with brushes, pixels and 3D.",
+  "id": "/",
+  "start_url": "/#/produce",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f1ea",
+  "theme_color": "#b83a09",
+  "lang": "es",
+  "icons": [
+    { "src": "/ui/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/ui/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ui/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/ui/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

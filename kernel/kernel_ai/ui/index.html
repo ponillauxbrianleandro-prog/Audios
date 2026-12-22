@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kernel</title>
+<meta name="description" content="Kernel: IA local que aprende estilos de arte y los recrea con pinceles, píxeles y 3D.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131418" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/ui/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/ui/icons/icon-192.png">
+<link rel="stylesheet" href="/ui/css/app.css">
+<script type="module" src="/ui/js/app.js"></script>
+</head>
+<body>
+<noscript><p class="noscript">Kernel necesita JavaScript para mostrar la interfaz. / Kernel needs JavaScript to show its interface.</p></noscript>
+<a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
+
+<div class="shell" id="shell" hidden>
+  <header class="topbar">
+    <a class="brand" href="#/produce" aria-label="Kernel">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="currentColor"/><path d="M8.5 5.5v13M17 5.5l-7.5 6.5 7.5 6.5" fill="none" stroke="var(--accent-ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="brand-name">Kernel</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Secciones"></nav>
+    <div class="topbar-end">
+      <button class="jobs-btn" id="jobs-btn" type="button" aria-haspopup="dialog" aria-controls="tray" aria-expanded="false">
+        <span class="jobs-dot" id="jobs-dot" aria-hidden="true"></span>
+        <span id="jobs-label" data-i18n="tray.title">Trabajos</span>
+        <span class="jobs-count" id="jobs-count" hidden>0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <aside class="tray" id="tray" role="dialog" aria-label="Trabajos" hidden>
+    <div class="tray-head">
+      <strong data-i18n="tray.title">Trabajos</strong>
+      <button class="icon-btn" id="tray-close" type="button" data-i18n-aria="common.close" aria-label="Cerrar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <ul class="tray-list" id="tray-list"></ul>
+    <p class="muted tray-empty" id="tray-empty" data-i18n="tray.empty">No hay trabajos todavía.</p>
+  </aside>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<section class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <h1 data-i18n="gate.title">Kernel pide una clave</h1>
+    <p data-i18n="gate.body">Está abierta a la red local. Pegá la clave que muestra la computadora donde corre (Ajustes → Red local, o <code>kernel token</code>).</p>
+    <form id="gate-form" autocomplete="off">
+      <label for="gate-token" data-i18n="gate.label">Clave</label>
+      <input id="gate-token" name="token" type="password" required autocapitalize="off" spellcheck="false">
+      <button class="btn primary" type="submit" data-i18n="gate.enter">Entrar</button>
+    </form>
+  </div>
+</section>
+
+<section class="gate" id="offline" hidden>
+  <div class="gate-card">
+    <h1 data-i18n="offline.title">Kernel no está respondiendo</h1>
+    <p data-i18n="offline.body">La aplicación no está corriendo en esta máquina. Abrila de nuevo (en una terminal: <code>kernel serve</code>) y recargá esta página.</p>
+    <button class="btn primary" id="offline-retry" type="button" data-i18n="offline.retry">Reintentar</button>
+  </div>
+</section>
+</body>
+</html>
