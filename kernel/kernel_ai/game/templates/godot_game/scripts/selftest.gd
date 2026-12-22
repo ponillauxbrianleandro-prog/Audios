@@ -25,7 +25,7 @@ func _play(i: int, policy: String, max_t: float) -> Dictionary:
 
 
 func _slim(r: Dictionary) -> Dictionary:
-	var keys := ["level", "won", "reason", "hits", "hearts", "motes", "motes_total", "gems", "gems_total", "stomps", "stars", "score", "t", "x"]
+	var keys := ["level", "won", "reason", "hits", "hearts", "motes", "motes_total", "gems", "gems_total", "stomps", "stars", "score", "t", "x", "stuck", "skips"]
 	var o := {}
 	for k in keys:
 		if r.has(k):
@@ -52,10 +52,16 @@ func _run() -> void:
 			all_ok = false
 	# controles negativos sobre el primer nivel
 	var first: int = which[0]
-	var idle: Dictionary = await _play(first, "idle", 8.0)
-	var nj: Dictionary = await _play(first, "no_jump", float(Game.read_json("res://data/level_%d.json" % first).get("time_limit", 120)))
-	report["controls"] = {"idle": _slim(idle), "no_jump": _slim(nj)}
-	var controls_ok: bool = (not idle.won) and (not nj.won)
+	var controls_ok := true
+	if str(Game.cfg.get("mode", "platformer2d")) == "explore3d":
+		var c3: Dictionary = await _controls3d(first)
+		report["controls"] = c3["report"]
+		controls_ok = bool(c3["ok"])
+	else:
+		var idle: Dictionary = await _play(first, "idle", 8.0)
+		var nj: Dictionary = await _play(first, "no_jump", float(Game.read_json("res://data/level_%d.json" % first).get("time_limit", 120)))
+		report["controls"] = {"idle": _slim(idle), "no_jump": _slim(nj)}
+		controls_ok = (not idle.won) and (not nj.won)
 	# interfaz
 	report["ui"] = await _ui_smoke()
 	# táctil
@@ -66,6 +72,69 @@ func _run() -> void:
 		"controls_ok": controls_ok, "ui_ok": ui_ok}
 	print("KGAME_SELFTEST ", JSON.stringify(report))
 	get_tree().quit(0 if report["ok"] else 1)
+
+
+func _controls3d(first: int) -> Dictionary:
+	## Controles negativos del 3D (cada uno tiene que fallar, o la prueba no prueba nada) y dos comprobaciones guionadas de las reglas.
+	var rep := {}
+	var ok := true
+	var limit := float(Game.read_json("res://data/level_%d.json" % first).get("time_limit", 300))
+	var idle: Dictionary = await _play(first, "idle", 10.0)
+	rep["idle"] = _slim(idle)
+	rep["idle"]["expect"] = "no gana y no recibe golpes"
+	ok = ok and (not idle.won) and int(idle.hits) == 0
+	var straight: Dictionary = await _play(first, "straight", 60.0)
+	rep["straight"] = _slim(straight)
+	rep["straight"]["expect"] = "no gana (ignora la ruta y el agua)"
+	ok = ok and not straight.won
+	var chase: Dictionary = await _play(first, "chase", 60.0)
+	rep["chase"] = _slim(chase)
+	rep["chase"]["expect"] = "recibe golpes (el daño funciona)"
+	ok = ok and int(chase.hits) >= 1
+	var nj: Dictionary = await _play(first, "no_jump", limit)
+	rep["no_jump"] = _slim(nj)
+	rep["no_jump"]["expect"] = "no toma ningún cristal (cuelgan fuera del alcance de quien no salta)"
+	ok = ok and int(nj.gems) == 0
+	var gate: Dictionary = await _gate_test(first)
+	rep["gate"] = gate
+	ok = ok and bool(gate["ok"])
+	var stomp: Dictionary = await _stomp_test(first)
+	rep["stomp"] = stomp
+	ok = ok and bool(stomp["ok"])
+	return {"report": rep, "ok": ok}
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().physics_frame
+
+
+func _gate_test(i: int) -> Dictionary:
+	## La baliza no deja ganar sin los orbes necesarios (aunque se esté parado encima) y sí cuando están.
+	var lv: Node = main.start_level(i, "idle", false)
+	await _frames(5)
+	lv.player.global_position = Vector3(lv.beacon_pos.x, lv.beacon_pos.y + 0.3, lv.beacon_pos.z)
+	lv.player.velocity = Vector3.ZERO
+	await _frames(150)
+	var locked: bool = lv.state == "play" and not lv.beacon_open
+	lv.motes = lv.need_count
+	await _frames(90)
+	var opened: bool = lv.beacon_open and lv.state == "won"
+	return {"ok": locked and opened, "locked_without_orbs": locked, "wins_with_orbs": opened, "need": lv.need_count}
+
+
+func _stomp_test(i: int) -> Dictionary:
+	## Caer sobre una babosa la derrota sin hacer daño; tocarla de costado sí lo hace (eso lo cubre el control "chase").
+	var lv: Node = main.start_level(i, "idle", false)
+	await _frames(30)
+	var e: Dictionary = lv.enemies[0]
+	var p: Vector2 = lv.enemy_xz(e.d, lv.t + 0.42)
+	lv.player.global_position = Vector3(p.x, lv.ground(p.x, p.y) + 3.2, p.y)
+	lv.player.velocity = Vector3.ZERO
+	var t0: float = lv.t
+	while lv.t < t0 + 2.0 and lv.stomps == 0 and lv.state == "play":
+		await get_tree().physics_frame
+	return {"ok": lv.stomps == 1 and lv.hits == 0, "stomps": lv.stomps, "hits": lv.hits}
 
 
 func _ui_smoke() -> Dictionary:

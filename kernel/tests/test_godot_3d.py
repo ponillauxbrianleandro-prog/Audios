@@ -1,0 +1,299 @@
+"""Juego 3D y híbrido para Godot generado por Kernel: la isla (world3d), sus comprobaciones geométricas y el proyecto.
+Lo rápido corre siempre; construir el arte y verificar con el motor real es lento (`-m slow`) y se salta si no hay Godot."""
+import copy
+import hashlib
+import json
+import math
+import re
+import shutil
+
+import numpy as np
+import pytest
+
+from kernel_ai.game import art, godot, godot_project, godot3d, world3d
+from kernel_ai.game.spec import GameSpec
+
+PALETTE = ["#e0a85a", "#3b2f55", "#f6ecd0", "#7ab8a0", "#c0553a"]
+GODOT = godot.find()
+
+
+# ───────────────────────────────────────────────────────────── la isla
+@pytest.mark.parametrize("index", range(4))
+def test_isla_determinista_y_distinta_por_semilla(index):
+    a, b = world3d.build_level(7, index), world3d.build_level(7, index)
+    assert json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
+    assert json.dumps(a, sort_keys=True) != json.dumps(world3d.build_level(8, index), sort_keys=True)
+    assert a["index"] == index + 1
+    assert len(a["heights"]) == a["res"] ** 2
+
+
+@pytest.mark.parametrize("seed", range(1, 7))
+def test_todas_las_islas_pasan_la_comprobacion_geometrica(seed):
+    for i in range(4):
+        lvl = world3d.build_level(seed, i)
+        assert world3d.check(lvl) == [], (seed, i + 1)
+        spec = world3d.DIFFICULTY3D[i]
+        st = lvl["stats"]
+        assert st["gems"] >= min(2, spec["gems"]) and st["motes"] >= 0.9 * spec["motes"], (seed, i + 1, st)
+        assert lvl["goal"]["need"] == world3d.GOAL_NEED and math.ceil(lvl["goal"]["need"] * st["motes"]) < st["motes"], "la baliza pide una fracción de las motas, no todas"
+        assert [c["ri"] for c in lvl["checkpoints"]] == sorted(c["ri"] for c in lvl["checkpoints"])
+
+
+def test_la_dificultad_sube_con_cada_zona():
+    medias = {k: [] for k in ("motes", "slimes", "route_m", "extent")}
+    for i in range(4):
+        sts = [world3d.build_level(s, i)["stats"] for s in range(1, 5)]
+        for k in medias:
+            medias[k].append(float(np.mean([s[k] for s in sts])))
+    for k, v in medias.items():
+        assert v == sorted(v) and len(set(v)) == 4, (k, v)
+
+
+def _water_point(lvl):
+    h = world3d.heights_of(lvl)
+    j, i = np.unravel_index(int(np.argmin(h)), h.shape)                               # el punto más profundo del mapa
+    assert h[j, i] < -0.3, "el mapa de prueba no tiene agua"
+    return world3d.pos_of(lvl["res"], int(i), int(j))
+
+
+def test_las_comprobaciones_geometricas_pueden_fallar():
+    """Controles negativos: cada alteración concreta de un nivel sano tiene que producir EL error que le corresponde."""
+    base = world3d.build_level(3, 1)
+    assert world3d.check(base) == []
+    wx, wz = _water_point(base)
+
+    def falla(mutar, buscado):
+        lvl = copy.deepcopy(base)
+        mutar(lvl)
+        errs = world3d.check(lvl)
+        assert any(buscado in e for e in errs), (buscado, errs)
+
+    def mota_en_el_agua(lvl):
+        lvl["motes"][0] = [wx, wz]
+
+    def arbol_en_la_ruta(lvl):
+        a, b = lvl["route"][len(lvl["route"]) // 3], lvl["route"][len(lvl["route"]) // 3 + 1]
+        lvl["trees"].append({"x": (a[0] + b[0]) / 2, "z": (a[1] + b[1]) / 2, "r": 2.0, "h": 6.0, "kind": "pine", "y": 1.0, "trunk": 0.6})
+
+    def ruta_por_el_agua(lvl):
+        lvl["route"].insert(len(lvl["route"]) // 2, [wx, wz])
+
+    def baliza_movida(lvl):
+        lvl["goal"]["x"] += 6.0
+
+    def ruta_pasa_por_la_baliza(lvl):                                                  # la baliza queda a mitad de camino y la ruta sigue y vuelve sobre sus pasos (sin chocar con nada)
+        r = lvl["route"]
+        m = len(r) // 2
+        lvl["route"] = r + [list(p) for p in reversed(r[m:-1])]
+        lvl["goal"]["x"], lvl["goal"]["z"] = r[m][0], r[m][1]
+
+    def cristal_en_la_cuesta(lvl):
+        h = world3d.heights_of(lvl)
+        res = lvl["res"]
+        peor = max(((world3d._flat(h, *world3d.pos_of(res, i, j), 1.5), i, j) for j in range(4, res - 4, 2) for i in range(4, res - 4, 2)
+                    if h[j, i] > 0.6))
+        assert peor[0] > 0.5, "el mapa de prueba no tiene una cuesta lo bastante irregular"
+        lvl["gems"][0] = list(world3d.pos_of(res, peor[1], peor[2]))
+
+    def checkpoint_con_indice_roto(lvl):
+        lvl["checkpoints"][1]["ri"] = int(lvl["checkpoints"][1]["ri"]) + 3
+
+    def babosa_en_el_agua(lvl):
+        lvl["enemies"][0]["cx"], lvl["enemies"][0]["cz"] = wx, wz
+
+    def poco_tiempo(lvl):
+        lvl["time_limit"] = 5
+
+    def mota_lejos_de_la_ruta(lvl):                                                    # en tierra firme y sin obstáculos, pero a más de 3 m de cualquier tramo de la ruta
+        h = world3d.heights_of(lvl)
+        res = lvl["res"]
+        ruta = np.asarray(world3d.polyline([(q[0], q[1]) for q in lvl["route"]], 0.5))
+        obst = [(t["x"], t["z"], t["trunk"]) for t in lvl["trees"]] + [(o["x"], o["z"], o["r"] * 0.9) for o in lvl["rocks"]]
+        for j in range(3, res - 3):
+            for i in range(3, res - 3):
+                x, z = world3d.pos_of(res, i, j)
+                if h[j, i] > 1.0 and float(np.min(np.hypot(ruta[:, 0] - x, ruta[:, 1] - z))) > 3.0 and all(math.hypot(x - ox, z - oz) > r + 1.0 for ox, oz, r in obst):
+                    lvl["motes"][0] = [x, z]
+                    return
+        raise AssertionError("no encontré un punto seco lejos de la ruta")
+
+    falla(mota_en_el_agua, "motes[0] en el agua")
+    falla(arbol_en_la_ruta, "obstáculo")
+    falla(ruta_por_el_agua, "agua")
+    falla(baliza_movida, "no termina en la baliza")
+    falla(ruta_pasa_por_la_baliza, "baliza antes del final")
+    falla(cristal_en_la_cuesta, "gems[0]: el suelo varía")
+    falla(checkpoint_con_indice_roto, "checkpoints[1]")
+    falla(babosa_en_el_agua, "babosa")
+    falla(poco_tiempo, "tiempo")
+    falla(mota_lejos_de_la_ruta, "motes[0] queda a más de")
+
+
+def test_altura_exacta_en_los_vertices_y_en_cada_triangulo():
+    """La malla, el colisionador, la ruta y las colecciones usan la misma fórmula: dos triángulos por celda con la diagonal (i+1,j)–(i,j+1)."""
+    lvl = world3d.build_level(5, 2)
+    h = world3d.heights_of(lvl)
+    res, cell = lvl["res"], lvl["cell"]
+    rng = np.random.default_rng(1)
+    celdas_curvas = 0
+    for _ in range(60):
+        i, j = int(rng.integers(0, res - 1)), int(rng.integers(0, res - 1))
+        x0, z0 = world3d.pos_of(res, i, j)
+        for di, dj in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            assert world3d.height_at(h, x0 + di * cell, z0 + dj * cell) == pytest.approx(h[j + dj, i + di], abs=1e-9)
+        c1 = world3d.height_at(h, x0 + cell / 3, z0 + cell / 3)                         # baricentro del triángulo (i,j),(i+1,j),(i,j+1)
+        assert c1 == pytest.approx((h[j, i] + h[j, i + 1] + h[j + 1, i]) / 3, abs=1e-9)
+        c2 = world3d.height_at(h, x0 + 2 * cell / 3, z0 + 2 * cell / 3)                 # baricentro del triángulo (i+1,j+1),(i,j+1),(i+1,j)
+        assert c2 == pytest.approx((h[j + 1, i + 1] + h[j + 1, i] + h[j, i + 1]) / 3, abs=1e-9)
+        if abs((h[j, i] + h[j + 1, i + 1]) - (h[j, i + 1] + h[j + 1, i])) > 0.05:     # control negativo: con la otra diagonal el resultado sería distinto
+            celdas_curvas += 1
+            otra = h[j, i] + (h[j + 1, i + 1] - h[j, i]) / 3                         # con la diagonal (i,j)–(i+1,j+1) ese punto cae sobre la propia diagonal
+            assert abs(c1 - otra) > 1e-3
+    assert celdas_curvas > 3, "el relieve de prueba es demasiado plano para distinguir las dos diagonales"
+    half = world3d.half_extent(res)
+    assert world3d.height_at(h, -1e6, -1e6) == pytest.approx(h[0, 0]) and world3d.height_at(h, 1e6, 1e6) == pytest.approx(h[-1, -1], abs=0.05)
+    assert abs(half - (res - 1) * cell / 2) < 1e-9
+
+
+def test_las_babosas_recorren_un_circulo_y_son_periodicas():
+    lvl = world3d.build_level(2, 3)
+    assert lvl["enemies"], "el nivel 4 tiene babosas"
+    for e in lvl["enemies"]:
+        T = 2 * math.pi / abs(e["w"])
+        for t in (0.0, 1.7, 9.3, 41.0):
+            x, z = world3d.enemy_pos(e, t)
+            assert math.hypot(x - e["cx"], z - e["cz"]) == pytest.approx(e["r"], abs=1e-9)
+            assert world3d.enemy_pos(e, t + T) == pytest.approx((x, z), abs=1e-6)
+    e = lvl["enemies"][0]                                                              # control negativo: no es una posición fija ni un período equivocado
+    p0, p1 = world3d.enemy_pos(e, 0.0), world3d.enemy_pos(e, 0.31 * 2 * math.pi / abs(e["w"]))
+    assert math.hypot(p0[0] - p1[0], p0[1] - p1[1]) > 0.3 * e["r"]
+
+
+def test_el_oraculo_de_pruebas_incluye_bordes_y_un_punto_fuera_del_mapa():
+    lvls = [world3d.build_level(7, i) for i in range(4)]
+    g = godot3d.golden(lvls)
+    assert len(g["enemy_pos3"]) >= 8 and len(g["height_at"]) >= 30
+    half = world3d.half_extent(lvls[0]["res"])
+    assert any(abs(p["x"]) >= half - 1e-6 or abs(p["z"]) >= half - 1e-6 for p in g["height_at"] if p["level"] == 1), "falta un punto en el borde"
+    assert any(abs(p["x"]) > half or abs(p["z"]) > half for p in g["height_at"]), "falta un punto fuera del mapa (la altura se recorta al borde)"
+
+
+# ───────────────────────────────────────────────────────────── proyecto completo (lento)
+@pytest.fixture(scope="module")
+def proyecto3d(tmp_path_factory):
+    out = tmp_path_factory.mktemp("godot3d") / "juego"
+    spec = GameSpec(name="Jardín de Luz", seed=7, palette=PALETTE, style_name="prueba")
+    cap = art.default_capsule(PALETTE, mode="cel", name="prueba")
+    rep = godot_project.export_project(spec, cap, out, mode="explore3d", dimension="3d", quick=True)
+    return out, rep
+
+
+@pytest.mark.slow
+def test_proyecto_3d_esta_completo_y_sus_huellas_coinciden(proyecto3d):
+    out, rep = proyecto3d
+    for rel in ("project.godot", "export_presets.cfg", "icon.png", "README.md", "DESIGN.md", "kernel_game.json", "data/game.json", "data/strings.json", "data/art.json",
+                "tests/golden.json", "audio/music.wav", "scripts/game.gd", "scripts/p3d/level.gd", "scripts/p3d/terrain3d.gd", "scripts/p3d/bot.gd", "shaders/toon.gdshader",
+                "shaders/terrain.gdshader", "shaders/water.gdshader", "main.tscn"):
+        assert (out / rel).is_file(), rel
+    assert not (out / "scripts" / "p2d").exists(), "el proyecto 3D no arrastra el juego 2D"
+    assert all((out / "data" / f"level_{i}.json").is_file() for i in range(1, 5))
+    cfg = json.loads((out / "data" / "game.json").read_text(encoding="utf-8"))
+    assert cfg["mode"] == "explore3d" and cfg["dimension"] == "3d" and cfg["phys"] == world3d.PHYS
+    assert set(cfg["controls"]) == set(godot3d.CONTROLS)
+    gold = json.loads((out / "tests" / "golden.json").read_text(encoding="utf-8"))
+    assert gold["enemy_pos3"] and gold["height_at"]
+    man = json.loads((out / "kernel_game.json").read_text(encoding="utf-8"))
+    for rel, meta in man["files"].items():
+        data = (out / rel).read_bytes()
+        assert len(data) == meta["bytes"] and hashlib.sha256(data).hexdigest() == meta["sha256"], rel
+    assert rep["levels"] == 4 and rep["mode"] == "explore3d" and rep["dimension"] == "3d"
+    assert all(not s["geometry_errors"] for s in rep["sim"])
+    assert not list(out.rglob("*.exe")) and not list(out.rglob("*.so")), "sin binarios"
+    pg = (out / "project.godot").read_text(encoding="utf-8")
+    assert 'PackedStringArray("4.8", "GL Compatibility")' in pg and 'physics_engine="Jolt Physics"' in pg and "mipmaps/generate" in pg
+    pres = (out / "export_presets.cfg").read_text(encoding="utf-8")
+    assert "keystore" not in pres.lower() or 'keystore/release=""' in pres, "nunca se incluyen claves de firma"
+
+
+@pytest.mark.slow
+def test_dimension_invalida_no_deja_nada_escrito(tmp_path):
+    spec = GameSpec(name="X", palette=PALETTE)
+    with pytest.raises(ValueError, match="dimension"):
+        godot_project.export_project(spec, None, tmp_path / "a", mode="explore3d", dimension="holograma")
+    with pytest.raises(ValueError, match="dimension"):
+        godot3d.export_project(spec, None, tmp_path / "b", dimension="2d")
+    assert not (tmp_path / "a").exists() and not (tmp_path / "b").exists()
+
+
+@pytest.mark.slow
+def test_no_pisa_una_carpeta_con_contenido_3d(proyecto3d):
+    out, _ = proyecto3d
+    with pytest.raises(FileExistsError):
+        godot3d.export_project(GameSpec(palette=PALETTE), None, out, quick=True)
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not GODOT, reason="no hay Godot en esta máquina (engine/bootstrap.sh lo instala)")
+def test_godot_importa_prueba_y_el_robot_gana_el_3d_con_la_fisica_real(proyecto3d):
+    out, _ = proyecto3d
+    rep = godot_project.verify(out, selftest=True, timeout=900)
+    pasos = {k: v["status"] for k, v in rep["steps"].items()}
+    assert pasos == {"import": "pasó", "unittest": "pasó", "selftest": "pasó"}, rep
+    st = rep["steps"]["selftest"]["report"]
+    assert st["mode"] == "explore3d"
+    assert st["summary"]["levels_won"] == st["summary"]["levels"] == 4
+    assert st["summary"]["controls_ok"] and st["summary"]["ui_ok"] and st["touch"]["ok"] and st["touch"]["miss_activates_nothing"]
+    for lv in st["levels"]:                                                            # el bot recoge todo y no necesita ayuda para salir de los atascos
+        assert lv["won"] and lv["gems"] == lv["gems_total"] and lv["hits"] == 0, lv
+        assert lv["motes"] >= 0.9 * lv["motes_total"], lv
+    c = st["controls"]
+    assert not c["idle"]["won"] and c["idle"]["hits"] == 0                              # sin tocar nada no se gana ni se recibe daño
+    assert not c["straight"]["won"]                                                    # ignorar la ruta y el agua no lleva a la meta
+    assert c["chase"]["hits"] >= 1                                                     # las babosas sí hacen daño
+    assert c["no_jump"]["gems"] == 0                                                   # sin saltar no se alcanza ningún cristal
+    assert c["gate"]["ok"] and c["gate"]["locked_without_orbs"] and c["gate"]["wins_with_orbs"]
+    assert c["stomp"]["ok"] and c["stomp"]["stomps"] == 1 and c["stomp"]["hits"] == 0
+    assert rep["steps"]["unittest"]["report"]["n"] >= 20
+
+
+def _godot_run(copia, args, timeout=300):
+    env = godot_project._engine_env()
+    return godot_project._run([GODOT, "--headless", "--path", str(copia), *args], copia, timeout, env)
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not GODOT, reason="no hay Godot en esta máquina")
+@pytest.mark.parametrize("que", ["enemy_pos3", "height_at"])
+def test_las_pruebas_unitarias_3d_de_godot_pueden_fallar(proyecto3d, tmp_path, que):
+    """Control negativo con el motor real: se altera un valor de referencia del oráculo y la prueba unitaria tiene que fallar."""
+    out, _ = proyecto3d
+    copia = tmp_path / "roto"
+    shutil.copytree(out, copia, ignore=shutil.ignore_patterns(".godot"))
+    g = json.loads((copia / "tests" / "golden.json").read_text(encoding="utf-8"))
+    campo = "y" if que == "height_at" else "x"
+    g[que][0][campo] += 0.37
+    (copia / "tests" / "golden.json").write_text(json.dumps(g), encoding="utf-8")
+    _godot_run(copia, ["--import"], 600)
+    r = _godot_run(copia, ["--", "--unittest"], 300)
+    m = re.search(r"KGAME_UNITTEST (\{.*\})", r["out"])
+    assert m, r["out"][-400:]
+    rep = json.loads(m.group(1))
+    assert rep["ok"] is False and rep["failed"], rep
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not GODOT, reason="no hay Godot en esta máquina")
+def test_el_autotest_3d_falla_si_el_juego_se_rompe(proyecto3d, tmp_path):
+    """Control negativo del autotest: un personaje que casi no salta no alcanza los cristales ni los saltos de la ruta, y la prueba debe decirlo."""
+    out, _ = proyecto3d
+    copia = tmp_path / "sin_salto"
+    shutil.copytree(out, copia, ignore=shutil.ignore_patterns(".godot"))
+    cfg = json.loads((copia / "data" / "game.json").read_text(encoding="utf-8"))
+    cfg["phys"]["jump_v"] = 1.0
+    (copia / "data" / "game.json").write_text(json.dumps(cfg), encoding="utf-8")
+    _godot_run(copia, ["--import"], 600)
+    r = _godot_run(copia, ["--fixed-fps", "60", "--", "--selftest", "--levels=1"], 580)
+    m = re.search(r"KGAME_SELFTEST (\{.*\})", r["out"])
+    assert m, r["out"][-400:]
+    rep = json.loads(m.group(1))
+    assert rep["ok"] is False and rep["summary"]["levels_won"] < rep["summary"]["levels"], rep["summary"]

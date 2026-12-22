@@ -21,6 +21,14 @@ func _ready() -> void:
 
 
 func _scene() -> void:
+	if Game.cfg.get("mode", "platformer2d") == "explore3d":
+		add_child(load("res://scripts/p3d/backdrop.gd").new())
+	else:
+		_scene2d()
+	_vignette()
+
+
+func _scene2d() -> void:
 	var sky_info: Dictionary = Game.art.get("layers", {}).get("sky", {})
 	var sky_cl := CanvasLayer.new()
 	sky_cl.layer = -30
@@ -57,6 +65,9 @@ func _scene() -> void:
 		hero.z_index = 3
 		add_child(hero)
 		hero.play("run")
+
+
+func _vignette() -> void:
 	var vignette := CanvasLayer.new()                  # velo oscuro a la izquierda: el texto se lee sobre cualquier estilo
 	vignette.layer = 4
 	add_child(vignette)
@@ -82,6 +93,8 @@ func _scene() -> void:
 
 func _process(delta: float) -> void:
 	t += delta
+	if cam == null:
+		return
 	cam.position.x = 640.0 + fmod(t * 70.0, 20000.0)
 	if hero != null:
 		hero.position = Vector2(cam.position.x + 330.0, GROUND_Y)

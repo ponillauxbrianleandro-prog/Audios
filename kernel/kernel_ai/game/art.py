@@ -328,6 +328,38 @@ def _tile_elements(kind: str, seed: int, pal: dict) -> list[tuple]:
             for dx in (-1, 0, 1):
                 el.append((f"nail{i}_{dx}", {"type": "circle", "c": (x + dx, 0.54), "r": 0.022}, "metal", 2, 0.02, 0.6, 1.0))
         el.append(("seam", {"type": "rbox", "c": (0.5, 0.62), "size": (1.0, 0.012), "round": 0.0}, "dark", 1, 0.0, 0.0, 0.4))
+    elif kind == "meadow":                     # pradera: pasto con matas y manchas más claras, periódica en x e y (suelo del modo híbrido)
+        el.append(("fill", {"type": "rbox", "c": (0.5, 0.5), "size": (1.0, 1.0), "round": 0.0}, "grass", -5, 0.0, 0.0, 1.0))
+        wrap = ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1), (-1, 1), (1, -1))
+        for i in range(7):
+            x, y, rr = float(r.random()), float(r.random()), float(0.09 + 0.07 * r.random())
+            for dx, dy in wrap:
+                if -rr * 1.5 < x + dx < 1 + rr * 1.5 and -rr * 1.5 < y + dy < 1 + rr * 1.5:
+                    el.append((f"patch{i}_{dx}{dy}", {"type": "ellipse", "c": (x + dx, y + dy), "r": (rr * 1.4, rr)}, "leaf" if i % 2 else "leaf_dark", -3, 0.0, 0.0, 0.32))
+        for i in range(34):
+            x, y, hh = float(r.random()), float(r.random()), float(0.05 + 0.05 * r.random())
+            for dx, dy in wrap:
+                if -0.08 < x + dx < 1.08 and -0.02 < y + dy < 1.12:
+                    el.append((f"blade{i}_{dx}{dy}", {"type": "poly", "pts": [(x + dx - 0.028, y + dy), (x + dx + 0.028, y + dy), (x + dx + 0.012 * float(r.normal()), y + dy - hh)], "round": 0.008},
+                               "leaf" if i % 3 else "leaf_dark", 1 + i % 3, 0.015, 0.8, 0.9))
+        for i in range(5):
+            x, y = float(r.random()), float(r.random())
+            for dx, dy in wrap:
+                if -0.05 < x + dx < 1.05 and -0.05 < y + dy < 1.05:
+                    el.append((f"flower{i}_{dx}{dy}", {"type": "circle", "c": (x + dx, y + dy), "r": 0.018}, "gold" if i % 2 else "white", 5, 0.01, 0.5, 0.95))
+    elif kind == "sand":                       # arena: relleno con ondas suaves y guijarros (el color de fondo se pasa en `over["earth"]`)
+        el.append(("fill", {"type": "rbox", "c": (0.5, 0.5), "size": (1.0, 1.0), "round": 0.0}, "earth", -5, 0.0, 0.0, 1.0))
+        wrap = ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (1, 1), (-1, 1), (1, -1))
+        for i in range(6):
+            x, y = float(r.random()), float(r.random())
+            for dx, dy in wrap:
+                if -0.3 < x + dx < 1.3 and -0.1 < y + dy < 1.1:
+                    el.append((f"ripple{i}_{dx}{dy}", {"type": "ellipse", "c": (x + dx, y + dy), "r": (0.22, 0.012)}, "dark", 0, 0.0, 0.0, 0.18))
+        for i in range(9):
+            x, y, rr = float(r.random()), float(r.random()), float(0.012 + 0.014 * r.random())
+            for dx, dy in wrap:
+                if -0.05 < x + dx < 1.05 and -0.05 < y + dy < 1.05:
+                    el.append((f"pebble{i}_{dx}{dy}", {"type": "ellipse", "c": (x + dx, y + dy), "r": (rr * 1.3, rr)}, "stone", 2, rr * 0.7, 0.6, 0.85))
     elif kind == "rock":
         el.append(("fill", {"type": "rbox", "c": (0.5, 0.5), "size": (1.0, 1.0), "round": 0.0}, "stone", -5, 0.0, 0.0, 1.0))
         for i in range(9):
@@ -476,7 +508,7 @@ def build_kit(cap: StyleCapsule | None, out_dir, *, seed: int = 7, dimension: st
     c_foe = contrast_colors(cap, env_hexes + [c_hero[0]], 1, seed + 5)[0]
     haze = _hex(np.clip(np.asarray(color.hex_to_rgb(pal_roles["sky"])) * 0.45 + 0.55, 0, 1))
     kit: dict = {"mode": cap.mode, "style": cap.name, "tile": TILE, "pixel": pxl, "sprites": {}, "tiles": {}, "layers": {}, "palette": pal_roles, "seconds": {}, "legibility": {}}
-    steps = [s for s in ("hero", "enemies", "items", "tiles", "background", "icon") if dimension != "3d" or s in ("hero", "items", "icon")]
+    steps = {"3d": ("hero", "items", "icon"), "hybrid": ("hero", "enemies", "items", "terrain", "sky", "icon")}.get(dimension, ("hero", "enemies", "items", "tiles", "background", "icon"))
     step_i = [0]
 
     def tick(msg):
@@ -572,14 +604,27 @@ def build_kit(cap: StyleCapsule | None, out_dir, *, seed: int = 7, dimension: st
             kit["tiles"][kind] = {"file": f"art/{f.name}", "w": w, "h": h, "scale": float(PS) if pxl else _scale_for(cap, w, TILE * 2), "period": w * PS if pxl else TILE * 2, "surface": surface}
         kit["seconds"]["tiles"] = round(time.time() - t0, 2)
     # ---- fondos
-    if "background" in steps:
+    if "terrain" in steps:
+        tick("Pintando el terreno…")
+        t0 = time.time()
+        T = S(256)
+        cells = 96 if pxl else (32 if not quick else 20)
+        meters = 4.0 if pxl else 5.0
+        sand_hex = _hex(np.clip(np.asarray(color.hex_to_rgb(pal_roles["earth"])) * 0.3 + np.asarray(color.hex_to_rgb(pal_roles["gold"])) * 0.3 + 0.4, 0, 1))
+        for kind, ov in (("meadow", {}), ("rock", {}), ("sand", {"earth": sand_hex})):
+            img = render_tile(kind, cap, cells=cells, px=T, seed=seed + 40, over={**pal_over, **ov})
+            f = art_dir / f"tile_{kind}.png"
+            w, h = _save(img, f)
+            kit["tiles"][kind] = {"file": f"art/{f.name}", "w": w, "h": h, "meters": meters, "scale": 1.0, "period": w}
+        kit["seconds"]["terrain"] = round(time.time() - t0, 2)
+    if "background" in steps or "sky" in steps:
         tick("Pintando el fondo…")
         t0 = time.time()
         sky_ps = 4 * PS if pxl else 1
         sky = render_sky(cap, seed=seed + 30, w=S(448) if not pxl else 1280 // sky_ps, h=S(252) if not pxl else 720 // sky_ps, top=pal_roles["sky"], bottom=haze, cells=56 if not pxl else 1280 // sky_ps)
         w, h = _save(sky, art_dir / "bg_sky.png")
         kit["layers"]["sky"] = {"file": "art/bg_sky.png", "w": w, "h": h, "scale": float(sky_ps) if pxl else _scale_for(cap, w, 1280)}
-        for kind, mist, period in (("cloud", 0.6, 1500), ("far", 0.55, 1200), ("mid", 0.28, 1000)):
+        for kind, mist, period in (("cloud", 0.6, 1500), ("far", 0.55, 1200), ("mid", 0.28, 1000))[:1 if dimension == "hybrid" else 3]:
             over = dict(pal_over)
             if kind == "cloud":
                 over["white"] = haze

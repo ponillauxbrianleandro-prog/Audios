@@ -52,6 +52,9 @@ func _scripts_compile() -> void:
 
 func _enemy_formula() -> void:
 	var gold := Game.read_json("res://tests/golden.json")
+	if gold.has("enemy_pos3"):
+		_formulas3d(gold)
+		return
 	if not gold.has("enemy_pos"):
 		return
 	var lv: Node = load("res://scripts/p2d/level.gd").new()
@@ -63,6 +66,49 @@ func _enemy_formula() -> void:
 		n += 1
 	lv.free()
 	check("enemigos_igual_que_kernel", n > 0 and worst < 0.01, "%d posiciones, error máximo %.5f px" % [n, worst])
+
+
+func _formulas3d(gold: Dictionary) -> void:
+	## Las dos fórmulas que el generador y el juego tienen que compartir: la posición de las babosas y la altura del suelo (triángulos de la malla).
+	var lv: Node = load("res://scripts/p3d/level.gd").new()
+	var worst := 0.0
+	var n := 0
+	for g in gold["enemy_pos3"]:
+		var p: Vector2 = lv.enemy_xz(g["e"], float(g["t"]))
+		worst = maxf(worst, maxf(absf(p.x - float(g["x"])), absf(p.y - float(g["z"]))))
+		n += 1
+	lv.free()
+	check("enemigos_igual_que_kernel", n > 0 and worst < 0.01, "%d posiciones, error máximo %.5f m" % [n, worst])
+	var worst_h := 0.0
+	var nh := 0
+	var cache := {}
+	for g in gold["height_at"]:
+		var li := int(g["level"])
+		if not cache.has(li):
+			var d := Game.read_json("res://data/level_%d.json" % li)
+			cache[li] = [PackedFloat32Array(d["heights"]), int(d["res"]), float(d["cell"])]
+		var c: Array = cache[li]
+		var y := Terrain3D.height_at(c[0], c[1], c[2], float(g["x"]), float(g["z"]))
+		worst_h = maxf(worst_h, absf(y - float(g["y"])))
+		nh += 1
+	check("suelo_igual_que_kernel", nh > 0 and worst_h < 0.005, "%d puntos, error máximo %.5f m" % [nh, worst_h])
+	# control negativo: con el triángulo equivocado el resultado cambia (la prueba puede fallar)
+	var swapped := 0.0
+	for g in gold["height_at"].slice(0, 60):
+		var d2 := Game.read_json("res://data/level_%d.json" % int(g["level"]))
+		var h2 := PackedFloat32Array(d2["heights"])
+		var r2 := int(d2["res"])
+		var cl := float(d2["cell"])
+		var half := float(r2 - 1) * cl / 2.0
+		var fx := (clampf(float(g["x"]), -half, half - 1e-6) + half) / cl
+		var fz := (clampf(float(g["z"]), -half, half - 1e-6) + half) / cl
+		var i0 := int(fx)
+		var j0 := int(fz)
+		var u := fx - float(i0)
+		var v := fz - float(j0)
+		var other := h2[j0 * r2 + i0] + u * (h2[j0 * r2 + i0 + 1] - h2[j0 * r2 + i0]) + v * (h2[(j0 + 1) * r2 + i0] - h2[j0 * r2 + i0])   # siempre el triángulo de arriba
+		swapped = maxf(swapped, absf(other - float(g["y"])))
+	check("suelo_prueba_puede_fallar", swapped > 0.02, "diferencia con el triángulo equivocado: %.3f m" % swapped)
 
 
 func _i18n() -> void:
@@ -110,6 +156,14 @@ func _data() -> void:
 		if lv.is_empty():
 			bad.append("nivel %d vacío" % i)
 			continue
+		if Game.cfg.get("mode", "") == "explore3d":
+			var res := int(lv["res"])
+			if lv["heights"].size() != res * res or int(lv["stats"]["motes"]) != lv["motes"].size() or lv["route"].size() < 8 or float(lv["time_limit"]) <= 0.0 \
+					or lv["enemies"].size() != int(lv["stats"]["slimes"]) or lv["checkpoints"].size() != 3:
+				bad.append("nivel %d inconsistente" % i)
+			var last: Array = lv["route"][lv["route"].size() - 1]
+			if Vector2(float(last[0]) - float(lv["goal"]["x"]), float(last[1]) - float(lv["goal"]["z"])).length() > 0.6:
+				bad.append("nivel %d: la ruta no termina en la baliza" % i)
 		if Game.cfg.get("mode", "") == "platformer2d":
 			if lv["ground"].is_empty() or float(lv["goal"]["x"]) >= float(lv["width"]) or float(lv["time_limit"]) <= 0.0 or int(lv["stats"]["motes"]) != lv["motes"].size():
 				bad.append("nivel %d inconsistente" % i)

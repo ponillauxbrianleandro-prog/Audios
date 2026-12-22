@@ -27,6 +27,8 @@ func _ready() -> void:
 	_load_save()
 	lang = str(args.get("lang", save["settings"].get("lang", ""))) if str(args.get("lang", save["settings"].get("lang", ""))) != "" else str(cfg.get("lang", "es"))
 	touch = args.has("touch") or DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+	if str(cfg.get("mode", "")) == "explore3d":                              # sombras del sol: más resolución en PC, la justa en celulares y web
+		RenderingServer.directional_shadow_atlas_set_size(2048 if (OS.has_feature("mobile") or OS.has_feature("web")) else 4096, true)
 	apply_settings()
 
 

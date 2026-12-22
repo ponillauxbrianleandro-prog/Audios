@@ -2,6 +2,7 @@ extends Node
 ## Raíz del juego: menú ⇄ nivel, interfaz, controles táctiles y los modos de línea de comandos para pruebas y capturas:
 ##   --selftest [--levels=1,2] [--touch]      el robot juega los niveles con la física real y se imprime un informe (KGAME_SELFTEST {json}); salida 0/1
 ##   --shot=RUTA.png [--level=N] [--run=S]    guarda una captura tras S segundos de juego del robot (o del menú con --menu) y sale
+##                                            (3D: --aerial=METROS para una vista desde arriba)
 ##   --panel=pause|won|lost                    (con --shot) muestra ese panel de la interfaz
 ##   --autoplay [--level=N]                   el robot juega a la vista (para grabar con Movie Maker)
 ##   --unittest                               pruebas unitarias (KGAME_UNITTEST {json}); salida 0/1
@@ -33,6 +34,8 @@ func _ready() -> void:
 	if Game.has_arg("shot"):
 		shot_path = Game.arg("shot")
 		shot_after = int(float(Game.arg("run", "1.0")) * 60.0) + 8
+		if str(Game.cfg.get("mode", "platformer2d")) == "explore3d" and shot_after > 40:
+			RenderingServer.render_loop_enabled = false            # el 3D por software es lento: mientras el robot avanza no se dibuja nada y se enciende justo antes de la captura
 	if Game.has_arg("menu") or (not Game.has_arg("level") and not Game.has_arg("autoplay")):
 		show_menu()
 		return
@@ -42,6 +45,8 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if shot_path != "":
 		frames += 1
+		if frames == shot_after - 5:
+			RenderingServer.render_loop_enabled = true
 		if frames == shot_after - 3 and hud != null and Game.has_arg("panel"):        # --panel=pause|won|lost: captura de los paneles de la interfaz
 			match Game.arg("panel"):
 				"pause":
