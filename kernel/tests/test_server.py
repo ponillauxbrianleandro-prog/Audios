@@ -776,6 +776,21 @@ def test_el_juego_de_godot_usa_el_modo_y_la_dimension_del_proyecto_y_empaqueta_s
     assert not list((api_home := __import__("kernel_ai.core.paths", fromlist=["x"]).sub("cache")).glob("godot-obra-*")), "no quedan carpetas de trabajo"
 
 
+def test_un_estilo_elegido_que_ya_no_existe_es_un_error_y_sin_estilo_se_usa_el_de_siempre(api, estilo, monkeypatch):
+    """Antes el juego salía con el estilo por defecto sin avisar. Control: un proyecto SIN estilo sigue funcionando (es el caso del estilo por defecto)."""
+    falso = FalsoGodot(monkeypatch)
+    p = _proyecto_godot(api, estilo, platform="steam", dimension="2d")
+    st, _, _ = api.req("PUT", f"/api/projects/{p['id']}", json_body={"capsule": "0123456789"})          # un id bien formado de un estilo que no existe
+    assert st == 200
+    for kind in ("godot_game", "roblox_game"):
+        done = _job(api, kind, {"project": p["id"], "verify": False})
+        assert done["status"] == "failed" and "no existe el estilo 0123456789" in done["error"] and "Elegí otro estilo" in done["error"], (kind, done)
+    assert not falso.calls, "no se pintó nada con otro estilo"
+    st, _, _ = api.req("PUT", f"/api/projects/{p['id']}", json_body={"capsule": None})
+    done = _job(api, "godot_game", {"project": p["id"], "verify": False})
+    assert done["status"] == "done" and falso.calls[-1]["cap"] is None, "sin estilo elegido se usa el de siempre"
+
+
 def test_el_trabajo_de_godot_pide_lo_que_falta_y_rechaza_lo_invalido(api, estilo, monkeypatch):
     FalsoGodot(monkeypatch)
     sin = _proyecto_godot(api, estilo, platform="steam")

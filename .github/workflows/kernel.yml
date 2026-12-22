@@ -1,0 +1,88 @@
+# Kernel: pruebas, rueda (wheel) y ejecutables empaquetados para Linux, Windows y macOS.
+# Estado de verificación: el empaquetado de Linux y la rueda se probaron a mano en la máquina de desarrollo (kernel/packaging/README.md);
+# ESTE flujo no se pudo correr desde allí (no hay GitHub Actions en esa máquina): lo valida actionlint, pero Windows y macOS solo quedan probados cuando corra por primera vez acá. Mirá su resultado antes de publicar.
+# Las acciones están fijadas por versión mayor (@v4/@v5); para una publicación seria conviene fijarlas por huella (SHA) de commit.
+name: kernel
+
+on:
+  push:
+    branches: ["claude/sweet-knuth-32qz5u", "main"]
+    paths: ["kernel/**", ".github/workflows/kernel.yml"]
+  pull_request:
+    paths: ["kernel/**", ".github/workflows/kernel.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: pruebas (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    defaults:
+      run:
+        working-directory: kernel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[server,test]"
+      # La suite diaria: sin Godot, Blender ni GPU (lo que necesita el motor se omite y lo dice). Las pruebas lentas con el motor real corren en la máquina de desarrollo.
+      - run: python -m pytest -q -m "not slow"
+
+  wheel:
+    name: rueda instalable en un entorno limpio
+    runs-on: ubuntu-24.04
+    needs: tests
+    defaults:
+      run:
+        working-directory: kernel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install ".[server]"            # el código fuente con sus dependencias: es contra lo que se compara la rueda
+      - name: armar la rueda, instalarla en un entorno nuevo y probarla (no el código fuente)
+        run: bash packaging/wheel_check.sh python --compare-source python   # el mismo script que se probó a mano
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel-rueda
+          path: kernel/build/wheel/*.whl
+          retention-days: 14
+
+  package:
+    name: ejecutable (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    needs: tests
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022, macos-14]
+    defaults:
+      run:
+        working-directory: kernel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: armar y probar (Linux y macOS)
+        if: runner.os != 'Windows'
+        run: bash packaging/build.sh python
+      - name: armar y probar (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File packaging/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel-${{ runner.os }}
+          path: kernel/dist/kernel
+          retention-days: 14

@@ -48,7 +48,7 @@ Por MCP: `kernel_backup`, `kernel_migrate` (no hay herramientas para borrar: eso
 
 ```bash
 cd kernel
-/opt/kernel-engine/venv/bin/python -m pytest -q -m "not slow"     # el Python del motor trae starlette/uvicorn/torch; el Python del sistema NO
+/opt/kernel-engine/venv/bin/python -m pytest -q -m "not slow"     # el Python del motor trae starlette/uvicorn/torch (engine/requirements.lock.txt y requirements.torch.txt); el Python del sistema NO
 /opt/kernel-engine/venv/bin/python -m kernel_ai.cli doctor        # qué puede hacer esta máquina (módulos, Godot, rojo/lune/stylua/selene)
 /opt/kernel-engine/venv/bin/python -m kernel_ai.cli serve         # http://127.0.0.1:8765 (solo esta máquina)
 ```
@@ -133,13 +133,15 @@ stdout del MCP es solo protocolo; todo lo demás va a stderr.
   en 8 vistas (mundo aéreo, isla central, 4 zonas, niveles y galería de compañeros) y arma una hoja rotulada «NO es una captura de Roblox». Hay que **mirar la hoja** después de tocar colores, props o compañeros: dos de los errores
   visuales de T3 (islas cortadas por el borde, ojos enterrados en los compañeros grandes) no los vio ninguna prueba hasta que se miró la imagen. Las cámaras se calculan del propio volcado y se prueban con un proyector independiente
   (`tests/test_preview.py`, con mutaciones). Los volcados nuevos tienen que mantener `format: kernel-world-dump/1` (o subir la versión y el visor).
+- **Empaquetado** (`kernel/packaging/`; qué se probó en cada plataforma: `packaging/README.md`): `bash packaging/build.sh PYTHON` arma el ejecutable (PyInstaller, en un entorno limpio) y lo prueba; `bash packaging/wheel_check.sh PYTHON --compare-source PYTHON` arma la rueda, la instala en un entorno nuevo y la prueba. Los dos terminan en `packaging/smoke.py`, que **trabaja de verdad** (agrega una referencia, aprende, pinta, arma un juego de Godot y uno de Roblox, levanta el servidor, prueba el segundo plano con `serve --daemon`/`stop`) y compara con el código fuente: la pintura tiene que salir idéntica byte a byte y los juegos con los mismos archivos (solo se ignoran los tiempos de pared anotados en `kernel_game.json` y `data/art.json`). **Si agregás un archivo que no es `.py`** (plantilla, interfaz, modelo) declaralo en `pyproject.toml` (`package-data`): el código fuente anda aunque a la rueda le falte el archivo, y esa diferencia solo la ve esta prueba.
+- `engine verify --only kernel` (≈15 min, no entra en `--quick`) corre la suite rápida, la rueda en un entorno limpio y un juego de Godot 2D con el motor real; deja la evidencia en `engine/QA/evidence/kernel/`. `engine verify --only pytorch` mide PyTorch CPU (aprende, es reproducible, y con lr=0 no aprende).
 - Verificado ≠ instalado: el estado de cada herramienta del motor lo fija solo `engine verify`.
 
 ## 7. Límites que hay que repetir cuando corresponda
 
 - Sin GPU en esta VM: el entrenamiento es de escala chica (128 px, minutos). StyleNet se entrenó con escenas **sintéticas** del propio pintor; no demuestra generalización a arte real.
 - Roblox Studio no corre en Linux: el juego se verifica con `rojo build` + pruebas en Lune con mocks + `stylua`/`selene`; la prueba final dentro de Studio es de la persona. Las vistas previas **no** son capturas de Roblox.
-- Windows, macOS y Android: los generadores de arranque automático y el empaquetado están **preparados y sin verificar** (solo el texto de systemd y el empaquetado en Linux se probaron).
+- Windows, macOS y Android: los generadores de arranque automático y el empaquetado están **preparados y sin verificar**. Lo que sí se probó de verdad, en Linux: el ejecutable de PyInstaller, la rueda en un entorno limpio, el modo segundo plano (`serve --daemon`) y el texto de systemd. El flujo de GitHub Actions (`.github/workflows/kernel.yml`) no corrió nunca: lo revisó `actionlint`, nada más.
 - Exportar un AAB para Play Store necesita el SDK de Android y que **la persona** acepte sus licencias; la llave de firma es **de la persona** (los presets no llevan ninguna).
 - Juegos de Godot: el robot prueba que los niveles se **pueden terminar** con la física real; no mide diversión, equilibrio con personas ni rendimiento en teléfonos o placas de video reales. El color y la luz del 3D se calibraron con dibujo por software (el diseño del renderizador de compatibilidad no depende del hardware, pero no se vio en una GPU).
 - Pinterest: sus condiciones y su `robots.txt` no permiten análisis automático; Kernel usa fuentes abiertas (Cleveland, Art Institute of Chicago, Openverse, Wikimedia) o imágenes que la persona le da.

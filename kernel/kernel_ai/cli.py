@@ -571,6 +571,7 @@ def cmd_game(a) -> int:
     if not pid:
         fields = {"platform": {"platform": "roblox", "lang": a.lang}, "spec": {"seed": a.seed}}
         if a.capsule:
+            ws.capsule_get(a.capsule)               # un estilo que no existe se dice ANTES de crear el proyecto (si no, el juego saldría con el estilo por defecto sin avisar)
             fields["capsule"] = a.capsule
         pid = ws.project_create(a.name or "Mi juego", **fields)["id"]
     res = run_job(ws, "roblox_game", {"project": pid, "verify": not a.no_verify, "with_research": not a.no_research}, a.quiet)
@@ -607,6 +608,7 @@ def _cmd_godot_game(a, ws, platform: str) -> int:
             raise UserError("Para «otra» plataforma falta el formato de entrega: --target web|desktop|itch")
         fields = {"platform": answers, "spec": {"seed": a.seed}}
         if a.capsule:
+            ws.capsule_get(a.capsule)               # idem: antes de crear nada
             fields["capsule"] = a.capsule
         pid = ws.project_create(a.name or "Mi juego", **fields)["id"]
         plat = answers

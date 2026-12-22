@@ -72,7 +72,14 @@
   },
   "python": {
     "interpreter": "/usr/local/bin/python3.13",
-    "requirements": "engine/requirements.lock.txt"
+    "requirements": "engine/requirements.lock.txt",
+    "requirements_sha256": "2313e0cba200e22e6d1aa13168ecdf5682c592b98f52822e3497ba6d36ae8058",
+    "torch": {
+      "note": "PyTorch CPU (Kernel: entrenar StyleNet y pruebas lentas). Opcional: sin él todo lo demás anda.",
+      "index": "https://download.pytorch.org/whl/cpu",
+      "requirements": "engine/requirements.torch.txt",
+      "requirements_sha256": "4f5766530d9922af5327ed0560ea591c17deae1ea87d9fa9cddcb557048ad6c1"
+    }
   },
   "cargo": [
     {

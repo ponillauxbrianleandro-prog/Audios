@@ -22,9 +22,9 @@ def _lock() -> dict:
     return json.loads((env.ENGINE / "versions.lock.json").read_text(encoding="utf-8"))
 
 
-def _requirements() -> dict[str, str]:
+def _requirements(name: str = "requirements.lock.txt") -> dict[str, str]:
     out = {}
-    for ln in (env.ENGINE / "requirements.lock.txt").read_text().splitlines():
+    for ln in (env.ENGINE / name).read_text().splitlines():
         if "==" in ln and not ln.startswith("#"):
             n, v = ln.split("==", 1)
             out[n.strip()] = v.strip()
@@ -37,7 +37,8 @@ def dependency_manifest() -> dict:
             "system_apt": lock["apt"],
             "binaries": {k: {"version": lock[k].get("version"), "url": lock[k]["url"], "sha256": lock[k]["sha256"], "sha256_origin": lock[k].get("sha256_origin")}
                          for k in ("godot", "export_templates", "blender", "ucupaint")},
-            "python": {"interpreter": lock["python"]["interpreter"], "pinned": _requirements()},
+            "python": {"interpreter": lock["python"]["interpreter"], "pinned": _requirements(), "requirements_sha256": lock["python"].get("requirements_sha256"),
+                       "torch": {"index": lock["python"]["torch"]["index"], "pinned": _requirements("requirements.torch.txt"), "requirements_sha256": lock["python"]["torch"].get("requirements_sha256")}},
             "cargo": lock["cargo"], "godot_mcp": lock["godot_mcp"], "material_maker": lock["material_maker"], "whisper_model": lock["whisper"],
             "install_prefix": lock["prefix_default"], "recipe": "engine/bootstrap.sh"}
 
@@ -81,10 +82,13 @@ def project_status() -> dict:
         res = {"checks_total": len(rows), "passed": sum(1 for r in rows.values() if r["ok"] is True), "failed": sum(1 for r in rows.values() if r["ok"] is False),
                "skipped": sum(1 for r in rows.values() if r["ok"] is None)}
     return {"schema_version": 1, "generated_at": NOW(), "tools_by_status": {k: sorted(v) for k, v in by.items()}, "counts": {k: len(v) for k, v in by.items()}, "qa": res,
-            "stages": {"1_engine": "en curso (ver QA_REPORT.md)", "2_kernel": "pendiente", "3_app": "pendiente"},
+            "stages": {"1_engine": "hecho y verificado (ver QA_REPORT.md)", "2_kernel": "hecho: pintor por trazos/píxeles, cápsulas de estilo, aprendizaje, benchmark B0 (engine/QA/evidence/kernel-b0)",
+                       "3_app": "hecha: servidor local + interfaz web + CLI + MCP + segundo plano; exportadores Roblox (Rojo) y Godot 2D/3D/híbrido; ejecutable de Linux y rueda verificados (kernel/packaging/README.md); Windows, macOS y Android preparados SIN verificar"},
             "honest_limits": ["sin GPU: render por software y entrenamiento a escala chica", "Roblox Studio no corre en Linux: pruebas con Rojo + Lune + simulación",
                               "exportación Windows/Android no ejecutada aquí (solo cabecera PE / apksigner)", "ElevenLabs sin clave: solo cliente probado contra servidor simulado",
-                              "ACE-Step 1.5 diferido (GPU), Stable Audio Open Small bloqueado (token HF)", "SHA-256 de Godot fijado por primera descarga (sin SUMS oficial accesible)"]}
+                              "ACE-Step 1.5 diferido (GPU), Stable Audio Open Small bloqueado (token HF)", "SHA-256 de Godot fijado por primera descarga (sin SUMS oficial accesible)",
+                              "Kernel: ejecutables de Windows/macOS y Termux (Android) preparados sin verificar; el flujo de GitHub Actions nunca corrió",
+                              "Juegos de Godot de Kernel: el robot prueba que se pueden terminar, no que sean divertidos; color y luz medidos solo por software; sin GPU real"]}
 
 
 def install_log() -> str:

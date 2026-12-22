@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "engine/bin/engine",
-  "updated_at": "2026-12-22T04:33:52Z",
+  "updated_at": "2026-12-22T08:21:44Z",
   "status_legend": [
     "rejected",
     "deferred",
@@ -363,16 +363,21 @@
     "pytorch": {
       "role": "Entrenamiento CPU",
       "decision": "adopt-optional",
-      "status": "selected",
+      "status": "verified",
       "version": "2.16.0+cpu",
-      "license": "BSD-3-Clause"
+      "license": "BSD-3-Clause",
+      "evidence": [
+        "engine/QA/evidence/pytorch/torch_check.json"
+      ],
+      "checked_at": "2026-12-22T08:21:44Z",
+      "notes": "Solo para ENTRENAR la red de estilo de Kernel (StyleNet) y sus pruebas lentas: pintar, ajustar estilos y armar juegos funcionan sin él (el paquete ejecutable de Kernel no lo lleva). La rueda +cpu sale del índice de PyTorch (en PyPI hay la de CUDA, varios GB): engine/requirements.torch.txt + paso `torch` de bootstrap.sh."
     },
     "opencv": {
       "role": "Visión clásica",
       "decision": "adopt",
       "status": "installed",
-      "notes": "opencv-python-headless instalado en el venv del motor; aún sin usar (se prueba al construir el núcleo de Kernel).",
-      "checked_at": "2026-12-21T11:22:32Z",
+      "notes": "opencv-python-headless en el venv del motor. Kernel lo usa de forma opcional (contornos en pixel art, segmentación y forma) y sus pruebas lo ejercitan cuando está; no tiene comprobación propia en `engine verify`.",
+      "checked_at": "2026-12-22T08:21:44Z",
       "license": "Apache-2.0 (rueda opencv-python-headless 5.1.0.95; la rueda incluye FFmpeg bajo LGPL)",
       "license_verified": true,
       "license_source": "metadatos del paquete instalado"
@@ -652,6 +657,16 @@
         "engine/QA/evidence/timestop-cinematic/still_vs_sin_personajes.jpg",
         "engine/QA/evidence/timestop-cinematic/timeline_snapshots.json"
       ]
+    },
+    "kernel": {
+      "role": "IA local de estilos (pinceles, píxeles, 3D) + aplicación: servidor, interfaz web, CLI, MCP + exportadores de juegos (Roblox/Rojo y Godot 2D/3D/híbrido)",
+      "decision": "adopt",
+      "status": "integrated",
+      "version": "0.1.0",
+      "license": "código propio (todos los derechos reservados hasta que la persona dueña decida otra); usa NumPy, SciPy y Pillow (BSD-3-Clause), Starlette y Uvicorn (BSD-3-Clause)",
+      "license_verified": true,
+      "notes": "Vive en kernel/ (guía para actualizarlo sin perder datos: kernel/CLAUDE_DEV.md; empaquetado: kernel/packaging/README.md). La batería de `engine verify --only kernel` es larga (≈15 min): suite rápida, rueda en un entorno limpio y un juego de Godot 2D con el motor real. NO verificado acá: Windows, macOS, Android/Termux, GPU real.",
+      "checked_at": "2026-12-22T08:21:44Z"
     }
   }
 }

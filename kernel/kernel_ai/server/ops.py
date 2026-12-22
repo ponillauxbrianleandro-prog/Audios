@@ -234,6 +234,18 @@ def style_from(ws: Workspace, p: dict, req=None) -> StyleCapsule:
     raise WorkspaceError("Elegí un estilo (o aprendé uno de tus referencias) antes de pintar.")
 
 
+def project_style(ws: Workspace, project_id: str) -> StyleCapsule | None:
+    """El estilo del proyecto, o None si todavía no eligió ninguno (los juegos usan entonces el estilo por defecto).
+    Un estilo elegido que ya no existe (borrado, id mal escrito) es un ERROR: un juego pintado con otro estilo sin avisar sería una mentira."""
+    proj = ws.project_get(project_id)
+    if not (proj.get("capsule") or proj.get("blend")):
+        return None
+    try:
+        return style_from(ws, {"project": project_id})
+    except WorkspaceError as e:
+        raise WorkspaceError(f"El estilo elegido para este proyecto no se puede usar ({e}). Elegí otro estilo o aprendé uno nuevo.") from e
+
+
 # ======================================================================================= interpretar un pedido
 def parse_request(ws: Workspace, text: str, dataset: str = "default") -> dict:
     if not isinstance(text, str) or len(text) > 5000:
@@ -501,11 +513,7 @@ def spec_for_project(ws: Workspace, project: dict, p: dict | None = None) -> Gam
     p = p or {}
     base = dict(project.get("spec") or {})
     base.update({k: v for k, v in (_get(p, "spec") or {}).items()})
-    cap = None
-    try:
-        cap = style_from(ws, {"project": project["id"]})
-    except WorkspaceError:
-        pass
+    cap = project_style(ws, project["id"])
     if "palette" not in base and cap is not None:
         base["palette"] = [c["hex"] for c in cap.palette[:5]]
         base.setdefault("style_name", cap.name)
@@ -610,10 +618,7 @@ def run_godot_game(ctx, p):
     quick = bool(_get(p, "quick", False))
     do_verify = bool(_get(p, "verify", True))
     spec = spec_for_project(ws, project, p)
-    try:
-        cap = style_from(ws, {"project": pid})
-    except WorkspaceError:
-        cap = None
+    cap = project_style(ws, pid)
     research = cached_research(ws) if _get(p, "with_research", True) else None
     base = f"juego-{_slug(spec.name)}-godot-{dimension}"
     cache = paths.sub("cache")

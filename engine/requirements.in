@@ -15,3 +15,6 @@ pyyaml
 pytest
 build123d
 faster-whisper
+# Kernel (kernel/): servidor local. PyTorch va aparte (requirements.torch.txt, índice de PyTorch).
+starlette
+uvicorn

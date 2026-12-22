@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-21T11:41:18Z",
+  "generated_at": "2026-12-22T08:25:15Z",
   "tools_by_status": {
     "verified": [
       "audio-qa",
@@ -16,12 +16,14 @@
       "material-maker",
       "music-procedural",
       "performance-engine",
+      "pytorch",
       "retopo",
       "rojo",
       "rojo-lune",
       "selene",
       "sfx-procedural",
       "stylua",
+      "timestop-cinematic",
       "trimesh",
       "ucupaint",
       "visual-inspect",
@@ -82,33 +84,33 @@
     "blocked": [
       "stable-audio-open-small"
     ],
-    "selected": [
-      "pytorch"
-    ],
     "installed": [
       "ffmpeg",
       "opencv"
+    ],
+    "integrated": [
+      "kernel"
     ]
   },
   "counts": {
-    "verified": 23,
+    "verified": 25,
     "rejected": 11,
     "deferred": 27,
     "tested": 8,
     "blocked": 1,
-    "selected": 1,
-    "installed": 2
+    "installed": 2,
+    "integrated": 1
   },
   "qa": {
-    "checks_total": 28,
-    "passed": 27,
+    "checks_total": 36,
+    "passed": 35,
     "failed": 0,
     "skipped": 1
   },
   "stages": {
-    "1_engine": "en curso (ver QA_REPORT.md)",
-    "2_kernel": "pendiente",
-    "3_app": "pendiente"
+    "1_engine": "hecho y verificado (ver QA_REPORT.md)",
+    "2_kernel": "hecho: pintor por trazos/píxeles, cápsulas de estilo, aprendizaje, benchmark B0 (engine/QA/evidence/kernel-b0)",
+    "3_app": "hecha: servidor local + interfaz web + CLI + MCP + segundo plano; exportadores Roblox (Rojo) y Godot 2D/3D/híbrido; ejecutable de Linux y rueda verificados (kernel/packaging/README.md); Windows, macOS y Android preparados SIN verificar"
   },
   "honest_limits": [
     "sin GPU: render por software y entrenamiento a escala chica",
@@ -116,6 +118,8 @@
     "exportación Windows/Android no ejecutada aquí (solo cabecera PE / apksigner)",
     "ElevenLabs sin clave: solo cliente probado contra servidor simulado",
     "ACE-Step 1.5 diferido (GPU), Stable Audio Open Small bloqueado (token HF)",
-    "SHA-256 de Godot fijado por primera descarga (sin SUMS oficial accesible)"
+    "SHA-256 de Godot fijado por primera descarga (sin SUMS oficial accesible)",
+    "Kernel: ejecutables de Windows/macOS y Termux (Android) preparados sin verificar; el flujo de GitHub Actions nunca corrió",
+    "Juegos de Godot de Kernel: el robot prueba que se pueden terminar, no que sean divertidos; color y luz medidos solo por software; sin GPU real"
   ]
 }

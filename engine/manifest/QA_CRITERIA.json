@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-21T11:41:18Z",
+  "generated_at": "2026-12-22T08:25:15Z",
   "principle": "Nada pasa a 'verified' sin salida real inspeccionada, controles negativos cuando son posibles y evidencia en engine/QA/evidence/.",
   "checks": {
     "godot": [
@@ -152,6 +152,56 @@
     "rojo-lune": [
       {
         "name": "Rojo construye .rbxl/.rbxlx; Lune lee el árbol y los scripts; pruebas Luau con simulación; StyLua y selene; con controles negativos",
+        "quick": false
+      }
+    ],
+    "timestop-cinematic": [
+      {
+        "name": "scripts GDScript de la plantilla compilan (host, escena, comprobación); un script roto SÍ falla (control negativo)",
+        "quick": true
+      },
+      {
+        "name": "línea de tiempo (headless): se mueve antes de T_STOP, congelación exacta después, cámara en órbita, estallido al final, fundido",
+        "quick": true
+      },
+      {
+        "name": "toma fija 640×360 (Vulkan por software): no está en blanco, es determinista y depende de los personajes (control: ocultos → cambia)",
+        "quick": false
+      },
+      {
+        "name": "clip Movie Maker: el fotograma k equivale a la toma fija en t=(k−warm+1)/fps (desfase verificado; control: otro instante no coincide)",
+        "quick": false
+      },
+      {
+        "name": "pista sonora procedural: determinista, estéreo 44,1 kHz de 8,6 s, sin recorte, la mayor subida de energía cae en el impacto (control: desplazada 0,5 s falla)",
+        "quick": true
+      },
+      {
+        "name": "pipeline de grabación (record_clip.py) a 320×180: sin cuadros duplicados ni perdidos, 16 cuadros, BT.709, audio; el demuxer «concat» antiguo SÍ falla (control)",
+        "quick": false
+      },
+      {
+        "name": "entregable de vídeo (si existe en demo/timestop/): 1080p30, 8,6 s, BT.709, con audio, sin cuadros duplicados, empieza con imagen y termina en negro",
+        "quick": false
+      }
+    ],
+    "pytorch": [
+      {
+        "name": "versión fijada +cpu y sin CUDA; una red chica aprende (pérdida −90 %), es reproducible con la misma semilla y con lr=0 NO aprende (control negativo); bf16 en CPU cercano a fp32",
+        "quick": true
+      }
+    ],
+    "kernel": [
+      {
+        "name": "suite rápida de pytest (todo salvo las pruebas lentas con motor real) en el Python del motor: sin fallas",
+        "quick": false
+      },
+      {
+        "name": "rueda de Python: se arma, se instala en un entorno limpio y pasa smoke.py comparada con el código fuente (necesita red para pip)",
+        "quick": false
+      },
+      {
+        "name": "juego de Godot 2D de punta a punta con el motor real: importa, 20 pruebas unitarias, el robot gana 4/4 niveles y los controles negativos pierden; el ejecutable exportado corre y la versión web arranca en Chromium",
         "quick": false
       }
     ]

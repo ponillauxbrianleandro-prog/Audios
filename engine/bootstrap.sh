@@ -4,14 +4,15 @@
 # Todo lo que se descarga se verifica contra el SHA-256 fijado en versions.lock.json.
 #
 # Uso:  engine/bootstrap.sh [--list] [--only paso[,paso]] [--skip paso[,paso]] [--force]
-# Pasos: apt godot templates blender ucupaint venv cargo godot-mcp android whisper material-maker finalize
+# Pasos: apt godot templates blender ucupaint venv torch cargo godot-mcp android whisper material-maker finalize
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCK="$REPO/engine/versions.lock.json"
 PREFIX="${KERNEL_ENGINE_HOME:-/opt/kernel-engine}"
 export KERNEL_ENGINE_HOME="$PREFIX"
-STEPS=(apt godot templates blender ucupaint venv cargo godot-mcp android whisper material-maker finalize)
+STEPS=(apt godot templates blender ucupaint venv torch cargo godot-mcp android whisper material-maker finalize)
+OPTIONAL=(material-maker torch)        # si solo fallan estos, el motor se da por instalado (el log dice cuál faltó)
 ONLY="" SKIP="" FORCE=0
 
 while [[ $# -gt 0 ]]; do
@@ -133,8 +134,13 @@ step_ucupaint() {
   [[ -d "$PREFIX/blender-user/extensions/user_default/ucupaint" ]] || die "Ucupaint no quedó instalado (¿faltan libegl1/libopengl0?)"
 }
 
+check_pin() {  # check_pin ARCHIVO SHA256: la lista de paquetes tiene que ser la que fijó versions.lock.json
+  echo "$2  $1" | sha256sum -c - >/dev/null 2>&1 || { die "$(basename "$1") no coincide con la huella de versions.lock.json (¿lo editaste?). Corré engine/bin/pin-requirements y volvé a intentar"; return 1; }
+}
+
 step_venv() {
   local py="$(jget python.interpreter)" req="$REPO/$(jget python.requirements)"
+  check_pin "$req" "$(jget python.requirements_sha256)" || return 1
   [[ -x "$py" ]] || py="$(command -v python3.13 || command -v python3)"
   if command -v uv >/dev/null; then
     [[ -x "$PREFIX/venv/bin/python" ]] || uv venv "$PREFIX/venv" --python "$py" --seed >>"$LOG" 2>&1 || return 1
@@ -143,6 +149,19 @@ step_venv() {
     [[ -x "$PREFIX/venv/bin/python" ]] || "$py" -m venv "$PREFIX/venv" || return 1
     "$PREFIX/venv/bin/pip" install -q -r "$req" >>"$LOG" 2>&1 || die "pip install falló (ver $LOG)"
   fi
+}
+
+step_torch() {  # PyTorch (CPU): entrenar la red de estilo de Kernel. Opcional. La rueda +cpu solo está en el índice de PyTorch (en PyPI hay la de CUDA, varios GB).
+  [[ -x "$PREFIX/venv/bin/python" ]] || { die "falta el venv (paso venv)"; return 1; }
+  local req="$REPO/$(jget python.torch.requirements)" index="$(jget python.torch.index)"
+  check_pin "$req" "$(jget python.torch.requirements_sha256)" || return 1
+  if command -v uv >/dev/null; then
+    uv pip install -p "$PREFIX/venv/bin/python" -r "$req" --index-url "$index" --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match >>"$LOG" 2>&1 || { die "no se pudo instalar PyTorch (CPU); ver $LOG"; return 1; }
+  else
+    "$PREFIX/venv/bin/pip" install -q -r "$req" --index-url "$index" --extra-index-url https://pypi.org/simple >>"$LOG" 2>&1 || { die "no se pudo instalar PyTorch (CPU); ver $LOG"; return 1; }
+  fi
+  "$PREFIX/venv/bin/python" -c "import torch; assert torch.__version__.endswith('+cpu'), torch.__version__; print('torch', torch.__version__)" 2>&1 | tee -a "$LOG" >&2
+  [[ ${PIPESTATUS[0]} -eq 0 ]] || { die "torch no quedó en su versión CPU"; return 1; }
 }
 
 step_cargo() {
@@ -230,7 +249,7 @@ PY
 }
 
 # ----------------------------------------------------------------------------- ejecución
-declare -A SECTION=([apt]=apt [godot]=godot [templates]=export_templates [blender]=blender [ucupaint]=ucupaint [venv]=python [cargo]=cargo
+declare -A SECTION=([apt]=apt [godot]=godot [templates]=export_templates [blender]=blender [ucupaint]=ucupaint [venv]=python [torch]=python [cargo]=cargo
                     [godot-mcp]=godot_mcp [android]=android [whisper]=whisper [material-maker]=material_maker [finalize]=schema_version)
 FAILED=()
 for s in "${STEPS[@]}"; do
@@ -242,8 +261,9 @@ for s in "${STEPS[@]}"; do
 done
 if [[ ${#FAILED[@]} -gt 0 ]]; then
   log "pasos con fallo: ${FAILED[*]}"
-  # material-maker es opcional: no impide dar el motor por instalado
-  [[ "${FAILED[*]}" == "material-maker" ]] && exit 0
-  exit 1
+  # los pasos opcionales (OPTIONAL) no impiden dar el motor por instalado; cualquier otro, sí
+  for f in "${FAILED[@]}"; do [[ " ${OPTIONAL[*]} " == *" $f "* ]] || exit 1; done
+  log "(opcionales sin instalar: ${FAILED[*]})"
+  exit 0
 fi
 exit 0

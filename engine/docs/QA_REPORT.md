@@ -1,8 +1,8 @@
 # QA_REPORT (acumulado por `engine verify`; una corrida parcial solo actualiza sus filas)
 
-Última corrida: 2026-12-22 04:33:52Z · Godot: 4.8.stable.official.6b1d9928d
+Última corrida: 2026-12-22 08:21:27Z · Godot: 4.8.stable.official.6b1d9928d
 
-Filas: 35 · OK: 34 · fallan: 0 · omitidas: 1
+Filas: 36 · OK: 35 · fallan: 0 · omitidas: 1
 
 | Herramienta | Comprobación | Resultado | Nota | s | Fecha |
 |---|---|---|---|---|---|
@@ -27,6 +27,7 @@ Filas: 35 · OK: 34 · fallan: 0 · omitidas: 1
 | material-maker | CLI headless (Vulkan por software): rock.ptex -> albedo/normal/ORM con contenido real; archivo inexistente falla | ✅ | 2.77 s, intentos=1, parche=already; stats(size,std por canal,media)={'albedo': ((256, 256), [12.9, 11.8, 7.2], [102.5, 91.4, 74.1]), 'normal | 13.4 | 2026-12-21 |
 | music-procedural | música procedural: 5 estilos cumplen el perfil music; determinista; en escala y en tempo (con controles negativos); bucle sin costura | ✅ | 5 estilos; fallan=[]; determinista=True; control tonal: en-escala 0.25 (< 0.65) y ritmo -0.88 (< 1.0, tempo declarado x1.2) detectados=True; | 60.1 | 2026-12-21 |
 | performance-engine | mide cuadros reales por perfil (LOW..CINEMATIC), responde a la carga, presupuestos con control negativo y genera PERFORMANCE_REPORT.md | ✅ | perfiles ms/cuadro={'LOW': 23.3, 'MEDIUM': 103.1, 'HIGH': 128.0, 'CINEMATIC': 152.2}; CINEMATIC/LOW=6.5x (>=1.5); carga 1->36 copias: primit | 66.2 | 2026-12-21 |
+| pytorch | versión fijada +cpu y sin CUDA; una red chica aprende (pérdida −90 %), es reproducible con la misma semilla y con lr=0 NO aprende (control negativo); bf16 en CPU cercano a fp32 | ✅ | torch 2.16.0+cpu; pérdida 0.398→0.0007 (−99.8 %); lr=0: 0.398→0.398; bf16 error 0.29 % | 2.1 | 2026-12-22 |
 | retopo | Quadriflow (Blender): elipsoide de 3072 caras -> ~400 cuadriláteros estancos con el volumen conservado | ✅ | caras 3072 -> 292 (cuadriláteros 292, tris 0), no-manifold=0, Δvolumen=0.026 | 0.6 | 2026-12-21 |
 | rojo-lune | Rojo construye .rbxl/.rbxlx; Lune lee el árbol y los scripts; pruebas Luau con simulación; StyLua y selene; con controles negativos | ✅ | rbxl 4014 B (rbxl(binario)), rbxlx 6901 B; árbol esperado=True; fuentes idénticas a los archivos=True; propiedades=True; clases del XML == c | 0.2 | 2026-12-21 |
 | sfx-procedural | catálogo de 13 SFX/ambientes: determinista, cumple su perfil, espectros coherentes y bucles continuos | ✅ | 13 efectos; fallan=[]; determinista=True; espectros coherentes=True (explosión 212.3 Hz < moneda 2334.4 Hz) | 0.4 | 2026-12-22 |
