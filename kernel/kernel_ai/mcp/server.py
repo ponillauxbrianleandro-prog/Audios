@@ -512,8 +512,20 @@ def handle(msg: dict, c: Ctx) -> dict | None:
     return _error(id_, -32601, f"método no soportado: {method}")
 
 
+def _utf8_stdio() -> None:
+    r"""El protocolo va en UTF-8, una línea JSON por mensaje terminada en «\n». Sin esto, en Windows (pipes en cp1252 y «\r\n») un «→» en una respuesta tira UnicodeEncodeError
+    y el servidor se muere sin avisarle al cliente."""
+    for stream, kw in ((sys.stdin, {"encoding": "utf-8", "errors": "replace"}), (sys.stdout, {"encoding": "utf-8", "newline": "\n"}), (sys.stderr, {"encoding": "utf-8", "errors": "replace"})):
+        try:
+            stream.reconfigure(**kw)
+        except (AttributeError, ValueError):
+            pass
+
+
 def serve(stdin=None, stdout=None) -> int:
     """Bucle principal. stdout queda reservado al protocolo: todo lo demás va a stderr."""
+    if stdin is None and stdout is None:
+        _utf8_stdio()
     stdin = stdin or sys.stdin
     out = stdout or sys.stdout
     if stdout is None:

@@ -88,7 +88,7 @@ def _recorrido(tmp_path, monkeypatch, con_godot):
         cache.mkdir(exist_ok=True)
         shutil.copy(FIX / "research_roblox_aggregate.json", cache / "research_roblox.json")
         env = {**os.environ, "KERNEL_UI_GIT_REPO": str(repo), **({"KERNEL_UI_GODOT": "1"} if con_godot else {})}
-        proc = subprocess.run([NODE, str(RUNNER), f"http://127.0.0.1:{srv.port}", str(shots), str(imgs)], capture_output=True, text=True, timeout=2400, env=env)
+        proc = subprocess.run([NODE, str(RUNNER), f"http://127.0.0.1:{srv.port}", str(shots), str(imgs)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=2400, env=env)
         home = srv.ws.home
         out = [ln for ln in proc.stdout.splitlines() if ln.startswith("RESULT:")]
         assert out, f"el recorrido no terminó (código {proc.returncode}).\n--- salida ---\n{proc.stdout[-2500:]}\n--- errores ---\n{proc.stderr[-2500:]}"

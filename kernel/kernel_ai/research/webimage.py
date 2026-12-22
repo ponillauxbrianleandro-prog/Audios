@@ -62,6 +62,30 @@ def _ip_interna(ip) -> bool:
     return (not ip.is_global) or ip.is_multicast
 
 
+_PARTE_IPV4 = re.compile(r"0[xX][0-9a-fA-F]*|[0-9]+")
+
+
+def ipv4_de_inet_aton(h: str):
+    """Las formas de IPv4 que aceptan `inet_aton` y los navegadores: `127.1`, `2130706433`, `0x7f000001`, `0177.0.0.1`. Se interpretan ACÁ porque el resolutor de Linux las
+    entiende y el de Windows no (ahí `getaddrinfo("127.1")` falla y el filtro dejaba pasar esa dirección). Devuelve la IPv4Address o None si no es una dirección numérica."""
+    partes = h.split(".")
+    if not 1 <= len(partes) <= 4 or not all(_PARTE_IPV4.fullmatch(p) for p in partes):
+        return None
+    nums = []
+    for p in partes:
+        try:
+            nums.append(int(p, 16) if p[:2] in ("0x", "0X") else int(p, 8) if len(p) > 1 and p[0] == "0" else int(p, 10))
+        except ValueError:                       # «0x» sin dígitos, «08» (no es octal)…
+            return None
+    *cabeza, ultima = nums
+    if any(n > 255 for n in cabeza) or ultima >= 256 ** (5 - len(nums)):
+        return None
+    valor = ultima
+    for i, n in enumerate(cabeza):
+        valor |= n << (8 * (3 - i))
+    return ipaddress.IPv4Address(valor)
+
+
 def host_interno(host: str) -> bool:
     """True si el host es (o resuelve a) una dirección que no es de internet pública. Si el nombre no se puede resolver acá, devuelve False: lo dirá el pedido."""
     h = (host or "").strip("[]").lower().rstrip(".")
@@ -71,6 +95,9 @@ def host_interno(host: str) -> bool:
         return _ip_interna(ipaddress.ip_address(h.split("%")[0]))
     except ValueError:
         pass
+    legacy = ipv4_de_inet_aton(h)
+    if legacy is not None and _ip_interna(legacy):
+        return True
     try:
         infos = socket.getaddrinfo(h, None)
     except (OSError, UnicodeError):

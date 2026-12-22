@@ -9,6 +9,7 @@ import io
 import json
 import platform as _platform
 import shutil
+import stat
 import sys
 import tempfile
 import time
@@ -303,16 +304,39 @@ def parse_request(ws: Workspace, text: str, dataset: str = "default") -> dict:
 
 
 # ======================================================================================= plan de plataforma
+ROBLOX_TOOLS = ("rojo", "lune", "stylua", "selene")
+
+
 def platform_plan(answers: dict, lang: str = "es") -> dict:
     try:
         plan = platforms.plan(answers, lang)
     except ValueError as e:
         raise WorkspaceError(str(e)) from e
+    en = lang == "en"
+
+    def sin_herramientas(aviso: str, sustituto: str) -> None:
+        """El plan promete verificar y exportar: si esta máquina no tiene las herramientas se saca lo que no puede cumplir y se dice antes de que la persona lo descubra."""
+        keep = lambda items: [x for x in items if not isinstance(x, platforms.NeedsTools)]     # noqa: E731
+        plan["kernel_does"] = keep(plan["kernel_does"]) + [sustituto]
+        plan["limits"] = [aviso] + keep(plan["limits"])
+
     if plan["exporter"] == "godot_project":
         plan["engine_here"] = bool(godot_mod.find())
-        if not plan["engine_here"]:        # el plan promete verificar y exportar: si en esta máquina no hay Godot, se dice antes de que la persona lo descubra
-            plan["limits"] = [("En esta máquina no hay Godot: Kernel escribe el proyecto, pero no lo puede verificar ni exportar acá (abrilo con Godot 4.8 en tu PC)." if lang != "en"
-                               else "There is no Godot on this machine: Kernel writes the project but cannot verify or export it here (open it with Godot 4.8 on your PC).")] + plan["limits"]
+        plan["verified_here"] = plan["engine_here"]
+        if not plan["engine_here"]:
+            sin_herramientas("There is no Godot on this machine: Kernel writes the project but cannot verify or export it here (open it with Godot 4.8 on your PC)." if en
+                             else "En esta máquina no hay Godot: Kernel escribe el proyecto, pero no lo puede verificar ni exportar acá (abrilo con Godot 4.8 en tu PC).",
+                             "With Godot 4.8 installed it also verifies and exports the project; without it, it leaves the project and its export presets ready." if en
+                             else "Con Godot 4.8 instalado también lo verifica y lo exporta; sin Godot deja el proyecto y sus presets de exportación listos.")
+    elif plan["exporter"] == "roblox_rojo":
+        faltan = [n for n in ROBLOX_TOOLS if not rojo.find_tool(n)]
+        plan["roblox_tools_missing"] = faltan
+        plan["verified_here"] = not faltan
+        if faltan:
+            sin_herramientas((f"This machine lacks the Roblox tools ({', '.join(faltan)}): Kernel writes the project but cannot build or test it here (install Rojo on your PC; the project's README.md explains it)." if en
+                              else f"En esta máquina faltan las herramientas de Roblox ({', '.join(faltan)}): Kernel escribe el proyecto, pero no lo puede construir ni probar acá (instalá Rojo en tu PC; el README.md del proyecto lo explica)."),
+                             "With Rojo, Lune, StyLua and selene installed it also builds and tests the project; without them it leaves the project ready." if en
+                             else "Con Rojo, Lune, StyLua y selene instalados también lo construye y lo prueba; sin ellas deja el proyecto listo.")
     return plan
 
 
@@ -627,6 +651,20 @@ def godot_auto_exports(platform_answers: dict) -> list[str]:
     return list(v)
 
 
+EJECUTABLES = (".x86_64", ".arm64", ".sh", ".appimage", ".command")
+
+
+def _zip_add(z: zipfile.ZipFile, f: Path, arcname: str) -> None:
+    """Agrega un archivo conservando el bit de ejecución. Windows no lo guarda en el disco: ahí se marcan por nombre los ejecutables que Godot exporta para Linux y macOS
+    (si no, quien baja el zip en Linux tendría que hacerles chmod +x a mano)."""
+    info = zipfile.ZipInfo.from_file(f, arcname)
+    info.compress_type = zipfile.ZIP_DEFLATED
+    if f.name.lower().endswith(EJECUTABLES):
+        info.external_attr = (stat.S_IFREG | 0o755) << 16
+    with open(f, "rb") as src, z.open(info, "w") as dst:
+        shutil.copyfileobj(src, dst, 1 << 20)
+
+
 def _zip_tree(zpath: Path, root: Path, arc_root: str, skip=lambda rel: False) -> int:
     """Zip de una carpeta (conserva el bit de ejecución). Devuelve la cantidad de archivos."""
     n = 0
@@ -634,7 +672,7 @@ def _zip_tree(zpath: Path, root: Path, arc_root: str, skip=lambda rel: False) ->
         for f in sorted(root.rglob("*")):
             rel = f.relative_to(root).as_posix()
             if f.is_file() and not skip(rel):
-                z.write(f, f"{arc_root}/{rel}")
+                _zip_add(z, f, f"{arc_root}/{rel}")
                 n += 1
     return n
 

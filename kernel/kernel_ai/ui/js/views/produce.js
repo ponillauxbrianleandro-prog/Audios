@@ -143,7 +143,7 @@ export function mount(root) {
       plan = await post("/api/platform/plan", { answers, lang: lang() });
     } catch (e) { plan = null; planError = errText(e); }
     if (!plan) { planEl.append(h("p", { class: "hint" }, t("plan.incomplete", { why: planError }))); return; }
-    const [kind, key] = STATUS[plan.exporter_status] || ["", "plan.st.unverified"];
+    const [kind, key] = plan.exporter_status === "verified" && plan.verified_here === false ? ["warn", "plan.st.not_here"] : (STATUS[plan.exporter_status] || ["", "plan.st.unverified"]);
     planEl.append(
       h("div", { class: "row", style: { marginBottom: "8px" } }, h("strong", null, t("exporter." + plan.exporter)), chip(t(key), kind), plan.ready ? chip(t("plan.ready"), "ok") : chip(t("plan.not_ready"), "warn"),
         ...(plan.targets || []).map((x) => chip(x))),

@@ -252,15 +252,15 @@ def test_proyecto_exportado_pasa_rojo_lune_stylua_y_selene(tmp_path):
     rep = rojo.export_collector(spec(), out)
     assert rep["format"]["ok"], rep["format"]
     for fmt in ("rbxl", "rbxlx"):
-        r = subprocess.run([HERRAMIENTAS["rojo"], "build", "-o", f"juego.{fmt}"], cwd=out, capture_output=True, text=True, timeout=120)
+        r = subprocess.run([HERRAMIENTAS["rojo"], "build", "-o", f"juego.{fmt}"], cwd=out, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         assert r.returncode == 0, r.stderr
         assert (out / f"juego.{fmt}").stat().st_size > 20_000
-    r = subprocess.run([HERRAMIENTAS["lune"], "run", "tests/run"], cwd=out, capture_output=True, text=True, timeout=900)
+    r = subprocess.run([HERRAMIENTAS["lune"], "run", "tests/run"], cwd=out, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     resumen = [l for l in r.stdout.splitlines() if l.startswith("RESULT")]
     assert r.returncode == 0 and resumen and "failed=0" in resumen[-1], r.stdout[-2500:] + r.stderr[-800:]
-    r = subprocess.run([HERRAMIENTAS["stylua"], "--check", "."], cwd=out, capture_output=True, text=True, timeout=120)
+    r = subprocess.run([HERRAMIENTAS["stylua"], "--check", "."], cwd=out, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert r.returncode == 0, r.stdout[-800:] + r.stderr[-400:]
-    r = subprocess.run([HERRAMIENTAS["selene"], "."], cwd=out, capture_output=True, text=True, timeout=300)
+    r = subprocess.run([HERRAMIENTAS["selene"], "."], cwd=out, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
     assert r.returncode == 0, r.stdout[-1500:] + r.stderr[-500:]
 
 
@@ -270,6 +270,6 @@ def test_dos_juegos_distintos_pasan_el_mismo_conjunto_de_pruebas(tmp_path):
     """El generador no está pegado a una sola semilla/paleta/idioma: un juego en inglés con otra paleta también tiene que pasar todo."""
     out = tmp_path / "game_en"
     rojo.export_collector(spec(name="Skyward Glow", lang="en", seed=99, palette=["#2255cc", "#f2f2f2", "#101820", "#d93f6a"]), out)
-    r = subprocess.run([HERRAMIENTAS["lune"], "run", "tests/run"], cwd=out, capture_output=True, text=True, timeout=900)
+    r = subprocess.run([HERRAMIENTAS["lune"], "run", "tests/run"], cwd=out, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     resumen = [l for l in r.stdout.splitlines() if l.startswith("RESULT")]
     assert r.returncode == 0 and resumen and "failed=0" in resumen[-1], r.stdout[-2500:] + r.stderr[-800:]

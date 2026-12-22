@@ -158,17 +158,17 @@ jobs:
 
       - name: prueba de humo del ejecutable (con el código fuente como referencia)
         id: smoke
-        if: steps.build.outcome == 'success'
+        if: always() && steps.build.outcome == 'success'
         continue-on-error: true
         run: ${{ matrix.py }} packaging/smoke.py ${{ matrix.exe }} --compare-source ${{ matrix.py }} --json-out release/smoke.json
 
       - uses: actions/setup-node@v4
-        if: steps.build.outcome == 'success'
+        if: always() && steps.build.outcome == 'success'
         with:
           node-version: "22"
       - name: instalar Playwright y Chromium
         id: pw
-        if: steps.build.outcome == 'success'
+        if: always() && steps.build.outcome == 'success'
         run: |
           mkdir -p "$RUNNER_TEMP/pw"
           cd "$RUNNER_TEMP/pw"
@@ -179,7 +179,7 @@ jobs:
 
       - name: la interfaz del ejecutable en un navegador real (escritorio y celular, con capturas)
         id: ui
-        if: steps.pw.outcome == 'success'
+        if: always() && steps.pw.outcome == 'success'
         continue-on-error: true
         run: node tests/ui/ui_smoke.mjs ${{ matrix.exe }} ui-shots
 

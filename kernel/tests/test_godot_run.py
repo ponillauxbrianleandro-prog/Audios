@@ -56,7 +56,7 @@ def test_control_negativo_subprocess_run_deja_al_nieto_vivo(tmp_path):
     """Sin esto la prueba de arriba no probaría nada: el método anterior (subprocess.run con plazo) SÍ deja al nieto vivo."""
     marca = tmp_path / "nieto.pid"
     with pytest.raises(subprocess.TimeoutExpired):
-        subprocess.run([sys.executable, "-c", _ENVOLTORIO, str(marca)], capture_output=True, text=True, timeout=2)
+        subprocess.run([sys.executable, "-c", _ENVOLTORIO, str(marca)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=2)
     pid = _pid_del_nieto(marca)
     try:
         assert _vivo(pid), "la medición no distingue: el método anterior ya no deja al nieto vivo"

@@ -36,9 +36,14 @@ IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".godot", "*.uid")
 
 
 # ============================================================================================ utilidades
+_RESERVADOS_WINDOWS = {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(10)), *(f"lpt{i}" for i in range(10))}
+
+
 def slugify(name: str) -> str:
     s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    if s in _RESERVADOS_WINDOWS:          # «con.x86_64» o la carpeta «con/» no se pueden crear en Windows
+        s += "-juego"
     return s or "juego"
 
 

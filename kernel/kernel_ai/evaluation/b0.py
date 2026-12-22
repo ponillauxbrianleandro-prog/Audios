@@ -554,8 +554,13 @@ def validate_description(d, forbidden=()):
     except ValueError as e:
         p.append(f"JSON con NaN/inf: {e}")
         return p
+    import os as _os
+    ignora = _os.name == "nt"                        # en Windows las rutas no distinguen mayúsculas
+    hay = txt.lower() if ignora else txt
     for bad in forbidden:
-        if bad and bad in txt:
+        # la misma ruta puede aparecer tal cual, con las barras invertidas escapadas por JSON (C:\\Users\\…) o con barras normales
+        formas = {bad, _json.dumps(bad, ensure_ascii=False)[1:-1], bad.replace("\\", "/")} if bad else set()
+        if any((f.lower() if ignora else f) in hay for f in formas):
             p.append(f"filtra un dato privado/ruta: {bad[:30]}")
     return p
 

@@ -96,11 +96,13 @@ def test_el_estado_dice_la_verdad_de_una_instalacion_vacia(kernel_home):
 # ───────────────────────────────────────────────────────────── recorrido real por stdio (proceso aparte)
 class Stdio:
     def __init__(self, env):
-        self.p = subprocess.Popen([sys.executable, "-m", "kernel_ai.mcp.server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, bufsize=1, env=env,
+        self.p = subprocess.Popen([sys.executable, "-m", "kernel_ai.mcp.server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", bufsize=1, env=env,
                                   cwd=str(Path(__file__).resolve().parent.parent))
         self.q: queue.Queue = queue.Queue()
         self.raw: list[str] = []
+        self.err: list[str] = []
         threading.Thread(target=self._read, daemon=True).start()
+        threading.Thread(target=lambda: self.err.extend(self.p.stderr), daemon=True).start()      # stderr se vacía siempre: en Windows un pipe lleno (4 KB) deja al servidor trabado
         self.n = 0
 
     def _read(self):
@@ -187,6 +189,22 @@ def test_recorrido_completo_por_stdio_aprender_pintar_y_mirar_el_resultado(kerne
         cli.close()
 
 
+def test_el_canal_del_protocolo_va_en_utf8_y_con_saltos_de_linea_simples_aunque_la_consola_sea_cp1252(kernel_home):
+    """En Windows los pipes usan cp1252 y «\\r\\n»: una respuesta con «→» tiraba UnicodeEncodeError y el servidor moría sin avisarle al cliente (la prueba de stdio se quedaba
+    esperando). Ahora el protocolo va en UTF-8 y una línea por mensaje terminada en «\\n», sea cual sea la página de códigos de la consola."""
+    code = ("from kernel_ai.mcp import server as m\n"
+            "m.TOOLS['kernel_status']['fn'] = lambda c, a: {'texto': 'listo → ✔ ñandú «ok»'}\n"
+            "raise SystemExit(m.main())\n")
+    env = {**os.environ, "KERNEL_HOME": os.environ["KERNEL_HOME"], "PYTHONPATH": str(Path(__file__).resolve().parent.parent), "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"}
+    msgs = [rpc("initialize", {"protocolVersion": "2025-06-18"}, 1), rpc("tools/call", {"name": "kernel_status", "arguments": {}}, 2)]
+    entrada = ("\n".join(json.dumps(m, ensure_ascii=False) for m in msgs) + "\n").encode("utf-8")
+    r = subprocess.run([sys.executable, "-c", code], input=entrada, capture_output=True, env=env, timeout=120, cwd=str(Path(__file__).resolve().parent.parent))
+    assert r.returncode == 0, r.stderr.decode("utf-8", "replace")
+    salida = r.stdout.decode("utf-8")
+    assert "listo → ✔ ñandú «ok»" in json.loads(salida.splitlines()[1])["result"]["content"][0]["text"]
+    assert b"\r\n" not in r.stdout and len(salida.splitlines()) == 2
+
+
 def test_un_print_suelto_dentro_de_una_herramienta_no_ensucia_el_canal_del_protocolo(kernel_home):
     """stdout es SOLO del protocolo. Si una biblioteca o una herramienta imprime, eso va a stderr y el cliente MCP no se rompe."""
     code = ("from kernel_ai.mcp import server as m\n"
@@ -197,7 +215,7 @@ def test_un_print_suelto_dentro_de_una_herramienta_no_ensucia_el_canal_del_proto
             "raise SystemExit(m.main())\n")
     env = {**os.environ, "KERNEL_HOME": os.environ["KERNEL_HOME"], "PYTHONPATH": str(Path(__file__).resolve().parent.parent)}
     msgs = [rpc("initialize", {"protocolVersion": "2025-06-18"}, 1), rpc("tools/call", {"name": "kernel_status", "arguments": {}}, 2), rpc("ping", None, 3)]
-    r = subprocess.run([sys.executable, "-c", code], input="\n".join(json.dumps(m) for m in msgs) + "\n", capture_output=True, text=True, env=env, timeout=120,
+    r = subprocess.run([sys.executable, "-c", code], input="\n".join(json.dumps(m) for m in msgs) + "\n", capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120,
                        cwd=str(Path(__file__).resolve().parent.parent))
     lines = [l for l in r.stdout.splitlines() if l.strip()]
     assert len(lines) == 3, r.stdout

@@ -26,7 +26,20 @@ from ..core import jsonio, paths, schema
 from ..core.errors import UserError
 from ..dataset.store import Store
 
-NAME_RX = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+RESERVADOS_WINDOWS = re.compile(r"^(con|prn|aux|nul|com[0-9]|lpt[0-9])$", re.IGNORECASE)
+
+
+class _NombreValido:
+    """Nombre de un conjunto de referencias = nombre de una carpeta: letras, números, - y _ (hasta 40) y que no sea un nombre de dispositivo de Windows (con, nul, aux, prn, com1…lpt9),
+    que ahí no se puede crear como carpeta ni como archivo (aunque lleve extensión)."""
+    _rx = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+
+    def match(self, s):
+        m = self._rx.match(s) if isinstance(s, str) else None
+        return m if m and not RESERVADOS_WINDOWS.match(s) else None
+
+
+NAME_RX = _NombreValido()
 ID_RX = re.compile(r"^[a-z0-9_]{3,40}$")
 DEFAULT_SETTINGS = {"lang": "es", "theme": "auto", "lan": False, "port": 8765, "background": False, "max_upload_mb": 25}
 SETTING_TYPES = {"lang": ("es", "en"), "theme": ("auto", "light", "dark"), "lan": bool, "port": int, "background": bool, "max_upload_mb": int}
@@ -112,7 +125,7 @@ class Workspace:
     # ------------------------------------------------------------------ conjuntos de referencias
     def dataset(self, name: str = "default") -> Store:
         if not isinstance(name, str) or not NAME_RX.match(name):
-            raise WorkspaceError("nombre de conjunto inválido (letras, números, - y _; hasta 40 caracteres)")
+            raise WorkspaceError("nombre de conjunto inválido (letras, números, - y _; hasta 40 caracteres; no «con», «nul», «aux», «prn», «com1»…)")
         with self._lock:
             if name not in self._stores:
                 self._stores[name] = Store(name)

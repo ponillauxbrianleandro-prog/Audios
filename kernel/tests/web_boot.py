@@ -47,7 +47,7 @@ def serve(directory):
 def boot(build_dir, shots_prefix, *, timeout_ms=120_000, size=(960, 540)):
     """Abre `build_dir/index.html` en Chromium; devuelve lo que vio el navegador (menú, nivel, errores, lienzo) y deja las capturas `<prefijo>_inicio.png`/`_despues.png`."""
     with serve(build_dir) as url:
-        p = subprocess.run([NODE, str(RUNNER), url, str(shots_prefix), str(timeout_ms), str(size[0]), str(size[1])], capture_output=True, text=True, timeout=timeout_ms / 1000 + 120)
+        p = subprocess.run([NODE, str(RUNNER), url, str(shots_prefix), str(timeout_ms), str(size[0]), str(size[1])], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout_ms / 1000 + 120)
     out = [ln for ln in p.stdout.splitlines() if ln.startswith("RESULT:")]
     assert out, f"el navegador no devolvió resultado (código {p.returncode}).\n{p.stdout[-1500:]}\n{p.stderr[-1500:]}"
     res = json.loads(out[-1][len("RESULT:"):])

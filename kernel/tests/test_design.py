@@ -114,8 +114,8 @@ def spec(**kw):
 
 def test_exportar_con_investigacion_agrega_diseno_y_huellas(tmp_path):
     r = research({"genre": rows(simulator=0.5), "loop": rows(hatch_open=0.2)})
-    rep = rojo.export_collector(spec(), tmp_path / "con", format=False, research=r)
-    out = tmp_path / "con"
+    rep = rojo.export_collector(spec(), tmp_path / "con_investigacion", format=False, research=r)
+    out = tmp_path / "con_investigacion"
     assert (out / "DESIGN.md").read_text(encoding="utf-8").startswith("# Jardín de Luz")
     summary = json.loads((out / "docs" / "research_summary.json").read_text(encoding="utf-8"))
     assert summary["n_games"] == 12 and "Nombre Secreto" not in json.dumps(summary)
@@ -126,8 +126,8 @@ def test_exportar_con_investigacion_agrega_diseno_y_huellas(tmp_path):
 
 
 def test_exportar_sin_investigacion_no_deja_diseno_ni_lo_menciona(tmp_path):
-    rojo.export_collector(spec(), tmp_path / "sin", format=False)
-    out = tmp_path / "sin"
+    rojo.export_collector(spec(), tmp_path / "sin_investigacion", format=False)
+    out = tmp_path / "sin_investigacion"
     assert not (out / "DESIGN.md").exists() and not (out / "docs").exists()
     assert "DESIGN.md" not in (out / "README.md").read_text(encoding="utf-8")
 

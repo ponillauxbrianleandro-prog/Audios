@@ -108,7 +108,7 @@ export default {
   "share.done": "Added {n} shared references.",
   "share.done_1": "Added 1 shared reference.",
   "refs.link_label": "Add from a link",
-  "refs.link_placeholder": "https://…",
+  "refs.link_placeholder": "Address (https://…)",
   "refs.link_hint": "Paste the address of an image, or of the page that shows it.",
   "refs.link_add": "Add link",
   "refs.link_blob": "That link is temporary and only works in the tab where you saw it: save the image and drop it here.",
@@ -317,6 +317,7 @@ export default {
   "plan.st.prepared": "prepared, not verified",
   "plan.st.planned": "planned: not available yet",
   "plan.st.unverified": "not verified",
+  "plan.st.not_here": "not verified on this PC",
   "exporter.roblox_rojo": "Rojo project for Roblox",
   "exporter.godot_project": "Godot project",
 

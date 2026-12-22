@@ -66,7 +66,7 @@ def test_el_bloqueo_de_opcionales_funciona_de_verdad(tmp_path):
              "    try:\n        __import__(m); r.append(m)\n    except ImportError:\n        pass\n"
              "print(r, [m for m in ('cv2','torch') if u.find_spec(m)], [m for m in ('cv2','torch') if m in sys.modules])")
     env = {**os.environ, "PYTHONPATH": os.pathsep.join((str(ROOT), str(ROOT / "tests")))}
-    run = lambda ocultar: subprocess.run([sys.executable, "-c", probe.format(ocultar=ocultar)], cwd=ROOT, env=env, capture_output=True, text=True, timeout=120).stdout.strip()
+    run = lambda ocultar: subprocess.run([sys.executable, "-c", probe.format(ocultar=ocultar)], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120).stdout.strip()
     assert run("from ocultar import ocultar; ocultar()\n") == "[] [] []", "las opcionales siguen a la vista (importables, encontrables o en sys.modules)"
     if importlib.util.find_spec("cv2") is not None:               # control negativo: sin ocultar, acá SÍ están (si no, el bloqueo no se estaría probando)
         assert "cv2" in run(""), "sin ocultar, OpenCV debería poder importarse en esta máquina"

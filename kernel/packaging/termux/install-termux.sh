@@ -50,7 +50,8 @@ PY
   WHEEL="$WORK/$NAME"
 fi
 
-python -m pip install --upgrade pip
+# No se actualiza pip: en Termux es un paquete del sistema y `pip install --upgrade pip` se niega («Installing pip is forbidden, this will break the python-pip package»; lo mostró la
+# prueba en el contenedor de Termux del flujo de CI).
 python -m pip install "starlette>=0.37" "uvicorn>=0.30"
 # --no-deps: NumPy, SciPy y Pillow ya están (los de Termux); si pip intentara reinstalarlos los compilaría y tardaría una hora o fallaría.
 python -m pip install --no-deps --force-reinstall "$WHEEL"

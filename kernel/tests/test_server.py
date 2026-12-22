@@ -3,6 +3,7 @@ Se prueba con un servidor REAL (uvicorn en un hilo) y clientes http reales: nada
 import http.client
 import io
 import json
+import os
 import re
 import threading
 import time
@@ -167,7 +168,9 @@ def test_modo_red_local_exige_la_clave(kernel_home):
         st, _, e = c.get("/api/status")
         assert st == 401
         tok = r.ws.token()
-        assert len(tok) >= 20 and oct(((r.ws.home / "token").stat().st_mode) & 0o777) == "0o600"
+        assert len(tok) >= 20
+        if os.name != "nt":                      # los permisos POSIX no existen en Windows (ahí la carpeta del usuario es privada por sus ACL)
+            assert oct(((r.ws.home / "token").stat().st_mode) & 0o777) == "0o600"
         assert Client(r.port, token="clave-incorrecta").get("/api/status")[0] == 401
         assert Client(r.port, token="ñandú").get("/api/status")[0] == 401, "una clave con caracteres raros es 401, no un error del servidor"
         assert c.get("/api/status", headers={"Cookie": "kernel_token=ñandú"})[0] == 401
@@ -852,6 +855,42 @@ def test_el_plan_con_godot_no_pide_disculpas(api, monkeypatch):
     assert not any("no hay Godot" in x for x in plan["limits"]) and any("robot" in x for x in plan["limits"]), "dice lo que el robot prueba y lo que no"
     st, _, rb = api.post("/api/platform/plan", {"answers": {"platform": "roblox"}, "lang": "es"})
     assert "engine_here" not in rb
+
+
+def _roblox_con(monkeypatch, presentes):
+    """Hace que `find_tool` solo encuentre las herramientas de Roblox indicadas (el resto «no está instalado»)."""
+    from kernel_ai.game import rojo
+    monkeypatch.setattr(rojo, "find_tool", lambda name: f"/falso/{name}" if name in presentes else None)
+
+
+def test_el_plan_de_roblox_dice_la_verdad_segun_las_herramientas_de_esta_maquina(api, monkeypatch):
+    """La app instalada en una PC sin Rojo/Lune no puede prometer «lo verifica»: el plan lo saca y avisa. Con las herramientas, lo promete. Los dos lados se comprueban."""
+    pedido = {"answers": {"platform": "roblox"}, "lang": "es"}
+    _roblox_con(monkeypatch, {"rojo", "lune", "stylua", "selene"})
+    st, _, con = api.post("/api/platform/plan", pedido)
+    assert con["verified_here"] is True and con["roblox_tools_missing"] == []
+    assert any("Lo verifica" in x for x in con["kernel_does"]) and not any("faltan las herramientas" in x for x in con["limits"])
+    _roblox_con(monkeypatch, {"rojo"})
+    st, _, sin = api.post("/api/platform/plan", pedido)
+    assert sin["verified_here"] is False and sin["roblox_tools_missing"] == ["lune", "stylua", "selene"]
+    assert "lune, stylua, selene" in sin["limits"][0] and not any("Lo verifica" in x for x in sin["kernel_does"]), "no promete verificar lo que no puede"
+    assert sin["kernel_does"][-1].startswith("Con Rojo, Lune"), "dice qué haría con las herramientas"
+    assert sin["exporter_status"] == "verified" and sin["ready"], "sigue pudiendo escribir el proyecto"
+    st, _, en = api.post("/api/platform/plan", {"answers": {"platform": "roblox"}, "lang": "en"})
+    assert en["limits"][0].startswith("This machine lacks the Roblox tools") and not any("Verifies it" in x for x in en["kernel_does"])
+    for plan in (con, sin):
+        assert not any("Linux" in x and "Studio" in x for x in plan["you_do"]), "Studio no se menciona como cosa de Linux: la app corre también en Windows y macOS"
+
+
+def test_el_plan_de_godot_sin_motor_no_promete_verificar_ni_exportar(api, monkeypatch):
+    FalsoGodot(monkeypatch, engine=False)
+    st, _, sin = api.post("/api/platform/plan", {"answers": {"platform": "steam", "dimension": "2d"}, "lang": "es"})
+    assert sin["verified_here"] is False and "no hay Godot" in sin["limits"][0]
+    assert not any(x.startswith(("Lo verifica", "Exporta")) for x in sin["kernel_does"]) and not any("robot" in x for x in sin["limits"][1:])
+    assert sin["kernel_does"][-1].startswith("Con Godot 4.8 instalado")
+    FalsoGodot(monkeypatch, engine=True)
+    st, _, con = api.post("/api/platform/plan", {"answers": {"platform": "steam", "dimension": "2d"}, "lang": "es"})
+    assert con["verified_here"] is True and any(x.startswith("Lo verifica") for x in con["kernel_does"]) and any(x.startswith("Exporta") for x in con["kernel_does"])
 
 
 def test_producir_arma_el_juego_de_godot_con_los_formatos_de_la_plataforma(api, estilo, monkeypatch):

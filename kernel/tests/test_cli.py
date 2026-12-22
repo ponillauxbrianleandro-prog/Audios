@@ -1,6 +1,7 @@
 """Línea de comandos de Kernel: operaciones, mensajes de error, copias de seguridad, actualización sin perder datos, arranque automático y modo segundo plano REAL."""
 import json
 import os
+import shlex
 import socket
 import subprocess
 import sys
@@ -201,7 +202,7 @@ def test_migrar_es_idempotente_y_actualizar_sin_git_no_toca_los_datos(estilo, ca
 
 
 def _git(cwd, *args):
-    return subprocess.run(["git", "-C", str(cwd), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false", *args], capture_output=True, text=True, check=True)
+    return subprocess.run(["git", "-C", str(cwd), "-c", "user.email=t@t", "-c", "user.name=t", "-c", "commit.gpgsign=false", *args], capture_output=True, text=True, encoding="utf-8", errors="replace", check=True)
 
 
 @pytest.mark.skipif(subprocess.run(["git", "--version"], capture_output=True).returncode != 0, reason="no hay git")
@@ -265,13 +266,14 @@ def test_instalar_el_arranque_automatico_escribe_el_archivo_y_se_puede_quitar(tm
     code, out, _ = run("service", "install", "--target", "linux", capsys=capsys)
     f = tmp_path / ".config" / "systemd" / "user" / "kernel.service"
     assert code == 0 and f.is_file() and "Para activarlo ahora agregá --enable" in out, "escribir no activa nada"
-    verify = subprocess.run(["systemd-analyze", "verify", "--user", str(f)], capture_output=True, text=True) if __import__("shutil").which("systemd-analyze") else None
+    verify = subprocess.run(["systemd-analyze", "verify", "--user", str(f)], capture_output=True, text=True, encoding="utf-8", errors="replace") if __import__("shutil").which("systemd-analyze") else None
     if verify is not None:
         assert "kernel.service" not in verify.stderr or "Failed" not in verify.stderr, verify.stderr
     code, out, _ = run("service", "uninstall", "--target", "linux", capsys=capsys)
     assert code == 0 and not f.exists()
     code, out, _ = run("service", "install", "--target", "termux", capsys=capsys)
-    assert (tmp_path / ".termux" / "boot" / "kernel-ai").stat().st_mode & 0o111, "el script de Termux:Boot es ejecutable"
+    if os.name != "nt":                                              # el bit de ejecución no existe en Windows (y Termux es Android)
+        assert (tmp_path / ".termux" / "boot" / "kernel-ai").stat().st_mode & 0o111, "el script de Termux:Boot es ejecutable"
 
 
 # ───────────────────────────────────────────────────────────── segundo plano de verdad
@@ -281,8 +283,29 @@ def _free_port():
         return s.getsockname()[1]
 
 
+def _pid_vivo(pid: int) -> bool:
+    """¿Existe el proceso? `os.kill(pid, 0)` solo vale en POSIX: en Windows la señal 0 es CTRL_C_EVENT y falla con «parámetro incorrecto»."""
+    if os.name != "nt":
+        try:
+            os.kill(pid, 0)
+            return True
+        except ProcessLookupError:
+            return False
+    import ctypes
+    k32 = ctypes.windll.kernel32
+    k32.OpenProcess.restype = ctypes.c_void_p
+    h = k32.OpenProcess(0x1000, False, pid)                        # PROCESS_QUERY_LIMITED_INFORMATION
+    if not h:
+        return False
+    try:
+        code = ctypes.c_ulong()
+        return bool(k32.GetExitCodeProcess(ctypes.c_void_p(h), ctypes.byref(code))) and code.value == 259      # STILL_ACTIVE
+    finally:
+        k32.CloseHandle(ctypes.c_void_p(h))
+
+
 def _cli(*args, env, timeout=90):
-    return subprocess.run([sys.executable, "-m", "kernel_ai.cli", *map(str, args)], cwd=ROOT, env=env, capture_output=True, text=True, timeout=timeout)
+    return subprocess.run([sys.executable, "-m", "kernel_ai.cli", *map(str, args)], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
 
 
 def test_modo_segundo_plano_arranca_responde_no_se_duplica_y_se_cierra(tmp_path):
@@ -294,7 +317,7 @@ def test_modo_segundo_plano_arranca_responde_no_se_duplica_y_se_cierra(tmp_path)
         assert r.returncode == 0 and f"127.0.0.1:{port}" in r.stdout, r.stdout + r.stderr
         meta = json.loads(info.read_text())
         assert meta["port"] == port and meta["pid"] != os.getpid()
-        os.kill(meta["pid"], 0)                                           # el proceso existe y NO es hijo bloqueante de esta prueba
+        assert _pid_vivo(meta["pid"])                                     # el proceso existe y NO es hijo bloqueante de esta prueba
         st = _cli("status", env=env)
         assert st.returncode == 0 and "corriendo" in st.stdout and "no está corriendo" not in st.stdout
         import http.client
@@ -310,10 +333,11 @@ def test_modo_segundo_plano_arranca_responde_no_se_duplica_y_se_cierra(tmp_path)
         stop = _cli("stop", env=env)
         assert stop.returncode == 0 and "se cerró" in stop.stdout, stop.stdout + stop.stderr
         assert not info.exists()
-        with pytest.raises(ProcessLookupError):
-            for _ in range(50):                                           # el proceso termina de salir
-                os.kill(meta["pid"], 0)
-                time.sleep(0.1)
+        for _ in range(50):                                               # el proceso termina de salir
+            if not _pid_vivo(meta["pid"]):
+                break
+            time.sleep(0.1)
+        assert not _pid_vivo(meta["pid"]), "el proceso sigue vivo después de `kernel stop`"
         after = _cli("status", env=env)
         assert "no está corriendo" in after.stdout
         assert _cli("stop", env=env).stdout.startswith("Kernel no está corriendo")
@@ -332,7 +356,8 @@ def test_sin_ordenes_arranca_la_aplicacion_y_abre_el_navegador(tmp_path):
     visitas = tmp_path / "visitas.txt"
     falso = tmp_path / "navegador.py"
     falso.write_text("import sys\nopen(sys.argv[1], 'a', encoding='utf-8').write(sys.argv[2] + '\\n')\n", encoding="utf-8")
-    env = {**os.environ, "PYTHONPATH": str(ROOT), "BROWSER": f"{sys.executable} {falso} {visitas} %s"}
+    # el módulo webbrowser separa BROWSER con shlex (modo POSIX): una ruta de Windows con barras invertidas se rompe, así que van con barras normales y entre comillas
+    env = {**os.environ, "PYTHONPATH": str(ROOT), "BROWSER": " ".join(shlex.quote(Path(x).as_posix()) for x in (sys.executable, falso, visitas)) + " %s"}
     p = subprocess.Popen([sys.executable, "-m", "kernel_ai.cli"], cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
     try:
         arriba = False

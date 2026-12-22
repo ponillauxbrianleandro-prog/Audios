@@ -6,6 +6,11 @@ corresponde a un exportador que existe; lo demás se declara como pendiente o co
 from __future__ import annotations
 
 PLATFORMS = ("roblox", "steam", "play_store", "other")
+
+
+class NeedsTools(str):
+    """Línea del plan que solo es cierta si ESTA máquina tiene las herramientas (Godot; Rojo, Lune, StyLua y selene). `ops.platform_plan` la saca cuando faltan y avisa:
+    así la app instalada en una PC sin esas herramientas no promete verificar ni exportar lo que no puede."""
 DIMENSIONS = ("2d", "3d", "hybrid")
 OTHER_TARGETS = ("web", "desktop", "itch")
 ARCHETYPES = {"roblox": ("collector",), "steam": ("platformer2d", "explore3d"), "play_store": ("platformer2d", "explore3d"), "other": ("platformer2d", "explore3d")}
@@ -32,47 +37,47 @@ QUESTIONS = [
 
 # Qué hace cada exportador hoy. `status`: verified (probado acá con herramientas reales), prepared (generado pero no verificable en esta máquina), planned (todavía no existe).
 EXPORTERS = {
-    "roblox_rojo": {"status": "verified", "es": "Proyecto Rojo (Luau): lógica, servidor, interfaz y mundo generados y probados con Lune sobre un runtime simulado.",
-                    "en": "Rojo project (Luau): logic, server, interface and world generated and tested with Lune on a simulated runtime."},
-    "godot_project": {"status": "verified", "es": "Proyecto de Godot (2D, 3D o híbrido) con el arte pintado por Kernel: importa sin errores, pasa sus pruebas, un robot lo juega con la física real del motor y se exporta a Linux, Windows y web (el ejecutable de Linux se corre de verdad; Windows y web se exportan sin ejecutarse acá).",
-                      "en": "Godot project (2D, 3D or hybrid) with Kernel-painted art: it imports without errors, passes its tests, a robot plays it with the engine's real physics, and it exports to Linux, Windows and web (the Linux executable is really run; Windows and web are exported but not run here)."},
+    "roblox_rojo": {"status": "verified", "es": "Proyecto Rojo (Luau): lógica, servidor, interfaz y mundo generados; con Lune instalado se prueban sobre un runtime simulado.",
+                    "en": "Rojo project (Luau): logic, server, interface and world generated; with Lune installed they are tested on a simulated runtime."},
+    "godot_project": {"status": "verified", "es": "Proyecto de Godot (2D, 3D o híbrido) con el arte pintado por Kernel. Con Godot instalado, Kernel lo verifica: importa sin errores, pasa sus pruebas y un robot lo juega con la física real del motor; se exporta a Linux, Windows y web (el ejecutable de Linux se corre de verdad; Windows y web se exportan sin ejecutarse).",
+                      "en": "Godot project (2D, 3D or hybrid) with Kernel-painted art. With Godot installed, Kernel verifies it: it imports without errors, passes its tests and a robot plays it with the engine's real physics; it exports to Linux, Windows and web (the Linux executable is really run; Windows and web are exported but not run)."},
 }
 
-GODOT_LIMIT = {"es": "El robot prueba que los niveles se pueden terminar con la física real; no mide si es divertido ni cómo anda en tu equipo (acá se probó sin placa de video, con dibujo por software).",
-               "en": "The robot proves the levels can be finished with the real physics; it does not measure whether it is fun or how it runs on your machine (tested here without a graphics card, with software rendering)."}
+GODOT_LIMIT = {"es": NeedsTools("El robot prueba que los niveles se pueden terminar con la física real; no mide si es divertido ni cómo anda en tu equipo (se probó sin placa de video, con dibujo por software)."),
+               "en": NeedsTools("The robot proves the levels can be finished with the real physics; it does not measure whether it is fun or how it runs on your machine (tested without a graphics card, with software rendering).")}
 
 PLAN_DATA = {
     "roblox": {
         "exporter": "roblox_rojo", "targets": ["rbxl"],
-        "kernel_does": {"es": ["Genera el proyecto Rojo completo (zonas, compañeros, huevos, mejoras, renacer, misiones, códigos, interfaz).", "Lo verifica: construye el lugar, corre 80 pruebas Luau, formato y lint.",
+        "kernel_does": {"es": ["Genera el proyecto Rojo completo (zonas, compañeros, huevos, mejoras, renacer, misiones, códigos, interfaz).", NeedsTools("Lo verifica: construye el lugar, corre 80 pruebas Luau, formato y lint."),
                                "Escribe README.md y DESIGN.md (qué se investigó y qué se implementó)."],
-                        "en": ["Generates the full Rojo project (zones, companions, eggs, upgrades, rebirth, quests, codes, interface).", "Verifies it: builds the place, runs 80 Luau tests, format and lint.",
+                        "en": ["Generates the full Rojo project (zones, companions, eggs, upgrades, rebirth, quests, codes, interface).", NeedsTools("Verifies it: builds the place, runs 80 Luau tests, format and lint."),
                                "Writes README.md and DESIGN.md (what was researched and what was implemented)."]},
-        "you_do": {"es": ["Abrir el proyecto en Roblox Studio (con Rojo) y jugarlo: Kernel no puede correr Studio en Linux.", "Cambiar los códigos y textos de ejemplo antes de publicar.",
+        "you_do": {"es": ["Abrir el proyecto en Roblox Studio (con Rojo) y jugarlo: Kernel no abre Roblox Studio por vos.", "Cambiar los códigos y textos de ejemplo antes de publicar.",
                           "Publicar desde el Creator Hub, completar el cuestionario de la experiencia y subir ícono y miniaturas.", "Decidir si hay compras (pases, productos): Kernel no crea ninguna."],
-                   "en": ["Open the project in Roblox Studio (with Rojo) and play it: Kernel cannot run Studio on Linux.", "Change the sample codes and texts before publishing.",
+                   "en": ["Open the project in Roblox Studio (with Rojo) and play it: Kernel does not open Roblox Studio for you.", "Change the sample codes and texts before publishing.",
                           "Publish from the Creator Hub, fill in the experience questionnaire and upload icon and thumbnails.", "Decide whether there are purchases (passes, products): Kernel creates none."]},
-        "limits": {"es": ["El equilibrio está modelado con un jugador-robot, no medido con personas.", "La interfaz se probó sin errores, pero no se vio dentro de Studio."],
-                   "en": ["Balance is modeled with a robot player, not measured with people.", "The interface was tested for errors but not seen inside Studio."]},
+        "limits": {"es": ["El equilibrio está modelado con un jugador-robot, no medido con personas.", "La interfaz se probó sin errores con un runtime simulado, pero nunca se vio dentro de Studio: probala vos antes de publicar."],
+                   "en": ["Balance is modeled with a robot player, not measured with people.", "The interface was tested for errors on a simulated runtime but never seen inside Studio: try it yourself before publishing."]},
     },
     "steam": {
         "exporter": "godot_project", "targets": ["windows", "linux", "macos"],
-        "kernel_does": {"es": ["Genera un proyecto de Godot (2D, 3D o híbrido) con arte pintado en tu estilo.", "Lo verifica con el motor: importa, pasa sus pruebas y un robot lo juega con la física real.",
-                               "Exporta los ejecutables de Linux y Windows y deja listo el preset de macOS."],
-                        "en": ["Generates a Godot project (2D, 3D or hybrid) with art painted in your style.", "Verifies it with the engine: it imports, passes its tests and a robot plays it with the real physics.",
-                               "Exports the Linux and Windows executables and leaves the macOS preset ready."]},
+        "kernel_does": {"es": ["Genera un proyecto de Godot (2D, 3D o híbrido) con arte pintado en tu estilo.", NeedsTools("Lo verifica con el motor: importa, pasa sus pruebas y un robot lo juega con la física real."),
+                               NeedsTools("Exporta los ejecutables de Linux y Windows y deja listo el preset de macOS.")],
+                        "en": ["Generates a Godot project (2D, 3D or hybrid) with art painted in your style.", NeedsTools("Verifies it with the engine: it imports, passes its tests and a robot plays it with the real physics."),
+                               NeedsTools("Exports the Linux and Windows executables and leaves the macOS preset ready.")]},
         "you_do": {"es": ["Crear la cuenta de Steamworks y pagar la tarifa de la aplicación.", "Preparar la página de la tienda (imágenes de cápsula con los tamaños que pide Steam) y la clasificación por edad.",
                           "Subir las compilaciones con steamcmd (la integración con el SDK de Steam no viene incluida)."],
                    "en": ["Create the Steamworks account and pay the app fee.", "Prepare the store page (capsule images in Steam's required sizes) and the age rating.",
                           "Upload builds with steamcmd (Steam SDK integration is not included)."]},
-        "limits": {"es": ["Solo el ejecutable de Linux se corre en esta máquina; el de Windows se exporta sin ejecutarse y macOS queda preparado sin verificar.", GODOT_LIMIT["es"]],
-                   "en": ["Only the Linux executable is run on this machine; the Windows one is exported but not run, and macOS is prepared but unverified.", GODOT_LIMIT["en"]]},
+        "limits": {"es": ["Kernel solo corre de verdad el ejecutable de Linux (y únicamente en una máquina Linux): el de Windows se exporta sin ejecutarse y macOS queda preparado sin verificar.", GODOT_LIMIT["es"]],
+                   "en": ["Kernel only really runs the Linux executable (and only on a Linux machine): the Windows one is exported but not run, and macOS is prepared but unverified.", GODOT_LIMIT["en"]]},
     },
     "play_store": {
         "exporter": "godot_project", "targets": ["android_aab"],
-        "kernel_does": {"es": ["Genera un proyecto de Godot (2D, 3D o híbrido) con arte pintado en tu estilo.", "Lo verifica con el motor: importa, pasa sus pruebas y un robot lo juega con la física real.",
+        "kernel_does": {"es": ["Genera un proyecto de Godot (2D, 3D o híbrido) con arte pintado en tu estilo.", NeedsTools("Lo verifica con el motor: importa, pasa sus pruebas y un robot lo juega con la física real."),
                                "Deja listos los presets de Android (APK de prueba y AAB para Play Store) y los controles táctiles."],
-                        "en": ["Generates a Godot project (2D, 3D or hybrid) with art painted in your style.", "Verifies it with the engine: it imports, passes its tests and a robot plays it with the real physics.",
+                        "en": ["Generates a Godot project (2D, 3D or hybrid) with art painted in your style.", NeedsTools("Verifies it with the engine: it imports, passes its tests and a robot plays it with the real physics."),
                                "Leaves the Android presets (test APK and Play Store AAB) and the touch controls ready."]},
         "you_do": {"es": ["Aceptar tú mismo las licencias del SDK de Android e instalar el SDK y el JDK donde vayas a compilar el AAB.", "Crear tu llave de firma (keystore) y guardarla: sin ella no podés actualizar la app.",
                           "Crear la cuenta de Google Play Console, completar clasificación de contenido, política de privacidad y seguridad de los datos, y probar en una pista interna."],
@@ -83,14 +88,14 @@ PLAN_DATA = {
     },
     "other": {
         "exporter": "godot_project", "targets": ["web", "desktop", "itch"],
-        "kernel_does": {"es": ["Genera un proyecto de Godot (2D, 3D o híbrido) con arte pintado en tu estilo.", "Lo verifica con el motor: importa, pasa sus pruebas y un robot lo juega con la física real.",
-                               "Exporta el formato elegido (web, Linux, Windows) y deja listos los demás presets."],
-                        "en": ["Generates a Godot project (2D, 3D or hybrid) with art painted in your style.", "Verifies it with the engine: it imports, passes its tests and a robot plays it with the real physics.",
-                               "Exports the chosen format (web, Linux, Windows) and leaves the other presets ready."]},
+        "kernel_does": {"es": ["Genera un proyecto de Godot (2D, 3D o híbrido) con arte pintado en tu estilo.", NeedsTools("Lo verifica con el motor: importa, pasa sus pruebas y un robot lo juega con la física real."),
+                               NeedsTools("Exporta el formato elegido (web, Linux, Windows) y deja listos los demás presets.")],
+                        "en": ["Generates a Godot project (2D, 3D or hybrid) with art painted in your style.", NeedsTools("Verifies it with the engine: it imports, passes its tests and a robot plays it with the real physics."),
+                               NeedsTools("Exports the chosen format (web, Linux, Windows) and leaves the other presets ready.")]},
         "you_do": {"es": ["Subir el resultado al sitio que elijas (itch.io, tu web).", "Probar el juego en los navegadores o sistemas donde lo vayas a publicar."],
                    "en": ["Upload the result to the site you choose (itch.io, your website).", "Test the game on the browsers or systems where you will publish it."]},
-        "limits": {"es": ["Solo el ejecutable de Linux se corre en esta máquina; web y Windows se exportan sin ejecutarse y el resto queda preparado.", GODOT_LIMIT["es"]],
-                   "en": ["Only the Linux executable is run on this machine; web and Windows are exported but not run, and the rest is prepared.", GODOT_LIMIT["en"]]},
+        "limits": {"es": ["Kernel solo corre de verdad el ejecutable de Linux (y únicamente en una máquina Linux): web y Windows se exportan sin ejecutarse y el resto queda preparado.", GODOT_LIMIT["es"]],
+                   "en": ["Kernel only really runs the Linux executable (and only on a Linux machine): web and Windows are exported but not run, and the rest is prepared.", GODOT_LIMIT["en"]]},
     },
 }
 

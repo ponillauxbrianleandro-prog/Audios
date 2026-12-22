@@ -29,7 +29,7 @@ GIT_ENV = {"GIT_AUTHOR_NAME": "prueba", "GIT_AUTHOR_EMAIL": "prueba@example.inva
 
 # ───────────────────────────────────────────────────────────── ayudas
 def git(repo, *args) -> str:
-    p = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, env={**os.environ, **GIT_ENV})
+    p = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, encoding="utf-8", errors="replace", env={**os.environ, **GIT_ENV})
     assert p.returncode == 0, (args, p.stderr)
     return p.stdout.strip()
 
@@ -211,7 +211,7 @@ def repo_de_estilos(tmp_path):
     (repo / "estilos" / "cuatro.kernel-style.txt").write_text(d.to_text(), encoding="utf-8")
     sha_extra = git_commit_all(repo, "uno más")
     git(repo, "checkout", "-q", "main")
-    return {"repo": repo, "url": f"file://{repo}", "sha_main": sha, "sha_extra": sha_extra, "marca": marca, "caps": (a, b, c, d)}
+    return {"repo": repo, "url": repo.as_uri(), "sha_main": sha, "sha_extra": sha_extra, "marca": marca, "caps": (a, b, c, d)}
 
 
 def sin_restos(ws):
@@ -255,14 +255,14 @@ def test_importar_falla_con_mensajes_claros_y_sin_dejar_restos(ws, tmp_path, mon
     with pytest.raises(WorkspaceError, match="git no pudo traer"):
         importer.import_git(ws, r["url"], "no-existe", allow_local=True)
     with pytest.raises(WorkspaceError, match="git no pudo traer"):
-        importer.import_git(ws, f"file://{tmp_path / 'no_hay_repo'}", "main", allow_local=True)
+        importer.import_git(ws, (tmp_path / "no_hay_repo").as_uri(), "main", allow_local=True)
     with pytest.raises(WorkspaceError, match="no encontré archivos de estilo.*«carpeta-vacia»"):
         importer.import_git(ws, r["url"], "main", "carpeta-vacia", allow_local=True)
     vacio = git_init(tmp_path / "sin_estilos")
     (vacio / "README.md").write_text("nada", encoding="utf-8")
     git_commit_all(vacio)
     with pytest.raises(WorkspaceError, match="no encontré archivos de estilo"):
-        importer.import_git(ws, f"file://{vacio}", "main", allow_local=True)
+        importer.import_git(ws, Path(vacio).as_uri(), "main", allow_local=True)
     assert ws.capsules() == [] and sin_restos(ws)
     # control negativo de la prueba: con `file://` SIN permiso explícito la dirección se rechaza (es lo que ve el usuario de verdad)
     with pytest.raises(WorkspaceError, match="https://"):
@@ -304,7 +304,7 @@ def test_la_orden_de_consola_trae_estilos_de_una_carpeta_y_de_una_rama(tmp_path,
     solo_roto = git_init(tmp_path / "solo_roto")
     (solo_roto / "x.kernel-style.txt").write_text("no es un estilo", encoding="utf-8")
     git_commit_all(solo_roto)
-    code, out, err = run("capsule", "import", "--git", f"file://{solo_roto}", "--quiet", capsys=capsys)
+    code, out, err = run("capsule", "import", "--git", Path(solo_roto).as_uri(), "--quiet", capsys=capsys)
     assert code == 1 and "✘ x.kernel-style.txt" in out and "0 estilo(s) importado(s), 1 con error" in out
     # uso incorrecto
     for argv in (["capsule", "import", "--git", r["url"], "archivo.txt"], ["capsule", "import", "--ref", "main", "archivo.txt"], ["capsule", "import", "--path", "x", "archivo.txt"],
