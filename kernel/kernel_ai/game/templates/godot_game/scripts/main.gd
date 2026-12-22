@@ -94,6 +94,7 @@ func show_menu() -> void:
 	menu.quit_game.connect(func() -> void: get_tree().quit())
 	add_child(menu)
 	Sfx.play_music()
+	print("KGAME_READY menu")          # una línea en la consola: las pruebas del navegador (exportación web) esperan esto para saber que el juego arrancó
 
 
 func start_level(i: int, policy: String = "", with_hud: bool = true) -> Node:
@@ -103,6 +104,7 @@ func start_level(i: int, policy: String = "", with_hud: bool = true) -> Node:
 	level = load("res://scripts/p2d/level.gd" if is2d else "res://scripts/p3d/level.gd").new()
 	level.setup(i, policy)
 	add_child(level)
+	print("KGAME_LEVEL ", i)             # una línea en la consola: las pruebas del navegador esperan esto para saber que el nivel arrancó
 	if with_hud:
 		hud = load("res://scripts/hud.gd").new()
 		add_child(hud)

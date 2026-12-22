@@ -72,6 +72,9 @@ func _ready() -> void:
 	toast_l.anchor_left = 0.0
 	toast_l.anchor_right = 1.0
 	toast_l.offset_top = 96
+	toast_l.offset_left = 48                                           # con márgenes y corte de línea: un aviso largo (los controles) no se sale de la pantalla en celulares ni en ventanas angostas
+	toast_l.offset_right = -48
+	toast_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	toast_l.add_theme_constant_override("outline_size", 10)
 	toast_l.modulate.a = 0.0
 	toast_l.mouse_filter = Control.MOUSE_FILTER_IGNORE

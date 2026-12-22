@@ -14,6 +14,8 @@ import pytest
 from kernel_ai.game import art, godot, godot_project, godot3d, world3d
 from kernel_ai.game.spec import GameSpec
 
+import web_boot
+
 PALETTE = ["#e0a85a", "#3b2f55", "#f6ecd0", "#7ab8a0", "#c0553a"]
 GODOT = godot.find()
 
@@ -389,3 +391,46 @@ def test_la_calibracion_de_color_falla_con_los_errores_que_ya_tuvimos(proyecto3d
     r = godot_project.probe(copia)
     assert r["status"] == "falló", (error, r)
     assert not next(c for c in r["checks"] if c["name"] == que_falla)["ok"], (error, r["checks"])
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not GODOT, reason="no hay Godot en esta máquina")
+def test_el_ejecutable_exportado_corre_el_juego_y_falla_si_el_paquete_no_lleva_un_dato(proyecto3d, tmp_path):
+    """El ejecutable de Linux EXPORTADO (sin el proyecto abierto) corre el juego con el robot. Control negativo: si el paquete sale sin el archivo de un nivel,
+    la misma prueba tiene que fallar (si no, «exportó» solo querría decir que Godot escribió un archivo)."""
+    import shutil
+    out, _ = proyecto3d
+    ok = tmp_path / "completo"
+    roto = tmp_path / "sin_nivel"
+    for d in (ok, roto):
+        shutil.copytree(out, d, ignore=shutil.ignore_patterns(".godot", "build"))
+    (roto / "data" / "level_1.json").unlink()
+    env = godot_project._engine_env()
+    for d in (ok, roto):
+        e = godot_project.export(d, "linux", env=env)
+        assert e["status"] == "pasó" and e["bytes"] > 10_000_000, e
+    bien = godot_project.selftest_build(ok, "linux", levels="1", env=env)
+    assert bien["status"] == "pasó" and bien["summary"]["levels_won"] == 1, bien
+    mal = godot_project.selftest_build(roto, "linux", levels="1", env=env)
+    assert mal["status"] == "falló" and not (mal.get("summary") or {}).get("levels_won"), mal
+    assert godot_project.selftest_build(ok, "windows")["status"] == "omitido", "lo que esta máquina no puede ejecutar se dice, no se aprueba"
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not GODOT, reason="no hay Godot en esta máquina")
+@pytest.mark.skipif(web_boot.NODE is None, reason="hace falta Node.js con Playwright para abrir la exportación web en un navegador")
+def test_la_exportacion_web_arranca_en_un_navegador_y_juega(request, tmp_path):
+    """La compilación WEB exportada se abre en Chromium (WebGL por software): menú, nivel 1, imagen dibujada que cambia al jugar, sin errores de consola.
+    Control negativo: sin el WebAssembly el motor no arranca y la prueba tiene que decirlo (si no, «arrancó» no probaría nada)."""
+    out, _ = request.getfixturevalue("proyecto3d")
+    d = tmp_path / "juego"
+    shutil.copytree(out, d, ignore=shutil.ignore_patterns(".godot", "build"))
+    e = godot_project.export(d, "web", env=godot_project._engine_env())
+    assert e["status"] == "pasó", e
+    build = d / "build" / "web"
+    shots = tmp_path / "web3d"
+    res = web_boot.boot(build, shots)
+    web_boot.assert_game_ran(res, shots)
+    (build / "index.wasm").unlink()
+    mal = web_boot.boot(build, tmp_path / "roto", timeout_ms=15_000)
+    assert mal["ready_ms"] is None and mal["rc"] == 2 and mal["errors"], mal

@@ -76,7 +76,7 @@ def lex_ids(lexicon) -> set:
 def expected_dynamic() -> dict:
     """Todos los valores que pueden llegar a cada prefijo dinámico, leídos del código Python que los produce (así, si se agrega uno allá, esta prueba obliga a traducirlo acá)."""
     from kernel_ai.artistic.capsule import MODES
-    from kernel_ai.game import design
+    from kernel_ai.game import design, godot_project
     from kernel_ai.semantic import lexicon, parser
     from kernel_ai.server import platforms
 
@@ -101,6 +101,7 @@ def expected_dynamic() -> dict:
         "exporter.": set(platforms.EXPORTERS),
         "plan.st.": {v["status"] for v in platforms.EXPORTERS.values()} | {"unverified", "prepared", "implemented"},
         "produce.q_": {"fast", "normal", "detailed"},
+        "produce.dim_": set(godot_project.DIMENSIONS),          # 2d / 3d / hybrid: cada dimensión del juego de Godot tiene su palabra en los dos idiomas
         # lo que el parser muestra en la vista previa: cada valor de las tablas del léxico (y cada rol de color) tiene que tener palabra en los dos idiomas
         "lex.": lex_ids(lexicon) | {"body", "main"},
         "attr.": {"species", "kind", "hair", "outfit", "held", "hat", "build", "pose", "cape"},

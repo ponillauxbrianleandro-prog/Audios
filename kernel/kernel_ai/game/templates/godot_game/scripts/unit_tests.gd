@@ -33,6 +33,7 @@ func _run() -> void:
 	_data()
 	_ui()
 	_audio()
+	await _menu()
 	var failed := results.filter(func(r: Dictionary) -> bool: return not r.ok)
 	var rep := {"ok": failed.is_empty(), "n": results.size(), "failed": failed}
 	print("KGAME_UNITTEST ", JSON.stringify(rep))
@@ -192,6 +193,24 @@ func _ui() -> void:
 	check("tiempo_formato", Ui.fmt_time(75.0) == "1:15" and Ui.fmt_time(0.2) == "0:01" and Ui.fmt_time(-5.0) == "0:00", Ui.fmt_time(75.0))
 	check("tema_ui", Ui.make_theme() != null and Ui.text_color().get_luminance() > 0.5)
 	check("paleta_del_estilo", Game.palette.has("gold") and Game.palette.has("dark"))
+
+
+func _menu() -> void:
+	## El teclado tiene que poder usar el menú sin tocar el mouse: la página inicial y cada página a la que se llega dejan el foco en un botón
+	## (antes el foco se pedía antes de que existieran los botones y nadie lo tenía hasta el primer clic; en la web eso dejaba el menú inutilizable con teclado).
+	var m: Node = load("res://scripts/menu.gd").new()
+	main.add_child(m)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var f1 := get_viewport().gui_get_focus_owner()
+	check("menu_foco_inicial", f1 is Button and (f1 as Button).text != "", str(f1))
+	m._levels_page()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var f2 := get_viewport().gui_get_focus_owner()
+	check("menu_foco_en_niveles", f2 is Button and f2 != f1 and not (f2 as Button).disabled, str(f2))
+	m.queue_free()
+	await get_tree().process_frame
 
 
 func _audio() -> void:

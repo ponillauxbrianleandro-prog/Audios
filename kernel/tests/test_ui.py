@@ -13,6 +13,7 @@ import pytest
 from PIL import Image
 
 from conftest import make_scene
+from kernel_ai.game import godot
 from kernel_ai.research.http import Polite
 from kernel_ai.server import ops
 from test_server import Running, png
@@ -55,6 +56,18 @@ def _fake_net():
 
 @pytest.mark.skipif(NODE is None, reason="hace falta Node.js con Playwright (require('playwright')) para probar la interfaz en un navegador")
 def test_interfaz_completa_en_navegador_real(tmp_path, monkeypatch):
+    _recorrido(tmp_path, monkeypatch, con_godot=False)
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(NODE is None, reason="hace falta Node.js con Playwright (require('playwright')) para probar la interfaz en un navegador")
+@pytest.mark.skipif(not godot.find(), reason="no hay Godot en esta máquina")
+def test_la_interfaz_produce_un_juego_de_godot_verificado_con_el_motor_real(tmp_path, monkeypatch):
+    """El mismo recorrido, más un paso lento: desde la pantalla se arma un juego híbrido (borrador), el motor lo verifica y se exporta la versión web."""
+    _recorrido(tmp_path, monkeypatch, con_godot=True)
+
+
+def _recorrido(tmp_path, monkeypatch, con_godot):
     imgs = tmp_path / "imagenes"
     imgs.mkdir()
     a = make_scene(160, 0)
@@ -71,7 +84,8 @@ def test_interfaz_completa_en_navegador_real(tmp_path, monkeypatch):
         cache = srv.ws.home / "cache"
         cache.mkdir(exist_ok=True)
         shutil.copy(FIX / "research_roblox_aggregate.json", cache / "research_roblox.json")
-        proc = subprocess.run([NODE, str(RUNNER), f"http://127.0.0.1:{srv.port}", str(shots), str(imgs)], capture_output=True, text=True, timeout=1200)
+        env = {**os.environ, **({"KERNEL_UI_GODOT": "1"} if con_godot else {})}
+        proc = subprocess.run([NODE, str(RUNNER), f"http://127.0.0.1:{srv.port}", str(shots), str(imgs)], capture_output=True, text=True, timeout=2400, env=env)
         home = srv.ws.home
         out = [ln for ln in proc.stdout.splitlines() if ln.startswith("RESULT:")]
         assert out, f"el recorrido no terminó (código {proc.returncode}).\n--- salida ---\n{proc.stdout[-2500:]}\n--- errores ---\n{proc.stderr[-2500:]}"
@@ -85,7 +99,10 @@ def test_interfaz_completa_en_navegador_real(tmp_path, monkeypatch):
         assert not p["console"], f"errores o avisos en la consola del navegador: {p['console']}"
         assert not p["csp"], f"la política de seguridad bloqueó algo (la interfaz usa estilos o scripts en línea): {p['csp']}"
         assert not p["http"], f"respuestas de error no previstas: {p['http']}"
-        assert len(res["steps"]) >= 45, "el recorrido está incompleto"
+        assert len(res["steps"]) >= (46 if con_godot else 45), "el recorrido está incompleto"
+        if con_godot:
+            assert any("Godot" in s["name"] and s["ok"] for s in res["steps"]), "el paso del juego de Godot no corrió"
+            assert (shots / "pc-produccion-godot.png").is_file()
 
         # lo que la interfaz hizo se ve en el disco: nada se perdió, nada se guardó de más
         assert len(list((home / "backups" / "imagenes-quitadas").glob("*.png"))) == 1, "quitar una referencia deja copia"

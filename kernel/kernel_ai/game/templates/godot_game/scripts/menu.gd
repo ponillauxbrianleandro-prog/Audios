@@ -105,9 +105,15 @@ func _set_page(p: Control) -> void:
 		page.queue_free()
 	page = p
 	ui.add_child(p)
-	var first := _first_button(p)
+	call_deferred("_focus_first")             # recién cuando quien armó la página terminó de agregarle los botones: con el teclado hay que poder usar el menú sin tocar el mouse
+
+
+func _focus_first() -> void:
+	if page == null or not is_instance_valid(page):
+		return
+	var first := _first_button(page)
 	if first != null:
-		first.call_deferred("grab_focus")
+		first.grab_focus()
 
 
 func _first_button(n: Node) -> Button:

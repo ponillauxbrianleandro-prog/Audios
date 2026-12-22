@@ -52,7 +52,8 @@ def estilo(imgs, capsys):
 def test_diagnostico_es_json_valido_y_dice_la_verdad(capsys):
     code, out, _ = run("doctor", "--json", capsys=capsys)
     d = json.loads(out)
-    assert code == 0 and d["kernel"] and d["modules"]["numpy"] is True and d["capabilities"]["pintar"] is True and d["capabilities"]["proyecto_godot"] is False
+    assert code == 0 and d["kernel"] and d["modules"]["numpy"] is True and d["capabilities"]["pintar"] is True and d["capabilities"]["proyecto_godot"] is True
+    assert d["capabilities"]["verificar_godot"] is bool(d["godot"]), "verificar con Godot depende de que el motor esté, no de que Kernel sepa escribir el proyecto"
     code, out, _ = run("doctor", capsys=capsys)
     assert "Módulos:" in out and "Qué puede hacer acá" in out and str(os.environ["KERNEL_HOME"]) in out
 
@@ -318,3 +319,79 @@ def test_modo_segundo_plano_arranca_responde_no_se_duplica_y_se_cierra(tmp_path)
         assert _cli("stop", env=env).stdout.startswith("Kernel no está corriendo")
     finally:
         _cli("stop", env=env)
+
+
+# ───────────────────────────────────────────────────────────── juego de Godot por la línea de comandos
+def _falso_godot(monkeypatch, tmp_path, *, verifica=True, ejecutable_ok=True):
+    """Doble del generador y del motor (la parte real se prueba en test_godot_game.py, test_godot_3d.py y test_server.py::slow)."""
+    from kernel_ai.game import godot, godot_project
+    llamadas = []
+
+    def export_project(spec, cap, out_dir, *, mode, dimension, quick=False, progress=None, research=None, art_from=None):
+        out = Path(out_dir)
+        (out / "data").mkdir(parents=True)
+        (out / "project.godot").write_text("config_version=5\n")
+        (out / "data" / "game.json").write_text(json.dumps({"slug": "falso"}))
+        llamadas.append({"mode": mode, "dimension": dimension, "quick": quick})
+        return {"title": spec.name, "files": 2, "levels": 4}
+
+    def verify(pd, *, progress=None, levels_arg=None, **kw):
+        if not verifica:
+            return {"godot": None, "steps": {"godot": {"status": "omitido", "why": "No hay Godot en esta máquina"}}, "ok": None}
+        return {"godot": "4.8.falso", "steps": {"import": {"status": "pasó"}, "selftest": {"status": "pasó", "report": {"summary": {"levels": 4, "levels_won": 4}}}}, "ok": True}
+
+    def export(pd, platform, **kw):
+        f = Path(pd) / "build" / platform / "falso.bin"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"x" * 2_000_000)
+        return {"status": "pasó", "bytes": 2_000_000, "seconds": 0.1}
+
+    monkeypatch.setattr(godot_project, "export_project", export_project)
+    monkeypatch.setattr(godot_project, "verify", verify)
+    monkeypatch.setattr(godot_project, "export", export)
+    monkeypatch.setattr(godot_project, "selftest_build", lambda *a, **k: {"status": "pasó" if ejecutable_ok else "falló", "levels": "1"})
+    monkeypatch.setattr(godot, "find", lambda: "/falso/godot")
+    return llamadas
+
+
+def test_game_arma_el_proyecto_de_godot_y_cuenta_lo_que_se_verifico(capsys, monkeypatch, tmp_path):
+    llamadas = _falso_godot(monkeypatch, tmp_path)
+    destino = tmp_path / "salida" / "juego.zip"
+    code, out, err = run("game", "--platform", "steam", "--dimension", "3d", "--name", "Mi Isla", "--exports", "linux", "--quick", "--out", destino, "--quiet", capsys=capsys)
+    assert code == 0, err
+    assert llamadas == [{"mode": "explore3d", "dimension": "3d", "quick": True}]
+    assert destino.is_file() and zipfile.ZipFile(destino).testzip() is None
+    assert "3D" in out and "El robot ganó 4/4 niveles" in out and "✔ todo bien" in out
+    assert "Linux: exportado" in out and "el ejecutable corrió y el robot ganó" in out and "placa de video" in out, "dice lo que NO se probó"
+    code, out, err = run("project", "list", "--json", capsys=capsys)
+    proyecto = json.loads(out)[0]
+    assert proyecto["platform"] == "steam"
+
+
+def test_game_de_godot_no_inventa_la_dimension_ni_esconde_lo_que_fallo(capsys, monkeypatch, tmp_path):
+    _falso_godot(monkeypatch, tmp_path)
+    code, out, err = run("game", "--platform", "steam", "--no-verify", capsys=capsys)
+    assert code == 1 and "2D, 3D" in err
+    code, out, err = run("game", "--platform", "other", "--dimension", "2d", "--no-verify", capsys=capsys)
+    assert code == 1 and "--target" in err
+    code, out, err = run("game", "--platform", "steam", "--dimension", "2d", "--exports", "xbox", "--no-verify", "--quiet", capsys=capsys)
+    assert code == 1 and "formato desconocido" in err
+    code, out, err = run("game", "--platform", "steam", "--dimension", "2d", "--no-verify", "--exports", "none", "--quiet", capsys=capsys)
+    assert code == 0 and "Sin verificar (pediste --no-verify)" in out, "pedir no verificar no cuenta como verificado"
+    _falso_godot(monkeypatch, tmp_path, ejecutable_ok=False)
+    code, out, err = run("game", "--platform", "steam", "--dimension", "2d", "--exports", "linux", "--quiet", capsys=capsys)
+    assert code == 1 and "NO pasó la prueba" in out, "un ejecutable que no pasa la prueba hace fallar el comando"
+    _falso_godot(monkeypatch, tmp_path, verifica=False)
+    code, out, err = run("game", "--platform", "play_store", "--dimension", "hybrid", "--exports", "none", "--quiet", capsys=capsys)
+    assert code == 0 and "Sin verificar: No hay Godot" in out
+
+
+def test_game_usa_la_plataforma_y_la_dimension_del_proyecto(capsys, monkeypatch, tmp_path):
+    llamadas = _falso_godot(monkeypatch, tmp_path)
+    code, out, err = run("project", "new", "Desde proyecto", "--platform", "steam", capsys=capsys)
+    pid = out.split("id ")[1].strip()
+    code, out, err = run("game", "--project", pid, "--exports", "none", "--quiet", capsys=capsys)
+    assert code == 1 and "2D, 3D" in err, "el proyecto no tiene dimensión: no se inventa"
+    code, out, err = run("game", "--project", pid, "--dimension", "2d", "--exports", "none", "--quiet", capsys=capsys)
+    assert code == 0 and llamadas[-1]["mode"] == "platformer2d"
+

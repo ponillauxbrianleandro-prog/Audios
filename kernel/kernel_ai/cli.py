@@ -565,6 +565,9 @@ def cmd_project(a) -> int:
 def cmd_game(a) -> int:
     ws = _workspace()
     pid = a.project
+    platform = a.platform or ((ws.project_get(pid).get("platform") or {}).get("platform") if pid else None) or "roblox"
+    if platform != "roblox":
+        return _cmd_godot_game(a, ws, platform)
     if not pid:
         fields = {"platform": {"platform": "roblox", "lang": a.lang}, "spec": {"seed": a.seed}}
         if a.capsule:
@@ -586,6 +589,62 @@ def cmd_game(a) -> int:
             return EXIT_FAIL
     say("Descomprimí el zip y abrí la carpeta con Rojo (rojo serve) o construí el .rbxl (rojo build -o juego.rbxl). Roblox Studio no se probó acá.")
     return EXIT_OK
+
+
+def _cmd_godot_game(a, ws, platform: str) -> int:
+    """Juego de Godot (2D, 3D o híbrido) para Steam, Play Store u otra plataforma: proyecto + verificación con el motor + ejecutables."""
+    from .server import ops
+    pid = a.project
+    plat = (ws.project_get(pid).get("platform") or {}) if pid else {}
+    dimension = a.dimension or plat.get("dimension")
+    if not dimension:
+        raise UserError("Falta elegir 2D, 3D o híbrido: --dimension 2d|3d|hybrid")
+    if not pid:
+        answers = {"platform": platform, "dimension": dimension, "lang": a.lang}
+        if a.target:
+            answers["target"] = a.target
+        if platform == "other" and not a.target:
+            raise UserError("Para «otra» plataforma falta el formato de entrega: --target web|desktop|itch")
+        fields = {"platform": answers, "spec": {"seed": a.seed}}
+        if a.capsule:
+            fields["capsule"] = a.capsule
+        pid = ws.project_create(a.name or "Mi juego", **fields)["id"]
+        plat = answers
+    spec = (a.exports or "auto").strip().lower()
+    exports = ops.godot_auto_exports(plat) if spec == "auto" else [] if spec in ("none", "ninguno", "") else [x for x in spec.split(",") if x]
+    params = {"project": pid, "dimension": dimension, "verify": not a.no_verify, "with_research": not a.no_research, "quick": a.quick, "exports": exports}
+    res = run_job(ws, "godot_game", params, a.quiet)
+    z = _deliver(ws, {"project": pid, "zip": res["zip"]}, a.out, "zip")
+    say(f"Juego «{res['title']}» ({ {'2d': '2D', '3d': '3D', 'hybrid': 'híbrido'}[res['dimension']] }, {res['levels']} niveles, {res['files']} archivos) → {z}")
+    v = res["verification"]
+    bad = False
+    if v is None:
+        say("Sin verificar (pediste --no-verify).")
+    elif v.get("ok") is None:
+        say("Sin verificar: " + (v["steps"].get("godot", {}).get("why") or "no hay Godot en esta máquina (abrí el proyecto con Godot 4.8)."))
+    else:
+        names = {"import": "importa", "unittest": "pruebas unitarias", "selftest": "el robot juega", "probe": "color y luz"}
+        marks = " · ".join(f"{names.get(k, k)} {'✔' if st['status'] == 'pasó' else '✘' if st['status'] == 'falló' else '·'}" for k, st in v["steps"].items())
+        say(f"Verificación con Godot {v.get('godot') or ''}: {'✔ todo bien' if v['ok'] else '✘ FALLÓ'} · {marks}")
+        sm = ((v["steps"].get("selftest") or {}).get("report") or {}).get("summary")
+        if sm:
+            say(f"  El robot ganó {sm['levels_won']}/{sm['levels']} niveles con la física real del motor.")
+        for k, st in v["steps"].items():
+            if st["status"] == "falló":
+                warn(f"  {k}: {st.get('tail') or st.get('why') or st.get('errors') or ''}"[:600])
+        bad = not v["ok"]
+    for b in res["builds"]:
+        if b["status"] != "pasó":
+            warn(f"  {b['label']}: no se pudo exportar. {b.get('tail', '')[:300]}")
+            bad = True
+            continue
+        run = (b.get("run") or {}).get("status")
+        say(f"  {b['label']}: exportado ({(b.get('bytes') or 0) / 1e6:.0f} MB)" + (" y probado: el ejecutable corrió y el robot ganó" if run == "pasó" else " — sin ejecutar acá" if run in (None, "omitido") else " — ✘ el ejecutable NO pasó la prueba"))
+        if run == "falló":
+            bad = True
+        say(f"     {_output_path(ws, pid, b['zip'])}")
+    say("Abrí la carpeta del proyecto con Godot 4.8 (o usá los ejecutables). No se probó en una placa de video real: el dibujo se probó por software.")
+    return EXIT_FAIL if bad else EXIT_OK
 
 
 def cmd_research(a) -> int:
@@ -682,8 +741,12 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("project", cmd_project, "proyectos: list · new · show · delete")
     p.add_argument("action", choices=["list", "new", "show", "delete"]); p.add_argument("arg", nargs="?"); p.add_argument("--capsule"); p.add_argument("--brief"); p.add_argument("--dataset")
     p.add_argument("--platform", choices=["roblox", "steam", "play_store", "other"]); p.add_argument("--lang", default="es", choices=["es", "en"]); p.add_argument("--json", action="store_true")
-    p = add("game", cmd_game, "genera el juego de Roblox (proyecto Rojo) y lo verifica")
+    p = add("game", cmd_game, "genera el juego (Roblox: proyecto Rojo; Steam/Play Store/otra: proyecto de Godot 2D, 3D o híbrido) y lo verifica")
     p.add_argument("--project"); p.add_argument("--name"); p.add_argument("--capsule"); p.add_argument("--seed", type=int, default=7); p.add_argument("--lang", default="es", choices=["es", "en"])
+    p.add_argument("--platform", choices=["roblox", "steam", "play_store", "other"], help="por defecto, la del proyecto (o Roblox)")
+    p.add_argument("--dimension", choices=["2d", "3d", "hybrid"], help="Godot: 2D, 3D o híbrido"); p.add_argument("--target", choices=["web", "desktop", "itch"], help="solo «other»: formato de entrega")
+    p.add_argument("--exports", help="Godot: formatos a exportar (linux,windows,macos,web,android-apk,android-aab), «auto» (según la plataforma, por defecto) o «none»")
+    p.add_argument("--quick", action="store_true", help="Godot: arte rápido, de borrador")
     p.add_argument("--out", help="dónde guardar el zip"); p.add_argument("--no-verify", action="store_true"); p.add_argument("--no-research", action="store_true"); p.add_argument("--quiet", action="store_true")
     p = add("research", cmd_research, "investigación en línea (sin descargar nada que no se analice en memoria)")
     p.add_argument("what", choices=["roblox", "images"]); p.add_argument("query", nargs="?"); p.add_argument("--n", type=int, default=0); p.add_argument("--sources", default="cleveland,artic")

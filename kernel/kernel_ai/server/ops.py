@@ -10,6 +10,7 @@ import json
 import platform as _platform
 import shutil
 import sys
+import tempfile
 import time
 import unicodedata
 import zipfile
@@ -24,7 +25,7 @@ from ..artistic import npr, painter, pixelart
 from ..artistic.capsule import StyleCapsule
 from ..core import jsonio, paths
 from ..evaluation import hardware, metrics
-from ..game import design, rojo
+from ..game import design, godot_project, rojo
 from ..game import godot as godot_mod
 from ..game.spec import GameSpec
 from ..render import sdf
@@ -245,9 +246,15 @@ def parse_request(ws: Workspace, text: str, dataset: str = "default") -> dict:
 # ======================================================================================= plan de plataforma
 def platform_plan(answers: dict, lang: str = "es") -> dict:
     try:
-        return platforms.plan(answers, lang)
+        plan = platforms.plan(answers, lang)
     except ValueError as e:
         raise WorkspaceError(str(e)) from e
+    if plan["exporter"] == "godot_project":
+        plan["engine_here"] = bool(godot_mod.find())
+        if not plan["engine_here"]:        # el plan promete verificar y exportar: si en esta máquina no hay Godot, se dice antes de que la persona lo descubra
+            plan["limits"] = [("En esta máquina no hay Godot: Kernel escribe el proyecto, pero no lo puede verificar ni exportar acá (abrilo con Godot 4.8 en tu PC)." if lang != "en"
+                               else "There is no Godot on this machine: Kernel writes the project but cannot verify or export it here (open it with Godot 4.8 on your PC).")] + plan["limits"]
+    return plan
 
 
 # ======================================================================================= diagnóstico
@@ -265,7 +272,7 @@ def doctor(ws: Workspace | None = None) -> dict:
            "modules": {m: have(m) for m in ("numpy", "PIL", "scipy", "cv2", "skimage", "torch", "trimesh", "starlette", "uvicorn")},
            "tools": {k: bool(v) for k, v in tools.items()}, "godot": bool(engine),
            "capabilities": {"pintar": True, "aprender_estilo": True, "entrenar_redes": have("torch"), "juego_roblox": True,
-                            "verificar_roblox": all(tools.values()), "proyecto_godot": False, "investigacion_en_linea": True}}
+                            "verificar_roblox": all(tools.values()), "proyecto_godot": True, "verificar_godot": bool(engine), "investigacion_en_linea": True}}
     try:
         out["hardware"] = hardware.audit()
     except Exception as e:   # noqa: BLE001 — el diagnóstico no puede fallar por no poder medir el hardware
@@ -551,6 +558,102 @@ def run_roblox_game(ctx, p):
     return {"zip": zname, "project": project["id"], "files": rep["files"], "title": rep["title"], "format": rep["format"], "verification": verification, "with_research": research is not None}
 
 
+GODOT_EXPORT_LABELS = {"linux": "Linux", "windows": "Windows", "macos": "macOS", "web": "Web", "android-apk": "Android (APK de prueba)", "android-aab": "Android (AAB)"}
+# Lo que `producir` exporta solo, según el formato de entrega elegido: solo lo que una máquina Linux sin SDK puede armar de verdad.
+# macOS (hay que firmar y notarizar con la cuenta de la persona) y Android (necesita el SDK y su llave de firma) quedan como preset preparado.
+GODOT_AUTO_EXPORTS = {"steam": ("linux", "windows"), "play_store": (), "other": {"web": ("web",), "desktop": ("linux", "windows"), "itch": ("web", "linux", "windows")}}
+
+
+def godot_auto_exports(platform_answers: dict) -> list[str]:
+    pl = platform_answers.get("platform")
+    v = GODOT_AUTO_EXPORTS.get(pl, ())
+    if isinstance(v, dict):
+        v = v.get(platform_answers.get("target"), ())
+    return list(v)
+
+
+def _zip_tree(zpath: Path, root: Path, arc_root: str, skip=lambda rel: False) -> int:
+    """Zip de una carpeta (conserva el bit de ejecución). Devuelve la cantidad de archivos."""
+    n = 0
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(root.rglob("*")):
+            rel = f.relative_to(root).as_posix()
+            if f.is_file() and not skip(rel):
+                z.write(f, f"{arc_root}/{rel}")
+                n += 1
+    return n
+
+
+def run_godot_game(ctx, p):
+    """Genera el proyecto de Godot del juego (2D, 3D o híbrido) con el arte pintado con el estilo del proyecto, lo verifica con el motor si está
+    (importa, pruebas unitarias, un robot lo juega con la física real, calibración de color en 3D) y lo empaqueta en un zip. Opcional: exporta ejecutables y prueba el de Linux."""
+    ws = ctx.ws
+    project = ws.project_get(_text(p, "project", required=True, maxlen=40))
+    pid = project["id"]
+    plat = project.get("platform") or {}
+    dimension = _text(p, "dimension", maxlen=10) or str(plat.get("dimension") or "")
+    if dimension not in godot_project.DIMENSIONS:
+        raise JobError("Falta elegir 2D, 3D o híbrido: respondé el cuestionario de plataforma o pasá «dimension» (2d, 3d o hybrid).")
+    mode = "platformer2d" if dimension == "2d" else "explore3d"
+    exports = _get(p, "exports")
+    if exports is None:
+        exports = []
+    if not isinstance(exports, (list, tuple)) or not all(isinstance(x, str) for x in exports):
+        raise JobError("exports: tiene que ser una lista de formatos")
+    bad = [x for x in exports if x not in godot_project.EXPORT_TARGETS]
+    if bad:
+        raise JobError(f"exports: formato desconocido {bad[0]!r} (opciones: {', '.join(godot_project.EXPORT_TARGETS)})")
+    exports = list(dict.fromkeys(exports))
+    levels = _text(p, "levels", maxlen=20) or None
+    if levels is not None and not all(x.strip().isdigit() for x in levels.split(",")):
+        raise JobError("levels: números de nivel separados por comas, p. ej. 1,2")
+    quick = bool(_get(p, "quick", False))
+    do_verify = bool(_get(p, "verify", True))
+    spec = spec_for_project(ws, project, p)
+    try:
+        cap = style_from(ws, {"project": pid})
+    except WorkspaceError:
+        cap = None
+    research = cached_research(ws) if _get(p, "with_research", True) else None
+    base = f"juego-{_slug(spec.name)}-godot-{dimension}"
+    cache = paths.sub("cache")
+    for old in cache.glob("godot-obra-*"):                 # restos de un trabajo que se cortó (cerraron el servidor a la mitad)
+        if old.is_dir() and time.time() - old.stat().st_mtime > 6 * 3600:
+            shutil.rmtree(old, ignore_errors=True)
+    work = Path(tempfile.mkdtemp(prefix="godot-obra-", dir=cache))
+    try:
+        out_dir = work / base
+        ctx.progress(0.02, "Armando el proyecto de Godot…")
+        rep = godot_project.export_project(spec, cap, out_dir, mode=mode, dimension=dimension, quick=quick, research=research, progress=lambda f, m: ctx.progress(0.02 + 0.5 * f, m))
+        verification = None
+        if do_verify:
+            ctx.progress(0.55, "Verificando con Godot…")
+            verification = godot_project.verify(out_dir, progress=lambda m: ctx.progress(None, m), levels_arg=levels)
+        builds = []
+        for i, target in enumerate(exports):
+            ctx.progress(0.75 + 0.15 * i / max(1, len(exports)), f"Exportando {GODOT_EXPORT_LABELS.get(target, target)}…")
+            r = godot_project.export(out_dir, target)
+            b = {"target": target, "label": GODOT_EXPORT_LABELS.get(target, target), "status": r["status"], "bytes": r.get("bytes"), "seconds": r.get("seconds"), "tail": r.get("tail", ""), "run": None}
+            if r["status"] == "pasó":
+                ctx.progress(None, f"Probando el ejecutable de {b['label']}…")
+                b["run"] = godot_project.selftest_build(out_dir, target, levels=(levels or "1").split(",")[0]) if do_verify else {"status": "omitido", "why": "Pediste no verificar."}
+                bdir = out_dir / "build" / godot_project.EXPORT_TARGETS[target][1].split("/")[0]
+                bzip = work / f"{base}-{target}.zip"
+                _zip_tree(bzip, bdir, f"{base}-{target}")
+                shutil.move(str(bzip), str(ws.output_dir(pid) / bzip.name))
+                b["zip"] = bzip.name
+            builds.append(b)
+        ctx.progress(0.93, "Empaquetando…")
+        zname = f"{base}.zip"
+        zpath = work / zname
+        nfiles = _zip_tree(zpath, out_dir, base, skip=lambda rel: rel.startswith((".godot/", "build/")))
+        shutil.move(str(zpath), str(ws.output_dir(pid) / zname))
+        return {"zip": zname, "project": pid, "mode": mode, "dimension": dimension, "title": rep["title"], "files": nfiles, "levels": rep["levels"], "bytes": (ws.output_dir(pid) / zname).stat().st_size,
+                "quick": quick, "verification": verification, "builds": builds, "with_research": research is not None}
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 # ------------------------------------------------------------------ investigación
 def _polite() -> Polite:
     return Polite()
@@ -626,8 +729,16 @@ def run_produce(ctx, p):
         res = run_roblox_game(ctx, {"project": pid, "verify": bool(_get(p, "verify", True))})
         steps.append({"step": "roblox_game", "zip": res["zip"], "verified": bool(res["verification"] and res["verification"].get("ok"))})
         files.append(res["zip"])
+    elif plat.get("platform") and not plat.get("dimension"):
+        skipped.append({"step": "godot_project", "reason": "no elegiste 2D, 3D o híbrido (respondé el cuestionario de plataforma)"})
     elif plat.get("platform"):
-        skipped.append({"step": "godot_project", "reason": "El exportador de Godot todavía no está disponible en esta versión."})
+        ctx.progress(0.4, "Generando el proyecto de Godot…")
+        res = run_godot_game(ctx, {"project": pid, "verify": bool(_get(p, "verify", True)), "quick": bool(_get(p, "quick", False)), "exports": godot_auto_exports(plat)})
+        v = res["verification"]
+        steps.append({"step": "godot_project", "zip": res["zip"], "dimension": res["dimension"], "verified": (v or {}).get("ok"),     # True / False / None (no se verificó: sin Godot o pediste no verificar)
+                      "builds": [{k: b.get(k) for k in ("target", "label", "status", "zip")} | {"run": (b.get("run") or {}).get("status")} for b in res["builds"]]})
+        files.append(res["zip"])
+        files += [b["zip"] for b in res["builds"] if b.get("zip")]
     else:
         skipped.append({"step": "platform", "reason": "no elegiste plataforma (respondé el cuestionario)"})
     return {"project": pid, "steps": steps, "files": files, "skipped": skipped}
@@ -640,5 +751,5 @@ def run_b0(ctx, p):
     return {"gate": rep["summary"]["gate"], "summary": rep["summary"], "checks": [{"id": c["id"], "name": c.get("name"), "status": c["status"], "seconds": c.get("seconds")} for c in rep["checks"]]}
 
 
-RUNNERS = {"fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "research_roblox": run_research_roblox,
+RUNNERS = {"fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
            "research_images": run_research_images, "produce": run_produce, "b0": run_b0}

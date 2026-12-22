@@ -71,12 +71,30 @@ cd kernel
 | `render/` | SDF + constructores paramétricos (humanoides, criaturas, props) para escenas sin referencia |
 | `learning/` | StyleNet (torch → pesos `.npz`, inferencia NumPy), datos sintéticos, tracker de corridas |
 | `evaluation/` | métricas (SSIM, PSNR, ΔE, bordes…) y el **benchmark B0** (10 comprobaciones) |
-| `game/` | `GameSpec`, juego Roblox «coleccionista» (plantilla Luau en `templates/`), exportador Rojo + `rojo.verify` |
+| `game/` | `GameSpec`, juego Roblox «coleccionista» (plantilla Luau en `templates/`), exportador Rojo + `rojo.verify`. **Godot**: `godot_project.py` (entrada: `export_project` → 2D `platformer2d` o 3D/híbrido `explore3d`; `verify` = importar + pruebas unitarias + robot + calibración de color; `export`; `selftest_build` corre el ejecutable exportado), `godot3d.py` + `world3d.py` (isla, física y oráculo del 3D), `art.py` (sprites/tiles/fondos pintados con la cápsula), `levels.py` (2D), `synth.py` en `core/` (sonido procedural); plantillas GDScript en `templates/godot_game` (común + `p2d/`) y `templates/godot_game_3d` (`p3d/` + sombreadores) |
 | `research/` | investigación en línea **sin descargar** (cliente cortés: robots.txt, 1 s entre pedidos, UA genérico) |
 | `server/` | `workspace` (datos), `jobs` (cola SQLite + latido), `ops` (operaciones compartidas), `platforms` (cuestionario), `app` (HTTP+SSE) |
 | `cli.py` · `mcp/server.py` · `service.py` | línea de comandos · MCP por stdio · arranque automático (systemd/launchd/Tareas/Termux:Boot) |
 
 **Una sola implementación de cada operación** (`server/ops.py`): la interfaz web, la CLI y el MCP llaman a lo mismo. Si agregás una operación, agregala ahí y exponela en las tres.
+
+### 3.1 Juegos de Godot (2D, 3D, híbrido): cómo se arma y cómo se prueba
+
+- **Trabajo `godot_game`** (`ops.run_godot_game`): `dimension` (2d → `platformer2d`; 3d/hybrid → `explore3d`) sale del parámetro o de las respuestas de plataforma del proyecto; si falta **no se inventa** (falla con un mensaje claro; `produce` lo omite y lo dice).
+  Escribe el proyecto en una carpeta de trabajo bajo `cache/`, lo verifica (si hay Godot), exporta los formatos pedidos y prueba el ejecutable de Linux, y deja en `outputs/` el zip del proyecto (sin `.godot/` ni `build/`) y un zip por formato exportado.
+  `produce` exporta solo lo que una máquina Linux sin SDK puede armar de verdad (`GODOT_AUTO_EXPORTS`): steam → Linux+Windows; otra/web → web; escritorio → Linux+Windows; itch → web+Linux+Windows; Play Store → nada (el AAB necesita el SDK y la llave **de la persona**); macOS queda como preset.
+- **Qué prueba cada cosa** (decirlo así, sin inflar): *importa* = Godot carga el proyecto sin errores; *pruebas unitarias* = fórmulas del generador == las del juego, textos es/en, guardado, datos; *robot* = un bot aprieta las mismas teclas que una persona y gana los niveles con la física real
+  (más controles negativos: quieto, recto, sin saltar, perseguidor…); *probe* (3D) = el color y la luz que salen en pantalla frente a la paleta; *ejecutable exportado* = el robot gana el nivel 1 **desde el paquete exportado** (Linux). Windows/web se exportan pero **no se ejecutan acá**; macOS/Android quedan preparados.
+  Nada de esto prueba que sea divertido, ni el equilibrio con personas, ni el rendimiento en una placa de video real (acá todo es dibujo por software: lavapipe/llvmpipe).
+- **Color en el renderizador de compatibilidad de Godot 4.8** (verificado con experimentos y leyendo `drivers/gles3/shaders/scene.glsl`; no es una rareza del dibujo por software): `ALBEDO`/`EMISSION` que escribe un sombreador son **sRGB** (el motor los linealiza después);
+  los colores de vértice, las texturas y los `source_color` **no** se convierten; el sol con sombras se dibuja en una pasada **aditiva ya en sRGB** y se suma a la pasada base (suma en espacio gamma) mientras que las luces puntuales suman en lineal.
+  Por eso `toon.gdshader`/`terrain.gdshader` no linealizan `COLOR`, calculan la emisión en lineal y llevan `sun_gain` calibrado para la pasada aditiva. **Si tocás sombreadores o luces (`world.gd`: ambiental 0,56, sol 1,0 a −58°), corré `--probe`**:
+  `godot_project.probe()` falla si el brillo en pantalla se sale de `PROBE_BOUNDS` (hay controles negativos con el motor que re-introducen los dos errores que ya tuvimos).
+- **Una plantilla común, dos modos**: los scripts de `templates/godot_game/scripts/*.gd` se compilan en 2D **y** 3D. No pueden nombrar `class_name` de un solo modo ni hacer `preload` de `p2d/`/`p3d/`: usá `load()` (hay una prueba estática; el error real fue `Terrain3D` en `unit_tests.gd`,
+  que dejaba la prueba unitaria 2D colgada 5 min). `main.gd::_start_tool` sale con código 3 y `KGAME_FATAL` si un script de prueba no compila.
+- GDScript: las lambdas capturan por valor; poné tipos explícitos cuando el valor es Variant; `class_name` no puede chocar con clases nativas; tras agregar/renombrar un `class_name`, `godot --headless --import`.
+- Pruebas: rápidas en `tests/test_godot_game.py` y `tests/test_godot_3d.py`; con el motor real (`-m slow`): importar/robot/probe/controles negativos, exportar y correr el ejecutable (con control negativo: paquete sin un nivel → falla),
+  el trabajo completo por la API (`tests/test_server.py -k godot`) y el recorrido de la interfaz (`tests/test_ui.py -m slow`).
 
 ## 4. Cómo me conecto a Kernel (Claude)
 
@@ -85,7 +103,7 @@ claude mcp add kernel -- /opt/kernel-engine/venv/bin/python -m kernel_ai.mcp.ser
 ```
 
 Herramientas `kernel_*`: `status`, `doctor`, `add_reference`, `list_references`, `fit_style`, `list_styles`, `get_style`, `export_style`, `import_style`, `blend_styles`,
-`parse_request`, `paint`, `repaint`, `decompose`, `create_project`, `list_projects`, `get_project`, `platform_plan`, `generate_roblox_game`, `produce`,
+`parse_request`, `paint`, `repaint`, `decompose`, `create_project`, `list_projects`, `get_project`, `platform_plan`, `generate_roblox_game`, `generate_godot_game`, `produce`,
 `research_roblox`, `research_images`, `job`, `list_jobs`, `cancel_job`, `backup`, `migrate`, `benchmark_b0`.
 Lo lento corre en la cola de trabajos (compartida con la aplicación, que puede estar abierta a la vez: los trabajos «laten» y un proceso no da por muerto el trabajo del otro).
 `kernel_paint`/`kernel_repaint` devuelven la imagen para **mirarla** — mirala siempre antes de decir que quedó bien.
@@ -122,5 +140,6 @@ stdout del MCP es solo protocolo; todo lo demás va a stderr.
 - Sin GPU en esta VM: el entrenamiento es de escala chica (128 px, minutos). StyleNet se entrenó con escenas **sintéticas** del propio pintor; no demuestra generalización a arte real.
 - Roblox Studio no corre en Linux: el juego se verifica con `rojo build` + pruebas en Lune con mocks + `stylua`/`selene`; la prueba final dentro de Studio es de la persona. Las vistas previas **no** son capturas de Roblox.
 - Windows, macOS y Android: los generadores de arranque automático y el empaquetado están **preparados y sin verificar** (solo el texto de systemd y el empaquetado en Linux se probaron).
-- Exportar un AAB para Play Store necesita el SDK de Android y que **la persona** acepte sus licencias.
+- Exportar un AAB para Play Store necesita el SDK de Android y que **la persona** acepte sus licencias; la llave de firma es **de la persona** (los presets no llevan ninguna).
+- Juegos de Godot: el robot prueba que los niveles se **pueden terminar** con la física real; no mide diversión, equilibrio con personas ni rendimiento en teléfonos o placas de video reales. El color y la luz del 3D se calibraron con dibujo por software (el diseño del renderizador de compatibilidad no depende del hardware, pero no se vio en una GPU).
 - Pinterest: sus condiciones y su `robots.txt` no permiten análisis automático; Kernel usa fuentes abiertas (Cleveland, Art Institute of Chicago, Openverse, Wikimedia) o imágenes que la persona le da.

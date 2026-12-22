@@ -31,7 +31,7 @@ MAX_WAIT = 600.0
 
 INSTRUCTIONS = """Kernel es una IA local que aprende estilos de arte de imágenes de referencia y los recrea con trazos de pincel, píxeles y 3D (no usa modelos generativos de imagen).
 Flujo típico: kernel_status → kernel_add_reference (imágenes numeradas por orden de llegada: «imagen 1», «imagen 2»…) → kernel_fit_style (aprende un estilo) →
-kernel_paint (pinta lo que describas) o kernel_generate_roblox_game (proyecto Rojo verificado). Las tareas largas devuelven un id: consultalo con kernel_job.
+kernel_paint (pinta lo que describas), kernel_generate_roblox_game (proyecto Rojo verificado) o kernel_generate_godot_game (proyecto de Godot 2D/3D/híbrido verificado). Las tareas largas devuelven un id: consultalo con kernel_job.
 Los datos de la persona viven en ~/.kernel (o KERNEL_HOME) y no se borran al actualizar; antes de cambiar código de Kernel usá kernel_backup, y después kernel_migrate.
 No se pueden borrar referencias, estilos ni proyectos desde acá: eso lo decide la persona en la aplicación."""
 
@@ -334,6 +334,17 @@ def t_plan(c: Ctx, a):
 def t_roblox(c: Ctx, a):
     params = {k: v for k, v in a.items() if k != "wait_seconds"}
     return _run_job(c, "roblox_game", params, a.get("wait_seconds"), "Generar juego de Roblox", file_keys=("zip",))
+
+
+@tool("kernel_generate_godot_game", "Genera el juego como proyecto de Godot 4 (2D, 3D o híbrido) con el arte pintado con el estilo del proyecto, lo verifica con el motor (importa, pruebas unitarias, un robot lo juega con la física real, calibración de color en 3D) y lo empaqueta en un zip. Opcional: exporta ejecutables (Linux, Windows, web…) y corre el de Linux. Los ejecutables quedan como otros zips en las salidas del proyecto.",
+      obj({"project": PROJECT, "dimension": S("string", "2d, 3d o hybrid (por defecto, la que se eligió en el cuestionario de plataforma del proyecto).", enum=["2d", "3d", "hybrid"]),
+           "verify": S("boolean", "Verificar con Godot (por defecto sí; tarda de 1 a 5 min)."), "quick": S("boolean", "Arte rápido, de borrador (mucho más veloz; para ver el diseño, no para publicar)."),
+           "exports": {"type": "array", "items": {"type": "string", "enum": ["linux", "windows", "macos", "web", "android-apk", "android-aab"]}, "description": "Ejecutables a exportar (por defecto ninguno). Android necesita el SDK y la llave de firma de la persona; macOS, su firma."},
+           "levels": S("string", "Niveles que juega el robot al verificar, p. ej. «1,2» (por defecto todos)."), "with_research": S("boolean", "Usar la investigación guardada para el documento de diseño."),
+           "spec": S("object", "Cambios a la especificación del juego."), "wait_seconds": WAIT}, ["project"]))
+def t_godot(c: Ctx, a):
+    params = {k: v for k, v in a.items() if k != "wait_seconds"}
+    return _run_job(c, "godot_game", params, a.get("wait_seconds"), "Generar juego de Godot", file_keys=("zip",))
 
 
 @tool("kernel_produce", "«Compilar» un proyecto: pinta lo descrito y genera lo que corresponda a la plataforma elegida; informa lo que omitió y por qué.",

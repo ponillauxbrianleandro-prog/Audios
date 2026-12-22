@@ -6,7 +6,7 @@ import { S, applyTheme, loadDoctor, loadSettings, loadStatus } from "../store.js
 
 const MODULES = ["numpy", "PIL", "scipy", "cv2", "skimage", "torch", "trimesh", "starlette", "uvicorn"];
 const CAPS = [["pintar", "set.cap_paint"], ["aprender_estilo", "set.cap_learn"], ["entrenar_redes", "set.cap_train"], ["investigacion_en_linea", "set.cap_research"],
-  ["juego_roblox", "set.cap_roblox"], ["verificar_roblox", "set.cap_roblox_verify"], ["proyecto_godot", "set.cap_godot"]];
+  ["juego_roblox", "set.cap_roblox"], ["verificar_roblox", "set.cap_roblox_verify"], ["proyecto_godot", "set.cap_godot"], ["verificar_godot", "set.cap_godot_verify"]];
 
 /** Un comando para copiar: bloque de texto + botón. */
 function cmd(text, label) {

@@ -157,6 +157,7 @@ export function mount(root) {
   const sizeSel = h("select", { id: "size" }, ...[256, 384, 512, 768].map((n) => h("option", { value: n, selected: n === 384 }, `${n} px`)));
   const seedIn = h("input", { type: "number", id: "seed", min: 0, max: 2147483647, value: Math.floor(Math.random() * 99999), inputmode: "numeric" });
   const repSel = h("select", { id: "rep", "aria-label": t("produce.repaint_pick") });
+  const quickCb = h("input", { type: "checkbox", id: "quick" });
   const repQ = h("select", { id: "repq" }, ...[["fast", 25], ["normal", 90], ["detailed", 240]].map(([k, s]) => h("option", { value: s, selected: k === "normal" }, t("produce.q_" + k))));
   const jobEl = h("div", { class: "col", "aria-live": "polite" });
   const outEl = h("div", { class: "col" });
@@ -253,7 +254,7 @@ export function mount(root) {
     try {
       const pid = await ensureProject();
       await put(`/api/projects/${enc(pid)}`, { brief, capsule: S.capsuleId, dataset: S.dataset, platform: answers });
-      await run("produce", { project: pid, size: Number(sizeSel.value), seed: Number(seedIn.value) || 0, verify: true }, t("produce.produce"), async (res) => {
+      await run("produce", { project: pid, size: Number(sizeSel.value), seed: Number(seedIn.value) || 0, verify: true, quick: quickCb.checked }, t("produce.produce"), async (res) => {
         last = { kind: "produce", steps: res.steps, skipped: res.skipped, files: res.files, mode: capsule()?.mode };
         await refreshProject();
       });
@@ -271,6 +272,17 @@ export function mount(root) {
   }
   cleanup.push(bus.on("jobs", (j) => { if (j.id === active) renderJob(); }));
 
+  // Un paso hecho de «producir». Lo verificado se dice con lo que de verdad se hizo: Roblox con pruebas simuladas, Godot con el motor real.
+  function stepItem(s) {
+    if (s.step === "godot_project") {
+      const [kind, key] = s.verified === true ? ["ok", "produce.verified_godot"] : s.verified === false ? ["bad", "produce.godot_failed"] : ["warn", "produce.godot_unverified"];
+      return h("li", { class: "small" }, chip(t(kind === "bad" ? "produce.failed" : "produce.done"), kind), " ", t("step.godot_project"), " · ", t("produce.dim_" + s.dimension), " · ", t(key),
+        (s.builds || []).length ? h("ul", null, ...s.builds.map((b) => h("li", { class: "tiny" }, chip(b.label || b.target, b.status === "pasó" ? "ok" : "bad"), " ",
+          b.status !== "pasó" ? t("produce.build_failed") : b.run === "pasó" ? t("produce.build_run") : t("produce.build_exported")))) : null);
+    }
+    return h("li", { class: "small" }, chip(t("produce.done"), "ok"), " ", t("step." + s.step), s.verified === true ? " · " + t("produce.verified_mocks") : s.verified === false && s.step === "roblox_game" ? " · " + t("produce.not_verified") : "");
+  }
+
   function renderOutputs() {
     clear(outEl);
     if (last?.kind === "paint" || last?.kind === "repaint") {
@@ -283,7 +295,7 @@ export function mount(root) {
       }
     }
     if (last?.kind === "produce") {
-      outEl.append(h("ul", { class: "plan" }, ...(last.steps || []).map((s) => h("li", { class: "small" }, chip(t("produce.done"), "ok"), " ", t("step." + s.step), s.verified === true ? " · " + t("produce.verified_mocks") : s.verified === false && s.step === "roblox_game" ? " · " + t("produce.not_verified") : "")),
+      outEl.append(h("ul", { class: "plan" }, ...(last.steps || []).map(stepItem),
         ...(last.skipped || []).map((s) => h("li", { class: "small" }, chip(t("produce.skipped"), "warn"), " ", t("step." + s.step), ": ", SKIP[s.step] ? t(SKIP[s.step]) : s.reason))));
     }
     const outs = project?.outputs || [];
@@ -292,7 +304,7 @@ export function mount(root) {
         const url = `/api/projects/${enc(project.id)}/outputs/${enc(o.name)}`;
         const png = /\.png$/i.test(o.name);
         return h("li", null, png ? h("img", { src: url, alt: "", width: 44, height: 44, style: { width: "44px", height: "44px", objectFit: "cover", borderRadius: "6px" } }) : icon("file"),
-          h("div", { class: "grow small" }, h("div", { class: "nowrap", style: { overflow: "hidden", textOverflow: "ellipsis" }, title: o.name }, o.name), h("div", { class: "muted tiny" }, fmtBytes(o.bytes))),
+          h("div", { class: "grow small" }, h("div", { style: { overflowWrap: "anywhere", lineHeight: "1.3" }, title: o.name }, o.name), h("div", { class: "muted tiny" }, fmtBytes(o.bytes))),
           h("div", { class: "actions" },
             png ? h("a", { class: "btn sm", href: url, target: "_blank", rel: "noopener" }, t("common.open")) : null,
             h("a", { class: "btn sm", href: url, download: o.name }, icon("download", "sm"), t("common.download"))));
@@ -319,7 +331,8 @@ export function mount(root) {
           h("details", { style: { margin: "6px 0 12px" } }, h("summary", { class: "small" }, t("produce.options")),
             h("div", { class: "grid-2", style: { marginTop: "8px" } }, h("label", { class: "field", for: "size" }, t("produce.size"), sizeSel),
               h("label", { class: "field", for: "seed" }, t("produce.seed"), seedIn)),
-            h("label", { class: "field", for: "repq", style: { marginTop: "10px" } }, t("produce.repaint_quality"), repQ)),
+            h("label", { class: "field", for: "repq", style: { marginTop: "10px" } }, t("produce.repaint_quality"), repQ),
+            h("label", { class: "check", for: "quick", style: { marginTop: "10px" } }, quickCb, h("span", null, t("produce.quick"), h("span", { class: "hint", style: { display: "block" } }, t("produce.quick_hint"))))),
           h("div", { class: "row" }, btnPaint, btnProduce),
           h("div", { class: "row", style: { marginTop: "10px" } }, h("label", { class: "field grow", for: "rep" }, t("produce.repaint_pick"), repSel), btnRepaint),
           h("p", { class: "hint", style: { marginTop: "8px" } }, t("produce.hint_buttons")),

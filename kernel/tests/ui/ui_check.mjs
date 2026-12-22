@@ -359,8 +359,10 @@ await step("cuestionario de plataforma: preguntas condicionales y plan honesto",
   await plat("steam").check();
   await page.waitForSelector('input[name="q-dimension"]');
   await page.locator('input[name="q-dimension"][value="2d"]').check();
-  await page.waitForFunction(() => /planeado: todavía no disponible/.test(document.body.innerText));
-  ok(/Todavía no se puede producir/.test(await page.locator(".plan").innerText()), "con Steam el plan tiene que decir que todavía no se puede producir");
+  await page.waitForFunction(() => /Proyecto de Godot/.test(document.querySelector(".plan")?.innerText || ""));
+  const planSteam = await page.locator(".plan").innerText();
+  ok(/Se puede producir/.test(planSteam) && !/Todavía no se puede producir/.test(planSteam), "con Steam el plan ya se puede producir (el exportador de Godot está verificado)");
+  ok(/verificado/.test(planSteam) && /robot/.test(planSteam) && /placa de video/.test(planSteam), "el plan de Godot dice lo que se verificó y lo que el robot NO prueba");
   await plat("other").check();
   await page.waitForSelector('input[name="q-target"]');
   await plat("roblox").check();
@@ -408,19 +410,41 @@ await step("repintar con un estilo de trazos (control): trazos, no rejilla", asy
   await shot("produccion-repintado");
 });
 
-await step("producir todo con una plataforma sin exportador: lo hecho y lo omitido, sin mentir", async () => {
+await step("producir todo sin haber elegido 2D, 3D o híbrido: lo hecho y lo omitido, sin inventar", async () => {
   await page.locator('input[name="q-platform"][value="steam"]').check();
-  await page.waitForSelector('input[name="q-dimension"]');
-  await page.locator('input[name="q-dimension"][value="2d"]').check();
+  await page.waitForSelector('input[name="q-dimension"]');            // al cambiar de plataforma la dimensión queda sin responder a propósito
+  ok(await page.locator('input[name="q-dimension"]:checked').count() === 0, "la dimensión no debería venir elegida");
   await page.getByRole("button", { name: "Producir todo" }).click();
   await page.waitForFunction(() => /Omitido/.test(document.body.innerText), null, { timeout: 150000 });
   const t = await page.locator("main").innerText();
   ok(/Hecho/.test(t) && /Pintura/.test(t), "no muestra la pintura hecha");
-  ok(/El exportador de Godot todavía no está disponible/.test(t), "no explica por qué se omitió");
+  ok(/No elegiste 2D, 3D o híbrido/.test(t), "no explica por qué se omitió el proyecto de Godot");
+  ok(!/verificado con Godot/.test(t), "no se hizo ningún juego: no puede decir que se verificó");
   const wide = await page.evaluate(OVERFLOW);
   ok(wide.sw <= wide.cw + 1, `la lista de archivos del proyecto desborda la pantalla de escritorio: ${wide.sw} px de contenido en ${wide.cw} px`);
   await shot("produccion-producir");
 });
+
+// El juego de Godot de verdad (lento: pinta, verifica con el motor y exporta): solo si la prueba lo pide (KERNEL_UI_GODOT=1) y hay Godot.
+if (process.env.KERNEL_UI_GODOT === "1") {
+  await step("producir un juego de Godot desde la pantalla: se verifica con el motor y se exporta para web", async () => {
+    await page.locator('input[name="q-platform"][value="other"]').check();
+    await page.waitForSelector('input[name="q-target"]');
+    await page.locator('input[name="q-target"][value="web"]').check();
+    await page.locator('input[name="q-dimension"][value="hybrid"]').check();
+    const opciones = page.locator("details", { has: page.locator("summary", { hasText: "Opciones" }) });
+    if (!(await opciones.evaluate((d) => d.open))) await opciones.locator("summary").click();      // un paso anterior pudo dejarlas abiertas: no alternar a ciegas
+    await page.locator("#quick").check();
+    await page.getByRole("button", { name: "Producir todo" }).click();
+    await page.waitForFunction(() => /verificado con Godot/.test(document.body.innerText) || /verificación con Godot falló/.test(document.body.innerText), null, { timeout: 900000 });
+    const t = await page.locator("main").innerText();
+    ok(/verificado con Godot: importa, pasa sus pruebas y un robot lo juega con la física real/.test(t), `no quedó verificado con el motor: ${t.slice(0, 600)}`);
+    ok(/Proyecto de Godot/.test(t) && /híbrido/.test(t) && /Web/.test(t) && /exportado, no se ejecutó acá/.test(t), "falta el detalle del proyecto o de la exportación web (que no se ejecuta acá)");
+    ok(await page.locator('a[download$="-godot-hybrid.zip"]').count() === 1, "el zip del proyecto tiene que poder descargarse");
+    ok(await page.locator('a[download$="-godot-hybrid-web.zip"]').count() === 1, "el zip de la compilación web tiene que poder descargarse");
+    await shot("produccion-godot");
+  });
+}
 
 // ── Investigación (red falsa en el servidor)
 await step("investigación: resumen de Roblox con porcentajes, estado y límites", async () => {

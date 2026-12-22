@@ -55,6 +55,9 @@ def test_catalogo_de_herramientas_es_coherente_y_no_ofrece_borrar(kernel_home):
         assert set(sch["required"]) <= set(sch["properties"]), t["name"]
         assert all("type" in p for p in sch["properties"].values()), t["name"]
         assert set(t["annotations"]) == {"readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"} and t["annotations"]["destructiveHint"] is False
+    assert {"kernel_generate_roblox_game", "kernel_generate_godot_game"} <= set(names)
+    godot = next(t for t in tools if t["name"] == "kernel_generate_godot_game")["inputSchema"]["properties"]
+    assert godot["dimension"]["enum"] == ["2d", "3d", "hybrid"] and godot["exports"]["items"]["enum"] == ["linux", "windows", "macos", "web", "android-apk", "android-aab"]
     assert not [n for n in names if any(w in n for w in ("delete", "remove", "erase", "wipe"))], "borrar datos de la persona no se ofrece por MCP"
     ro = {t["name"] for t in tools if t["annotations"]["readOnlyHint"]}
     assert {"kernel_status", "kernel_list_styles", "kernel_parse_request", "kernel_job"} <= ro and "kernel_paint" not in ro and "kernel_fit_style" not in ro

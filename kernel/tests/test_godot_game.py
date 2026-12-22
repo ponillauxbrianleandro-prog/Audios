@@ -2,6 +2,7 @@
 Lo rápido corre siempre; construir el arte y verificar con el motor real es lento (`-m slow`) y se salta si no hay Godot."""
 import json
 import re
+import shutil
 import wave
 
 import numpy as np
@@ -10,6 +11,8 @@ import pytest
 from kernel_ai.core import synth
 from kernel_ai.game import art, godot, godot_project, levels
 from kernel_ai.game.spec import GameSpec
+
+import web_boot
 
 PALETTE = ["#e0a85a", "#3b2f55", "#f6ecd0", "#7ab8a0", "#c0553a"]
 GODOT = godot.find()
@@ -167,6 +170,16 @@ def test_capsula_por_defecto_pinta_con_la_paleta_y_cada_modo():
         assert {"grass", "earth", "leaf", "sky", "gold", "gem"} <= set(roles)
 
 
+def test_sin_godot_no_se_aprueba_nada_y_se_dice(tmp_path, monkeypatch):
+    """Sin motor en la máquina, `verify`/`probe`/`export` no inventan resultados: el estado es «omitido» (y `ok` es None, no True)."""
+    monkeypatch.setattr(godot, "find", lambda *a, **k: None)
+    rep = godot_project.verify(tmp_path)
+    assert rep["ok"] is None and set(rep["steps"]) == {"godot"} and rep["steps"]["godot"]["status"] == "omitido", rep
+    assert "No hay Godot" in rep["steps"]["godot"]["why"]
+    assert godot_project.probe(tmp_path)["status"] == "omitido"
+    assert godot_project.export(tmp_path, "linux")["status"] == "omitido"
+
+
 # ───────────────────────────────────────────────────────────── proyecto completo (lento)
 @pytest.fixture(scope="module")
 def proyecto(tmp_path_factory):
@@ -285,3 +298,45 @@ def test_un_script_que_no_compila_falla_en_segundos_en_vez_de_colgarse(proyecto,
     assert r["rc"] == 3 and "KGAME_FATAL" in (r["out"] + r["err"]), (r["rc"], (r["out"] + r["err"])[-400:])
     assert "KGAME_UNITTEST" not in r["out"]
 
+
+@pytest.mark.slow
+@pytest.mark.skipif(not GODOT, reason="no hay Godot en esta máquina")
+def test_el_ejecutable_exportado_corre_el_juego_y_falla_si_el_paquete_no_lleva_un_dato(proyecto, tmp_path):
+    """El ejecutable de Linux EXPORTADO (sin el proyecto abierto) corre el juego con el robot. Control negativo: si el paquete sale sin el archivo de un nivel,
+    la misma prueba tiene que fallar (si no, «exportó» solo querría decir que Godot escribió un archivo)."""
+    import shutil
+    out, _ = proyecto
+    ok = tmp_path / "completo"
+    roto = tmp_path / "sin_nivel"
+    for d in (ok, roto):
+        shutil.copytree(out, d, ignore=shutil.ignore_patterns(".godot", "build"))
+    (roto / "data" / "level_1.json").unlink()
+    env = godot_project._engine_env()
+    for d in (ok, roto):
+        e = godot_project.export(d, "linux", env=env)
+        assert e["status"] == "pasó" and e["bytes"] > 10_000_000, e
+    bien = godot_project.selftest_build(ok, "linux", levels="1", env=env)
+    assert bien["status"] == "pasó" and bien["summary"]["levels_won"] == 1, bien
+    mal = godot_project.selftest_build(roto, "linux", levels="1", env=env)
+    assert mal["status"] == "falló" and not (mal.get("summary") or {}).get("levels_won"), mal
+    assert godot_project.selftest_build(ok, "windows")["status"] == "omitido", "lo que esta máquina no puede ejecutar se dice, no se aprueba"
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not GODOT, reason="no hay Godot en esta máquina")
+@pytest.mark.skipif(web_boot.NODE is None, reason="hace falta Node.js con Playwright para abrir la exportación web en un navegador")
+def test_la_exportacion_web_arranca_en_un_navegador_y_juega(request, tmp_path):
+    """La compilación WEB exportada se abre en Chromium (WebGL por software): menú, nivel 1, imagen dibujada que cambia al jugar, sin errores de consola.
+    Control negativo: sin el WebAssembly el motor no arranca y la prueba tiene que decirlo (si no, «arrancó» no probaría nada)."""
+    out, _ = request.getfixturevalue("proyecto")
+    d = tmp_path / "juego"
+    shutil.copytree(out, d, ignore=shutil.ignore_patterns(".godot", "build"))
+    e = godot_project.export(d, "web", env=godot_project._engine_env())
+    assert e["status"] == "pasó", e
+    build = d / "build" / "web"
+    shots = tmp_path / "web2d"
+    res = web_boot.boot(build, shots)
+    web_boot.assert_game_ran(res, shots)
+    (build / "index.wasm").unlink()
+    mal = web_boot.boot(build, tmp_path / "roto", timeout_ms=15_000)
+    assert mal["ready_ms"] is None and mal["rc"] == 2 and mal["errors"], mal

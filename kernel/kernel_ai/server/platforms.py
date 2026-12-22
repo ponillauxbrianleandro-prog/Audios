@@ -34,8 +34,12 @@ QUESTIONS = [
 EXPORTERS = {
     "roblox_rojo": {"status": "verified", "es": "Proyecto Rojo (Luau): lógica, servidor, interfaz y mundo generados y probados con Lune sobre un runtime simulado.",
                     "en": "Rojo project (Luau): logic, server, interface and world generated and tested with Lune on a simulated runtime."},
-    "godot_project": {"status": "planned", "es": "Proyecto de Godot con el arte pintado por Kernel y presets de exportación.", "en": "Godot project with Kernel-painted art and export presets."},
+    "godot_project": {"status": "verified", "es": "Proyecto de Godot (2D, 3D o híbrido) con el arte pintado por Kernel: importa sin errores, pasa sus pruebas, un robot lo juega con la física real del motor y se exporta a Linux, Windows y web (el ejecutable de Linux se corre de verdad; Windows y web se exportan sin ejecutarse acá).",
+                      "en": "Godot project (2D, 3D or hybrid) with Kernel-painted art: it imports without errors, passes its tests, a robot plays it with the engine's real physics, and it exports to Linux, Windows and web (the Linux executable is really run; Windows and web are exported but not run here)."},
 }
+
+GODOT_LIMIT = {"es": "El robot prueba que los niveles se pueden terminar con la física real; no mide si es divertido ni cómo anda en tu equipo (acá se probó sin placa de video, con dibujo por software).",
+               "en": "The robot proves the levels can be finished with the real physics; it does not measure whether it is fun or how it runs on your machine (tested here without a graphics card, with software rendering)."}
 
 PLAN_DATA = {
     "roblox": {
@@ -53,31 +57,40 @@ PLAN_DATA = {
     },
     "steam": {
         "exporter": "godot_project", "targets": ["windows", "linux", "macos"],
-        "kernel_does": {"es": ["Genera un proyecto de Godot (2D, 3D o híbrido) con arte pintado en tu estilo.", "Prepara los presets de exportación de escritorio."],
-                        "en": ["Generates a Godot project (2D, 3D or hybrid) with art painted in your style.", "Prepares the desktop export presets."]},
+        "kernel_does": {"es": ["Genera un proyecto de Godot (2D, 3D o híbrido) con arte pintado en tu estilo.", "Lo verifica con el motor: importa, pasa sus pruebas y un robot lo juega con la física real.",
+                               "Exporta los ejecutables de Linux y Windows y deja listo el preset de macOS."],
+                        "en": ["Generates a Godot project (2D, 3D or hybrid) with art painted in your style.", "Verifies it with the engine: it imports, passes its tests and a robot plays it with the real physics.",
+                               "Exports the Linux and Windows executables and leaves the macOS preset ready."]},
         "you_do": {"es": ["Crear la cuenta de Steamworks y pagar la tarifa de la aplicación.", "Preparar la página de la tienda (imágenes de cápsula con los tamaños que pide Steam) y la clasificación por edad.",
                           "Subir las compilaciones con steamcmd (la integración con el SDK de Steam no viene incluida)."],
                    "en": ["Create the Steamworks account and pay the app fee.", "Prepare the store page (capsule images in Steam's required sizes) and the age rating.",
                           "Upload builds with steamcmd (Steam SDK integration is not included)."]},
-        "limits": {"es": ["Solo se verifica la exportación de Linux en esta máquina; Windows y macOS quedan preparados sin verificar."], "en": ["Only the Linux export is verified on this machine; Windows and macOS are prepared but unverified."]},
+        "limits": {"es": ["Solo el ejecutable de Linux se corre en esta máquina; el de Windows se exporta sin ejecutarse y macOS queda preparado sin verificar.", GODOT_LIMIT["es"]],
+                   "en": ["Only the Linux executable is run on this machine; the Windows one is exported but not run, and macOS is prepared but unverified.", GODOT_LIMIT["en"]]},
     },
     "play_store": {
         "exporter": "godot_project", "targets": ["android_aab"],
-        "kernel_does": {"es": ["Genera un proyecto de Godot (2D, 3D o híbrido) con arte pintado en tu estilo.", "Prepara el preset de exportación para Android."],
-                        "en": ["Generates a Godot project (2D, 3D or hybrid) with art painted in your style.", "Prepares the Android export preset."]},
+        "kernel_does": {"es": ["Genera un proyecto de Godot (2D, 3D o híbrido) con arte pintado en tu estilo.", "Lo verifica con el motor: importa, pasa sus pruebas y un robot lo juega con la física real.",
+                               "Deja listos los presets de Android (APK de prueba y AAB para Play Store) y los controles táctiles."],
+                        "en": ["Generates a Godot project (2D, 3D or hybrid) with art painted in your style.", "Verifies it with the engine: it imports, passes its tests and a robot plays it with the real physics.",
+                               "Leaves the Android presets (test APK and Play Store AAB) and the touch controls ready."]},
         "you_do": {"es": ["Aceptar tú mismo las licencias del SDK de Android e instalar el SDK y el JDK donde vayas a compilar el AAB.", "Crear tu llave de firma (keystore) y guardarla: sin ella no podés actualizar la app.",
                           "Crear la cuenta de Google Play Console, completar clasificación de contenido, política de privacidad y seguridad de los datos, y probar en una pista interna."],
                    "en": ["Accept the Android SDK licenses yourself and install the SDK and JDK where you will build the AAB.", "Create your signing key (keystore) and keep it: without it you cannot update the app.",
                           "Create the Google Play Console account, complete content rating, privacy policy and data safety, and test on an internal track."]},
-        "limits": {"es": ["El AAB no se compila ni se prueba en esta máquina: queda preparado y sin verificar."], "en": ["The AAB is neither built nor tested on this machine: prepared but unverified."]},
+        "limits": {"es": ["El AAB no se compila ni se prueba en esta máquina: queda preparado y sin verificar.", GODOT_LIMIT["es"]],
+                   "en": ["The AAB is neither built nor tested on this machine: prepared but unverified.", GODOT_LIMIT["en"]]},
     },
     "other": {
         "exporter": "godot_project", "targets": ["web", "desktop", "itch"],
-        "kernel_does": {"es": ["Genera un proyecto de Godot (2D, 3D o híbrido) con arte pintado en tu estilo.", "Prepara los presets de exportación según el formato elegido."],
-                        "en": ["Generates a Godot project (2D, 3D or hybrid) with art painted in your style.", "Prepares export presets for the chosen format."]},
+        "kernel_does": {"es": ["Genera un proyecto de Godot (2D, 3D o híbrido) con arte pintado en tu estilo.", "Lo verifica con el motor: importa, pasa sus pruebas y un robot lo juega con la física real.",
+                               "Exporta el formato elegido (web, Linux, Windows) y deja listos los demás presets."],
+                        "en": ["Generates a Godot project (2D, 3D or hybrid) with art painted in your style.", "Verifies it with the engine: it imports, passes its tests and a robot plays it with the real physics.",
+                               "Exports the chosen format (web, Linux, Windows) and leaves the other presets ready."]},
         "you_do": {"es": ["Subir el resultado al sitio que elijas (itch.io, tu web).", "Probar el juego en los navegadores o sistemas donde lo vayas a publicar."],
                    "en": ["Upload the result to the site you choose (itch.io, your website).", "Test the game on the browsers or systems where you will publish it."]},
-        "limits": {"es": ["La exportación web y de Linux se verifican acá; el resto queda preparado."], "en": ["Web and Linux exports are verified here; the rest is prepared."]},
+        "limits": {"es": ["Solo el ejecutable de Linux se corre en esta máquina; web y Windows se exportan sin ejecutarse y el resto queda preparado.", GODOT_LIMIT["es"]],
+                   "en": ["Only the Linux executable is run on this machine; web and Windows are exported but not run, and the rest is prepared.", GODOT_LIMIT["en"]]},
     },
 }
 

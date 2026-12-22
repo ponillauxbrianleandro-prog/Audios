@@ -681,13 +681,240 @@ def test_generar_el_juego_de_roblox_desde_un_proyecto(api, estilo):
 
 
 def test_producir_un_proyecto_completo_y_decir_lo_que_se_omitio(api, estilo):
-    st, _, p = api.post("/api/projects", {"name": "Completo", "capsule": estilo["id"], "brief": "un zorro", "platform": {"platform": "steam", "dimension": "2d"}})
+    """Si falta una respuesta del cuestionario (2D, 3D o híbrido), «producir» no la inventa: pinta lo que puede y dice qué omitió y por qué."""
+    st, _, p = api.post("/api/projects", {"name": "Completo", "capsule": estilo["id"], "brief": "un zorro", "platform": {"platform": "steam"}})
     st, _, job = api.post("/api/jobs", {"kind": "produce", "params": {"project": p["id"], "size": 128, "verify": False}})
     done = api.wait_job(job["id"], 300)
     assert done["status"] == "done", done
     res = done["result"]
     assert [s["step"] for s in res["steps"]] == ["paint"] and res["skipped"][0]["step"] == "godot_project", "lo no disponible se informa, no se finge"
+    assert "2D, 3D" in res["skipped"][0]["reason"]
     assert res["files"][0].endswith(".png")
+
+
+# ───────────────────────────────────────────────────────────── juego de Godot (2D, 3D, híbrido): el trabajo, «producir», el plan
+class FalsoGodot:
+    """Doble del generador y del motor para probar el TRABAJO (parámetros, empaquetado, informes) sin pintar el arte ni abrir Godot.
+    Lo que sí corre con el motor de verdad está en las pruebas lentas de abajo y en tests/test_godot_game.py / test_godot_3d.py."""
+    def __init__(self, monkeypatch, export_ok=True, run_ok=True, engine=True):
+        self.calls, self.exports = [], []
+        from kernel_ai.game import godot as godot_mod, godot_project
+        monkeypatch.setattr(godot_project, "export_project", self.export_project)
+        monkeypatch.setattr(godot_project, "export", self.export)
+        monkeypatch.setattr(godot_project, "selftest_build", self.selftest_build)
+        monkeypatch.setattr(godot_mod, "find", lambda: "/falso/godot" if engine else None)
+        monkeypatch.setattr(godot_project, "verify", self.verify)
+        self.export_ok, self.run_ok, self.engine = export_ok, run_ok, engine
+
+    def export_project(self, spec, cap, out_dir, *, mode, dimension, quick=False, progress=None, research=None, art_from=None):
+        from pathlib import Path
+        out = Path(out_dir)
+        for rel, data in (("project.godot", "config_version=5\n"), ("data/game.json", json.dumps({"slug": "falso", "mode": mode})), (".godot/imported/x.bin", "cache"),
+                          ("build/linux/viejo.bin", "no va"), ("art/icon.png", "png")):
+            (out / rel).parent.mkdir(parents=True, exist_ok=True)
+            (out / rel).write_text(data)
+        self.calls.append({"mode": mode, "dimension": dimension, "quick": quick, "palette": spec.palette_entries(), "cap": getattr(cap, "name", None), "research": research is not None})
+        if progress:
+            progress(0.5, "pintando…")
+        return {"title": spec.name, "files": 4, "levels": 4, "mode": mode, "dimension": dimension}
+
+    def verify(self, project_dir, *, progress=None, levels_arg=None, **kw):
+        self.verified = {"dir": str(project_dir), "levels": levels_arg}
+        if not self.engine:
+            return {"godot": None, "steps": {"godot": {"status": "omitido", "why": "No hay Godot en esta máquina"}}, "ok": None}
+        return {"godot": "4.8.falso", "steps": {"import": {"status": "pasó"}, "selftest": {"status": "pasó", "report": {"summary": {"levels": 4, "levels_won": 4}}}}, "ok": True}
+
+    def export(self, project_dir, platform, **kw):
+        from pathlib import Path
+        self.exports.append(platform)
+        if not self.export_ok:
+            return {"status": "falló", "tail": "no hay plantilla de exportación", "seconds": 0.1}
+        rel = {"linux": "linux/falso.x86_64", "windows": "windows/falso.exe", "web": "web/index.html"}[platform]
+        f = Path(project_dir) / "build" / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"binario " * 100)
+        f.chmod(0o755)
+        return {"status": "pasó", "seconds": 0.1, "output": f"build/{rel}", "bytes": f.stat().st_size, "files": [f.name]}
+
+    def selftest_build(self, project_dir, platform="linux", *, levels="1", **kw):
+        if platform != "linux":
+            return {"status": "omitido", "why": "no se puede ejecutar acá"}
+        return {"status": "pasó" if self.run_ok else "falló", "levels": levels}
+
+
+def _proyecto_godot(api, estilo, **plat):
+    st, _, p = api.post("/api/projects", {"name": "Jardín Prueba", "capsule": estilo["id"], "platform": {"lang": "es", **plat}, "spec": {"seed": 11}})
+    assert st in (200, 201), p
+    return p
+
+
+def _job(api, kind, params, timeout=120):
+    st, _, job = api.post("/api/jobs", {"kind": kind, "params": params})
+    assert st == 202, job
+    return api.wait_job(job["id"], timeout)
+
+
+def test_el_juego_de_godot_usa_el_modo_y_la_dimension_del_proyecto_y_empaqueta_sin_basura(api, estilo, monkeypatch):
+    falso = FalsoGodot(monkeypatch)
+    import zipfile
+    for dim, modo in (("2d", "platformer2d"), ("3d", "explore3d"), ("hybrid", "explore3d")):
+        p = _proyecto_godot(api, estilo, platform="steam", dimension=dim)
+        done = _job(api, "godot_game", {"project": p["id"], "verify": False, "quick": True})
+        assert done["status"] == "done", done
+        res = done["result"]
+        assert falso.calls[-1]["mode"] == modo and falso.calls[-1]["dimension"] == dim and falso.calls[-1]["quick"] is True
+        assert res["zip"] == f"juego-jardin-prueba-godot-{dim}.zip" and res["zip"].isascii(), "los nombres de archivo salen sin tildes"
+        assert res["verification"] is None and res["builds"] == [] and res["dimension"] == dim and res["mode"] == modo
+        st, h, data = api.get(f"/api/projects/{p['id']}/outputs/{quote(res['zip'])}", raw=True)
+        assert st == 200 and "attachment" in h["content-disposition"]
+        names = set(zipfile.ZipFile(io.BytesIO(data)).namelist())
+        root = res["zip"].removesuffix(".zip")
+        assert {f"{root}/project.godot", f"{root}/data/game.json", f"{root}/art/icon.png"} <= names
+        assert not [n for n in names if "/.godot/" in n or "/build/" in n], "el caché de importación y las compilaciones viejas no viajan en el zip del proyecto"
+        assert res["files"] == len(names)
+    assert falso.calls[-1]["palette"] and falso.calls[-1]["cap"], "la paleta y el estilo salen del proyecto"
+    assert not list((api_home := __import__("kernel_ai.core.paths", fromlist=["x"]).sub("cache")).glob("godot-obra-*")), "no quedan carpetas de trabajo"
+
+
+def test_el_trabajo_de_godot_pide_lo_que_falta_y_rechaza_lo_invalido(api, estilo, monkeypatch):
+    FalsoGodot(monkeypatch)
+    sin = _proyecto_godot(api, estilo, platform="steam")
+    done = _job(api, "godot_game", {"project": sin["id"], "verify": False})
+    assert done["status"] == "failed" and "2D, 3D" in done["error"], "sin respuesta del cuestionario no se inventa la dimensión"
+    done = _job(api, "godot_game", {"project": sin["id"], "dimension": "2d", "verify": False})
+    assert done["status"] == "done", "el parámetro reemplaza la respuesta que falta"
+    ok = _proyecto_godot(api, estilo, platform="steam", dimension="2d")
+    for params, texto in (({"dimension": "4d"}, "2D, 3D"), ({"exports": ["xbox"]}, "formato desconocido"), ({"exports": "linux"}, "lista"), ({"levels": "uno"}, "números de nivel"), ({"levels": "1;rm"}, "números de nivel")):
+        done = _job(api, "godot_game", {"project": ok["id"], "verify": False, **params})
+        assert done["status"] == "failed" and texto in done["error"], (params, done["error"])
+    done = _job(api, "godot_game", {"project": "p_noexiste"})
+    assert done["status"] == "failed"
+
+
+def test_los_ejecutables_se_exportan_se_prueban_y_cada_uno_llega_en_su_zip(api, estilo, monkeypatch):
+    falso = FalsoGodot(monkeypatch)
+    import zipfile
+    p = _proyecto_godot(api, estilo, platform="other", dimension="3d", target="itch")
+    done = _job(api, "godot_game", {"project": p["id"], "verify": True, "levels": "2,3", "exports": ["linux", "windows", "web", "linux"]})
+    assert done["status"] == "done", done
+    res = done["result"]
+    assert falso.exports == ["linux", "windows", "web"], "sin repetidos y en el orden pedido"
+    assert falso.verified["levels"] == "2,3" and res["verification"]["ok"] is True
+    assert [b["target"] for b in res["builds"]] == ["linux", "windows", "web"] and all(b["status"] == "pasó" and b["zip"].endswith(f"-{b['target']}.zip") for b in res["builds"])
+    runs = {b["target"]: (b["run"] or {}).get("status") for b in res["builds"]}
+    assert runs == {"linux": "pasó", "windows": "omitido", "web": "omitido"}, "solo se prueba lo que esta máquina puede ejecutar; lo demás se dice que no se ejecutó"
+    st, _, data = api.get(f"/api/projects/{p['id']}/outputs/{quote(res['builds'][0]['zip'])}", raw=True)
+    z = zipfile.ZipFile(io.BytesIO(data))
+    info = z.getinfo(f"{res['builds'][0]['zip'].removesuffix('.zip')}/falso.x86_64")
+    assert (info.external_attr >> 16) & 0o111, "el ejecutable conserva el permiso de ejecución"
+    assert not [n for n in z.namelist() if n.endswith("project.godot")], "el zip de un formato lleva solo ese formato"
+    # si el ejecutable no pasa la prueba, el informe lo dice (no se esconde)
+    falso.run_ok = False
+    done = _job(api, "godot_game", {"project": p["id"], "verify": True, "exports": ["linux"]})
+    assert done["status"] == "done" and done["result"]["builds"][0]["run"]["status"] == "falló"
+    # y una exportación que falla no deja un zip fingido
+    falso.export_ok = False
+    done = _job(api, "godot_game", {"project": p["id"], "verify": False, "exports": ["web"]})
+    b = done["result"]["builds"][0]
+    assert done["status"] == "done" and b["status"] == "falló" and "plantilla" in b["tail"] and "zip" not in b and b["run"] is None
+
+
+def test_sin_godot_el_proyecto_se_escribe_y_se_dice_que_no_se_pudo_verificar(api, estilo, monkeypatch):
+    FalsoGodot(monkeypatch, engine=False)
+    p = _proyecto_godot(api, estilo, platform="play_store", dimension="hybrid")
+    done = _job(api, "godot_game", {"project": p["id"]})
+    assert done["status"] == "done" and done["result"]["verification"]["ok"] is None and "No hay Godot" in done["result"]["verification"]["steps"]["godot"]["why"]
+    st, _, plan = api.post("/api/platform/plan", {"answers": {"platform": "play_store", "dimension": "hybrid"}, "lang": "es"})
+    assert plan["engine_here"] is False and "no hay Godot" in plan["limits"][0], "el plan avisa antes de prometer lo que esta máquina no puede hacer"
+    st, _, plan = api.post("/api/platform/plan", {"answers": {"platform": "steam", "dimension": "2d"}, "lang": "en"})
+    assert "no Godot" in plan["limits"][0] or "There is no Godot" in plan["limits"][0]
+
+
+def test_el_plan_con_godot_no_pide_disculpas(api, monkeypatch):
+    FalsoGodot(monkeypatch, engine=True)
+    st, _, plan = api.post("/api/platform/plan", {"answers": {"platform": "steam", "dimension": "3d"}, "lang": "es"})
+    assert plan["engine_here"] is True and plan["exporter"] == "godot_project" and plan["exporter_status"] == "verified" and plan["ready"]
+    assert not any("no hay Godot" in x for x in plan["limits"]) and any("robot" in x for x in plan["limits"]), "dice lo que el robot prueba y lo que no"
+    st, _, rb = api.post("/api/platform/plan", {"answers": {"platform": "roblox"}, "lang": "es"})
+    assert "engine_here" not in rb
+
+
+def test_producir_arma_el_juego_de_godot_con_los_formatos_de_la_plataforma(api, estilo, monkeypatch):
+    falso = FalsoGodot(monkeypatch)
+    casos = [({"platform": "steam", "dimension": "2d"}, ["linux", "windows"]), ({"platform": "play_store", "dimension": "3d"}, []),
+             ({"platform": "other", "dimension": "hybrid", "target": "web"}, ["web"]), ({"platform": "other", "dimension": "2d", "target": "desktop"}, ["linux", "windows"]),
+             ({"platform": "other", "dimension": "2d", "target": "itch"}, ["web", "linux", "windows"])]
+    for plat, esperados in casos:
+        falso.exports.clear()
+        p = _proyecto_godot(api, estilo, **plat)
+        done = _job(api, "produce", {"project": p["id"], "verify": True, "quick": True})
+        assert done["status"] == "done", (plat, done)
+        res = done["result"]
+        paso = next(s for s in res["steps"] if s["step"] == "godot_project")
+        assert falso.exports == esperados, plat
+        assert paso["verified"] is True and paso["dimension"] == plat["dimension"] and [b["target"] for b in paso["builds"]] == esperados
+        assert not res["skipped"] or all(s["step"] != "godot_project" for s in res["skipped"])
+        assert paso["zip"] in res["files"] and all(b["zip"] in res["files"] for b in paso["builds"])
+        assert all(b["run"] == ("pasó" if b["target"] == "linux" else "omitido") for b in paso["builds"])
+    # macOS y Android no se arman solos: necesitan la firma y el SDK de la persona (quedan como preset preparado)
+    assert not {"macos", "android-apk", "android-aab"} & {t for _, e in casos for t in e}
+
+
+def test_las_capacidades_de_godot_salen_del_motor_que_hay(api, monkeypatch):
+    FalsoGodot(monkeypatch, engine=False)
+    st, _, d = api.get("/api/doctor")
+    assert d["capabilities"]["proyecto_godot"] is True and d["capabilities"]["verificar_godot"] is False and d["godot"] is False
+    FalsoGodot(monkeypatch, engine=True)
+    st, _, d = api.get("/api/doctor")
+    assert d["capabilities"]["verificar_godot"] is True and d["godot"] is True
+
+
+@pytest.mark.slow
+def test_el_juego_de_godot_2d_se_verifica_exporta_y_se_corre_con_el_motor_real(api, estilo):
+    from kernel_ai.game import godot
+    if not godot.find():
+        pytest.skip("no hay Godot en esta máquina")
+    import zipfile
+    p = _proyecto_godot(api, estilo, platform="steam", dimension="2d")
+    done = _job(api, "godot_game", {"project": p["id"], "quick": True, "levels": "1", "exports": ["linux"], "with_research": False}, timeout=900)
+    assert done["status"] == "done", done
+    res = done["result"]
+    v = res["verification"]
+    assert v["ok"] is True and {k: s["status"] for k, s in v["steps"].items()} == {"import": "pasó", "unittest": "pasó", "selftest": "pasó"}, v
+    assert v["steps"]["selftest"]["report"]["summary"]["levels_won"] == 1
+    b = res["builds"][0]
+    assert b["status"] == "pasó" and b["run"]["status"] == "pasó" and b["run"]["summary"]["levels_won"] == 1, b
+    st, _, data = api.get(f"/api/projects/{p['id']}/outputs/{quote(res['zip'])}", raw=True)
+    z = zipfile.ZipFile(io.BytesIO(data))
+    root = res["zip"].removesuffix(".zip")
+    man = json.loads(z.read(f"{root}/kernel_game.json"))
+    import hashlib
+    for rel, meta in list(man["files"].items())[:25]:
+        assert hashlib.sha256(z.read(f"{root}/{rel}")).hexdigest() == meta["sha256"], rel
+    assert not [n for n in z.namelist() if "/.godot/" in n or "/build/" in n]
+    st, _, data = api.get(f"/api/projects/{p['id']}/outputs/{quote(b['zip'])}", raw=True)
+    bz = zipfile.ZipFile(io.BytesIO(data))
+    exe = [i for i in bz.infolist() if i.filename.endswith(".x86_64")]
+    assert len(exe) == 1 and exe[0].file_size > 10_000_000 and (exe[0].external_attr >> 16) & 0o111
+
+
+@pytest.mark.slow
+def test_el_juego_de_godot_hibrido_se_verifica_con_el_motor_real_incluida_la_calibracion_de_color(api, estilo):
+    import os
+    import shutil
+    from kernel_ai.game import godot
+    if not godot.find():
+        pytest.skip("no hay Godot en esta máquina")
+    p = _proyecto_godot(api, estilo, platform="other", dimension="hybrid", target="web")
+    done = _job(api, "godot_game", {"project": p["id"], "quick": True, "levels": "1", "exports": ["web"], "with_research": False}, timeout=900)
+    assert done["status"] == "done", done
+    res = done["result"]
+    v = res["verification"]
+    hay_pantalla = bool(os.environ.get("DISPLAY") or shutil.which("xvfb-run"))
+    assert v["ok"] is True and {k: s["status"] for k, s in v["steps"].items()} == {"import": "pasó", "unittest": "pasó", "selftest": "pasó", "probe": "pasó" if hay_pantalla else "omitido"}, v
+    assert res["mode"] == "explore3d" and res["dimension"] == "hybrid"
+    b = res["builds"][0]
+    assert b["target"] == "web" and b["status"] == "pasó" and b["run"]["status"] == "omitido", "la exportación web se arma; no se ejecuta acá"
 
 
 @pytest.mark.slow
