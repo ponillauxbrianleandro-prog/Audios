@@ -45,6 +45,7 @@ El motor vive fuera del repo (`/opt/kernel-engine`) y se reconstruye con `engine
 
 1. Elegir el entorno personal **`audios-motor-kernel`** y la rama `claude/sweet-knuth-32qz5u` (los chats que parten de `main` no tienen el motor: vive solo en esta rama hasta que se fusione; no creo un PR si no me lo pedís).
 2. El chat abre en unos 8 segundos con Godot, Blender, Python y PyTorch listos (medido: el script de instalación entra en el caché del entorno). Las herramientas de Roblox (se compilan, entre 9 y 17 minutos) y el modelo de voz se completan solos en segundo plano; lo que las necesita las espera. `engine/bin/engine status` muestra el avance.
-3. El motivo del diseño en dos fases y las mediciones: `engine/docs/SYSTEM_ARCHITECTURE.md` (Persistencia) y `engine/docs/KNOWN_ISSUES.md`.
+3. Si abrís un chat con ese entorno **sin elegir la rama**, parte de `main`, que no tiene `engine/bootstrap.sh`: con el caché vigente no se nota (el script no se vuelve a correr), pero cuando venció (≈ 2 días sin usarlo) el script falla y, según la documentación de Claude Code, la sesión puede no arrancar o arrancar sin lo instalado. Se arregla eligiendo la rama o fusionándola a `main` (pedime el PR y lo hago; no lo hago por mi cuenta).
+4. El motivo del diseño en dos fases y las mediciones: `engine/docs/SYSTEM_ARCHITECTURE.md` (Persistencia) y `engine/docs/KNOWN_ISSUES.md`.
 
 Dos mejoras opcionales que dependen de vos (no las hice porque cambian la red del entorno): permitir el host exacto `us.gcp.cdn.hf.co` para que el modelo de voz entre también en el caché, y aportar una clave de ElevenLabs para verificar la voz real.
