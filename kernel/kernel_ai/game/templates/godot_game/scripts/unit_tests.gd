@@ -1,0 +1,148 @@
+extends Node
+## Pruebas unitarias sin pantalla (`--unittest`): todos los scripts compilan, la fórmula de los enemigos coincide con la que calculó Kernel,
+## los textos están completos en los dos idiomas, el guardado conserva lo que ya había, y los datos y el arte están completos y cargan.
+
+var main: Node
+var results: Array = []
+
+
+func check(name: String, cond: bool, detail: String = "") -> void:
+	results.append({"name": name, "ok": cond, "detail": detail})
+
+
+func _ready() -> void:
+	call_deferred("_run")
+
+
+func _scripts_in(dir: String, out: Array) -> void:
+	var d := DirAccess.open(dir)
+	if d == null:
+		return
+	for f in d.get_files():
+		if f.ends_with(".gd"):
+			out.append(dir.path_join(f))
+	for sub in d.get_directories():
+		_scripts_in(dir.path_join(sub), out)
+
+
+func _run() -> void:
+	_scripts_compile()
+	_enemy_formula()
+	_i18n()
+	_save()
+	_data()
+	_ui()
+	_audio()
+	var failed := results.filter(func(r: Dictionary) -> bool: return not r.ok)
+	var rep := {"ok": failed.is_empty(), "n": results.size(), "failed": failed}
+	print("KGAME_UNITTEST ", JSON.stringify(rep))
+	get_tree().quit(0 if failed.is_empty() else 1)
+
+
+func _scripts_compile() -> void:
+	var list: Array = []
+	_scripts_in("res://scripts", list)
+	var bad: Array = []
+	for p in list:
+		var s := load(p) as GDScript
+		if s == null or not s.can_instantiate():
+			bad.append(p)
+	check("scripts_compilan", bad.is_empty() and list.size() > 8, "%d scripts; con error: %s" % [list.size(), str(bad)])
+
+
+func _enemy_formula() -> void:
+	var gold := Game.read_json("res://tests/golden.json")
+	if not gold.has("enemy_pos"):
+		return
+	var lv: Node = load("res://scripts/p2d/level.gd").new()
+	var worst := 0.0
+	var n := 0
+	for g in gold["enemy_pos"]:
+		var p: Vector2 = lv.enemy_pos(g["e"], float(g["t"]))
+		worst = maxf(worst, maxf(absf(p.x - float(g["x"])), absf(p.y - float(g["y"]))))
+		n += 1
+	lv.free()
+	check("enemigos_igual_que_kernel", n > 0 and worst < 0.01, "%d posiciones, error máximo %.5f px" % [n, worst])
+
+
+func _i18n() -> void:
+	var es: Dictionary = Game.strings.get("es", {})
+	var en: Dictionary = Game.strings.get("en", {})
+	var missing: Array = []
+	for k in es:
+		if not en.has(k):
+			missing.append("en:" + k)
+	for k in en:
+		if not es.has(k):
+			missing.append("es:" + k)
+	check("textos_es_en_completos", missing.is_empty() and es.size() > 20, str(missing))
+	var keep := Game.lang
+	Game.lang = "en"
+	var a := Game.t("continue", {"n": 3})
+	Game.lang = "es"
+	var b := Game.t("continue", {"n": 3})
+	Game.lang = keep
+	check("textos_con_parametros", a.contains("3") and b.contains("3") and not a.contains("{") and a != b, a + " | " + b)
+	check("texto_desconocido_devuelve_la_clave", Game.t("__no_existe__") == "__no_existe__")
+
+
+func _save() -> void:
+	var keep: Dictionary = Game.save
+	Game.save = Game._default_save()
+	var rec := Game.record_result(1, 100, 2)
+	var rec2 := Game.record_result(1, 50, 1)
+	check("guardado_record", rec and not rec2 and int(Game.save["best"]["1"]) == 100, str(Game.save["best"]))
+	check("guardado_estrellas_no_bajan", int(Game.save["stars"]["1"]) == 2, str(Game.save["stars"]))
+	check("guardado_desbloquea", int(Game.save["unlocked"]) == mini(2, int(Game.cfg.get("levels", 1))), str(Game.save["unlocked"]))
+	check("guardado_version", int(Game.save["schema_version"]) == Game.SAVE_SCHEMA)
+	var d := {"a": {"b": 1}, "k": 1}
+	Game._merge(d, {"a": {"c": 2}, "z": 3, "k": 9})
+	check("guardado_fusion_no_borra", d["a"]["b"] == 1 and d["a"]["c"] == 2 and d["z"] == 3 and d["k"] == 9, str(d))
+	Game.save = keep
+
+
+func _data() -> void:
+	var n := int(Game.cfg.get("levels", 0))
+	check("hay_niveles", n >= 1, str(n))
+	var bad: Array = []
+	for i in range(1, n + 1):
+		var lv := Game.read_json("res://data/level_%d.json" % i)
+		if lv.is_empty():
+			bad.append("nivel %d vacío" % i)
+			continue
+		if Game.cfg.get("mode", "") == "platformer2d":
+			if lv["ground"].is_empty() or float(lv["goal"]["x"]) >= float(lv["width"]) or float(lv["time_limit"]) <= 0.0 or int(lv["stats"]["motes"]) != lv["motes"].size():
+				bad.append("nivel %d inconsistente" % i)
+			var xs: Array = lv["marks"].map(func(m: Dictionary) -> float: return float(m["x"]))
+			for j in range(1, xs.size()):
+				if xs[j] < xs[j - 1]:
+					bad.append("nivel %d: marcas desordenadas" % i)
+					break
+	check("niveles_consistentes", bad.is_empty(), str(bad))
+	var missing: Array = []
+	for name in Game.art.get("sprites", {}):
+		for fr in Game.art["sprites"][name]["frames"].values():
+			if not ResourceLoader.exists("res://" + str(fr)):
+				missing.append(fr)
+	for k in Game.art.get("tiles", {}):
+		if not ResourceLoader.exists("res://" + str(Game.art["tiles"][k]["file"])):
+			missing.append(Game.art["tiles"][k]["file"])
+	for k in Game.art.get("layers", {}):
+		if not ResourceLoader.exists("res://" + str(Game.art["layers"][k]["file"])):
+			missing.append(Game.art["layers"][k]["file"])
+	check("arte_completo", missing.is_empty() and Game.art.get("sprites", {}).has("hero"), str(missing))
+
+
+func _ui() -> void:
+	check("tiempo_formato", Ui.fmt_time(75.0) == "1:15" and Ui.fmt_time(0.2) == "0:01" and Ui.fmt_time(-5.0) == "0:00", Ui.fmt_time(75.0))
+	check("tema_ui", Ui.make_theme() != null and Ui.text_color().get_luminance() > 0.5)
+	check("paleta_del_estilo", Game.palette.has("gold") and Game.palette.has("dark"))
+
+
+func _audio() -> void:
+	var names_ok := true
+	for n in Sfx.NAMES:
+		names_ok = names_ok and Sfx.streams.has(n)
+	check("efectos_cargados", names_ok, str(Sfx.streams.keys()))
+	var m: AudioStreamWAV = Sfx.music.stream if Sfx.music != null else null
+	check("musica_en_bucle", m != null and m.loop_mode == AudioStreamWAV.LOOP_FORWARD and m.loop_end > 22050 * 10, "" if m == null else "loop_end=%d" % m.loop_end)
