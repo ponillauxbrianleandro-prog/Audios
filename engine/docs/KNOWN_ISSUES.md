@@ -19,9 +19,11 @@
   (`curl: (6) Could not resolve host: us.gcp.cdn.hf.co`, 5 intentos en 12 s; medido el 2026-12-22). Un diagnóstico anterior lo atribuía a «Python no resuelve nombres»: era este host. Por eso `whisper` es un
   paso **blando**: en el núcleo, si falla, queda en `pending` (no rompe la instalación) y lo completa `engine ensure` ya dentro de la sesión (≈ 20 s) o `asr.py` al usarlo. Para que quede dentro del caché de la nube
   (sin bajarlo en cada chat) hay que permitir `us.gcp.cdn.hf.co` en los hosts del entorno (decisión del usuario; no se probó ni se saltea).
-- **Caché del entorno de la nube.** El script de instalación solo se guarda en caché si termina en ≈ 5 min (documentación de Claude Code, «Environment caching»); el caché vence a los ≈ 2 días y se rehace si cambia el
-  script o la lista de hosts. La primera versión tardaba ≈ 16 min (compilar rojo+lune+stylua+selene ≈ 9 min) y nunca se cacheaba: cada chat nuevo la repetía entera. Ahora el script sin opciones instala solo el núcleo en paralelo
-  y lo diferido (cargo, whisper) lo hace `engine ensure` en segundo plano; ver `SYSTEM_ARCHITECTURE.md` → Persistencia para los tiempos medidos. Lo diferido NO queda en el caché: se rehace en cada chat nuevo (cargo ≈ 9 min en segundo plano).
+- **Caché del entorno de la nube.** El script de instalación solo se guarda en caché si termina en pocos minutos (documentación de Claude Code, «Environment caching»: «≈ 5 min»); vence a los ≈ 2 días y se rehace
+  si cambia el script o la lista de hosts. La primera versión tardaba ≈ 16 min (compilar rojo+lune+stylua+selene ≈ 9 min) y nunca se guardó: cada chat nuevo la repetía entera. Ahora el script sin opciones instala solo el
+  núcleo en paralelo (177 s dentro del chat; 394–410 s en la corrida que construye el caché, que sí se guardó) y un chat abierto después arranca en **8 s** con Godot/Blender/Python/PyTorch listos. Lo diferido
+  (cargo, whisper) NO queda en el caché: el hook lo rehace en cada chat nuevo en segundo plano (whisper ≈ 30 s; rojo+lune+stylua+selene entre ≈ 9 y 17 min, según la máquina). Si un chat nuevo no dice «Restored saved setup»
+  en su registro de arranque, el caché no se usó (se está construyendo, venció o el script/hosts cambiaron): el primer chat tras eso tarda ≈ 3 min en abrir. Detalle en `SYSTEM_ARCHITECTURE.md` → Persistencia.
 - **Resultado medido en ese entorno (2026-12-22, `engine verify` completo en un clon limpio, ≈ 19,5 min): 40 comprobaciones, 0 fallidas, 2 omitidas, no falladas:** ElevenLabs real (sin clave: se pide con
   `request_credential`) y la síntesis real de `edge-tts` (`ClientConnectorDNSError: Cannot connect to host speech.platform.bing.com:443`; ese servicio habla por `wss://` y aiohttp solo usa
   `WSS_PROXY`, no `HTTPS_PROXY`, así que ni pasa por el proxy). Un fallo de conexión se omite con el host a la vista; un fallo del servicio, de TLS o del código sigue siendo fallo, y hay un

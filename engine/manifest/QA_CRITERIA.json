@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T08:25:15Z",
+  "generated_at": "2026-12-22T17:21:00Z",
   "principle": "Nada pasa a 'verified' sin salida real inspeccionada, controles negativos cuando son posibles y evidencia en engine/QA/evidence/.",
   "checks": {
     "godot": [
@@ -125,6 +125,10 @@
       {
         "name": "síntesis real (red) con el perfil del narrador: QA de voz OK, LUFS -16 y ida y vuelta ASR (WER <= 0.2; texto ajeno >= 0.6)",
         "quick": false
+      },
+      {
+        "name": "sin conexión se OMITE con el host a la vista, pero un fallo del servicio, de TLS o del código sigue siendo fallo (proxy local que rechaza con 403, puerto cerrado, certificado ajeno y error de código)",
+        "quick": true
       }
     ],
     "elevenlabs": [
@@ -203,6 +207,24 @@
       {
         "name": "juego de Godot 2D de punta a punta con el motor real: importa, 20 pruebas unitarias, el robot gana 4/4 niveles y los controles negativos pierden; el ejecutable exportado corre y la versión web arranca en Chromium",
         "quick": false
+      }
+    ],
+    "engine-bootstrap": [
+      {
+        "name": "planificador: dependencias, paralelismo, perfil núcleo/--all, fallos y repetición (pasos de mentira)",
+        "quick": true
+      },
+      {
+        "name": "controles negativos: 8 mutantes del script (cada regla rota a propósito) tienen que ser detectados",
+        "quick": false
+      },
+      {
+        "name": "install.py: estado (núcleo listo / pendientes), marcas y «instalar al usarlo» con espera y tiempo máximo",
+        "quick": true
+      },
+      {
+        "name": "CLI: `engine status` muestra núcleo/pendientes y `engine ensure` completa lo diferido con bootstrap.sh --all",
+        "quick": true
       }
     ]
   },

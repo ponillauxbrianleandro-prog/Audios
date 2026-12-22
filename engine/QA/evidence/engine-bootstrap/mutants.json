@@ -1,0 +1,73 @@
+{
+ "mutantes": {
+  "ignora las dependencias": {
+   "escenario": "núcleo",
+   "detectado": true,
+   "problemas": [
+    "godot arrancó 0.58 s antes de que terminara apt",
+    "ucupaint arrancó 0.02 s antes de que terminara apt",
+    "ucupaint arrancó 0.09 s antes de que terminara blender"
+   ]
+  },
+  "un paso blando caído rompe la instalación": {
+   "escenario": "núcleo",
+   "detectado": true,
+   "problemas": [
+    "el núcleo con un paso blando caído tendría que salir 0 y salió 1",
+    "installed.json.pending = None (se esperaba ['cargo', 'whisper'])"
+   ]
+  },
+  "el núcleo corre lo diferido": {
+   "escenario": "núcleo",
+   "detectado": true,
+   "problemas": [
+    "el perfil núcleo corrió cargo (diferido)",
+    "installed.json.pending = ['whisper'] (se esperaba ['cargo', 'whisper'])"
+   ]
+  },
+  "no anota los pendientes": {
+   "escenario": "núcleo",
+   "detectado": true,
+   "problemas": [
+    "installed.json.pending = [] (se esperaba ['cargo', 'whisper'])"
+   ]
+  },
+  "--all tolera un paso blando caído": {
+   "escenario": "--all",
+   "detectado": true,
+   "problemas": [
+    "--all con whisper caído tendría que salir 1 y salió 0",
+    "registró installed.json con un paso obligatorio caído"
+   ]
+  },
+  "el fallo no se propaga a los dependientes": {
+   "escenario": "fallo de dependencia",
+   "detectado": true,
+   "problemas": [
+    "torch corrió aunque venv había fallado",
+    "whisper corrió aunque venv había fallado",
+    "material-maker corrió aunque venv había fallado"
+   ]
+  },
+  "ignora --jobs": {
+   "escenario": "--jobs 1",
+   "detectado": true,
+   "problemas": [
+    "con --jobs 1 hubo 6 pasos a la vez"
+   ]
+  },
+  "repite lo ya hecho": {
+   "escenario": "repetición",
+   "detectado": true,
+   "problemas": [
+    "repitió"
+   ]
+  }
+ },
+ "sin_mutar": {
+  "núcleo": "OK",
+  "--all": "OK",
+  "fallo de dependencia": "OK",
+  "--jobs 1": "OK"
+ }
+}

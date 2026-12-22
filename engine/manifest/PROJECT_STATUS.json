@@ -1,17 +1,19 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T08:25:15Z",
+  "generated_at": "2026-12-22T17:21:00Z",
   "tools_by_status": {
     "verified": [
       "audio-qa",
       "blender",
       "cad",
       "edge-tts",
+      "engine-bootstrap",
       "gdunit4",
       "godot",
       "godot-audio",
       "godot-export-templates",
       "godot-mcp-fulviuus",
+      "kernel",
       "lune",
       "material-maker",
       "music-procedural",
@@ -87,23 +89,19 @@
     "installed": [
       "ffmpeg",
       "opencv"
-    ],
-    "integrated": [
-      "kernel"
     ]
   },
   "counts": {
-    "verified": 25,
+    "verified": 27,
     "rejected": 11,
     "deferred": 27,
     "tested": 8,
     "blocked": 1,
-    "installed": 2,
-    "integrated": 1
+    "installed": 2
   },
   "qa": {
-    "checks_total": 36,
-    "passed": 35,
+    "checks_total": 44,
+    "passed": 43,
     "failed": 0,
     "skipped": 1
   },

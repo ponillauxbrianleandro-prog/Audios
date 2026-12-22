@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T08:25:14Z",
+  "generated_at": "2026-12-22T17:20:59Z",
   "rules": [
     "La licencia del código y la de los pesos de un modelo se verifican por separado.",
     "Sin licencia verificable = no se adopta ni se redistribuye.",
@@ -134,6 +134,13 @@
       "license_verified": false,
       "weights_license": null
     },
+    "engine-bootstrap": {
+      "status": "verified",
+      "decision": "build",
+      "license": "propia",
+      "license_verified": null,
+      "weights_license": null
+    },
     "faster-whisper": {
       "status": "tested",
       "decision": "adopt-qa-only",
@@ -233,7 +240,7 @@
       "weights_license": null
     },
     "kernel": {
-      "status": "integrated",
+      "status": "verified",
       "decision": "adopt",
       "license": "código propio (todos los derechos reservados hasta que la persona dueña decida otra); usa NumPy, SciPy y Pillow (BSD-3-Clause), Starlette y Uvicorn (BSD-3-Clause)",
       "license_verified": true,
@@ -382,8 +389,8 @@
     "pytorch": {
       "status": "verified",
       "decision": "adopt-optional",
-      "license": "BSD-3-Clause",
-      "license_verified": null,
+      "license": "BSD-3-Clause (PyTorch). La rueda agrega componentes de terceros: License-Expression del paquete = Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib",
+      "license_verified": true,
       "weights_license": null
     },
     "retopo": {

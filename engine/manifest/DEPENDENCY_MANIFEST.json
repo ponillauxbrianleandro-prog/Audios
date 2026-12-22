@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T08:25:14Z",
+  "generated_at": "2026-12-22T17:20:59Z",
   "system_apt": [
     "xvfb",
     "libegl1",
@@ -161,7 +161,7 @@
         "sympy": "1.14.0",
         "torch": "2.16.0+cpu"
       },
-      "requirements_sha256": "4f5766530d9922af5327ed0560ea591c17deae1ea87d9fa9cddcb557048ad6c1"
+      "requirements_sha256": "563d9695ea95d1c58c25b5e0029a3693296f2d14367551afaebc3772c4573b72"
     }
   },
   "cargo": [
@@ -197,7 +197,16 @@
   "whisper_model": {
     "model": "small",
     "repo": "Systran/faster-whisper-small",
-    "license": "MIT"
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "dir": "models/whisper-small",
+    "files": {
+      "config.json": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+      "model.bin": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+      "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+    },
+    "license": "MIT",
+    "note": "Se baja con curl a revisión fija y se verifica por SHA-256 (sin huggingface_hub): en la fase del script de instalación de la nube Python no resolvía nombres (httpx ConnectError «Name or service not known») aunque curl, git, uv y npm sí."
   },
   "install_prefix": "/opt/kernel-engine",
   "recipe": "engine/bootstrap.sh"

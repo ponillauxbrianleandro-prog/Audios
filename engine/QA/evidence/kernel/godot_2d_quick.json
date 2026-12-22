@@ -1,0 +1,74 @@
+{
+ "generado": "kernel/tools/godot_evidence.py --quick --only cma-2d",
+ "godot": "4.8.stable.official.6b1d9928d",
+ "muestra": {
+  "dimension": "2d",
+  "mode": "platformer2d",
+  "quick": true,
+  "levels": 4,
+  "files": 67,
+  "verify": {
+   "ok": true,
+   "godot": "4.8.stable.official.6b1d9928d",
+   "steps": {
+    "import": {
+     "status": "pasó",
+     "seconds": 4.5
+    },
+    "unittest": {
+     "status": "pasó",
+     "seconds": 0.4,
+     "checks": 20,
+     "failed": 0
+    },
+    "selftest": {
+     "status": "pasó",
+     "seconds": 6.4,
+     "controls_ok": true,
+     "levels": 4,
+     "levels_won": 4,
+     "ui_ok": true,
+     "controls": {
+      "idle": {
+       "won": false
+      },
+      "no_jump": {
+       "won": false
+      }
+     }
+    }
+   }
+  },
+  "builds": {
+   "linux": {
+    "status": "pasó",
+    "seconds": 4.0,
+    "bytes": 77907208,
+    "run": {
+     "status": "pasó",
+     "seconds": 1.3,
+     "levels_won": 1
+    }
+   },
+   "windows": {
+    "status": "pasó",
+    "seconds": 4.2,
+    "bytes": 106624008
+   },
+   "web": {
+    "status": "pasó",
+    "seconds": 3.9,
+    "bytes": 34557303,
+    "browser": {
+     "ready_ms": 1499,
+     "level_ms": 2465,
+     "canvas": true,
+     "errors": [],
+     "warnings": 5,
+     "rc": 0,
+     "status": "pasó"
+    }
+   }
+  }
+ }
+}

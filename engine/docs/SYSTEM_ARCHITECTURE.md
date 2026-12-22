@@ -34,9 +34,23 @@ comprobaciones propias que dejan evidencia en `engine/QA/evidence/`.
 6. `CLAUDE.md` en la raíz resume el uso en pocas líneas para gastar pocos tokens.
 
 **Por qué dos fases (hallazgo, no suposición).** La documentación de Claude Code (Cloud environments → Environment caching) dice que el script de instalación de un entorno solo se guarda en caché
-si termina en ≈ 5 min; si tarda más, **cada chat nuevo lo repite entero antes de abrirse**. La primera versión instalaba todo en el script y tardaba ≈ 16 min (compilar rojo+lune+stylua+selene = ≈ 9 min):
-se observó en tres chats de prueba seguidos, todos con «Running setup script» completo. El caché es una foto del disco (no guarda procesos), se rehace al cambiar el script o la lista de hosts y vence
-a los ≈ 2 días. Por eso el script (sin opciones) hace solo el núcleo y el resto lo completa el hook en segundo plano, que no entra en el caché pero tampoco bloquea el inicio.
+si termina en «≈ 5 min»; si tarda más, **cada chat nuevo lo repite entero antes de abrirse**. La primera versión instalaba todo en el script y tardaba ≈ 16 min (compilar rojo+lune+stylua+selene = ≈ 9 min):
+tres chats de prueba seguidos mostraron «Saving setup for next time» y el script completo cada vez, sin reutilizar nada. El caché es una foto del disco (no guarda procesos), se rehace al cambiar el script
+o la lista de hosts y vence a los ≈ 2 días.
+
+**Medido en la nube después del rediseño (2026-12-22, entorno `audios-motor-kernel`, 4 vCPU / 16 GB, 3 chats de prueba desde la rama):**
+
+| Qué | Resultado |
+|---|---|
+| Script de instalación (núcleo) dentro del chat | 177 s (apt 16, godot 7, blender 34, plantillas 120, venv 129, torch 19, material-maker 48; en paralelo) |
+| Corrida que construye el caché (otra máquina, en paralelo al primer chat) | 394 s; el paso `venv` tardó 367 s («Prepared 99 packages in 6m 05s»: descarga fría desde PyPI; en un chat posterior fueron 9 s) |
+| Caché guardado | 16:56:55 (`setup_script_duration_ms: 410678`) → **un script de 6,8 min SÍ se guardó**; el de 16 min no. El umbral real está entre ambos (la doc dice «≈ 5 min»): conviene que el núcleo siga corto |
+| Chat abierto con el caché ya construido | **8 s** hasta estar listo («Restored saved setup», `session_mode: resume-cached`, «Setup script cached from previous run»); `engine status` → `core_ready: true`, `pending: [cargo, whisper]` |
+| Lo diferido, hecho por el hook en segundo plano | whisper 23–34 s; rojo+lune+stylua+selene 1035 s (rojo 316, lune 455, stylua 120, selene 144; en un equipo con las mismas 4 vCPU el compilado ya había tardado ≈ 9 min: varía) |
+| Chats abiertos antes de que el caché estuviera construido | repiten el script (≈ 3 min): ocurre en el primero (y en los que arrancan mientras se construye) tras cambiar el script, los hosts o a los ≈ 2 días |
+
+Lo que NO queda en el caché: lo diferido (cargo, y whisper mientras `us.gcp.cdn.hf.co` no esté en la lista de hosts). Cada chat nuevo lo rehace en segundo plano sin bloquear nada; quien lo necesita
+antes (`roblox_*`, reconocimiento de voz) lo espera con `install.ensure_step`.
 
 ## Modelo de verdad (estados)
 `selected → installed → integrated → tested → verified`, más `deferred`, `blocked`, `rejected`. Solo `engine verify` promueve a `verified`, y únicamente con la batería completa
