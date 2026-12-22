@@ -59,7 +59,7 @@ def cmd_status(a):
             print(f"engine: el núcleo está listo (Godot, Blender, Python, PyTorch); {donde}: {', '.join(info['pending'])}. "
                   "`engine ensure --wait` espera a que terminen; quien los necesita los espera solo.", file=sys.stderr)
         elif not info["install_running"]:
-            print("engine: falta instalar o actualizar -> engine ensure --background  (desde cero: núcleo en ≈3 min; compilar las herramientas de Roblox suma ≈9 min más)", file=sys.stderr)
+            print("engine: falta instalar o actualizar -> engine ensure --background  (desde cero: núcleo en ≈3 min; compilar las herramientas de Roblox suma entre ≈9 y 17 min más)", file=sys.stderr)
 
 
 def cmd_ensure(a):
@@ -82,9 +82,16 @@ def cmd_ensure(a):
         print("engine: falta engine/bootstrap.sh", file=sys.stderr)
         return 1
     if a.background:
+        listo = install.core_ready()
+        faltan = ", ".join(install.pending())
         install.run_bootstrap(["--all"], background=True)
-        print(f"engine: instalación iniciada en segundo plano (log: {install.LOG}). 'engine status' muestra el avance; "
-              "'engine ensure --wait' espera a que termine.")
+        if listo:
+            print("engine: el núcleo está listo (Godot, Blender, Python, PyTorch). Sigue en segundo plano: "
+                  f"{faltan or 'completar lo diferido'} (log: {install.LOG}); roblox_*, el reconocimiento de voz y `engine verify` lo esperan solos. "
+                  "'engine status' muestra el avance; 'engine ensure --wait' bloquea hasta terminar.")
+        else:
+            print(f"engine: instalación iniciada en segundo plano (log: {install.LOG}); el núcleo tarda ≈ 3 min. "
+                  "'engine status' muestra el avance; 'engine ensure --wait' bloquea hasta terminar.")
         return 0
     return install.run_bootstrap(["--all"])
 

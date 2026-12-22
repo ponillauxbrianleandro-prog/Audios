@@ -358,6 +358,30 @@ def _cli_wiring():
             bad.append(f"ensure no completó lo pendiente con --all (corrió {ran})")
         if not (st2["up_to_date"] is True and st2["pending"] == []):
             bad.append(f"status tras ensure: up_to_date={st2['up_to_date']} pending={st2['pending']}")
-        return not bad, ("status informa núcleo/pendientes; ensure completa cargo y whisper (pasos de mentira) y deja up_to_date=true" if not bad else "PROBLEMAS: " + "; ".join(bad)), []
+        # ensure --background (lo que corre el hook de inicio de sesión): con el núcleo listo avisa qué sigue y lo completa solo; sin núcleo no dice que esté listo (control negativo)
+        for nombre, con_nucleo in (("home2", True), ("home3", False)):
+            h = root / nombre
+            h.mkdir()
+            if con_nucleo:
+                (h / "installed.json").write_text(lockh)
+            e2 = {**base, "KERNEL_ENGINE_HOME": str(h), "FAKE_EVENTS": str(root / f"events_{nombre}.log")}
+            b = subprocess.run([sys.executable, str(CLI), "ensure", "--background"], capture_output=True, text=True, env=e2, timeout=120)
+            dice_listo = "núcleo está listo" in b.stdout
+            if b.returncode != 0:
+                bad.append(f"ensure --background ({nombre}) salió {b.returncode}: {b.stderr[-200:]}")
+            if con_nucleo and not (dice_listo and "cargo, whisper" in b.stdout):
+                bad.append(f"ensure --background con el núcleo listo no avisa qué sigue (stdout: {b.stdout[-240:]!r})")
+            if not con_nucleo and (dice_listo or "instalación iniciada" not in b.stdout):
+                bad.append(f"ensure --background sin núcleo dice que está listo o no avisa que empezó (stdout: {b.stdout[-240:]!r})")
+            fin = None
+            for _ in range(90):
+                st3 = json.loads(subprocess.run([sys.executable, str(CLI), "status"], capture_output=True, text=True, env=e2, timeout=120).stdout)
+                if st3["up_to_date"] and not st3["install_running"]:
+                    fin = st3
+                    break
+                time.sleep(1.0)
+            if fin is None:
+                bad.append(f"ensure --background ({nombre}) no dejó el motor al día en 90 s")
+        return not bad, ("status informa núcleo/pendientes; ensure completa cargo y whisper (pasos de mentira) y deja up_to_date=true; ensure --background avisa qué sigue (y no dice «listo» sin núcleo) y termina solo" if not bad else "PROBLEMAS: " + "; ".join(bad)), []
     finally:
         shutil.rmtree(root, ignore_errors=True)

@@ -471,24 +471,24 @@
    "check": "planificador: dependencias, paralelismo, perfil núcleo/--all, fallos y repetición (pasos de mentira)",
    "ok": true,
    "note": "5 escenarios sin problemas (dependencias respetadas, solapamiento real, núcleo sin cargo, pendientes anotados, fallo blando tolerado solo en el núcleo, fallo propagado, sin repetir)",
-   "seconds": 14.8,
+   "seconds": 15.0,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/engine-bootstrap/scheduler.json"
    ],
-   "at": "2026-12-22 17:20:56Z"
+   "at": "2026-12-22 17:24:35Z"
   },
   "engine-bootstrap::controles negativos: 8 mutantes del script (cada regla rota a propósito) tienen que ser detectados": {
    "tool": "engine-bootstrap",
    "check": "controles negativos: 8 mutantes del script (cada regla rota a propósito) tienen que ser detectados",
    "ok": true,
    "note": "8 mutantes detectados y el script real limpio en los 4 escenarios",
-   "seconds": 28.7,
+   "seconds": 28.5,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/engine-bootstrap/mutants.json"
    ],
-   "at": "2026-12-22 17:20:56Z"
+   "at": "2026-12-22 17:24:35Z"
   },
   "engine-bootstrap::install.py: estado (núcleo listo / pendientes), marcas y «instalar al usarlo» con espera y tiempo máximo": {
    "tool": "engine-bootstrap",
@@ -500,18 +500,18 @@
    "evidence": [
     "engine/QA/evidence/engine-bootstrap/install_lib.json"
    ],
-   "at": "2026-12-22 17:20:56Z"
+   "at": "2026-12-22 17:24:35Z"
   },
   "engine-bootstrap::CLI: `engine status` muestra núcleo/pendientes y `engine ensure` completa lo diferido con bootstrap.sh --all": {
    "tool": "engine-bootstrap",
    "check": "CLI: `engine status` muestra núcleo/pendientes y `engine ensure` completa lo diferido con bootstrap.sh --all",
    "ok": true,
-   "note": "status informa núcleo/pendientes; ensure completa cargo y whisper (pasos de mentira) y deja up_to_date=true",
-   "seconds": 2.5,
+   "note": "status informa núcleo/pendientes; ensure completa cargo y whisper (pasos de mentira) y deja up_to_date=true; ensure --background avisa qué sigue (y no dice «listo» sin núcleo) y termina solo",
+   "seconds": 8.3,
    "mode": "full",
    "evidence": [],
-   "at": "2026-12-22 17:20:56Z"
+   "at": "2026-12-22 17:24:35Z"
   }
  },
- "updated": "2026-12-22 17:20:56Z"
+ "updated": "2026-12-22 17:24:35Z"
 }
