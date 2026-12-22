@@ -46,7 +46,8 @@ o la lista de hosts y vence a los ≈ 2 días.
 | Corrida que construye el caché (otra máquina, en paralelo al primer chat) | 394 s; el paso `venv` tardó 367 s («Prepared 99 packages in 6m 05s»: descarga fría desde PyPI; en un chat posterior fueron 9 s) |
 | Caché guardado | 16:56:55 (`setup_script_duration_ms: 410678`) → **un script de 6,8 min SÍ se guardó**; el de 16 min no. El umbral real está entre ambos (la doc dice «≈ 5 min»): conviene que el núcleo siga corto |
 | Chat abierto con el caché ya construido | **8 s** hasta estar listo («Restored saved setup», `session_mode: resume-cached`, «Setup script cached from previous run»); `engine status` → `core_ready: true`, `pending: [cargo, whisper]` |
-| Lo diferido, hecho por el hook en segundo plano | whisper 23–34 s; rojo+lune+stylua+selene 1035 s (rojo 316, lune 455, stylua 120, selene 144; en un equipo con las mismas 4 vCPU el compilado ya había tardado ≈ 9 min: varía) |
+| Lo diferido, hecho por el hook en segundo plano | whisper 23–34 s; rojo+lune+stylua+selene **491 s en un chat y 1035 s en otro** (mismas 4 vCPU: la variación es de la máquina; 1035 s = rojo 316 + lune 455 + stylua 120 + selene 144) |
+| Punta a punta desde el caché (chat abierto con el commit `58a86ba`) | abre en 6 s → el hook completa whisper y cargo → `engine verify --only rojo-lune pytorch engine-bootstrap` (que espera la instalación): **6 comprobaciones, 0 fallidas**, `up_to_date: true` a los 11 min |
 | Chats abiertos antes de que el caché estuviera construido | repiten el script (≈ 3 min): ocurre en el primero (y en los que arrancan mientras se construye) tras cambiar el script, los hosts o a los ≈ 2 días |
 
 Lo que NO queda en el caché: lo diferido (cargo, y whisper mientras `us.gcp.cdn.hf.co` no esté en la lista de hosts). Cada chat nuevo lo rehace en segundo plano sin bloquear nada; quien lo necesita

@@ -59,7 +59,7 @@ def cmd_status(a):
             print(f"engine: el núcleo está listo (Godot, Blender, Python, PyTorch); {donde}: {', '.join(info['pending'])}. "
                   "`engine ensure --wait` espera a que terminen; quien los necesita los espera solo.", file=sys.stderr)
         elif not info["install_running"]:
-            print("engine: falta instalar o actualizar -> engine ensure --background  (desde cero: núcleo en ≈3 min; compilar las herramientas de Roblox suma entre ≈9 y 17 min más)", file=sys.stderr)
+            print("engine: falta instalar o actualizar -> engine ensure --background  (desde cero: núcleo en ≈3 min; compilar las herramientas de Roblox suma entre ≈8 y 17 min más)", file=sys.stderr)
 
 
 def cmd_ensure(a):
