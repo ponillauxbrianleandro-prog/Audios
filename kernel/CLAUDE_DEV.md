@@ -1,0 +1,122 @@
+# Kernel — guía para Claude (desarrollo y actualización)
+
+Kernel es una IA **local y propia** (sin dependencias de Anthropic) que aprende estilos de arte de imágenes de referencia y los recrea con trazos de pincel,
+píxeles y 3D. **No usa difusión ni GAN.** Se usa como aplicación (servidor local + interfaz web, PC y Android/Termux), por línea de comandos o desde Claude por MCP.
+
+Idioma con la persona: español rioplatense. Resultado **final**, no demo. Lo que no se probó se dice que no se probó.
+
+## 1. Regla de oro: los datos de la persona no se tocan
+
+Todo lo que la persona crea vive **fuera del código**, en `KERNEL_HOME` (por defecto `~/.kernel`):
+
+```
+~/.kernel/
+  schema.json          {"schema_version": N}  ← versión del formato de estos datos
+  settings.json        idioma, tema, red local, puerto, tope de subida…
+  token                clave del modo red local (0600; NO viaja en las copias)
+  kernel.sqlite        cola de trabajos (estado, avance, resultado, latido)
+  datasets/<nombre>/   referencias numeradas por orden de llegada (dataset.sqlite + imágenes)
+  capsules/<id>.json   estilos aprendidos («cápsulas»; el id sale del contenido)
+  projects/<id>/       project.json + outputs/
+  models/  runs/       modelos entrenados y corridas de entrenamiento
+  cache/ logs/         se pueden borrar sin perder nada
+  backups/             copias previas a migraciones y lo «borrado» (nada se borra de verdad): capsulas-borradas/, proyectos-borrados/, imagenes-quitadas/<dataset>-<n°>-<sha8>.png
+```
+
+**Antes de cambiar código que toque formatos de datos**, y siempre que actualices Kernel en una máquina con datos:
+
+```bash
+kernel backup                    # zip de tus datos (sin la clave de red local ni la caché)
+kernel update --pull             # copia previa → git pull --ff-only → migraciones (en un proceso nuevo)
+kernel migrate                   # idempotente; hace copia previa por su cuenta si hay algo que migrar
+kernel restore COPIA.zip         # vuelca una copia SIN pisar nada de lo que ya existe
+```
+
+Por MCP: `kernel_backup`, `kernel_migrate` (no hay herramientas para borrar: eso lo decide la persona en la interfaz).
+
+### Cambiar el formato de los datos (migraciones)
+
+1. Subí `SCHEMA_VERSION` en `kernel_ai/__init__.py`.
+2. Escribí la migración en `kernel_ai/core/schema.py` con `@migration(<versión_destino>)`: recibe la carpeta de datos, **solo agrega o transforma, nunca borra**
+   datos de la persona, y tiene que ser idempotente.
+3. `schema.ensure()` hace una copia completa en `backups/pre-migracion-…` antes de correrla y la **restaura** si la migración falla.
+4. Si los datos son más nuevos que el código (`have > want`) no se toca nada y se pide actualizar Kernel.
+5. Prueba obligatoria: crear datos con la versión vieja, migrar, comprobar que todo sigue ahí (ver `tests/test_core.py`).
+6. Las cápsulas guardan su propia versión de formato: `StyleCapsule.from_text` rechaza lo que no entiende con un mensaje claro en vez de adivinar.
+
+## 2. Empezar
+
+```bash
+cd kernel
+/opt/kernel-engine/venv/bin/python -m pytest -q -m "not slow"     # el Python del motor trae starlette/uvicorn/torch; el Python del sistema NO
+/opt/kernel-engine/venv/bin/python -m kernel_ai.cli doctor        # qué puede hacer esta máquina (módulos, Godot, rojo/lune/stylua/selene)
+/opt/kernel-engine/venv/bin/python -m kernel_ai.cli serve         # http://127.0.0.1:8765 (solo esta máquina)
+```
+
+- Núcleo mínimo (corre también en Termux): `numpy`, `pillow`, `scipy`. Opcionales: `[server]` starlette+uvicorn, `[ml]` torch (**solo para entrenar**; pintar e inferir funciona sin torch con pesos `.npz`),
+  `[vision]` opencv + scikit-image, `[mesh]` trimesh.
+- Rojo/Lune/StyLua/Selene están en `/opt/kernel-engine/cargo/bin` (no en el PATH por defecto). `ops.doctor` los busca ahí.
+- Godot: `kernel_ai/game/godot.py::find()` (variable `KERNEL_GODOT`, `PATH`, `/opt/kernel-engine/godot/current/godot`, rutas típicas de macOS/Windows).
+- Las pruebas usan `KERNEL_HOME` temporal (fixture `kernel_home` en `tests/conftest.py`): **nunca** tocan `~/.kernel`.
+
+## 3. Mapa del código (`kernel/kernel_ai/`)
+
+| Paquete | Qué hace |
+|---|---|
+| `core/` | rutas de datos, migraciones (`schema.py`), JSON atómico, `UserError`, geometría y RNG deterministas |
+| `vision/` | paleta OKLab, segmentación clásica, luz, composición, líneas, textura, grilla de píxel-art, multivista |
+| `semantic/` | parser es/en (`parser.parse`) → `AssetSpec`; «imagen 3», «la segunda»; constructores de personajes/objetos/entornos |
+| `dataset/` | `Store`: referencias numeradas por llegada, pHash anti-duplicados, procedencia/licencia, splits sin fuga |
+| `artistic/` | pinceles, pintor de trazos, línea, NPR, pixel-art (`pixelize` para escenas, `pixelize_image` para repintar una referencia), refinamiento, **cápsula de estilo** (`StyleCapsule`: fit/blend/to_text/from_text) |
+| `render/` | SDF + constructores paramétricos (humanoides, criaturas, props) para escenas sin referencia |
+| `learning/` | StyleNet (torch → pesos `.npz`, inferencia NumPy), datos sintéticos, tracker de corridas |
+| `evaluation/` | métricas (SSIM, PSNR, ΔE, bordes…) y el **benchmark B0** (10 comprobaciones) |
+| `game/` | `GameSpec`, juego Roblox «coleccionista» (plantilla Luau en `templates/`), exportador Rojo + `rojo.verify` |
+| `research/` | investigación en línea **sin descargar** (cliente cortés: robots.txt, 1 s entre pedidos, UA genérico) |
+| `server/` | `workspace` (datos), `jobs` (cola SQLite + latido), `ops` (operaciones compartidas), `platforms` (cuestionario), `app` (HTTP+SSE) |
+| `cli.py` · `mcp/server.py` · `service.py` | línea de comandos · MCP por stdio · arranque automático (systemd/launchd/Tareas/Termux:Boot) |
+
+**Una sola implementación de cada operación** (`server/ops.py`): la interfaz web, la CLI y el MCP llaman a lo mismo. Si agregás una operación, agregala ahí y exponela en las tres.
+
+## 4. Cómo me conecto a Kernel (Claude)
+
+```bash
+claude mcp add kernel -- /opt/kernel-engine/venv/bin/python -m kernel_ai.mcp.server     # o:  kernel mcp
+```
+
+Herramientas `kernel_*`: `status`, `doctor`, `add_reference`, `list_references`, `fit_style`, `list_styles`, `get_style`, `export_style`, `import_style`, `blend_styles`,
+`parse_request`, `paint`, `repaint`, `decompose`, `create_project`, `list_projects`, `get_project`, `platform_plan`, `generate_roblox_game`, `produce`,
+`research_roblox`, `research_images`, `job`, `list_jobs`, `cancel_job`, `backup`, `migrate`, `benchmark_b0`.
+Lo lento corre en la cola de trabajos (compartida con la aplicación, que puede estar abierta a la vez: los trabajos «laten» y un proceso no da por muerto el trabajo del otro).
+`kernel_paint`/`kernel_repaint` devuelven la imagen para **mirarla** — mirala siempre antes de decir que quedó bien.
+stdout del MCP es solo protocolo; todo lo demás va a stderr.
+
+## 5. Invariantes de seguridad (hay pruebas que los rompen a propósito: `tests/test_server.py`)
+
+- Escucha **solo en 127.0.0.1**; el encabezado `Host` se valida (anti DNS-rebinding). `--lan` exige clave (Bearer / cookie `kernel_token` httponly+strict / `?token=` una vez).
+- Los pedidos que cambian algo exigen `X-Kernel: 1` **y** origen igual al `Host`. `OPTIONS` → 405: no hay CORS, nunca.
+- El cliente **nunca manda rutas**: solo nombres simples (`output_file` rechaza `/`, `..`, ocultos). Subidas y JSON con tope de tamaño.
+- CSP estricta (`default-src 'self'`, sin `unsafe-inline`), `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store`.
+- Estilos solo por **JSON** (nada se ejecuta al importar). Nada se borra de verdad: estilos y proyectos van a `backups/`.
+- Los datos de la persona no salen de la máquina. La investigación solo **lee** fuentes abiertas con un User-Agent genérico (`KernelResearch/0.1 …`), sin datos de la persona.
+- Claves (ElevenLabs, Hugging Face, Open Cloud): solo por `request_credential`, nunca en el chat ni en el repo.
+
+## 6. Pruebas y evidencia
+
+- `pytest -m "not slow"` es la suite diaria. `-m slow` agrega el ajuste real con refinamiento y la verificación con las herramientas reales de Roblox.
+- **Interfaz en un navegador real**: `tests/test_ui.py` levanta el servidor de verdad (con red simulada para la investigación) y corre `tests/ui/ui_check.mjs` (Playwright, Node): ≈ 47 pasos en escritorio, celular (Pixel 7), pantalla sin conexión y pantalla de clave;
+  falla ante cualquier error de consola, violación de CSP, página rota o pedido HTTP ≥ 400 que no se haya provocado a propósito, y mide accesibilidad (nombres, `alt`, ids únicos, puntos de referencia, objetivos táctiles ≥ 24 px).
+  Se omite sola si no hay `node`/`playwright`. `KERNEL_UI_SHOTS=carpeta` conserva las capturas para mirarlas (hay que **mirarlas**: la prueba no juzga si algo quedó lindo).
+- Las pruebas **estáticas** de la interfaz (`tests/test_ui_static.py`: claves es/en, construcciones peligrosas, CSP/manifiesto/iconos, contraste WCAG AA) corren sin navegador.
+- **Controles negativos**: una prueba que no puede fallar no prueba nada. Las garantías de seguridad y de datos se comprobaron con **mutaciones** (romper una protección en una copia y ver que la suite lo detecta);
+  el resultado está en `kernel/docs/MUTATIONS.md`.
+- **B0** (`python -m kernel_ai.evaluation.b0 --mode quick|full`): 10 comprobaciones con criterios fijados antes de medir. Informe honesto en `kernel/docs/B0_REPORT.md` (incluye la corrida que falló y por qué).
+- Verificado ≠ instalado: el estado de cada herramienta del motor lo fija solo `engine verify`.
+
+## 7. Límites que hay que repetir cuando corresponda
+
+- Sin GPU en esta VM: el entrenamiento es de escala chica (128 px, minutos). StyleNet se entrenó con escenas **sintéticas** del propio pintor; no demuestra generalización a arte real.
+- Roblox Studio no corre en Linux: el juego se verifica con `rojo build` + pruebas en Lune con mocks + `stylua`/`selene`; la prueba final dentro de Studio es de la persona. Las vistas previas **no** son capturas de Roblox.
+- Windows, macOS y Android: los generadores de arranque automático y el empaquetado están **preparados y sin verificar** (solo el texto de systemd y el empaquetado en Linux se probaron).
+- Exportar un AAB para Play Store necesita el SDK de Android y que **la persona** acepte sus licencias.
+- Pinterest: sus condiciones y su `robots.txt` no permiten análisis automático; Kernel usa fuentes abiertas (Cleveland, Art Institute of Chicago, Openverse, Wikimedia) o imágenes que la persona le da.
