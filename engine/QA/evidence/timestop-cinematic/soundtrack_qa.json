@@ -1,0 +1,67 @@
+{
+ "file": "/tmp/ksnd_plpkn5oa/a1.wav",
+ "duration_s": 8.6,
+ "sample_rate": 44100,
+ "channels": 2,
+ "peak_dbfs": -2.0,
+ "true_peak_dbtp": -1.47,
+ "rms_dbfs": -20.63,
+ "lufs_integrated": -17.56,
+ "lra": 9.12,
+ "clipped_samples": 0,
+ "clip_adjacent_pairs": 0,
+ "dc_offset": 0.00036,
+ "silence": {
+  "lead": 0.02,
+  "trail": 0.21,
+  "longest_internal": 0.0,
+  "ratio": 0.0267
+ },
+ "spectral": {
+  "centroid_hz": 861.5,
+  "rolloff85_hz": 1593.5,
+  "bandwidth_hz": 22050.0,
+  "flatness": 0.0665,
+  "bands_db": {
+   "sub": -4.1,
+   "bajo": -5.6,
+   "medio_bajo": -6.6,
+   "medio_alto": -11.1,
+   "agudo": -14.6
+  }
+ },
+ "stereo": {
+  "channels": 2,
+  "phase_correlation": 0.871,
+  "mono_cancel_db": -0.3,
+  "balance_db": 0.62
+ },
+ "disclaimer": "An\u00e1lisis num\u00e9rico autom\u00e1tico; no sustituye la escucha humana ni eval\u00faa calidad perceptiva.",
+ "onsets_db_per_20ms": [
+  [
+   3.21,
+   12.9
+  ],
+  [
+   4.09,
+   8.0
+  ],
+  [
+   3.52,
+   7.5
+  ],
+  [
+   3.9,
+   6.7
+  ],
+  [
+   1.76,
+   6.0
+  ],
+  [
+   1.35,
+   5.7
+  ]
+ ],
+ "loudest_100ms_window_start_s": 3.37
+}

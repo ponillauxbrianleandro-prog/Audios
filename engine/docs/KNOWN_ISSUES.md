@@ -21,3 +21,12 @@
 - Las métricas visuales (IoU, SSIM, bordes, ΔE) no sustituyen mirar la imagen; por eso el flujo genera hojas de vistas.
 - El personaje demo de `engine/blender/lib/kchar.py` es deliberadamente simple (prueba de tubería); la calidad artística de la prueba T1 se itera aparte.
 - Los presupuestos de rendimiento son convenciones de diseño, no mediciones en dispositivos reales.
+
+## Cinemática T1 («tiempo detenido»)
+- **Render por software:** el clip 1080p30 de 8,6 s tarda ≈ 7 min (≈ 1,4 s por fotograma) con Forward+ sobre lavapipe; la imagen fija en 4K, ≈ 30 s. Es una línea base de esta VM, no un requisito.
+- **Activos procedurales de pocos polígonos** con sombreado de dibujo animado: estilización deliberada; no es modelado/esculpido a mano ni fotorrealismo. No se usó ninguna IA generativa de imágenes.
+- **Contorno por casco invertido:** sobre cintas finas y planas (bufanda, faldón del abrigo) produce bloques oscuros enormes; esos roles (`scarf`, `scarf2`, `cloth`) usan `toon_cloth` sin contorno. Con `--height` el argumento `--outline` se ignora (el grosor sale de la altura de imagen).
+- **Movie Maker:** el PNG *k* muestra la llamada `_process` *k+1* y los efectos temporales (SSAO, niebla volumétrica) no están asentados en el fotograma 0; `record_clip.py` graba `--warm` fotogramas extra y los descarta.
+- **El renderizador sin pantalla (`--headless`) no devuelve transformaciones de MultiMesh:** la comprobación de línea de tiempo usa estado expuesto (`rain_clock`, `sparks_visible`…) en vez de leer instancias.
+- **Banda sonora:** procedural (sin muestras ni modelos), verificada con AUDIO_QA y por instante del impacto; **nadie la escuchó**. Espectro cargado hacia graves (sub −3,9 dB / agudos −14,7 dB relativos).
+- **Maestro 4K** (15 MB por imagen) solo vive en el espacio temporal de la sesión; en el repo va la copia 1080p y el clip ≤ 25 MB.

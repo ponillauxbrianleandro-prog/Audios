@@ -1,2 +1,2 @@
-# environments — reservado
-Sin contenido verificado todavía. Esta carpeta existe por la estructura pedida; no se llena hasta que haya código probado que la justifique (ver `docs/MODULES.md` para lo que sí existe).
+# environments — entornos
+Escenario de la prueba T1: `blender/scripts/t1_world.py` + `blender/lib/kprop.py` (calle mojada, fachadas con ventanas, tienda de ramen estilo *yatai*, rótulos de neón, horizonte de rascacielos, FX congelados). Se exporta a GLB (`env.glb`, `skyline.glb`, `fx.glb`) y `project-templates/timestop/t1_scene.gd` le pone luz, niebla volumétrica, lluvia, charcos reflectantes y posproceso.

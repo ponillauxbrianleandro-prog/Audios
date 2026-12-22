@@ -20,6 +20,9 @@ Sin GPU: render por software (xvfb + llvmpipe; Vulkan = lavapipe). Las cifras de
 - La información del usuario es privada: no va a servicios externos (ni en cabeceras, URL o payloads).
 - Controles negativos: una comprobación que no puede fallar no prueba nada. Reportar también las métricas malas.
 
+## Cinemática de prueba T1 (`engine/project-templates/timestop`)
+Escena «tiempo detenido» (Blender → GLB → Godot, sombreado de dibujo animado, clip por Movie Maker, sonido procedural). Flujo y límites: `engine/project-templates/timestop/README.md`; entregables en `demo/timestop/`; evidencia en `engine/QA/evidence/engine-t1/`; prueba: `engine verify --only timestop-cinematic`. Al codificar vídeo con ffmpeg usar entrada `image2 -framerate N` (el demuxer `concat` + `fps` duplica cuadros) y etiquetar BT.709.
+
 ## Kernel (`kernel/`)
 IA propia, local, sin dependencias de Anthropic. Aprende estilos en «cápsulas» (paleta, ADN de pincelada, formas, luz) y pinta con su motor de pinceles. App = servidor local + interfaz web (PC y Android/Termux). Para actualizarla sin perder datos del usuario: leer `kernel/CLAUDE_DEV.md` (datos en `~/.kernel/`, migraciones con `schema_version` y copia previa). Al tocar Kernel: `cd kernel && python -m pytest -q`.
 

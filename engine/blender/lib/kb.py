@@ -36,6 +36,7 @@ def mat(name, color, rough=0.7, metal=0.0, emit=None, emit_strength=1.0, image=N
         return _MATS[name]
     m = bpy.data.materials.new(name)
     m.use_nodes = True
+    m.diffuse_color = (*color[:3], 1.0)  # color de vista (Workbench): las hojas de inspección salen coloreadas
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (*color[:3], 1.0)
     b.inputs["Roughness"].default_value = rough

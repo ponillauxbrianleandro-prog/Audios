@@ -1,2 +1,3 @@
-# cinematics — reservado
-Sin contenido verificado todavía. Esta carpeta existe por la estructura pedida; no se llena hasta que haya código probado que la justifique (ver `docs/MODULES.md` para lo que sí existe).
+# cinematics — cinemáticas
+Primera cinemática completa: **`project-templates/timestop`** (prueba T1): escena «tiempo detenido» con personajes de Blender, sombreado de dibujo animado, línea de tiempo con cámara de *bullet time*, clip por Movie Maker + ffmpeg y banda sonora procedural.
+Cómo regenerar y qué verifica `engine verify --only timestop-cinematic`: ver `project-templates/timestop/README.md`. Evidencia: `QA/evidence/engine-t1/`.

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites id="2026-12-21" name="report_1" tests="4" failures="1" skipped="1" flaky="0" time="0.000">
-	<testsuite id="0" name="test_smoke" package="test" timestamp="2026-12-21T11:37:14" hostname="localhost" tests="3" failures="0" errors="0" skipped="1" flaky="0" time="0.131">
-		<testcase name="test_scene_has_expected_nodes" classname="test_smoke" time="0.021">
+<testsuites id="2026-12-22" name="report_1" tests="4" failures="1" skipped="1" flaky="0" time="0.000">
+	<testsuite id="0" name="test_smoke" package="test" timestamp="2026-12-22T04:29:54" hostname="localhost" tests="3" failures="0" errors="0" skipped="1" flaky="0" time="0.127">
+		<testcase name="test_scene_has_expected_nodes" classname="test_smoke" time="0.020">
 		</testcase>
 		<testcase name="test_cube_rotates_over_time" classname="test_smoke" time="0.076">
 		</testcase>
@@ -14,7 +14,7 @@ This test is skipped!
 			</skipped>
 		</testcase>
 	</testsuite>
-	<testsuite id="1" name="test_must_fail" package="test" timestamp="2026-12-21T11:37:15" hostname="localhost" tests="1" failures="1" errors="0" skipped="0" flaky="0" time="0.018">
+	<testsuite id="1" name="test_must_fail" package="test" timestamp="2026-12-22T04:29:54" hostname="localhost" tests="1" failures="1" errors="0" skipped="0" flaky="0" time="0.022">
 		<testcase name="test_must_fail" classname="test_must_fail" time="0.003">
 			<failure message="FAILED: res://test/test_must_fail.gd:3" type="FAILURE">
 <![CDATA[

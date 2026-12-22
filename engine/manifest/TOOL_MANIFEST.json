@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "engine/bin/engine",
-  "updated_at": "2026-12-21T11:40:45Z",
+  "updated_at": "2026-12-22T04:33:52Z",
   "status_legend": [
     "rejected",
     "deferred",
@@ -97,7 +97,7 @@
         "engine/QA/evidence/gdunit4/results_negative_control.xml",
         "engine/QA/evidence/gdunit4/results_ok.xml"
       ],
-      "checked_at": "2026-12-21T11:37:15Z"
+      "checked_at": "2026-12-22T04:29:54Z"
     },
     "blender": {
       "role": "Producción 3D headless",
@@ -169,7 +169,7 @@
       "status": "verified",
       "license": "MIT",
       "evidence": [],
-      "checked_at": "2026-12-21T11:38:08Z",
+      "checked_at": "2026-12-22T04:29:57Z",
       "version": "5.2.5",
       "notes": "OJO: Trimesh.split() rellena agujeros (da falsos positivos de estanqueidad); el motor usa su propio análisis de aristas dirigidas (blender.shell_stats)."
     },
@@ -188,7 +188,7 @@
       "status": "verified",
       "notes": "Elegido sobre CadQuery (menos dependencias: sin VTK). Verificado con volumen analítico exacto.",
       "evidence": [],
-      "checked_at": "2026-12-21T11:38:08Z",
+      "checked_at": "2026-12-22T04:30:03Z",
       "license": "Apache-2.0"
     },
     "openscad": {
@@ -318,7 +318,7 @@
       "decision": "build",
       "status": "verified",
       "notes": "Análisis numérico real; sin escucha perceptiva.",
-      "checked_at": "2026-12-21T11:38:29Z",
+      "checked_at": "2026-12-22T04:30:03Z",
       "evidence": [
         "engine/QA/evidence/audio-qa/spectrogram_1khz.png"
       ]
@@ -513,7 +513,7 @@
       "license_source": "/usr/share/doc/xvfb/copyright"
     },
     "sfx-procedural": {
-      "checked_at": "2026-12-21T11:38:29Z",
+      "checked_at": "2026-12-22T04:30:03Z",
       "status": "verified",
       "evidence": [
         "engine/QA/evidence/sfx-procedural/catalog_report.json",
@@ -526,7 +526,7 @@
     "voice-profiles": {
       "status": "verified",
       "evidence": [],
-      "checked_at": "2026-12-21T11:39:30Z",
+      "checked_at": "2026-12-22T04:30:03Z",
       "role": "Perfiles de voz persistentes (JSON + esquema)",
       "decision": "build",
       "license": "propia"
@@ -636,6 +636,22 @@
       "license_source": "metadatos del paquete instalado",
       "status": "tested",
       "checked_at": "2026-12-21T11:22:32Z"
+    },
+    "timestop-cinematic": {
+      "role": "Cinemática estilizada (Blender→GLB→Godot): personajes con rig, escena «tiempo detenido», cámara, FX, clip y pista sonora procedural",
+      "decision": "build",
+      "license": "propia (código); sin modelos ni muestras de terceros",
+      "notes": "Render por software (lavapipe): números de esta VM, no requisitos. Las pruebas miden estructura/tiempo/determinismo; la calidad artística se juzga mirando evidencia (engine/QA/evidence/engine-t1/).",
+      "checked_at": "2026-12-22T04:33:52Z",
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/timestop-cinematic/clip_frame_k6.png",
+        "engine/QA/evidence/timestop-cinematic/pipeline_frame_ejemplo.png",
+        "engine/QA/evidence/timestop-cinematic/soundtrack_qa.json",
+        "engine/QA/evidence/timestop-cinematic/soundtrack_spectrogram.png",
+        "engine/QA/evidence/timestop-cinematic/still_vs_sin_personajes.jpg",
+        "engine/QA/evidence/timestop-cinematic/timeline_snapshots.json"
+      ]
     }
   }
 }

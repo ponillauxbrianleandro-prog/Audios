@@ -138,9 +138,9 @@ def cmd_godot(a):
         ok, log = godot.check_script(a.project, a.arg)
         out({"ok": ok, "log": log})
     elif a.action == "shot":
-        out(godot.shot(a.project, a.arg, scene=a.scene, size=a.size, frames=a.frames, user_args=a.user))
+        out(godot.shot(a.project, a.arg, scene=a.scene, size=a.size, frames=a.frames, driver=a.driver, user_args=a.user))
     elif a.action == "movie":
-        out(godot.movie(a.project, a.arg, seconds=a.seconds, fps=a.fps, scene=a.scene, size=a.size, user_args=a.user))
+        out(godot.movie(a.project, a.arg, seconds=a.seconds, fps=a.fps, scene=a.scene, size=a.size, driver=a.driver, user_args=a.user))
     elif a.action == "test":
         out(godot.run_tests(a.project, a.arg or "res://test", render=a.render))
     elif a.action == "export":
@@ -269,6 +269,8 @@ def main():
     g.add_argument("--seconds", type=float, default=2.0)
     g.add_argument("--fps", type=int, default=30)
     g.add_argument("--render", action="store_true", help="test: con pantalla virtual y OpenGL")
+    g.add_argument("--driver", choices=["opengl3", "vulkan", "mobile"], default="opengl3",
+                   help="shot/movie: opengl3 = Compatibilidad (rápido); vulkan = Forward+ por software con lavapipe (SSAO, brillo, niebla volumétrica, reflejos; mucho más lento); mobile")
     g.add_argument("--user", nargs="*", default=[], help="argumentos para el juego (después de --)")
     g.set_defaults(fn=cmd_godot)
     b = sp.add_parser("blender", help="version|run")
