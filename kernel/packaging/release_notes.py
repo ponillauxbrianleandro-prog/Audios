@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Arma lo que se publica en la página de descargas (el pre-release fijo `kernel-latest`): SHA256SUMS.txt, las notas y la lista de archivos que se adjuntan.
+
+    python packaging/release_notes.py status --os Windows --runner windows-2022 [--archive a.json] [--smoke s.json] [--ui ui-smoke.json] --out estado-Windows.json
+    python packaging/release_notes.py notes --artifacts CARPETA --notes notas.md --sums SHA256SUMS.txt --publish publicar.txt --run-url URL --sha SHA --branch RAMA
+
+`status` junta, para un sistema, los resultados que dejaron los pasos del flujo (lo que falta cuenta como fallo: un paso que no corrió no prueba nada).
+`notes` lee los estado-*.json de CADA sistema (bajados de los artefactos de la corrida) y escribe una tabla con los números reales. Un archivo se ADJUNTA solo si
+(a) se extrae y el programa corre desde ahí, (b) pasó TODAS las comprobaciones de `smoke.py` y (c) su huella SHA-256 al publicar es la que se calculó al armarlo.
+Lo que falló o no corrió figura así en las notas, con todas las letras: no hay una versión «optimista» del texto. El resultado de la interfaz en el navegador se informa pero no impide publicar."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+for _flujo in (sys.stdout, sys.stderr):                  # en Windows la tubería de la consola puede ser cp1252: lo que se imprime acá (acentos, flechas) no tiene que romper la herramienta
+    try:
+        _flujo.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
+ORDER = ["Windows", "Linux", "macOS"]
+NAMES = {"Windows": "Windows 10/11 (64 bits)", "Linux": "Linux (64 bits, x86_64)", "macOS": "macOS (Apple Silicon: M1 o más nuevo)"}
+PARA = {"Windows": "Windows", "Linux": "Linux", "macOS": "macOS (Apple Silicon)"}
+
+
+def load(p) -> dict | None:
+    try:
+        return json.loads(Path(p).read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def mark(ok) -> str:
+    return "✅" if ok else "❌"
+
+
+def cmd_status(a) -> int:
+    archive, smoke, ui = (load(p) if p else None for p in (a.archive, a.smoke, a.ui))
+    doc = {
+        "os": a.os, "runner": a.runner,
+        "archive": archive,
+        "smoke": smoke and {k: smoke.get(k) for k in ("version", "ok", "total", "bad", "seconds", "platform", "compare_source")},
+        "ui": ui and {"ok": ui.get("okSteps"), "total": ui.get("totalSteps"), "failed": [s["name"] for s in ui.get("steps", []) if not s.get("ok")],
+                      "problems": sum(len(v) for v in (ui.get("problems") or {}).values()), "platform": ui.get("platform")},
+    }
+    Path(a.out).write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(doc, ensure_ascii=False))
+    return 0
+
+
+def smoke_text(sm: dict | None) -> tuple[str, bool]:
+    if not sm:
+        return "❌ no corrió", False
+    ok = sm["total"] > 0 and sm["ok"] == sm["total"]
+    return f"{mark(ok)} {sm['ok']}/{sm['total']} comprobaciones" + (f" · fallaron: {', '.join(sm['bad'])[:200]}" if sm.get("bad") else ""), ok
+
+
+def ui_text(ui: dict | None) -> tuple[str, bool]:
+    if not ui:
+        return "❌ no corrió", False
+    ok = ui["total"] > 0 and ui["ok"] == ui["total"] and ui["problems"] == 0
+    return (f"{mark(ok)} {ui['ok']}/{ui['total']} pasos" + (f" · {ui['problems']} problemas de consola/HTTP" if ui["problems"] else "")
+            + (f" · fallaron: {'; '.join(ui['failed'])[:200]}" if ui["failed"] else "")), ok
+
+
+def cmd_notes(a) -> int:
+    root = Path(a.artifacts)
+    find = lambda name: next(iter(sorted(root.rglob(name))), None)
+    states = {o: (load(find(f"estado-{o}.json")) if find(f"estado-{o}.json") else None) for o in ORDER}
+    termux = load(find("estado-termux.json")) if find("estado-termux.json") else None
+
+    rows, files, para = [], [], {}                               # files: [(para quién, Path)]
+    published = {}
+    for o in ORDER:
+        st = states[o]
+        if not st:
+            rows.append(f"| {NAMES[o]} | ❌ no se armó o no terminó | — | — | — |")
+            published[o] = False
+            continue
+        ar = st.get("archive") or {}
+        smoke_t, smoke_ok = smoke_text(st.get("smoke"))
+        ui_t, _ = ui_text(st.get("ui"))
+        f = find(ar["archive"]) if ar.get("archive") else None
+        intact = bool(f) and sha256(f) == ar.get("sha256")
+        arch_ok = bool(ar.get("runs_after_extract")) and intact
+        arch_t = (f"{mark(arch_ok)} corre tras extraerlo" + ("" if intact or not ar else " · ¡la huella no coincide con la de la compilación!")) if ar else "❌ no se armó"
+        rows.append(f"| {NAMES[o]} | {arch_t} | {smoke_t} | {ui_t} | {st.get('runner', '')} |")
+        published[o] = bool(arch_ok and smoke_ok and f)
+        if published[o]:
+            files.append((PARA[o], f))
+
+    whl = find("*.whl")
+    inst = find("install-termux.sh")
+    if whl:
+        files.append(("Python (`pip install`) y Android con Termux", whl))
+    if inst:
+        files.append(("Android: instalador para Termux", inst))
+
+    sums = [f"{sha256(f)}  {f.name}" for _, f in sorted(files, key=lambda x: x[1].name)]
+    Path(a.sums).write_text("\n".join(sums) + "\n", encoding="utf-8")
+    digest = {line.split("  ", 1)[1]: line.split("  ", 1)[0] for line in sums}
+
+    dl = ["| Para | Archivo | Tamaño | SHA-256 (primeros 16) |", "|---|---|---|---|"]
+    for who, f in files:
+        dl.append(f"| {who} | **{f.name}** | {f.stat().st_size / 1e6:.1f} MB | `{digest[f.name][:16]}…` |")
+    missing = [PARA[o] for o in ORDER if not published[o]]
+    if missing:
+        dl.append(f"| {', '.join(missing)} | _no disponible en esta compilación: no pasó las comprobaciones (ver abajo)_ | — | — |")
+
+    sm = (termux or {}).get("smoke")
+    s_t, s_ok = smoke_text(sm)
+    inst_ok = bool(termux and termux.get("installed"))
+    rows.append(f"| Android (Termux, en un contenedor x86_64 de Linux) | {mark(inst_ok)} instala desde la rueda" if termux else "| Android (Termux, en un contenedor x86_64 de Linux) | ❌ no corrió")
+    rows[-1] += f" | {s_t} | — (la interfaz no se probó acá) | **no probado en un teléfono real** |"
+
+    notes = f"""# Kernel — compilación automática de `{a.branch}` ({a.sha[:7]})
+
+Esta página la arma y la prueba solo GitHub Actions ([corrida]({a.run_url})) y **se reemplaza en cada compilación**. Las tablas son los resultados reales de ESTA
+compilación, no una promesa: lo que no se pudo probar figura como no probado.
+
+## Descargas
+
+{chr(10).join(dl)}
+
+Antes de abrir un archivo comprobá su huella con `SHA256SUMS.txt` (en esta misma página). Los pasos para abrirlo están en `LEEME_PRIMERO.txt`, dentro de cada archivo.
+
+## Qué se probó en esta compilación
+
+| Sistema | Archivo armado | Prueba de humo del programa (`smoke.py`, con el código fuente como referencia) | Interfaz en un navegador real (Chromium) | Máquina |
+|---|---|---|---|---|
+{chr(10).join(rows)}
+
+* **Prueba de humo:** el programa empaquetado aprende y pinta con los 6 estilos, repinta referencias, arma juegos de Godot y de Roblox, levanta el servidor, corre en segundo plano
+  y arranca sin argumentos como con un doble clic; después repite el trabajo con el código fuente y compara archivo por archivo.
+* **Interfaz:** abre la aplicación empaquetada, usa las imágenes de ejemplo (reales, CC0), aprende un estilo de óleo y uno de pixel art, pinta, repinta y arma un juego de Roblox,
+  también en pantalla de celular; falla ante cualquier error de consola, violación de la política de seguridad o respuesta HTTP de error. Las capturas quedan como artefacto `ui-<sistema>` de la corrida.
+* Un archivo solo se adjunta si se extrae y corre, pasó **todas** las comprobaciones de la prueba de humo y su huella es la de la compilación.
+
+## Límites, sin rodeos
+
+* **Ningún ejecutable está firmado.** Windows (SmartScreen), macOS (Gatekeeper) y algunos antivirus van a avisar; `LEEME_PRIMERO.txt` explica cómo seguir. Firmar requiere un certificado propio de quien publica.
+* **macOS:** solo Apple Silicon. {"Probado en la máquina de GitHub (ver tabla)." if published["macOS"] else "NO está verificado en esta compilación (ver tabla)."}
+* **Android:** no hay un APK. Kernel usa SciPy en unos 20 lugares y no existe una rueda de SciPy para el Python de las herramientas de APK; la app corre en Termux y la interfaz se instala como app web (PWA). Nada de Android está probado en un teléfono real.
+* **No incluye** Godot, Blender ni Rojo (se usan si están instalados en la PC); entrenar la red de estilo (StyleNet) necesita PyTorch, que no viene en el programa.
+"""
+    Path(a.notes).write_text(notes, encoding="utf-8")
+    Path(a.publish).write_text("\n".join(str(f) for _, f in files) + "\n" + str(Path(a.sums).resolve()) + "\n", encoding="utf-8")
+    print(notes)
+    print("Se adjuntan:", ", ".join(f.name for _, f in files), "+ SHA256SUMS.txt")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("status")
+    s.add_argument("--os", required=True)
+    s.add_argument("--runner", default="")
+    s.add_argument("--archive")
+    s.add_argument("--smoke")
+    s.add_argument("--ui")
+    s.add_argument("--out", required=True)
+    s.set_defaults(fn=cmd_status)
+    n = sub.add_parser("notes")
+    n.add_argument("--artifacts", required=True)
+    n.add_argument("--notes", required=True)
+    n.add_argument("--sums", required=True)
+    n.add_argument("--publish", required=True)
+    n.add_argument("--run-url", default="")
+    n.add_argument("--sha", default="0000000")
+    n.add_argument("--branch", default="")
+    n.set_defaults(fn=cmd_notes)
+    a = ap.parse_args()
+    return a.fn(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

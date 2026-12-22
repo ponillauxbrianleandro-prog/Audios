@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Prueba de humo de Kernel INSTALADO o EMPAQUETADO: corre el programa de verdad (no el código fuente) y mira que haga trabajo real.
 
-    python packaging/smoke.py RUTA/AL/ejecutable/kernel [--compare-source PYTHON]
+    python packaging/smoke.py RUTA/AL/ejecutable/kernel [--compare-source PYTHON] [--json-out RESUMEN.json]
 
 Pasos (cada uno dice OK o MAL; sale con código 0 solo si todos pasan):
   1. `kernel --version` y `kernel doctor --json` (qué hay en la máquina; el servidor y los exportadores tienen que figurar disponibles);
@@ -31,6 +31,12 @@ import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
+
+for _flujo in (sys.stdout, sys.stderr):                  # en Windows la tubería de la consola puede ser cp1252: lo que se imprime acá (acentos, flechas) no tiene que romper la herramienta
+    try:
+        _flujo.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 
 ROOT = Path(__file__).resolve().parents[1]
 FIX = ROOT / "tests" / "fixtures"
@@ -92,8 +98,9 @@ def zip_digest(path: Path) -> dict:
 
 def make_env(home: Path) -> dict:
     env = {k: v for k, v in os.environ.items() if not k.startswith("KERNEL_")}
-    env.update(KERNEL_HOME=str(home), PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
-    env.pop("PYTHONPATH", None)
+    env.update(KERNEL_HOME=str(home), PYTHONUNBUFFERED="1")
+    for k in ("PYTHONPATH", "PYTHONIOENCODING", "PYTHONUTF8"):       # el programa se las arregla solo con la página de códigos de la consola (cli._utf8_streams): no se le da ayuda
+        env.pop(k, None)
     return env
 
 
@@ -112,6 +119,7 @@ def work(cmd: list[str], tag: str, tmp: Path, cwd: Path | None = None) -> dict:
     m = re.search(r"\bid ([0-9a-f]{6,})", so)
     check(rc == 0 and m, f"[{tag}] aprender el estilo", (so + se)[-300:])
     cid = m.group(1) if m else "cma"
+    out["cid"] = cid
     png = tmp / f"pintura-{tag}.png"
     rc, so, se = run(cmd + ["paint", "un caballero con capa roja en un bosque de noche", "--capsule", cid, "--size", "128", "--seed", "3", "--out", str(png), "--quiet"], env)
     check(rc == 0 and png.is_file(), f"[{tag}] pintar con el estilo", (so + se)[-300:])
@@ -148,6 +156,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("kernel", help="ejecutable de Kernel (el del paquete, o el `kernel` instalado con pip)")
     ap.add_argument("--compare-source", metavar="PYTHON", help="Python con Kernel instalado desde el código fuente: se repite el trabajo con él y se compara")
+    ap.add_argument("--json-out", type=Path, help="deja un resumen (cuántas comprobaciones, cuáles fallaron, en qué sistema) en este archivo")
     a = ap.parse_args()
     exe = str(Path(a.kernel).resolve()) if Path(a.kernel).exists() else a.kernel
     tmp = Path(tempfile.mkdtemp(prefix="kernel-smoke-"))
@@ -264,8 +273,9 @@ def main() -> int:
             js = [get(base + "/ui/js/" + f)[0] for f in ("app.js", "api.js", "views/produce.js", "lang/es.js")]
             check(js == [200] * 4, "los archivos de la interfaz (JavaScript) están en el paquete", str(js))
             st, _, body = get(base + "/api/capsules")
-            names = [c.get("name") for c in (json.loads(body) if st == 200 else {}).get("capsules", [])] if st == 200 else []
-            check("cma" in names, "la API ve el estilo aprendido desde la consola (mismos datos)", str(names))
+            ids = [c.get("id") for c in (json.loads(body) if st == 200 else {}).get("capsules", [])] if st == 200 else []
+            # El identificador del estilo sale del contenido (mismas referencias y modo = mismo estilo): el de «cma» y el de «modo-painterly» son el mismo archivo, por eso se busca por id y no por nombre.
+            check(pkg["cid"] in ids and len(ids) >= len(MODOS) - 1, "la API ve el estilo aprendido desde la consola (mismos datos)", f"{pkg['cid']} en {ids}")
             st, hd, body = get(base + "/api/projects/nada/outputs/x")
             check(st in (400, 404), "una ruta inválida se rechaza", str(st))
     finally:
@@ -342,6 +352,11 @@ def main() -> int:
 
     bad = [n for ok, n in RESULTS if not ok]
     print(f"\nKernel {version}: {len(RESULTS) - len(bad)}/{len(RESULTS)} comprobaciones bien en {time.time() - t0:.0f} s" + ("" if not bad else f" · MAL: {bad}"))
+    if a.json_out:
+        import platform
+        a.json_out.parent.mkdir(parents=True, exist_ok=True)
+        a.json_out.write_text(json.dumps({"version": version, "ok": len(RESULTS) - len(bad), "total": len(RESULTS), "bad": bad, "seconds": round(time.time() - t0),
+                                          "platform": f"{platform.system()} {platform.machine()}", "compare_source": bool(a.compare_source)}, ensure_ascii=False, indent=2), encoding="utf-8")
     return 1 if bad else 0
 
 

@@ -14,3 +14,8 @@ reports/
 .pytest_cache/
 .DS_Store
 engine/project-templates/**/addons/gdUnit4/
+# salidas del flujo de CI y de kernel/packaging/ship.py (archivos armados, capturas, resultados): no se commitean
+kernel/release/
+kernel/ui-shots/
+kernel/dist-rueda/
+kernel/termux-out/

@@ -59,7 +59,7 @@ export function refsPanel({ mode = "insert", selected = new Set(), onInsert = nu
   document.addEventListener("paste", onPaste);
 
   // «Pegá un enlace»: la dirección de una imagen o de la página que la muestra (la imagen principal de la página se busca sola).
-  const linkInput = h("input", { type: "text", id: `link-${mode}`, placeholder: t("refs.link_placeholder"), inputmode: "url", autocomplete: "off", spellcheck: "false", maxlength: 2048 });
+  const linkInput = h("input", { type: "text", id: `link-${mode}`, placeholder: t("refs.link_placeholder"), "aria-describedby": `link-hint-${mode}`, inputmode: "url", autocomplete: "off", spellcheck: "false", maxlength: 2048 });
   const linkForm = h("form", { class: "row link-row", onSubmit: (e) => {
     e.preventDefault();
     const urls = linkInput.value.split(/\s+/).filter(Boolean);
@@ -67,7 +67,7 @@ export function refsPanel({ mode = "insert", selected = new Set(), onInsert = nu
     linkInput.value = "";
     addLinks(urls);
   } },
-    h("label", { class: "field grow", for: linkInput.id }, t("refs.link_label"), linkInput),
+    h("label", { class: "field grow", for: linkInput.id }, t("refs.link_label"), h("span", { class: "hint", id: `link-hint-${mode}` }, t("refs.link_hint")), linkInput),
     h("button", { class: "btn sm", type: "submit" }, icon("link", "sm"), t("refs.link_add")));
   const examples = h("div", { class: "examples" },
     h("button", { class: "btn", type: "button", id: `examples-${mode}`, onClick: addExamples }, icon("image", "sm"), t("refs.examples")),
