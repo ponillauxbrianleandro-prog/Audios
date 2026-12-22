@@ -164,7 +164,12 @@ def _edge_tts():
     from . import voice
     d = Path(tempfile.mkdtemp(prefix="kvoice_"))
     text = "Los pingüinos emperador viven en la Antártida. Cuando llega el invierno, caminan muchos kilómetros para reunirse."
-    meta = voice.synthesize("narrador_es_py", text, d / "voz.wav", provider="edge-tts", asr=True)
+    try:
+        meta = voice.synthesize("narrador_es_py", text, d / "voz.wav", provider="edge-tts", asr=True)
+    except voice.VoiceError as ex:
+        if ex.unreachable:      # sin conexión (p. ej. entorno de nube con lista de hosts permitidos): se omite con el host a la vista; cualquier otro fallo sigue siendo fallo
+            return None, f"omitido: sin conexión con {ex.unreachable} (el entorno no deja salir a ese host o no hay red). {str(ex)[:150]}", []
+        raise
     e = ev("edge-tts")
     png = audioqa.spectrogram_png(d / "voz.wav", e / "narrador_spectrogram.png", width=700, height=240)
     (e / "narrador_meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n")
@@ -174,6 +179,88 @@ def _edge_tts():
           and abs(meta["lufs"] - (-16.0)) < 0.6 and meta["true_peak_dbtp"] <= -1.4)
     return ok, (f"proveedor={meta['provider']} dur={meta['duration_s']} s LUFS={meta['lufs']} (obj. -16) dBTP={meta['true_peak_dbtp']} QA={meta['qa_ok']} "
                 f"WER={meta['asr']['wer']} ('{meta['asr']['text'][:60]}'); control negativo (texto ajeno) WER={wrong:.2f}"), [png, e / "narrador_meta.json"]
+
+
+@check("edge-tts", "sin conexión se OMITE con el host a la vista, pero un fallo del servicio, de TLS o del código sigue siendo fallo (proxy local que rechaza con 403, puerto cerrado, certificado ajeno y error de código)", quick=True)
+def _edge_tts_unreachable():
+    import asyncio
+    import http.server
+    import threading
+    import aiohttp
+    from . import voice
+
+    class Deny(http.server.BaseHTTPRequestHandler):                 # proxy que rechaza todo CONNECT, como la política de red de la nube
+        def log_message(self, *a):
+            pass
+
+        def do_CONNECT(self):
+            self.send_response(403, "Forbidden"); self.end_headers()
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Deny)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    saved = {k: os.environ.get(k) for k in ("WSS_PROXY", "wss_proxy", "NO_PROXY", "no_proxy")}
+    got: dict = {}
+
+    def via(proxy: str):
+        """voz de edge-tts por un proxy dado. aiohttp busca el proxy del entorno por ESQUEMA: para wss:// solo mira WSS_PROXY (HTTPS_PROXY no se usa)."""
+        for k in ("wss_proxy", "NO_PROXY", "no_proxy"):
+            os.environ.pop(k, None)
+        os.environ["WSS_PROXY"] = proxy
+        try:
+            voice.synth_edge("hola", {"edge_tts": {"voice": "es-PY-MarioNeural"}}, Path(tempfile.mkdtemp(prefix="kvoice_")) / "x.mp3", retries=1)
+            return "no falló"
+        except voice.VoiceError as ex:
+            return ex.unreachable, ex.__cause__ and type(ex.__cause__).__name__ or str(ex).split(": ")[1][:40]
+    try:
+        # 1) camino completo de la voz con un proxy que rechaza (403) y con otro que no existe: tiene que quedar marcado «sin conexión» con el host
+        got["proxy_403"] = via(f"http://127.0.0.1:{srv.server_address[1]}")
+        got["proxy_cerrado"] = via("http://127.0.0.1:1")
+    finally:
+        srv.shutdown()
+        for k, v in saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+    async def real(url):                                            # excepciones REALES de aiohttp, no inventadas
+        try:
+            async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=5)) as s:
+                async with s.get(url):
+                    return None
+        except Exception as ex:  # noqa: BLE001
+            return ex
+    closed = asyncio.run(real("http://127.0.0.1:1/"))               # puerto cerrado → ClientConnectorError
+    # 2) clasificación de cada tipo de fallo
+    import ssl as _ssl
+    cls = {
+        "puerto_cerrado": (closed, True),
+        "conexion_reseteada": (ConnectionResetError("reset"), True),
+        "tiempo_agotado": (TimeoutError("lento"), True),
+        "dns": (__import__("socket").gaierror(-2, "sin nombre"), True),
+        "tls": (_ssl.SSLCertVerificationError("certificado ajeno"), False),
+        "codigo": (RuntimeError("bug nuestro"), False),
+        "valor": (ValueError("voz inexistente"), False),
+    }
+    wrong = {k: (type(e).__name__, voice.is_unreachable(e), want) for k, (e, want) in cls.items() if voice.is_unreachable(e) != want}
+    # 3) un fallo que NO es de conexión dentro de synth_edge no se marca como «sin conexión»
+    import edge_tts
+
+    class Boom:
+        def __init__(self, *a, **k):
+            raise RuntimeError("bug nuestro")
+    real_comm, edge_tts.Communicate = edge_tts.Communicate, Boom
+    try:
+        voice.synth_edge("hola", {"edge_tts": {"voice": "x"}}, Path(tempfile.mkdtemp(prefix="kvoice_")) / "x.mp3", retries=1)
+        got["codigo"] = "no falló"
+    except voice.VoiceError as ex:
+        got["codigo"] = ex.unreachable
+    finally:
+        edge_tts.Communicate = real_comm
+    ok = (isinstance(got.get("proxy_403"), tuple) and got["proxy_403"][0] == voice.EDGE_HOST and isinstance(got.get("proxy_cerrado"), tuple)
+          and got["proxy_cerrado"][0] == voice.EDGE_HOST and got.get("codigo") is None and not wrong and closed is not None)
+    return ok, (f"proxy que rechaza (403) → {got.get('proxy_403')}; proxy inexistente → {got.get('proxy_cerrado')}; error de código → unreachable={got.get('codigo')}; "
+                f"clasificación mal={wrong or 'ninguna'}; puerto cerrado={type(closed).__name__}"), []
 
 
 @check("elevenlabs", "cliente contra un servidor local simulado: forma de la petición, reintento 429, error 401 sin filtrar la clave", quick=True)

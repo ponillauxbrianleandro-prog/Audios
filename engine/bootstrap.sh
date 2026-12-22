@@ -225,7 +225,10 @@ EOF
 
 step_whisper() {
   [[ -x "$PREFIX/venv/bin/python" ]] || { die "falta el venv (paso venv)"; return 1; }
-  HF_HOME="$PREFIX/models/hf" "$PREFIX/venv/bin/python" -I - "$PREFIX/models/hf/whisper" "$(jget whisper.model)" >>"$LOG" 2>&1 <<'PY' || die "no se pudo bajar el modelo de reconocimiento de voz"
+  # HF_HUB_DISABLE_XET=1: sin él, huggingface_hub usa el protocolo Xet y habla con cas-server.xethub.hf.co, un host que un entorno de red restringida
+  # (el de la nube, con lista de hosts permitidos) rechaza con 403. Con la variable baja por HTTPS normal: huggingface.co → us.aws.cdn.hf.co.
+  HF_HUB_DISABLE_XET=1 HF_HOME="$PREFIX/models/hf" "$PREFIX/venv/bin/python" -I - "$PREFIX/models/hf/whisper" "$(jget whisper.model)" >>"$LOG" 2>&1 <<'PY' \
+    || die "no se pudo bajar el modelo de reconocimiento de voz (si la red es restringida, hacen falta huggingface.co y us.aws.cdn.hf.co)"
 import sys
 from faster_whisper import WhisperModel
 WhisperModel(sys.argv[2], device="cpu", compute_type="int8", download_root=sys.argv[1])

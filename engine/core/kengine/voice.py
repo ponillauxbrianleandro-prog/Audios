@@ -9,6 +9,8 @@ import asyncio
 import hashlib
 import json
 import os
+import socket
+import ssl
 import time
 from math import gcd
 from pathlib import Path
@@ -21,8 +23,24 @@ PROFILES_DIR = env.ENGINE / "audio" / "voice" / "profiles"
 SCHEMA = env.ENGINE / "audio" / "voice" / "profile.schema.json"
 
 
+EDGE_HOST = "speech.platform.bing.com"     # servicio en línea (no oficial) que usa edge-tts
+
+
 class VoiceError(RuntimeError):
-    pass
+    """Error de voz. `unreachable` = host al que no se pudo LLEGAR (sin red, DNS, proxy o política de red que lo rechaza); None si el fallo fue otro."""
+
+    def __init__(self, msg: str, unreachable: str | None = None):
+        super().__init__(msg)
+        self.unreachable = unreachable
+
+
+def is_unreachable(ex: BaseException) -> bool:
+    """¿Fue un fallo de CONEXIÓN? Separa «este entorno no deja salir a ese host» (se omite, con el host a la vista) de «el servicio, el certificado o el código
+    andan mal» (sigue siendo un fallo). Un error de TLS NO cuenta: un certificado roto no se esconde detrás de «sin red»."""
+    import aiohttp
+    if isinstance(ex, (ssl.SSLError, aiohttp.ClientSSLError)):
+        return False
+    return isinstance(ex, (aiohttp.ClientConnectorError, aiohttp.ClientHttpProxyError, ConnectionError, socket.gaierror, TimeoutError))
 
 
 # ----------------------------------------------------------------------------- perfiles
@@ -83,7 +101,8 @@ def synth_edge(text: str, p: dict, out: Path, retries: int = 4) -> Path:
         except Exception as ex:  # noqa: BLE001
             last = ex
         time.sleep(1.5 * (i + 1))
-    raise VoiceError(f"edge-tts falló tras {retries} intentos: {type(last).__name__}: {str(last)[:200]}")
+    raise VoiceError(f"edge-tts falló tras {retries} intentos: {type(last).__name__}: {str(last)[:200]}",
+                     unreachable=EDGE_HOST if last is not None and is_unreachable(last) else None)
 
 
 def synth_elevenlabs(text: str, p: dict, out: Path, retries: int = 3) -> Path:
