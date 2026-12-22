@@ -1,0 +1,643 @@
+"""Operaciones de Kernel: UNA sola implementación que usan la interfaz web (HTTP), la línea de comandos y el servidor MCP.
+
+Operaciones directas (rápidas): referencias, estilos (cápsulas), proyectos, interpretar un pedido, plan de plataforma, diagnóstico.
+Trabajos (lentos, corren en la cola de `jobs.py`): aprender un estilo, pintar, repintar una referencia, descomponer una imagen, generar un juego,
+investigar en línea, producir todo un proyecto y el diagnóstico B0. Cada trabajo valida sus parámetros y falla con un mensaje claro."""
+from __future__ import annotations
+
+import io
+import json
+import platform as _platform
+import shutil
+import sys
+import time
+import unicodedata
+import zipfile
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from .. import __version__
+from ..artistic import capsule as capsule_mod
+from ..artistic import npr, painter, pixelart
+from ..artistic.capsule import StyleCapsule
+from ..core import jsonio, paths
+from ..evaluation import hardware, metrics
+from ..game import design, rojo
+from ..game import godot as godot_mod
+from ..game.spec import GameSpec
+from ..render import sdf
+from ..research import images as research_images_mod
+from ..research import roblox as research_roblox_mod
+from ..research import sources as research_sources
+from ..research.http import FetchError, Polite
+from ..semantic import factory, parser
+from ..vision import describe as describe_mod
+from ..vision import imageio, multi
+from . import platforms
+from .jobs import JobError
+from .workspace import ID_RX, NAME_RX, Workspace, WorkspaceError
+
+MODES = ("painterly", "smooth", "flat", "cel", "line", "pixel")
+MAX_FIT_IMAGES = 64
+
+
+# ======================================================================================= ayudas de validación
+def _get(p: dict, key: str, default=None):
+    return p.get(key, default) if isinstance(p, dict) else default
+
+
+def _int(p: dict, key: str, lo: int, hi: int, default: int) -> int:
+    v = _get(p, key, default)
+    if isinstance(v, bool) or not isinstance(v, int) or not lo <= v <= hi:
+        raise JobError(f"{key}: tiene que ser un número entero entre {lo} y {hi}")
+    return v
+
+
+def _text(p: dict, key: str, *, required: bool = False, maxlen: int = 2000, default: str = "") -> str:
+    v = _get(p, key, default)
+    if v is None:
+        v = default
+    if not isinstance(v, str):
+        raise JobError(f"{key}: tiene que ser texto")
+    v = v.strip()
+    if required and not v:
+        raise JobError(f"{key}: falta")
+    if len(v) > maxlen:
+        raise JobError(f"{key}: demasiado largo (máximo {maxlen} caracteres)")
+    return v
+
+
+def _slug(name: str, fallback="juego") -> str:
+    """Nombre de archivo portable: solo a-z, 0-9 y guiones (sin tildes: Windows, Android y las URL no se complican)."""
+    name = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c))
+    out = "".join(c.lower() if (c.isascii() and c.isalnum()) else "-" for c in name).strip("-")
+    while "--" in out:
+        out = out.replace("--", "-")
+    return out[:40] or fallback
+
+
+# ======================================================================================= referencias
+def exists_fn(ds):
+    """Para el parser: ¿existe la «imagen N» en este conjunto?"""
+    have = {i.seq for i in ds.items()}
+    return lambda n: int(n) in have
+
+
+def item_json(it) -> dict:
+    """Ficha de una referencia para la API: sin la ruta interna del archivo (quien llama nunca necesita saber dónde está guardada)."""
+    d = it.to_dict()
+    d.pop("path", None)
+    d["label"] = it.label
+    return d
+
+
+def add_reference(ws: Workspace, dataset: str, data: bytes, *, filename: str = "", origin: str = "user", license: str = "propia", note: str = "", tags=()) -> dict:
+    """Agrega una imagen al conjunto (el número lo da el orden de llegada). Devuelve {item, new}: si ya estaba, devuelve la existente con su número."""
+    limit = ws.settings()["max_upload_mb"] * 1024 * 1024
+    if not data:
+        raise WorkspaceError("el archivo está vacío")
+    if len(data) > limit:
+        raise WorkspaceError(f"el archivo pesa más de {ws.settings()['max_upload_mb']} MB (límite configurable en Ajustes)")
+    if not isinstance(license, str) or len(license) > 60 or not isinstance(note, str) or len(note) > 300 or not isinstance(origin, str) or len(origin) > 40:
+        raise WorkspaceError("licencia, nota u origen inválidos")
+    tags = [str(t)[:30] for t in list(tags)[:12]]
+    try:
+        item, new = ws.dataset(dataset).add(io.BytesIO(data), origin=origin or "user", license=license or "desconocida", note=note or Path(filename).name[:120], tags=tags)
+    except imageio.ImageError as e:
+        raise WorkspaceError(f"no se pudo leer la imagen: {e}") from e
+    except (OSError, ValueError) as e:
+        raise WorkspaceError(f"no es una imagen válida ({type(e).__name__})") from e
+    return {"item": item_json(item), "new": new}
+
+
+def thumbnail(ws: Workspace, dataset: str, seq: int, side: int = 256) -> bytes:
+    side = max(16, min(int(side), 1024))
+    store = ws.dataset(dataset)
+    try:
+        path = store.path(int(seq))
+    except KeyError as e:
+        raise WorkspaceError(str(e).strip("'\"")) from e
+    except ValueError as e:
+        raise WorkspaceError(str(e)) from e
+    with Image.open(path) as im:
+        im = im.convert("RGBA")
+        im.thumbnail((side, side), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def update_item(ws: Workspace, dataset: str, seq: int, patch: dict) -> dict:
+    store = ws.dataset(dataset)
+    try:
+        store.get(int(seq))
+    except KeyError as e:
+        raise WorkspaceError(str(e).strip("'\"")) from e
+    kv = {}
+    for k in store.META_FIELDS:
+        if k in patch:
+            if not isinstance(patch[k], str) or len(patch[k]) > 300:
+                raise WorkspaceError(f"{k}: texto de hasta 300 caracteres")
+            kv[k] = patch[k].strip()
+    unknown = sorted(set(patch) - set(store.META_FIELDS) - {"tags"})
+    if unknown:
+        raise WorkspaceError(f"campos que no se pueden editar: {', '.join(unknown)}")
+    if kv:
+        store.update_meta(int(seq), **kv)
+    if "tags" in patch:
+        if not isinstance(patch["tags"], list) or len(patch["tags"]) > 12 or not all(isinstance(t, str) and len(t) <= 30 for t in patch["tags"]):
+            raise WorkspaceError("tags: hasta 12 etiquetas de hasta 30 caracteres")
+        store.set_tags(int(seq), patch["tags"])
+    return item_json(store.get(int(seq)))
+
+
+def remove_item(ws: Workspace, dataset: str, seq: int) -> bool:
+    """Quita una referencia del conjunto. Su número NO se reutiliza. La imagen no se pierde: antes se copia a backups/imagenes-quitadas/."""
+    store = ws.dataset(dataset)
+    try:
+        it = store.get(int(seq))
+    except KeyError:
+        return False
+    if it.has_pixels:
+        dst = paths.sub("backups") / "imagenes-quitadas"
+        dst.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(store.path(int(seq)), dst / f"{_slug(dataset, 'conjunto')}-{int(seq):06d}-{it.sha256[:8]}.png")
+    store.remove(int(seq))
+    return True
+
+
+# ======================================================================================= estilos
+def capsule_detail(ws: Workspace, cid: str) -> dict:
+    cap = ws.capsule_get(cid)
+    d = ws.capsule_header(cap)
+    d.update({"tone": cap.tone, "line": cap.line, "stroke": {"dna": cap.stroke.get("dna", {})}, "limits": cap.limits, "fit_report": cap.fit_report, "paper": cap.paper,
+              "palette_full": [{"hex": p["hex"], "weight": round(p["weight"], 3)} for p in cap.palette], "sources": [{k: s.get(k) for k in ("origin", "license", "note")} for s in cap.sources]})
+    return d
+
+
+def capsule_export_text(ws: Workspace, cid: str) -> str:
+    return ws.capsule_get(cid).to_text()
+
+
+def capsule_import_text(ws: Workspace, text: str) -> dict:
+    """Importa una cápsula desde un bloque de texto pegado o desde el contenido de un archivo (JSON o bloque). Nada se ejecuta: solo se lee JSON."""
+    if not isinstance(text, str) or not text.strip():
+        raise WorkspaceError("pegá el bloque de estilo o elegí un archivo")
+    if len(text) > 12 * 1024 * 1024:
+        raise WorkspaceError("el bloque de estilo es demasiado grande")
+    t = text.strip()
+    try:
+        cap = StyleCapsule.from_dict(json.loads(t)) if t.startswith("{") else StyleCapsule.from_text(t)
+    except (ValueError, KeyError, TypeError) as e:
+        raise WorkspaceError(f"no es un estilo válido de Kernel: {e}") from e
+    cid = ws.capsule_put(cap)
+    return ws.capsule_header(ws.capsule_get(cid))
+
+
+def capsule_blend(ws: Workspace, parts: list, name: str | None = None) -> dict:
+    if not isinstance(parts, list) or not 2 <= len(parts) <= 8:
+        raise WorkspaceError("para mezclar hacen falta entre 2 y 8 estilos")
+    caps, weights = [], []
+    for b in parts:
+        if not isinstance(b, dict) or not isinstance(b.get("id"), str):
+            raise WorkspaceError("cada parte de la mezcla es {id, weight}")
+        w = b.get("weight", 1)
+        if isinstance(w, bool) or not isinstance(w, (int, float)) or not 0 < w <= 100:
+            raise WorkspaceError("el peso de cada estilo tiene que estar entre 0 y 100")
+        caps.append(ws.capsule_get(b["id"]))
+        weights.append(float(w))
+    name = (name or " + ".join(c.name for c in caps))[:60]
+    cap = capsule_mod.blend(caps, weights, name=name)
+    cid = ws.capsule_put(cap)
+    return ws.capsule_header(ws.capsule_get(cid))
+
+
+def style_from(ws: Workspace, p: dict, req=None) -> StyleCapsule:
+    """Estilo a usar: mezcla explícita, cápsula por id, la del proyecto, o aprendida al vuelo de «estilo de la imagen N» del pedido."""
+    blend = _get(p, "blend")
+    cid = _get(p, "capsule")
+    proj = None
+    if _get(p, "project"):
+        proj = ws.project_get(p["project"])
+        blend = blend or proj.get("blend") or None
+        cid = cid or proj.get("capsule")
+    if blend:
+        return capsule_mod.blend([ws.capsule_get(b["id"]) for b in blend], [float(b.get("weight", 1)) for b in blend], name="mezcla")
+    if cid:
+        return ws.capsule_get(cid)
+    if req is not None and req.style_ref:
+        ds = ws.dataset(_get(p, "dataset") or (proj or {}).get("dataset") or "default")
+        return capsule_mod.fit([ds.path(req.style_ref)], f"estilo de imagen {req.style_ref}", origin="user", license=ds.get(req.style_ref).license or "desconocida")
+    raise WorkspaceError("Elegí un estilo (o aprendé uno de tus referencias) antes de pintar.")
+
+
+# ======================================================================================= interpretar un pedido
+def parse_request(ws: Workspace, text: str, dataset: str = "default") -> dict:
+    if not isinstance(text, str) or len(text) > 5000:
+        raise WorkspaceError("el pedido tiene que ser texto de hasta 5000 caracteres")
+    ds = ws.dataset(dataset)
+    req = parser.parse(text, resolve=exists_fn(ds))
+    return req.to_dict()
+
+
+# ======================================================================================= plan de plataforma
+def platform_plan(answers: dict, lang: str = "es") -> dict:
+    try:
+        return platforms.plan(answers, lang)
+    except ValueError as e:
+        raise WorkspaceError(str(e)) from e
+
+
+# ======================================================================================= diagnóstico
+def doctor(ws: Workspace | None = None) -> dict:
+    """Qué hay disponible en esta máquina (sin tocar nada). Las herramientas de Roblox y de Godot son opcionales."""
+    def have(mod):
+        try:
+            __import__(mod)
+            return True
+        except Exception:   # noqa: BLE001
+            return False
+    tools = {n: rojo.find_tool(n) for n in ("rojo", "lune", "stylua", "selene")}
+    engine = godot_mod.find()
+    out = {"kernel": __version__, "python": sys.version.split()[0], "platform": _platform.platform(), "machine": _platform.machine(),
+           "modules": {m: have(m) for m in ("numpy", "PIL", "scipy", "cv2", "skimage", "torch", "trimesh", "starlette", "uvicorn")},
+           "tools": {k: bool(v) for k, v in tools.items()}, "godot": bool(engine),
+           "capabilities": {"pintar": True, "aprender_estilo": True, "entrenar_redes": have("torch"), "juego_roblox": True,
+                            "verificar_roblox": all(tools.values()), "proyecto_godot": False, "investigacion_en_linea": True}}
+    try:
+        out["hardware"] = hardware.audit()
+    except Exception as e:   # noqa: BLE001 — el diagnóstico no puede fallar por no poder medir el hardware
+        out["hardware"] = {"error": f"{type(e).__name__}: {e}"}
+    if ws is not None:
+        du = shutil.disk_usage(ws.home)
+        out["workspace"] = {**ws.info(), "disk_free_gb": round(du.free / 1e9, 1)}
+    return out
+
+
+# ======================================================================================= trabajos
+def _check_dataset_items(ws, ds_name, seqs, need_pixels=True):
+    store = ws.dataset(ds_name)
+    items = store.items()
+    have = {i.seq: i for i in items}
+    if seqs in (None, "all"):
+        seqs = [i.seq for i in items if i.kind in ("reference", "generated", "synthetic") and i.has_pixels]
+    if not isinstance(seqs, list) or not all(isinstance(s, int) and not isinstance(s, bool) for s in seqs):
+        raise JobError("seqs: lista de números de imagen")
+    if not seqs:
+        raise JobError("No hay imágenes para usar: agregá referencias primero.")
+    if len(seqs) > MAX_FIT_IMAGES:
+        raise JobError(f"hasta {MAX_FIT_IMAGES} imágenes por vez")
+    missing = [s for s in seqs if s not in have]
+    if missing:
+        raise JobError(f"no existen las imágenes {missing} en el conjunto «{ds_name}»")
+    if need_pixels:
+        gone = [s for s in seqs if not have[s].has_pixels]
+        if gone:
+            raise JobError(f"las imágenes {gone} son solo de rasgos (no tienen píxeles)")
+    return store, [have[s] for s in seqs]
+
+
+def _license_of(items) -> str:
+    lic = {(i.license or "desconocida").strip().lower() for i in items}
+    return next(iter(lic)) if len(lic) == 1 else "mixta: " + ", ".join(sorted(lic))[:80]
+
+
+def run_fit(ctx, p):
+    """Aprende una cápsula de estilo de las referencias elegidas (paso a paso, cancelable)."""
+    ds_name = _text(p, "dataset", default="default")
+    name = _text(p, "name", default="estilo", maxlen=60) or "estilo"
+    mode = _get(p, "mode") or None
+    if mode is not None and mode not in MODES:
+        raise JobError(f"mode: tiene que ser uno de {', '.join(MODES)}")
+    store, items = _check_dataset_items(ctx.ws, ds_name, _get(p, "seqs"))
+    n = len(items)
+    descs = []
+    for i, it in enumerate(items):
+        ctx.progress(0.05 + 0.6 * i / n, f"Mirando la {it.label} ({i + 1}/{n})…")
+        descs.append(describe_mod.describe(store.path(it.seq)))
+    ctx.progress(0.7, "Armando la cápsula de estilo…")
+    cap = capsule_mod.fit_from_descriptions(descs, name, mode=mode, origin="user", license=_license_of(items), note=f"{n} imágenes de «{ds_name}»")
+    if bool(_get(p, "refine", False)) and cap.mode in ("painterly", "smooth", "flat", "cel", "line"):
+        budget = _int(p, "refine_budget", 4, 60, 16)
+
+        def prog(i, total, best):
+            ctx.progress(0.72 + 0.26 * min(1.0, i / total), f"Afinando el pincel ({i}/{total}, distancia {best:.3f})…")
+        capsule_mod_refine = __import__("kernel_ai.artistic.refine", fromlist=["refine_capsule"])
+        capsule_mod_refine.refine_capsule(cap, [store.path(it.seq) for it in items], budget=budget, time_limit=_int(p, "refine_seconds", 10, 900, 120), progress=prog)
+    cid = ctx.ws.capsule_put(cap)
+    return {"capsule": ctx.ws.capsule_header(cap) | {"id": cid}, "n_images": n}
+
+
+def _place_layout(req):
+    """Reparte los activos del pedido en una sola escena: el principal al centro y más grande, los secundarios a los lados y más chicos."""
+    slots = []
+    for a in req.assets:
+        for k in range(max(1, min(int(a.count or 1), 4))):
+            slots.append((a, k))
+    slots = slots[:6]
+    main_first = sorted(range(len(slots)), key=lambda i: (slots[i][0].role != "main", i))
+    n = len(slots)
+    xs = np.linspace(-0.3, 0.3, n) if n > 1 else np.array([0.0])
+    order = [None] * n
+    centre = sorted(range(n), key=lambda i: abs(xs[i]))
+    for rank, slot_idx in enumerate(main_first):
+        order[centre[rank]] = slot_idx
+    layout = []
+    for pos in range(n):
+        a, k = slots[order[pos]]
+        is_main = a.role == "main" and k == 0 and pos == centre[0]
+        s = 0.95 if n == 1 else (0.8 if is_main else 0.55)
+        layout.append((a, float(xs[pos]), s, 0.0 if is_main or n == 1 else 0.12, k))
+    return layout
+
+
+def paint_request(ws: Workspace, req, cap: StyleCapsule, *, size: int, seed: int, grid: int | None = None, ctx=None):
+    """Pinta un pedido ya interpretado. -> (PIL.Image, informe). Si hay entorno, se pinta primero como fondo con el mismo estilo."""
+    if not req.assets and not req.env:
+        raise WorkspaceError("No entendí qué pintar: describí un personaje, una criatura, un objeto o un lugar.")
+    if cap.mode == "pixel":
+        if not req.assets:
+            raise WorkspaceError("En estilo pixel art hace falta al menos un personaje u objeto.")
+        parts = []
+        layout = _place_layout(req)
+        for i, (a, dx, s, dy, k) in enumerate(layout):
+            parts.append(sdf.place(factory.build_scene(a, seed + i), s=s, dx=dx, dy=dy))
+        scene = sdf.merge(*parts)
+        art = pixelart.pixelize(scene, cap, pixelart.spec_from_capsule(cap, grid=grid))
+        rgb, alpha = art.rgba(scale=max(1, size // max(art.size)))
+        arr = np.dstack([np.clip(rgb * 255 + 0.5, 0, 255), alpha * 255]).astype(np.uint8)
+        return Image.fromarray(arr, "RGBA"), {"mode": "pixel", "grid": list(art.size), "colors": art.used_colors()}
+    bg_img = None
+    rep: dict = {"mode": cap.mode, "assets": [a.name or a.kind for a in req.assets]}
+    if req.env:
+        if ctx:
+            ctx.progress(0.2, "Pintando el lugar…")
+        env_scene, sky = factory.build_env(req.env, size, seed)
+        env_out = npr.stylize(env_scene, cap, size=size, bg=sky, painted_bg=cap.mode in ("painterly", "smooth"), seed=seed, shadow=False)
+        bg_img = env_out.image()
+        rep["env_strokes"] = env_out.report.get("n_strokes")
+    if req.assets:
+        if ctx:
+            ctx.progress(0.5, "Pintando los personajes…")
+        parts = [sdf.place(factory.build_scene(a, seed + i), s=s, dx=dx, dy=dy + (0.1 if req.env else 0.0)) for i, (a, dx, s, dy, k) in enumerate(_place_layout(req))]
+        out = npr.stylize(sdf.merge(*parts), cap, size=size, bg=bg_img, painted_bg=False if bg_img is not None else None, seed=seed, shadow=True)
+        img = out.image()
+        rep.update({"subject_strokes": out.report.get("subject_strokes"), "n_strokes": out.report.get("n_strokes"), "seconds": out.report.get("seconds")})
+    else:
+        img = bg_img
+    arr = np.clip(np.asarray(img) * 255 + 0.5, 0, 255).astype(np.uint8)
+    return Image.fromarray(arr), rep
+
+
+def _save_png(ws: Workspace, project: str | None, name: str, image: Image.Image) -> str:
+    d = ws.output_dir(project) if project else paths.sub("cache")
+    f = d / name
+    image.save(f, "PNG")
+    return f.name
+
+
+def run_paint(ctx, p):
+    ws = ctx.ws
+    text = _text(p, "text", required=True, maxlen=3000)
+    size = _int(p, "size", 128, 1024, 384)
+    seed = _int(p, "seed", 0, 2**31 - 1, 0)
+    ds = ws.dataset(_text(p, "dataset", default="default"))
+    req = parser.parse(text, resolve=exists_fn(ds))
+    if req.unresolved_refs:
+        raise JobError(f"No encuentro estas referencias en el conjunto: {', '.join(map(str, req.unresolved_refs))}")
+    cap = style_from(ws, p, req)
+    ctx.progress(0.1, f"Estilo «{cap.name}» ({cap.mode}).")
+    img, rep = paint_request(ws, req, cap, size=size, seed=seed, grid=_get(p, "grid"), ctx=ctx)
+    project = _get(p, "project") or None
+    fname = _save_png(ws, project, f"pintura-{_slug(cap.name, 'estilo')}-{seed}-{int(time.time()) % 100000}.png", img) if project else None
+    if not project:
+        buf = paths.sub("cache") / f"pintura-{int(time.time())}.png"
+        img.save(buf, "PNG")
+        fname = buf.name
+    return {"file": fname, "project": project, "size": list(img.size), "report": rep, "request": req.to_dict(), "style": {"id": cap.id, "name": cap.name, "mode": cap.mode}}
+
+
+def run_repaint(ctx, p):
+    """Repinta una referencia con el estilo elegido usando trazos propios y la compara contra la original (lado a lado + métricas)."""
+    ws = ctx.ws
+    ds = ws.dataset(_text(p, "dataset", default="default"))
+    seq = _int(p, "seq", 1, 10**9, 1)
+    size = _int(p, "size", 128, 768, 320)
+    try:
+        item = ds.get(seq)
+    except KeyError as e:
+        raise JobError(str(e).strip("'\"")) from e
+    if not item.has_pixels:
+        raise JobError(f"la {item.label} es solo de rasgos")
+    cap = style_from(ws, p)
+    ctx.progress(0.1, f"Preparando la {item.label}…")
+    rgb, alpha = ds.load(seq)
+    img = rgb * alpha[..., None] + (1 - alpha[..., None])
+    from ..vision.imageio import fit_side
+    target = fit_side(img.astype(np.float32), size)
+    extra: dict = {}
+    if cap.mode == "pixel":
+        # pixel art no se pinta con trazos: se reduce a la rejilla del estilo y se cuantiza a sus rampas (cada paso queda en el registro)
+        ctx.progress(0.3, "Pasando a pixel art…")
+        grid = _int(p, "grid", 16, 256, int(np.clip((cap.pixel or {}).get("grid_w") or 64, 32, 128)))
+        art = pixelart.pixelize_image(target, cap, pixelart.spec_from_capsule(cap, grid=grid))
+        rgb_small, _ = art.rgba()
+        th, tw = target.shape[:2]
+        up = Image.fromarray(np.clip(rgb_small * 255 + 0.5, 0, 255).astype(np.uint8)).resize((tw, th), Image.NEAREST)
+        result = np.asarray(up, np.float32) / 255.0
+        n_strokes = None
+        extra = {"grid": list(art.size), "colors": art.used_colors()}
+    else:
+        dna = cap.dna()
+        dna.seed = _int(p, "seed", 0, 2**31 - 1, 0)
+        ctx.progress(0.2, "Pintando con trazos…")
+        out = painter.paint_image(target, dna, progress=lambda *a: ctx.check(), time_budget=_int(p, "seconds", 5, 600, 120))
+        result = out.image()
+        n_strokes = len(out.strokes)
+    ctx.progress(0.9, "Comparando con la original…")
+    rep = metrics.compare_images(target, result)
+    side = Image.new("RGB", (target.shape[1] * 2 + 8, target.shape[0]), (255, 255, 255))
+    side.paste(Image.fromarray(np.clip(target * 255 + 0.5, 0, 255).astype(np.uint8)), (0, 0))
+    side.paste(Image.fromarray(np.clip(result * 255 + 0.5, 0, 255).astype(np.uint8)), (target.shape[1] + 8, 0))
+    project = _get(p, "project") or None
+    fname = _save_png(ws, project, f"lado-a-lado-imagen{seq}-{int(time.time()) % 100000}.png", side) if project else None
+    if not project:
+        f = paths.sub("cache") / f"lado-a-lado-{seq}-{int(time.time())}.png"
+        side.save(f, "PNG")
+        fname = f.name
+    return {"file": fname, "project": project, "metrics": json.loads(jsonio.dumps(rep)),
+            "strokes": n_strokes, "style": {"id": cap.id, "name": cap.name, "mode": cap.mode}, **extra}
+
+
+def run_decompose(ctx, p):
+    """Una imagen → borradores de iluminación, personaje y entorno (con lo que se midió y lo que se estimó)."""
+    ws = ctx.ws
+    ds = ws.dataset(_text(p, "dataset", default="default"))
+    seq = _int(p, "seq", 1, 10**9, 1)
+    try:
+        path = ds.path(seq)
+    except (KeyError, ValueError) as e:
+        raise JobError(str(e).strip("'\"")) from e
+    ctx.progress(0.2, f"Analizando la imagen {seq}…")
+    dec = multi.decompose(path)
+    asset = multi.to_asset_spec(dec)
+    env = multi.to_env_spec(dec)
+    return {"decomposition": json.loads(jsonio.dumps(dec)), "asset": asset.to_dict() if asset else None, "env": env.to_dict() if env else None}
+
+
+# ------------------------------------------------------------------ juegos
+def spec_for_project(ws: Workspace, project: dict, p: dict | None = None) -> GameSpec:
+    """GameSpec de un proyecto: nombre, idioma y semilla del proyecto; paleta del estilo elegido."""
+    p = p or {}
+    base = dict(project.get("spec") or {})
+    base.update({k: v for k, v in (_get(p, "spec") or {}).items()})
+    cap = None
+    try:
+        cap = style_from(ws, {"project": project["id"]})
+    except WorkspaceError:
+        pass
+    if "palette" not in base and cap is not None:
+        base["palette"] = [c["hex"] for c in cap.palette[:5]]
+        base.setdefault("style_name", cap.name)
+    base.setdefault("name", project["name"])
+    base.setdefault("lang", (project.get("platform") or {}).get("lang", "es"))
+    base.setdefault("seed", 7)
+    try:
+        spec = GameSpec.from_dict(base)
+    except TypeError as e:
+        raise JobError(f"spec inválida: {e}") from e
+    errs = spec.validate()
+    if errs:
+        raise JobError("La especificación del juego no es válida: " + "; ".join(errs))
+    return spec
+
+
+def cached_research(ws: Workspace) -> dict | None:
+    f = paths.sub("cache") / "research_roblox.json"
+    if f.exists():
+        try:
+            return jsonio.read_json(f)
+        except (ValueError, OSError):
+            return None
+    return None
+
+
+def run_roblox_game(ctx, p):
+    """Genera el proyecto Rojo del juego «coleccionista», lo verifica si están las herramientas, y lo empaqueta en un zip descargable."""
+    ws = ctx.ws
+    project = ws.project_get(_text(p, "project", required=True, maxlen=40))
+    spec = spec_for_project(ws, project, p)
+    research = cached_research(ws) if _get(p, "with_research", True) else None
+    out_dir = ws.output_dir(project["id"]) / f"juego-{_slug(spec.name)}"
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    ctx.progress(0.1, "Escribiendo el proyecto…")
+    rep = rojo.export_collector(spec, out_dir, research=research)
+    verification = None
+    if bool(_get(p, "verify", True)):
+        ctx.progress(0.4, "Verificando (rojo, lune, stylua, selene)…")
+        verification = rojo.verify(out_dir, progress=lambda m: ctx.progress(None, m))
+    ctx.progress(0.9, "Empaquetando…")
+    zname = f"{out_dir.name}-rojo.zip"
+    zpath = ws.output_dir(project["id"]) / zname
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(out_dir.rglob("*")):
+            if f.is_file() and f.suffix not in (".rbxl", ".rbxlx") and f.name != "sourcemap.json":
+                z.write(f, f"{out_dir.name}/{f.relative_to(out_dir).as_posix()}")
+    shutil.rmtree(out_dir)
+    return {"zip": zname, "project": project["id"], "files": rep["files"], "title": rep["title"], "format": rep["format"], "verification": verification, "with_research": research is not None}
+
+
+# ------------------------------------------------------------------ investigación
+def _polite() -> Polite:
+    return Polite()
+
+
+def run_research_roblox(ctx, p):
+    n = _int(p, "n", 10, 60, 40)
+    ctx.progress(0.1, "Consultando los listados públicos de Roblox…")
+    try:
+        rep = research_roblox_mod.research(_polite(), n=n)
+    except FetchError as e:
+        raise JobError(f"No se pudo consultar Roblox ({e.kind}). Probá más tarde; no se insiste para no sobrecargar el servicio.") from e
+    rep["queried_at_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    jsonio.write_json(paths.sub("cache") / "research_roblox.json", rep)
+    brief = design.brief(rep)
+    return {"brief": brief, "n": rep["n"]}
+
+
+def run_research_images(ctx, p):
+    """Busca imágenes en fuentes abiertas y las analiza EN MEMORIA: no se guardan los píxeles, solo los rasgos y la procedencia."""
+    query = _text(p, "query", required=True, maxlen=120)
+    srcs = _get(p, "sources") or ["cleveland", "artic"]
+    if not isinstance(srcs, list) or not srcs or not all(s in ("cleveland", "artic", "openverse", "wikimedia") for s in srcs):
+        raise JobError("sources: lista con cleveland, artic, openverse o wikimedia")
+    n = _int(p, "n", 1, 12, 4)
+    store_in = _get(p, "store_in")
+    client = _polite()
+    ctx.progress(0.1, f"Buscando «{query}»…")
+    cands, errors = research_sources.search(client, query, tuple(srcs), n, public_domain_only=bool(_get(p, "public_domain_only", True)))
+    results = []
+    for i, c in enumerate(cands[:n]):
+        ctx.progress(0.2 + 0.7 * i / max(1, n), f"Analizando {i + 1}/{min(n, len(cands))}…")
+        try:
+            analysis = research_images_mod.analyze_image_url(client, c.image_url, source=c.provenance(), compact=True)
+        except FetchError as e:
+            results.append({"title": c.title, "creator": c.creator, "license": c.license, "page_url": c.page_url, "source": c.source, "error": f"{e.kind}"})
+            continue
+        feat = analysis["features"]                         # solo rasgos derivados (sin píxeles) + la procedencia en analysis["source"]
+        row = {"title": c.title, "creator": c.creator, "license": c.license, "page_url": c.page_url, "source": c.source,
+               "palette": [x["hex"] for x in feat["palette"][:6]], "style_guess": feat["style_guess"]["label"], "style_guess_kind": feat["style_guess"]["kind"],
+               "shading": feat["lighting"].get("shading_style"), "pixel_art": bool((feat.get("pixel_art") or {}).get("is_pixel_art")), "outlined": bool((feat.get("lines") or {}).get("outlined"))}
+        if store_in:
+            it = ws_dataset_add_features(ctx.ws, store_in, {**feat, "provenance": analysis["source"]}, c)
+            row["stored_as"] = it.label
+        results.append(row)
+    return {"query": query, "results": results, "errors": errors, "stored": bool(store_in), "pixels_saved": False,
+            "note": "Las imágenes se analizaron en memoria; no se guardó ningún píxel, solo rasgos y la procedencia (autor, licencia, enlace)."}
+
+
+def ws_dataset_add_features(ws: Workspace, name: str, desc: dict, cand):
+    if not NAME_RX.match(name):
+        raise JobError("nombre de conjunto inválido")
+    return ws.dataset(name).add_features_only(desc, url=cand.page_url, author=cand.creator, license=cand.license, origin="research", note=cand.title[:120], tags=["research"])
+
+
+# ------------------------------------------------------------------ todo junto
+def run_produce(ctx, p):
+    """«Compilar»: toma el proyecto (referencias, estilo, descripción, plataforma) y produce lo que corresponde, paso a paso."""
+    ws = ctx.ws
+    pid = _text(p, "project", required=True, maxlen=40)
+    project = ws.project_get(pid)
+    plat = project.get("platform") or {}
+    steps, files, skipped = [], [], []
+    if project.get("brief", "").strip():
+        ctx.progress(0.05, "Pintando lo que describiste…")
+        res = run_paint(ctx, {"project": pid, "text": project["brief"], "dataset": project.get("dataset", "default"), "size": _int(p, "size", 128, 1024, 384), "seed": _int(p, "seed", 0, 2**31 - 1, 0)})
+        steps.append({"step": "paint", **{k: res[k] for k in ("file", "size")}})
+        files.append(res["file"])
+    else:
+        skipped.append({"step": "paint", "reason": "el proyecto no tiene descripción"})
+    if plat.get("platform") == "roblox":
+        ctx.progress(0.4, "Generando el juego de Roblox…")
+        res = run_roblox_game(ctx, {"project": pid, "verify": bool(_get(p, "verify", True))})
+        steps.append({"step": "roblox_game", "zip": res["zip"], "verified": bool(res["verification"] and res["verification"].get("ok"))})
+        files.append(res["zip"])
+    elif plat.get("platform"):
+        skipped.append({"step": "godot_project", "reason": "El exportador de Godot todavía no está disponible en esta versión."})
+    else:
+        skipped.append({"step": "platform", "reason": "no elegiste plataforma (respondé el cuestionario)"})
+    return {"project": pid, "steps": steps, "files": files, "skipped": skipped}
+
+
+def run_b0(ctx, p):
+    """Diagnóstico B0 (prueba de humo rápida de las 10 comprobaciones). No sustituye la corrida `full`."""
+    from ..evaluation import b0
+    rep = b0.run("quick", None, log=lambda s: ctx.progress(None, s))
+    return {"gate": rep["summary"]["gate"], "summary": rep["summary"], "checks": [{"id": c["id"], "name": c.get("name"), "status": c["status"], "seconds": c.get("seconds")} for c in rep["checks"]]}
+
+
+RUNNERS = {"fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "research_roblox": run_research_roblox,
+           "research_images": run_research_images, "produce": run_produce, "b0": run_b0}
