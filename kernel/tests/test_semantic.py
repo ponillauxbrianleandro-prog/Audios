@@ -87,6 +87,27 @@ def test_environment_changes_with_time_and_biome():
     assert len(day[0].parts) > 5
 
 
+def test_scenery_props_are_scattered_in_several_copies_and_deterministic():
+    from kernel_ai.semantic import factory as F
+    env = P.parse("un zorro en el campo con árboles y flores de día").env
+    sc, _ = F.build_env(env, 96, seed=3)
+    names = [p.name for p in sc.parts]
+    assert names.count("trunk") == F.SCATTER["tree"][0] >= 2 and names.count("center") == F.SCATTER["flower"][0] >= 5, "varios árboles y varias flores (la cantidad de la tabla), no uno de cada"
+    sc2, _ = F.build_env(env, 96, seed=3)
+    assert [p.to_dict() for p in sc.parts] == [p.to_dict() for p in sc2.parts], "determinista en la semilla"
+    other, _ = F.build_env(env, 96, seed=4)
+    assert [p.to_dict() for p in sc.parts] != [p.to_dict() for p in other.parts], "otra semilla, otro reparto"
+    single = F.build_env(P.parse("una casa en el campo").env, 96, seed=3)[0]
+    assert [p.name for p in single.parts].count("walls") == 1, "control: lo que no está en SCATTER (la casa) sale una sola vez"
+
+    last_tree = max(i for i, n in enumerate(names) if n == "trunk")
+    first_flower = min(i for i, n in enumerate(names) if n == "center")
+    assert last_tree < first_flower, "se pinta de lejos a cerca: las flores (más cerca) van después de todos los árboles"
+    from kernel_ai.render import sdf
+    out = sdf.render_scene(sc, 96)
+    assert (out["mask"] > 0.5).mean() > 0.2, "la escena se ve"
+
+
 # ------------------------------------------------------------------ frases con varios sujetos, plurales y lugar en la misma frase
 def test_several_subjects_and_place_in_one_sentence():
     r = P.parse("un caballero con capa roja y un zorro en un bosque de noche")

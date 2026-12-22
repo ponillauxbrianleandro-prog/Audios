@@ -375,6 +375,18 @@ def test_fuentes_normalizan_y_filtran_licencias():
     assert "image_url" not in cl[0].provenance() and cl[0].provenance()["origin"] == "cleveland"
 
 
+def test_las_medidas_siempre_son_enteros_aunque_la_api_las_mande_como_texto():
+    """Cleveland devuelve «width»/«height» como texto en la API real: un filtro «ancho ≥ 500» explotaba con TypeError. Control: un texto que no es número queda en None."""
+    cma = json.loads(json.dumps(CMA))
+    cma["data"][0]["images"]["web"].update(width="900", height="700")
+    cma["data"].append({"id": 4, "title": "Raro", "creators": [], "url": "z", "share_license_status": "CC0", "images": {"web": {"url": "https://cdn.test/r.jpg", "width": "n/d", "height": ""}}})
+    c, _, _ = client({"https://openaccess-api.clevelandart.org/": jr(cma)})
+    cl = sources.cleveland(c, "landscape")
+    assert (cl[0].width, cl[0].height) == (900, 700) and all(isinstance(x, int) for x in (cl[0].width, cl[0].height))
+    assert (cl[1].width, cl[1].height) == (None, None)
+    assert [sources._num(v) for v in (None, "", "12.0", 7, -3, "abc", 0)] == [None, None, 12, 7, None, None, None]
+
+
 def test_una_fuente_caida_no_tumba_a_las_demas():
     c, net, _ = client({"https://openaccess-api.clevelandart.org/": jr(CMA), "https://api.artic.edu/": (429, {"Retry-After": "30"}, b""), "https://api.artic.edu/robots.txt": (404, {}, b""),
                         "https://commons.wikimedia.org/": (403, {}, b""), "https://commons.wikimedia.org/robots.txt": (404, {}, b"")})

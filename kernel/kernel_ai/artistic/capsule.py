@@ -234,7 +234,12 @@ def fit_from_descriptions(descs, name="estilo", *, mode=None, origin="user", lic
     pal_pool = []
     for d in descs:
         for c in d["palette"]["colors"]:
+            if mode == "pixel" and c.get("accent"):
+                continue            # el pixel art tiene una paleta cerrada y exacta: los píxeles sueltos de borde o de compresión no son «acentos»
             pal_pool.append({**c, "weight": c["weight"] / len(descs)})
+    if mode == "pixel":
+        tot = sum(c["weight"] for c in pal_pool) or 1.0
+        pal_pool = [{**c, "weight": c["weight"] / tot} for c in pal_pool]
     palette = _merge_palettes([pal_pool], 10)
     st = aggregate(descs)
     line = _line_from(descs)
@@ -255,11 +260,47 @@ def _paper_color(descs):
     for d in descs:
         if d["subject"].get("background_uniformity", 0) > 0.8 and d["palette"]["roles"].get("light"):
             return d["palette"]["roles"]["light"]
-    light = [p for d in descs for p in d["palette"]["colors"] if p["L"] > 0.85]
+    light = [p for d in descs for p in d["palette"]["colors"] if p["L"] > 0.85 and not p.get("accent")]      # un acento (el cielo, una nube) no es el papel
     return light[0]["hex"] if light else "#f4efe6"
 
 
+def _merge_accents(pools, n=4, merge_de=7.0):
+    """Los acentos (chicos y vivos) no entran al k-means por área —los absorbería un color grande—: se juntan aparte y se conservan los que más se ven."""
+    items = sorted((c for pool in pools for c in pool if c.get("accent") and c["weight"] > 0), key=lambda c: -c["weight"] * c["C"])     # peso 0 = esa cápsula no entra a la mezcla: sus acentos tampoco
+    keep: list[dict] = []
+    for c in items:
+        for kc in keep:
+            if color.delta_e(c["oklab"], kc["oklab"]) < merge_de:
+                tot = kc["weight"] + c["weight"]
+                kc["oklab"] = [float((a * kc["weight"] + b * c["weight"]) / tot) for a, b in zip(kc["oklab"], c["oklab"])]
+                kc["weight"] = tot
+                break
+        else:
+            keep.append({"oklab": list(c["oklab"]), "weight": float(c["weight"]), "accent": c["accent"] if isinstance(c["accent"], str) else "vivid"})
+    out = []
+    for kc in keep[:n]:
+        lab = np.asarray(kc["oklab"], np.float32)
+        lch = color.to_oklch(lab)
+        out.append({"hex": color.rgb_to_hex(color.oklab_to_rgb(lab)), "oklab": [float(x) for x in lab], "weight": kc["weight"], "L": float(lch[0]), "C": float(lch[1]), "h": float(lch[2]), "accent": kc["accent"]})
+    return out
+
+
 def _merge_palettes(pools, k=10, merge_de=4.0):
+    acc = _merge_accents(pools)
+    pools = [[c for c in pool if not c.get("accent")] for pool in pools]
+    main = _merge_main(pools, k, merge_de)
+    if not acc or not main:
+        return main or acc
+    share = min(0.5, sum(a["weight"] for a in acc))         # parte de los píxeles que ocupan (promedio entre las imágenes); los de fondo se reparten el resto
+    tot = sum(a["weight"] for a in acc)
+    for o in main:
+        o["weight"] *= 1.0 - share
+    for a in acc:
+        a["weight"] = a["weight"] / tot * share
+    return main + acc
+
+
+def _merge_main(pools, k=10, merge_de=4.0):
     pts, w = [], []
     for pool in pools:
         for c in pool:

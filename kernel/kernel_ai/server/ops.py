@@ -375,7 +375,8 @@ def paint_request(ws: Workspace, req, cap: StyleCapsule, *, size: int, seed: int
         if ctx:
             ctx.progress(0.2, "Pintando el lugar…")
         env_scene, sky = factory.build_env(req.env, size, seed)
-        env_out = npr.stylize(env_scene, cap, size=size, bg=sky, painted_bg=cap.mode in ("painterly", "smooth"), seed=seed, shadow=False)
+        env_out = npr.stylize(env_scene, cap, size=size, bg=sky, painted_bg=cap.mode in ("painterly", "smooth"), seed=seed, shadow=False,
+                              broken=0.55 * npr.texture_richness(cap))             # el follaje y el suelo piden más color roto que los personajes
         bg_img = env_out.image()
         rep["env_strokes"] = env_out.report.get("n_strokes")
     if req.assets:

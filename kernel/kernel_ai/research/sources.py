@@ -36,6 +36,15 @@ def _clean(s) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", str(s or ""))).strip()
 
 
+def _num(v) -> int | None:
+    """Las APIs devuelven medidas como número o como texto («900»): siempre entero, o None si no sirve."""
+    try:
+        n = int(float(str(v).strip()))
+    except (TypeError, ValueError):
+        return None
+    return n if n > 0 else None
+
+
 def _get_json(client: Polite, url: str):
     return client.get(url, accept=("application/json",)).json()
 
@@ -49,7 +58,7 @@ def cleveland(client: Polite, query: str, n: int = 10, skip: int = 0) -> list[Ca
             continue
         who = "; ".join(_clean(c.get("description")) for c in (a.get("creators") or [])[:2]) or "autoría desconocida"
         out.append(Candidate("cleveland", _clean(a.get("title")), who, "CC0", "https://creativecommons.org/publicdomain/zero/1.0/", a.get("url") or "", web["url"],
-                             web.get("width"), web.get("height"), _clean(a.get("creation_date"))))
+                             _num(web.get("width")), _num(web.get("height")), _clean(a.get("creation_date"))))
     return out
 
 
@@ -63,7 +72,7 @@ def artic(client: Polite, query: str, n: int = 10, page: int = 1, width: int = 8
             continue
         th = a.get("thumbnail") or {}
         out.append(Candidate("artic", _clean(a.get("title")), _clean(a.get("artist_title")) or "autoría desconocida", "CC0", "https://creativecommons.org/publicdomain/zero/1.0/",
-                             f"https://www.artic.edu/artworks/{a['id']}", f"{iiif}/{a['image_id']}/full/{width},/0/default.jpg", th.get("width"), th.get("height"), _clean(a.get("date_display"))))
+                             f"https://www.artic.edu/artworks/{a['id']}", f"{iiif}/{a['image_id']}/full/{width},/0/default.jpg", _num(th.get("width")), _num(th.get("height")), _clean(a.get("date_display"))))
     return out
 
 
@@ -74,7 +83,7 @@ def openverse(client: Polite, query: str, n: int = 10, licenses=("cc0", "pdm")) 
         if not a.get("url"):
             continue
         out.append(Candidate("openverse", _clean(a.get("title")), _clean(a.get("creator")) or "autoría desconocida", (a.get("license") or "").upper() or "desconocida",
-                             a.get("license_url") or "", a.get("foreign_landing_url") or "", a.get("thumbnail") or a["url"], a.get("width"), a.get("height")))
+                             a.get("license_url") or "", a.get("foreign_landing_url") or "", a.get("thumbnail") or a["url"], _num(a.get("width")), _num(a.get("height"))))
     return out
 
 
@@ -89,7 +98,7 @@ def wikimedia(client: Polite, query: str, n: int = 10, thumb_width: int = 768) -
         if not (ii.get("thumburl") or ii.get("url")):
             continue
         out.append(Candidate("wikimedia", _clean(p.get("title")).removeprefix("File:"), _clean((md.get("Artist") or {}).get("value")) or "autoría desconocida", lic or "desconocida",
-                             _clean((md.get("LicenseUrl") or {}).get("value")), ii.get("descriptionurl") or "", ii.get("thumburl") or ii["url"], ii.get("width"), ii.get("height")))
+                             _clean((md.get("LicenseUrl") or {}).get("value")), ii.get("descriptionurl") or "", ii.get("thumburl") or ii["url"], _num(ii.get("width")), _num(ii.get("height"))))
     return out
 
 

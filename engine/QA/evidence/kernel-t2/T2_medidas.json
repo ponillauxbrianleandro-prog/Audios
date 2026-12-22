@@ -1,0 +1,163 @@
+{
+ "identificacion": [
+  {
+   "escena": "dia",
+   "estilo_usado": "A",
+   "aspectos": {
+    "palette_delta_e": {
+     "a_su_referencia": 11.6542,
+     "a_la_otra": 13.7673,
+     "mas_cerca_de_la_propia": true
+    },
+    "scale_spectrum_l1": {
+     "a_su_referencia": 0.1328,
+     "a_la_otra": 0.3428,
+     "mas_cerca_de_la_propia": true
+    },
+    "style_vector_l1": {
+     "a_su_referencia": 0.1156,
+     "a_la_otra": 0.1476,
+     "mas_cerca_de_la_propia": true
+    },
+    "flat_fraction_diff": {
+     "a_su_referencia": 0.1292,
+     "a_la_otra": 0.0306,
+     "mas_cerca_de_la_propia": false
+    }
+   }
+  },
+  {
+   "escena": "dia",
+   "estilo_usado": "B",
+   "aspectos": {
+    "palette_delta_e": {
+     "a_su_referencia": 7.0271,
+     "a_la_otra": 23.552,
+     "mas_cerca_de_la_propia": true
+    },
+    "scale_spectrum_l1": {
+     "a_su_referencia": 0.2665,
+     "a_la_otra": 0.0887,
+     "mas_cerca_de_la_propia": false
+    },
+    "style_vector_l1": {
+     "a_su_referencia": 0.1154,
+     "a_la_otra": 0.147,
+     "mas_cerca_de_la_propia": true
+    },
+    "flat_fraction_diff": {
+     "a_su_referencia": 0.1071,
+     "a_la_otra": 0.0085,
+     "mas_cerca_de_la_propia": false
+    }
+   }
+  },
+  {
+   "escena": "noche",
+   "estilo_usado": "A",
+   "aspectos": {
+    "palette_delta_e": {
+     "a_su_referencia": 16.2668,
+     "a_la_otra": 37.4821,
+     "mas_cerca_de_la_propia": true
+    },
+    "scale_spectrum_l1": {
+     "a_su_referencia": 0.1672,
+     "a_la_otra": 0.3771,
+     "mas_cerca_de_la_propia": true
+    },
+    "style_vector_l1": {
+     "a_su_referencia": 0.1658,
+     "a_la_otra": 0.2551,
+     "mas_cerca_de_la_propia": true
+    },
+    "flat_fraction_diff": {
+     "a_su_referencia": 0.124,
+     "a_la_otra": 0.0254,
+     "mas_cerca_de_la_propia": false
+    }
+   }
+  },
+  {
+   "escena": "noche",
+   "estilo_usado": "B",
+   "aspectos": {
+    "palette_delta_e": {
+     "a_su_referencia": 29.5514,
+     "a_la_otra": 9.4015,
+     "mas_cerca_de_la_propia": false
+    },
+    "scale_spectrum_l1": {
+     "a_su_referencia": 0.3885,
+     "a_la_otra": 0.1786,
+     "mas_cerca_de_la_propia": false
+    },
+    "style_vector_l1": {
+     "a_su_referencia": 0.1658,
+     "a_la_otra": 0.1305,
+     "mas_cerca_de_la_propia": false
+    },
+    "flat_fraction_diff": {
+     "a_su_referencia": 0.0185,
+     "a_la_otra": 0.0802,
+     "mas_cerca_de_la_propia": true
+    }
+   }
+  }
+ ],
+ "aciertos": 9,
+ "pares": 16,
+ "azar_esperado": 0.5,
+ "repintado": {
+  "refA_estiloA": {
+   "color_hist_distance": 0.056,
+   "edge_f1": 0.848,
+   "orientation_hist_distance": 0.005,
+   "psnr_db": 26.011,
+   "ssim": 0.682
+  },
+  "refA_estiloB": {
+   "color_hist_distance": 0.048,
+   "edge_f1": 0.941,
+   "orientation_hist_distance": 0.006,
+   "psnr_db": 27.168,
+   "ssim": 0.761
+  },
+  "refB_estiloA": {
+   "color_hist_distance": 0.222,
+   "edge_f1": 0.652,
+   "orientation_hist_distance": 0.007,
+   "psnr_db": 19.574,
+   "ssim": 0.479
+  },
+  "refB_estiloB": {
+   "color_hist_distance": 0.191,
+   "edge_f1": 0.874,
+   "orientation_hist_distance": 0.004,
+   "psnr_db": 20.449,
+   "ssim": 0.571
+  }
+ },
+ "referencias": {
+  "A": {
+   "title": "Flower Girl in Holland",
+   "creator": "George Hitchcock",
+   "date": "1887",
+   "license": "CC0",
+   "page_url": "https://www.artic.edu/artworks/138",
+   "source": "artic",
+   "search_term": "impressionist landscape",
+   "picked_at": "2026-12-22 00:29:03"
+  },
+  "B": {
+   "title": "Ono no Komachi Washing the Copybook (Soshiarai Komachi), from the series \"The Seven Ukiyo-e Aspects of Komachi (Ukiyo-e nana Komachi)\"",
+   "creator": "Torii Kiyonaga",
+   "date": "Edo period (1615–1868), about 1779",
+   "license": "CC0",
+   "page_url": "https://www.artic.edu/artworks/22599",
+   "source": "artic",
+   "search_term": "ukiyo-e landscape",
+   "picked_at": "2026-12-22 00:53:38"
+  }
+ }
+}

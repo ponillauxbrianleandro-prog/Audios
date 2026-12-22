@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from scipy import ndimage as ndi
 
+from ..core.rng import rng
 from ..render import sdf
 from ..vision import color
 from . import brush as B
@@ -76,6 +77,57 @@ def map_palette(albedo, mask, cap: StyleCapsule, strength=0.55, transfer=0.6):
     return out[inv].reshape(h, w, 3).astype(np.float32)
 
 
+def texture_richness(cap: StyleCapsule) -> float:
+    """0 = estilo de superficies lisas (plano, cel, línea); 1 = estilo de superficie trabajada (impresionista, óleo con textura). Sale de la fracción de regiones planas que se MIDIÓ en las
+    referencias, no de la etiqueta del modo: un óleo liso y un óleo rugoso no se pintan igual."""
+    if cap.mode not in ("painterly", "smooth"):
+        return 0.0
+    flat = (cap.stroke.get("stats") or {}).get("flat_fraction")
+    if flat is None:
+        return 0.0
+    return float(np.clip((0.55 - float(flat)) / 0.4, 0.0, 1.0))
+
+
+def broken_color(img, cap: StyleCapsule, *, amount=0.5, scale=14.0, seed=0, mask=None):
+    """Color roto: cada zona se quiebra en toques que se desvían, de forma continua, hacia los colores VECINOS de la paleta del estilo (los 3 más cercanos al color de la zona) y varían un poco
+    de valor. Es lo que hace que un cielo, un pasto o una pared pintados en un estilo impresionista no salgan lisos: le da al pintor detalle fino que seguir.
+    El desvío está acotado (≈ 24·amount de ΔE como máximo): un cielo sigue siendo cielo. Determinista en `seed`; no inventa colores (todo queda entre el original y la paleta).
+    amount 0 = no toca nada; `mask`: solo adentro."""
+    if amount <= 0 or not cap.palette:
+        return img
+    h, w = img.shape[:2]
+    r = rng(seed, "broken")
+
+    def field(sigma):
+        f = ndi.gaussian_filter(r.standard_normal((h, w)).astype(np.float32), max(1.0, sigma), mode="reflect")
+        return ((f - f.mean()) / (f.std() + 1e-6)).reshape(-1)
+
+    pick, amt, val = field(scale), field(scale * 0.7), field(scale * 1.7)
+    u8 = (np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8).reshape(-1, 3)
+    uniq, inv = np.unique(u8, axis=0, return_inverse=True)
+    inv = np.asarray(inv).reshape(-1)
+    ulab = color.rgb_to_oklab(uniq.astype(np.float32) / 255.0)
+    pal = cap.palette_lab()
+    k = min(3, len(pal))
+    nn = np.argsort(((ulab[:, None, :] - pal[None]) ** 2).sum(2), axis=1)[:, :k]                              # los más cercanos de cada color distinto
+    lab = ulab[inv]
+    t = np.clip(0.5 + 0.5 * pick, 0.0, 1.0) * (k - 1)                                                          # posición continua sobre la poligonal n0 → n1 → n2
+    i0 = np.minimum(np.floor(t).astype(int), k - 1)
+    i1 = np.minimum(i0 + 1, k - 1)
+    f = (t - i0)[:, None]
+    target = (1 - f) * pal[nn[inv, i0]] + f * pal[nn[inv, i1]]
+    dev = np.clip(0.5 + 0.5 * amt, 0.0, 1.0)[:, None] * (target - lab)
+    n_de = 100.0 * np.linalg.norm(dev, axis=1, keepdims=True)
+    dev *= np.minimum(1.0, (24.0 * amount) / np.maximum(n_de, 1e-6))                                           # tope del desvío (ΔE)
+    out = lab + dev
+    out[:, 0] += amount * 0.05 * np.clip(val, -2, 2) / 2
+    res = color.oklab_to_rgb(out).reshape(h, w, 3).astype(np.float32)
+    if mask is not None:
+        m = (np.asarray(mask, np.float32) > 0.5)[..., None]
+        res = np.where(m, res, img)
+    return res
+
+
 def shade_target(albedo, light, mask, cap: StyleCapsule):
     """Construye el objetivo a pintar: albedo + luz según las reglas de valores del estilo (continuo, bandas o plano)."""
     tone = cap.tone
@@ -127,8 +179,9 @@ def _ground_shadow(shape, mask, strength=0.18):
 
 # ------------------------------------------------------------------------------------------ pipeline
 def stylize(scene: sdf.Scene, cap: StyleCapsule, *, size=512, bg=None, palette_strength=None, palette_transfer=0.6,
-            outline=None, seed=0, progress=None, shadow=True, painted_bg=None, time_budget=None) -> Stylized:
-    """Pinta `scene` con el estilo `cap`. bg: None = papel del estilo; tupla/arreglo RGB; o un objetivo ya pintable."""
+            outline=None, seed=0, progress=None, shadow=True, painted_bg=None, time_budget=None, broken=None, broken_bg=None) -> Stylized:
+    """Pinta `scene` con el estilo `cap`. bg: None = papel del estilo; tupla/arreglo RGB; o un objetivo ya pintable.
+    broken / broken_bg: cuánto color roto (0–0,6) en el sujeto y en el fondo por pintar; None = según qué tan trabajada es la superficie del estilo (`texture_richness`)."""
     t0 = time.time()
     lv = light_vector(cap.tone.get("light_azimuth_deg", 135.0))
     base = sdf.render_scene(scene, size, light=lv)
@@ -138,6 +191,13 @@ def stylize(scene: sdf.Scene, cap: StyleCapsule, *, size=512, bg=None, palette_s
     albedo = map_palette(base["albedo"], mask, cap, palette_strength, palette_transfer)
     shaded = shade_target(albedo, base["light"], mask, cap)
     h, w = mask.shape
+    rich = texture_richness(cap)
+    amount = float(np.clip(0.18 * rich if broken is None else broken, 0.0, 0.6))
+    amount_bg = float(np.clip(0.35 * rich if broken_bg is None else broken_bg, 0.0, 0.6))
+    dna = cap.dna()
+    mid = max(2.0, 0.8 * math.sqrt(dna.radius_max * dna.radius_min) * min(h, w))                           # tamaño de la mancha ≈ el de las pinceladas medias
+    if amount > 0:
+        shaded = broken_color(shaded, cap, amount=amount, scale=mid * 0.6, seed=seed, mask=mask)
     paper = np.asarray(color.hex_to_rgb(cap.paper), np.float32)
     if bg is None:
         bgimg = np.broadcast_to(paper, (h, w, 3)).copy()
@@ -148,15 +208,19 @@ def stylize(scene: sdf.Scene, cap: StyleCapsule, *, size=512, bg=None, palette_s
     if shadow:
         sh = _ground_shadow((h, w), mask)
         bgimg = bgimg * (1 - sh[..., None]) + (bgimg * 0.55) * sh[..., None]
-    dna = cap.dna()
     dna.seed = seed
     canvas = B.Canvas(w, h, tuple(float(x) for x in bgimg.mean((0, 1))), seed=seed)
     strokes = []
     rep = {"mode": cap.mode}
     # fondo: llano o pintado con pocas capas gruesas
     do_bg = (cap.mode in ("painterly", "smooth") if painted_bg is None else painted_bg)
+    if do_bg and amount_bg > 0 and isinstance(bg, np.ndarray) and bg.ndim == 3:     # solo si el fondo todavía es un objetivo por pintar (no uno ya pintado)
+        bgimg = broken_color(bgimg, cap, amount=amount_bg, scale=mid * 0.6, seed=seed + 101)
+        canvas = B.Canvas(w, h, tuple(float(x) for x in bgimg.mean((0, 1))), seed=seed)
     if do_bg:
-        dbg = painter.PainterDNA.from_dict({**dna.to_dict(), "n_layers": 2, "radius_min": dna.radius_max * 0.5, "underpaint_brush": None, "threshold": 2.0, "threshold_fine": 1.0})
+        fine = rich > 0.3 and isinstance(bg, np.ndarray)         # fondo de un estilo trabajado: tres capas y pinceladas más chicas, para que el color roto se vea
+        dbg = painter.PainterDNA.from_dict({**dna.to_dict(), "n_layers": 3 if fine else 2, "radius_min": dna.radius_max * (0.3 if fine else 0.5), "underpaint_brush": None,
+                                            "threshold": 2.0, "threshold_fine": 1.0})
         pbg = painter.paint_image(bgimg, dbg, canvas=canvas, time_budget=time_budget)
         strokes += pbg.strokes
         rep["bg_strokes"] = len(pbg.strokes)

@@ -61,6 +61,84 @@ def test_palette_recovers_three_colors():
     assert abs(sum(p["weight"] for p in pal) - 1.0) < 1e-4 and len(got) == 3
 
 
+_BANDS = [(0.42, 0.47, 0.36), (0.47, 0.50, 0.34), (0.55, 0.50, 0.38), (0.50, 0.45, 0.33), (0.38, 0.43, 0.40), (0.60, 0.56, 0.45), (0.33, 0.38, 0.30), (0.52, 0.54, 0.42)]
+_RED, _VIOLET = (0.80, 0.18, 0.14), (0.55, 0.30, 0.72)
+
+
+def _muted_field(noise=0.012, seed=0):
+    """Un cuadro apagado: 8 franjas de verdes y ocres (≈ 12 % cada una, ΔE > 3 entre sí) con dos manchas chicas pero vivas: una roja (2 %) y una violeta (2 %).
+    Con 8 franjas y una paleta de 6 colores, el presupuesto del agrupamiento por área se gasta entero en el fondo: así pasa en un cuadro real."""
+    r = rng(seed, "acc")
+    img = np.zeros((200, 200, 3), np.float32)
+    for i, c in enumerate(_BANDS):
+        img[i * 25:(i + 1) * 25] = c
+    img[20:40, 20:40] = _RED                         # 400 px
+    img[60:80, 120:140] = _RED                       # 400 px → la roja ocupa 2 %
+    img[150:170, 100:140] = _VIOLET                  # 800 px → la violeta ocupa 2 %
+    img += r.normal(0, noise, img.shape).astype(np.float32)
+    return np.clip(img, 0, 1)
+
+
+def _near(pal, rgb):
+    c = color.rgb_to_oklab(np.array(rgb, np.float32))
+    return min(float(color.delta_e(np.array(p["oklab"]), c)) for p in pal)
+
+
+def test_palette_accents_keep_small_vivid_colors_that_area_clustering_loses():
+    img = _muted_field()
+    plain = palette.extract(img, k=6)
+    rich = palette.extract(img, k=6, accents=3)
+    assert _near(rich, _RED) < 4.0 and _near(rich, _VIOLET) < 4.0, "los dos acentos tienen que estar en la paleta"
+    assert _near(plain, _RED) > 8.0 and _near(plain, _VIOLET) > 8.0, "control: sin acentos el agrupamiento por área los pierde (si no, esta prueba no prueba nada)"
+    acc = [p for p in rich if p.get("accent")]
+    assert len(acc) == 2 and all(p["weight"] < 0.05 and p["C"] > 0.08 for p in acc)
+    assert abs(sum(p["weight"] for p in rich) - 1.0) < 1e-4, "los pesos siguen sumando 1"
+    assert abs(sum(p["weight"] for p in acc) - 0.04) < 0.012, "el peso de los acentos es lo que ocupan de verdad (≈ 2 % + 2 %)"
+    assert palette.roles(rich)["accent"] in {p["hex"] for p in acc}
+    assert palette.roles(rich)["light"] == palette.roles(plain)["light"] and palette.roles(rich)["dominant"] == palette.roles(plain)["dominant"], "un acento no cambia el papel ni la sombra"
+    assert palette.roles(rich)["shadow"] == palette.roles(plain)["shadow"]
+    assert not any(p.get("accent") for p in plain), "por omisión (accents=0) no hay acentos: la descripción de sujetos y entornos no cambia"
+
+
+def test_palette_accents_do_not_invent_colors_where_there_are_none():
+    flat = np.clip(np.array(_BANDS[0], np.float32) + rng(1, "n").normal(0, 0.012, (200, 200, 3)).astype(np.float32), 0, 1)
+    assert not any(p.get("accent") for p in palette.extract(flat, k=6, accents=3)), "una imagen sin acentos no los inventa"
+    gradient = np.dstack([np.tile(np.linspace(0.2, 0.9, 200, dtype=np.float32), (200, 1))] * 3)
+    assert not any(p.get("accent") for p in palette.extract(gradient, k=6, accents=3)), "un degradé gris no tiene acentos"
+    bands_only = _muted_field(0.012)
+    bands_only[:] = 0
+    for i, c in enumerate(_BANDS):
+        bands_only[i * 25:(i + 1) * 25] = c
+    assert not any(p.get("accent") for p in palette.extract(np.clip(bands_only + rng(2, "n").normal(0, 0.012, bands_only.shape).astype(np.float32), 0, 1), k=6, accents=3)), "8 franjas apagadas sin manchas vivas: nada que rescatar"
+
+
+def test_palette_accents_survive_strong_noise_without_vivid_phantoms():
+    acc = [p for p in palette.extract(_muted_field(0.05), k=6, accents=4) if p.get("accent")]
+    vivid = [p for p in acc if p["accent"] == "vivid"]
+    assert len(vivid) == 2, "con ruido fuerte los dos acentos vivos reales se siguen encontrando"
+    assert all(min(_near([p], _RED), _near([p], _VIOLET)) < 7.0 for p in vivid), "y no aparece ningún color vivo inventado por el ruido"
+    assert all(p["weight"] < 0.03 and p["C"] < 0.05 for p in acc if p["accent"] == "value"), "lo único que el ruido puede colar es una mota apagada y de poco peso"
+    assert all(p["weight"] >= 0.003 for p in acc)
+
+
+def test_value_accents_catch_the_light_and_dark_notes_the_area_palette_misses():
+    """Un cuadro de tonos medios con un cielo claro (6 %) y un hueco muy oscuro (4 %): ninguno de los dos entra en una paleta de 6 por área."""
+    img = np.zeros((200, 200, 3), np.float32)
+    for i, c in enumerate(_BANDS):
+        img[i * 25:(i + 1) * 25] = c
+    img[0:12] = (0.82, 0.90, 0.88)                          # cielo: 6 % de la imagen
+    img[188:196, 0:100] = (0.06, 0.07, 0.07)                # hueco oscuro: 4 % (8×100 px de 40000)
+    img = np.clip(img + rng(3, "n").normal(0, 0.012, img.shape).astype(np.float32), 0, 1)
+    plain, rich = palette.extract(img, k=6), palette.extract(img, k=6, accents=4)
+    sky, dark = color.rgb_to_oklab(np.array((0.82, 0.90, 0.88), np.float32)), color.rgb_to_oklab(np.array((0.06, 0.07, 0.07), np.float32))
+    assert min(float(color.delta_e(np.array(p["oklab"]), sky)) for p in plain) > 8 and min(float(color.delta_e(np.array(p["oklab"]), dark)) for p in plain) > 8, "control: sin acentos no están"
+    got = [p for p in rich if p.get("accent") == "value"]
+    assert any(float(color.delta_e(np.array(p["oklab"]), sky)) < 5 for p in got) and any(float(color.delta_e(np.array(p["oklab"]), dark)) < 5 for p in got)
+    assert max(p["L"] for p in got) > max(p["L"] for p in rich if not p.get("accent")) + 0.08 and min(p["L"] for p in got) < min(p["L"] for p in rich if not p.get("accent")) - 0.08
+    assert palette.describe(rich)["value_contrast"] > palette.describe(plain)["value_contrast"] + 0.2, "el rango de valores del resumen ahora es el real"
+    assert palette.roles(rich)["light"] == palette.roles(plain)["light"], "pero el «papel» sigue saliendo de los colores de fondo"
+
+
 # ------------------------------------------------------------------ segmentación
 def test_main_object_on_plain_background():
     img = np.ones((200, 200, 3), np.float32) * 0.93

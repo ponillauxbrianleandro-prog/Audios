@@ -43,7 +43,7 @@ def describe(src, *, max_side=512, k_colors=8, use_grabcut=True):
                     "background_uniformity": seg["bg_uniformity"], "kind": seg["kind"]},
     }
     out["silhouette"] = {**shape.features(m_for), "kind": "measured_on_estimated_mask"} if found else {"empty": True}
-    pal_all = palette.extract(small, k=k_colors)
+    pal_all = palette.extract(small, k=k_colors, accents=4)
     out["palette"] = {"colors": pal_all, "summary": palette.describe(pal_all), "roles": palette.roles(pal_all), "kind": "measured"}
     if found:
         pal_sub = palette.extract(small, k=k_colors, mask=mask)

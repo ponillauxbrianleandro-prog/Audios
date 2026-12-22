@@ -3,6 +3,8 @@
 Una prueba que no puede fallar no prueba nada. Acá se rompe A PROPÓSITO una protección por vez (en una COPIA temporal del código: el árbol de trabajo no se toca)
 y se corre la prueba que la cuida. Si la prueba falla → la mutación fue «detectada». Si pasa → «SOBREVIVIÓ»: esa garantía no estaba realmente protegida.
 «ROTA» = la mutación hizo fallar la ejecución por otra razón (sintaxis, colección), y NO cuenta como detectada.
+«NO CONCLUYENTE» = la prueba que falló con la mutación TAMBIÉN falla sin ella (inestable o sensible a la carga): no cuenta como detectada. Cada detección se
+confirma volviendo a correr esa misma prueba sobre el código sin mutar.
 
 Uso:   python tools/mutation_check.py [nombre …] [--out resultado.json] [--list]
 Salida: una línea por mutación y «RESUMEN n / total». Código de salida 0 solo si todas (menos las equivalentes declaradas) fueron detectadas."""
@@ -22,6 +24,8 @@ APP, WS, OPS, JOBS = ("kernel_ai/server/" + n for n in ("app.py", "workspace.py"
 CLI, SVC, MCP = "kernel_ai/cli.py", "kernel_ai/service.py", "kernel_ai/mcp/server.py"
 T_SRV, T_CLI, T_MCP = "tests/test_server.py", "tests/test_cli.py", "tests/test_mcp.py"
 UI, T_UI = "kernel_ai/ui/", "tests/test_ui_static.py"
+PAL, CAP, NPR = "kernel_ai/vision/palette.py", "kernel_ai/artistic/capsule.py", "kernel_ai/artistic/npr.py"
+T_VIS, T_ART = "tests/test_vision.py", "tests/test_artistic.py"
 
 # (nombre, archivo, texto original, texto mutado, prueba que la cuida, nota)  — nota «equivalente» = no cambia el comportamiento observable
 M = [
@@ -45,7 +49,7 @@ M = [
     ("borrar-de-verdad", WS, "shutil.move(str(f), str(dst / f\"{cid}-{time.strftime('%Y%m%d-%H%M%S')}.json\"))", "f.unlink()", T_SRV, ""),
     ("interrumpidos", JOBS, "'interrupted'", "'failed'", T_SRV, ""),
     # ── cola de trabajos compartida entre procesos
-    ("jobs-sin-latido", JOBS, "                    for jid in list(self._running):\n                        self._db.execute(\"UPDATE jobs SET heartbeat=? WHERE id=? AND status='running'\", (now, jid))\n", "                    pass\n", T_SRV, ""),
+    ("jobs-sin-latido", JOBS, "for jid in list(self._running):", "for jid in []:", T_SRV, ""),
     ("jobs-nunca-interrumpe", JOBS, "\"WHERE status='running' AND (heartbeat IS NULL OR heartbeat < ?)\"", "\"WHERE status='running' AND 0 AND (heartbeat IS NULL OR heartbeat < ?)\"", T_SRV, ""),
     ("jobs-interrumpe-lo-que-late", JOBS, "\"WHERE status='running' AND (heartbeat IS NULL OR heartbeat < ?)\"", "\"WHERE status='running' AND (heartbeat IS NULL OR heartbeat < ? OR 1)\"", T_SRV, ""),
     # ── datos de la persona: copias, restauración, actualización
@@ -86,6 +90,17 @@ M = [
     ("ui-contraste-claro", UI + "css/app.css", "--muted: #5f594e;", "--muted: #9a9486;", T_UI, ""),
     ("ui-contraste-oscuro", UI + "css/app.css", "--muted: #a8a698;", "--muted: #555248;", T_UI, ""),
     ("ui-tema-auto-distinto", UI + "css/app.css", "--line: #3a3c47;", "--line: #3a3c48;", T_UI, ""),
+    # ── núcleo artístico: acentos de paleta y color roto
+    ("acentos-sin-piso-de-ruido", PAL, "far = d > max(min_de, 2.0 * float(np.percentile(d, 75)))", "far = d > min_de", T_VIS, ""),
+    ("acentos-sin-valor", PAL, "extreme = far & ~vivid & ((lab[:, 0] > hi + value_gap) | (lab[:, 0] < lo - value_gap))", "extreme = far & ~vivid & False", T_VIS, ""),
+    ("acentos-definen-el-papel", PAL, 'base = [p for p in pal if not p.get("accent")] or pal', "base = pal", T_VIS, ""),
+    ("capsula-pixel-con-acentos", CAP, 'if mode == "pixel" and c.get("accent"):', "if False:", T_ART, ""),
+    ("papel-desde-un-acento", CAP, 'if p["L"] > 0.85 and not p.get("accent")]', 'if p["L"] > 0.85]', T_ART, ""),
+    ("mezcla-con-acento-de-peso-cero", CAP, 'if c.get("accent") and c["weight"] > 0)', 'if c.get("accent"))', T_ART, ""),
+    ("color-roto-sin-tope", NPR, "dev *= np.minimum(1.0, (24.0 * amount) / np.maximum(n_de, 1e-6))", "dev *= 1.0", T_ART, ""),
+    ("color-roto-ignora-la-mascara", NPR, "res = np.where(m, res, img)", "res = res", T_ART, ""),
+    ("color-roto-dos-veces", NPR, "if do_bg and amount_bg > 0 and isinstance(bg, np.ndarray)", "if amount_bg > 0 and isinstance(bg, np.ndarray)", T_ART, ""),
+    ("riqueza-ignora-el-modo", NPR, 'if cap.mode not in ("painterly", "smooth"):', "if False:", T_ART, ""),
 ]
 
 
@@ -125,7 +140,10 @@ def main(argv=None) -> int:
                 r = subprocess.run([a.python, "-m", "pytest", "-q", "-x", test, "-m", "not slow", "-p", "no:cacheprovider"], cwd=root, capture_output=True, text=True, timeout=1200)
                 failed = [l for l in r.stdout.splitlines() if l.startswith("FAILED")][:1]
                 if r.returncode != 0 and failed:
-                    estado = "detectada"
+                    path.write_text(src, encoding="utf-8")                    # control: la MISMA prueba sobre el código sin mutar tiene que pasar
+                    test_id = failed[0].removeprefix("FAILED ").split(" - ")[0]       # el id puede llevar espacios dentro de [..] (pruebas parametrizadas): no cortar en el primer espacio
+                    ctrl = subprocess.run([a.python, "-m", "pytest", "-q", "-x", test_id, "-p", "no:cacheprovider"], cwd=root, capture_output=True, text=True, timeout=1200)
+                    estado = "detectada" if ctrl.returncode == 0 else "NO CONCLUYENTE (esa prueba falla también sin la mutación)"
                 elif r.returncode != 0:
                     estado = "ROTA (falló por otra razón, no por una prueba)"
                 else:

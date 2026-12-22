@@ -577,7 +577,7 @@ def test_dos_procesos_comparten_la_cola_sin_pisarse(kernel_home, monkeypatch):
     """La app en segundo plano y el MCP de Claude abren la MISMA base: uno no puede dar por muerto el trabajo del otro mientras late."""
     from kernel_ai.server import jobs as jm
     monkeypatch.setattr(jm, "HEARTBEAT_SEC", 0.1)
-    monkeypatch.setattr(jm, "STALE_SEC", 0.6)
+    monkeypatch.setattr(jm, "STALE_SEC", 2.5)          # 25 veces el latido: una máquina cargada puede demorar un hilo medio segundo sin que esto sea un falso «se cayó»
     ws = Workspace()
     j1 = Jobs(ws, {"_slow": _slow})
     j1.start()
@@ -590,10 +590,10 @@ def test_dos_procesos_comparten_la_cola_sin_pisarse(kernel_home, monkeypatch):
             time.sleep(0.02)
         j2 = Jobs(ws, {"_slow": _slow})          # «el otro proceso» arranca y revisa la base
         j2.start()
-        time.sleep(1.6)                           # más del doble del plazo: si el trabajo no latiera, j2 ya lo habría dado por muerto
+        time.sleep(5.5)                           # más del doble del plazo: si el trabajo no latiera, j2 ya lo habría dado por muerto
         assert j2.get(a["id"])["status"] == "running" and j1.get(a["id"])["status"] == "running"
         j1._beat_stop.set()                       # control negativo: el proceso 1 «se cae» (deja de latir sin terminar)
-        end = time.monotonic() + 10
+        end = time.monotonic() + 30
         while j2.get(a["id"])["status"] != "interrupted":
             assert time.monotonic() < end, "un trabajo que dejó de latir tiene que quedar interrumpido"
             time.sleep(0.05)

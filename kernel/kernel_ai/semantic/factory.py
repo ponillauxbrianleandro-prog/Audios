@@ -67,8 +67,30 @@ def build_scene(spec: AssetSpec, seed=0) -> sdf.Scene:
     return world.prop({"kind": k}, pal, seed)
 
 
+# Elementos de paisaje que se reparten en varias copias (cantidad, escala mín–máx, desplazamiento vertical mín–máx: más abajo = más cerca). El resto (casa, cofre…) aparece una vez.
+SCATTER = {"tree": (3, 0.38, 0.62, 0.06, 0.16), "pine": (3, 0.36, 0.6, 0.06, 0.16), "bush": (3, 0.22, 0.34, 0.14, 0.24), "rock": (3, 0.16, 0.3, 0.16, 0.26),
+           "flower": (8, 0.2, 0.32, 0.14, 0.26), "cloud": (2, 0.3, 0.5, -0.2, -0.05)}
+
+
+def _scatter_props(kinds, r):
+    """-> [(tipo, escala, dx, dy)] ordenado de lejos a cerca. Cada tipo se reparte en franjas parejas de ancho con una sacudida (nunca todos en el mismo lugar), y las copias
+    de un mismo tipo varían de tamaño; los tipos sin entrada en SCATTER van una sola vez, repartidos como siempre."""
+    uniq = list(dict.fromkeys(kinds))[:6]
+    out = []
+    for i, k in enumerate(uniq):
+        n, s0, s1, d0, d1 = SCATTER.get(k, (1, 0.35, 0.6, 0.1, 0.22))
+        for j in range(n):
+            if n == 1:
+                dx = -0.34 + 0.68 * (i + 0.5) / max(1, len(uniq)) + r.uniform(-0.04, 0.04)
+            else:
+                dx = -0.4 + 0.8 * (j + r.uniform(0.15, 0.85)) / n
+            out.append((k, float(r.uniform(s0, s1)), float(dx), float(r.uniform(d0, d1))))
+    return sorted(out, key=lambda t: t[3])
+
+
 def build_env(env: EnvSpec, size=512, seed=0):
-    """-> (Scene del suelo y props, fondo RGB del cielo). El suelo y los props quedan en 2D, listos para pintarse con cualquier estilo."""
+    """-> (Scene del suelo y props, fondo RGB del cielo). El suelo y los props quedan en 2D, listos para pintarse con cualquier estilo.
+    Árboles, flores, arbustos, rocas y nubes salen en varias copias (un «prado con flores» no es una sola flor gigante)."""
     top, bottom, ground_c, props = BIOME_LOOK.get(env.biome or "", BIOME_LOOK[""])
     top, bottom = env.colors.get("sky", top), env.colors.get("sky", bottom) if env.colors.get("sky") else bottom
     ground_c = env.colors.get("ground", ground_c)
@@ -78,9 +100,8 @@ def build_env(env: EnvSpec, size=512, seed=0):
     objs = list(env.props) or props
     r = np.random.default_rng(seed)
     parts = [sc]
-    for i, k in enumerate(objs[:6]):
-        parts.append(sdf.place(world.prop({"kind": k}, {"leaf": pal["leaf"], "leaf_dark": pal["leaf_dark"]}, seed + i), s=float(r.uniform(0.35, 0.6)),
-                               dx=float(-0.34 + 0.68 * (i + 0.5) / max(1, len(objs[:6])) + r.uniform(-0.04, 0.04)), dy=float(r.uniform(0.1, 0.22))))
+    for i, (k, s, dx, dy) in enumerate(_scatter_props(objs, r)):
+        parts.append(sdf.place(world.prop({"kind": k}, {"leaf": pal["leaf"], "leaf_dark": pal["leaf_dark"]}, seed + i), s=s, dx=dx, dy=dy))
     scene = sdf.merge(*parts)
     return scene, world.sky(size, size, t(top), t(bottom))
 
