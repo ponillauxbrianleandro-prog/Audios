@@ -13,14 +13,16 @@ import numpy as np
 from . import audioqa, env
 
 _MODEL = None
-DOWNLOAD_ROOT = env.HOME / "models" / "hf" / "whisper"
+MODEL_DIR = env.HOME / "models" / "whisper-small"     # lo deja el paso `whisper` de bootstrap.sh: curl + SHA-256 de una revisión fija; este código nunca baja nada
 
 
-def _model(size: str = "small"):
+def _model():
     global _MODEL
     if _MODEL is None:
+        if not (MODEL_DIR / "model.bin").is_file():
+            raise RuntimeError(f"falta el modelo de reconocimiento de voz en {MODEL_DIR}: corré `engine ensure` (paso whisper de bootstrap.sh)")
         from faster_whisper import WhisperModel
-        _MODEL = WhisperModel(size, device="cpu", compute_type="int8", download_root=str(DOWNLOAD_ROOT))
+        _MODEL = WhisperModel(str(MODEL_DIR), device="cpu", compute_type="int8")
     return _MODEL
 
 

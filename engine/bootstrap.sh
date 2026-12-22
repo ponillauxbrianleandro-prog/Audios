@@ -224,15 +224,29 @@ EOF
 }
 
 step_whisper() {
+  # El modelo de reconocimiento de voz se baja con curl, a una REVISIÓN FIJA del repo y verificando el SHA-256 de cada archivo (versions.lock.json), sin huggingface_hub:
+  # (1) en la fase del script de instalación de la nube Python no resolvía nombres (httpx «Name or service not known») aunque curl, git, uv y npm sí; (2) huggingface_hub usa el
+  # protocolo Xet (cas-server.xethub.hf.co), un host que un entorno de red restringida rechaza; (3) así el modelo queda fijado por hash, no por «lo último de main».
+  # Por HTTPS normal solo toca huggingface.co y us.aws.cdn.hf.co.
   [[ -x "$PREFIX/venv/bin/python" ]] || { die "falta el venv (paso venv)"; return 1; }
-  # HF_HUB_DISABLE_XET=1: sin él, huggingface_hub usa el protocolo Xet y habla con cas-server.xethub.hf.co, un host que un entorno de red restringida
-  # (el de la nube, con lista de hosts permitidos) rechaza con 403. Con la variable baja por HTTPS normal: huggingface.co → us.aws.cdn.hf.co.
-  HF_HUB_DISABLE_XET=1 HF_HOME="$PREFIX/models/hf" "$PREFIX/venv/bin/python" -I - "$PREFIX/models/hf/whisper" "$(jget whisper.model)" >>"$LOG" 2>&1 <<'PY' \
-    || die "no se pudo bajar el modelo de reconocimiento de voz (si la red es restringida, hacen falta huggingface.co y us.aws.cdn.hf.co)"
+  local repo rev dst f sha
+  repo="$(jget whisper.repo)"; rev="$(jget whisper.revision)"; dst="$PREFIX/$(jget whisper.dir)"
+  mkdir -p "$dst"
+  while read -r f sha; do
+    fetch "https://huggingface.co/$repo/resolve/$rev/$f" "$dst/$f" "$sha" \
+      || { die "no se pudo bajar $f del modelo de reconocimiento de voz (si la red es restringida, hacen falta huggingface.co y us.aws.cdn.hf.co)"; return 1; }
+  done < <(python3 - "$LOCK" <<'PY'
+import json, sys
+for name, sha in json.load(open(sys.argv[1]))["whisper"]["files"].items():
+    print(name, sha)
+PY
+)
+  # carga de prueba sin red: si los archivos están bien, el modelo abre
+  HF_HUB_OFFLINE=1 "$PREFIX/venv/bin/python" -I - "$dst" >>"$LOG" 2>&1 <<'PY' || { die "el modelo de reconocimiento de voz bajó pero no abre"; return 1; }
 import sys
 from faster_whisper import WhisperModel
-WhisperModel(sys.argv[2], device="cpu", compute_type="int8", download_root=sys.argv[1])
-print("modelo", sys.argv[2], "listo")
+WhisperModel(sys.argv[1], device="cpu", compute_type="int8")
+print("modelo de reconocimiento de voz listo")
 PY
 }
 
