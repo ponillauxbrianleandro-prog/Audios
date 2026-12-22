@@ -4,6 +4,7 @@ import copy
 import hashlib
 import json
 import math
+import os
 import re
 import shutil
 
@@ -178,6 +179,60 @@ def test_el_oraculo_de_pruebas_incluye_bordes_y_un_punto_fuera_del_mapa():
     assert any(abs(p["x"]) > half or abs(p["z"]) > half for p in g["height_at"]), "falta un punto fuera del mapa (la altura se recorta al borde)"
 
 
+# ───────────────────────────────────────────────────────────── calibración de color: lógica (rápida)
+def _probe(pal, terrain_lit, terrain_sh, toon_lit, toon_sh):
+    return {"palette": pal, "terrain": {"lit": terrain_lit, "shadow": terrain_sh}, "toon": {"lit": toon_lit, "shadow": toon_sh}}
+
+
+def test_la_plantilla_comun_no_nombra_lo_que_solo_existe_en_un_modo():
+    """Los scripts comunes (`godot_game/scripts/*.gd`) se compilan en los proyectos 2D y en los 3D. Si uno nombra una `class_name` de un solo modo, o hace
+    `preload` de un archivo de `p2d/` o `p3d/`, GDScript no lo puede compilar en el otro modo (lo detectó la prueba 2D con el motor: `Terrain3D` en las pruebas unitarias).
+    Lo de cada modo se alcanza con `load()` en tiempo de ejecución."""
+    import re
+    from pathlib import Path
+    base = Path(godot_project.__file__).parent / "templates"
+    clases = lambda d: {m.group(1) for f in d.rglob("*.gd") for m in re.finditer(r"^class_name\s+(\w+)", f.read_text(encoding="utf-8"), re.M)}
+    solo3d, solo2d = clases(base / "godot_game_3d"), clases(base / "godot_game" / "scripts" / "p2d")
+    assert {"Terrain3D", "Island"} <= solo3d, "la prueba tiene que ver las clases 3D (si no, no prueba nada)"
+    comunes = sorted((base / "godot_game" / "scripts").glob("*.gd"))
+    assert len(comunes) >= 8
+
+    def codigo(texto):                                   # sin comentarios ni cadenas, para no marcar las explicaciones
+        return "\n".join(re.sub(r'"(?:[^"\\]|\\.)*"', '""', l.split("#", 1)[0]) for l in texto.splitlines())
+
+    def malos(nombre, texto):
+        c = codigo(texto)
+        out = [n for n in sorted(solo3d | solo2d) if re.search(rf"\b{n}\b", c)]
+        if re.search(r'preload\(\s*"res://scripts/p[23]d/', texto):
+            out.append("preload de un archivo de un modo")
+        return out
+    for f in comunes:
+        assert not malos(f.name, f.read_text(encoding="utf-8")), f"{f.name}: {malos(f.name, f.read_text(encoding='utf-8'))}"
+    # control negativo: el chequeo ve justo la línea que ya nos falló una vez, y el preload de un modo
+    assert malos("x.gd", "var y := Terrain3D.height_at(c[0])") == ["Terrain3D"]
+    assert malos("x.gd", 'const L = preload("res://scripts/p3d/level.gd")') == ["preload de un archivo de un modo"]
+    assert malos("x.gd", '# Terrain3D solo en un comentario\nvar t := "Terrain3D"') == []
+
+
+def test_la_calibracion_acepta_lo_medido_con_el_motor_y_rechaza_los_errores_conocidos():
+    pal = [163.0, 165.0, 73.0]
+    k = lambda r: [round(c * r, 1) for c in pal]                      # color de paleta × razón de brillo (aproximado: sirve para la lógica de rangos)
+    ok = _probe(pal, k(0.98), k(0.73), k(1.12), k(0.72))
+    assert all(c["ok"] for c in godot_project.probe_checks(ok))
+    # doble conversión a lineal (el terreno sale a la mitad de brillo): tiene que fallar
+    mal = godot_project.probe_checks(_probe(pal, k(0.45), k(0.3), k(1.12), k(0.72)))
+    assert not next(c for c in mal if c["name"] == "terrain/lit")["ok"]
+    # sol sumado en lineal sin calibrar (se pasa de claro): falla
+    mal = godot_project.probe_checks(_probe(pal, k(0.98), k(0.73), k(1.7), k(0.72)))
+    assert not next(c for c in mal if c["name"] == "toon/lit")["ok"]
+    # sin diferencia entre sol y sombra (el sol no llega): falla
+    mal = godot_project.probe_checks(_probe(pal, k(0.8), k(0.8), k(1.12), k(0.72)))
+    assert not next(c for c in mal if c["name"] == "terrain/sol_vs_sombra")["ok"]
+    # falta una zona: falla, no se salta en silencio
+    faltan = godot_project.probe_checks({"palette": pal, "terrain": {"lit": k(1.0)}, "toon": {}})
+    assert any(not c["ok"] for c in faltan)
+
+
 # ───────────────────────────────────────────────────────────── proyecto completo (lento)
 @pytest.fixture(scope="module")
 def proyecto3d(tmp_path_factory):
@@ -192,7 +247,7 @@ def proyecto3d(tmp_path_factory):
 def test_proyecto_3d_esta_completo_y_sus_huellas_coinciden(proyecto3d):
     out, rep = proyecto3d
     for rel in ("project.godot", "export_presets.cfg", "icon.png", "README.md", "DESIGN.md", "kernel_game.json", "data/game.json", "data/strings.json", "data/art.json",
-                "tests/golden.json", "audio/music.wav", "scripts/game.gd", "scripts/p3d/level.gd", "scripts/p3d/terrain3d.gd", "scripts/p3d/bot.gd", "shaders/toon.gdshader",
+                "tests/golden.json", "audio/music.wav", "scripts/game.gd", "scripts/p3d/level.gd", "scripts/p3d/terrain3d.gd", "scripts/p3d/bot.gd", "scripts/p3d/probe.gd", "shaders/toon.gdshader",
                 "shaders/terrain.gdshader", "shaders/water.gdshader", "main.tscn"):
         assert (out / rel).is_file(), rel
     assert not (out / "scripts" / "p2d").exists(), "el proyecto 3D no arrastra el juego 2D"
@@ -238,7 +293,8 @@ def test_godot_importa_prueba_y_el_robot_gana_el_3d_con_la_fisica_real(proyecto3
     out, _ = proyecto3d
     rep = godot_project.verify(out, selftest=True, timeout=900)
     pasos = {k: v["status"] for k, v in rep["steps"].items()}
-    assert pasos == {"import": "pasó", "unittest": "pasó", "selftest": "pasó"}, rep
+    hay_pantalla = bool(os.environ.get("DISPLAY") or shutil.which("xvfb-run"))
+    assert pasos == {"import": "pasó", "unittest": "pasó", "selftest": "pasó", "probe": "pasó" if hay_pantalla else "omitido"}, rep
     st = rep["steps"]["selftest"]["report"]
     assert st["mode"] == "explore3d"
     assert st["summary"]["levels_won"] == st["summary"]["levels"] == 4
@@ -284,12 +340,13 @@ def test_las_pruebas_unitarias_3d_de_godot_pueden_fallar(proyecto3d, tmp_path, q
 @pytest.mark.slow
 @pytest.mark.skipif(not GODOT, reason="no hay Godot en esta máquina")
 def test_el_autotest_3d_falla_si_el_juego_se_rompe(proyecto3d, tmp_path):
-    """Control negativo del autotest: un personaje que casi no salta no alcanza los cristales ni los saltos de la ruta, y la prueba debe decirlo."""
+    """Control negativo del autotest: un personaje que casi no avanza no llega a la baliza antes de que se acabe el tiempo, y la prueba debe decirlo.
+    (Con el salto roto el juego sigue siendo ganable: los cristales son un extra opcional y la ruta no exige saltar; eso lo cubre el control `no_jump`.)"""
     out, _ = proyecto3d
-    copia = tmp_path / "sin_salto"
+    copia = tmp_path / "sin_avance"
     shutil.copytree(out, copia, ignore=shutil.ignore_patterns(".godot"))
     cfg = json.loads((copia / "data" / "game.json").read_text(encoding="utf-8"))
-    cfg["phys"]["jump_v"] = 1.0
+    cfg["phys"]["speed"] = 0.5
     (copia / "data" / "game.json").write_text(json.dumps(cfg), encoding="utf-8")
     _godot_run(copia, ["--import"], 600)
     r = _godot_run(copia, ["--fixed-fps", "60", "--", "--selftest", "--levels=1"], 580)
@@ -297,3 +354,38 @@ def test_el_autotest_3d_falla_si_el_juego_se_rompe(proyecto3d, tmp_path):
     assert m, r["out"][-400:]
     rep = json.loads(m.group(1))
     assert rep["ok"] is False and rep["summary"]["levels_won"] < rep["summary"]["levels"], rep["summary"]
+
+
+HAY_PANTALLA = bool(os.environ.get("DISPLAY") or shutil.which("xvfb-run"))
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not GODOT or not HAY_PANTALLA, reason="hace falta Godot y una pantalla (xvfb-run)")
+def test_el_color_en_pantalla_es_fiel_a_la_paleta_con_el_motor_real(proyecto3d):
+    out, _ = proyecto3d
+    r = godot_project.probe(out)
+    assert r["status"] == "pasó", r
+    rep = r["report"]
+    assert len(rep["palette"]) == 3 and all(0 <= c <= 255 for c in rep["palette"])
+    assert len(r["checks"]) == 6
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not GODOT or not HAY_PANTALLA, reason="hace falta Godot y una pantalla (xvfb-run)")
+@pytest.mark.parametrize("error,archivo,viejo,nuevo,que_falla", [
+    ("terreno con el color linealizado dos veces", "shaders/terrain.gdshader", "vcol = COLOR.rgb;", "vcol = to_lin(COLOR.rgb);", "terrain/lit"),
+    ("sol sin calibrar para la pasada aditiva", "shaders/toon.gdshader", "if (LIGHT_IS_DIRECTIONAL) {", "if (false) {", "toon/lit"),
+])
+def test_la_calibracion_de_color_falla_con_los_errores_que_ya_tuvimos(proyecto3d, tmp_path, error, archivo, viejo, nuevo, que_falla):
+    """Control negativo: se vuelve a introducir cada error de color que costó encontrar y la calibración tiene que detectarlo."""
+    out, _ = proyecto3d
+    copia = tmp_path / "roto"
+    shutil.copytree(out, copia, ignore=shutil.ignore_patterns(".godot"))
+    f = copia / archivo
+    txt = f.read_text(encoding="utf-8")
+    assert txt.count(viejo) == 1, f"el parche no aplica: {error}"
+    f.write_text(txt.replace(viejo, nuevo), encoding="utf-8")
+    _godot_run(copia, ["--import"], 600)
+    r = godot_project.probe(copia)
+    assert r["status"] == "falló", (error, r)
+    assert not next(c for c in r["checks"] if c["name"] == que_falla)["ok"], (error, r["checks"])

@@ -158,6 +158,6 @@ func record_result(level: int, score: int, stars: int) -> bool:
 
 func apply_settings() -> void:
 	var s: Dictionary = save["settings"]
-	if not (has_arg("selftest") or has_arg("shot") or has_arg("unittest")):
+	if not (has_arg("selftest") or has_arg("shot") or has_arg("unittest") or has_arg("probe")):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if s.get("fullscreen", false) else DisplayServer.WINDOW_MODE_WINDOWED)
 	settings_changed.emit()

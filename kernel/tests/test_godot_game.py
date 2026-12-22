@@ -265,3 +265,23 @@ def test_las_pruebas_unitarias_de_godot_pueden_fallar(proyecto, tmp_path):
     assert m, r["out"][-400:]
     rep = json.loads(m.group(1))
     assert rep["ok"] is False and rep["failed"], rep
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not GODOT, reason="no hay Godot en esta máquina")
+def test_un_script_que_no_compila_falla_en_segundos_en_vez_de_colgarse(proyecto, tmp_path):
+    """Control negativo: la plantilla común se compila en los proyectos 2D y 3D. Si un script no carga, la prueba tiene que fallar YA con un mensaje claro
+    (antes el proceso quedaba colgado hasta el tiempo límite de cinco minutos y el informe no decía por qué)."""
+    import shutil
+    out, _ = proyecto
+    copia = tmp_path / "no_compila"
+    shutil.copytree(out, copia, ignore=shutil.ignore_patterns(".godot"))
+    with open(copia / "scripts" / "unit_tests.gd", "a", encoding="utf-8") as f:
+        f.write("\n\nfunc _rompe() -> void:\n\tvar x := ClaseQueNoExiste.algo()\n")
+    env = godot_project._engine_env()
+    godot_project._run([GODOT, "--headless", "--path", str(copia), "--import"], copia, 600, env)
+    r = godot_project._run([GODOT, "--headless", "--path", str(copia), "--", "--unittest"], copia, 60, env)
+    assert not r["timeout"], "se colgó en vez de fallar"
+    assert r["rc"] == 3 and "KGAME_FATAL" in (r["out"] + r["err"]), (r["rc"], (r["out"] + r["err"])[-400:])
+    assert "KGAME_UNITTEST" not in r["out"]
+

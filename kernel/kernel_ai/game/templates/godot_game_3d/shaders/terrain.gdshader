@@ -4,6 +4,8 @@ render_mode cull_back, specular_disabled;
 // Terreno de la isla. Modo 3D: el color sale de los vértices (hierba, arena, roca, nieve de la paleta).
 // Modo híbrido (`use_tex`): se pinta con las texturas que Kernel pintó con la cápsula; el color del vértice solo aporta brillo y tinte de zona,
 // y su alfa dice cuánta roca hay (pendiente).
+// Color: ALBEDO/EMISSION van en sRGB en el renderizador de compatibilidad (ver toon.gdshader); los colores de vértice y las
+// texturas ya son sRGB, no se convierten.
 uniform bool use_tex = false;
 uniform sampler2D tex_grass : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D tex_rock : source_color, filter_linear_mipmap, repeat_enable;
@@ -18,15 +20,20 @@ uniform float band_shadow = 0.0;
 uniform float band_mid = 0.62;
 uniform float band_hi_edge = 0.95;
 uniform float band_hi = 1.0;
-uniform float shadow_lift = 0.2;
+uniform float sun_gain = 0.45;
+uniform float shadow_lift = 0.06;
 uniform vec3 lift_tint : source_color = vec3(0.62, 0.72, 1.0);
 
 varying vec3 vcol;
 varying float vmask;
 varying vec3 wpos;
 
-vec3 srgb_to_linear(vec3 c) {
-	return mix(pow((c + vec3(0.055)) / 1.055, vec3(2.4)), c / 12.92, vec3(lessThan(c, vec3(0.04045))));
+vec3 to_lin(vec3 c) {
+	return mix(pow((max(c, vec3(0.0)) + vec3(0.055)) / 1.055, vec3(2.4)), c / 12.92, vec3(lessThan(c, vec3(0.04045))));
+}
+
+vec3 to_srgb(vec3 c) {
+	return mix(vec3(1.055) * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - vec3(0.055), c * 12.92, vec3(lessThan(c, vec3(0.0031308))));
 }
 
 float hash12(vec2 p) {
@@ -43,7 +50,7 @@ float vnoise(vec2 p) {
 }
 
 void vertex() {
-	vcol = srgb_to_linear(COLOR.rgb);
+	vcol = COLOR.rgb;
 	vmask = COLOR.a;
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
@@ -68,7 +75,7 @@ void fragment() {
 	float foam = smoothstep(0.34, 0.0, abs(wpos.y - water_y - 0.12 - 0.1 * sin(TIME * 1.4 + wpos.x * 0.45 + wpos.z * 0.35)));
 	c = mix(c, foam_color, foam * 0.85);
 	ALBEDO = c;
-	EMISSION = c * lift_tint * shadow_lift;
+	EMISSION = to_srgb(to_lin(c) * to_lin(lift_tint) * shadow_lift);
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 }
@@ -79,5 +86,12 @@ void light() {
 	float b2 = smoothstep(band_hi_edge - band_soft, band_hi_edge + band_soft, t);
 	float v = mix(band_shadow, band_mid, b1);
 	v = mix(v, band_hi, b2);
-	DIFFUSE_LIGHT += LIGHT_COLOR * (v / PI);
+	if (LIGHT_IS_DIRECTIONAL) {
+		// El sol (con sombras) se dibuja en una pasada aparte que el renderizador de compatibilidad suma DESPUÉS de pasar a sRGB:
+		// lo que aporta es una fracción del color tal como se ve en pantalla. `pow(.., 2.2)` hace que la banda sume `sun_gain * v`
+		// veces el color de paleta (sombra = ambiente solo, banda media ≈ paleta, banda alta un poco más clara) sin importar el color.
+		DIFFUSE_LIGHT += pow(vec3(sun_gain * v), vec3(2.2)) * (LIGHT_COLOR / PI);
+	} else {
+		DIFFUSE_LIGHT += LIGHT_COLOR * (v / PI);        // luces puntuales (la baliza): pasada base, se suman en lineal
+	}
 }

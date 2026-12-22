@@ -5,6 +5,7 @@ extends Node
 ##                                            (3D: --aerial=METROS para una vista desde arriba)
 ##   --panel=pause|won|lost                    (con --shot) muestra ese panel de la interfaz
 ##   --autoplay [--level=N]                   el robot juega a la vista (para grabar con Movie Maker)
+##   --probe=RUTA.png                         (3D) calibración de color y luz: imprime KGAME_PROBE {json} con lo que sale en pantalla frente a la paleta
 ##   --unittest                               pruebas unitarias (KGAME_UNITTEST {json}); salida 0/1
 ##   --fresh   no lee el guardado real · --touch   fuerza los controles táctiles · --lang=es|en
 
@@ -18,18 +19,30 @@ var shot_after := 30
 var frames := 0
 
 
+func _start_tool(path: String) -> void:
+	## Herramientas de prueba (--unittest, --selftest, --probe). Si el script no compila se sale en el acto con un error claro: sin esto el proceso quedaba colgado hasta el tiempo límite.
+	var sc: GDScript = load(path)
+	if sc == null or not sc.can_instantiate():
+		printerr("KGAME_FATAL no compila: ", path)
+		get_tree().quit(3)
+		return
+	var node: Node = sc.new()
+	if "main" in node:
+		node.set("main", self)
+	add_child(node)
+
+
 func _ready() -> void:
 	if Game.has_arg("unittest"):
-		var ut: Node = load("res://scripts/unit_tests.gd").new()
-		ut.main = self
-		add_child(ut)
+		_start_tool("res://scripts/unit_tests.gd")
+		return
+	if Game.has_arg("probe") and str(Game.cfg.get("mode", "")) == "explore3d":
+		_start_tool("res://scripts/p3d/probe.gd")
 		return
 	touch = load("res://scripts/touch.gd").new()
 	add_child(touch)
 	if Game.has_arg("selftest"):
-		var st: Node = load("res://scripts/selftest.gd").new()
-		st.main = self
-		add_child(st)
+		_start_tool("res://scripts/selftest.gd")
 		return
 	if Game.has_arg("shot"):
 		shot_path = Game.arg("shot")

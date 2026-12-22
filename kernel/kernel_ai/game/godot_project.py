@@ -15,6 +15,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 import unicodedata
 from pathlib import Path
@@ -377,8 +378,9 @@ def _engine_env() -> dict:
     return env
 
 
-def verify(project_dir, *, progress=None, selftest: bool = True, exports: tuple[str, ...] = (), timeout: int = 1500, levels_arg: str | None = None) -> dict:
-    """Verifica el proyecto con Godot (si está): importa, pruebas unitarias, autoprueba del robot y, opcional, exportaciones. Cada paso dice si pasó, falló u se omitió y por qué."""
+def verify(project_dir, *, progress=None, selftest: bool = True, exports: tuple[str, ...] = (), timeout: int = 1500, levels_arg: str | None = None, probe_colors: bool = True) -> dict:
+    """Verifica el proyecto con Godot (si está): importa, pruebas unitarias, autoprueba del robot, calibración de color (3D) y, opcional, exportaciones.
+    Cada paso dice si pasó, falló u se omitió y por qué."""
     P = progress or (lambda m: None)
     pd = Path(project_dir)
     exe = godot.find()
@@ -405,11 +407,72 @@ def verify(project_dir, *, progress=None, selftest: bool = True, exports: tuple[
         st = json.loads(m.group(1)) if m else None
         rep["steps"]["selftest"] = {"status": "pasó" if r["rc"] == 0 and st and st.get("ok") else "falló", "seconds": r["seconds"], "report": st,
                                     "tail": "" if st else (r["out"] + r["err"])[-800:]}
+    if probe_colors and _project_mode(pd) == "explore3d":
+        P("Calibrando color y luz contra la paleta…")
+        rep["steps"]["probe"] = probe(pd, env=env)
     for plat in exports:
         P(f"Exportando {plat}…")
         rep["steps"][f"export_{plat}"] = export(pd, plat, env=env)
     rep["ok"] = all(s["status"] == "pasó" for s in rep["steps"].values() if s["status"] != "omitido")
     return rep
+
+
+def _project_mode(pd: Path) -> str:
+    try:
+        return str(json.loads((pd / "data" / "game.json").read_text(encoding="utf-8")).get("mode", ""))
+    except (OSError, ValueError):
+        return ""
+
+
+# Calibración de color y luz (solo 3D): razón entre el brillo (luma sRGB) que sale en pantalla y el de la paleta (hierba).
+# El renderizador de compatibilidad de Godot suma el sol con sombras en otra pasada y ya en sRGB, y espera ALBEDO en sRGB: si los sombreadores
+# vuelven a linealizar el color o cambian las energías de las luces, estas razones se salen de rango (ver docs en godot_game_3d/shaders).
+PROBE_BOUNDS = {"terrain": {"lit": (0.85, 1.2), "shadow": (0.55, 0.9)}, "toon": {"lit": (1.0, 1.35), "shadow": (0.55, 0.9)}}
+PROBE_MIN_SUN_GAIN = 1.15       # la zona soleada es al menos un 15 % más clara que la sombra
+
+
+def _luma(c) -> float:
+    return 0.2126 * float(c[0]) + 0.7152 * float(c[1]) + 0.0722 * float(c[2])
+
+
+def probe_checks(rep: dict) -> list[dict]:
+    """Aplica los límites a lo medido por `--probe` (KGAME_PROBE). Cada comprobación: nombre, razón medida, rango y si cumple."""
+    pal = _luma(rep["palette"])
+    checks = []
+    for kind, zones in PROBE_BOUNDS.items():
+        got = rep.get(kind) or {}
+        for zone, (lo, hi) in zones.items():
+            ratio = _luma(got[zone]) / pal if (zone in got and pal > 0) else None
+            checks.append({"name": f"{kind}/{zone}", "ratio": None if ratio is None else round(ratio, 3), "min": lo, "max": hi, "ok": ratio is not None and lo <= ratio <= hi})
+        if "lit" in got and "shadow" in got and _luma(got["shadow"]) > 0:
+            gain = _luma(got["lit"]) / _luma(got["shadow"])
+            checks.append({"name": f"{kind}/sol_vs_sombra", "ratio": round(gain, 3), "min": PROBE_MIN_SUN_GAIN, "max": None, "ok": gain >= PROBE_MIN_SUN_GAIN})
+    return checks
+
+
+def probe(project_dir, *, env=None, timeout: int = 180) -> dict:
+    """Corre `--probe` del proyecto 3D con el motor real y verifica que el color que sale en pantalla sea fiel a la paleta. Necesita pantalla: usa xvfb-run si no hay DISPLAY."""
+    pd = Path(project_dir)
+    exe = godot.find()
+    if not exe:
+        return {"status": "omitido", "why": "No hay Godot"}
+    if _project_mode(pd) != "explore3d":
+        return {"status": "omitido", "why": "La calibración de color es solo del modo 3D"}
+    xv = shutil.which("xvfb-run")
+    if not os.environ.get("DISPLAY") and not xv:
+        return {"status": "omitido", "why": "No hay pantalla (DISPLAY) ni xvfb-run: la calibración necesita dibujar de verdad"}
+    with tempfile.TemporaryDirectory() as td:
+        png = Path(td) / "probe.png"
+        base = [exe, "--path", str(pd), "--rendering-driver", "opengl3", "--resolution", "1280x720", "--fixed-fps", "60", "--", f"--probe={png}"]
+        cmd = base if os.environ.get("DISPLAY") else [xv, "-a", "-s", "-screen 0 1280x720x24", *base]
+        r = _run(cmd, pd, timeout, env or _engine_env())
+        m = re.search(r"KGAME_PROBE (\{.*\})", r["out"])
+        if not m:
+            return {"status": "falló", "seconds": r["seconds"], "why": "El proyecto no devolvió la calibración", "tail": (r["out"] + r["err"])[-600:]}
+        rep = json.loads(m.group(1))
+        checks = probe_checks(rep)
+        return {"status": "pasó" if all(c["ok"] for c in checks) else "falló", "seconds": r["seconds"], "report": rep, "checks": checks,
+                "tail": "" if all(c["ok"] for c in checks) else json.dumps([c for c in checks if not c["ok"]], ensure_ascii=False)}
 
 
 EXPORT_TARGETS = {"linux": ("Linux", "linux/{slug}.x86_64"), "windows": ("Windows", "windows/{slug}.exe"), "macos": ("macOS", "macos/{slug}.zip"), "web": ("Web", "web/index.html"),
@@ -433,3 +496,20 @@ def export(project_dir, platform: str, *, env=None, timeout: int = 900) -> dict:
     ok = r["rc"] == 0 and out.exists() and out.stat().st_size > 0
     return {"status": "pasó" if ok else "falló", "seconds": r["seconds"], "output": out.relative_to(pd).as_posix(), "bytes": sum(p.stat().st_size for p in files),
             "files": [p.name for p in files][:8], "tail": "" if ok else (r["out"] + r["err"])[-700:]}
+
+
+def selftest_build(project_dir, platform: str = "linux", *, levels: str = "1", timeout: int = 600, env=None) -> dict:
+    """Corre el ejecutable YA EXPORTADO (no el editor) con el robot: prueba que el paquete lleva todo lo que el juego necesita (datos, arte, sonido, sombreadores)
+    y que arranca sin el proyecto abierto. Solo se puede hacer con el formato que esta máquina sabe ejecutar (Linux); los demás no se prueban y se dice."""
+    pd = Path(project_dir)
+    if platform != "linux":
+        return {"status": "omitido", "why": f"Esta máquina no puede ejecutar el formato {platform}: se exportó, pero no se probó."}
+    slug = json.loads((pd / "data" / "game.json").read_text(encoding="utf-8")).get("slug", "juego")
+    exe = pd / "build" / EXPORT_TARGETS["linux"][1].format(slug=slug)
+    if not exe.is_file():
+        return {"status": "falló", "why": f"No está el ejecutable exportado ({exe.relative_to(pd).as_posix()})."}
+    r = _run([str(exe), "--headless", "--fixed-fps", "60", "--", "--selftest", "--touch", f"--levels={levels}"], exe.parent, timeout, env or _engine_env())
+    m = re.search(r"KGAME_SELFTEST (\{.*\})", r["out"])
+    st = json.loads(m.group(1)) if m else None
+    ok = bool(r["rc"] == 0 and st and st.get("ok"))
+    return {"status": "pasó" if ok else "falló", "seconds": r["seconds"], "levels": levels, "summary": (st or {}).get("summary"), "tail": "" if st else (r["out"] + r["err"])[-600:]}

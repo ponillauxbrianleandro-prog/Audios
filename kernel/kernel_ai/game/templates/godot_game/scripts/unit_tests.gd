@@ -71,6 +71,7 @@ func _enemy_formula() -> void:
 func _formulas3d(gold: Dictionary) -> void:
 	## Las dos fórmulas que el generador y el juego tienen que compartir: la posición de las babosas y la altura del suelo (triángulos de la malla).
 	var lv: Node = load("res://scripts/p3d/level.gd").new()
+	var terrain = load("res://scripts/p3d/terrain3d.gd")        # por `load` (Variant), no por el nombre de clase: este archivo también se compila en los proyectos 2D, que no tienen Terrain3D
 	var worst := 0.0
 	var n := 0
 	for g in gold["enemy_pos3"]:
@@ -88,7 +89,7 @@ func _formulas3d(gold: Dictionary) -> void:
 			var d := Game.read_json("res://data/level_%d.json" % li)
 			cache[li] = [PackedFloat32Array(d["heights"]), int(d["res"]), float(d["cell"])]
 		var c: Array = cache[li]
-		var y := Terrain3D.height_at(c[0], c[1], c[2], float(g["x"]), float(g["z"]))
+		var y: float = terrain.height_at(c[0], c[1], c[2], float(g["x"]), float(g["z"]))
 		worst_h = maxf(worst_h, absf(y - float(g["y"])))
 		nh += 1
 	check("suelo_igual_que_kernel", nh > 0 and worst_h < 0.005, "%d puntos, error máximo %.5f m" % [nh, worst_h])

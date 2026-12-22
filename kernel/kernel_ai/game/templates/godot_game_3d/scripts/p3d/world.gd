@@ -50,7 +50,7 @@ static func environment(root: Node3D, tint: Color) -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = haze.lerp(Color.WHITE, 0.25) * tint
-	env.ambient_light_energy = 2.2
+	env.ambient_light_energy = 0.56
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.fog_enabled = true
 	env.fog_light_color = haze * tint
@@ -62,9 +62,9 @@ static func environment(root: Node3D, tint: Color) -> void:
 	root.add_child(we)
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-48.0, -36.0, 0.0)
+	sun.rotation_degrees = Vector3(-58.0, -36.0, 0.0)
 	sun.light_color = Color(1.0, 0.96, 0.88) * tint
-	sun.light_energy = 1.1
+	sun.light_energy = 1.0
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS        # el modo ortogonal de un solo mapa dejaba bordes aserrados y poca resolución cerca del personaje
 	sun.directional_shadow_max_distance = 56.0
