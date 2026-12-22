@@ -1,4 +1,4 @@
-"""Estado de la instalación del motor y «instalar al usarlo» para los pasos diferidos (cargo, whisper).
+"""Estado de la instalación del motor y «instalar al usarlo» para los pasos diferidos (cargo, whisper) y los de respaldo (roblox).
 
 Lo que `engine/bootstrap.sh` deja en $KERNEL_ENGINE_HOME:
   installed.json                         {lock_hash, finished, prefix, pending: [pasos diferidos o blandos sin hacer]}  → núcleo registrado
@@ -6,7 +6,8 @@ Lo que `engine/bootstrap.sh` deja en $KERNEL_ENGINE_HOME:
   bootstrap.lock                         flock mientras una instalación corre
 
 Por qué hay «pendientes»: el script de instalación de un entorno de la nube solo entra en el caché si termina en ≈5 min, así que el perfil por defecto de bootstrap.sh es el
-núcleo y lo demás (compilar rojo/lune/stylua/selene, el modelo de voz si la red de esa fase no llega) lo completa `engine ensure` ya dentro de la sesión. Quien necesita un
+núcleo y lo demás (el modelo de voz si la red de esa fase no llega; compilar rojo/lune/stylua/selene solo si no se pudieron extraer los que vienen ya compilados en la rama) lo completa
+`engine ensure` ya dentro de la sesión. Quien necesita un
 paso diferido llama a `ensure_step(paso)`: espera la instalación en curso o la hace en primer plano, con los mismos SHA-256 fijados.
 """
 from __future__ import annotations
@@ -26,7 +27,7 @@ BOOT = env.ENGINE / "bootstrap.sh"
 LOCK = env.ENGINE / "versions.lock.json"
 STATE = env.HOME / "installed.json"
 LOG = env.HOME / "logs" / "bootstrap.log"
-CARGO_TOOLS = ("rojo", "lune", "stylua", "selene")      # los instala el paso diferido `cargo`
+CARGO_TOOLS = ("rojo", "lune", "stylua", "selene")      # los deja el paso `roblox` (binarios de la rama, en el núcleo) o, de respaldo, el diferido `cargo` (los compila)
 
 
 class InstallError(RuntimeError):

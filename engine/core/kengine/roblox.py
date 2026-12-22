@@ -21,8 +21,14 @@ TEMPLATE = env.ENGINE / "project-templates" / "roblox"
 def _bin(name: str) -> str:
     p = env.which(name)
     if not p and name in install.CARGO_TOOLS:
-        install.ensure_step("cargo")          # paso diferido (compila rojo/lune/stylua/selene, ≈9 min): espera la instalación en curso o la hace ahora
+        try:
+            install.ensure_step("roblox")     # los binarios ya compilados que vienen en la rama (engine/vendor/roblox-tools): ≈1 s
+        except install.InstallError:
+            pass                              # otra plataforma, glibc vieja o archivo ausente: queda compilar
         p = env.which(name)
+        if not p:
+            install.ensure_step("cargo")      # respaldo, paso diferido (compila rojo/lune/stylua/selene, ≈9–17 min): espera la instalación en curso o la hace ahora
+            p = env.which(name)
     if not p:
         raise FileNotFoundError(f"{name} no está instalado (engine/bootstrap.sh --all)")
     return p

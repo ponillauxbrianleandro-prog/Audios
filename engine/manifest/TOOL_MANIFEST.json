@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "engine/bin/engine",
-  "updated_at": "2026-12-22T18:52:44Z",
+  "updated_at": "2026-12-22T21:39:36Z",
   "status_legend": [
     "rejected",
     "deferred",
@@ -345,21 +345,24 @@
       "decision": "adopt",
       "status": "verified",
       "version": "7.8.1",
-      "license": "MPL-2.0 (crates.io)",
-      "license_verified": false,
-      "notes": "Instalado con cargo (--locked). Probado: build binario y XML de la plantilla, error con $path inexistente. No sincroniza con Studio (no hay Studio en Linux).",
-      "checked_at": "2026-12-21T11:18:13Z",
-      "verified_by": "check rojo-lune (QA_REPORT.md)"
+      "license": "MPL-2.0",
+      "license_verified": true,
+      "notes": "Probado: build binario y XML de la plantilla, error con $path inexistente. No sincroniza con Studio (no hay Studio en Linux). Vienen YA COMPILADOS en la rama (engine/vendor/roblox-tools, cargo install --locked en Linux x86_64): el paso `roblox` de bootstrap.sh los instala en ≈1 s con SHA-256 verificado; si no se puede (otra plataforma, glibc < 2.39), compila con cargo.",
+      "checked_at": "2026-12-22T21:37:38Z",
+      "verified_by": "check rojo-lune (QA_REPORT.md)",
+      "license_evidence": "texto de la licencia leído (LICENSE.txt, sha256 86cf9656479f…) en paquete crates.io rojo 7.8.1: engine/vendor/roblox-tools/LICENSE-EVIDENCE.json"
     },
     "lune": {
       "role": "Runtime Luau independiente: lee lugares .rbxl y ejecuta pruebas de scripts con simulación",
       "decision": "adopt",
       "status": "verified",
-      "notes": "Instalado con cargo. roblox.deserializePlace lee el binario construido por Rojo; luau.load con environment simulado prueba scripts de servidor fuera de Roblox. Es una simulación, no Roblox.",
-      "license": "MPL-2.0 (crates.io)",
+      "notes": "roblox.deserializePlace lee el binario construido por Rojo; luau.load con environment simulado prueba scripts de servidor fuera de Roblox. Es una simulación, no Roblox. Vienen YA COMPILADOS en la rama (engine/vendor/roblox-tools, cargo install --locked en Linux x86_64): el paso `roblox` de bootstrap.sh los instala en ≈1 s con SHA-256 verificado; si no se puede (otra plataforma, glibc < 2.39), compila con cargo.",
+      "license": "MPL-2.0",
       "version": "0.11.2",
-      "checked_at": "2026-12-21T11:18:13Z",
-      "verified_by": "check rojo-lune (QA_REPORT.md)"
+      "checked_at": "2026-12-22T21:37:38Z",
+      "verified_by": "check rojo-lune (QA_REPORT.md)",
+      "license_verified": true,
+      "license_evidence": "texto de la licencia leído (LICENSE.txt, sha256 3f3d9e0024b1…) en repositorio lune-org/lune, etiqueta v0.11.2 (commit 1608bcd453faa49090f3fc41a7b0b4121f5fc948); el paquete de crates.io no trae el archivo: engine/vendor/roblox-tools/LICENSE-EVIDENCE.json"
     },
     "pytorch": {
       "role": "Entrenamiento CPU",
@@ -616,27 +619,33 @@
         "engine/QA/evidence/rojo-lune/place_tree.json",
         "engine/QA/evidence/rojo-lune/verify_report.json"
       ],
-      "checked_at": "2026-12-22T18:40:22Z"
+      "checked_at": "2026-12-22T21:37:38Z",
+      "role": "Comprobaciones de extremo a extremo de Rojo y Lune: construir el lugar, leerlo y correr pruebas Luau",
+      "decision": "adopt"
     },
     "stylua": {
       "role": "Formateador Luau",
       "decision": "adopt",
-      "license": "MPL-2.0 (Cargo.toml)",
+      "license": "MPL-2.0",
       "version": "2.7.0",
-      "notes": "cargo install --locked --features luau. Control negativo: detecta código mal formateado.",
-      "checked_at": "2026-12-21T11:18:13Z",
+      "notes": "Formato Luau (se compiló con --features luau). Control negativo: detecta código mal formateado. Vienen YA COMPILADOS en la rama (engine/vendor/roblox-tools, cargo install --locked en Linux x86_64): el paso `roblox` de bootstrap.sh los instala en ≈1 s con SHA-256 verificado; si no se puede (otra plataforma, glibc < 2.39), compila con cargo.",
+      "checked_at": "2026-12-22T21:37:38Z",
       "status": "verified",
-      "verified_by": "check rojo-lune (QA_REPORT.md)"
+      "verified_by": "check rojo-lune (QA_REPORT.md)",
+      "license_verified": true,
+      "license_evidence": "texto de la licencia leído (LICENSE.md, sha256 4b89d4518bd1…) en paquete crates.io stylua 2.7.0: engine/vendor/roblox-tools/LICENSE-EVIDENCE.json"
     },
     "selene": {
       "role": "Linter Luau/Lua",
       "decision": "adopt",
-      "license": "MPL-2.0 (Cargo.toml)",
+      "license": "MPL-2.0",
       "version": "0.33.0",
-      "notes": "cargo install --locked. `selene generate-roblox-std` falla aquí (su cliente TLS no usa la CA del proxy, y no se desactiva la verificación): se usa un estándar mínimo propio roblox_min.yml (base luau + globales de Roblox como 'any'). Detecta variables sin usar y globales inexistentes (control negativo).",
-      "checked_at": "2026-12-21T11:18:13Z",
+      "notes": "`selene generate-roblox-std` falla aquí (su cliente TLS no usa la CA del proxy, y no se desactiva la verificación): se usa un estándar mínimo propio roblox_min.yml (base luau + globales de Roblox como 'any'). Detecta variables sin usar y globales inexistentes (control negativo). Vienen YA COMPILADOS en la rama (engine/vendor/roblox-tools, cargo install --locked en Linux x86_64): el paso `roblox` de bootstrap.sh los instala en ≈1 s con SHA-256 verificado; si no se puede (otra plataforma, glibc < 2.39), compila con cargo.",
+      "checked_at": "2026-12-22T21:37:38Z",
       "status": "verified",
-      "verified_by": "check rojo-lune (QA_REPORT.md)"
+      "verified_by": "check rojo-lune (QA_REPORT.md)",
+      "license_verified": true,
+      "license_evidence": "texto de la licencia leído (LICENSE.md, sha256 ef79ed2bcecc…) en repositorio Kampfkarren/selene, etiqueta 0.33.0 (commit 37118d0bc7abc21d4842f41bbaa436aa34171907); el paquete de crates.io no trae el archivo: engine/vendor/roblox-tools/LICENSE-EVIDENCE.json"
     },
     "numpy": {
       "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
@@ -686,11 +695,25 @@
         "engine/QA/evidence/engine-bootstrap/mutants.json",
         "engine/QA/evidence/engine-bootstrap/scheduler.json"
       ],
-      "checked_at": "2026-12-22T18:52:44Z",
+      "checked_at": "2026-12-22T21:35:12Z",
       "role": "Instalación reproducible en dos fases: núcleo en paralelo (entra en el caché del entorno de la nube) + pasos diferidos (cargo, whisper) en segundo plano o al usarlos",
       "decision": "build",
       "license": "propia",
       "notes": "Planificador con dependencias y --jobs; perfiles núcleo / --all; installed.json con `pending`; engine status/ensure/verify al tanto; install.ensure_step para quien necesita un paso diferido. Probado con pasos de mentira (dependencias, solapamiento, perfiles, fallos, repetición) y 8 mutantes del script, todos detectados. La medición real en la nube (tiempo del script de instalación y reutilización del caché) está en SYSTEM_ARCHITECTURE.md → Persistencia."
+    },
+    "roblox-vendor": {
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/roblox-vendor/mutants.json",
+        "engine/QA/evidence/roblox-vendor/report.json"
+      ],
+      "checked_at": "2026-12-22T21:39:36Z",
+      "role": "Binarios ya compilados de Rojo, Lune, StyLua y selene DENTRO de la rama: se extraen con SHA-256 verificado en ≈1 s en vez de compilarlos (8–17 min en cada chat)",
+      "decision": "adopt",
+      "license": "MPL-2.0 (código ajeno redistribuido sin cambios; 692 crates con licencia permisiva o MPL-2.0)",
+      "license_verified": true,
+      "license_evidence": "engine/vendor/roblox-tools/LICENSE-EVIDENCE.json + NOTICE + THIRD-PARTY-LICENSES.txt",
+      "notes": "Excepción pedida por el usuario a «no commitear binarios»: solo esta carpeta (12,4 MiB, reproducible con pack.py). Controles: SHA-256 del archivo contra versions.lock.json, que cada programa arranque y diga la versión fijada, archivo adulterado / programa que miente / otra plataforma / archivo ausente son rechazados sin dejar binarios, y 5 mutantes del paso `roblox` son detectados. Si algo falla, queda el respaldo que compila (paso `cargo`)."
     }
   }
 }

@@ -4,7 +4,8 @@
   "--all": "OK",
   "fallo de dependencia": "OK",
   "--jobs 1": "OK",
-  "repetición": "OK"
+  "repetición": "OK",
+  "cargo después de roblox": "OK"
  },
- "segundos": 14.7
+ "segundos": 24.2
 }

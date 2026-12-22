@@ -4,12 +4,14 @@
 # Todo lo que se descarga se verifica contra el SHA-256 fijado en versions.lock.json.
 #
 # Uso:  engine/bootstrap.sh [--all] [--jobs N] [--list] [--only paso[,paso]] [--skip paso[,paso]] [--force]
-# Pasos: apt godot templates blender ucupaint venv torch cargo godot-mcp android whisper material-maker finalize
+# Pasos: apt godot templates blender ucupaint venv torch roblox cargo godot-mcp android whisper material-maker finalize
 #
 # DOS PERFILES (por qué): el script de instalación de un entorno de la nube solo se guarda en caché si termina en unos 5 minutos (docs de Claude Code, «Environment
 # caching»); si tarda más, TODOS los chats nuevos lo repiten entero antes de abrirse. Por eso:
-#   · sin opciones = NÚCLEO: lo que se instala en paralelo en ≈3 min (apt godot templates blender ucupaint venv torch godot-mcp android material-maker + whisper si la red llega).
-#   · --all        = núcleo + DIFERIDOS: cargo (rojo/lune/stylua/selene se compilan, ≈9 min) y los pasos «blandos» que el núcleo dejó pendientes (whisper). Lo hace
+#   · sin opciones = NÚCLEO: lo que se instala en paralelo en ≈3 min (apt godot templates blender ucupaint venv torch roblox godot-mcp android material-maker + whisper si la red llega).
+#                    `roblox` = Rojo, Lune, StyLua y selene YA COMPILADOS que vienen en la rama (engine/vendor/roblox-tools): se verifica el SHA-256 y se extraen (≈10 s).
+#   · --all        = núcleo + DIFERIDOS: cargo (compila rojo/lune/stylua/selene SOLO si `roblox` no pudo dejarlos: otra máquina o glibc vieja; ≈9–17 min) y los pasos «blandos» que el
+#                    núcleo dejó pendientes (whisper). Lo hace
 #                    `engine ensure` (el hook de inicio lo lanza en segundo plano); `installed.json` anota qué quedó pendiente y `engine status` lo muestra.
 # Los pasos independientes corren a la vez (--jobs N, por defecto 4; 1 = en serie); cada uno espera a los que necesita (DEPS).
 set -uo pipefail
@@ -18,12 +20,13 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOCK="$REPO/engine/versions.lock.json"
 PREFIX="${KERNEL_ENGINE_HOME:-/opt/kernel-engine}"
 export KERNEL_ENGINE_HOME="$PREFIX"
-STEPS=(apt godot templates blender ucupaint venv torch cargo godot-mcp android whisper material-maker finalize)
-OPTIONAL=(material-maker torch)        # si solo fallan estos, el motor se da por instalado (el log dice cuál faltó)
+STEPS=(apt godot templates blender ucupaint venv torch roblox cargo godot-mcp android whisper material-maker finalize)
+OPTIONAL=(material-maker torch roblox)  # si solo fallan estos, el motor se da por instalado (el log dice cuál faltó); si falla `roblox`, queda `cargo` (compilar) como respaldo
 DEFERRED=(cargo)                       # fuera del núcleo: compilar rojo+lune+stylua+selene tarda ≈9 min y el script de la nube no entraría en el caché
 SOFT=(whisper)                         # en el núcleo, si la red de esa fase no llega al CDN del modelo, queda pendiente en vez de fallar (--all o --only lo vuelven obligatorio)
 declare -A DEPS=([godot]="apt" [ucupaint]="apt blender" [torch]="venv" [whisper]="venv" [android]="apt" [material-maker]="apt godot venv")
-declare -A SECTION=([apt]=apt [godot]=godot [templates]=export_templates [blender]=blender [ucupaint]=ucupaint [venv]=python [torch]=python [cargo]=cargo
+declare -A AFTER=([cargo]="roblox")      # solo ORDEN, sin dependencia dura: `cargo` (compilar) espera a que `roblox` termine, ande o no, para compilar únicamente lo que falte
+declare -A SECTION=([apt]=apt [godot]=godot [templates]=export_templates [blender]=blender [ucupaint]=ucupaint [venv]=python [torch]=python [roblox]=roblox_tools [cargo]=cargo
                     [godot-mcp]=godot_mcp [android]=android [whisper]=whisper [material-maker]=material_maker [finalize]=schema_version)
 ONLY="" SKIP="" FORCE=0 ALL=0 JOBS="${KENGINE_JOBS:-4}" MARKER_OF=""
 
@@ -199,6 +202,48 @@ step_torch() {  # PyTorch (CPU): entrenar la red de estilo de Kernel. Opcional. 
   rm -f "$whl"                         # la rueda pesa ≈ 220 MB y ya está instalada; si hace falta de nuevo, se baja y se verifica otra vez
 }
 
+step_roblox() {
+  # Rojo, Lune, StyLua y selene vienen COMPILADOS en la rama (engine/vendor/roblox-tools): compilar las cuatro tarda 8–17 min en cada chat. Acá se verifica el SHA-256 del archivo contra
+  # versions.lock.json, se extrae a un directorio temporal, se comprueba que CADA programa arranca y dice la versión fijada, y recién entonces se instalan. Si algo no cuadra devuelve 1
+  # (paso opcional) y queda `cargo`, que compila como antes. Al terminar bien marca también `cargo`: su trabajo (tener las cuatro herramientas en la versión fijada) ya está hecho.
+  local plat arc sha dst="$PREFIX/cargo/bin" tmp n i crate ver
+  plat="$(jget roblox_tools.platform)"
+  n=$(python3 -c "import json;print(len(json.load(open('$LOCK'))['cargo']))")
+  roblox_listas() {   # ¿ya están las cuatro, en la versión fijada?
+    for ((i = 0; i < n; i++)); do
+      crate=$(jget cargo.$i.crate); ver=$(jget cargo.$i.version)
+      [[ -x "$dst/$crate" ]] && "$dst/$crate" --version 2>&1 | grep -q "$ver" || return 1
+    done
+  }
+  if roblox_listas; then log "roblox: rojo, lune, stylua y selene ya están en las versiones fijadas"; touch "$(marker cargo cargo)"; return 0; fi
+  if [[ "$(uname -s)-$(uname -m)" != "$plat" ]]; then
+    log "roblox: los binarios de la rama son para $plat y esta máquina es $(uname -sm): se compilan con cargo (paso diferido)"; return 1
+  fi
+  arc="$REPO/$(jget roblox_tools.archive)"; sha="$(jget roblox_tools.sha256)"
+  [[ -f "$arc" ]] || { die "roblox: falta $arc (¿checkout parcial?): se compilan con cargo"; return 1; }
+  echo "$sha  $arc" | sha256sum -c - >/dev/null 2>&1 || { die "roblox: $(basename "$arc") no coincide con el SHA-256 de versions.lock.json (¿lo cambiaste sin actualizar el lock?): NO se usa; se compilan con cargo"; return 1; }
+  mkdir -p "$PREFIX/cache" "$dst" || return 1
+  tmp="$(mktemp -d "$PREFIX/cache/roblox.XXXXXX")" || return 1
+  if command -v xz >/dev/null; then xz -dc "$arc" | tar -x -C "$tmp" --no-same-owner
+  else python3 -c 'import lzma, shutil, sys; shutil.copyfileobj(lzma.open(sys.argv[1]), sys.stdout.buffer)' "$arc" | tar -x -C "$tmp" --no-same-owner; fi
+  [[ ${PIPESTATUS[0]} -eq 0 && ${PIPESTATUS[1]} -eq 0 ]] || { rm -rf "$tmp"; die "roblox: no se pudo extraer $(basename "$arc")"; return 1; }
+  for ((i = 0; i < n; i++)); do
+    crate=$(jget cargo.$i.crate); ver=$(jget cargo.$i.version)
+    if ! { [[ -x "$tmp/bin/$crate" ]] && "$tmp/bin/$crate" --version 2>&1 | grep -q "$ver"; }; then
+      rm -rf "$tmp"; die "roblox: $crate no arranca o no es la versión $ver (los binarios piden glibc ≥ $(jget roblox_tools.min_glibc); acá: $(ldd --version 2>&1 | head -1)): se compilan con cargo"; return 1
+    fi
+  done
+  for ((i = 0; i < n; i++)); do
+    crate=$(jget cargo.$i.crate)
+    install -m 0755 "$tmp/bin/$crate" "$dst/.$crate.new" && mv -f "$dst/.$crate.new" "$dst/$crate" || { rm -rf "$tmp"; die "roblox: no se pudo instalar $crate en $dst"; return 1; }
+  done
+  mkdir -p "$PREFIX/cargo/share/doc" && rm -rf "$PREFIX/cargo/share/doc/roblox-tools" && cp -r "$tmp/share/doc/roblox-tools" "$PREFIX/cargo/share/doc/" 2>/dev/null
+  rm -rf "$tmp"
+  roblox_listas || { die "roblox: tras instalar, las herramientas no quedaron en las versiones fijadas"; return 1; }
+  log "roblox: rojo, lune, stylua y selene instalados desde la rama (SHA-256 verificado)"
+  touch "$(marker cargo cargo)"
+}
+
 step_cargo() {
   command -v cargo >/dev/null || { log "cargo no disponible: se omiten rojo/lune/stylua/selene"; return 1; }
   export CARGO_INSTALL_ROOT="$PREFIX/cargo" CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-$(nproc 2>/dev/null || echo 3)}"   # todos los núcleos pero con `nice 10`: si hay trabajo en primer plano, tiene prioridad
@@ -346,6 +391,9 @@ while :; do
         fail) baddep="$d" ;;
         *) blocked=1 ;;
       esac
+    done
+    for d in ${AFTER[$s]:-}; do   # solo orden: espera a que termine, haya salido bien o mal
+      [[ "${ST[$d]:-skip}" =~ ^(ok|skip|deferred|fail)$ ]] || blocked=1
     done
     if [[ -n "$baddep" ]]; then ST[$s]=fail; FAILED+=("$s"); log "✘ $s (no se intenta: falló $baddep)"; progressed=1; continue; fi
     [[ $blocked -eq 1 ]] && continue

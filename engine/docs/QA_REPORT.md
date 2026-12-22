@@ -1,8 +1,8 @@
 # QA_REPORT (acumulado por `engine verify`; una corrida parcial solo actualiza sus filas)
 
-Última corrida: 2026-12-22 18:52:44Z · Godot: 4.8.stable.official.6b1d9928d
+Última corrida: 2026-12-22 21:39:36Z · Godot: 4.8.stable.official.6b1d9928d
 
-Filas: 45 · OK: 44 · fallan: 0 · omitidas: 1
+Filas: 47 · OK: 46 · fallan: 0 · omitidas: 1
 
 | Herramienta | Comprobación | Resultado | Nota | s | Fecha |
 |---|---|---|---|---|---|
@@ -18,10 +18,10 @@ Filas: 45 · OK: 44 · fallan: 0 · omitidas: 1
 | edge-tts | síntesis real (red) con el perfil del narrador: QA de voz OK, LUFS -16 y ida y vuelta ASR (WER <= 0.2; texto ajeno >= 0.6) | ✅ | proveedor=edge-tts dur=6.81 s LUFS=-16.1 (obj. -16) dBTP=-1.58 QA=True WER=0.0 ('Los pingüinos emperador viven en la Antártida. Cuando llega | 3.7 | 2026-12-22 |
 | elevenlabs | API real de ElevenLabs (requiere ELEVENLABS_API_KEY y voice_id) | ⏭️ | OMITIDA: no hay ELEVENLABS_API_KEY en el entorno (la clave se pide con request_credential) | 0.0 | 2026-12-22 |
 | elevenlabs | cliente contra un servidor local simulado: forma de la petición, reintento 429, error 401 sin filtrar la clave | ✅ | petición correcta tras reintento 429=True; 401 lanza VoiceError=True sin filtrar la clave=True; proveedor con clave=elevenlabs, sin clave=ed | 0.5 | 2026-12-22 |
-| engine-bootstrap | CLI: `engine status` muestra núcleo/pendientes y `engine ensure` completa lo diferido con bootstrap.sh --all | ✅ | status informa núcleo/pendientes; ensure completa cargo y whisper (pasos de mentira) y deja up_to_date=true; ensure --background avisa qué s | 8.6 | 2026-12-22 |
-| engine-bootstrap | controles negativos: 8 mutantes del script (cada regla rota a propósito) tienen que ser detectados | ✅ | 8 mutantes detectados y el script real limpio en los 4 escenarios | 28.8 | 2026-12-22 |
-| engine-bootstrap | install.py: estado (núcleo listo / pendientes), marcas y «instalar al usarlo» con espera y tiempo máximo | ✅ | estado, marcas y espera verificados (tabla de verdad completa, incluida la instalación vieja sin «pending», el JSON corrupto y el tiempo ago | 7.4 | 2026-12-22 |
-| engine-bootstrap | planificador: dependencias, paralelismo, perfil núcleo/--all, fallos y repetición (pasos de mentira) | ✅ | 5 escenarios sin problemas (dependencias respetadas, solapamiento real, núcleo sin cargo, pendientes anotados, fallo blando tolerado solo en | 14.7 | 2026-12-22 |
+| engine-bootstrap | CLI: `engine status` muestra núcleo/pendientes y `engine ensure` completa lo diferido con bootstrap.sh --all | ✅ | status informa núcleo/pendientes; ensure completa cargo y whisper (pasos de mentira) y deja up_to_date=true; ensure --background avisa qué s | 11.7 | 2026-12-22 |
+| engine-bootstrap | controles negativos: 10 mutantes del script (cada regla rota a propósito) tienen que ser detectados | ✅ | 10 mutantes detectados y el script real limpio en los 5 escenarios | 50.3 | 2026-12-22 |
+| engine-bootstrap | install.py: estado (núcleo listo / pendientes), marcas y «instalar al usarlo» con espera y tiempo máximo | ✅ | estado, marcas y espera verificados (tabla de verdad completa, incluida la instalación vieja sin «pending», el JSON corrupto y el tiempo ago | 7.3 | 2026-12-22 |
+| engine-bootstrap | planificador: dependencias, paralelismo, perfil núcleo/--all, fallos y repetición (pasos de mentira) | ✅ | 6 escenarios sin problemas (dependencias respetadas, solapamiento real, núcleo sin cargo, pendientes anotados, fallo blando tolerado solo en | 24.2 | 2026-12-22 |
 | gdunit4 | suite con render 3/3 + control negativo (un fallo provocado se detecta) | ✅ | suite ok=True (3 tests); control negativo detectado=True (failures=1) | 12.9 | 2026-12-22 |
 | godot | Movie Maker: 1 s a 30 fps, 30 fotogramas, con movimiento | ✅ | mp4 fotogramas=30, píxeles que cambian entre primer y último=0.0142 | 1.2 | 2026-12-22 |
 | godot | render por software: captura con luz y color | ✅ | {'size': [640, 360], 'unique_colors': 17, 'mean': [27.5, 31.7, 46.0], 'std': 14.44} / fracción de píxeles del cubo=0.0154 | 0.8 | 2026-12-22 |
@@ -38,6 +38,8 @@ Filas: 45 · OK: 44 · fallan: 0 · omitidas: 1
 | performance-engine | mide cuadros reales por perfil (LOW..CINEMATIC), responde a la carga, presupuestos con control negativo y genera PERFORMANCE_REPORT.md | ✅ | perfiles ms/cuadro={'LOW': 29.5, 'MEDIUM': 121.0, 'HIGH': 166.7, 'CINEMATIC': 180.2}; CINEMATIC/LOW=6.1x (>=1.5); carga 1->36 copias: primit | 81.9 | 2026-12-22 |
 | pytorch | versión fijada +cpu y sin CUDA; una red chica aprende (pérdida −90 %), es reproducible con la misma semilla y con lr=0 NO aprende (control negativo); bf16 en CPU cercano a fp32 | ✅ | torch 2.16.0+cpu; pérdida 0.398→0.0007 (−99.8 %); lr=0: 0.398→0.398; bf16 error 0.29 % | 3.7 | 2026-12-22 |
 | retopo | Quadriflow (Blender): elipsoide de 3072 caras -> ~400 cuadriláteros estancos con el volumen conservado | ✅ | caras 3072 -> 359 (cuadriláteros 359, tris 0), no-manifold=0, Δvolumen=0.021 | 0.9 | 2026-12-22 |
+| roblox-vendor | controles negativos: 5 mutantes del paso `roblox` de bootstrap.sh (cada regla rota a propósito) tienen que ser detectados | ✅ | 5 mutantes detectados y el script real limpio | 28.2 | 2026-12-22 |
+| roblox-vendor | el archivo de la rama coincide con el lock y con PROVENANCE.json, se extrae, corre y los controles negativos (adulterado, programa falso, otra plataforma, ausente) se rechazan | ✅ | archivo 12.4 MiB con el SHA-256 del lock; las cuatro herramientas se extraen y corren en 1.9 s (compilarlas tarda 8–17 min); 5 controles neg | 4.4 | 2026-12-22 |
 | rojo-lune | Rojo construye .rbxl/.rbxlx; Lune lee el árbol y los scripts; pruebas Luau con simulación; StyLua y selene; con controles negativos | ✅ | rbxl 4014 B (rbxl(binario)), rbxlx 6901 B; árbol esperado=True; fuentes idénticas a los archivos=True; propiedades=True; clases del XML == c | 0.3 | 2026-12-22 |
 | sfx-procedural | catálogo de 13 SFX/ambientes: determinista, cumple su perfil, espectros coherentes y bucles continuos | ✅ | 13 efectos; fallan=[]; determinista=True; espectros coherentes=True (explosión 212.3 Hz < moneda 2334.4 Hz) | 0.4 | 2026-12-22 |
 | timestop-cinematic | clip Movie Maker: el fotograma k equivale a la toma fija en t=(k−warm+1)/fps (desfase verificado; control: otro instante no coincide) | ✅ | diferencia media (0–255) fotograma k vs toma fija en t=k/30: {0: 0.0, 3: 0.5, 6: 0.66} (<1.5); control fotograma 6 vs t=0: 9.21 (> 2× la may | 32.5 | 2026-12-22 |

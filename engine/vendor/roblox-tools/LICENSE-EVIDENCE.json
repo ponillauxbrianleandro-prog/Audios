@@ -1,0 +1,47 @@
+{
+ "schema": 1,
+ "verified_at": "2026-12-22",
+ "how": "Para cada herramienta se leyó el TEXTO de la licencia (no solo el campo `license` de Cargo.toml): del paquete de crates.io que se compiló, o —cuando el paquete no trae el archivo— del repositorio oficial en la etiqueta de esa misma versión. Los cuatro son «Mozilla Public License Version 2.0». Código y binarios: los cuatro son software libre; no hay pesos de modelos ni datos con otra licencia.",
+ "tools": {
+  "rojo": {
+   "version": "7.8.1",
+   "license": "MPL-2.0",
+   "source": "paquete crates.io rojo 7.8.1",
+   "package_sha256": "2a72ce2625d913693126f2ff66efa2f49f935d81e0a362c03593cc131d47975e",
+   "license_file": "LICENSE.txt",
+   "license_file_sha256": "86cf9656479f1edb82245b985f4a2cc0d503b945766ebeda4269c60b307699ae",
+   "license_file_bytes": 16725,
+   "also_in_this_folder": "LICENSE-MPL-2.0.txt (es ese mismo archivo)"
+  },
+  "stylua": {
+   "version": "2.7.0",
+   "license": "MPL-2.0",
+   "source": "paquete crates.io stylua 2.7.0",
+   "package_sha256": "83a297b1cf4b6510a709170003c68bbef159cc6c989cc1f7ee3d57acf113320b",
+   "license_file": "LICENSE.md",
+   "license_file_sha256": "4b89d4518bd135ab4ee154a7bce722246b57a98c3d7efc1a09409898160c2bd1",
+   "license_file_bytes": 16724
+  },
+  "lune": {
+   "version": "0.11.2",
+   "license": "MPL-2.0",
+   "source": "repositorio lune-org/lune, etiqueta v0.11.2 (commit 1608bcd453faa49090f3fc41a7b0b4121f5fc948); el paquete de crates.io no trae el archivo",
+   "package_sha256": "e08d22be37362463907ed95e1adfb625c4c28090b1986600c610d50f2dd6bd00",
+   "license_file": "LICENSE.txt",
+   "license_file_sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+   "license_file_bytes": 16726,
+   "cargo_toml": "crates/lune/Cargo.toml: license = \"MPL-2.0\""
+  },
+  "selene": {
+   "version": "0.33.0",
+   "license": "MPL-2.0",
+   "source": "repositorio Kampfkarren/selene, etiqueta 0.33.0 (commit 37118d0bc7abc21d4842f41bbaa436aa34171907); el paquete de crates.io no trae el archivo",
+   "package_sha256": "e748aa900717bf2a51219c7e48fb9701e85e96198f54752bdb47738dc55f113e",
+   "license_file": "LICENSE.md",
+   "license_file_sha256": "ef79ed2bcecca826ac160ad24ceadf6babfa10a19ad42b2102808816a1af68bc",
+   "license_file_bytes": 15909,
+   "cargo_toml": "selene/Cargo.toml: license.workspace = true; workspace: license = \"MPL-2.0\""
+  }
+ },
+ "third_party": "Las 692 crates compiladas adentro tienen su licencia y su texto en THIRD-PARTY-LICENSES.txt: permisivas (MIT, Apache-2.0, BSD, ISC, Zlib, Unicode…) o MPL-2.0. Ninguna está SOLO bajo GPL/AGPL/LGPL. La única que nombra la GPL es `self_cell` 1.3.0 (Apache-2.0 OR GPL-2.0-only, usada por lune): se usa bajo Apache-2.0, que es la opción permisiva."
+}

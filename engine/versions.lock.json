@@ -103,6 +103,13 @@
       "version": "0.33.0"
     }
   ],
+  "roblox_tools": {
+    "note": "Rojo, Lune, StyLua y selene YA COMPILADOS (cargo install --locked, las versiones de «cargo» de arriba): engine/vendor/roblox-tools. El paso `roblox` de bootstrap.sh verifica este SHA-256 antes de extraer; si no cuadra o no arranca, cae a compilar (paso `cargo`).",
+    "archive": "engine/vendor/roblox-tools/roblox-tools-linux-x86_64.tar.xz",
+    "sha256": "5ded3ff2061ae96ce966e56b320f6bdde162da7d0416d9ed94a3ac7dcfc7799d",
+    "platform": "Linux-x86_64",
+    "min_glibc": "2.39"
+  },
   "godot_mcp": {
     "vendor_dir": "engine/vendor/godot-mcp",
     "version": "2.0.2",

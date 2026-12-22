@@ -48,7 +48,7 @@ def license_manifest() -> dict:
     rows = {}
     for tid, t in sorted(tools.items()):
         rows[tid] = {"status": t.get("status"), "decision": t.get("decision"), "license": t.get("license"),
-                     "license_verified": t.get("license_verified"), "weights_license": t.get("weights_license")}
+                     "license_verified": t.get("license_verified"), "license_evidence": t.get("license_evidence"), "weights_license": t.get("weights_license")}
     unknown = [k for k, v in rows.items() if v["decision"] == "adopt" and not v["license"]]
     return {"schema_version": 1, "generated_at": NOW(),
             "rules": ["La licencia del código y la de los pesos de un modelo se verifican por separado.", "Sin licencia verificable = no se adopta ni se redistribuye.",

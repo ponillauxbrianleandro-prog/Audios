@@ -5,8 +5,8 @@
    "detectado": true,
    "problemas": [
     "godot arrancó 0.58 s antes de que terminara apt",
-    "ucupaint arrancó 0.01 s antes de que terminara apt",
-    "ucupaint arrancó 0.09 s antes de que terminara blender"
+    "ucupaint arrancó 0.08 s antes de que terminara blender",
+    "torch arrancó 0.41 s antes de que terminara venv"
    ]
   },
   "un paso blando caído rompe la instalación": {
@@ -53,7 +53,7 @@
    "escenario": "--jobs 1",
    "detectado": true,
    "problemas": [
-    "con --jobs 1 hubo 6 pasos a la vez"
+    "con --jobs 1 hubo 7 pasos a la vez"
    ]
   },
   "repite lo ya hecho": {
@@ -62,12 +62,29 @@
    "problemas": [
     "repitió"
    ]
+  },
+  "cargo no espera a roblox": {
+   "escenario": "cargo después de roblox",
+   "detectado": true,
+   "problemas": [
+    "cargo arrancó 1.16 s antes de que terminara roblox",
+    "sin fallos, cargo arrancó antes de que terminara roblox"
+   ]
+  },
+  "cargo depende de que roblox ande": {
+   "escenario": "cargo después de roblox",
+   "detectado": true,
+   "problemas": [
+    "con `roblox` caído (es opcional) la corrida tendría que salir 0 y salió 1",
+    "con `roblox` caído `cargo` no corrió: se perdió el respaldo que compila las herramientas"
+   ]
   }
  },
  "sin_mutar": {
   "núcleo": "OK",
   "--all": "OK",
   "fallo de dependencia": "OK",
-  "--jobs 1": "OK"
+  "--jobs 1": "OK",
+  "cargo después de roblox": "OK"
  }
 }

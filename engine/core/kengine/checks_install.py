@@ -27,7 +27,7 @@ LOCK = env.ENGINE / "versions.lock.json"
 CLI = env.ENGINE / "bin" / "engine"
 # contrato de dependencias que el planificador tiene que respetar: paso -> pasos que deben haber TERMINADO antes de que él arranque
 DEPS = {"godot": ["apt"], "ucupaint": ["apt", "blender"], "torch": ["venv"], "whisper": ["venv"], "android": ["apt"], "material-maker": ["apt", "godot", "venv"]}
-CORE = ["apt", "godot", "templates", "blender", "ucupaint", "venv", "torch", "godot-mcp", "android", "whisper", "material-maker"]
+CORE = ["apt", "godot", "templates", "blender", "ucupaint", "venv", "torch", "roblox", "godot-mcp", "android", "whisper", "material-maker"]
 
 FAKE = r'''
 # pasos de mentira: anotan cuándo empiezan y terminan; fallan si su nombre está en FAKE_FAIL (lista separada por comas)
@@ -46,6 +46,7 @@ step_blender() { fake blender 0.6; }
 step_ucupaint() { fake ucupaint 0.3; }
 step_venv() { fake venv 0.6; }
 step_torch() { fake torch 0.4; }
+step_roblox() { fake roblox 1.2; }
 step_cargo() { fake cargo 0.8; }
 step_godot_mcp() { fake godot-mcp 0.2; }
 step_android() { fake android 0.2; }
@@ -142,6 +143,24 @@ def _all_profile_problems(script=None) -> list[str]:
     return p
 
 
+def _after_problems(script=None) -> list[str]:
+    """`cargo` (compilar) va DESPUÉS de `roblox` (binarios de la rama) pero no depende de que ande: si `roblox` falla, `cargo` corre igual y compila lo que falte; y si `roblox` anda,
+    `cargo` no arranca a la vez (compilaría lo que `roblox` está por dejar listo)."""
+    r = _scenario(["--all", "--jobs", "8"], fail=("roblox",), script=script)
+    p = []
+    st = r["steps"]
+    if r["rc"] != 0:
+        p.append(f"con `roblox` caído (es opcional) la corrida tendría que salir 0 y salió {r['rc']}")
+    if "cargo" not in st:
+        p.append("con `roblox` caído `cargo` no corrió: se perdió el respaldo que compila las herramientas")
+    elif "roblox" in st and st["cargo"]["start"] < st["roblox"]["end"]:
+        p.append(f"cargo arrancó {st['roblox']['end'] - st['cargo']['start']:.2f} s antes de que terminara roblox")
+    ok = _scenario(["--all", "--jobs", "8"], script=script)["steps"]
+    if "cargo" in ok and "roblox" in ok and ok["cargo"]["start"] < ok["roblox"]["end"]:
+        p.append("sin fallos, cargo arrancó antes de que terminara roblox")
+    return p
+
+
 def _dep_failure_problems(script=None) -> list[str]:
     """Si cae venv, no se intenta lo que depende de él (torch, whisper, material-maker) y la corrida falla."""
     r = _scenario([], fail=("venv",), script=script)
@@ -194,12 +213,12 @@ def _idempotence_problems() -> list[str]:
 def _bootstrap_scheduler():
     t0 = time.time()
     probs = {"núcleo": _core_problems(), "--all": _all_profile_problems(), "fallo de dependencia": _dep_failure_problems(),
-             "--jobs 1": _serial_problems(), "repetición": _idempotence_problems()}
+             "--jobs 1": _serial_problems(), "repetición": _idempotence_problems(), "cargo después de roblox": _after_problems()}
     bad = {k: v for k, v in probs.items() if v}
     evd = ev("engine-bootstrap") / "scheduler.json"
     evd.write_text(json.dumps({"escenarios": {k: ("OK" if not v else v) for k, v in probs.items()}, "segundos": round(time.time() - t0, 1)}, ensure_ascii=False, indent=1) + "\n")
-    return not bad, ("5 escenarios sin problemas (dependencias respetadas, solapamiento real, núcleo sin cargo, pendientes anotados, fallo blando tolerado solo en el núcleo, "
-                     "fallo propagado, sin repetir)" if not bad else f"PROBLEMAS: {bad}"), [evd]
+    return not bad, ("6 escenarios sin problemas (dependencias respetadas, solapamiento real, núcleo sin cargo, pendientes anotados, fallo blando tolerado solo en el núcleo, "
+                     "fallo propagado, sin repetir, cargo después de roblox y sin depender de que ande)" if not bad else f"PROBLEMAS: {bad}"), [evd]
 
 
 # mutantes: (nombre, texto exacto a reemplazar, reemplazo, escenario que tiene que delatarlo)
@@ -212,11 +231,13 @@ MUTANTS = [
     ("el fallo no se propaga a los dependientes", 'fail) baddep="$d" ;;', "fail) ;;", "fallo de dependencia"),
     ("ignora --jobs", "(( running >= JOBS )) && continue", "true", "--jobs 1"),
     ("repite lo ya hecho", 'if done_already "$m"; then', "if false; then", "repetición"),
+    ("cargo no espera a roblox", '[[ "${ST[$d]:-skip}" =~ ^(ok|skip|deferred|fail)$ ]] || blocked=1', "true", "cargo después de roblox"),
+    ("cargo depende de que roblox ande", 'declare -A DEPS=([godot]="apt"', 'declare -A DEPS=([cargo]="roblox" [godot]="apt"', "cargo después de roblox"),
 ]
-_SCEN = {"núcleo": _core_problems, "--all": _all_profile_problems, "fallo de dependencia": _dep_failure_problems, "--jobs 1": _serial_problems}
+_SCEN = {"núcleo": _core_problems, "--all": _all_profile_problems, "fallo de dependencia": _dep_failure_problems, "--jobs 1": _serial_problems, "cargo después de roblox": _after_problems}
 
 
-@check("engine-bootstrap", "controles negativos: 8 mutantes del script (cada regla rota a propósito) tienen que ser detectados", quick=False)
+@check("engine-bootstrap", "controles negativos: 10 mutantes del script (cada regla rota a propósito) tienen que ser detectados", quick=False)
 def _bootstrap_mutants():
     src = BOOT.read_text(encoding="utf-8")
     tmp = Path(tempfile.mkdtemp(prefix="kmut_"))
@@ -247,7 +268,7 @@ def _bootstrap_mutants():
     evd = ev("engine-bootstrap") / "mutants.json"
     evd.write_text(json.dumps({"mutantes": res, "sin_mutar": {k: ("OK" if not v else v) for k, v in clean.items()}}, ensure_ascii=False, indent=1) + "\n")
     ok = not missed and not dirty
-    return ok, (f"{len(MUTANTS)} mutantes detectados y el script real limpio en los 4 escenarios" if ok else f"NO detectados: {missed}; script real con problemas: {dirty}"), [evd]
+    return ok, (f"{len(MUTANTS)} mutantes detectados y el script real limpio en los {len(_SCEN)} escenarios" if ok else f"NO detectados: {missed}; script real con problemas: {dirty}"), [evd]
 
 
 def _py(home: Path, code: str, *argv: str, extra_env: dict | None = None, timeout: int = 120) -> dict:

@@ -470,47 +470,35 @@
    "tool": "engine-bootstrap",
    "check": "planificador: dependencias, paralelismo, perfil núcleo/--all, fallos y repetición (pasos de mentira)",
    "ok": true,
-   "note": "5 escenarios sin problemas (dependencias respetadas, solapamiento real, núcleo sin cargo, pendientes anotados, fallo blando tolerado solo en el núcleo, fallo propagado, sin repetir)",
-   "seconds": 14.7,
+   "note": "6 escenarios sin problemas (dependencias respetadas, solapamiento real, núcleo sin cargo, pendientes anotados, fallo blando tolerado solo en el núcleo, fallo propagado, sin repetir, cargo después de roblox y sin depender de que ande)",
+   "seconds": 24.2,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/engine-bootstrap/scheduler.json"
    ],
-   "at": "2026-12-22 18:52:44Z"
-  },
-  "engine-bootstrap::controles negativos: 8 mutantes del script (cada regla rota a propósito) tienen que ser detectados": {
-   "tool": "engine-bootstrap",
-   "check": "controles negativos: 8 mutantes del script (cada regla rota a propósito) tienen que ser detectados",
-   "ok": true,
-   "note": "8 mutantes detectados y el script real limpio en los 4 escenarios",
-   "seconds": 28.8,
-   "mode": "full",
-   "evidence": [
-    "engine/QA/evidence/engine-bootstrap/mutants.json"
-   ],
-   "at": "2026-12-22 18:52:44Z"
+   "at": "2026-12-22 21:35:12Z"
   },
   "engine-bootstrap::install.py: estado (núcleo listo / pendientes), marcas y «instalar al usarlo» con espera y tiempo máximo": {
    "tool": "engine-bootstrap",
    "check": "install.py: estado (núcleo listo / pendientes), marcas y «instalar al usarlo» con espera y tiempo máximo",
    "ok": true,
    "note": "estado, marcas y espera verificados (tabla de verdad completa, incluida la instalación vieja sin «pending», el JSON corrupto y el tiempo agotado)",
-   "seconds": 7.4,
+   "seconds": 7.3,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/engine-bootstrap/install_lib.json"
    ],
-   "at": "2026-12-22 18:52:44Z"
+   "at": "2026-12-22 21:35:12Z"
   },
   "engine-bootstrap::CLI: `engine status` muestra núcleo/pendientes y `engine ensure` completa lo diferido con bootstrap.sh --all": {
    "tool": "engine-bootstrap",
    "check": "CLI: `engine status` muestra núcleo/pendientes y `engine ensure` completa lo diferido con bootstrap.sh --all",
    "ok": true,
    "note": "status informa núcleo/pendientes; ensure completa cargo y whisper (pasos de mentira) y deja up_to_date=true; ensure --background avisa qué sigue (y no dice «listo» sin núcleo) y termina solo",
-   "seconds": 8.6,
+   "seconds": 11.7,
    "mode": "full",
    "evidence": [],
-   "at": "2026-12-22 18:52:44Z"
+   "at": "2026-12-22 21:35:12Z"
   },
   "godot::xvfb-run no deja servidores Xvfb huérfanos (salida normal, plazo vencido, cierre de un servidor MCP) y el método anterior SÍ los dejaba (control negativo)": {
    "tool": "godot",
@@ -523,7 +511,43 @@
     "engine/QA/evidence/godot/xvfb_huerfanos.json"
    ],
    "at": "2026-12-22 18:52:44Z"
+  },
+  "roblox-vendor::el archivo de la rama coincide con el lock y con PROVENANCE.json, se extrae, corre y los controles negativos (adulterado, programa falso, otra plataforma, ausente) se rechazan": {
+   "tool": "roblox-vendor",
+   "check": "el archivo de la rama coincide con el lock y con PROVENANCE.json, se extrae, corre y los controles negativos (adulterado, programa falso, otra plataforma, ausente) se rechazan",
+   "ok": true,
+   "note": "archivo 12.4 MiB con el SHA-256 del lock; las cuatro herramientas se extraen y corren en 1.9 s (compilarlas tarda 8–17 min); 5 controles negativos/del control, todos como corresponde",
+   "seconds": 4.4,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/roblox-vendor/report.json"
+   ],
+   "at": "2026-12-22 21:39:36Z"
+  },
+  "roblox-vendor::controles negativos: 5 mutantes del paso `roblox` de bootstrap.sh (cada regla rota a propósito) tienen que ser detectados": {
+   "tool": "roblox-vendor",
+   "check": "controles negativos: 5 mutantes del paso `roblox` de bootstrap.sh (cada regla rota a propósito) tienen que ser detectados",
+   "ok": true,
+   "note": "5 mutantes detectados y el script real limpio",
+   "seconds": 28.2,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/roblox-vendor/mutants.json"
+   ],
+   "at": "2026-12-22 21:39:36Z"
+  },
+  "engine-bootstrap::controles negativos: 10 mutantes del script (cada regla rota a propósito) tienen que ser detectados": {
+   "tool": "engine-bootstrap",
+   "check": "controles negativos: 10 mutantes del script (cada regla rota a propósito) tienen que ser detectados",
+   "ok": true,
+   "note": "10 mutantes detectados y el script real limpio en los 5 escenarios",
+   "seconds": 50.3,
+   "mode": "full",
+   "evidence": [
+    "engine/QA/evidence/engine-bootstrap/mutants.json"
+   ],
+   "at": "2026-12-22 21:35:12Z"
   }
  },
- "updated": "2026-12-22 18:52:44Z"
+ "updated": "2026-12-22 21:39:36Z"
 }

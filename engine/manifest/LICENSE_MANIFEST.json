@@ -1,18 +1,21 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T17:20:59Z",
+  "generated_at": "2026-12-22T21:37:38Z",
   "rules": [
     "La licencia del código y la de los pesos de un modelo se verifican por separado.",
     "Sin licencia verificable = no se adopta ni se redistribuye.",
     "Los add-ons GPL (Ucupaint) se usan como proceso/instalación aparte, sin enlazarlos con código propio."
   ],
-  "adopted_without_license_info": [],
+  "adopted_without_license_info": [
+    "rojo-lune"
+  ],
   "tools": {
     "accelerate": {
       "status": "rejected",
       "decision": "reject",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "ace-step-1.5": {
@@ -20,6 +23,7 @@
       "decision": "audited-needs-gpu",
       "license": "MIT (tarjeta del modelo)",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "aim": {
@@ -27,6 +31,7 @@
       "decision": "defer",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "android-sdk-minimal": {
@@ -34,6 +39,7 @@
       "decision": "adopt-limited",
       "license": "Apache-2.0 (paquetes de Ubuntu)",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "aseprite": {
@@ -41,6 +47,7 @@
       "decision": "reject",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "audio-qa": {
@@ -48,6 +55,7 @@
       "decision": "build",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "blender": {
@@ -55,6 +63,7 @@
       "decision": "adopt",
       "license": "GPL-2.0-or-later (herramienta, proceso aparte)",
       "license_verified": false,
+      "license_evidence": null,
       "weights_license": null
     },
     "blender-mcp-ahujasid": {
@@ -62,6 +71,7 @@
       "decision": "optional-user",
       "license": "GPL (archivo LICENSE de 674 líneas)",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "blender-mcp-tamerkarakan": {
@@ -69,6 +79,7 @@
       "decision": "reject",
       "license": "NONE",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "cad": {
@@ -76,6 +87,7 @@
       "decision": "build123d 0.15.0",
       "license": "Apache-2.0",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "colmap": {
@@ -83,6 +95,7 @@
       "decision": "defer",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "crm": {
@@ -90,6 +103,7 @@
       "decision": "reject",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "cvat": {
@@ -97,6 +111,7 @@
       "decision": "defer",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "dialogue-manager": {
@@ -104,6 +119,7 @@
       "decision": "evaluate",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "dinov2": {
@@ -111,6 +127,7 @@
       "decision": "optional",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "dvc": {
@@ -118,6 +135,7 @@
       "decision": "defer",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "edge-tts": {
@@ -125,6 +143,7 @@
       "decision": "adopt-fallback",
       "license": "LGPL-3.0-only AND MIT (metadatos del paquete); se usa como biblioteca instalada por pip, sin modificarla",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "elevenlabs": {
@@ -132,6 +151,7 @@
       "decision": "adopt",
       "license": "Servicio comercial de terceros: términos del proveedor; el cliente es código propio (requests, Apache-2.0)",
       "license_verified": false,
+      "license_evidence": null,
       "weights_license": null
     },
     "engine-bootstrap": {
@@ -139,6 +159,7 @@
       "decision": "build",
       "license": "propia",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "faster-whisper": {
@@ -146,6 +167,7 @@
       "decision": "adopt-qa-only",
       "license": "MIT (código y modelo Systran/faster-whisper-small)",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "ffmpeg": {
@@ -153,6 +175,7 @@
       "decision": "adopt",
       "license": "GPL (la compilación de Ubuntu usa --enable-gpl); se invoca solo como proceso externo, sin enlazar ni redistribuir",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "fiftyone": {
@@ -160,6 +183,7 @@
       "decision": "defer",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "florence-2": {
@@ -167,6 +191,7 @@
       "decision": "defer",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "gdunit4": {
@@ -174,6 +199,7 @@
       "decision": "adopt",
       "license": "MIT",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "godot": {
@@ -181,6 +207,7 @@
       "decision": "adopt",
       "license": "MIT",
       "license_verified": false,
+      "license_evidence": null,
       "weights_license": null
     },
     "godot-audio": {
@@ -188,6 +215,7 @@
       "decision": "build",
       "license": "propia",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "godot-export-templates": {
@@ -195,6 +223,7 @@
       "decision": "adopt",
       "license": "MIT",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "godot-mcp-fulviuus": {
@@ -202,6 +231,7 @@
       "decision": "adopt-optional",
       "license": "MIT",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "godot-mcp-orebron": {
@@ -209,6 +239,7 @@
       "decision": "reject",
       "license": "NONE",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "godot-mcp-slangwald": {
@@ -216,6 +247,7 @@
       "decision": "compare-only",
       "license": "MIT",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "godot-mcp-sods2": {
@@ -223,6 +255,7 @@
       "decision": "compare-only",
       "license": "MIT",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "grounding-dino": {
@@ -230,6 +263,7 @@
       "decision": "defer",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "hunyuan3d-2.1": {
@@ -237,6 +271,7 @@
       "decision": "reject",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "kernel": {
@@ -244,6 +279,7 @@
       "decision": "adopt",
       "license": "código propio (todos los derechos reservados hasta que la persona dueña decida otra); usa NumPy, SciPy y Pillow (BSD-3-Clause), Starlette y Uvicorn (BSD-3-Clause)",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "krita": {
@@ -251,6 +287,7 @@
       "decision": "defer",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "lavapipe": {
@@ -258,6 +295,7 @@
       "decision": "adopt",
       "license": "MIT (Mesa)",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "ldtk": {
@@ -265,6 +303,7 @@
       "decision": "evaluate",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "libresprite": {
@@ -272,6 +311,7 @@
       "decision": "evaluate",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "lightning": {
@@ -279,6 +319,7 @@
       "decision": "reject",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "limboai": {
@@ -286,6 +327,7 @@
       "decision": "evaluate",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "llama-cpp": {
@@ -293,13 +335,15 @@
       "decision": "optional",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "lune": {
       "status": "verified",
       "decision": "adopt",
-      "license": "MPL-2.0 (crates.io)",
-      "license_verified": null,
+      "license": "MPL-2.0",
+      "license_verified": true,
+      "license_evidence": "texto de la licencia leído (LICENSE.txt, sha256 3f3d9e0024b1…) en repositorio lune-org/lune, etiqueta v0.11.2 (commit 1608bcd453faa49090f3fc41a7b0b4121f5fc948); el paquete de crates.io no trae el archivo: engine/vendor/roblox-tools/LICENSE-EVIDENCE.json",
       "weights_license": null
     },
     "material-maker": {
@@ -307,6 +351,7 @@
       "decision": "adopt",
       "license": "MIT",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "mlflow": {
@@ -314,6 +359,7 @@
       "decision": "optional-export",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "music-procedural": {
@@ -321,6 +367,7 @@
       "decision": "adopt",
       "license": "código propio (sin muestras ni modelos de terceros)",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "nerfstudio": {
@@ -328,6 +375,7 @@
       "decision": "defer",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "numpy": {
@@ -335,6 +383,7 @@
       "decision": null,
       "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "open-clip": {
@@ -342,6 +391,7 @@
       "decision": "optional",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "open3d": {
@@ -349,6 +399,7 @@
       "decision": "defer",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "opencv": {
@@ -356,6 +407,7 @@
       "decision": "adopt",
       "license": "Apache-2.0 (rueda opencv-python-headless 5.1.0.95; la rueda incluye FFmpeg bajo LGPL)",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "openscad": {
@@ -363,6 +415,7 @@
       "decision": "optional",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "paddleocr": {
@@ -370,6 +423,7 @@
       "decision": "defer",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "performance-engine": {
@@ -377,6 +431,7 @@
       "decision": "adopt",
       "license": "código propio sobre Godot (MIT)",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "pixelorama": {
@@ -384,6 +439,7 @@
       "decision": "evaluate",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "pytorch": {
@@ -391,6 +447,7 @@
       "decision": "adopt-optional",
       "license": "BSD-3-Clause (PyTorch). La rueda agrega componentes de terceros: License-Expression del paquete = Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "retopo": {
@@ -398,20 +455,31 @@
       "decision": "Quadriflow (integrado en Blender)",
       "license": "GPL (parte de Blender, proceso aparte)",
       "license_verified": null,
+      "license_evidence": null,
+      "weights_license": null
+    },
+    "roblox-vendor": {
+      "status": "verified",
+      "decision": "adopt",
+      "license": "MPL-2.0 (código ajeno redistribuido sin cambios; 692 crates con licencia permisiva o MPL-2.0)",
+      "license_verified": true,
+      "license_evidence": "engine/vendor/roblox-tools/LICENSE-EVIDENCE.json + NOTICE + THIRD-PARTY-LICENSES.txt",
       "weights_license": null
     },
     "rojo": {
       "status": "verified",
       "decision": "adopt",
-      "license": "MPL-2.0 (crates.io)",
-      "license_verified": false,
+      "license": "MPL-2.0",
+      "license_verified": true,
+      "license_evidence": "texto de la licencia leído (LICENSE.txt, sha256 86cf9656479f…) en paquete crates.io rojo 7.8.1: engine/vendor/roblox-tools/LICENSE-EVIDENCE.json",
       "weights_license": null
     },
     "rojo-lune": {
       "status": "verified",
-      "decision": null,
+      "decision": "adopt",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "sam2": {
@@ -419,6 +487,7 @@
       "decision": "optional",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "scikit-image": {
@@ -426,6 +495,7 @@
       "decision": "adopt",
       "license": "BSD-3-Clause (texto de LICENSE del paquete)",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "scipy": {
@@ -433,13 +503,15 @@
       "decision": "adopt",
       "license": "BSD-3-Clause (texto de LICENSE del paquete)",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "selene": {
       "status": "verified",
       "decision": "adopt",
-      "license": "MPL-2.0 (Cargo.toml)",
-      "license_verified": null,
+      "license": "MPL-2.0",
+      "license_verified": true,
+      "license_evidence": "texto de la licencia leído (LICENSE.md, sha256 ef79ed2bcecc…) en repositorio Kampfkarren/selene, etiqueta 0.33.0 (commit 37118d0bc7abc21d4842f41bbaa436aa34171907); el paquete de crates.io no trae el archivo: engine/vendor/roblox-tools/LICENSE-EVIDENCE.json",
       "weights_license": null
     },
     "sfx-procedural": {
@@ -447,6 +519,7 @@
       "decision": "build",
       "license": "propia",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "stable-audio-open-small": {
@@ -454,6 +527,7 @@
       "decision": "audited-gated",
       "license": "Stability AI Community License",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "stable-fast-3d": {
@@ -461,13 +535,15 @@
       "decision": "reject",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "stylua": {
       "status": "verified",
       "decision": "adopt",
-      "license": "MPL-2.0 (Cargo.toml)",
-      "license_verified": null,
+      "license": "MPL-2.0",
+      "license_verified": true,
+      "license_evidence": "texto de la licencia leído (LICENSE.md, sha256 4b89d4518bd1…) en paquete crates.io stylua 2.7.0: engine/vendor/roblox-tools/LICENSE-EVIDENCE.json",
       "weights_license": null
     },
     "sverchok": {
@@ -475,6 +551,7 @@
       "decision": "defer",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "tiled": {
@@ -482,6 +559,7 @@
       "decision": "evaluate",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "timestop-cinematic": {
@@ -489,6 +567,7 @@
       "decision": "build",
       "license": "propia (código); sin modelos ni muestras de terceros",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "trimesh": {
@@ -496,6 +575,7 @@
       "decision": "adopt",
       "license": "MIT",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "tripo-sr": {
@@ -503,6 +583,7 @@
       "decision": "reject",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "ucupaint": {
@@ -510,6 +591,7 @@
       "decision": "adopt",
       "license": "GPL-3.0-or-later",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "visual-inspect": {
@@ -517,6 +599,7 @@
       "decision": "adopt",
       "license": "código propio sobre Godot (MIT), NumPy/SciPy/scikit-image (BSD)",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "voice-profiles": {
@@ -524,6 +607,7 @@
       "decision": "build",
       "license": "propia",
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     },
     "xvfb-mesa": {
@@ -531,6 +615,7 @@
       "decision": "adopt",
       "license": "X11/MIT (Xvfb) y MIT (Mesa); paquetes de apt, uso como procesos del sistema",
       "license_verified": true,
+      "license_evidence": null,
       "weights_license": null
     },
     "zero123plus": {
@@ -538,6 +623,7 @@
       "decision": "reject",
       "license": null,
       "license_verified": null,
+      "license_evidence": null,
       "weights_license": null
     }
   }
