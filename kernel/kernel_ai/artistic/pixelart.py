@@ -291,6 +291,44 @@ def pixelize(scene: sdf.Scene, cap: StyleCapsule | None = None, spec: PixelSpec 
     return art
 
 
+def pixelize_image(rgb, cap: StyleCapsule | None = None, spec: PixelSpec | None = None, *, palette_strength=0.6) -> PixelArt:
+    """Imagen (H×W×3, 0–1) → pixel art en rejilla. Para repintar una REFERENCIA (la entrada de `pixelize` es una escena, no una imagen):
+    reduce a la rejilla promediando por área, lleva los colores hacia la paleta del estilo, arma pocas rampas con cambio de tono
+    (k-means en OKLab, las mismas que usa el agente) y asigna cada píxel al tono más cercano, con tramado ordenado si el estilo lo usa.
+    Es reducción + cuantización + limpieza, todo determinista; no hay modelo generativo."""
+    import cv2
+
+    spec = spec or (spec_from_capsule(cap) if cap else PixelSpec())
+    arr = np.asarray(rgb, np.float32)
+    if arr.ndim != 3 or arr.shape[2] < 3 or arr.shape[0] < 1 or arr.shape[1] < 1:
+        raise ValueError(f"se esperaba una imagen de alto×ancho×3 y llegó {arr.shape}")
+    img = np.clip(arr[..., :3], 0.0, 1.0)
+    H, W = img.shape[:2]
+    G = max(4, int(spec.grid))
+    sc = G / max(H, W)
+    gw, gh = max(1, int(round(W * sc))), max(1, int(round(H * sc)))
+    small = cv2.resize(img, (gw, gh), interpolation=cv2.INTER_AREA)
+    log = [{"step": "reduce_to_grid", "from": [int(W), int(H)], "to": [gw, gh]}]
+    full = np.ones((gh, gw), np.float32)
+    if cap is not None and cap.palette and palette_strength > 0:
+        small = npr.map_palette(small, full, cap, strength=palette_strength, transfer=0.6)
+        log.append({"step": "map_palette", "from": "cápsula", "strength": palette_strength, "n_palette": len(cap.palette)})
+    flat = PixelSpec(**{**spec.to_dict(), "outline": "none"})           # una imagen entera no tiene silueta que delinear: todos los colores van a las rampas
+    ramps = build_ramps(small, full, flat)
+    pal = ramps.colors().astype(np.float32)
+    log.append({"step": "build_ramps", "bases": int(len(ramps.bases)), "ramp_len": flat.ramp_len, "colors": int(len(pal))})
+    lab = color.rgb_to_oklab(small).astype(np.float32)
+    if spec.dither > 0:
+        lab[..., 0] += (_bayer(gh, gw) - 0.5) * 0.14 * float(spec.dither)
+        log.append({"step": "ordered_dither", "amount": float(spec.dither)})
+    d = ((lab[:, :, None, :] - color.rgb_to_oklab(pal)[None, None]) ** 2).sum(-1)
+    idx = d.argmin(-1).astype(np.int16)
+    if spec.cleanup and spec.dither <= 0.05:
+        idx, n = _remove_orphans(idx)
+        log.append({"step": "remove_orphans", "pixels": n})
+    return PixelArt(idx, pal, spec, log, ramps)
+
+
 def _remove_orphans(idx):
     """Un píxel cuyos 4 vecinos coinciden entre sí y difieren de él es ruido (salvo en tramados deliberados). Lo toma del vecino."""
     p = np.pad(idx, 1, constant_values=-1)

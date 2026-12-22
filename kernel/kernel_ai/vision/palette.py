@@ -113,10 +113,20 @@ def describe(pal):
         "mean_lightness": float((L * w).sum()),
         "mean_chroma": float((C * w).sum()),
         "max_chroma": float(C.max()),
-        "saturation_class": "muy saturada" if (C * w).sum() > 0.14 else "saturada" if (C * w).sum() > 0.09 else "apagada" if (C * w).sum() > 0.04 else "casi gris",
-        "key": "clave alta" if (L * w).sum() > 0.7 else "clave baja" if (L * w).sum() < 0.4 else "clave media",
+        "saturation_class": saturation_label(float((C * w).sum())),
+        "key": key_label(float((L * w).sum())),
         **hue_info,
     }
+
+
+def key_label(mean_lightness: float) -> str:
+    """Clave tonal a partir de la luminosidad media (OKLab L, 0–1)."""
+    return "clave alta" if mean_lightness > 0.7 else "clave baja" if mean_lightness < 0.4 else "clave media"
+
+
+def saturation_label(mean_chroma: float) -> str:
+    """Clase de saturación a partir del croma medio (OKLab C)."""
+    return "muy saturada" if mean_chroma > 0.14 else "saturada" if mean_chroma > 0.09 else "apagada" if mean_chroma > 0.04 else "casi gris"
 
 
 def _has_complement(hs):

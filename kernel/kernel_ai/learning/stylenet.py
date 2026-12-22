@@ -73,8 +73,10 @@ def save_model(path, arrays: dict, meta: dict):
 
 
 def train(train_paths, *, out_dir=None, steps=1500, batch=128, lr=2e-3, seed=0, val_frac=0.1, run_name="stylenet", log_every=50, ckpt_every=250,
-          resume: tracker.Run | None = None, progress=None):
-    """Entrena StyleNet con fragmentos sintéticos. Reanuda desde el último punto de control si se pasa `resume`. -> (arrays, meta, run)"""
+          resume: tracker.Run | None = None, progress=None, augment=True):
+    """Entrena StyleNet con fragmentos sintéticos. Reanuda desde el último punto de control si se pasa `resume`. -> (arrays, meta, run)
+    `augment`: giros de 90° y espejo por lote. Son invariancias EXACTAS de lo que se estima (radio, largo, curvatura, jitter, alfa, umbral, pincel y modo
+    no dependen de la orientación del lienzo) y rinden mucho con pocas imágenes. No se permutan canales de color: eso sí podría tocar el jitter de color."""
     import torch
     import torch.nn.functional as F
     torch.manual_seed(seed)
@@ -88,7 +90,7 @@ def train(train_paths, *, out_dir=None, steps=1500, batch=128, lr=2e-3, seed=0, 
     net = build_torch()
     opt = torch.optim.Adam(net.parameters(), lr=lr)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=steps, pct_start=0.15)
-    cfg = {"steps": steps, "batch": batch, "lr": lr, "seed": seed, "n_train": int(len(ti)), "n_val": int(nv), "crop": CROP, "side": SIDE, "feat": FEAT}
+    cfg = {"steps": steps, "batch": batch, "lr": lr, "seed": seed, "n_train": int(len(ti)), "n_val": int(nv), "crop": CROP, "side": SIDE, "feat": FEAT, "augment": bool(augment)}
     step0 = 0
     if resume is not None:
         run = resume
@@ -115,13 +117,38 @@ def train(train_paths, *, out_dir=None, steps=1500, batch=128, lr=2e-3, seed=0, 
             x = x[:, :, oy:oy + CROP, ox:ox + CROP]
             if rs.random() < 0.5:
                 x = x.flip(3)
+            if augment:
+                k = int(rs.integers(0, 4))
+                if k:
+                    x = torch.rot90(x, k, (2, 3))
         else:
             o = (SIDE - CROP) // 2
             x = x[:, :, o:o + CROP, o:o + CROP]
         return x
 
+    def evaluate():
+        """Pérdida (la misma del entrenamiento) y métricas sobre TODO el conjunto de validación, determinista (recorte central, sin aumentos)."""
+        with torch.no_grad():
+            net.eval()
+            xv = batch_of(vi, False)
+            rv, bv, mv, _ = net(xv)
+            rt = torch.from_numpy(reg[vi])
+            l_r = ((rv.sigmoid() - rt) ** 2 * wts).mean()
+            vb = torch.from_numpy(brush[vi])
+            okv = vb >= 0
+            l_b = F.cross_entropy(bv[okv], vb[okv]) if okv.any() else torch.zeros(())
+            l_m = F.cross_entropy(mv, torch.from_numpy(mode[vi]))
+            out = {"val_loss": float(8.0 * l_r + 0.5 * l_b + 0.5 * l_m), "val_mae_norm": float((rv.sigmoid() - rt).abs().mean()),
+                   "val_brush_acc": float((bv.argmax(1)[okv] == vb[okv]).float().mean()) if okv.any() else float("nan"),
+                   "val_mode_acc": float((mv.argmax(1) == torch.from_numpy(mode[vi])).float().mean())}
+            net.train()
+        return out
+
     t0 = time.time()
     net.train()
+    if step0 == 0:
+        run.log(0, **evaluate(), seconds=0.0)                    # estado SIN entrenar: la referencia honesta de «cuánto bajó»
+    acc_loss, acc_n = 0.0, 0
     for step in range(step0, steps):
         idx = rs.choice(ti, batch, replace=False)
         x = batch_of(idx, True)
@@ -137,32 +164,56 @@ def train(train_paths, *, out_dir=None, steps=1500, batch=128, lr=2e-3, seed=0, 
         torch.nn.utils.clip_grad_norm_(net.parameters(), 2.0)
         opt.step()
         sched.step()
+        acc_loss += float(loss.detach())
+        acc_n += 1
         if (step + 1) % log_every == 0 or step == steps - 1:
-            with torch.no_grad():
-                net.eval()
-                xv = batch_of(vi[:256], False)
-                rv, bv, mv, _ = net(xv)
-                vmae = float((rv.sigmoid() - torch.from_numpy(reg[vi[:256]])).abs().mean())
-                vb = torch.from_numpy(brush[vi[:256]])
-                okv = vb >= 0
-                bacc = float((bv.argmax(1)[okv] == vb[okv]).float().mean()) if okv.any() else float("nan")
-                macc = float((mv.argmax(1) == torch.from_numpy(mode[vi[:256]])).float().mean())
-                net.train()
-            run.log(step + 1, loss=float(loss.detach()), loss_reg=float(loss_r.detach()), loss_brush=float(loss_b.detach()), loss_mode=float(loss_m.detach()), val_mae_norm=vmae,
-                    val_brush_acc=bacc, val_mode_acc=macc, lr=float(sched.get_last_lr()[0]), seconds=round(time.time() - t0, 1))
+            ev = evaluate()
+            run.log(step + 1, loss=acc_loss / acc_n, loss_reg=float(loss_r.detach()), loss_brush=float(loss_b.detach()), loss_mode=float(loss_m.detach()), **ev,
+                    lr=float(sched.get_last_lr()[0]), seconds=round(time.time() - t0, 1))      # `loss` = promedio de entrenamiento desde el registro anterior (no un solo lote)
+            acc_loss, acc_n = 0.0, 0
             if progress:
-                progress(step + 1, steps, vmae)
+                progress(step + 1, steps, ev["val_mae_norm"])
         if (step + 1) % ckpt_every == 0:
             run.checkpoint(step + 1, {f"net.{k}": v for k, v in to_npz_arrays(net).items()})
             torch.save(opt.state_dict(), run.dir / "checkpoints" / "opt.pt")
     net.eval()
     arrays = to_npz_arrays(net)
     meta = {"name": "stylenet", "version": 1, "crop": CROP, "side": SIDE, "targets": [t[0] for t in synth.TARGETS], "brushes": synth.BRUSHES, "modes": synth.MODES,
-            "train_config": cfg, "run": run.id, "trained_on": "estilos sintéticos pintados por el pintor de Kernel (sin imágenes de terceros)"}
+            "train_config": cfg, "run": run.id, "trained_on": "estilos sintéticos pintados por el pintor de Kernel (sin imágenes de terceros)",
+            "val_check": _val_check(net, batch_of, vi, ti, reg, brush, mode, wts)}
     run.checkpoint(steps, {f"net.{k}": v for k, v in arrays.items()}, {"final": True})
     if out_dir:
         save_model(Path(out_dir) / "stylenet_v1.npz", arrays, meta)
     return arrays, meta, run
+
+
+def _val_check(net, batch_of, vi, ti, reg, brush, mode, wts) -> dict:
+    """Pérdida por muestra de validación de la red y de un predictor de REFERENCIA que solo conoce las etiquetas de entrenamiento (promedio de cada ADN y
+    frecuencia de cada pincel/modo, sin mirar la imagen). Sirve para medir cuánto aprendió la red MÁS ALLÁ de la distribución de las etiquetas."""
+    import torch
+    import torch.nn.functional as F
+    with torch.no_grad():
+        net.eval()
+        rv, bv, mv, _ = net(batch_of(vi, False))
+        rt = torch.from_numpy(reg[vi])
+        l_reg = 8.0 * ((rv.sigmoid() - rt) ** 2 * wts).mean(1)
+        vb = torch.from_numpy(brush[vi])
+        ok = vb >= 0
+        l_br = torch.zeros(len(vi))
+        if ok.any():
+            l_br[ok] = 0.5 * F.cross_entropy(bv[ok], vb[ok], reduction="none")
+        l_mo = 0.5 * F.cross_entropy(mv, torch.from_numpy(mode[vi]), reduction="none")
+        net_loss = (l_reg + l_br + l_mo).numpy()
+    w = wts.numpy()
+    prior_reg = reg[ti].mean(0)
+    pb = np.bincount(brush[ti][brush[ti] >= 0], minlength=N_BRUSH) + 1.0
+    pb /= pb.sum()
+    pm = np.bincount(mode[ti], minlength=N_MODE) + 1.0
+    pm /= pm.sum()
+    okb = brush[vi] >= 0
+    prior_loss = (8.0 * ((reg[vi] - prior_reg) ** 2 * w).mean(1) + 0.5 * np.where(okb, -np.log(pb[np.where(okb, brush[vi], 0)]), 0.0) + 0.5 * -np.log(pm[mode[vi]]))
+    r5 = lambda a: [round(float(x), 5) for x in a]
+    return {"n": int(len(vi)), "loss_net": r5(net_loss), "loss_prior": r5(prior_loss)}
 
 
 # ------------------------------------------------------------------------------------------ inferencia (NumPy puro)

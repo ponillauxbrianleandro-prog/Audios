@@ -54,10 +54,11 @@ class Request:
     platform: str | None = None
     unparsed: list = field(default_factory=list)
     unresolved_refs: list = field(default_factory=list)
+    unused_refs: list = field(default_factory=list)      # «imagen N» nombradas sin decir qué tomar de ellas (estilo, colores o forma): se informa, no se ignora en silencio
 
     def to_dict(self):
         return {"assets": [a.to_dict() for a in self.assets], "env": self.env.to_dict() if self.env else None, "style_ref": self.style_ref,
-                "platform": self.platform, "unparsed": self.unparsed, "unresolved_refs": self.unresolved_refs}
+                "platform": self.platform, "unparsed": self.unparsed, "unresolved_refs": self.unresolved_refs, "unused_refs": self.unused_refs}
 
 
 NUM = r"(?:n[º°o]?\s*)?#?\s*(\d+)"
@@ -65,7 +66,7 @@ REF_PAT = [("style", rf"(?:estilo|style|manera|forma de pintar)\s+(?:de|of|from)
            ("palette", rf"(?:colores|paleta|colors|palette)\s+(?:de|of|from)\s+(?:la\s+|the\s+)?(?:imagen|image|img|foto|referencia)?\s*{NUM}"),
            ("shape", rf"(?:forma|silueta|dise[ñn]o|shape|silhouette|design|personaje|character)\s+(?:de|of|from)\s+(?:la\s+|the\s+)?(?:imagen|image|img|foto|referencia)?\s*{NUM}"),
            ("shape", rf"(?:como|igual\s+a|parecido\s+a|similar\s+a|basado\s+en|like|similar\s+to|based\s+on)\s+(?:la\s+|the\s+)?(?:imagen|image|img|foto|referencia|#)\s*{NUM}")]
-STOP = set("un una unos unas el la los las de del al con y e o a en para por que su sus mi tu me te se lo le les es son esta este eso esa ese muy mas más como the a an of with and or in on for to is are it its my your that this these those please por favor haceme hacé hace hacer quiero want make create crear creá agregá agregar add dame give necesito need un poco algo".split())
+STOP = set("un una unos unas el la los las de del al con y e o a en para por que su sus mi tu me te se lo le les es son esta este eso esa ese muy mas más como the a an of with and or in on for to is are it its my your that this these those please por favor haceme hacé hace hacer quiero want make create crear creá agregá agregar add dame give necesito need un poco algo par dos tres cuatro cinco seis siete ocho two three four five six seven eight".split())
 
 
 def split_clauses(text: str) -> list:
@@ -74,19 +75,55 @@ def split_clauses(text: str) -> list:
     return [p.strip(" ,") for p in parts if p and p.strip(" ,")]
 
 
+CONJ = re.compile(r"\s+(?:y|and)\s+(?=(?:(?:un|una|unos|unas|a|an|some)|\d+|dos|tres|cuatro|cinco|seis|siete|ocho|two|three|four|five|six|seven|eight)\s)", re.I)
+
+
+def split_conjunction(clause: str) -> list:
+    """«un caballero con capa roja y un zorro» -> dos cláusulas. «y/and» + artículo INDEFINIDO abre un sustantivo nuevo;
+    «y espada» (sin artículo) o «y la espada» (definido) siguen siendo parte de la misma cláusula."""
+    return [p.strip(" ,") for p in CONJ.split(clause) if p and p.strip(" ,")]
+
+
 def _words(clause: str) -> list:
     return re.findall(r"[\wáéíóúüñÁÉÍÓÚÜÑ'-]+", _norm(clause))
 
 
+def _singular(w: str):
+    """Candidatos de singular de una palabra en plural (es/en): árboles→árbol, rocas→roca, foxes→fox, trees→tree."""
+    out = []
+    if len(w) > 3 and w.endswith("es"):
+        out.append(w[:-2])
+    if len(w) > 2 and w.endswith("s"):
+        out.append(w[:-1])
+    return out
+
+
 def _lookup(table, w):
-    return table.get(w, table.get(_strip_acc(w)))
+    v = table.get(w, table.get(_strip_acc(w)))
+    if v is None:
+        for sg in _singular(w):
+            v = table.get(sg, table.get(_strip_acc(sg)))
+            if v is not None:
+                break
+    return v
+
+
+def _color(w: str):
+    """#hex de una palabra de color (con género y plural: azul, azules, doradas); None si no es color."""
+    v = L.COLORS.get(w) or L.COLORS.get(_strip_acc(w))
+    if v is None:
+        for sg in _singular(w):
+            v = L.COLORS.get(sg) or L.COLORS.get(_strip_acc(sg))
+            if v:
+                break
+    return v
 
 
 def _find_color(words, i):
     """Color asociado a la palabra i: el vecino inmediato después (español: «capa azul») o antes (inglés: «red cape»);
     a distancia 2 solo si lo que está en medio es un conector («capa de azul», «cape of red»)."""
     def col(j):
-        return (L.COLORS.get(words[j]) or L.COLORS.get(_strip_acc(words[j]))) if 0 <= j < len(words) else None
+        return _color(words[j]) if 0 <= j < len(words) else None
     for j in (i + 1, i - 1):
         if col(j):
             return col(j), j
@@ -172,7 +209,7 @@ def parse_asset(clause: str, resolve=None) -> tuple[AssetSpec | None, set, bool]
                 used.update({i, j})
     # color general no asignado («un zorro azul») -> pelaje/cuerpo
     for i, w in enumerate(words):
-        c = L.COLORS.get(w) or L.COLORS.get(_strip_acc(w))
+        c = _color(w)
         if c and i not in used:
             if spec.kind == "creature":
                 spec.colors.setdefault("fur", c)
@@ -186,10 +223,13 @@ def parse_asset(clause: str, resolve=None) -> tuple[AssetSpec | None, set, bool]
             elif spec.kind == "prop":
                 spec.colors.setdefault("main", c)
                 used.add(i)
-    m = re.search(r"\b(\d+|dos|tres|cuatro|cinco|two|three|four|five)\s+(?:de\s+)?(?:\w+\s+)?(?:enemigos|enemies|aldeanos|villagers|zorros|foxes|gatos|cats|slimes|arboles|árboles|trees|rocas|rocks|monedas|coins|gemas|gems)", low)
+    m = re.search(r"\b(\d+|dos|tres|cuatro|cinco|seis|siete|ocho|two|three|four|five|six|seven|eight)\s+(?:de\s+)?(\w+)(?:\s+(\w+))?", low)
     if m:
-        n = {"dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "two": 2, "three": 3, "four": 4, "five": 5}.get(m.group(1)) or int(m.group(1))
-        spec.count = max(1, min(12, n))
+        # la cantidad cuenta al SUJETO (tres zorros, 5 monedas, dos enemigos slime), no a sus accesorios (un caballero con 3 espadas)
+        tabs = {"creature": (L.CREATURES,), "blob": (L.BLOBS,), "prop": (L.PROPS,), "humanoid": (L.HUMANOID_WORDS,)}.get(spec.kind, ()) + (L.ROLE_WORDS,)
+        if any(n and n.endswith("s") and any(_lookup(t, n) is not None for t in tabs) for n in (m.group(2), m.group(3))):
+            n = {"dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7, "ocho": 8, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8}.get(m.group(1)) or int(m.group(1))
+            spec.count = max(1, min(12, n))
     if not used and not spec.refs:
         return None, used, subject
     return spec, used, subject
@@ -213,9 +253,11 @@ def parse_env(text: str) -> tuple[EnvSpec | None, set]:
             env.props.append(p)
             used.add(i)
     for i, w in enumerate(words):
-        c = L.COLORS.get(w)
-        if c and i > 0 and (_lookup(L.BIOMES, words[i - 1]) or _lookup(L.BIOMES, words[min(len(words) - 1, i + 1)]) or words[min(len(words) - 1, i + 1)] in ("cielo", "sky")):
-            env.colors["sky" if (i + 1 < len(words) and words[i + 1] in ("cielo", "sky")) else "ground"] = c
+        c = _color(w) if w not in ("sky", "cielo") else None             # «sky» es también un color (celeste): acá nombra el cielo
+        nxt = words[i + 1] if i + 1 < len(words) else ""
+        prv = words[i - 1] if i > 0 else ""
+        if c and (_lookup(L.BIOMES, prv) or _lookup(L.BIOMES, nxt) or nxt in ("cielo", "sky") or prv in ("cielo", "sky")):
+            env.colors["sky" if ("cielo" in (nxt, prv) or "sky" in (nxt, prv)) else "ground"] = c        # «cielo rojo» / «red sky»
             used.add(i)
     has_context = bool(env.biome) or any(_lookup(L.TIMES, w) for w in words)
     if not has_context:                                       # «una roca» sola es un activo, no un entorno
@@ -238,14 +280,18 @@ def parse(text: str, resolve=None) -> Request:
             req.unresolved_refs.append(seq)
         else:
             req.style_ref = seq
-    for clause in split_clauses(text):
+    pieces = [(c, k > 0) for big in split_clauses(text) for k, c in enumerate(split_conjunction(big))]   # k > 0: vino de «… y un …»
+    for clause, via_and in pieces:
         words = _words(clause)
         spec, used, subject = parse_asset(clause, resolve)
         env, eused = parse_env(clause)
-        if env and (not spec or (spec.kind == "prop" and len(eused) >= len(used))):
-            req.env = env if req.env is None else req.env
-            if spec and spec.kind == "prop":
-                spec = None if (eused >= used) else spec
+        if env:                                               # el lugar puede venir en la misma cláusula que el sujeto («un zorro en un bosque de noche»)
+            req.env = req.env or env
+            if spec and (spec.kind == "prop" or not subject) and eused >= used:
+                spec = None                                   # «bosque de noche con árboles / con cielo rojo»: eso es del paisaje, no un activo aparte
+        if via_and and spec and subject and spec.kind == "prop" and spec.params.get("kind") == "sword" and req.assets and req.assets[-1].kind == "humanoid":
+            spec.kind, spec.params, spec.name = "humanoid", {"held": "sword"}, ""   # «un caballero con capa y una espada»: la espada es del personaje
+            subject = False
         if spec and not subject:
             if req.assets:                                    # modificador: se suma al activo anterior
                 prev = req.assets[-1]
@@ -263,8 +309,8 @@ def parse(text: str, resolve=None) -> Request:
             req.assets.append(spec)
         known = used | eused
         for i, w in enumerate(words):
-            if i not in known and w not in STOP and not w.isdigit() and not any(w in tab for tab in (L.COLORS,)) and len(w) > 2 \
-                    and not re.fullmatch(r"imagen|image|img|foto|referencia|estilo|style|plataforma|platform|juego|game|colores|colors|paleta|palette|forma|silueta|shape", w) \
+            if i not in known and w not in STOP and not w.isdigit() and _color(w) is None and len(w) > 2 \
+                    and not re.fullmatch(r"imagen|image|img|foto|referencia|estilo|style|plataforma|platform|juego|game|colores|colors|paleta|palette|forma|silueta|shape|fondo|background|escena|scene|lugar|ambiente|setting|cielo|sky|suelo|ground", w) \
                     and not (_lookup(L.PLATFORMS, w)):
                 if w not in req.unparsed:
                     req.unparsed.append(w)
@@ -274,5 +320,13 @@ def parse(text: str, resolve=None) -> Request:
                 req.unresolved_refs.append(v)
                 a.notes.append(f"la imagen {v} no existe todavía")
                 del a.refs[k]
+    # toda «imagen N» nombrada tiene que terminar en algo: usada (estilo/colores/forma), inexistente, o «nombrada sin rol» (se avisa)
+    mentioned = {int(m.group(1)) for m in re.finditer(rf"(?:imagen|image|img|foto|referencia)\s*{NUM}", low)} | {int(m.group(1)) for m in re.finditer(r"#\s*(\d+)", low)}
+    consumed = {v for a in req.assets for v in a.refs.values()} | ({req.style_ref} if req.style_ref else set()) | set(req.unresolved_refs)
+    for n in sorted(mentioned - consumed):
+        if resolve is not None and not resolve(n):
+            req.unresolved_refs.append(n)
+        else:
+            req.unused_refs.append(n)
     req.unresolved_refs = sorted(set(req.unresolved_refs))
     return req

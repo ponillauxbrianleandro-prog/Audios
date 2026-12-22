@@ -119,3 +119,56 @@ def test_save_png_rgba_and_trim(tmp_path, cap, hero):
     assert im.mode == "RGBA" and im.size == (a.size[0] * 3, a.size[1] * 3)
     t = a.trim()
     assert t.size[0] <= a.size[0] and t.size[1] <= a.size[1] and (t.index >= 0).any(axis=0).all() and (t.index >= 0).any(axis=1).all()
+
+
+# ------------------------------------------------------------------ imagen → pixel art (repintar una referencia con un estilo pixel)
+def _flat_scene(side=192):
+    from conftest import make_scene
+    return make_scene(side, 0)
+
+
+def test_pixelize_image_reduce_cuantiza_y_conserva_la_estructura(cap):
+    from kernel_ai.evaluation import metrics
+    img = _flat_scene()
+    art = PA.pixelize_image(img, cap, PA.PixelSpec(grid=48, n_colors=16))
+    assert max(art.size) == 48 and art.size[0] == art.size[1], "el lado mayor es la rejilla y se conserva la proporción"
+    assert len(art.palette) <= 16 and art.used_colors() <= 16
+    assert (art.index >= 0).all(), "una imagen entera no tiene píxeles transparentes"
+    rgb, alpha = art.rgba(scale=4)
+    assert rgb.shape[:2] == (192, 192) and alpha.min() == 1.0
+    ref = np.asarray(Image.fromarray((img * 255).astype(np.uint8)).resize((192, 192), Image.BOX), np.float32) / 255
+    ssim = metrics.ssim(ref, rgb)
+    # control negativo: la misma cantidad de colores repartida al azar NO se parece; con la estructura real sí
+    shuffled = np.random.default_rng(0).permutation(art.index.reshape(-1)).reshape(art.index.shape)
+    rng_rgb, _ = PA.PixelArt(shuffled.astype(np.int16), art.palette, art.spec).rgba(scale=4)
+    ssim_bad = metrics.ssim(ref, rng_rgb)
+    assert ssim > 0.75 and ssim_bad < 0.3 < ssim, (ssim, ssim_bad)
+
+
+def test_pixelize_image_es_nitido_determinista_y_respeta_el_tope_de_colores(cap):
+    img = _flat_scene()
+    a = PA.pixelize_image(img, cap, PA.PixelSpec(grid=40, n_colors=12))
+    b = PA.pixelize_image(img, cap, PA.PixelSpec(grid=40, n_colors=12))
+    assert np.array_equal(a.index, b.index), "misma imagen y misma configuración = mismo resultado"
+    big = PA.pixelize_image(img, cap, PA.PixelSpec(grid=40, n_colors=40))
+    assert a.used_colors() < big.used_colors() and len(a.palette) <= 12 and len(big.palette) <= 40
+    # nítido: al agrandar por vecino más cercano no aparece ningún color nuevo (sin suavizado)
+    rgb, _ = a.rgba(scale=5)
+    assert len({tuple(c) for c in (rgb.reshape(-1, 3) * 255).round().astype(int)}) == a.used_colors()
+    assert any(s["step"] == "reduce_to_grid" for s in a.log) and any(s["step"] == "build_ramps" for s in a.log), "el registro explica qué se hizo"
+
+
+def test_pixelize_image_tramado_solo_cuando_el_estilo_lo_pide(cap):
+    img = _flat_scene()
+    flat = PA.pixelize_image(img, cap, PA.PixelSpec(grid=48, dither=0.0))
+    dith = PA.pixelize_image(img, cap, PA.PixelSpec(grid=48, dither=1.0))
+    assert not np.array_equal(flat.index, dith.index) and any(s["step"] == "ordered_dither" for s in dith.log) and not any(s["step"] == "ordered_dither" for s in flat.log)
+    # el tramado agrega transiciones entre tonos vecinos: más cambios entre píxeles contiguos que sin tramado
+    changes = lambda a: int((a.index[:, 1:] != a.index[:, :-1]).sum() + (a.index[1:] != a.index[:-1]).sum())
+    assert changes(dith) > changes(flat)
+
+
+def test_pixelize_image_rechaza_lo_que_no_es_una_imagen(cap):
+    for malo in (np.zeros((0, 0, 3), np.float32), np.zeros((8,), np.float32), np.zeros((8, 8), np.float32)):
+        with pytest.raises(ValueError, match="imagen"):
+            PA.pixelize_image(malo, cap, PA.PixelSpec(grid=16))

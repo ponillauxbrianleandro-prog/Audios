@@ -25,10 +25,11 @@ kernel = "kernel_ai.cli:main"
 include = ["kernel_ai*"]
 
 [tool.setuptools.package-data]
-kernel_ai = ["data/*.json", "data/**/*.json"]
+kernel_ai = ["data/*.json", "data/**/*.json", "game/templates/**/*", "ui/**/*", "models/*.npz", "models/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q -p no:cacheprovider"
+filterwarnings = ["error::pytest.PytestUnhandledThreadExceptionWarning"]     # un hilo que muere en silencio es un error, no un aviso
 markers = ["slow: pruebas largas (B0 quick completo con entrenamiento, ajuste real con refinamiento); correr con `pytest -m slow`"]

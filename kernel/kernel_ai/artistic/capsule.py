@@ -92,7 +92,8 @@ class StyleCapsule:
         parts = {"painterly": "pictórico (pinceladas visibles)", "smooth": "suave / degradados", "flat": "plano / vectorial",
                  "cel": "cel-shading (bandas de luz)", "line": "dibujo de línea", "pixel": "pixel art"}[self.mode]
         txt = [f"Estilo {parts}"]
-        txt.append(f"paleta de {len(self.palette)} colores ({self.tone.get('key', '')}, {self.tone.get('saturation', '')})".replace(" ,", "").replace("()", ""))
+        qual = ", ".join(x for x in (self.tone.get("key"), self.tone.get("saturation")) if x)
+        txt.append(f"paleta de {len(self.palette)} colores" + (f" ({qual})" if qual else ""))
         if self.line.get("outlined"):
             txt.append(f"con delineado {'de color' if self.line.get('colored') else 'oscuro'}")
         if self.mode in ("painterly", "smooth"):
@@ -178,9 +179,17 @@ def _tone_from(descs):
         "mean_lightness": _avg([p.get("mean_lightness") for p in pal], 0.6),
         "mean_chroma": _avg([p.get("mean_chroma") for p in pal], 0.09),
         "value_contrast": _avg([p.get("value_contrast") for p in pal], 0.5),
-        "key": pal[0].get("key", ""), "saturation": pal[0].get("saturation_class", ""),
-        "scheme": pal[0].get("scheme", ""),
+        "key": "", "saturation": "",
+        "scheme": pal[0].get("scheme", "") if len({p.get("scheme", "") for p in pal}) == 1 else "variada",
     }
+
+
+def _label_tone(tone: dict) -> dict:
+    """Etiquetas cualitativas (clave, saturación) calculadas desde los números promediados."""
+    from ..vision import palette as _pal
+    tone["key"] = _pal.key_label(float(tone.get("mean_lightness", 0.6)))
+    tone["saturation"] = _pal.saturation_label(float(tone.get("mean_chroma", 0.09)))
+    return tone
 
 
 def _line_from(descs):
@@ -232,7 +241,7 @@ def fit_from_descriptions(descs, name="estilo", *, mode=None, origin="user", lic
     dna = dna_from_stats(st, mode, line.get("outlined", False))
     bgs = [d["palette"]["roles"].get("light") for d in descs]
     cap = StyleCapsule(
-        name=name, mode=mode, palette=palette, paper=_paper_color(descs), tone=_tone_from(descs), line=line,
+        name=name, mode=mode, palette=palette, paper=_paper_color(descs), tone=_label_tone(_tone_from(descs)), line=line,
         stroke={"dna": dna.to_dict(), "stats": st}, shape=_shape_from(descs), pixel=_pixel_from(descs),
         embedding=[float(v) for v in np.mean([D.style_vector(d) for d in descs], axis=0)],
         sources=[{"content_sha256": d["image"]["content_sha256"], "origin": origin, "license": license, "note": note,
@@ -325,6 +334,9 @@ def blend(caps, weights=None, name=None):
     tone = {k: mix_num(lambda c, k=k: c.tone.get(k)) for k in ("light_azimuth_deg", "contrast", "softness", "shadow_hue_shift_deg", "rim", "mean_lightness", "mean_chroma", "value_contrast")}
     tone["bands"] = int(round(mix_num(lambda c: c.tone.get("bands", 0)) or 0))
     tone["light_known"] = any(c.tone.get("light_known") for c in caps)
+    schemes = {c.tone.get("scheme", "") for c in caps}
+    tone["scheme"] = next(iter(schemes)) if len(schemes) == 1 else "variada"
+    _label_tone(tone)
     outlined = sum(wi for c, wi in zip(caps, w) if c.line.get("outlined")) >= 0.5
     line = {"outlined": bool(outlined), "thickness_rel": mix_num(lambda c: c.line.get("thickness_rel")) or 0.02,
             "color": caps[int(np.argmax(w))].line.get("color", "#1f1a24"), "colored": bool(vote(lambda c: bool(c.line.get("colored")))),

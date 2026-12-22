@@ -209,6 +209,19 @@ class Store:
             self.db.execute("UPDATE items SET annotations=? WHERE seq=?", (json.dumps(ann, ensure_ascii=False, default=str), int(seq)))
         return self.get(seq)
 
+    META_FIELDS = ("note", "license", "author", "url")
+
+    def update_meta(self, seq: int, **kv) -> Item:
+        """Corrige nota, licencia, autor o URL de una referencia. La identidad (número, contenido) no cambia."""
+        bad = sorted(set(kv) - set(self.META_FIELDS))
+        if bad:
+            raise ValueError(f"campos que no se pueden editar: {', '.join(bad)}")
+        with self._lock, self.db:
+            self.get(seq)
+            for k, v in kv.items():
+                self.db.execute(f"UPDATE items SET {k}=? WHERE seq=?", (str(v), int(seq)))   # el nombre de columna sale de META_FIELDS (validado arriba)
+        return self.get(seq)
+
     def set_tags(self, seq: int, tags) -> Item:
         with self._lock, self.db:
             self.db.execute("UPDATE items SET tags=? WHERE seq=?", (json.dumps(sorted(set(tags))), int(seq)))

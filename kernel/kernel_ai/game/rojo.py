@@ -116,3 +116,40 @@ def export_collector(spec: GameSpec, out_dir, *, format: bool = True, research: 
             "files": {str(p.relative_to(out)): _sha(p) for p in files if p.name != "kernel-game.json"}}
     (out / "kernel-game.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     return {"dir": str(out), "files": len(files) + 1, "generated": sorted(mods), "format": fmt, "title": content["title"]}
+
+
+def verify(project_dir, progress=None) -> dict:
+    """Verifica un proyecto exportado con las herramientas reales, sin depender del motor: construye (.rbxl), corre las pruebas Luau, formato y lint.
+    Si falta alguna herramienta lo dice (`ok` es None: no se pudo verificar; no es un éxito)."""
+    project_dir = Path(project_dir)
+    say = progress or (lambda m: None)
+    tools = {n: find_tool(n) for n in ("rojo", "lune", "stylua", "selene")}
+    missing = [n for n, p in tools.items() if not p]
+    if missing:
+        return {"ok": None, "missing_tools": missing, "note": "No se pudo verificar: faltan herramientas (" + ", ".join(missing) + "). Se instalan con engine/bootstrap.sh."}
+    rep: dict = {"missing_tools": []}
+
+    def run(cmd, timeout):
+        r = subprocess.run(cmd, cwd=project_dir, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, (r.stdout + r.stderr)
+
+    say("rojo build…")
+    out = project_dir / "_verify.rbxl"
+    code, log = run([tools["rojo"], "build", "default.project.json", "-o", str(out)], 300)
+    rep["build"] = {"ok": code == 0 and out.exists() and out.stat().st_size > 0, "bytes": out.stat().st_size if out.exists() else 0, "log": "" if code == 0 else log[-400:]}
+    out.unlink(missing_ok=True)
+    say("pruebas Luau…")
+    code, log = run([tools["lune"], "run", "tests/run"], 600)
+    res = [ln for ln in log.splitlines() if ln.startswith("RESULT")]
+    passed = failed = None
+    if res:
+        parts = dict(kv.split("=") for kv in res[-1].split()[1:])
+        passed, failed = int(parts.get("passed", 0)), int(parts.get("failed", 0))
+    rep["tests"] = {"ok": code == 0 and failed == 0 and bool(passed), "passed": passed, "failed": failed, "failures": [ln[:300] for ln in log.splitlines() if ln.startswith("FAIL")][:10]}
+    say("formato y lint…")
+    code, log = run([tools["stylua"], "--check", "."], 120)
+    rep["format"] = {"ok": code == 0, "log": "" if code == 0 else log[-300:]}
+    code, log = run([tools["selene"], "."], 120)
+    rep["lint"] = {"ok": code == 0, "log": "" if code == 0 else log[-300:]}
+    rep["ok"] = all(rep[k]["ok"] for k in ("build", "tests", "format", "lint"))
+    return rep

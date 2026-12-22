@@ -201,3 +201,17 @@ def test_stylize_applies_palette_and_paints_subject():
         lab = color.rgb_to_oklab(rgb[m])
         return float(np.mean(np.min(np.stack([color.delta_e(lab, p[None]) for p in pal]), 0)))
     assert mean_de(out.target) < mean_de(base["albedo"]) - 1.0
+
+
+def test_el_resumen_de_una_mezcla_no_tiene_parentesis_vacios_y_las_etiquetas_salen_de_los_promedios():
+    import numpy as np
+    from kernel_ai.artistic import capsule as C
+    from kernel_ai.vision import palette as pal
+    assert (pal.key_label(0.75), pal.key_label(0.5), pal.key_label(0.3)) == ("clave alta", "clave media", "clave baja")
+    assert (pal.saturation_label(0.2), pal.saturation_label(0.1), pal.saturation_label(0.05), pal.saturation_label(0.01)) == ("muy saturada", "saturada", "apagada", "casi gris")
+    clara = C.fit([make_scene(96)], "clara")
+    oscura = C.fit([np.clip(make_scene(96) * 0.35, 0, 1)], "oscura")
+    assert clara.tone["key"] and oscura.tone["key"] and clara.tone["key"] != oscura.tone["key"]
+    mix = C.blend([clara, oscura], [1.0, 1.0], "mezcla")
+    assert mix.tone["key"] and mix.tone["saturation"] and "()" not in mix.summary_es() and "(, " not in mix.summary_es() and ", )" not in mix.summary_es()
+    assert mix.tone["key"] == pal.key_label(mix.tone["mean_lightness"]), "la clave de la mezcla sale de su luminosidad promedio"

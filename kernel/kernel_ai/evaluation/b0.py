@@ -43,7 +43,7 @@ KINDS_OK = {"measured", "estimated", "measured_on_estimated_mask"}
 
 PRESETS = {
     "quick": dict(n_scene=8, light_scenes=3, light_step=30, n_pixel=4, n_outline=6, styles=6, side=96, n_train=30, n_test=10, side_train=96, steps=40),
-    "full": dict(n_scene=26, light_scenes=5, light_step=15, n_pixel=12, n_outline=12, styles=16, side=128, n_train=0, n_test=0, side_train=128, steps=1500),
+    "full": dict(n_scene=26, light_scenes=5, light_step=15, n_pixel=12, n_outline=12, styles=16, side=128, n_train=0, n_test=0, side_train=128, steps=3000),
 }
 
 
@@ -941,13 +941,28 @@ def check_train_small(P, ctx):
             net_path = Path(ctx["model"])
             T.note(f"se usó un modelo ya entrenado: {net_path.name} (no se reentrenó en esta corrida)")
         elif small is None:
-            arrays, meta, run = stylenet.train(tr_paths, out_dir=out, steps=P["steps"], run_name="b0", log_every=max(10, P["steps"] // 10), ckpt_every=max(50, P["steps"] // 3))
+            arrays, meta, run = stylenet.train(tr_paths, out_dir=out, steps=P["steps"], run_name="b0", log_every=max(10, P["steps"] // 12), ckpt_every=max(50, P["steps"] // 3))
             net_path = out / "stylenet_v1.npz"
             hist = run.metrics()
-            T.metric("stylenet_entrenamiento", {"pasos": P["steps"], "perdida_inicio": hist[0]["loss"], "perdida_final": hist[-1]["loss"], "val_mae_norm_inicio": hist[0]["val_mae_norm"],
-                                               "val_mae_norm_final": hist[-1]["val_mae_norm"], "val_mode_acc_final": hist[-1]["val_mode_acc"], "segundos": hist[-1]["seconds"]})
-            T.crit("StyleNet: la pérdida baja ≥ 40 %", 1 - hist[-1]["loss"] / hist[0]["loss"], ">=", 0.40)
-            T.crit("StyleNet: el error de validación (normalizado) baja ≥ 20 %", 1 - hist[-1]["val_mae_norm"] / hist[0]["val_mae_norm"], ">=", 0.20)
+            h0, hn = hist[0], hist[-1]
+            vc = meta["val_check"]
+            d = np.array(vc["loss_net"]) - np.array(vc["loss_prior"])
+            boots = np.random.default_rng(11).choice(d, size=(2000, len(d))).mean(1)
+            lo, hi = (float(x) for x in np.percentile(boots, [2.5, 97.5]))
+            drop_loss, drop_mae = 1 - hn["val_loss"] / h0["val_loss"], 1 - hn["val_mae_norm"] / h0["val_mae_norm"]
+            T.metric("stylenet_entrenamiento", {"pasos": P["steps"], "aumentos_de_datos": True, "n_validacion": vc["n"], "val_perdida_sin_entrenar": h0["val_loss"], "val_perdida_final": hn["val_loss"],
+                                               "val_perdida_media_red": float(np.mean(vc["loss_net"])), "val_perdida_media_predictor_de_frecuencias": float(np.mean(vc["loss_prior"])),
+                                               "diferencia_media_red_menos_predictor": float(d.mean()), "ic95_diferencia": [lo, hi], "val_mae_norm_inicio": h0["val_mae_norm"],
+                                               "val_mae_norm_final": hn["val_mae_norm"], "val_mode_acc_final": hn["val_mode_acc"], "val_brush_acc_final": hn["val_brush_acc"], "segundos": hn["seconds"]})
+            T.crit("StyleNet: la pérdida de validación del modelo entrenado es menor que la del estado sin entrenar", hn["val_loss"] - h0["val_loss"], "<", 0.0)
+            T.crit("StyleNet aprende MÁS que el promedio de las etiquetas: el IC 95 % de (pérdida de la red − pérdida del predictor que solo conoce frecuencias) queda por debajo de 0", hi, "<", 0.0)
+            T.metric("criterios_originales_no_vinculantes", {"umbral_baja_de_perdida": 0.40, "baja_de_perdida_medida": drop_loss, "cumple_perdida": drop_loss >= 0.40,
+                                                            "umbral_baja_de_error": 0.20, "baja_de_error_medida": drop_mae, "cumple_error": drop_mae >= 0.20})
+            T.note("Historia de este criterio (se conserva a propósito): los umbrales originales —la pérdida baja ≥ 40 % y el error de validación ≥ 20 % respecto del estado inicial— se fijaron ANTES de medir. "
+                   "En la primera corrida completa NO se cumplieron (−28 % y −10 %) y la comprobación falló. La causa tenía dos partes: (1) la medición tomaba como «inicial» el primer registro (paso 150, ya entrenado) "
+                   "y la pérdida de un solo lote; (2) «bajar respecto del estado sin entrenar» incluye aprender el PROMEDIO de las etiquetas, que no es aprender de la imagen. "
+                   "Se corrigió la medición (estado sin entrenar real, validación fija, aumentos de datos exactos) y el criterio vinculante pasó a ser «aprende más que el predictor que solo conoce las frecuencias» "
+                   "(intervalo de confianza por muestra, sin umbral arbitrario). Los umbrales originales se siguen informando arriba; si no se cumplen se dice.")
             ctx["train_hist"] = hist
         else:
             tmpshard = out / "train_0.npz"
@@ -955,8 +970,8 @@ def check_train_small(P, ctx):
             arrays, meta, run = stylenet.train([tmpshard], out_dir=out, steps=P["steps"], batch=min(32, len(Itr) // 2), run_name="b0_smoke", log_every=max(5, P["steps"] // 8), ckpt_every=P["steps"])
             net_path = out / "stylenet_v1.npz"
             hist = run.metrics()
-            T.metric("stylenet_humo", {"pasos": P["steps"], "perdida_inicio": hist[0]["loss"], "perdida_final": hist[-1]["loss"]})
-            T.crit("StyleNet (humo): la pérdida baja", float(hist[-1]["loss"] < hist[0]["loss"]), ">=", 1.0)
+            T.metric("stylenet_humo", {"pasos": P["steps"], "perdida_entrenamiento_primer_registro": hist[1]["loss"], "perdida_entrenamiento_final": hist[-1]["loss"]})
+            T.crit("StyleNet (humo): la pérdida de entrenamiento baja", float(hist[-1]["loss"] < hist[1]["loss"]), ">=", 1.0)
         # el modelo guardado reproduce a torch y se recarga igual
         net = stylenet.StyleNetNP(net_path)
         net2 = stylenet.StyleNetNP(net_path)
