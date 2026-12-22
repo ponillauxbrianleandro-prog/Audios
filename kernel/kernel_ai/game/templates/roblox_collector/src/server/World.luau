@@ -19,6 +19,18 @@ end
 
 local part = Build.part
 
+-- Piedra: el color del suelo de su zona, apagado un 40 % hacia el gris y del mismo brillo (la luz la oscurece sola de los costados). Con «suelo × 0,7» las piedras de las cuevas, vistas contra un suelo
+-- bien iluminado, parecían agujeros negros.
+local function stone(c, k)
+	local g = (c[1] + c[2] + c[3]) / 3
+	return shade({ c[1] * 0.6 + g * 0.4, c[2] * 0.6 + g * 0.4, c[3] * 0.6 + g * 0.4 }, k)
+end
+
+-- Color de lo que brilla (cristales, dinteles, barandas): el del tema, con cuerpo. El «acento» es casi blanco porque se usa para texto sobre paneles oscuros.
+local function glowColor(pal)
+	return pal.crystal or pal.accent
+end
+
 local function cylinder(parent, name, x, y, z, radius, height, color, material, extra)
 	-- el cilindro de Roblox tiene su eje en X: se gira 90° para dejarlo vertical
 	return part(
@@ -83,15 +95,16 @@ function props.pine(parent, x, z, s, rot, pal)
 	m.Name = "Pine"
 	local at = CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(rot), 0)
 	part(m, "Trunk", Vector3.new(1.2 * s, 4 * s, 1.2 * s), at * CFrame.new(0, 2 * s, 0), pal.trunk, Enum.Material.Wood)
-	for i = 1, 3 do
-		local w = (7 - i * 1.7) * s
+	for i = 1, 4 do
+		local w = (8.4 - i * 1.7) * s
 		part(
 			m,
 			"Tier" .. i,
-			Vector3.new(w, 3.2 * s, w),
-			at * CFrame.new(0, (3.5 + i * 2.2) * s, 0) * CFrame.Angles(0, math.rad(45 * i), 0),
-			pal.foliage,
-			Enum.Material.Grass
+			Vector3.new(w, 2.8 * s, w),
+			at * CFrame.new(0, (2.6 + i * 2) * s, 0),
+			shade(pal.foliage, 1 + 0.06 * i),
+			Enum.Material.Grass,
+			Enum.PartType.Ball
 		)
 	end
 	m.Parent = parent
@@ -109,7 +122,7 @@ function props.crystal(parent, x, z, s, rot, pal)
 			at
 				* CFrame.new(spec[1] * s, spec[3] * s * 0.5, spec[2] * s)
 				* CFrame.Angles(math.rad(spec[4]), 0, math.rad(spec[4] * 0.6)),
-			pal.accent,
+			glowColor(pal),
 			Enum.Material.Neon,
 			nil,
 			{ Transparency = 0.15 }
@@ -117,7 +130,7 @@ function props.crystal(parent, x, z, s, rot, pal)
 	end
 	if s >= 1.4 then -- solo los cristales grandes emiten luz dinámica (las luces cuestan en celulares); los chicos brillan por su material
 		local light = Instance.new("PointLight")
-		light.Color = rgb(pal.accent)
+		light.Color = rgb(glowColor(pal))
 		light.Range = 12
 		light.Brightness = 0.8
 		light.Parent = m:FindFirstChild("Shard1")
@@ -151,7 +164,7 @@ function props.rock(parent, x, z, s, rot, pal)
 		"Rock",
 		Vector3.new(4.5 * s, 3 * s, 3.8 * s),
 		at * CFrame.new(0, 1.1 * s, 0),
-		shade(pal.ground, 0.7),
+		stone(pal.ground, 1.0),
 		Enum.Material.Slate,
 		Enum.PartType.Ball,
 		{ CanCollide = true }
@@ -161,7 +174,7 @@ function props.rock(parent, x, z, s, rot, pal)
 		"Rock2",
 		Vector3.new(2.4 * s, 1.8 * s, 2.2 * s),
 		at * CFrame.new(2.4 * s, 0.6 * s, 1 * s),
-		shade(pal.ground, 0.6),
+		stone(pal.ground, 0.9),
 		Enum.Material.Slate,
 		Enum.PartType.Ball
 	)
@@ -393,7 +406,7 @@ function World.build(content, layout, theme, strings, callbacks, parent)
 			"Lintel",
 			Vector3.new(14, 1.6, 2),
 			CFrame.new(gx, 12, gz) * CFrame.Angles(0, -z.angle + math.pi / 2, 0),
-			zt.accent,
+			glowColor(zt),
 			Enum.Material.Neon
 		)
 		for _, side in { -6, 6 } do
@@ -437,7 +450,7 @@ function World.build(content, layout, theme, strings, callbacks, parent)
 				"Rail" .. i,
 				Vector3.new(0.5, 0.5, len),
 				CFrame.lookAt(mid, to) * CFrame.new(side, 0.9, 0),
-				zt.accent,
+				glowColor(zt),
 				Enum.Material.Neon
 			)
 		end

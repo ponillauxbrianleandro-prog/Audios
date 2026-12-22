@@ -17,5 +17,5 @@
 | `manifest.py`, `manifests.py` | estados de herramientas y manifiestos derivados | `manifests` |
 | `verify.py`, `registry.py`, `checks_*.py` | comprobaciones con evidencia y controles negativos; `QA_REPORT.md` | `verify [--quick] [--only herramienta]` |
 
-Plantillas de proyecto (`engine/project-templates/`): `smoke` (cubo + exportaciones + pruebas), `viewer` (visor GLB), `audio` (buses y ducking), `roblox` (Rojo + Lune), `_shared/perf_monitor.gd`.
+Plantillas de proyecto (`engine/project-templates/`): `smoke` (cubo + exportaciones + pruebas), `viewer` (visor GLB), `audio` (buses y ducking), `roblox` (Rojo + Lune), `partview` (dibuja un volcado de piezas de Roblox `kernel-world-dump/1` desde cámaras dadas: lo usa `kernel/tools/game_preview.py`; es una aproximación, no Roblox), `_shared/perf_monitor.gd`.
 Biblioteca Blender (`engine/blender/lib/`): `kb.py` (primitivas, UV, rig, render, GLB), `kchar.py` (humanoide modular), `kucu.py` (Ucupaint).

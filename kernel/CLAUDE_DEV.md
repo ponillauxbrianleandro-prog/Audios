@@ -111,6 +111,10 @@ stdout del MCP es solo protocolo; todo lo demás va a stderr.
 - **Controles negativos**: una prueba que no puede fallar no prueba nada. Las garantías de seguridad y de datos se comprobaron con **mutaciones** (romper una protección en una copia y ver que la suite lo detecta);
   el resultado está en `kernel/docs/MUTATIONS.md`.
 - **B0** (`python -m kernel_ai.evaluation.b0 --mode quick|full`): 10 comprobaciones con criterios fijados antes de medir. Informe honesto en `kernel/docs/B0_REPORT.md` (incluye la corrida que falló y por qué).
+- **Vista previa de un juego de Roblox** (`kernel/tools/game_preview.py JUEGO.zip --out carpeta`): `tests/dump_world.luau` corre el juego contra la simulación y vuelca cada pieza y luz; el motor (`engine/project-templates/partview`, Godot por software) las dibuja
+  en 8 vistas (mundo aéreo, isla central, 4 zonas, niveles y galería de compañeros) y arma una hoja rotulada «NO es una captura de Roblox». Hay que **mirar la hoja** después de tocar colores, props o compañeros: dos de los errores
+  visuales de T3 (islas cortadas por el borde, ojos enterrados en los compañeros grandes) no los vio ninguna prueba hasta que se miró la imagen. Las cámaras se calculan del propio volcado y se prueban con un proyector independiente
+  (`tests/test_preview.py`, con mutaciones). Los volcados nuevos tienen que mantener `format: kernel-world-dump/1` (o subir la versión y el visor).
 - Verificado ≠ instalado: el estado de cada herramienta del motor lo fija solo `engine verify`.
 
 ## 7. Límites que hay que repetir cuando corresponda

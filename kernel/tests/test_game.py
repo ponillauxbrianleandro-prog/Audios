@@ -1,13 +1,16 @@
 """Generador de juegos «coleccionista»: GameSpec, contenido/tema/textos deterministas, exportador Rojo y verificación con las herramientas reales."""
+import itertools
 import json
 import random
 import shutil
 import subprocess
 
+import numpy as np
 import pytest
 
 from kernel_ai.game import collector, rojo
 from kernel_ai.game.spec import GameSpec
+from kernel_ai.vision import color
 
 PALETTE = ["#e0a85a", "#3b2f55", "#f6ecd0", "#7ab8a0", "#c0553a"]
 
@@ -112,6 +115,87 @@ def test_control_negativo_del_contraste():
     """El verificador de contraste tiene que poder fallar: blanco sobre blanco es 1:1, blanco sobre negro 21:1."""
     assert collector.contrast([255, 255, 255], [255, 255, 255]) == pytest.approx(1.0)
     assert collector.contrast([255, 255, 255], [0, 0, 0]) == pytest.approx(21.0)
+
+
+def _lch(rgb):
+    """[r, g, b] 0–255 → (L, C, h) en OKLCH, con h en grados."""
+    lab = color.rgb_to_oklab(np.asarray(rgb, np.float32) / 255.0)
+    L, C, h = (float(v) for v in color.to_oklch(lab))
+    return L, C, h
+
+
+def _coste(hues, asignacion):
+    return sum(abs(collector._hdiff(hues[asignacion[i]], collector.ZONE_HUE_ANCHOR[z])) for i, z in enumerate(collector.ZONE_IDS))
+
+
+def test_cada_zona_suena_a_lo_que_es_y_sigue_siendo_de_la_paleta():
+    """Un prado se lee como prado aunque la paleta sea de otro color: las cuatro rotaciones del matiz de la paleta se reparten entre las zonas de la mejor manera posible
+    (probado contra las 24 permutaciones) y se acercan a medias a su ancla. Con control: la asignación en orden fijo (la de antes) es peor en algunos matices."""
+    pull = collector.ZONE_HUE_PULL
+    mejora = 0.0
+    for h0 in range(0, 360, 5):
+        hs = collector.zone_hues(h0)
+        rot = [h0 % 360.0, (h0 + 75.0) % 360.0, (h0 + 185.0) % 360.0, (h0 + 270.0) % 360.0]
+        usadas = set()
+        for z, h in hs.items():
+            # cada matiz está en el segmento entre UNA rotación de la paleta y el ancla de su zona, a la fracción `pull`
+            j = [i for i, r in enumerate(rot) if abs(collector._hdiff(h, r) - pull * collector._hdiff(collector.ZONE_HUE_ANCHOR[z], r)) < 1e-6]
+            assert j, f"el matiz de {z} con h0={h0} no sale de ninguna rotación de la paleta"
+            usadas.add(j[0])
+            assert abs(collector._hdiff(h, collector.ZONE_HUE_ANCHOR[z])) <= 45.0, f"{z} con h0={h0} quedó lejos de lo que debe sonar"
+        assert len(usadas) == 4, f"las cuatro zonas tienen que salir de cuatro rotaciones distintas (h0={h0})"
+        valores = sorted(hs.values())
+        assert min((valores[(i + 1) % 4] - valores[i]) % 360.0 for i in range(4)) >= 60.0, f"zonas con matices casi iguales (h0={h0})"
+        mejor = min(_coste(rot, p) for p in itertools.permutations(range(4)))
+        elegido = sum(abs(collector._hdiff(rot[[i for i, r in enumerate(rot) if abs(collector._hdiff(hs[z], r) - pull * collector._hdiff(collector.ZONE_HUE_ANCHOR[z], r)) < 1e-6][0]], collector.ZONE_HUE_ANCHOR[z])) for z in collector.ZONE_IDS)
+        assert elegido == pytest.approx(mejor), f"la asignación de h0={h0} no es la mejor de las 24"
+        mejora = max(mejora, _coste(rot, (0, 1, 2, 3)) - mejor)
+    assert mejora > 90.0, "control: en algún matiz el orden fijo tiene que ser claramente peor, si no el reparto no aporta nada"
+
+
+def test_el_color_del_mundo_no_se_apaga_con_una_paleta_gris_pero_la_interfaz_la_sigue():
+    gris = collector.build_theme(spec(palette=["#808080", "#7a7a7a"]))
+    viva = collector.build_theme(spec(palette=["#e0204a", "#20b0e0", "#f0c020"]))
+    assert _lch(gris["zones"]["meadow"]["ground"])[1] >= 0.09, "el prado no puede quedar casi gris"
+    assert _lch(viva["zones"]["meadow"]["ground"])[1] > _lch(gris["zones"]["meadow"]["ground"])[1] - 1e-6, "una paleta viva no puede dar un mundo más apagado que una gris"
+    assert _lch(gris["ui"]["panel"])[1] < _lch(viva["ui"]["panel"])[1], "la interfaz sí sigue a la paleta (control: el piso es solo para el mundo)"
+
+
+def test_el_cielo_es_luminoso_y_el_resplandor_calido_con_cualquier_paleta():
+    r = random.Random(23)
+    for _ in range(80):
+        pal = ["#%06x" % r.randrange(1 << 24) for _ in range(r.randint(1, 6))]
+        a = collector.build_theme(spec(palette=pal))["lighting"]["Atmosphere"]
+        L, C, _ = _lch(a["Color"])
+        assert L >= 0.80 and C >= 0.03, f"cielo apagado {L:.2f}/{C:.3f} con {pal}"
+        L, C, _ = _lch(a["Decay"])
+        assert 0.66 <= L <= 0.78 and C >= 0.07, f"resplandor apagado {L:.2f}/{C:.3f} con {pal}"
+    # una paleta gris da un cielo azulado, no el color del barro (con la fórmula anterior el matiz era el de la paleta: 75°)
+    gris = collector.build_theme(spec(palette=["#808080"]))["lighting"]["Atmosphere"]
+    assert 170.0 <= _lch(gris["Color"])[2] <= 260.0
+
+
+def test_los_cristales_tienen_color_con_cuerpo_distinto_del_color_de_texto():
+    r = random.Random(29)
+    for _ in range(60):
+        pal = ["#%06x" % r.randrange(1 << 24) for _ in range(r.randint(1, 6))]
+        for z, c in collector.build_theme(spec(palette=pal))["zones"].items():
+            L, C, _ = _lch(c["crystal"])
+            assert 0.65 <= L <= 0.80 and C >= 0.10, f"cristal de {z} sin cuerpo: {L:.2f}/{C:.3f} con {pal}"
+            assert c["crystal"] != c["accent"] and _lch(c["accent"])[0] > L + 0.03, "el acento (texto) tiene que ser claramente más claro que el cristal"
+
+
+def test_los_arboles_del_prado_y_las_cumbres_son_verdes_con_cualquier_paleta():
+    r = random.Random(37)
+    fuera = 0
+    for _ in range(80):
+        pal = ["#%06x" % r.randrange(1 << 24) for _ in range(r.randint(1, 6))]
+        zonas = collector.build_theme(spec(palette=pal))["zones"]
+        for z in ("meadow", "peaks"):
+            h = _lch(zonas[z]["foliage"])[2]
+            assert 100.0 <= h <= 175.0, f"el follaje de {z} no es verde ({h:.0f}°) con {pal}"
+        fuera += not (100.0 <= _lch(zonas["isles"]["foliage"])[2] <= 175.0)
+    assert fuera > 0, "control: las islas del cielo sí pueden tener árboles de otro color (si todas dieran verde, el rango de arriba no distinguiría nada)"
 
 
 def test_paletas_vacias_o_extremas_dan_un_tema_completo():

@@ -76,6 +76,78 @@ Test.case("World: estructura, avisos y presupuesto de partes (isla central, huev
 	print(`  (mundo: {parts} partes, {prompts} prompts, {expectedMotes} motas)`)
 end)
 
+-- Color 0–255 de una pieza (Build.rgb lo guarda como Color3.fromRGB).
+local function bytes(inst)
+	local c = inst.Color
+	return { math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5) }
+end
+
+local function sameColor(a, b, label)
+	Test.truthy(a[1] == b[1] and a[2] == b[2] and a[3] == b[3], `{label}: {a[1]},{a[2]},{a[3]} no es {b[1]},{b[2]},{b[3]}`)
+end
+
+Test.case("World: lo que brilla usa el color de cristal de su zona y los pinos son pisos redondeados que se afinan", function()
+	local b = Boot.new({})
+	local world = b.world.workspace.World
+	for i, id in b.layout.order do
+		local zt = b.Theme.zones[id]
+		Test.truthy(
+			zt.crystal[1] ~= zt.accent[1] or zt.crystal[2] ~= zt.accent[2] or zt.crystal[3] ~= zt.accent[3],
+			"el color de cristal no es el de texto (control: si fueran iguales la prueba no distinguiría nada) en " .. id
+		)
+		local lintel = world["Zone_" .. id]["Gate_" .. id]:FindFirstChild("Lintel")
+		sameColor(bytes(lintel), zt.crystal, "dintel de " .. id)
+		local shards = 0
+		for _, inst in world["Zone_" .. id]:GetDescendants() do
+			if inst.Name:match("^Shard%d$") then
+				shards += 1
+				sameColor(bytes(inst), zt.crystal, "cristal de " .. id)
+			end
+		end
+		Test.truthy(shards > 0 or id == "meadow", "hay cristales en " .. id)
+		local rail = world:FindFirstChild("Rail" .. i)
+		sameColor(bytes(rail), b.Theme.zones[b.layout.order[i]].crystal, "baranda " .. i)
+	end
+	local pines = 0
+	for _, inst in world:GetDescendants() do
+		if inst.ClassName == "Model" and inst.Name == "Pine" then
+			pines += 1
+			local lastWidth, lastY = math.huge, -math.huge
+			for tier = 1, 4 do
+				local p = inst:FindFirstChild("Tier" .. tier)
+				Test.truthy(p ~= nil, "piso " .. tier)
+				Test.truthy(p.Size.X < lastWidth, "cada piso es más angosto que el de abajo")
+				Test.truthy(p.Position.Y > lastY, "cada piso está más arriba")
+				local mesh = p:FindFirstChildOfClass("SpecialMesh") -- un elipsoide es un bloque con malla esférica (ver Build.part)
+				Test.truthy(mesh ~= nil and mesh.MeshType.Name == "Sphere", "los pisos son redondeados")
+				lastWidth, lastY = p.Size.X, p.Position.Y
+			end
+			Test.eq(inst:FindFirstChild("Tier5"), nil, "son cuatro pisos")
+		end
+	end
+	Test.truthy(pines > 0, "el mundo tiene pinos (control: si no hubiera, el bucle de arriba no comprobaría nada)")
+end)
+
+Test.case("World: las piedras son del color de su suelo, del mismo brillo o un poco menos (no agujeros negros)", function()
+	local b = Boot.new({})
+	local world = b.world.workspace.World
+	local seen = 0
+	for _, id in b.layout.order do
+		local g = b.Theme.zones[id].ground
+		local gl = (g[1] + g[2] + g[3]) / 3
+		for _, inst in world["Zone_" .. id]:GetDescendants() do
+			if inst.ClassName == "Part" and (inst.Name == "Rock" or inst.Name == "Rock2") then
+				seen += 1
+				local c = bytes(inst)
+				local ratio = ((c[1] + c[2] + c[3]) / 3) / gl
+				Test.truthy(ratio >= 0.85 and ratio <= 1.03, string.format("la piedra de %s mide %.2f del brillo del suelo", id, ratio))
+				Test.truthy(c[1] ~= g[1] or c[2] ~= g[2] or c[3] ~= g[3], "la piedra no es igual al suelo (control)")
+			end
+		end
+	end
+	Test.truthy(seen > 0, "el mundo tiene piedras (control: si no hubiera, no se comprobó nada)")
+end)
+
 Test.case(
 	"Main.server: un jugador entra, recibe su estado y el remoto responde a pedidos válidos e inválidos",
 	function()

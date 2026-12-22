@@ -1,0 +1,76 @@
+{
+ "base_ok": true,
+ "resultados": [
+  {
+   "mutacion": "cristales con el color de texto en vez del de cristal",
+   "archivo": "src/server/World.luau",
+   "estado": "detectada",
+   "resultado": "RESULT passed=83 failed=1",
+   "prueba": "FAIL World: lo que brilla usa el color de cristal de su zona y los pinos son pisos redondeados que se afinan: /tmp/tmpvifh5k4f/p/tests/server_test:86: dintel de meadow: 38,208,255 no es 0,182,232: val"
+  },
+  {
+   "mutacion": "pinos con todos los pisos del mismo ancho",
+   "archivo": "src/server/World.luau",
+   "estado": "detectada",
+   "resultado": "RESULT passed=83 failed=1",
+   "prueba": "FAIL World: lo que brilla usa el color de cristal de su zona y los pinos son pisos redondeados que se afinan: /tmp/tmpvifh5k4f/p/tests/server_test:125: cada piso es más angosto que el de abajo: valor "
+  },
+  {
+   "mutacion": "pinos con tres pisos",
+   "archivo": "src/server/World.luau",
+   "estado": "detectada",
+   "resultado": "RESULT passed=83 failed=1",
+   "prueba": "FAIL World: lo que brilla usa el color de cristal de su zona y los pinos son pisos redondeados que se afinan: /tmp/tmpvifh5k4f/p/tests/server_test:124: piso 4: valor falso"
+  },
+  {
+   "mutacion": "rocas con el color del suelo × 0,7 (agujeros negros)",
+   "archivo": "src/server/World.luau",
+   "estado": "detectada",
+   "resultado": "RESULT passed=83 failed=1",
+   "prueba": "FAIL World: las piedras son del color de su suelo, del mismo brillo o un poco menos (no agujeros negros): /tmp/tmpvifh5k4f/p/tests/server_test:152: la piedra de meadow mide 0.55 del brillo del suelo: "
+  },
+  {
+   "mutacion": "rocas más claras que el suelo",
+   "archivo": "src/server/World.luau",
+   "estado": "detectada",
+   "resultado": "RESULT passed=83 failed=1",
+   "prueba": "FAIL World: las piedras son del color de su suelo, del mismo brillo o un poco menos (no agujeros negros): /tmp/tmpvifh5k4f/p/tests/server_test:152: la piedra de meadow mide 1.40 del brillo del suelo: "
+  },
+  {
+   "mutacion": "compañeros sin escalar la cara con el tamaño",
+   "archivo": "src/shared/WispModel.luau",
+   "estado": "detectada",
+   "resultado": "RESULT passed=83 failed=1",
+   "prueba": "FAIL Compañeros: la cara asoma del cuerpo en todos los tamaños y el modelo crece parejo: /tmp/tmpvifh5k4f/p/tests/preview_test:84: el ojo 1 de meadow_jelly_clover está enterrado (0.78 del radio, tamañ"
+  },
+  {
+   "mutacion": "volcado sin giro (matriz en ceros)",
+   "archivo": "tests/lib/dump.luau",
+   "estado": "detectada",
+   "resultado": "RESULT passed=83 failed=1",
+   "prueba": "FAIL Volcado del mundo: piezas finitas con giro ortonormal, colores 0–255, luces y una galería con todos los compañeros: /tmp/tmpvifh5k4f/p/tests/preview_test:36: fila 0 unitaria en World.Hub.Ground: "
+  },
+  {
+   "mutacion": "volcado sin las luces",
+   "archivo": "tests/lib/dump.luau",
+   "estado": "detectada",
+   "resultado": "RESULT passed=83 failed=1",
+   "prueba": "FAIL Volcado del mundo: piezas finitas con giro ortonormal, colores 0–255, luces y una galería con todos los compañeros: /tmp/tmpvifh5k4f/p/tests/preview_test:21: luces: farol, cristales y compañeros "
+  },
+  {
+   "mutacion": "galería sin el nivel 3",
+   "archivo": "tests/lib/dump.luau",
+   "estado": "detectada",
+   "resultado": "RESULT passed=83 failed=1",
+   "prueba": "FAIL Volcado del mundo: piezas finitas con giro ortonormal, colores 0–255, luces y una galería con todos los compañeros: /tmp/tmpvifh5k4f/p/tests/preview_test:62: el nivel 2 tiene un halo y el nivel 3"
+  },
+  {
+   "mutacion": "volcado con color fuera de rango",
+   "archivo": "tests/lib/dump.luau",
+   "estado": "detectada",
+   "resultado": "RESULT passed=83 failed=1",
+   "prueba": "FAIL Volcado del mundo: piezas finitas con giro ortonormal, colores 0–255, luces y una galería con todos los compañeros: /tmp/tmpvifh5k4f/p/tests/preview_test:30: color 0–255 entero en World.Hub.Groun"
+  }
+ ],
+ "control_final_ok": true
+}

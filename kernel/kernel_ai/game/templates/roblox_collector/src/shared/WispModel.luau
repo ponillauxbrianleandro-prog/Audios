@@ -5,7 +5,21 @@ local WispModel = {}
 
 local Build = require(script.Parent.Build)
 local rgb = Build.rgb
-local piece = Build.part
+
+-- La cara y los accesorios están medidos para un cuerpo de tamaño 0,9 (el de un compañero común). En uno más grande se agrandan en la misma proporción: si no, los ojos y las orejas
+-- quedarían adentro del cuerpo y los compañeros raros se verían como bolas lisas.
+local REFERENCE_SIZE = 0.9
+local ORIGIN = CFrame.new()
+local K = 1
+
+local function piece(parent, name, size, cframe, color, material, shape, extra)
+	if K ~= 1 then
+		local rel = ORIGIN:Inverse() * cframe
+		cframe = ORIGIN * (CFrame.new(rel.Position * K) * (rel - rel.Position))
+		size = size * K
+	end
+	return Build.part(parent, name, size, cframe, color, material, shape, extra)
+end
 
 local BALL = Enum.PartType.Ball
 
@@ -192,7 +206,7 @@ function WispModel.build(def, tier: number, origin, parent)
 	m.Name = def.id
 	local size = (g.size or 1) * 1.6
 	local at = origin
-	local body = piece(
+	local body = Build.part(
 		m,
 		"Body",
 		Vector3.new(size, size * 0.92, size),
@@ -201,6 +215,7 @@ function WispModel.build(def, tier: number, origin, parent)
 		tier >= 3 and Enum.Material.Foil or Enum.Material.SmoothPlastic,
 		BALL
 	)
+	ORIGIN, K = origin, (g.size or 1) / REFERENCE_SIZE
 	local build = shapes[g.shape] or shapes.round
 	local scaled = at * CFrame.new(0, 0, 0)
 	build(m, scaled, g)
@@ -230,6 +245,7 @@ function WispModel.build(def, tier: number, origin, parent)
 			{ Transparency = 0.45 }
 		)
 	end
+	ORIGIN, K = CFrame.new(), 1
 	local glow = Instance.new("PointLight")
 	glow.Color = rgb(g.accent)
 	glow.Range = 7 + tier * 2

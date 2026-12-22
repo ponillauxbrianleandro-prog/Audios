@@ -4,6 +4,7 @@ La LÓGICA vive en Luau (plantilla `templates/roblox_collector`, probada con Lun
 compañeros, huevos, curvas), tema visual (paleta de la cápsula de estilo) y textos. Misma semilla + misma paleta → mismo juego, byte por byte."""
 from __future__ import annotations
 
+import itertools
 import re
 
 import numpy as np
@@ -15,6 +16,11 @@ from .spec import GameSpec
 RARITIES = [("common", "Común", "Common", (205, 205, 215)), ("uncommon", "Poco común", "Uncommon", (110, 215, 130)), ("rare", "Rara", "Rare", (90, 150, 255)),
             ("epic", "Épica", "Epic", (190, 100, 255)), ("legendary", "Legendaria", "Legendary", (255, 190, 60)), ("mythic", "Mítica", "Mythic", (255, 90, 150))]
 ZONE_IDS = ["meadow", "caves", "peaks", "isles"]
+# Matiz con el que «suena» cada zona (pasto, cristal violeta, hielo, cielo cálido): la paleta aprendida tiñe el mundo, pero un prado tiene que leerse como prado.
+ZONE_HUE_ANCHOR = {"meadow": 135.0, "caves": 285.0, "peaks": 215.0, "isles": 25.0}
+ZONE_HUE_PULL = 0.55          # cuánto se acerca el matiz de cada zona al de su ancla (0 = solo la paleta, 1 = solo el ancla)
+LEAF_HUE = 140.0              # matiz de una hoja: el follaje de cada zona se acerca a él en un 65 % (un árbol es verde aunque la isla sea de otro color)
+WORLD_CHROMA_FLOOR = 0.85     # la intensidad de los colores del MUNDO no baja de acá aunque la paleta sea apagada; la interfaz sigue a la paleta tal cual
 SHAPES = ["fox", "bunny", "cat", "bird", "jelly", "dragon", "round", "star"]
 LADDER = [0, 0, 1, 1, 2, 3, 4, 5]          # rareza de cada uno de los 8 compañeros de una zona
 EGG_WEIGHTS = {0: 38.0, 1: 25.0, 2: 20.0, 3: 10.0, 4: 5.5, 5: 1.5}
@@ -116,6 +122,19 @@ def palette_roles(spec: GameSpec) -> dict:
     return {"hue": float(hue), "k": float(np.clip(mean_c / 0.09, 0.6, 1.4)), "dark": lch[dark_i], "light": lch[light_i], "accent": lch[accent_i], "n": len(pal)}
 
 
+def _hdiff(a: float, b: float) -> float:
+    """Diferencia angular con signo a − b en (−180, 180]."""
+    return (float(a) - float(b) + 180.0) % 360.0 - 180.0
+
+
+def zone_hues(h0: float) -> dict:
+    """Matiz de cada zona: las cuatro rotaciones de la paleta (h0, +75, +185, +270) se reparten entre las zonas de modo que cada una quede lo más cerca posible de su ancla
+    (la mejor de las 24 permutaciones; en un empate gana la primera, así el resultado es siempre el mismo) y después se acercan un poco más a ella."""
+    rot = [float(h0) % 360.0, (h0 + 75.0) % 360.0, (h0 + 185.0) % 360.0, (h0 + 270.0) % 360.0]
+    best = min(itertools.permutations(range(4)), key=lambda p: sum(abs(_hdiff(rot[p[i]], ZONE_HUE_ANCHOR[z])) for i, z in enumerate(ZONE_IDS)))
+    return {z: (rot[best[i]] + ZONE_HUE_PULL * _hdiff(ZONE_HUE_ANCHOR[z], rot[best[i]])) % 360.0 for i, z in enumerate(ZONE_IDS)}
+
+
 def build_theme(spec: GameSpec) -> dict:
     """Interfaz, iluminación, isla central y una paleta por zona (indexadas por id), todo derivado de la paleta de la cápsula con rotaciones de matiz en OKLCH."""
     r = palette_roles(spec)
@@ -129,20 +148,24 @@ def build_theme(spec: GameSpec) -> dict:
     ui["bad"] = _fit([0.66, 0.2, 25], text, 3.6, lighter=False)
     ui["good"] = _fit(_rgb_lch(ui["good"]), ui["panel"], 4.5, lighter=True)
     ui["sub"] = _fit(_rgb_lch(ui["sub"]), ui["panel"], 4.5, lighter=True)
-    hues = [h0, (h0 + 75) % 360, (h0 + 185) % 360, (h0 + 270) % 360]
+    kz = max(k, WORLD_CHROMA_FLOOR)
+    hues = zone_hues(h0)
     lights, chromas = [0.66, 0.52, 0.84, 0.78], [0.12, 0.09, 0.04, 0.10]
     zones = {}
     for i, zid in enumerate(ZONE_IDS):
-        h, l, c = hues[i], lights[i], chromas[i] * k
-        zones[zid] = {"ground": _rgb255([l, c, h]), "rim": _rgb255([l * 0.7, c * 0.7, (h + 20) % 360]), "accent": _fit([0.8, min(0.17 * k, 0.2), (h + 110) % 360], ui["panel"], 4.5, lighter=True),
-                      "foliage": _rgb255([l * 0.88, min(c * 1.3, 0.16), (h - 25) % 360]), "trunk": _rgb255([0.38, 0.05, 55]), "glow": _rgb255([0.9, min(0.14 * k, 0.17), (h + 55) % 360])}
+        h, l, c = hues[zid], lights[i], chromas[i] * kz
+        zones[zid] = {"ground": _rgb255([l, c, h]), "rim": _rgb255([l * 0.7, c * 0.7, (h + 20) % 360]), "accent": _fit([0.8, min(0.17 * kz, 0.2), (h + 110) % 360], ui["panel"], 4.5, lighter=True),
+                      "foliage": _rgb255([l * 0.88, min(c * 1.3, 0.16), (h + 0.65 * _hdiff(LEAF_HUE, h) - 8) % 360]), "trunk": _rgb255([0.38, 0.05, 55]), "glow": _rgb255([0.9, min(0.14 * kz, 0.17), (h + 55) % 360]),
+                      "crystal": _rgb255([0.72, min(0.17 * kz, 0.19), (h + 110) % 360])}     # cristales, dinteles y barandas: color con cuerpo que brilla (el «acento» es casi blanco, para texto)
     light = r["light"]
+    sky_h = (245.0 + 0.3 * _hdiff(h0, 245.0)) % 360.0                      # cielo azul teñido un poco hacia la paleta
+    glow_h = (40.0 + 0.35 * _hdiff(h0, 40.0)) % 360.0                      # el resplandor del sol, cálido, teñido hacia la paleta
     lighting = {"ClockTime": 16.2, "Brightness": 2.6, "Ambient": _rgb255([0.55, 0.05 * k, h0]), "OutdoorAmbient": _rgb255([0.62, 0.06 * k, h0]), "ColorShift_Top": _rgb255([min(light[0], 0.95), min(light[1], 0.1), light[2]]),
                 "ExposureCompensation": 0.1, "EnvironmentDiffuseScale": 0.6, "EnvironmentSpecularScale": 0.5,
-                "Atmosphere": {"Density": 0.32, "Offset": 0.2, "Color": _rgb255([0.8, 0.05 * k, h0]), "Decay": _rgb255([0.6, 0.08 * k, (h0 + 20) % 360]), "Glare": 0.25, "Haze": 1.2},
+                "Atmosphere": {"Density": 0.32, "Offset": 0.2, "Color": _rgb255([0.84, 0.05 * kz, sky_h]), "Decay": _rgb255([0.72, 0.11 * kz, glow_h]), "Glare": 0.25, "Haze": 1.2},
                 "Bloom": {"Intensity": 0.45, "Size": 28, "Threshold": 1.0}, "ColorCorrection": {"Brightness": 0.02, "Contrast": 0.1, "Saturation": 0.18, "TintColor": [255, 250, 245]},
                 "SunRays": {"Intensity": 0.08, "Spread": 0.6}}
-    hub = {"ground": _rgb255([0.7, 0.07 * k, h0]), "rim": _rgb255([0.46, 0.06 * k, h0]), "lantern": _rgb255([0.9, min(0.14 * k, 0.16), (h0 + 40) % 360])}
+    hub = {"ground": _rgb255([0.7, 0.07 * kz, h0]), "rim": _rgb255([0.46, 0.06 * kz, h0]), "lantern": _rgb255([0.9, min(0.14 * kz, 0.16), (h0 + 40) % 360])}
     return {"ui": ui, "zones": zones, "hub": hub, "lighting": lighting}
 
 

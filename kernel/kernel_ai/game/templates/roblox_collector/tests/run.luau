@@ -12,6 +12,7 @@ if fs.isFile("src/shared/Content.luau") then
 	require("./server_test")
 	require("./client_test")
 	require("./balance_test")
+	require("./preview_test")
 else
 	print("NOTA: plantilla sin exportar; se omiten content/server/client/balance (necesitan el contenido generado)")
 end
