@@ -153,15 +153,26 @@ step_venv() {
 
 step_torch() {  # PyTorch (CPU): entrenar la red de estilo de Kernel. Opcional. La rueda +cpu solo está en el índice de PyTorch (en PyPI hay la de CUDA, varios GB).
   [[ -x "$PREFIX/venv/bin/python" ]] || { die "falta el venv (paso venv)"; return 1; }
-  local req="$REPO/$(jget python.torch.requirements)" index="$(jget python.torch.index)"
+  local req="$REPO/$(jget python.torch.requirements)" url="$(jget python.torch.wheel_url)" sha="$(jget python.torch.wheel_sha256)"
   check_pin "$req" "$(jget python.torch.requirements_sha256)" || return 1
+  # La rueda se baja DIRECTO de download.pytorch.org y se verifica con el SHA-256 fijado. No se resuelve por el índice: el índice entrega las ruedas desde
+  # download-r2.pytorch.org y una red restringida (entorno de la nube con lista de hosts) puede no dejar pasar ese segundo host.
+  local want name whl
+  want="$(sed -n 's/^torch==\(.*\)$/\1/p' "$req")"
+  name="$(python3 -c "import sys, urllib.parse as u; print(u.unquote(sys.argv[1].rsplit('/', 1)[1]))" "$url")"
+  [[ -n "$want" && "$name" == torch-"$want"-*.whl ]] || { die "la rueda del lock ($name) no es la versión de requirements.torch.txt ($want)"; return 1; }
+  mkdir -p "$PREFIX/cache/torch"; whl="$PREFIX/cache/torch/$name"
+  fetch "$url" "$whl" "$sha" || return 1
+  local rest="$PREFIX/cache/torch/requirements-sin-torch.txt"
+  grep -v '^torch==' "$req" > "$rest"
   if command -v uv >/dev/null; then
-    uv pip install -p "$PREFIX/venv/bin/python" -r "$req" --index-url "$index" --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match >>"$LOG" 2>&1 || { die "no se pudo instalar PyTorch (CPU); ver $LOG"; return 1; }
+    uv pip install -p "$PREFIX/venv/bin/python" -r "$rest" "$whl" >>"$LOG" 2>&1 || { die "no se pudo instalar PyTorch (CPU); ver $LOG"; return 1; }
   else
-    "$PREFIX/venv/bin/pip" install -q -r "$req" --index-url "$index" --extra-index-url https://pypi.org/simple >>"$LOG" 2>&1 || { die "no se pudo instalar PyTorch (CPU); ver $LOG"; return 1; }
+    "$PREFIX/venv/bin/pip" install -q -r "$rest" "$whl" >>"$LOG" 2>&1 || { die "no se pudo instalar PyTorch (CPU); ver $LOG"; return 1; }
   fi
-  "$PREFIX/venv/bin/python" -c "import torch; assert torch.__version__.endswith('+cpu'), torch.__version__; print('torch', torch.__version__)" 2>&1 | tee -a "$LOG" >&2
-  [[ ${PIPESTATUS[0]} -eq 0 ]] || { die "torch no quedó en su versión CPU"; return 1; }
+  "$PREFIX/venv/bin/python" -c "import torch; assert torch.__version__ == '$want', torch.__version__; print('torch', torch.__version__)" 2>&1 | tee -a "$LOG" >&2
+  [[ ${PIPESTATUS[0]} -eq 0 ]] || { die "torch no quedó en la versión fijada ($want)"; return 1; }
+  rm -f "$whl"                         # la rueda pesa ≈ 220 MB y ya está instalada; si hace falta de nuevo, se baja y se verifica otra vez
 }
 
 step_cargo() {

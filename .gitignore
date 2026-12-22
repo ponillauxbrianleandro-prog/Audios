@@ -6,6 +6,8 @@ node_modules/
 *.egg-info/
 dist/
 build/
+# godot-mcp viene vendorizado ya compilado (engine/vendor/godot-mcp/VENDORED.md): sin esta excepción git ignoraría su dist/ y un clon limpio no podría armar ese paso del motor
+!engine/vendor/godot-mcp/dist/
 engine/cache/
 engine/logs/
 reports/

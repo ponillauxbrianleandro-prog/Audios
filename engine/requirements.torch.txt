@@ -1,5 +1,5 @@
-# PyTorch (CPU) y lo que solo él necesita. Se instala con bootstrap.sh (paso `torch`) desde el índice de PyTorch:
-#   uv pip install -r engine/requirements.torch.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple --index-strategy unsafe-best-match
+# PyTorch (CPU) y lo que solo él necesita. Lo instala bootstrap.sh (paso `torch`): baja la rueda de `torch` de versions.lock.json (python.torch.wheel_url, con su SHA-256)
+# y el resto de esta lista sale de PyPI. La línea `torch==` de abajo fija la versión que esa rueda tiene que traer (el paso lo comprueba) y la leen `engine verify` y los manifiestos.
 # Por qué aparte: en PyPI solo está la rueda de Linux con CUDA (varios GB); la `+cpu` (≈190 MB) existe solo en el índice de PyTorch.
 # Para qué: entrenar la red de estilo de Kernel (StyleNet) y las pruebas lentas de aprendizaje. Pintar, ajustar estilos y armar juegos NO lo necesitan.
 # Las demás dependencias de torch (filelock, fsspec, networkx, typing-extensions) ya están fijadas en requirements.lock.txt.

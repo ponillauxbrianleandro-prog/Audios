@@ -78,7 +78,10 @@
       "note": "PyTorch CPU (Kernel: entrenar StyleNet y pruebas lentas). Opcional: sin él todo lo demás anda.",
       "index": "https://download.pytorch.org/whl/cpu",
       "requirements": "engine/requirements.torch.txt",
-      "requirements_sha256": "4f5766530d9922af5327ed0560ea591c17deae1ea87d9fa9cddcb557048ad6c1"
+      "requirements_sha256": "563d9695ea95d1c58c25b5e0029a3693296f2d14367551afaebc3772c4573b72",
+      "wheel_url": "https://download.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp313-cp313-manylinux_2_28_x86_64.whl",
+      "wheel_sha256": "fc57e4c0ab24a187090e631e778c9519cdd3ed2ebf8950444e3daa8648ee2595",
+      "wheel_note": "Se baja la rueda directo de download.pytorch.org y se verifica el SHA-256 (coincide con el que anuncia el índice). No se usa el índice para resolverla: ese índice entrega las ruedas desde download-r2.pytorch.org, un host que una red restringida puede no dejar pasar (así falló el primer arranque en frío)."
     }
   },
   "cargo": [
