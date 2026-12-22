@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "engine/bin/engine",
-  "updated_at": "2026-12-22T17:24:35Z",
+  "updated_at": "2026-12-22T17:33:55Z",
   "status_legend": [
     "rejected",
     "deferred",
@@ -685,7 +685,7 @@
         "engine/QA/evidence/engine-bootstrap/mutants.json",
         "engine/QA/evidence/engine-bootstrap/scheduler.json"
       ],
-      "checked_at": "2026-12-22T17:24:35Z",
+      "checked_at": "2026-12-22T17:33:55Z",
       "role": "Instalación reproducible en dos fases: núcleo en paralelo (entra en el caché del entorno de la nube) + pasos diferidos (cargo, whisper) en segundo plano o al usarlos",
       "decision": "build",
       "license": "propia",

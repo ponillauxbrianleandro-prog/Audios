@@ -382,6 +382,11 @@ def _cli_wiring():
                 time.sleep(1.0)
             if fin is None:
                 bad.append(f"ensure --background ({nombre}) no dejó el motor al día en 90 s")
+            # el log no repite líneas: el proceso en segundo plano no vuelca su salida sobre el mismo archivo en el que ya escribe log()
+            log = h / "logs" / "bootstrap.log"
+            marcas = [l for l in (log.read_text(errors="replace").splitlines() if log.exists() else []) if "✔" in l]
+            if not marcas or len(marcas) != len(set(marcas)):
+                bad.append(f"ensure --background ({nombre}): el log tiene {len(marcas)} líneas «✔» y {len(set(marcas))} distintas (¿duplicadas?)")
         return not bad, ("status informa núcleo/pendientes; ensure completa cargo y whisper (pasos de mentira) y deja up_to_date=true; ensure --background avisa qué sigue (y no dice «listo» sin núcleo) y termina solo" if not bad else "PROBLEMAS: " + "; ".join(bad)), []
     finally:
         shutil.rmtree(root, ignore_errors=True)

@@ -115,7 +115,9 @@ def run_bootstrap(args: list[str], *, background: bool = False) -> int:
     cmd = ["bash", str(BOOT), *args]
     if background:
         LOG.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.Popen(["nohup", *cmd], stdout=open(LOG, "ab"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True, env=_bootstrap_env())
+        # El log() del script ya escribe cada línea en LOG (y la repite por stderr): si el proceso también redirigiera su salida a LOG, cada línea quedaría DOS veces.
+        # Lo que salga por stdout/stderr (p. ej. los errores de curl) va a bootstrap.out.
+        subprocess.Popen(["nohup", *cmd], stdout=open(LOG.with_name("bootstrap.out"), "ab"), stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, start_new_session=True, env=_bootstrap_env())
         return 0
     return subprocess.call(cmd, stdout=sys.stderr, env=_bootstrap_env())      # los mensajes del bootstrap van a stderr: stdout queda libre para JSON
 
