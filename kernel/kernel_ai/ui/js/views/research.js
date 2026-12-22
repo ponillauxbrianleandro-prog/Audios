@@ -1,10 +1,23 @@
 // Investigación: juegos más jugados de Roblox (solo mecánicas) e imágenes de fuentes abiertas analizadas EN MEMORIA.
-import { bus, cancelJob, errText, finished, get, jobs, submitJob } from "../api.js";
+import { bus, cancelJob, enc, errText, finished, get, jobs, post, submitJob } from "../api.js";
 import { bar, chip, clear, fmtDate, h, icon, pct, safeUrl, swatches, toast } from "../dom.js";
 import { lang, t } from "../i18n.js";
 import { S, loadDatasets, loadItems, mem } from "../store.js";
 
 const SOURCES = [["cleveland", "research.src_cleveland"], ["artic", "research.src_artic"], ["openverse", "research.src_openverse"], ["wikimedia", "research.src_wikimedia"]];
+// Lo que la investigación estima viene como identificadores del análisis: se muestran con las palabras de la interfaz (y en el idioma elegido).
+const STYLE_KEY = { pixel_art: "mode.pixel", flat_vector: "mode.flat", cel_shaded: "mode.cel", painterly: "mode.painterly", line_art: "mode.line", smooth_render_or_photo: "mode.smooth" };
+const SHADE_KEY = { "cel/plano": "research.shade_flat", suave: "research.shade_soft", mixto: "research.shade_mixed" };
+const styleName = (l) => (STYLE_KEY[l] ? t(STYLE_KEY[l]) : t("research.style_unknown"));
+const shadeName = (v) => (SHADE_KEY[v] ? t(SHADE_KEY[v]) : v);
+const SRC_KEY = Object.fromEntries(SOURCES);
+// El servidor informa las fuentes que fallaron como {fuente: «tipo: detalle»}; se aceptan también las listas de textos de versiones anteriores.
+const sourceErrors = (errs) => (Array.isArray(errs) ? errs.map((e) => (typeof e === "string" ? ["", e] : [e.source || "", e.error || e.kind || ""])) : Object.entries(errs || {}));
+const ERR_KEY = { robots: "research.err_robots", rate_limited: "research.err_rate", forbidden: "research.err_forbidden", network: "research.err_network" };
+function srcErrorText(src, raw) {
+  const name = SRC_KEY[src] ? t(SRC_KEY[src]).replace(/\s*\(.*\)$/, "") : (src || t("research.err_unknown_src"));
+  return t(ERR_KEY[String(raw).split(":", 1)[0]] || "research.err_other", { src: name });
+}
 const RSTATUS = { implemented: "ok", partial: "warn", not_implemented: "bad", out_of_scope: "" };
 
 export function mount(root) {
@@ -120,11 +133,28 @@ export function mount(root) {
         h("p", { class: "small muted" }, [x.creator, x.source].filter(Boolean).join(" · ")),
         x.error ? h("p", { class: "note bad" }, t("research.im_error", { why: x.error })) : h("div", { class: "col" },
           swatches(x.palette, { label: t("common.palette") }),
-          h("div", { class: "chips" }, chip(`${t("research.style")}: ${x.style_guess}`, "info", t("research.estimate_why")), x.shading ? chip(`${t("research.shading")}: ${x.shading}`) : null,
+          h("div", { class: "chips" }, chip(`${t("research.style")}: ${styleName(x.style_guess)}`, "info", t("research.estimate_why")), x.shading ? chip(`${t("research.shading")}: ${shadeName(x.shading)}`) : null,
             x.pixel_art ? chip(t("research.pixel_art")) : null, x.outlined ? chip(t("research.outlined")) : null, x.stored_as ? chip(t("research.stored_as", { label: x.stored_as }), "accent") : null)),
-        url ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer", class: "small" }, icon("link", "sm"), " ", t("research.open_source")) : null));
+        h("div", { class: "row" },
+          url ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer", class: "small grow" }, icon("link", "sm"), " ", t("research.open_source")) : null,
+          url && !x.error ? h("button", { class: "btn sm", type: "button", title: t("research.add_ref_hint"), onClick: (e) => addAsReference(x, url, e.currentTarget) }, icon("plus", "sm"), t("research.add_ref")) : null)));
     }
-    for (const e of r.errors || []) imOut.append(h("p", { class: "note warn" }, typeof e === "string" ? e : `${e.source || ""}: ${e.error || e.kind || JSON.stringify(e)}`));
+    for (const [src, raw] of sourceErrors(r.errors)) imOut.append(h("p", { class: "note warn" }, srcErrorText(src, raw)));
+  }
+
+  // La obra se baja ahora (en memoria, con las mismas reglas que «Agregar desde un enlace») y queda como la próxima imagen numerada, con su licencia y su autor.
+  async function addAsReference(x, url, btn) {
+    btn.disabled = true;
+    try {
+      const r = await post(`/api/datasets/${enc(S.dataset)}/items/url`, { url, license: x.license || "sin verificar", author: x.creator || "", note: x.title || "" });
+      await loadItems();
+      await loadDatasets();
+      toast(r.new ? t("research.add_ref_done", { label: r.item.label, ds: S.dataset }) : t("refs.duplicate", { label: r.item.label }), r.new ? "ok" : "");
+      btn.replaceChildren(icon("check", "sm"), t("research.add_ref_added", { label: r.item.label }));
+    } catch (e) {
+      btn.disabled = false;
+      toast(errText(e), "bad");
+    }
   }
 
   function showJob(el, id) {

@@ -219,7 +219,7 @@ button.chip:hover { border-color: var(--accent); }
 .thumb { position: relative; display: flex; flex-direction: column; border: 2px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-2); cursor: pointer; padding: 0; font: inherit; color: inherit; text-align: left; }
 .thumb:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
 .thumb[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-.thumb .pic { aspect-ratio: 1; width: 100%; object-fit: cover; background: repeating-conic-gradient(var(--surface-2) 0 25%, var(--bg) 0 50%) 0 0 / 14px 14px; }
+.thumb .pic { aspect-ratio: 1; width: 100%; height: auto; object-fit: cover; background: repeating-conic-gradient(var(--surface-2) 0 25%, var(--bg) 0 50%) 0 0 / 14px 14px; }
 .thumb .feat { aspect-ratio: 1; display: grid; place-items: center; gap: 4px; align-content: center; padding: 6px; text-align: center; font-size: .78rem; color: var(--muted); }
 .thumb .num { position: absolute; left: 6px; top: 6px; min-width: 26px; height: 26px; padding: 0 7px; border-radius: 999px; display: grid; place-items: center; background: var(--ink); color: var(--bg); font-weight: 700; font-size: .82rem; box-shadow: 0 1px 4px rgb(0 0 0 / 35%); }
 .thumb .cap { padding: 5px 8px; font-size: .76rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid var(--line); background: var(--surface); }

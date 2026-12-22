@@ -5,7 +5,9 @@ import json
 import os
 import shutil
 import socket
+import stat
 import subprocess
+import time
 from pathlib import Path
 
 import numpy as np
@@ -216,6 +218,59 @@ def repo_de_estilos(tmp_path):
 
 def sin_restos(ws):
     return not list((Path(os.environ["KERNEL_HOME"]) / "cache").glob("git-import-*"))
+
+
+def simular_windows(monkeypatch):
+    """En Windows no se puede borrar un archivo de solo lectura (y git deja así sus objetos). Linux sí; acá se le enseña a `os.unlink` la regla de Windows
+    para que la prueba falle de verdad si el borrado deja de darle permiso de escritura (también corriendo como root, que se salta los permisos)."""
+    real = os.unlink
+
+    def unlink(path, *a, dir_fd=None, **k):
+        if not os.stat(path, dir_fd=dir_fd, follow_symlinks=False).st_mode & stat.S_IWRITE:
+            raise PermissionError(13, "Acceso denegado (archivo de solo lectura)", str(path))
+        return real(path, *a, dir_fd=dir_fd, **k)
+    monkeypatch.setattr(os, "unlink", unlink)
+
+
+def arbol_de_solo_lectura(raiz: Path) -> Path:
+    for rel in ("objects/pack/pack-1.pack", "objects/pack/pack-1.idx", "objects/ab/cdef", "HEAD"):
+        f = raiz / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"x")
+        os.chmod(f, stat.S_IREAD)
+    return raiz
+
+
+def test_borrado_forzado_quita_archivos_de_solo_lectura_como_los_de_git_en_windows(tmp_path, monkeypatch):
+    simular_windows(monkeypatch)
+    # control negativo: con el borrado común, esa carpeta NO se puede borrar (así que la prueba puede fallar)
+    crudo = arbol_de_solo_lectura(tmp_path / "crudo")
+    shutil.rmtree(crudo, ignore_errors=True)
+    assert crudo.exists(), "la simulación de Windows tiene que impedir el borrado común; si no, esta prueba no prueba nada"
+    # el borrado de Kernel sí la quita entera
+    importer.rmtree_forzado(crudo)
+    assert not crudo.exists()
+    otra = arbol_de_solo_lectura(tmp_path / "otra")
+    importer.rmtree_forzado(otra)
+    assert not otra.exists()
+
+
+@necesita_git
+def test_una_importacion_barre_las_carpetas_viejas_que_dejo_una_importacion_interrumpida(ws, tmp_path):
+    cache = Path(os.environ["KERNEL_HOME"]) / "cache"
+    cache.mkdir(parents=True, exist_ok=True)
+    vieja, reciente, ajena = cache / "git-import-vieja", cache / "git-import-reciente", cache / "otra-cosa"
+    for d in (vieja, reciente, ajena):
+        (d / "x").mkdir(parents=True)
+        (d / "x" / "f").write_bytes(b"1")
+    hace_dos_horas = time.time() - 2 * 3600
+    os.utime(vieja, (hace_dos_horas, hace_dos_horas))
+    os.utime(ajena, (hace_dos_horas, hace_dos_horas))
+    r = repo_de_estilos(tmp_path)
+    importer.import_git(ws, r["url"], "main", allow_local=True)       # la importación real es la que barre, no una llamada suelta
+    assert not vieja.exists(), "una carpeta de importación de hace horas es un resto: se borra"
+    assert reciente.exists(), "la de la última hora puede ser de otra importación en curso: no se toca"
+    assert ajena.exists(), "lo que no es de una importación de git no se toca nunca"
 
 
 @necesita_git

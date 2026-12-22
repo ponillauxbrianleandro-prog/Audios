@@ -16,8 +16,11 @@ import os
 import re
 import shutil
 import socket
+import stat
 import subprocess
+import sys
 import tempfile
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -86,7 +89,7 @@ def import_folder(ws: Workspace, folder, *, max_files: int = MAX_FILES) -> dict:
             if not FILE_RX.search(name):
                 continue
             f = Path(dirpath) / name
-            rel = str(f.relative_to(root))
+            rel = f.relative_to(root).as_posix()      # igual que en una rama de git: con «/» en cualquier sistema
             if f.is_symlink() or not f.is_file():
                 res["skipped"].append({"file": rel, "why": "es un enlace simbólico"})
                 continue
@@ -197,6 +200,7 @@ def import_git(ws: Workspace, url, ref=None, path="", *, allow_local: bool = Fal
         raise WorkspaceError("en esta máquina no está instalado git: instalalo o bajá los archivos del estilo y usá «Importar archivo»")
     scheme = urlsplit(url).scheme
     say = progress or (lambda *_: None)
+    _barrer_restos_viejos()
     tmp = Path(tempfile.mkdtemp(prefix="git-import-", dir=paths.sub("cache")))
     env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_NAMESPACE")}
     env.update(GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1")
@@ -233,7 +237,39 @@ def import_git(ws: Workspace, url, ref=None, path="", *, allow_local: bool = Fal
             _import_one(ws, name, _git(git, tmp, scheme, ["cat-file", "blob", obj], 60, env), res)
         return res
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        rmtree_forzado(tmp)
+
+
+def rmtree_forzado(path: Path) -> None:
+    """Borra una carpeta aunque tenga archivos de solo lectura. Git deja sus objetos (`.pack`, `.idx`, sueltos) sin permiso de escritura y en
+    Windows eso impide borrarlos: con `ignore_errors=True` la carpeta temporal quedaba para siempre en la caché del usuario. Se le da permiso
+    de escritura al archivo que se resiste y se reintenta; lo que aun así no se pueda borrar (un antivirus que lo tiene abierto) se deja y lo barre
+    la próxima importación."""
+    def reintentar(func, ruta, _err):
+        try:
+            os.chmod(ruta, stat.S_IWRITE | stat.S_IREAD)
+            func(ruta)
+        except OSError:
+            pass
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=reintentar)
+    else:
+        shutil.rmtree(path, onerror=reintentar)
+
+
+RESTO_VIEJO_S = 3600
+
+
+def _barrer_restos_viejos() -> None:
+    """Quita carpetas `git-import-*` de importaciones que quedaron a medias (ventana cerrada, corte de luz). Las de la última hora no se tocan: pueden ser de otra importación en curso."""
+    cache = paths.sub("cache")
+    ahora = time.time()
+    for d in cache.glob("git-import-*"):
+        try:
+            if d.is_dir() and ahora - d.stat().st_mtime > RESTO_VIEJO_S:
+                rmtree_forzado(d)
+        except OSError:
+            continue
 
 
 def summary_lines(res: dict) -> list[str]:

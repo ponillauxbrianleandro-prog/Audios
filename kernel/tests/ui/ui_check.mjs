@@ -514,8 +514,30 @@ await step("cuestionario de plataforma: preguntas condicionales y plan honesto",
   ok(await page.locator('input[name="q-target"]').count() === 0, "una respuesta que ya no aplica no queda colgada");
 });
 
+const abrirOpciones = async () => {                    // «Opciones» es un desplegable: se abre solo si está cerrado
+  const d = page.locator("details", { has: page.locator("summary", { hasText: "Opciones" }) });
+  if (!(await d.evaluate((x) => x.open))) await d.locator("summary").click();
+};
+
+await step("repintar antes de haber pintado nada: se repinta la referencia ELEGIDA (no la primera) y la elección se conserva", async () => {
+  await abrirOpciones();
+  await page.locator("#size").selectOption("256");
+  ok((await page.locator("#project option").count()) === 1, "esta prueba necesita que todavía no exista ningún proyecto (crearlo es lo que rehacía la lista)");
+  const n = await page.locator("#rep option").count();
+  ok(n >= 2, `hacen falta al menos 2 referencias con píxeles para elegir la segunda: hay ${n}`);
+  const valor = await page.locator("#rep option").nth(1).getAttribute("value");
+  const numero = /\d+/.exec(await page.locator("#rep option").nth(1).innerText())[0];
+  await page.locator("#rep").selectOption(valor);
+  await page.locator("#repq").selectOption({ label: "Rápido (unos 25 s)" });
+  await page.getByRole("button", { name: "Repintar y comparar" }).click();
+  await page.waitForFunction(() => [...document.querySelectorAll("ul.outputs li")].some((li) => /lado-a-lado-imagen\d+/.test(li.innerText)), null, { timeout: 150000 });
+  const nombres = await page.locator("ul.outputs li").allInnerTexts();
+  ok(nombres.some((x) => x.includes(`lado-a-lado-imagen${numero}`)), `se repintó otra referencia en vez de la elegida (imagen ${numero}): ${nombres.join(" | ")}`);
+  ok((await page.locator("#rep").inputValue()) === valor, "después de repintar, el selector no puede volver a la primera referencia");
+});
+
 await step("pintar: trabajo con progreso, resultado y archivo del proyecto", async () => {
-  await page.locator("summary", { hasText: "Opciones" }).click();
+  await abrirOpciones();
   await page.locator("#size").selectOption("256");
   await page.getByRole("button", { name: "Pintar", exact: true }).click();
   await page.locator(".preview img").waitFor({ timeout: 120000 });
@@ -611,9 +633,41 @@ await step("investigación de imágenes abiertas: se analiza en memoria, una fue
   ok(/No se pudo analizar/.test(t), "la imagen que no se pudo bajar tiene que figurar como error de esa fila");
   ok(!/Paisaje 3/.test(t), "una obra con licencia no abierta no se consulta");
   ok(/Guardado como imagen 1/.test(t), "no dice dónde guardó los rasgos");
+  ok((await page.locator("#toasts .toast.bad").count()) === 0, `la búsqueda terminó bien y no puede dejar un aviso de error: ${await page.locator("#toasts .toast.bad").allInnerTexts()}`);
+  ok(/Estilo \(estimado\): (Pictórico|Suave|Plano|Línea|Pixel art|Sombreado en bloques|indeterminado)/.test(t), `el estilo estimado tiene que verse con palabras de la interfaz, no como identificador del análisis: ${t.slice(0, 400)}`);
   ok((await page.locator("main img").count()) === 0, "la investigación no muestra ni guarda píxeles");
   ok(!(await page.evaluate(() => window.__xss)), "un título hostil se ejecutó como HTML");
   await shot("investigacion");
+});
+
+await step("investigación: una fuente que prohíbe las consultas automáticas (robots.txt) se explica con palabras y no rompe lo que sí se encontró", async () => {
+  await page.locator("#src-openverse").check();
+  await page.locator("#im-store").uncheck();
+  await page.getByRole("button", { name: "Buscar y analizar" }).click();
+  await page.waitForFunction(() => /Openverse no permite consultas automáticas/.test(document.body.innerText), null, { timeout: 60000 });
+  await page.waitForTimeout(500);
+  const t = await page.locator("main").innerText();
+  ok(/robots\.txt/.test(t) && /Agregar desde un enlace/.test(t), "el aviso tiene que decir por qué y qué hacer en cambio");
+  ok(/Paisaje 1/.test(t), "las obras de la otra fuente tienen que seguir apareciendo");
+  ok((await page.locator("#toasts .toast.bad").count()) === 0, `una fuente que no contesta no es un error de la pantalla: ${await page.locator("#toasts .toast.bad").allInnerTexts()}`);
+  await page.locator("#src-openverse").uncheck();
+});
+
+await step("investigación: «Agregar como referencia» manda la obra con su licencia, su autora y su página, y avisa cómo quedó (solo en las que se pudieron analizar)", async () => {
+  let enviado = null;
+  await page.route("**/api/datasets/*/items/url", async (route) => {
+    enviado = { url: route.request().url(), body: route.request().postDataJSON() };
+    await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ new: true, item: { label: "imagen 9" } }) });
+  });
+  const boton = (titulo) => page.locator("article.card", { hasText: titulo }).getByRole("button", { name: "Agregar como referencia" });
+  ok((await boton("Paisaje 1").count()) === 1, "la obra analizada tiene que ofrecer «Agregar como referencia»");
+  ok((await boton("Paisaje 2").count()) === 0, "la obra que no se pudo bajar no puede ofrecer agregarla");
+  await boton("Paisaje 1").click();
+  await toast(/Agregada como imagen 9/).waitFor({ timeout: 8000 });
+  ok(enviado && /\/api\/datasets\/[^/]+\/items\/url$/.test(enviado.url), `no llamó a items/url: ${JSON.stringify(enviado)}`);
+  ok(enviado.body.url === "https://museo.test/obra/1" && enviado.body.license === "CC0" && /Ana Pintora/.test(enviado.body.author || ""), `faltan la página, la licencia o la autora: ${JSON.stringify(enviado.body)}`);
+  ok(/Ya es imagen 9/.test(await boton("Paisaje 1").innerText().catch(() => "")) || (await page.locator("article.card", { hasText: "Paisaje 1" }).innerText()).includes("Ya es imagen 9"), "el botón tiene que decir cómo quedó");
+  await page.unroute("**/api/datasets/*/items/url");
 });
 
 // ── Ajustes

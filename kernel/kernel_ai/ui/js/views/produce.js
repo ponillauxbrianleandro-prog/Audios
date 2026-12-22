@@ -178,9 +178,10 @@ export function mount(root) {
     clear(projSel);
     projSel.append(h("option", { value: "" }, t("produce.project_auto")));
     for (const p of S.projects) projSel.append(h("option", { value: p.id, selected: p.id === S.projectId }, p.name));
+    const elegida = repSel.value;                                  // al rehacer la lista no se pierde la imagen que la persona ya había elegido para repintar
     clear(repSel);
     const pix = S.items.filter((i) => i.has_pixels);
-    for (const i of pix) repSel.append(h("option", { value: i.seq }, i.label));
+    for (const i of pix) repSel.append(h("option", { value: i.seq, selected: String(i.seq) === elegida }, i.label));
     btnRepaint.disabled = !pix.length;
     repSel.disabled = !pix.length;
   }
@@ -243,7 +244,8 @@ export function mount(root) {
   }
   function repaint() {
     if (!need({ needBrief: false })) return;
-    ensureProject().then((pid) => run("repaint", { seq: Number(repSel.value), capsule: S.capsuleId, dataset: S.dataset, size: Number(sizeSel.value), seconds: Number(repQ.value), seed: Number(seedIn.value) || 0, project: pid }, t("produce.repaint"), async (res) => {
+    const seq = Number(repSel.value);                              // se lee al tocar el botón: crear el proyecto rehace la pantalla
+    ensureProject().then((pid) => run("repaint", { seq, capsule: S.capsuleId, dataset: S.dataset, size: Number(sizeSel.value), seconds: Number(repQ.value), seed: Number(seedIn.value) || 0, project: pid }, t("produce.repaint"), async (res) => {
       last = { kind: "repaint", file: res.file, metrics: res.metrics, strokes: res.strokes, grid: res.grid, colors: res.colors, mode: res.style?.mode };
       await refreshProject();
     })).catch((e) => toast(errText(e), "bad"));

@@ -113,7 +113,7 @@ def export_collector(spec: GameSpec, out_dir, *, format: bool = True, research: 
         fmt = {"ran": True, "ok": ok, "passes": passes, "log": "" if ok else log}
     files = sorted(p for p in out.rglob("*") if p.is_file() and ".git" not in p.parts)
     meta = {"generator": "kernel_ai.game.rojo", "archetype": spec.archetype, "spec": spec.to_dict(), "generated": sorted(mods), "format": fmt,
-            "files": {str(p.relative_to(out)): _sha(p) for p in files if p.name != "kernel-game.json"}}
+            "files": {p.relative_to(out).as_posix(): _sha(p) for p in files if p.name != "kernel-game.json"}}
     (out / "kernel-game.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
     return {"dir": str(out), "files": len(files) + 1, "generated": sorted(mods), "format": fmt, "title": content["title"]}
 

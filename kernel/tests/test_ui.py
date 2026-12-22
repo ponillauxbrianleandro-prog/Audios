@@ -43,6 +43,7 @@ def _fake_net():
                                        "creation_date": "1880", "images": {"web": {"url": f"https://img.museo.test/{i}.png", "width": 96, "height": 96}}}
     routes = {"https://openaccess-api.clevelandart.org/api/artworks/": (200, {"Content-Type": "application/json"},
                                                                         json.dumps({"data": [art(1, hostile), art(2, "Paisaje 2"), art(3, "Paisaje 3", "Copyrighted")]}).encode()),
+              "https://api.openverse.org/robots.txt": (200, {"Content-Type": "text/plain"}, b"User-agent: *\nDisallow: /v1/images/\n"),
               "https://img.museo.test/1.png": (200, {"Content-Type": "image/png"}, img), "https://img.museo.test/2.png": (404, {}, b""),
               "https://img.museo.test/3.png": (200, {"Content-Type": "image/png"}, img)}
 
