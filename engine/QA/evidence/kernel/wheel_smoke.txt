@@ -7,10 +7,25 @@ OK   [paquete] aprender el estilo
 OK   [paquete] pintar con el estilo
 OK   [paquete] armar un juego de Godot 2D
 OK   [paquete] armar un juego de Roblox (Rojo)
+OK   [paquete] agregar una segunda referencia (pixel art)
+OK   [paquete] estilo «painterly»: aprender y repintar una referencia
+OK   [paquete] estilo «smooth»: aprender y repintar una referencia
+OK   [paquete] estilo «flat»: aprender y repintar una referencia
+OK   [paquete] estilo «cel»: aprender y repintar una referencia
+OK   [paquete] estilo «line»: aprender y repintar una referencia
+OK   [paquete] estilo «pixel»: aprender y repintar una referencia
 OK   la pintura tiene el tamaño pedido y no está lisa
 OK   el proyecto de Godot lleva plantillas, datos, arte y sonido
 OK   el proyecto de Godot no lleva binarios
 OK   el juego de Roblox lleva default.project.json y código Luau
+OK   el repintado «painterly» tiene tamaño y variación
+OK   el repintado «smooth» tiene tamaño y variación
+OK   el repintado «flat» tiene tamaño y variación
+OK   el repintado «cel» tiene tamaño y variación
+OK   el repintado «line» tiene tamaño y variación
+OK   el repintado «pixel» tiene tamaño y variación
+OK   el modo píxel da pocos colores y los pictóricos muchos matices (cada modo tiene su técnica)
+OK   sin argumentos (doble clic): arranca la aplicación y abre el navegador en su dirección
 OK   el servidor arranca y contesta /api/status
 OK   la página principal sale con sus encabezados de seguridad
 OK   los archivos de la interfaz (JavaScript) están en el paquete
@@ -22,8 +37,15 @@ OK   [fuente] aprender el estilo
 OK   [fuente] pintar con el estilo
 OK   [fuente] armar un juego de Godot 2D
 OK   [fuente] armar un juego de Roblox (Rojo)
+OK   [fuente] agregar una segunda referencia (pixel art)
+OK   [fuente] estilo «painterly»: aprender y repintar una referencia
+OK   [fuente] estilo «smooth»: aprender y repintar una referencia
+OK   [fuente] estilo «flat»: aprender y repintar una referencia
+OK   [fuente] estilo «cel»: aprender y repintar una referencia
+OK   [fuente] estilo «line»: aprender y repintar una referencia
+OK   [fuente] estilo «pixel»: aprender y repintar una referencia
 OK   la pintura del paquete es idéntica, byte a byte, a la del código fuente
 OK   el comparador ignora los tiempos y SÍ ve un cambio real (control negativo)
 OK   el juego de Godot del paquete trae exactamente los mismos archivos que el del código fuente (67)
 OK   el juego de Roblox del paquete trae exactamente los mismos archivos que el del código fuente (55)
-Kernel kernel 0.1.0 (datos v1): 26/26 comprobaciones bien en 131 s
+Kernel kernel 0.1.0 (datos v1): 48/48 comprobaciones bien en 204 s

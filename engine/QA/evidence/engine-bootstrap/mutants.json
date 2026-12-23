@@ -4,9 +4,9 @@
    "escenario": "núcleo",
    "detectado": true,
    "problemas": [
-    "godot arrancó 0.58 s antes de que terminara apt",
-    "ucupaint arrancó 0.08 s antes de que terminara blender",
-    "torch arrancó 0.41 s antes de que terminara venv"
+    "godot arrancó 0.56 s antes de que terminara apt",
+    "ucupaint arrancó 0.00 s antes de que terminara apt",
+    "ucupaint arrancó 0.10 s antes de que terminara blender"
    ]
   },
   "un paso blando caído rompe la instalación": {
@@ -67,7 +67,7 @@
    "escenario": "cargo después de roblox",
    "detectado": true,
    "problemas": [
-    "cargo arrancó 1.16 s antes de que terminara roblox",
+    "cargo arrancó 1.18 s antes de que terminara roblox",
     "sin fallos, cargo arrancó antes de que terminara roblox"
    ]
   },

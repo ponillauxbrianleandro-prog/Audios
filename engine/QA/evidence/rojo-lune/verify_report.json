@@ -1,15 +1,15 @@
 {
- "project": "/tmp/krbx_v8ow_q3r/game",
+ "project": "/tmp/krbx_hlr4g4x3/game",
  "build_rbxl": {
   "ok": true,
-  "file": "/tmp/krbx_v8ow_q3r/out/game.rbxl",
+  "file": "/tmp/krbx_hlr4g4x3/out/game.rbxl",
   "bytes": 4014,
   "format": "rbxl(binario)",
   "log": "Building project 'KernelRobloxTemplate'\nBuilt project to game.rbxl"
  },
  "build_rbxlx": {
   "ok": true,
-  "file": "/tmp/krbx_v8ow_q3r/out/game.rbxlx",
+  "file": "/tmp/krbx_hlr4g4x3/out/game.rbxlx",
   "bytes": 6901,
   "format": "rbxlx(xml)",
   "log": "Building project 'KernelRobloxTemplate'\nBuilt project to game.rbxlx"

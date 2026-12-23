@@ -43,6 +43,10 @@
   `request_credential`) y la síntesis real de `edge-tts` (`ClientConnectorDNSError: Cannot connect to host speech.platform.bing.com:443`; ese servicio habla por `wss://` y aiohttp solo usa
   `WSS_PROXY`, no `HTTPS_PROXY`, así que ni pasa por el proxy). Un fallo de conexión se omite con el host a la vista; un fallo del servicio, de TLS o del código sigue siendo fallo, y hay un
   control negativo con excepciones reales de aiohttp. Material Maker se clonó bien ahí (`github.com` está en la lista de hosts).
+- **Última corrida completa de `engine verify` (2026-12-23 00:13 UTC, en la máquina de desarrollo de esta sesión y no en el entorno de la nube; ≈ 24 min con otras tareas en paralelo): 47 comprobaciones, 0 fallidas,
+  1 omitida** (ElevenLabs real: no hay clave). Ahí la síntesis real de `edge-tts` sí conectó (en el entorno `audios-motor-kernel` sigue omitida, por lo de arriba). Incluye `roblox-vendor` (los binarios de la rama,
+  con su SHA-256) y la suite rápida de Kernel (625 pasaron, 1 omitida con su motivo). Detalle y evidencia: `engine/docs/QA_REPORT.md` y `engine/QA/evidence/`. Después del resumen, las bibliotecas de CAD (OpenCascade,
+  módulo `nanocct`) imprimen avisos «nanobind: leaked …» al cerrar el intérprete: es ruido de esa biblioteca al salir, no una fila del informe.
 
 ## Herramientas
 - **Material Maker** necesita Vulkan (shaders de cómputo): corre con lavapipe bajo Xvfb. Tenía una carrera upstream (el `RenderingDevice` se crea en un hilo mientras la exportación ya empezó → mapas de normales planos); se corrige con el parche local `engine/patches/material-maker/0001-wait-rendering-device.patch`. Su instalación es **opcional** en `bootstrap.sh`.

@@ -25,7 +25,7 @@
    "selene": "selene 0.33.0",
    "stylua": "stylua 2.7.0"
   },
-  "seconds": 1.9,
+  "seconds": 1.8,
   "markers": [
    "cargo",
    "roblox"
@@ -79,5 +79,5 @@
   }
  },
  "problemas": [],
- "segundos": 4.4
+ "segundos": 4.6
 }
