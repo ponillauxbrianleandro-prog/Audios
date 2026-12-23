@@ -1,12 +1,28 @@
 #!/bin/bash
-# SessionStart (solo en sesiones en la nube): deja el motor listo sin bloquear el inicio.
-# - Si ya está al día, `engine ensure` termina en ~0,1 s y no imprime nada.
-# - Si falta algo (contenedor nuevo, o el núcleo viene del caché del entorno pero falta lo diferido: el modelo de voz y, solo si los binarios de Roblox de la
-#   rama (engine/vendor/roblox-tools) no se pueden usar en esta máquina, compilar rojo/lune/stylua/selene), lanza
-#   `bootstrap.sh --all` en segundo plano (engine ensure) y avisa en UNA línea.
-set -uo pipefail
-[ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || exit 0
-cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
-[ -x engine/bin/engine ] || exit 0
-engine/bin/engine ensure --background 2>&1 | tail -n 1
-exit 0
+# Instala Qwen3-TTS y descarga sus modelos al iniciar una sesión en la nube.
+set -euo pipefail
+
+if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
+  exit 0
+fi
+
+cd "${CLAUDE_PROJECT_DIR:-.}"
+
+# Solo se reinstala si cambió alguno de estos archivos desde la última instalación correcta.
+hashes=voice_ai/.venv/.session-start.sha256
+if ! sha256sum --check --status "$hashes" 2>/dev/null; then
+  rm -f "$hashes"
+  bash voice_ai/setup_qwen3_tts.sh >&2
+  sha256sum .claude/hooks/session-start.sh voice_ai/setup_qwen3_tts.sh > "$hashes" || rm -f "$hashes"
+fi
+
+# Video toolkit, skills de Remotion y marketplace a nivel usuario: mismo criterio de hashes.
+hashes=video_toolkit/.session-start.sha256
+if [ ! -d /opt/claude-code-video-toolkit/.venv ] || ! sha256sum --check --status "$hashes" 2>/dev/null; then
+  rm -f "$hashes"
+  if bash video_toolkit/install_global.sh >&2; then
+    sha256sum .claude/hooks/session-start.sh video_toolkit/install_global.sh > "$hashes" || rm -f "$hashes"
+  else
+    echo "install_global.sh falló; la sesión sigue sin el video toolkit." >&2
+  fi
+fi

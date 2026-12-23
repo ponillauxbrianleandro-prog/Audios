@@ -1,20 +1,23 @@
 # Audios
 
-Repositorio para audios rioplatenses masculinos (`episodio-002-pinguinos/`, sin cambios).
-
-En la rama `claude/sweet-knuth-32qz5u` se agregaron dos cosas independientes entre sí:
+Repositorio para audios rioplatenses masculinos (`episodio-002-pinguinos/`) y varios trabajos más, independientes entre sí:
 
 | Carpeta | Qué es |
 |---|---|
 | `engine/` | **Motor de producción creativa** para que Claude haga juegos, video y animación: Godot 4.8, Blender 4.5 LTS sin pantalla, materiales, QA de audio, rendimiento, inspección visual y Rojo/Lune para Roblox. Un solo comando: `engine/bin/engine`. |
 | `kernel/` | **Kernel**: una IA local y propia (no depende de Anthropic ni de Claude) que aprende estilos de arte de imágenes de referencia y los recrea **con pinceladas, pinceles de píxel y 3D**. Sin difusión ni GAN. Aplicación para PC y Android, más línea de comandos y MCP. |
-| `demo/` | Resultados de las pruebas finales (abajo). |
+| `demo/` | Resultados de las pruebas finales de `engine/` y `kernel/` (abajo). |
+| `extra/` | Guía visual y mundo 2D del canal «Extra» (`extra/README.md`; reglas propias en `extra/CLAUDE.md`). |
+| `voice_ai/` | Síntesis de voz local con Qwen3-TTS (`voice_ai/README.md`). |
+| `video_toolkit/` | Instalador de las skills de Remotion y del claude-code-video-toolkit (al final de este archivo). |
+
+El `CLAUDE.md` de la raíz y todo lo que sigue valen para `engine/`, `kernel/` y `demo/`; `extra/`, `voice_ai/` y `video_toolkit/` tienen sus propias reglas.
 
 ## Estado (22/12/2026), sin maquillaje
 
-* **Motor:** `engine/bin/engine verify` mide cada herramienta con evidencia (el resultado de la última corrida, con sus números, está en `engine/docs/QA_REPORT.md`). El detalle por herramienta, con evidencia, está en `engine/docs/QA_REPORT.md`. «Verificado» solo lo promueve ese comando.
+* **Motor:** `engine/bin/engine verify` mide cada herramienta con evidencia. Última corrida completa (2026-12-23 00:13 UTC, ≈ 24 min): **47 comprobaciones, 0 fallidas, 1 omitida** (ElevenLabs real: no hay clave). Detalle por herramienta y evidencia: `engine/docs/QA_REPORT.md`. «Verificado» solo lo promueve ese comando.
 * **Kernel (código):** la suite rápida son 626 pruebas: 625 pasan, 1 se omite (declara su motivo) y ninguna falla; las 15 lentas de Godot 3D/híbrido también pasan con el motor real. Los juegos de Godot (2D, 3D, híbrido) se prueban además con el motor real: importa, pasa sus pruebas unitarias, un robot los juega con la física real, y en 3D se mide el color y la luz que salen en pantalla y el desvanecido del escenario cerca de la cámara (todo con controles negativos que tienen que fallar). Las pruebas de mutación de `kernel/docs/MUTATIONS.md` son de la entrega anterior (78 de 79 daños detectados) y no se repitieron.
-* **Kernel (la aplicación para PC y Android):** la arma y la prueba GitHub Actions en cada subida: Windows, Linux y macOS (Apple Silicon, macOS 14 o más nuevo) pasan 48/48 comprobaciones del programa ya extraído y 12/12 pasos de la interfaz en un navegador real; la rueda de Python se instala en un entorno limpio; el instalador de Android (Termux) pasa 32/32 dentro de un contenedor de Termux x86_64; y las 621 pruebas unitarias corren también en Windows (0 fallas, 16 omitidas con su motivo). Cifras y enlaces: `kernel/packaging/README.md`. Todo eso corrió en máquinas virtuales de GitHub: **no se probó en la computadora ni en el teléfono de una persona**.
+* **Kernel (la aplicación para PC y Android):** la arma y la prueba GitHub Actions en cada subida: Windows, Linux y macOS (Apple Silicon, macOS 14 o más nuevo) pasan 48/48 comprobaciones del programa ya extraído y 12/12 pasos de la interfaz en un navegador real; la rueda de Python se instala en un entorno limpio; el instalador de Android (Termux) pasa 32/32 dentro de un contenedor de Termux x86_64; y las 626 pruebas unitarias corren también en Windows (0 fallas, 16 omitidas con su motivo). Última corrida: [51201534794](https://github.com/ponillauxbrianleandro-prog/Audios/actions/runs/51201534794) sobre `1451169`, los 9 trabajos en verde (macOS necesitó un reintento: la primera vez GitHub no tenía máquinas Apple Silicon libres). Cifras y enlaces: `kernel/packaging/README.md`. Todo eso corrió en máquinas virtuales de GitHub: **no se probó en la computadora ni en el teléfono de una persona**.
 * **Lo que NO se pudo verificar:** una PC con Windows, una Mac (menos una con Intel) ni un teléfono Android de verdad (ahí no se probó la interfaz, la app instalable ni «Compartir → Kernel»); las firmas de código (por eso Windows y macOS avisan al abrir el programa; no hay APK, y `kernel/packaging/README.md` dice por qué); Roblox Studio (en Linux no corre: el juego se verifica con `rojo build`, Lune, StyLua y Selene y con una simulación de Roblox); la exportación de Godot a Android y macOS; cualquier medición con GPU (no hay: los tiempos son una línea base por software) y la red neuronal de estilo con datos reales (se entrenó con datos sintéticos). **Calidad:** la pintura al óleo de Kernel sale reconocible pero con aspecto de muñeco (medidas y ejemplos en `engine/docs/KNOWN_ISSUES.md`, «Calidad»). Límites completos: `engine/docs/KNOWN_ISSUES.md`.
 
 ## Las tres pruebas finales
@@ -60,9 +63,20 @@ kernel doctor                       # qué puede hacer esta máquina
 
 El motor (Godot, Blender, Python, PyTorch) vive fuera del repo (`/opt/kernel-engine`) y se reconstruye con `engine/bootstrap.sh`. La única excepción pedida es `engine/vendor/roblox-tools/`: Rojo, Lune, StyLua y selene **ya compilados** (12,4 MiB, MPL-2.0, SHA-256 verificado al extraerlos; solo Linux x86_64 con glibc ≥ 2.39: en otra plataforma los compila `cargo`, entre 8 y 17 minutos). Para que un chat nuevo arranque con todo puesto:
 
-1. Elegir el entorno personal **`audios-motor-kernel`** y la rama `claude/sweet-knuth-32qz5u`. Los chats que parten de `main` no tienen el motor ni `CLAUDE.md` hasta que la rama se fusione (el PR a `main` lo revisás y lo fusionás vos).
+1. Elegir el entorno personal **`audios-motor-kernel`** y una rama que traiga `engine/`: `claude/sweet-knuth-32qz5u`, o `main` una vez fusionado el PR (lo revisás y lo fusionás vos). Una rama sin `engine/` no trae el comando ni `CLAUDE.md`.
 2. **Primera vez (arma el caché del entorno): 81–84 s** (medido en la nube: el script instala todo en paralelo, también las herramientas de Roblox —≈ 1 s— y el modelo de voz). **Los chats siguientes abren en ≈ 6 s** con `engine/bin/engine status` en `up_to_date: true`, sin nada pendiente en segundo plano. El host `us.gcp.cdn.hf.co` (modelo de voz) ya está permitido en el entorno.
-3. El script de instalación del entorno **nunca falla**: si la rama no trae `engine/` (otra rama u otro repositorio) avisa y sale bien. Un chat sin elegir la rama parte de `main`, que todavía no tiene `engine/`, `kernel/` ni `CLAUDE.md`: con el caché vigente las herramientas están instaladas en `/opt/kernel-engine`, pero el chat no trae el comando que las maneja. Se arregla eligiendo la rama o fusionándola a `main`.
-4. El motivo del diseño y las mediciones: `engine/docs/SYSTEM_ARCHITECTURE.md` (Persistencia) y `engine/docs/KNOWN_ISSUES.md`.
+3. El script de instalación del entorno **nunca falla**: si la rama no trae `engine/` (otra rama u otro repositorio) avisa y sale bien. Un chat que parte de una rama sin `engine/` (por ejemplo `main` antes de fusionar) no trae `engine/`, `kernel/` ni `CLAUDE.md`: con el caché vigente las herramientas están instaladas en `/opt/kernel-engine`, pero el chat no trae el comando que las maneja. Se arregla eligiendo la rama o fusionándola a `main`.
+4. **Hooks de inicio** (`.claude/settings.json` registra los dos y corren en paralelo): `.claude/hooks/engine-ensure.sh` es el del motor (no bloquea; con todo al día termina en ≈ 0,1 s) y `.claude/hooks/session-start.sh` es el de la voz y el video (Qwen3-TTS y el video toolkit, de otro trabajo del repo: no se tocó). Este último **bloquea el inicio mientras instala** (hasta 20 minutos, según su `timeout`) y **no se midió en el entorno `audios-motor-kernel`**: las mediciones de 81–84 s y ≈ 6 s de arriba son de la rama antes de traer `main`, solo con el hook del motor.
+5. El motivo del diseño y las mediciones: `engine/docs/SYSTEM_ARCHITECTURE.md` (Persistencia) y `engine/docs/KNOWN_ISSUES.md`.
 
 Lo único opcional que depende de vos: una clave de ElevenLabs (se pide con `request_credential`, nunca por el chat) para verificar la voz real.
+
+## Herramientas de video en cualquier sesión
+
+Las sesiones de este repo instalan solas las skills de Remotion, el
+[claude-code-video-toolkit](https://github.com/digitalsamba/claude-code-video-toolkit)
+(`/video`, `/setup`, etc.) y el marketplace `anthropics/skills`.
+
+Para tenerlas en una sesión de otro repo, pegá esto en el chat:
+
+> Ejecutá: `curl -fsSL https://raw.githubusercontent.com/ponillauxbrianleandro-prog/Audios/main/video_toolkit/install_global.sh | bash`

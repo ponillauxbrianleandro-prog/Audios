@@ -19,3 +19,6 @@ kernel/release/
 kernel/ui-shots/
 kernel/dist-rueda/
 kernel/termux-out/
+# (de main) imágenes de documentación que se regeneran
+doc/img/
+extra/doc/img/
