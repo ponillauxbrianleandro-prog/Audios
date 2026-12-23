@@ -5,6 +5,7 @@ Seguridad (la app corre en la máquina del usuario y maneja sus archivos):
   · los pedidos que cambian algo exigen la cabecera `X-Kernel: 1` (un sitio ajeno no puede enviarla sin un permiso CORS que acá nunca se da) y, si traen `Origin`,
     tiene que ser el mismo sitio;
   · con `--lan` se escucha en la red local y TODO pedido exige la clave (cabecera `Authorization: Bearer`, cookie o `?token=` la primera vez);
+  · `require_token` pide esa misma clave SIN abrir la red: es lo que usa la app de Android (otras apps del teléfono también llegan a 127.0.0.1, y sin la clave no pasan);
   · el cliente nunca manda rutas: solo identificadores y números; los archivos de salida se piden por nombre dentro de su proyecto;
   · subidas con tope (Ajustes), JSON con tope, imágenes decodificadas con límite de píxeles; las cápsulas importadas se leen como JSON (nada se ejecuta)."""
 from __future__ import annotations
@@ -71,9 +72,10 @@ def _err(message: str, status: int = 400):
 class Guard:
     """Middleware ASGI puro (no usa BaseHTTPMiddleware para no interferir con las respuestas en streaming)."""
 
-    def __init__(self, app, ws: Workspace, lan: bool):
+    def __init__(self, app, ws: Workspace, lan: bool, require_token: bool = False):
         self.app, self.ws, self.lan = app, ws, lan
-        self._token = ws.token() if lan else None
+        self.need_token = bool(lan or require_token)       # en `lan` además se acepta cualquier Host; con `require_token` solo el local, pero igual hace falta la clave
+        self._token = ws.token() if self.need_token else None
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -83,7 +85,7 @@ class Guard:
         method, path = scope["method"], scope["path"]
         if not self.lan and host not in LOCAL_HOSTS:
             return await self._deny(send, 403, "Host no permitido: esta instancia de Kernel solo responde en localhost.")
-        if self.lan:
+        if self.need_token:
             ok, set_cookie = self._authorized(headers, scope)
             if not ok:
                 if path == "/" or path.startswith("/ui") or path in ("/manifest.webmanifest", "/sw.js"):
@@ -154,8 +156,9 @@ async def _body_json(request: Request, limit=MAX_JSON):
     return data
 
 
-def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bool = False, link_fetcher=None) -> Starlette:
-    """`link_fetcher`: SOLO para pruebas (cómo se baja la imagen de un enlace); por defecto el cliente seguro de research/webimage.py, que rechaza las redes internas."""
+def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bool = False, require_token: bool = False, link_fetcher=None) -> Starlette:
+    """`link_fetcher`: SOLO para pruebas (cómo se baja la imagen de un enlace); por defecto el cliente seguro de research/webimage.py, que rechaza las redes internas.
+    `require_token`: exige la clave en todos los pedidos aunque no se escuche en la red local (app de Android: ver kernel_ai/android.py)."""
     ws = ws or Workspace()
     jobs = jobs or Jobs(ws, ops.RUNNERS)
 
@@ -209,7 +212,7 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         return _json(ws.update_settings(await _body_json(request)))
 
     async def token_get(request):
-        if lan:   # ya autenticado por el Guard; en modo local la clave solo hace falta para abrir el acceso desde otro dispositivo
+        if lan or require_token:   # ya autenticado por el Guard; en modo local la clave solo hace falta para abrir el acceso desde otro dispositivo
             return _json({"token": ws.token()})
         return _json({"token": ws.token(), "note": "Solo hace falta si activás el acceso por red local."})
 
@@ -451,19 +454,27 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
             jobs.stop()
 
     app = Starlette(routes=routes, lifespan=lifespan)
-    app.add_middleware(Guard, ws=ws, lan=lan)
-    app.state.ws, app.state.jobs, app.state.lan = ws, jobs, lan
+    app.add_middleware(Guard, ws=ws, lan=lan, require_token=require_token)
+    app.state.ws, app.state.jobs, app.state.lan, app.state.require_token = ws, jobs, lan, require_token
     return app
 
 
-def serve(host: str | None = None, port: int | None = None, *, lan: bool = False, ws: Workspace | None = None, log_level: str = "warning", on_start=None):
-    """Arranca el servidor (bloquea hasta cerrarlo). `on_start(host, port)` se llama cuando ya acepta conexiones."""
+def bound_port(server, default: int = 0) -> int:
+    """El puerto en el que escucha de verdad un `uvicorn.Server` ya iniciado (sirve cuando se pidió el 0 y lo elige el sistema)."""
+    try:
+        return int(server.servers[0].sockets[0].getsockname()[1])
+    except (AttributeError, IndexError, OSError, TypeError):
+        return default
+
+
+def serve(host: str | None = None, port: int | None = None, *, lan: bool = False, require_token: bool = False, ws: Workspace | None = None, log_level: str = "warning", on_start=None):
+    """Arranca el servidor (bloquea hasta cerrarlo). `on_start(host, port)` se llama cuando ya acepta conexiones (con el puerto real si se pidió el 0)."""
     import uvicorn
     ws = ws or Workspace()
     s = ws.settings()
-    port = port or s["port"]
+    port = s["port"] if port is None else port
     host = host or ("0.0.0.0" if lan else "127.0.0.1")
-    app = create_app(ws, lan=lan)
+    app = create_app(ws, lan=lan, require_token=require_token)
     logging.basicConfig(filename=str(paths.sub("logs") / "server.log"), level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, log_level=log_level))
     app.state.server = server
@@ -472,6 +483,6 @@ def serve(host: str | None = None, port: int | None = None, *, lan: bool = False
             while not server.started and not server.should_exit:
                 time.sleep(0.05)
             if server.started:
-                on_start(host, port)
+                on_start(host, bound_port(server, port))
         threading.Thread(target=_watch, daemon=True).start()
     server.run()

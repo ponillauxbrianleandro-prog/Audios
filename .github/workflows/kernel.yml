@@ -3,6 +3,7 @@
 # Qué pasa en cada corrida:
 #   pruebas             Python 3.10 y 3.13: la suite rápida, con SOLO las dependencias del núcleo (sin OpenCV, scikit-image, trimesh ni PyTorch: lo que trae el programa empaquetado).
 #   pruebas-windows     la misma suite en Windows (informativa: sirve para encontrar supuestos de POSIX; no frena la publicación).
+#   compat-apk          la misma suite con Python 3.10 y las versiones de NumPy / SciPy / Pillow que lleva la app de Android (android/requirements-android.txt).
 #   rueda               arma la rueda, la instala en un entorno nuevo y le corre la prueba de humo (packaging/wheel_check.sh).
 #   ejecutable          para cada sistema: arma el programa con PyInstaller, lo comprime (.zip en Windows, .tar.gz en Linux y macOS: conservan lo que hace falta para abrirlo), lo extrae en una
 #                       carpeta nueva y lo corre desde ahí; después la prueba de humo (packaging/smoke.py, con el código fuente como referencia) y la interfaz en Chromium
@@ -76,6 +77,31 @@ jobs:
         with:
           name: pruebas-windows
           path: kernel/pruebas-windows.xml
+          retention-days: 14
+
+  compat-apk:
+    name: pruebas con lo que lleva la app de Android (Python 3.10, NumPy 1.23.3, SciPy 1.8.1)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: kernel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"                              # el mismo Python que Chaquopy lleva dentro de la app
+      - run: python -m pip install --upgrade pip
+      # EXACTAMENTE las versiones que se empaquetan en el APK (android/requirements-android.txt): NumPy 1.23.3, SciPy 1.8.1, Pillow 11.0.0 y el servidor.
+      # Sin OpenCV, scikit-image, trimesh ni PyTorch (la app no los lleva). Si Kernel usa algo de una biblioteca más nueva, esta prueba lo atrapa antes de que llegue al teléfono.
+      - run: python -m pip install -r android/requirements-android.txt pytest
+      - run: python -c "import sys, numpy, scipy, PIL; print(sys.version.split()[0], numpy.__version__, scipy.__version__, PIL.__version__)"
+      - run: python -m pytest -m "not slow" -ra -p no:cacheprovider --durations=10 --junitxml=pruebas-compat-apk.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pruebas-compat-apk
+          path: kernel/pruebas-compat-apk.xml
           retention-days: 14
 
   wheel:
