@@ -200,8 +200,9 @@ def _fine_correction(cv: "RecordingCanvas", target: np.ndarray, region: np.ndarr
 
 
 def reconstruct(target: np.ndarray, mask: np.ndarray | None = None, *, joints: dict | None = None, quality: str = "normal",
-                budget: float | None = None, seed: int = 0, progress=None, check=None, frames: int = 72) -> Reconstruction:
-    """target float32 HxWx3; mask: silueta del protagonista (si falta, se pinta todo como una sola zona)."""
+                budget: float | None = None, seed: int = 0, progress=None, check=None, frames: int = 72, layer: dict | None = None) -> Reconstruction:
+    """target float32 HxWx3; mask: silueta del protagonista (si falta, se pinta todo como una sola zona).
+    layer: {"rgb", "alpha", "title", "detail"} una capa ya hecha (p. ej. el render 3D) que se apoya sobre el fondo y después se retoca."""
     q = QUALITY[quality]
     budget = budget or q["budget"]
     t0 = time.time()
@@ -234,40 +235,48 @@ def reconstruct(target: np.ndarray, mask: np.ndarray | None = None, *, joints: d
         cv.stage = 1
         tick("fondo", 0.02)
         bgm = ndi.binary_dilation(~fg, iterations=1)
-        if bg_flat:
-            col = np.median(target[~ndi.binary_dilation(fg, iterations=3)], axis=0)
-            for k, y in enumerate(np.arange(0, h + side * 0.04, side * 0.055)):
-                cv.paint(B.Stroke(pts=[(-side * 0.12, y), (w + side * 0.12, y + side * 0.004)], w0=side * 0.085, w1=side * 0.085,
-                                  color=tuple(float(v) for v in col), alpha=1.0, brush="round_hard", seed=k))
-        else:
-            paint_image(target, _dna(4, 0.07, 0.006, threshold=2.5, seed=seed, under="round_hard"), mask=bgm, canvas=cv,
+        # como un pintor: primero una aguada pareja del color del fondo (pasadas anchas) y recién encima los detalles
+        outside = ~ndi.binary_dilation(fg, iterations=3)
+        col = np.median(target[outside if outside.any() else ~fg], axis=0)
+        for k, y in enumerate(np.arange(0, h + side * 0.04, side * 0.055)):
+            cv.paint(B.Stroke(pts=[(-side * 0.12, y), (w + side * 0.12, y + side * 0.004)], w0=side * 0.085, w1=side * 0.085,
+                              color=tuple(float(v) for v in col), alpha=1.0, brush="round_hard", seed=k))
+        if not bg_flat:
+            paint_image(target, _dna(4, 0.07, 0.006, threshold=2.0, seed=seed, under="round_hard"), mask=bgm, canvas=cv,
                         time_budget=budget * weights["fondo"] * 2)
-            _fine_correction(cv, target, ~fg, max(1.2, side * 0.0022), 4.0, seed + 1, 40000, time.time() + budget * weights["fondo"])
+            _fine_correction(cv, target, ~fg, max(1.2, side * 0.0022), 2.5, seed + 1, 40000, time.time() + budget * weights["fondo"])
         cv.clip = None
-        add_step("Fondo", "Se pinta lo que rodea al protagonista." if not bg_flat else "Fondo liso: pasadas anchas de un solo color.", n0)
+        add_step("Fondo", "Una aguada del color del fondo y encima sus detalles." if not bg_flat else "Fondo liso: pasadas anchas de un solo color.", n0)
     done += weights["fondo"]
-    if joints:
+    if joints and not layer:
         n0 = cv.count
         cv.stage = 2
         cv.clip = None
         tick("boceto", done)
         _sketch(cv, joints, soft, side)
         add_step("Boceto de construcción", "Ejes, articulaciones, círculo de la cabeza y silueta, como hace un dibujante antes de pintar.", n0)
-    # colores base: bloques planos grandes
-    n0 = cv.count
-    cv.stage = 3
-    tick("colores base", done)
-    paint_image(target, _dna(2, 0.06, 0.022, brush="round_hard", threshold=1.0, seed=seed + 2, max_len=9.0, under="round_hard"),
-                mask=soft if mask is not None else None, canvas=cv, time_budget=budget * weights["base"])
-    add_step("Colores base", "Manchas grandes que fijan cada zona de color.", n0)
-    done += weights["base"]
-    n0 = cv.count
-    cv.stage = 4
-    tick("volumen y sombras", done)
-    paint_image(target, _dna(3, 0.018, 0.007, threshold=2.0, seed=seed + 3), mask=soft if mask is not None else None, canvas=cv,
-                time_budget=budget * weights["volumen"])
-    add_step("Volumen y sombras", "Pinceles medianos: luces, sombras y transiciones.", n0)
-    done += weights["volumen"]
+    if layer:
+        a = np.clip(layer["alpha"], 0, 1)[..., None]
+        cv.img[:] = cv.img * (1 - a) + layer["rgb"] * a
+        cv.cover[:] = np.maximum(cv.cover, a[..., 0])
+        add_step(layer["title"], layer["detail"], cv.count)
+        done += weights["base"] + weights["volumen"]
+    else:
+        # colores base: bloques planos grandes
+        n0 = cv.count
+        cv.stage = 3
+        tick("colores base", done)
+        paint_image(target, _dna(2, 0.06, 0.022, brush="round_hard", threshold=1.0, seed=seed + 2, max_len=9.0, under="round_hard"),
+                    mask=soft if mask is not None else None, canvas=cv, time_budget=budget * weights["base"])
+        add_step("Colores base", "Manchas grandes que fijan cada zona de color.", n0)
+        done += weights["base"]
+        n0 = cv.count
+        cv.stage = 4
+        tick("volumen y sombras", done)
+        paint_image(target, _dna(3, 0.018, 0.007, threshold=2.0, seed=seed + 3), mask=soft if mask is not None else None, canvas=cv,
+                    time_budget=budget * weights["volumen"])
+        add_step("Volumen y sombras", "Pinceles medianos: luces, sombras y transiciones.", n0)
+        done += weights["volumen"]
     n0 = cv.count
     cv.stage = 5
     tick("detalles", done)

@@ -368,7 +368,7 @@ def detect(rgb: np.ndarray, mask: np.ndarray, *, check=None) -> dict:
     mv = _movenet_points(rgb, mask, check)
     nose = mv.get("nose")
     info: dict = {}
-    geo = geometric(mask, chin_probe(rgb, mask), info, (nose[0], nose[1]) if nose and nose[2] > 0.3 else None)
+    geo = geometric(mask, chin_probe(rgb, mask), info, (nose[0], nose[1]) if nose and nose[2] > 0.2 else None)
     ys, _xs = np.nonzero(mask > 0.5)
     H = float(ys.max() - ys.min() + 1)
     near = ndi.binary_dilation(mask > 0.5, iterations=max(1, int(0.02 * H)))

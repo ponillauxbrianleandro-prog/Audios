@@ -318,8 +318,26 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
     def prog(lo, hi, prefix):
         return lambda frac, label: tick(lo + (hi - lo) * frac, f"{prefix}: {label}…")
 
-    rec = recon_mod.reconstruct(target, main.mask, joints=main.joints, quality=quality, budget=budget, seed=int(s.get("seed") or 0),
-                                progress=prog(0.18, 0.56, "Pintando desde cero"), check=check)
+    seed = int(s.get("seed") or 0)
+    body = model_section = layer = None
+    if kind3d != "3d":
+        rec = recon_mod.reconstruct(target, main.mask, joints=main.joints, quality=quality, budget=budget, seed=seed,
+                                    progress=prog(0.18, 0.5, "Pintando desde cero"), check=check)
+    if kind3d in ("3d", "3d2d"):
+        from . import body3d
+
+        tick(0.5 if kind3d == "3d2d" else 0.2, "Armando el modelo 3D…")
+        body = body3d.Body3D(analyses, main_seq, order, realistic=(kind3d == "3d"), art=None if kind3d == "3d" else rec.result, check=check)
+        lo = 0.52 if kind3d == "3d2d" else 0.22
+        model_section = body.save_model(folder, target, progress=lambda f, label: tick(lo + 0.06 * f, f"Modelo 3D: {label}…"), check=check)
+    if kind3d == "3d":
+        # la imagen idéntica sale del modelo: fondo pintado, el render 3D encima y después los retoques
+        rgb3, alpha3 = body.front_view()
+        layer = {"rgb": rgb3, "alpha": alpha3, "title": "Modelo 3D en tu pose", "detail": "El modelo renderizado de frente, en la misma pose."}
+        rec = recon_mod.reconstruct(target, main.mask, joints=main.joints, quality=quality, budget=(budget * 0.6 if budget else None),
+                                    seed=seed, progress=prog(0.3, 0.55, "Retocando hasta que sea igual"), check=check, layer=layer)
+    else:
+        body = body or Body2D(main, order)
     mark("reconstruccion", t)
     recon_steps = [
         {"title": "Recorte del protagonista", "detail": f"Separé al personaje del fondo ({main.cut['method']}).",
@@ -327,23 +345,19 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
         {"title": "Esqueleto", "detail": "Encontré las articulaciones (podés corregirlas arrastrando los puntos).",
          "image": _save(skeleton_image(target, main.joints), folder, "steps/skeleton.jpg", 1024), "strokes": 0},
     ]
+    if kind3d == "3d":
+        recon_steps += [dict(st) for st in model_section["steps"][1:4]]      # malla, texturas, vista de frente
     data = _save_reconstruction(rec, folder, "recon")
     data["steps"] = recon_steps + data["steps"]
-    sections.append({"key": "recon", "title": "Tu imagen, rehecha desde cero", "image": _save(_img(rec.result), folder, "recon.png"),
+    title = {"3d": "Tu imagen, rehecha en 3D desde cero", "3d2d": "Tu imagen, pintada desde cero"}.get(kind3d, "Tu imagen, rehecha desde cero")
+    sections.append({"key": "recon", "title": title, "image": _save(_img(rec.result), folder, "recon.png"),
                      "compare": "original.png", "metrics": rec.metrics, **data})
+    if model_section:
+        sections.append(model_section)
 
     # 4. otra pose, otra cara
     t = time.time()
     tick(0.57, "Armando las piezas para la pose nueva…")
-    if kind3d in ("3d", "3d2d"):
-        from . import body3d
-
-        body = body3d.Body3D(analyses, main_seq, order, realistic=(kind3d == "3d"), check=check)
-        model_section = body.save_model(folder)
-        if model_section:
-            sections.append(model_section)
-    else:
-        body = Body2D(main, order)
     turn = len(meta.get("runs", []))
     main_pose = poses.pose_from_joints(main.joints)
     pose_name, pose_deg = pick_demo_pose(main_pose, order, turn)
@@ -369,9 +383,10 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
         {"title": f"Pose elegida: {pose_name}", "detail": "El esqueleto se acomoda en la pose nueva respetando el largo de cada hueso.",
          "image": _save(body.skeleton(pose_deg), folder, "steps/pose_skeleton.jpg", 1024), "strokes": 0},
     ]
-    if isinstance(body, Body2D):
-        pose_intro.append({"title": "Piezas del personaje", "detail": "Cada pieza son píxeles de tu imagen; lo tapado se completa con lo que la rodea.",
-                           "image": _save(parts_sheet(body.puppet, body.textures(expr)), folder, "steps/parts.jpg", 1024), "strokes": 0})
+    detail = ("Cada pieza son píxeles de tu imagen; lo tapado se completa con lo que la rodea." if kind3d == "2d" else
+              "Las piezas del modelo, listas para moverse en 3D.")
+    pose_intro.append({"title": "Piezas del personaje", "detail": detail,
+                       "image": _save(parts_sheet(body.puppet, body.textures(expr)), folder, "steps/parts.jpg", 1024), "strokes": 0})
     pose_intro.append({"title": f"Cara: {expr}", "detail": "Piezas colocadas en la pose, con la expresión nueva: este es el modelo que se pinta.",
                        "image": _save(render, folder, "pose_model.png"), "strokes": 0})
     data2["steps"] = pose_intro + data2["steps"]

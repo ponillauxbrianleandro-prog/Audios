@@ -193,6 +193,45 @@ public class KernelAppTest {
         assertEquals("compartir lo mismo dos veces no puede sumar dos referencias", esperado, despues);
     }
 
+    // ───────────────────────────────────────────── 3b. elegir imágenes de la galería desde la interfaz
+    @Test
+    public void t06b_elegirUnaImagenEnElSelectorLaSube() throws Exception {
+        elegirEnElSelector("kernel-galeria-una", 1);
+    }
+
+    @Test
+    public void t06c_elegirVariasImagenesEnElSelectorLasSube() throws Exception {
+        elegirEnElSelector("kernel-galeria-varias", 3);
+    }
+
+    /** Toca la zona de «agregar imágenes» como una persona, contesta el selector de Android con `n` fotos de la galería y espera verlas en el conjunto. */
+    private void elegirEnElSelector(String nombre, int n) throws Exception {
+        waitForPage();
+        KernelState.Snapshot s = TestSupport.waitReady(BOOT_MS);
+        MainActivity a = activity();
+        TestSupport.js(a, "location.hash = '#/produce'; 0");
+        TestSupport.waitUntil("aparezca la zona para agregar imágenes", 60_000, () -> TestSupport.jsTrue(a, "!!document.querySelector('label.drop input[type=file]')"));
+        int antes = TestSupport.get(s, "/api/datasets/default/items", true).json().getJSONArray("items").length();
+        ArrayList<Uri> fotos = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            // cada foto distinta (color y tamaño): el servidor descarta las repetidas
+            fotos.add(TestSupport.insertImage(nombre + "-" + i + ".png", TestSupport.png(0xFF204060 + i * 0x1F1A05 + n * 0x00070B, 0xFFE0B040 - i * 0x0B0A09, 180 + i * 20 + n)));
+        }
+        TestSupport.Picker picker = TestSupport.answerPicker(fotos);
+        try {
+            TestSupport.tap(a, "document.querySelector('label.drop')");
+            TestSupport.waitUntil("Android reciba el pedido del selector de imágenes", 30_000, () -> picker.asked() != null);
+            Log.i(TestSupport.TAG, "selector pedido: " + picker.asked());
+            final int esperado = antes + n;
+            TestSupport.waitUntil("las " + n + " imágenes elegidas aparezcan en el conjunto (había " + antes + ")", 90_000,
+                    () -> TestSupport.get(s, "/api/datasets/default/items", true).json().getJSONArray("items").length() == esperado);
+            assertFalse("elegir imágenes no puede dejar la app en «sin conexión»", TestSupport.jsTrue(a, "!document.querySelector('#offline').hidden"));
+        } finally {
+            TestSupport.screenshot("03b-selector-" + n);
+            picker.stop();
+        }
+    }
+
     @Test
     public void t06_losEnlacesYLosNombresCompartidosSeInterpretanBien() {
         Intent texto = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "mirá https://ejemplo.test/a.png y también http://otro.test/b?x=1&y=2 (https://ejemplo.test/a.png otra vez) ftp://no.test/c");

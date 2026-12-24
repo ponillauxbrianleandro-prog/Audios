@@ -1,8 +1,12 @@
 package local.kernel.app;
 
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
+import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -12,9 +16,12 @@ import android.net.Uri;
 import android.os.Environment;
 import android.os.SystemClock;
 import android.provider.MediaStore;
+import android.view.InputDevice;
+import android.view.MotionEvent;
 
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -24,6 +31,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -177,6 +185,71 @@ final class TestSupport {
 
     static boolean jsTrue(MainActivity a, String code) throws Exception {
         return "true".equals(js(a, code));
+    }
+
+    // ───────────────────────── tocar la pantalla y contestar el selector de imágenes
+    /** Un toque de verdad (con gesto de la persona) en el centro del elemento que devuelve la expresión de JavaScript. */
+    static void tap(MainActivity a, String element) throws Exception {
+        js(a, "(function(){var e=" + element + ";e.scrollIntoView({block:'center'});return 0})()");
+        Thread.sleep(600);
+        JSONArray r = new JSONArray(js(a, "(function(){var b=(" + element + ").getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,window.devicePixelRatio]})()"));
+        final int[] loc = new int[2];
+        Instrumentation inst = InstrumentationRegistry.getInstrumentation();
+        inst.runOnMainSync(() -> a.webView().getLocationOnScreen(loc));
+        float x = loc[0] + (float) (r.getDouble(0) * r.getDouble(2));
+        float y = loc[1] + (float) (r.getDouble(1) * r.getDouble(2));
+        long t = SystemClock.uptimeMillis();
+        MotionEvent down = MotionEvent.obtain(t, t, MotionEvent.ACTION_DOWN, x, y, 0);
+        MotionEvent up = MotionEvent.obtain(t, t + 60, MotionEvent.ACTION_UP, x, y, 0);
+        down.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        up.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        inst.sendPointerSync(down);
+        inst.sendPointerSync(up);
+        down.recycle();
+        up.recycle();
+    }
+
+    /** Contesta el próximo selector de archivos/imágenes que abra la app con estas fotos, como lo haría la galería. */
+    static final class Picker extends Instrumentation.ActivityMonitor {
+        private final List<Uri> uris;
+        private volatile Intent asked;
+
+        Picker(List<Uri> uris) {
+            this.uris = uris;
+        }
+
+        Intent asked() {
+            return asked;
+        }
+
+        @Override
+        public Instrumentation.ActivityResult onStartActivity(Intent intent) {
+            if (Intent.ACTION_MAIN.equals(intent.getAction())) {
+                return null;                                   // la propia pantalla principal
+            }
+            asked = intent;
+            Intent data = new Intent().addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            if (uris.size() == 1) {
+                data.setData(uris.get(0));                     // así contesta una galería cuando se elige UNA
+            } else {
+                ClipData clip = ClipData.newRawUri("imagenes", uris.get(0));
+                for (int i = 1; i < uris.size(); i++) {
+                    clip.addItem(new ClipData.Item(uris.get(i)));
+                }
+                data.setClipData(clip);                        // y así cuando se eligen VARIAS
+            }
+            return new Instrumentation.ActivityResult(Activity.RESULT_OK, data);
+        }
+
+        void stop() {
+            InstrumentationRegistry.getInstrumentation().removeMonitor(this);
+        }
+    }
+
+    static Picker answerPicker(List<Uri> uris) {
+        Picker p = new Picker(uris);
+        InstrumentationRegistry.getInstrumentation().addMonitor(p);
+        return p;
     }
 
     // ───────────────────────── capturas y archivos
