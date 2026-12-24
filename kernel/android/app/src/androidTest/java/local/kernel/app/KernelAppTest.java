@@ -7,8 +7,14 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
+import android.accessibilityservice.AccessibilityService;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInstaller;
 import android.net.Uri;
+import android.os.Build;
+import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.Log;
 
 import androidx.test.core.app.ActivityScenario;
@@ -134,12 +140,12 @@ public class KernelAppTest {
         TestSupport.waitUntil("el marco de la interfaz se muestre", 60_000, () -> TestSupport.jsTrue(a, "!!document.querySelector('#shell') && !document.querySelector('#shell').hidden"));
         String h1 = TestSupport.js(a, "(document.querySelector('main h1')||{}).textContent");
         Log.i(TestSupport.TAG, "título de la pantalla: " + h1);
-        assertTrue("falta el título de Producción: " + h1, h1 != null && h1.length() > 2 && !h1.equals("null"));
+        assertTrue("la app abre en «Mis personajes»: " + h1, h1 != null && h1.contains("Mis personajes"));
         assertTrue("el puente KernelAndroid existe", TestSupport.jsTrue(a, "typeof window.KernelAndroid === 'object'"));
         String info = TestSupport.js(a, "window.KernelAndroid.info()");
         assertTrue("info() del puente: " + info, info.contains("android") && info.contains("3.10"));
         assertFalse("la clave no puede quedar en la dirección", TestSupport.jsTrue(a, "location.href.indexOf('token=') >= 0"));
-        TestSupport.screenshot("01-produccion");
+        TestSupport.screenshot("01-inicio");
         TestSupport.js(a, "location.hash = '#/settings'; 0");
         TestSupport.waitUntil("aparezca la tarjeta de Android en Ajustes (con su botón de respaldo)", 30_000, () -> TestSupport.jsTrue(a, "!!document.getElementById('set-android-backup')"));
         assertFalse("en la app no hay tarjeta de red local", TestSupport.jsTrue(a, "!!document.getElementById('set-lan')"));
@@ -193,6 +199,11 @@ public class KernelAppTest {
         assertEquals("compartir lo mismo dos veces no puede sumar dos referencias", esperado, despues);
     }
 
+    /** Como contesta evaluateJavascript: el texto que devolvió la expresión, convertido otra vez a JSON. */
+    private static String[] destino(String json) {
+        return ShareUploader.shareTarget(org.json.JSONObject.quote(json));
+    }
+
     // ───────────────────────────────────────────── 3b. elegir imágenes de la galería desde la interfaz
     @Test
     public void t06b_elegirUnaImagenEnElSelectorLaSube() throws Exception {
@@ -232,16 +243,133 @@ public class KernelAppTest {
         }
     }
 
+    /** El `<input type=file multiple>` de la interfaz (lo usan, por ejemplo, «Importar estilo» y la versión web): antes, al elegir varias, no entregaba ninguna. */
+    @Test
+    public void t06d_elInputDeArchivosDelWebViewEntregaVarias() throws Exception {
+        waitForPage();
+        MainActivity a = activity();
+        TestSupport.js(a, "(function(){window.__t06d=0;var i=document.createElement('input');i.type='file';i.multiple=true;i.accept='image/*';i.id='t06d';"
+                + "var s=i.style;s.position='fixed';s.left='10px';s.top='90px';s.width='260px';s.height='90px';s.zIndex='99999';"
+                + "i.addEventListener('change',function(){Promise.all([].slice.call(i.files).map(function(f){return f.arrayBuffer()}))"
+                + ".then(function(l){window.__t06d=l.filter(function(b){return b.byteLength>0}).length})});document.body.appendChild(i);return 0})()");
+        TestSupport.Picker picker = TestSupport.answerPicker(fotos("kernel-input", 3));
+        try {
+            TestSupport.tap(a, "document.getElementById('t06d')");
+            TestSupport.waitUntil("Android reciba el pedido del selector", 30_000, () -> picker.asked() != null);
+            Intent pedido = picker.asked();
+            assertTrue("el selector tiene que dejar elegir varias: " + pedido, pedido.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false));
+            TestSupport.waitUntil("las 3 lleguen a la página y se puedan leer", 60_000, () -> TestSupport.jsTrue(a, "window.__t06d === 3"));
+        } finally {
+            picker.stop();
+            TestSupport.js(a, "(function(){var e=document.getElementById('t06d');e&&e.remove();return 0})()");
+        }
+    }
+
+    /** «Mis personajes»: elegir varias de la galería, que queden numeradas; cerrar la galería sin elegir no rompe nada. */
+    @Test
+    public void t06e_agregarImagenesAUnPersonajeDesdeLaGaleria() throws Exception {
+        waitForPage();
+        KernelState.Snapshot s = TestSupport.waitReady(BOOT_MS);
+        MainActivity a = activity();
+        String cid = abrirPersonajeNuevo(s, a, "Galería");
+        TestSupport.Picker nada = TestSupport.answerPicker(new ArrayList<>());
+        try {
+            TestSupport.tap(a, "document.getElementById('add-images')");
+            TestSupport.waitUntil("Android reciba el pedido de la galería", 30_000, () -> nada.asked() != null);
+            if (Build.VERSION.SDK_INT >= 33) {
+                assertEquals("en Android 13+ se usa el selector de fotos", MediaStore.ACTION_PICK_IMAGES, nada.asked().getAction());
+            }
+        } finally {
+            nada.stop();
+        }
+        Thread.sleep(2000);                                              // que la interfaz reciba el «no elegí nada» antes de volver a tocar
+        TestSupport.Picker picker = TestSupport.answerPicker(fotos("kernel-personaje", 3));
+        try {
+            TestSupport.tap(a, "document.getElementById('add-images')");
+            TestSupport.waitUntil("las 3 imágenes queden en el personaje", 90_000, () -> imagenes(s, cid).length() == 3);
+            TestSupport.waitUntil("la ficha las muestre numeradas", 60_000, () -> TestSupport.jsTrue(a, "document.querySelectorAll('ul.thumbs button.thumb').length === 3"));
+            TestSupport.waitUntil("la interfaz avise", 30_000, () -> TestSupport.jsTrue(a, "document.body.innerText.indexOf('Se agregaron 3 imágenes') >= 0"));
+            TestSupport.screenshot("03c-personaje-galeria");
+        } finally {
+            picker.stop();
+        }
+    }
+
+    /** HEIC es el formato de muchos teléfonos: Kernel no lo lee tal cual (control negativo), así que la app lo convierte antes de subirlo. */
+    @Test
+    public void t06f_unaFotoHeicSeConvierteAlSubirla() throws Exception {
+        waitForPage();
+        KernelState.Snapshot s = TestSupport.waitReady(BOOT_MS);
+        MainActivity a = activity();
+        String cid = abrirPersonajeNuevo(s, a, "Foto HEIC");
+        byte[] heic = TestSupport.asset("dibujo.heic");
+        TestSupport.Resp directo = TestSupport.http("POST", s.baseUrl() + "/api/characters/" + cid + "/images", s.token, heic, "image/heic");
+        assertTrue("el servidor no lee HEIC tal cual: " + directo, directo.code >= 400);
+        ArrayList<Uri> una = new ArrayList<>();
+        una.add(TestSupport.insert("kernel-foto.heic", "image/heic", heic));
+        TestSupport.Picker picker = TestSupport.answerPicker(una);
+        try {
+            TestSupport.tap(a, "document.getElementById('add-images')");
+            TestSupport.waitUntil("la foto HEIC quede en el personaje", 90_000, () -> imagenes(s, cid).length() == 1);
+            JSONObject img = imagenes(s, cid).getJSONObject(0);
+            assertEquals("con sus medidas: " + img, 640, img.getInt("width"));
+            assertEquals(900, img.getInt("height"));
+        } finally {
+            picker.stop();
+        }
+    }
+
+    /** «Compartir → Kernel» con un personaje abierto: la imagen va a ese personaje, no a las referencias. */
+    @Test
+    public void t06g_compartirConUnPersonajeAbiertoSeLaAgrega() throws Exception {
+        waitForPage();
+        KernelState.Snapshot s = TestSupport.waitReady(BOOT_MS);
+        MainActivity a = activity();
+        String cid = abrirPersonajeNuevo(s, a, "Compartidas");
+        int referencias = TestSupport.get(s, "/api/datasets/default/items", true).json().getJSONArray("items").length();
+        Uri uri = TestSupport.insertImage("kernel-compartir-personaje.png", TestSupport.png(0xFF88AACC, 0xFF442211, 240));
+        Intent send = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
+                .setClassName(TestSupport.target().getPackageName(), MainActivity.class.getName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        TestSupport.target().startActivity(send);
+        TestSupport.waitUntil("la imagen compartida quede en el personaje", 90_000, () -> imagenes(s, cid).length() == 1);
+        TestSupport.waitUntil("la interfaz lo diga", 30_000, () -> TestSupport.jsTrue(activity(), "document.body.innerText.indexOf('al personaje') >= 0"));
+        assertEquals("no va a las referencias", referencias, TestSupport.get(s, "/api/datasets/default/items", true).json().getJSONArray("items").length());
+    }
+
+    private String abrirPersonajeNuevo(KernelState.Snapshot s, MainActivity a, String nombre) throws Exception {
+        TestSupport.Resp r = TestSupport.postJson(s, "/api/characters", new JSONObject().put("name", nombre));
+        assertEquals("crear el personaje: " + r, 201, r.code);
+        String cid = r.json().getString("id");
+        TestSupport.js(a, "location.hash = '#/characters/" + cid + "'; 0");
+        TestSupport.waitUntil("se abra la ficha del personaje", 60_000, () -> TestSupport.jsTrue(a, "!!document.getElementById('add-images') && location.hash.indexOf('" + cid + "') >= 0"));
+        return cid;
+    }
+
+    private static JSONArray imagenes(KernelState.Snapshot s, String cid) throws Exception {
+        return TestSupport.get(s, "/api/characters/" + cid, true).json().getJSONArray("images");
+    }
+
+    /** n fotos distintas en la galería (color y tamaño): el servidor descarta las repetidas. */
+    private static ArrayList<Uri> fotos(String nombre, int n) throws Exception {
+        ArrayList<Uri> out = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            out.add(TestSupport.insertImage(nombre + "-" + i + ".png", TestSupport.png(0xFF305070 + i * 0x17130B + nombre.length() * 0x000913, 0xFFD0A030 - i * 0x0C0B07, 200 + i * 16)));
+        }
+        return out;
+    }
+
     @Test
     public void t06_losEnlacesYLosNombresCompartidosSeInterpretanBien() {
         Intent texto = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "mirá https://ejemplo.test/a.png y también http://otro.test/b?x=1&y=2 (https://ejemplo.test/a.png otra vez) ftp://no.test/c");
         assertEquals("https://ejemplo.test/a.png http://otro.test/b?x=1&y=2", ShareUploader.links(texto));
         assertEquals("sin enlaces no hay nada", "", ShareUploader.links(new Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_TEXT, "hola")));
-        assertEquals("mi-set", ShareUploader.datasetFromJs("\"\\\"mi-set\\\"\""));
-        assertEquals("default", ShareUploader.datasetFromJs("null"));
-        assertEquals("default", ShareUploader.datasetFromJs(null));
-        assertEquals("un nombre con espacios no es válido", "default", ShareUploader.datasetFromJs("\"\\\"a b\\\"\""));
-        assertEquals("una ruta no es un nombre de conjunto", "default", ShareUploader.datasetFromJs("\"\\\"../x\\\"\""));
+        assertEquals("/api/datasets/mi-set/items", destino("{\"c\":null,\"d\":\"mi-set\"}")[0]);
+        assertEquals("/api/characters/c_0a1b2c3d/images", destino("{\"c\":\"c_0a1b2c3d\",\"d\":\"mi-set\"}")[0]);
+        assertEquals("#/characters/c_0a1b2c3d", destino("{\"c\":\"c_0a1b2c3d\"}")[1]);
+        assertEquals("/api/datasets/default/items", ShareUploader.shareTarget("null")[0]);
+        assertEquals("/api/datasets/default/items", ShareUploader.shareTarget(null)[0]);
+        assertEquals("un nombre con espacios no es válido", "/api/datasets/default/items", destino("{\"d\":\"a b\"}")[0]);
+        assertEquals("una ruta no es un nombre de conjunto", "/api/datasets/default/items", destino("{\"c\":\"../x\",\"d\":\"../x\"}")[0]);
         assertEquals("c_d.png", Downloads.safeName("a/b\\c:d.png", "x"));
         assertEquals("x", Downloads.safeName("..", "x"));
     }
@@ -344,6 +472,75 @@ public class KernelAppTest {
         String log = activity().logText();
         assertTrue("el registro tiene contenido: " + log, log.length() > 20 && log.contains("Android"));
         assertFalse("el registro no puede contener la clave de acceso", log.contains(s.token));
+    }
+
+    // ───────────────────────────────────────────── 8. actualizar la app (con la propia app como «versión nueva», servida desde el teléfono)
+    @Test
+    public void t10_actualizarBajaVerificaLaHuellaYAndroidPideConfirmar() throws Exception {
+        waitForPage();
+        MainActivity a = activity();
+        Context ctx = TestSupport.target();
+        assertTrue("el flujo concede antes el permiso de instalar (appops)", ctx.getPackageManager().canRequestPackageInstalls());
+        File propia = new File(ctx.getPackageCodePath());             // misma firma y misma versión: Android la acepta como actualización
+        File bajada = new File(ctx.getCacheDir(), "update/kernel-update.apk");
+        long nueva = Updater.installedVersionCode(ctx) + 1;
+        try (TestSupport.FakeReleases sitio = new TestSupport.FakeReleases(propia)) {
+            Updater.base = sitio.base();
+            sitio.publish(nueva, "0000000000000000000000000000000000000000000000000000000000000000", propia.length());   // control negativo: huella equivocada
+            TestSupport.js(a, "location.hash = '#/settings'; 0");
+            buscarActualizacion(a);
+            TestSupport.tap(a, "document.getElementById('set-update-install')");
+            TestSupport.waitUntil("rechace la huella que no coincide", 180_000, () -> TestSupport.jsTrue(activity(), "document.body.innerText.indexOf('no coincide') >= 0"));
+            assertFalse("no puede quedar el archivo rechazado", bajada.exists());
+
+            sitio.publish(nueva, TestSupport.sha256(propia), propia.length());
+            InstallReceiver.lastStatus = Integer.MIN_VALUE;
+            buscarActualizacion(a);
+            TestSupport.tap(a, "document.getElementById('set-update-install')");
+            TestSupport.waitUntil("Android pida confirmar la instalación", 240_000, () -> InstallReceiver.lastStatus == PackageInstaller.STATUS_PENDING_USER_ACTION);
+            Thread.sleep(3000);
+            TestSupport.screenshot("05-actualizar-confirmar");
+        } finally {
+            Updater.base = Updater.RELEASE_BASE;
+            getInstrumentation().getUiAutomation().performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);      // no se confirma: confirmar cerraría la app en plena prueba
+            PackageInstaller instalador = ctx.getPackageManager().getPackageInstaller();
+            for (PackageInstaller.SessionInfo sesion : instalador.getMySessions()) {
+                try {
+                    instalador.abandonSession(sesion.getSessionId());
+                } catch (RuntimeException ignorada) {
+                    Log.d(TestSupport.TAG, "la sesión ya no estaba");
+                }
+            }
+        }
+    }
+
+    @Test
+    public void t11_sinPermisoDeInstalarSeAbreLaPantallaDondeSeDa() throws Exception {
+        waitForPage();
+        MainActivity a = activity();
+        File propia = new File(TestSupport.target().getPackageCodePath());
+        TestSupport.Picker ajustes = TestSupport.answerPicker(new ArrayList<>());           // atrapa la pantalla de permisos (no la abre de verdad)
+        try (TestSupport.FakeReleases sitio = new TestSupport.FakeReleases(propia)) {
+            Updater.base = sitio.base();
+            Updater.permissionForTests = false;
+            sitio.publish(Updater.installedVersionCode(TestSupport.target()) + 1, TestSupport.sha256(propia), propia.length());
+            TestSupport.js(a, "location.hash = '#/settings'; 0");
+            buscarActualizacion(a);
+            TestSupport.tap(a, "document.getElementById('set-update-install')");
+            TestSupport.waitUntil("explique el permiso", 60_000, () -> TestSupport.jsTrue(activity(), "document.body.innerText.indexOf('pide un permiso') >= 0"));
+            TestSupport.waitUntil("abra la pantalla del permiso", 30_000, () -> ajustes.asked() != null);
+            assertEquals(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, ajustes.asked().getAction());
+        } finally {
+            ajustes.stop();
+            Updater.base = Updater.RELEASE_BASE;
+            Updater.permissionForTests = null;
+        }
+    }
+
+    private void buscarActualizacion(MainActivity a) throws Exception {
+        TestSupport.waitUntil("Ajustes muestre el botón para buscar", 60_000, () -> TestSupport.jsTrue(activity(), "!!document.getElementById('set-update-check')"));
+        TestSupport.tap(a, "document.getElementById('set-update-check')");
+        TestSupport.waitUntil("avise que hay una versión nueva", 60_000, () -> TestSupport.jsTrue(activity(), "!!document.getElementById('set-update-install')"));
     }
 
     // ───────────────────────────────────────────── 7. cerrar y volver a abrir (siempre al final: reinicia el servidor)

@@ -157,6 +157,7 @@ def main() -> int:
     ap.add_argument("kernel", help="ejecutable de Kernel (el del paquete, o el `kernel` instalado con pip)")
     ap.add_argument("--compare-source", metavar="PYTHON", help="Python con Kernel instalado desde el código fuente: se repite el trabajo con él y se compara")
     ap.add_argument("--expect-models", action="store_true", help="falla si no vienen las redes de visión (recorte y esqueleto)")
+    ap.add_argument("--expect-commit", help="falla si el paquete no está sellado con este commit")
     ap.add_argument("--json-out", type=Path, help="deja un resumen (cuántas comprobaciones, cuáles fallaron, en qué sistema) en este archivo")
     a = ap.parse_args()
     exe = str(Path(a.kernel).resolve()) if Path(a.kernel).exists() else a.kernel
@@ -176,6 +177,8 @@ def main() -> int:
     check(rc == 0 and mods.get("starlette") is True and mods.get("uvicorn") is True and caps.get("pintar") is True and caps.get("aprender_estilo") is True
           and caps.get("proyecto_godot") is True and caps.get("juego_roblox") is True, "doctor: servidor, pintura y exportadores (Godot y Roblox) disponibles", json.dumps({"capabilities": caps, "modules": mods})[:400])
 
+    if a.expect_commit:
+        check((doc.get("build") or {}).get("commit") == a.expect_commit, "doctor: el paquete sabe de qué commit se armó", json.dumps(doc.get("build")))
     if a.expect_models:
         redes = doc.get("redes") or {}
         check(len(redes) == 2 and all(redes.values()), "doctor: las redes de visión (recorte y esqueleto) vienen en el paquete", json.dumps(redes))

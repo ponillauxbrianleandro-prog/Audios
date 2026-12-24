@@ -6,7 +6,11 @@ const droid = () => (window.KernelAndroid && typeof window.KernelAndroid.pickIma
 const waiting = new Map();
 
 // La app de Android avisa acá el avance y el final de la subida (lo llama con evaluateJavascript).
-window.__kernelUpload = (id, event) => waiting.get(id)?.(event);
+window.__kernelUpload = (id, event) => {
+  const waiter = waiting.get(id);
+  if (waiter) waiter(event);
+  else if (event.state === "done") window.dispatchEvent(new CustomEvent("kernel-uploaded"));      // la pantalla se recargó mientras subía: que se actualice
+};
 
 export const nativePicker = () => !!droid();
 export const isImage = (f) => (f.type || "").startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name || "");

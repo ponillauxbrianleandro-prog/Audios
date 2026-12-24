@@ -1,21 +1,12 @@
 package local.kernel.app;
 
-import android.content.ContentResolver;
-import android.content.Context;
 import android.content.Intent;
-import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
-import android.provider.OpenableColumns;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -23,7 +14,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** «Compartir → Kernel»: sube las imágenes compartidas como referencias (mismo camino que arrastrarlas en la interfaz) y extrae los enlaces. */
+/** «Compartir → Kernel»: qué imágenes y enlaces llegaron y adónde van (las sube {@link ImageUploader}). */
 public final class ShareUploader {
     private ShareUploader() {}
 
@@ -66,84 +57,26 @@ public final class ShareUploader {
         return String.join(" ", found);
     }
 
-    /** El conjunto activo de la interfaz: `localStorage['kernel.ui.dataset']` guarda un JSON ("nombre"), y evaluateJavascript devuelve ESO como texto JSON. Si algo no cuadra, «default». */
-    public static String datasetFromJs(String js) {
+    /** La expresión que se evalúa en la interfaz para saber a dónde va lo compartido: el personaje abierto o, si no hay, el conjunto de referencias activo. */
+    static final String SHARE_TARGET_JS = "(function(){var m=location.hash.match(/^#\\/characters\\/([a-z0-9_]{3,40})/),d=null;"
+            + "try{d=JSON.parse(localStorage.getItem('kernel.ui.dataset'))}catch(e){}return JSON.stringify({c:m?m[1]:null,d:d})})()";
+
+    /** Adónde subir lo compartido: {ruta de la API, sección de la interfaz a mostrar, "1" si es un personaje}. Si algo no cuadra, las referencias «default». */
+    static String[] shareTarget(String js) {
         try {
-            if (js == null || js.equals("null")) {
-                return "default";
+            // evaluateJavascript devuelve el texto como JSON: primero se saca el texto y después el objeto
+            JSONObject o = new JSONObject(new JSONArray("[" + js + "]").getString(0));
+            String cid = o.isNull("c") ? "" : o.optString("c");
+            if (cid.matches("[ce]_[a-z0-9_]{1,38}")) {
+                return new String[]{"/api/characters/" + cid + "/images", "#/characters/" + cid, "1"};
             }
-            String inner = new JSONArray("[" + js + "]").getString(0);
-            String name = new JSONArray("[" + inner + "]").getString(0);
-            return datasetOrDefault(name);
+            return new String[]{"/api/datasets/" + datasetOrDefault(o.isNull("d") ? null : o.optString("d")) + "/items", "#/produce", ""};
         } catch (Exception e) {
-            return "default";
+            return new String[]{"/api/datasets/default/items", "#/produce", ""};
         }
     }
 
     private static String datasetOrDefault(String name) {
         return name != null && name.matches("[A-Za-z0-9_-]{1,40}") ? name : "default";     // las mismas reglas que el servidor para el nombre de un conjunto
-    }
-
-    private static String displayName(ContentResolver cr, Uri uri) {
-        try (Cursor c = cr.query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
-            if (c != null && c.moveToFirst() && !c.isNull(0)) {
-                return c.getString(0);
-            }
-        } catch (RuntimeException ignored) {
-            // el proveedor no da nombre: se usa uno genérico
-        }
-        return "imagen-compartida";
-    }
-
-    /** Sube UNA imagen. 201 = nueva, 200 = ya estaba (duplicado). Cualquier otra cosa es un error con el motivo que dio el servidor. */
-    public static int upload(Context ctx, Uri uri, String baseUrl, String token, String dataset) throws IOException {
-        ContentResolver cr = ctx.getContentResolver();
-        String mime = cr.getType(uri);
-        String name = Downloads.safeName(displayName(cr, uri), "imagen-compartida");
-        HttpURLConnection c = (HttpURLConnection) new URL(baseUrl + "/api/datasets/" + datasetOrDefault(dataset) + "/items").openConnection();
-        try {
-            c.setRequestMethod("POST");
-            c.setDoOutput(true);
-            c.setChunkedStreamingMode(64 * 1024);
-            c.setConnectTimeout(10_000);
-            c.setReadTimeout(120_000);
-            c.setRequestProperty("Authorization", "Bearer " + token);
-            c.setRequestProperty("X-Kernel", "1");
-            c.setRequestProperty("Content-Type", mime == null ? "application/octet-stream" : mime);
-            c.setRequestProperty("X-Filename", Uri.encode(name));
-            c.setRequestProperty("X-License", Uri.encode("sin verificar"));      // algo compartido desde otra app no es «propia» hasta que lo confirmes en Referencias
-            c.setRequestProperty("X-Origin", Uri.encode("compartida"));
-            try (InputStream in = cr.openInputStream(uri); OutputStream out = c.getOutputStream()) {
-                if (in == null) {
-                    throw new IOException("no pude leer la imagen compartida");
-                }
-                byte[] buf = new byte[64 * 1024];
-                int n;
-                while ((n = in.read(buf)) > 0) {
-                    out.write(buf, 0, n);
-                }
-            }
-            int code = c.getResponseCode();
-            if (code == 200 || code == 201) {
-                return code;
-            }
-            String why = "HTTP " + code;
-            try (InputStream err = c.getErrorStream()) {
-                if (err != null) {
-                    java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();     // InputStream.readAllBytes() no existe antes de Android 13
-                    byte[] eb = new byte[4096];
-                    int en;
-                    while ((en = err.read(eb)) > 0 && bo.size() < 65536) {
-                        bo.write(eb, 0, en);
-                    }
-                    why = new JSONObject(bo.toString("UTF-8")).optString("error", why);
-                }
-            } catch (Exception ignored) {
-                // sin detalle: queda el código
-            }
-            throw new IOException(why);
-        } finally {
-            c.disconnect();
-        }
     }
 }

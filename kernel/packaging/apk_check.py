@@ -34,6 +34,7 @@ for _flujo in (sys.stdout, sys.stderr):                  # en Windows la tuberí
 PACKAGE = "local.kernel.app"
 # Permisos que la app declara (y NINGUNO más): una app que pide de más no es la que se diseñó.
 PERMISOS = {"android.permission.INTERNET", "android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_SPECIAL_USE", "android.permission.POST_NOTIFICATIONS",
+            "android.permission.REQUEST_INSTALL_PACKAGES",
             "android.permission.WAKE_LOCK"}
 RESULTS: list[tuple[bool, str]] = []
 
@@ -106,6 +107,7 @@ def check_zip(apk: Path, abis: list[str], min_mb: float, show_list: bool) -> Non
                              ("Kernel (servidor)", r"^kernel_ai/server/app\.py$"), ("la interfaz web (index.html)", r"^kernel_ai/ui/index\.html$"),
                              ("la interfaz web (JavaScript)", r"^kernel_ai/ui/js/app\.js$"), ("la interfaz web (idiomas)", r"^kernel_ai/ui/js/lang/es\.js$"),
                              ("las plantillas del juego de Godot", r"^kernel_ai/game/templates/godot_game/scripts/game\.gd$"), ("las plantillas del juego de Roblox", r"\.luau$"),
+                             ("el sello de compilación (para «Buscar actualización»)", r"^kernel_ai/data/build\.json$"),
                              ("las imágenes de ejemplo (CC0)", r"^kernel_ai/data/examples/[^/]+\.(jpg|png)$"),
                              ("la red de recorte del personaje (U²-Netp)", r"^kernel_ai/models/u2netp\.npz$"), ("la red del esqueleto (MoveNet)", r"^kernel_ai/models/movenet_lightning\.npz$")):
         check(any(re.search(patron, n) for n in todos), f"trae {etiqueta}", f"no encontré /{patron}/ en ningún .imy")
@@ -138,7 +140,7 @@ def parse_signer(text: str) -> dict:
             "signers": int(g(r"Number of signers: (\d+)") or 0), "cert_sha256": (g(r"Signer #1 certificate SHA-256 digest: ([0-9a-fA-F]+)") or "").lower()}
 
 
-def check_manifest(apk: Path, aapt2: str, abis: list[str]) -> None:
+def check_manifest(apk: Path, aapt2: str, abis: list[str]) -> dict:
     rc, out = run([aapt2, "dump", "badging", str(apk)])
     info = parse_badging(out) if rc == 0 else {}
     check(rc == 0 and info.get("package") == PACKAGE, f"aapt2: el paquete es {PACKAGE}", out[-300:] if rc else str(info.get("package")))
@@ -151,6 +153,7 @@ def check_manifest(apk: Path, aapt2: str, abis: list[str]) -> None:
     check(rc == 0 and all(share.values()), "el filtro de «Compartir» recibe imágenes (una y varias) y enlaces (texto)", f"{share}" if rc == 0 else xml[-300:])
     check(info.get("launchable") == f"{PACKAGE}.MainActivity", "la actividad que abre el ícono es MainActivity", str(info.get("launchable")))
     check("com.chaquo.python.android.PyApplication" in xml, "la aplicación arranca Python (PyApplication de Chaquopy)")
+    return info
 
 
 def check_signature(apk: Path, apksigner: str, expect: str | None) -> None:
@@ -176,12 +179,13 @@ def main() -> int:
     ap.add_argument("--list", action="store_true", help="lista los .imy abiertos")
     a = ap.parse_args()
     abis = [x for x in a.abis.split(",") if x]
+    badging: dict = {}
     if not a.apk.is_file():
         check(False, "el APK existe", str(a.apk))
     else:
         check_zip(a.apk, abis, a.min_size_mb, a.list)
         if a.aapt2:
-            check_manifest(a.apk, a.aapt2, abis)
+            badging = check_manifest(a.apk, a.aapt2, abis)
         if a.apksigner:
             check_signature(a.apk, a.apksigner, a.expect_cert_sha256)
     bad = [n for ok, n in RESULTS if not ok]
@@ -190,7 +194,8 @@ def main() -> int:
         a.json_out.parent.mkdir(parents=True, exist_ok=True)
         size = a.apk.stat().st_size if a.apk.is_file() else 0
         sha = hashlib.sha256(a.apk.read_bytes()).hexdigest() if a.apk.is_file() else ""
-        a.json_out.write_text(json.dumps({"ok": len(RESULTS) - len(bad), "total": len(RESULTS), "bad": bad, "apk": a.apk.name, "size_bytes": size, "sha256": sha}, ensure_ascii=False, indent=2),
+        a.json_out.write_text(json.dumps({"ok": len(RESULTS) - len(bad), "total": len(RESULTS), "bad": bad, "apk": a.apk.name, "size_bytes": size, "sha256": sha,
+                                          "version_code": badging.get("version_code"), "version_name": badging.get("version_name")}, ensure_ascii=False, indent=2),
                               encoding="utf-8")
     return 1 if bad or not RESULTS else 0
 

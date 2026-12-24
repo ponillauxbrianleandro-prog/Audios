@@ -3,6 +3,7 @@ package local.kernel.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -13,6 +14,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
+import android.provider.MediaStore;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -21,6 +24,7 @@ import android.view.ViewGroup;
 import android.webkit.ConsoleMessage;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.MimeTypeMap;
 import android.webkit.PermissionRequest;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
@@ -37,6 +41,8 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -45,9 +51,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * La app: un WebView sobre la interfaz web de Kernel, que sirve el Python de {@link KernelService} en 127.0.0.1.
@@ -58,6 +70,10 @@ public class MainActivity extends Activity {
     private static final int REQ_FILE = 1;
     private static final int REQ_RESTORE = 2;
     private static final int REQ_NOTIFICATIONS = 3;
+    private static final int REQ_PICK = 4;
+    /** Las únicas direcciones a las que la interfaz puede pedirle a la app que suba lo elegido en la galería. */
+    private static final Pattern UPLOAD_PATH = Pattern.compile("^/api/(characters/[a-z0-9_]{3,40}/images|datasets/[A-Za-z0-9_-]{1,40}/items)$");
+    private static final Pattern REQUEST_ID = Pattern.compile("^[A-Za-z0-9_-]{1,40}$");
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private FrameLayout root;
@@ -72,16 +88,25 @@ public class MainActivity extends Activity {
 
     private String loadedBase;                    // dirección con la que está cargado el WebView (cambia si el servidor vuelve a arrancar en otro puerto)
     private ValueCallback<Uri[]> fileCallback;
+    private String pickId;                        // pedido de galería en curso (se guarda por si Android recrea la pantalla mientras está la galería)
+    private String pickPath;
     private volatile Intent pendingShare;
     private long waitingSince;
     private long lastLoadMs;                      // para no reintentar la carga más de una vez cada 1,5 s
     private boolean ticking;
     private volatile boolean pageReady;           // la interfaz ya cargó entera desde `loadedBase`
+    static volatile boolean visible;              // la pantalla está adelante: solo así Android deja abrir el cartel de instalación
+    static volatile Intent pendingInstallConfirm; // si no lo estaba, se abre al volver
+    private volatile boolean updating;            // una sola actualización a la vez
 
     // ───────────────────────────────────────── ciclo de vida
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (state != null) {
+            pickId = state.getString("pickId");
+            pickPath = state.getString("pickPath");
+        }
         buildUi();
         askNotificationPermissionOnce();
         waitingSince = System.currentTimeMillis();
@@ -91,6 +116,15 @@ public class MainActivity extends Activity {
         }
         KernelService.start(this);
         handleIntent(getIntent());
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        if (pickId != null) {
+            out.putString("pickId", pickId);
+            out.putString("pickPath", pickPath);
+        }
     }
 
     @Override
@@ -106,6 +140,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        visible = true;
+        Intent confirm = pendingInstallConfirm;
+        if (confirm != null) {
+            pendingInstallConfirm = null;
+            startActivity(confirm);
+        }
         ticking = true;
         ui.removeCallbacks(tick);
         ui.post(tick);
@@ -113,6 +153,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        visible = false;
         ticking = false;
         ui.removeCallbacks(tick);
         super.onPause();
@@ -360,9 +401,10 @@ public class MainActivity extends Activity {
                 }
                 fileCallback = cb;
                 try {
-                    startActivityForResult(params.createIntent(), REQ_FILE);
+                    startActivityForResult(chooserIntent(params.getAcceptTypes(), params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE), REQ_FILE);
                 } catch (ActivityNotFoundException e) {
                     fileCallback = null;
+                    toast(getString(R.string.toast_no_gallery));
                     return false;
                 }
                 return true;
@@ -442,11 +484,242 @@ public class MainActivity extends Activity {
             ValueCallback<Uri[]> cb = fileCallback;
             fileCallback = null;
             if (cb != null) {
-                cb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+                // FileChooserParams.parseResult() solo mira data.getData(): si se elegían VARIAS (vienen en ClipData) no entregaba ninguna
+                List<Uri> uris = resultCode == RESULT_OK ? pickedUris(data) : new ArrayList<>();
+                cb.onReceiveValue(uris.isEmpty() ? null : uris.toArray(new Uri[0]));
+            }
+        } else if (requestCode == REQ_PICK) {
+            String id = pickId, path = pickPath;
+            pickId = null;
+            pickPath = null;
+            if (id == null || path == null) {
+                return;
+            }
+            List<Uri> uris = resultCode == RESULT_OK ? pickedUris(data) : new ArrayList<>();
+            if (uris.isEmpty()) {
+                replyPick(id, event("cancel"));
+            } else {
+                uploadPicked(id, path, uris);
             }
         } else if (requestCode == REQ_RESTORE && resultCode == RESULT_OK && data != null && data.getData() != null) {
             restoreFrom(data.getData());
         }
+    }
+
+    // ───────────────────────────────────────── galería
+    /** El selector para un {@code <input type=file>} de la interfaz: respeta los tipos pedidos (también por extensión) y deja elegir varios. */
+    static Intent chooserIntent(String[] accept, boolean multiple) {
+        Set<String> mimes = new LinkedHashSet<>();
+        boolean any = false;
+        for (String entry : accept == null ? new String[0] : accept) {
+            for (String raw : String.valueOf(entry).split(",")) {
+                String a = raw.trim().toLowerCase(Locale.ROOT);
+                if (a.startsWith(".")) {
+                    String m = MimeTypeMap.getSingleton().getMimeTypeFromExtension(a.substring(1));
+                    if (m == null) {
+                        any = true;
+                    } else {
+                        mimes.add(m);
+                    }
+                } else if (a.contains("/")) {
+                    mimes.add(a);
+                } else if (!a.isEmpty()) {
+                    any = true;
+                }
+            }
+        }
+        Intent i = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE);
+        if (any || mimes.isEmpty()) {
+            i.setType("*/*");
+        } else if (mimes.size() == 1) {
+            i.setType(mimes.iterator().next());
+        } else {
+            i.setType("*/*");
+            i.putExtra(Intent.EXTRA_MIME_TYPES, mimes.toArray(new String[0]));
+        }
+        if (multiple) {
+            i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        }
+        return i;
+    }
+
+    /** Lo elegido en un selector: cuando son VARIAS vienen en ClipData; una sola, en data. */
+    static List<Uri> pickedUris(Intent data) {
+        List<Uri> out = new ArrayList<>();
+        if (data == null) {
+            return out;
+        }
+        ClipData clip = data.getClipData();
+        if (clip != null) {
+            for (int i = 0; i < clip.getItemCount(); i++) {
+                Uri u = clip.getItemAt(i).getUri();
+                if (u != null) {
+                    out.add(u);
+                }
+            }
+        }
+        if (out.isEmpty() && data.getData() != null) {
+            out.add(data.getData());
+        }
+        return out;
+    }
+
+    /** «Agregar imágenes» desde la interfaz: abre la galería (con selección múltiple) y la app sube lo elegido a `path`, avisando el avance. */
+    private void startPick(String path, String id) {
+        if (id == null || !REQUEST_ID.matcher(id).matches()) {
+            return;
+        }
+        if (path == null || !UPLOAD_PATH.matcher(path).matches()) {
+            Log.w(TAG, "pedido de galería rechazado: " + path);
+            replyPick(id, event("cancel"));
+            return;
+        }
+        if (pickId != null) {
+            replyPick(pickId, event("cancel"));
+        }
+        pickId = id;
+        pickPath = path;
+        Intent i = chooserIntent(new String[]{"image/*"}, true);
+        if (Build.VERSION.SDK_INT >= 33) {                      // el selector de fotos de Android: marcás varias con un toque
+            i = new Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*");
+            i.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, MediaStore.getPickImagesMaxLimit());
+        }
+        try {
+            startActivityForResult(i, REQ_PICK);
+        } catch (ActivityNotFoundException first) {
+            try {
+                startActivityForResult(chooserIntent(new String[]{"image/*"}, true), REQ_PICK);
+            } catch (ActivityNotFoundException e) {
+                pickId = null;
+                pickPath = null;
+                toast(getString(R.string.toast_no_gallery));
+                replyPick(id, event("cancel"));
+            }
+        }
+    }
+
+    private void uploadPicked(final String id, final String path, final List<Uri> uris) {
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            Map<String, String> headers = new HashMap<>();
+            headers.put("X-Origin", "user");
+            if (path.startsWith("/api/datasets/")) {
+                headers.put("X-License", "propia");
+            }
+            int added = 0, dup = 0;
+            JSONArray errors = new JSONArray();
+            for (int i = 0; i < uris.size(); i++) {
+                Uri u = uris.get(i);
+                String name = ImageUploader.displayName(app.getContentResolver(), u);
+                replyPick(id, event("progress", "done", i, "total", uris.size(), "name", name));
+                try {
+                    KernelState.Snapshot s = readyServer();
+                    if (ImageUploader.upload(app, u, s.baseUrl() + path, s.token, headers) == 201) {
+                        added++;
+                    } else {
+                        dup++;
+                    }
+                } catch (IOException | RuntimeException e) {
+                    Log.w(TAG, "no se pudo subir una imagen elegida", e);
+                    errors.put(name + ": " + e.getMessage());
+                }
+            }
+            replyPick(id, event("done", "done", uris.size(), "total", uris.size(), "added", added, "dup", dup, "errors", errors));
+        }, "kernel-pick").start();
+    }
+
+    private static KernelState.Snapshot readyServer() throws IOException {
+        for (int i = 0; i < 200; i++) {                          // si Android reinició la app mientras estaba la galería, el servidor tarda unos segundos en volver
+            KernelState.Snapshot s = KernelState.get();
+            if (s.ready()) {
+                return s;
+            }
+            try {
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        throw new IOException("Kernel todavía no está listo");
+    }
+
+    private static JSONObject event(String state, Object... pairs) {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("state", state);
+            for (int i = 0; i + 1 < pairs.length; i += 2) {
+                o.put(String.valueOf(pairs[i]), pairs[i + 1]);
+            }
+        } catch (JSONException e) {
+            Log.w(TAG, "no pude armar el aviso", e);
+        }
+        return o;
+    }
+
+    private void replyPick(final String id, final JSONObject event) {
+        ui.post(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript("window.__kernelUpload&&window.__kernelUpload(" + JSONObject.quote(id) + "," + event + ")", null);
+            }
+        });
+    }
+
+    // ───────────────────────────────────────── actualizar la app (ver Updater)
+    private void replyUpdate(final JSONObject event) {
+        ui.post(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript("window.__kernelUpdate&&window.__kernelUpdate(" + event + ")", null);
+            }
+        });
+    }
+
+    private void checkUpdate() {
+        new Thread(() -> {
+            try {
+                Updater.Release r = Updater.fetch();
+                long installed = Updater.installedVersionCode(this);
+                replyUpdate(event(r.versionCode > installed ? "available" : "current", "version", r.versionName, "size", r.size, "code", r.versionCode, "installed", installed));
+            } catch (IOException | RuntimeException e) {
+                Log.w(TAG, "no pude buscar la actualización", e);
+                replyUpdate(event("error", "message", String.valueOf(e.getMessage())));
+            }
+        }, "kernel-update-check").start();
+    }
+
+    /** Baja e instala la versión publicada. Android pide confirmación; si falta el permiso de instalar, abre la pantalla donde se da. */
+    private void installUpdate() {
+        if (updating) {
+            return;
+        }
+        if (!Updater.canInstall(this)) {
+            replyUpdate(event("permission"));
+            try {
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+            } catch (ActivityNotFoundException e) {
+                replyUpdate(event("error", "message", getString(R.string.toast_update_no_settings)));
+            }
+            return;
+        }
+        updating = true;
+        new Thread(() -> {
+            try {
+                Updater.Release r = Updater.fetch();
+                if (r.versionCode <= Updater.installedVersionCode(this)) {
+                    replyUpdate(event("current", "version", r.versionName));
+                    return;
+                }
+                replyUpdate(event("downloading", "done", 0, "total", r.size));
+                File apk = Updater.download(r, new File(getCacheDir(), "update"), (done, total) -> replyUpdate(event("downloading", "done", done, "total", total)));
+                replyUpdate(event("installing", "version", r.versionName));
+                Updater.install(this, apk);
+            } catch (IOException | RuntimeException e) {
+                Log.w(TAG, "no pude actualizar", e);
+                replyUpdate(event("error", "message", String.valueOf(e.getMessage())));
+            } finally {
+                updating = false;
+            }
+        }, "kernel-update").start();
     }
 
     private void download(String url, String contentDisposition, String mime) {
@@ -487,20 +760,22 @@ public class MainActivity extends Activity {
             return;
         }
         pendingShare = null;
-        // el conjunto de referencias que la persona tiene abierto en la interfaz (si no se puede leer, «default»)
-        webView.evaluateJavascript("(function(){try{return localStorage.getItem('kernel.ui.dataset')}catch(e){return null}})()",
-                value -> uploadShared(it, s, ShareUploader.datasetFromJs(value)));
+        // el personaje que está abierto en la interfaz o, si no, el conjunto de referencias activo
+        webView.evaluateJavascript(ShareUploader.SHARE_TARGET_JS, value -> uploadShared(it, s, ShareUploader.shareTarget(value)));
     }
 
-    private void uploadShared(final Intent it, final KernelState.Snapshot s, final String dataset) {
+    private void uploadShared(final Intent it, final KernelState.Snapshot s, final String[] target) {
         new Thread(() -> {
+            Map<String, String> headers = new HashMap<>();
+            headers.put("X-License", "sin verificar");       // algo compartido desde otra app no es «propio» hasta que lo confirmes en Referencias
+            headers.put("X-Origin", "compartida");
             List<Uri> uris = ShareUploader.imageUris(it);
             String links = ShareUploader.links(it);
             int added = 0;
             String error = null;
             for (Uri u : uris) {
                 try {
-                    if (ShareUploader.upload(this, u, s.baseUrl(), s.token, dataset) == 201) {
+                    if (ImageUploader.upload(this, u, s.baseUrl() + target[0], s.token, headers) == 201) {
                         added++;
                     }
                 } catch (IOException | RuntimeException e) {
@@ -515,8 +790,9 @@ public class MainActivity extends Activity {
                     toast(getString(R.string.toast_shared_failed, err));
                 }
                 if (webView != null) {
-                    // la interfaz muestra el aviso y refresca las referencias (ver consumeShare en app.js)
-                    webView.loadUrl(s.baseUrl() + "/?shared=" + n + (links.isEmpty() ? "" : "&share_links=" + Uri.encode(links)) + "#/produce");
+                    // la interfaz muestra el aviso y refresca las imágenes (ver consumeShare en app.js)
+                    webView.loadUrl(s.baseUrl() + "/?shared=" + n + (target[2].isEmpty() ? "" : "&shared_to=character")
+                            + (links.isEmpty() ? "" : "&share_links=" + Uri.encode(links)) + target[1]);
                 }
             });
         }, "kernel-share").start();
@@ -664,6 +940,23 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "{\"app\":\"android\"}";
             }
+        }
+
+        /** Abre la galería y sube lo elegido a `path` (ruta de la API); avisa con window.__kernelUpload(id, {state…}). */
+        @JavascriptInterface
+        public void pickImages(String path, String id) {
+            ui.post(() -> startPick(path, id));
+        }
+
+        /** Busca en la página de descargas si hay un APK más nuevo; avisa con window.__kernelUpdate({state…}). */
+        @JavascriptInterface
+        public void checkUpdate() {
+            ui.post(MainActivity.this::checkUpdate);
+        }
+
+        @JavascriptInterface
+        public void installUpdate() {
+            ui.post(MainActivity.this::installUpdate);
         }
 
         @JavascriptInterface

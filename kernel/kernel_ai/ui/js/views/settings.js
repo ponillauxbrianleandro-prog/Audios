@@ -4,6 +4,7 @@ import { bus, errText, get, post, put } from "../api.js";
 import { chip, clear, confirmDialog, copyText, h, icon, toast } from "../dom.js";
 import { lang, setLang, t } from "../i18n.js";
 import { S, applyTheme, loadDoctor, loadSettings, loadStatus } from "../store.js";
+import { updateCard } from "../update.js";
 
 const MODULES = ["numpy", "PIL", "scipy", "cv2", "skimage", "torch", "trimesh", "starlette", "uvicorn"];
 const CAPS = [["pintar", "set.cap_paint"], ["aprender_estilo", "set.cap_learn"], ["entrenar_redes", "set.cap_train"], ["investigacion_en_linea", "set.cap_research"],
@@ -119,8 +120,6 @@ export function mount(root) {
       action("set-android-backup", t("set.android_backup"), t("set.android_backup_hint"), () => droid.backup()),
       action("set-android-restore", t("set.android_restore"), t("set.android_restore_hint"), () => droid.restore()),
       action("set-android-log", t("set.android_log"), t("set.android_log_hint"), () => droid.shareLog()),
-      h("h3", { class: "small", style: { marginTop: "12px" } }, t("set.android_update")),
-      h("p", { class: "hint" }, t("set.android_update_hint")),
       h("h3", { class: "small", style: { marginTop: "12px" } }, t("set.android_battery")),
       h("p", { class: "hint" }, t("set.android_battery_hint"))].filter(Boolean));
   }
@@ -170,9 +169,11 @@ export function mount(root) {
       try { await post("/api/shutdown"); toast(t("set.quit_done"), "ok"); } catch (e) { toast(errText(e), "bad"); }
     } }, icon("power"), t("set.quit_do")));
 
+  const upd = updateCard(droid);
+  cleanup.push(upd.unmount);
   root.append(
     h("div", { class: "page-head" }, h("div", null, h("h1", null, t("nav.settings")), h("p", null, t(droid ? "set.lead_android" : "set.lead")))),
-    h("div", { class: "stack narrow" }, ...(droid ? [general, android, diag, quit] : [general, net, bg, mcp, diag, data, quit])));
+    h("div", { class: "stack narrow" }, ...(droid ? [general, upd.card, android, diag, quit] : [general, upd.card, net, bg, mcp, diag, data, quit])));
 
   renderGeneral();
   if (droid) renderAndroid(); else renderNet();

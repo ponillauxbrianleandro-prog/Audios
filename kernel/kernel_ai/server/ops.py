@@ -37,6 +37,7 @@ from ..research import sources as research_sources
 from ..research import webimage
 from ..research.http import FetchError, Polite
 from ..semantic import factory, parser
+from . import updates
 from ..vision import describe as describe_mod
 from ..vision import imageio, multi
 from . import importer, platforms
@@ -352,7 +353,7 @@ def doctor(ws: Workspace | None = None) -> dict:
             return False
     tools = {n: rojo.find_tool(n) for n in ("rojo", "lune", "stylua", "selene")}
     engine = godot_mod.find()
-    out = {"kernel": __version__, "python": sys.version.split()[0], "platform": _platform.platform(), "machine": _platform.machine(),
+    out = {"kernel": __version__, "build": updates.local(), "python": sys.version.split()[0], "platform": _platform.platform(), "machine": _platform.machine(),
            "modules": {m: have(m) for m in ("numpy", "PIL", "scipy", "cv2", "skimage", "torch", "trimesh", "starlette", "uvicorn")},
            "tools": {k: bool(v) for k, v in tools.items()}, "godot": bool(engine),
            "redes": {n: onnxlite.available(n) for n in ("u2netp", "movenet_lightning")},         # recorte del personaje y esqueleto (vienen en los paquetes)

@@ -56,8 +56,10 @@ jobs:
           echo "BT=$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_ENV"
           ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
 
-      - name: traer las redes de visión (con huella verificada) para que viajen dentro del APK
-        run: bash kernel/packaging/fetch_models.sh python3.10
+      - name: traer las redes de visión (con huella verificada) para que viajen dentro del APK y sellar la compilación
+        run: |
+          bash kernel/packaging/fetch_models.sh python3.10
+          python3 kernel/packaging/stamp_build.py
 
       - name: armar el APK y el APK de pruebas (Gradle + Chaquopy)
         run: |

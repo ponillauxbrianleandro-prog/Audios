@@ -60,8 +60,10 @@ function mountList(root) {
     guide.hidden = characters.length > 0;
   }
   const off = bus.on("job-finished", (j) => { if (j.kind === "train_character") load().catch(() => {}); });
+  const onUploaded = () => load().catch(() => {});
+  window.addEventListener("kernel-uploaded", onUploaded);
   load().catch((e) => toast(errText(e), "bad"));
-  return { unmount() { alive = false; off(); } };
+  return { unmount() { alive = false; off(); window.removeEventListener("kernel-uploaded", onUploaded); } };
 }
 
 // ───────────────────────── ficha
@@ -315,11 +317,14 @@ function mountDetail(root, cid) {
     } catch (e) { toast(errText(e), "bad"); }
   }));
 
+  const onUploaded = () => load().catch(() => {});
+  window.addEventListener("kernel-uploaded", onUploaded);
   load().catch((e) => { if (alive) { clear(stack).append(h("p", { class: "note bad" }, errText(e))); } });
   return {
     unmount() {
       alive = false;
       parsePreview.cancel();
+      window.removeEventListener("kernel-uploaded", onUploaded);
       document.removeEventListener("paste", onPaste);
       offs.forEach((f) => f());
     },

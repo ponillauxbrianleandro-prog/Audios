@@ -202,7 +202,7 @@ async function consumeShare() {
   await loadItems();
   await loadDatasets();
   const total = ok + Math.max(nativo, 0);
-  if (total) toast(t("share.done", { n: total }), "");
+  if (total) toast(t(q.get("shared_to") === "character" ? "share.done_char" : "share.done", { n: total }), "");
   else if (nativo === 0 && !nFiles && !links.length && !fallos.length) toast(t("share.nothing"), "");
   for (const f of fallos) toast(f, "bad");
 }

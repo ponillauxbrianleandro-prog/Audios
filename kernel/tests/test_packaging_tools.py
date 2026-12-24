@@ -113,7 +113,7 @@ def android(art: Path, *, contenido=b"apk", sha=None, revision=(40, 40), corre=T
     d = art / "kernel-Android"
     archivo(d, "kernel-android.apk", contenido)
     archivo(d, "android-apk-check.json", json.dumps({"ok": revision[0], "total": revision[1], "bad": [] if revision[0] == revision[1] else ["[arm64-v8a] SciPy ndimage"], "apk": "kernel-android.apk",
-                                                     "size_bytes": len(contenido), "sha256": sha or hashlib.sha256(contenido).hexdigest()}).encode())
+                                                     "size_bytes": len(contenido), "sha256": sha or hashlib.sha256(contenido).hexdigest(), "version_code": "515000", "version_name": "0.2.0+0123456"}).encode())
     archivo(d, "android-emulator.json", json.dumps({"ran": corre, "why": why, "api": 34, "release": "14", "abi": "x86_64"}).encode())
     if corre:
         archivo(d, "android-instrument.json", json.dumps({"ok": instr[0], "total": instr[1], "failed": [] if instr[0] == instr[1] else ["t05_compartir"], "omitted": list(omitidas),
@@ -141,7 +141,7 @@ def armar(tmp_path: Path, **kw):
     out = tmp_path / "out"
     out.mkdir()
     sys.argv = ["x", "notes", "--artifacts", str(art), "--notes", str(out / "n.md"), "--sums", str(out / "S.txt"), "--publish", str(out / "p.txt"),
-                "--run-url", "https://ejemplo/run/1", "--sha", "0123456789abcdef", "--branch", "rama"]
+                "--run-url", "https://ejemplo/run/1", "--sha", "0123456789abcdef", "--branch", "rama", "--repo", "alguien/kernel", "--latest-out", str(out / "kernel-latest.json")]
     assert rn.main() == 0
     publicados = [Path(x).name for x in (out / "p.txt").read_text(encoding="utf-8").split("\n") if x]
     return publicados, (out / "n.md").read_text(encoding="utf-8"), (out / "S.txt").read_text(encoding="utf-8")
@@ -149,7 +149,14 @@ def armar(tmp_path: Path, **kw):
 
 def test_con_todo_en_verde_se_adjuntan_los_tres_sistemas_la_rueda_y_el_instalador(tmp_path, capsys):
     pub, notas, sums = armar(tmp_path, termux={"installed": True, "smoke": {"ok": 20, "total": 20, "bad": []}})
-    assert sorted(pub) == sorted(["kernel-windows-x64.zip", "kernel-linux-x64.tar.gz", "kernel-macos-arm64.tar.gz", "kernel-android.apk", "kernel_ai-0.1.0-py3-none-any.whl", "install-termux.sh", "S.txt"])
+    assert sorted(pub) == sorted(["kernel-windows-x64.zip", "kernel-linux-x64.tar.gz", "kernel-macos-arm64.tar.gz", "kernel-android.apk", "kernel_ai-0.1.0-py3-none-any.whl", "install-termux.sh", "S.txt",
+                                  "kernel-latest.json"])
+    # lo que lee «Buscar actualización» (la app de Android y la PC): el mismo formato que entiende kernel_ai.server.updates
+    ultima = (tmp_path / "out" / "kernel-latest.json").read_bytes()
+    info = json.loads(ultima)
+    from kernel_ai.server import updates
+    assert updates.parse(ultima)["commit"] == "0123456789abcdef" and info["android"] == {
+        "apk": "kernel-android.apk", "sha256": hashlib.sha256(b"apk").hexdigest(), "size": 3, "version_code": 515000, "version_name": "0.2.0+0123456"}
     for linea in sums.strip().split("\n"):
         h, nombre = linea.split("  ")
         assert len(h) == 64 and nombre in pub

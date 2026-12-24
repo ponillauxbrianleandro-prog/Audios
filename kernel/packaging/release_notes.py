@@ -3,6 +3,7 @@
 
     python packaging/release_notes.py status --os Windows --runner windows-2022 [--archive a.json] [--smoke s.json] [--ui ui-smoke.json] --out estado-Windows.json
     python packaging/release_notes.py notes --artifacts CARPETA --notes notas.md --sums SHA256SUMS.txt --publish publicar.txt --run-url URL --sha SHA --branch RAMA
+                                            [--repo DUEÑO/REPO] [--latest-out kernel-latest.json]
 
 `status` junta, para un sistema, los resultados que dejaron los pasos del flujo (lo que falta cuenta como fallo: un paso que no corrió no prueba nada).
 `notes` lee los estado-*.json de CADA sistema (bajados de los artefactos de la corrida) y escribe una tabla con los números reales. Un archivo se ADJUNTA solo si
@@ -11,12 +12,16 @@ Lo que falló o no corrió figura así en las notas, con todas las letras: no ha
 
 El APK de Android (`kernel-android.apk`) sigue la misma regla con lo que dejó android.yml: se adjunta solo si está armado, su huella es la de la compilación, la revisión por dentro
 (apk_check.py) pasó TODAS las comprobaciones y, si el emulador corrió, pasaron también las pruebas instrumentadas de la app y la prueba de humo por API. Si el emulador no pudo correr
-(sin KVM en la máquina de GitHub) el APK se adjunta con el aviso explícito «sin prueba de ejecución»; si corrió y falló, NO se adjunta."""
+(sin KVM en la máquina de GitHub) el APK se adjunta con el aviso explícito «sin prueba de ejecución»; si corrió y falló, NO se adjunta.
+
+`kernel-latest.json` es lo que lee «Buscar actualización» dentro de Kernel: commit, fecha, huellas y, si el APK se publica, su versionCode (Android solo actualiza hacia un número mayor)."""
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
+import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -148,6 +153,23 @@ def android_limits(a: dict) -> str:
     return "**Android (APK):** no hay un APK en esta compilación (ver la tabla: no pasó las comprobaciones). Termux sigue siendo el camino (rueda + `install-termux.sh`); la interfaz se puede instalar como app web (PWA)."
 
 
+def kernel_version() -> str:
+    text = (Path(__file__).resolve().parents[1] / "kernel_ai" / "__init__.py").read_text(encoding="utf-8")
+    m = re.search(r'''__version__\s*=\s*["']([^"']+)["']''', text)
+    return m.group(1) if m else "?"
+
+
+def latest_info(a, files, digest, droid) -> dict:
+    android = None
+    if droid["publish"] and droid["chk"] and str(droid["chk"].get("version_code") or "").isdigit():
+        apk = droid["apk"]
+        android = {"apk": apk.name, "sha256": digest[apk.name], "size": apk.stat().st_size, "version_code": int(droid["chk"]["version_code"]),
+                   "version_name": droid["chk"].get("version_name") or kernel_version()}
+    return {"schema": 1, "version": kernel_version(), "commit": a.sha, "date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "branch": a.branch, "page": f"https://github.com/{a.repo}/releases/tag/kernel-latest" if a.repo else "",
+            "android": android, "files": [{"name": f.name, "sha256": digest[f.name], "size": f.stat().st_size} for _, f in files]}
+
+
 def cmd_notes(a) -> int:
     root = Path(a.artifacts)
     find = lambda name: next(iter(sorted(root.rglob(name))), None)
@@ -239,7 +261,11 @@ Antes de abrir un archivo comprobá su huella con `SHA256SUMS.txt` (en esta mism
 * **No incluye** Godot, Blender ni Rojo (se usan si están instalados en la PC); entrenar la red de estilo (StyleNet) necesita PyTorch, que no viene en el programa.
 """
     Path(a.notes).write_text(notes, encoding="utf-8")
-    Path(a.publish).write_text("\n".join(str(f) for _, f in files) + "\n" + str(Path(a.sums).resolve()) + "\n", encoding="utf-8")
+    extra = [str(Path(a.sums).resolve())]
+    if a.latest_out:
+        Path(a.latest_out).write_text(json.dumps(latest_info(a, files, digest, droid), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        extra.insert(0, str(Path(a.latest_out).resolve()))
+    Path(a.publish).write_text("\n".join([str(f) for _, f in files] + extra) + "\n", encoding="utf-8")
     print(notes)
     print("Se adjuntan:", ", ".join(f.name for _, f in files), "+ SHA256SUMS.txt")
     return 0
@@ -264,6 +290,8 @@ def main() -> int:
     n.add_argument("--run-url", default="")
     n.add_argument("--sha", default="0000000")
     n.add_argument("--branch", default="")
+    n.add_argument("--repo", default="")
+    n.add_argument("--latest-out")
     n.set_defaults(fn=cmd_notes)
     a = ap.parse_args()
     return a.fn(a)

@@ -48,12 +48,14 @@ else
 fi
 adb shell dumpsys package "$PKG" | grep -E "versionName|versionCode|firstInstallTime|targetSdk" | head -6 | tee "$OUT/package.txt"
 
-say "pruebas instrumentadas (la app de verdad: Python, servidor, WebView, compartir, descargas, respaldo, cierre y reapertura)"
+# «Actualizar» desde la app: el permiso de instalar lo da la persona; acá se concede antes de las pruebas (cambiarlo con la app abierta la cierra)
+adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES allow
+say "pruebas instrumentadas (la app de verdad: Python, servidor, WebView, compartir, imágenes, actualizar, descargas, respaldo, cierre y reapertura)"
 adb logcat -c
 timeout 1800 adb shell am instrument -w -r -e class local.kernel.app.KernelAppTest "$RUNNER" > "$OUT/instrument.txt" 2>&1
 echo "am instrument terminó con código $?"
 adb logcat -d -v time > "$OUT/logcat-instrumentadas.txt" 2>&1
-python3 "$KDIR/packaging/instrument_report.py" "$OUT/instrument.txt" --expect-min 10 --json-out "$OUT/android-instrument.json" | tee "$OUT/instrument-resumen.txt" || FAIL=1
+python3 "$KDIR/packaging/instrument_report.py" "$OUT/instrument.txt" --expect-min 18 --json-out "$OUT/android-instrument.json" | tee "$OUT/instrument-resumen.txt" || FAIL=1
 for f in $(adb shell 'ls /sdcard/Download 2>/dev/null' | tr -d '\r' | grep -E '^kernel-ci-.*\.png$'); do adb pull "/sdcard/Download/$f" "$OUT/shots-instrumentadas/$f" > /dev/null; done
 ls -l "$OUT/shots-instrumentadas" || true
 

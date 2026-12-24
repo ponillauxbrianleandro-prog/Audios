@@ -31,7 +31,7 @@ from starlette.routing import Route
 from .. import __version__
 from ..core import paths
 from ..core.errors import UserError
-from . import characters, ops, platforms
+from . import characters, ops, platforms, updates
 from .jobs import JobError, Jobs
 from .workspace import NAME_RX, Workspace, WorkspaceError
 
@@ -202,6 +202,15 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
             return _err("Este servidor no se puede cerrar desde acá.", 501)
         threading.Timer(0.3, lambda: setattr(server, "should_exit", True)).start()
         return _json({"ok": True, "message": "Kernel se está cerrando."})
+
+    async def update_info(request):
+        return _json(updates.local())
+
+    async def update_check(request):
+        try:
+            return _json(await run_in_threadpool(updates.check))
+        except updates.UpdateError as e:
+            return _err(str(e), 502)
 
     async def doctor(request):
         return _json(await run_in_threadpool(ops.doctor, ws))
@@ -488,7 +497,8 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
     G = guarded
     routes = [
         Route("/", index), Route("/ui/{path:path}", ui_file), Route("/manifest.webmanifest", root_file), Route("/sw.js", root_file),
-        Route("/api/status", G(status)), Route("/api/doctor", G(doctor)), Route("/api/settings", G(settings_get), methods=["GET"]), Route("/api/settings", G(settings_put), methods=["PUT"]),
+        Route("/api/status", G(status)), Route("/api/doctor", G(doctor)),
+        Route("/api/update", G(update_info), methods=["GET"]), Route("/api/update/check", G(update_check), methods=["POST"]), Route("/api/settings", G(settings_get), methods=["GET"]), Route("/api/settings", G(settings_put), methods=["PUT"]),
         Route("/api/token", G(token_get)), Route("/api/shutdown", G(shutdown), methods=["POST"]),
         Route("/api/platform/questions", G(platform_questions)), Route("/api/platform/plan", G(platform_plan), methods=["POST"]),
         Route("/api/datasets", G(datasets_list), methods=["GET"]), Route("/api/datasets", G(datasets_create), methods=["POST"]),

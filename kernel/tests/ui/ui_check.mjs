@@ -1002,6 +1002,14 @@ await droidCtx.addInitScript(() => {
   window.KernelAndroid = {
     info: () => JSON.stringify({ app: "android", version: "9.9.9+prueba", python: "3.10.22 (main)", pageSize: 16384, kernel: "1.2.3", busy: 0 }),
     backup: () => window.__droid.push("backup"), restore: () => window.__droid.push("restore"), shareLog: () => window.__droid.push("shareLog"), quit: () => window.__droid.push("quit"),
+    // actualizar: la app de verdad consulta la página de descargas, baja el APK y avisa con window.__kernelUpdate
+    checkUpdate: () => { window.__droid.push("check"); setTimeout(() => window.__kernelUpdate({ state: "available", version: "9.9.10", size: 75 * 1024 * 1024, code: 2, installed: 1 }), 50); },
+    installUpdate: () => {
+      window.__droid.push("install");
+      window.__kernelUpdate({ state: "downloading", done: 0, total: 100 });
+      setTimeout(() => window.__kernelUpdate({ state: "downloading", done: 40, total: 100 }), 50);
+      setTimeout(() => window.__kernelUpdate({ state: "installing", version: "9.9.10" }), 1500);
+    },
     // como la app de verdad: elige en la galería, sube ella misma a la dirección pedida y avisa con window.__kernelUpload
     pickImages: (to, id) => {
       window.__droid.push("pick " + to);
@@ -1040,6 +1048,19 @@ await step("app de Android: ajustes con su tarjeta (versiones, respaldo, registr
   await dp.screenshot({ path: path.join(SHOTS, "android-ajustes.png"), fullPage: true });
   const bad = await dp.evaluate(AUDIT);
   ok(bad.length === 0, bad.join("\n"));
+});
+
+await step("app de Android: «Buscar actualización» ofrece la versión nueva, la baja con avance y explica qué va a pasar", async () => {
+  await dp.locator("#set-update-check").click();
+  await dp.locator("#set-update-install").waitFor();
+  const card = () => dp.locator("#set-update").innerText();
+  ok(/Hay una versión nueva: 9\.9\.10 \(75\.0 MB\)/.test(await card()), `falta la versión nueva: ${await card()}`);
+  await dp.locator("#set-update-install").click();
+  await dp.waitForFunction(() => /Bajando… 40 %/.test(document.getElementById("set-update").innerText));
+  await dp.waitForFunction(() => /Android te va a pedir que confirmes/.test(document.getElementById("set-update").innerText));
+  const calls = await dp.evaluate(() => window.__droid);
+  ok(calls.includes("check") && calls.includes("install"), `no llamó al puente: ${calls}`);
+  await dp.screenshot({ path: path.join(SHOTS, "android-actualizar.png"), fullPage: true });
 });
 
 await step("app de Android: «Cerrar Kernel» pide confirmación y llama al puente (no apaga el servidor por la API)", async () => {
@@ -1089,6 +1110,18 @@ await step("fuera de la app (navegador común): ajustes sin la tarjeta de Androi
   await navTo("Ajustes");
   await page.waitForSelector("#set-lan");
   ok((await page.locator("#set-android").count()) === 0, "sin el puente no tiene que aparecer la tarjeta de Android");
+});
+
+await step("PC: «Buscar actualización» muestra la versión propia y, si hay una nueva, el enlace a la página de descargas", async () => {
+  const link = "https://github.com/ponillauxbrianleandro-prog/Audios/releases/tag/kernel-latest";
+  await page.route("**/api/update/check", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
+    current: { version: "0.2.0", commit: "abcdef0123456", date: "2026-12-24T00:00:00Z" }, latest: { version: "0.3.0", commit: "ffff000", date: "2027-01-02T00:00:00Z" }, available: true, page: link }) }));
+  await page.locator("#set-update-check").click();
+  await page.locator("#set-update-page").waitFor();
+  const card = await page.locator("#set-update").innerText();
+  ok(/Tenés Kernel 0\.2\.0 \(abcdef0\)/.test(card) && /Hay una versión nueva: 0\.3\.0/.test(card), `falta la información: ${card}`);
+  ok((await page.locator("#set-update-page").getAttribute("href")) === link, "el enlace no es la página de descargas");
+  await page.unroute("**/api/update/check");
 });
 await collectCsp(dp, "android");
 await droidCtx.close();

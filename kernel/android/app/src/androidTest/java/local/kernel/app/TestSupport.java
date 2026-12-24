@@ -15,6 +15,7 @@ import android.graphics.Paint;
 import android.net.Uri;
 import android.os.Environment;
 import android.os.SystemClock;
+import android.util.Log;
 import android.provider.MediaStore;
 import android.view.InputDevice;
 import android.view.MotionEvent;
@@ -25,6 +26,17 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
+import java.io.Closeable;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStreamReader;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Locale;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -228,6 +240,9 @@ final class TestSupport {
                 return null;                                   // la propia pantalla principal
             }
             asked = intent;
+            if (uris.isEmpty()) {
+                return new Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null);    // la persona cerró la galería sin elegir
+            }
             Intent data = new Intent().addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             if (uris.size() == 1) {
                 data.setData(uris.get(0));                     // así contesta una galería cuando se elige UNA
@@ -250,6 +265,96 @@ final class TestSupport {
         Picker p = new Picker(uris);
         InstrumentationRegistry.getInstrumentation().addMonitor(p);
         return p;
+    }
+
+    // ───────────────────────── una «página de descargas» de mentira, en el propio teléfono (para probar la actualización sin salir a internet)
+    static final class FakeReleases implements Closeable {
+        private final ServerSocket server;
+        private final File apk;
+        private volatile String json = "{}";
+
+        FakeReleases(File apk) throws IOException {
+            this.apk = apk;
+            server = new ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"));
+            Thread t = new Thread(() -> {
+                while (!server.isClosed()) {
+                    try {
+                        serve(server.accept());
+                    } catch (IOException e) {
+                        Log.d(TAG, "servidor de mentira: " + e);
+                    }
+                }
+            }, "fake-releases");
+            t.setDaemon(true);
+            t.start();
+        }
+
+        String base() {
+            return "http://127.0.0.1:" + server.getLocalPort() + "/";
+        }
+
+        void publish(long versionCode, String sha256, long size) throws JSONException {
+            json = new JSONObject().put("schema", 1).put("version", "9.9.9").put("commit", "0123456789abcdef")
+                    .put("android", new JSONObject().put("apk", "kernel-android.apk").put("sha256", sha256).put("size", size)
+                            .put("version_code", versionCode).put("version_name", "9.9.9+prueba")).toString();
+        }
+
+        private void serve(Socket s) throws IOException {
+            try (Socket sock = s) {
+                BufferedReader in = new BufferedReader(new InputStreamReader(sock.getInputStream(), StandardCharsets.US_ASCII));
+                String line = in.readLine();
+                if (line == null) {
+                    return;
+                }
+                String path = line.split(" ").length > 1 ? line.split(" ")[1] : "";
+                while ((line = in.readLine()) != null && !line.isEmpty()) {
+                    // las cabeceras no importan
+                }
+                OutputStream out = sock.getOutputStream();
+                if (path.equals("/kernel-latest.json")) {
+                    byte[] body = json.getBytes(StandardCharsets.UTF_8);
+                    head(out, 200, body.length);
+                    out.write(body);
+                } else if (path.equals("/kernel-android.apk")) {
+                    head(out, 200, apk.length());
+                    try (InputStream f = new FileInputStream(apk)) {
+                        byte[] buf = new byte[64 * 1024];
+                        int n;
+                        while ((n = f.read(buf)) > 0) {
+                            out.write(buf, 0, n);
+                        }
+                    }
+                } else {
+                    head(out, 404, 0);
+                }
+                out.flush();
+            }
+        }
+
+        private static void head(OutputStream out, int code, long length) throws IOException {
+            out.write(("HTTP/1.1 " + code + " X\r\nContent-Length: " + length + "\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+        }
+
+        @Override
+        public void close() throws IOException {
+            server.close();
+        }
+    }
+
+    static String sha256(File f) throws Exception {
+        MessageDigest md = MessageDigest.getInstance("SHA-256");
+        try (InputStream in = new FileInputStream(f)) {
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                md.update(buf, 0, n);
+            }
+        }
+        StringBuilder hex = new StringBuilder();
+        for (byte b : md.digest()) {
+            hex.append(String.format(Locale.ROOT, "%02x", b));
+        }
+        return hex.toString();
     }
 
     // ───────────────────────── capturas y archivos
@@ -281,19 +386,36 @@ final class TestSupport {
 
     /** Guarda el PNG en Imágenes (MediaStore) como lo haría la galería y devuelve su Uri content://. */
     static Uri insertImage(String displayName, byte[] png) throws IOException {
+        return insert(displayName, "image/png", png);
+    }
+
+    static Uri insert(String displayName, String mime, byte[] data) throws IOException {
         ContentResolver cr = target().getContentResolver();
         ContentValues v = new ContentValues();
         v.put(MediaStore.Images.Media.DISPLAY_NAME, displayName);
-        v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+        v.put(MediaStore.Images.Media.MIME_TYPE, mime);
         v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/KernelPrueba");
         Uri uri = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
         if (uri == null) {
             throw new IOException("MediaStore no creó la imagen de prueba");
         }
         try (OutputStream out = cr.openOutputStream(uri)) {
-            out.write(png);
+            out.write(data);
         }
         return uri;
+    }
+
+    /** Un archivo de los que viajan con las pruebas (src/androidTest/assets). */
+    static byte[] asset(String name) throws IOException {
+        try (InputStream in = InstrumentationRegistry.getInstrumentation().getContext().getAssets().open(name)) {
+            ByteArrayOutputStream bo = new ByteArrayOutputStream();
+            byte[] buf = new byte[16 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                bo.write(buf, 0, n);
+            }
+            return bo.toByteArray();
+        }
     }
 
     /** Busca en Descargas, entre lo que guardó esta app, un archivo cuyo nombre cumpla `like` (patrón SQL). Devuelve su Uri o null. */

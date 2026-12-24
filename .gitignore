@@ -24,3 +24,5 @@ doc/img/
 extra/doc/img/
 # redes de visión de Kernel: las trae kernel/tools/fetch_models.py (con huella verificada), no van a git
 kernel/kernel_ai/models/
+# sello de la compilación (packaging/stamp_build.py)
+kernel/kernel_ai/data/build.json

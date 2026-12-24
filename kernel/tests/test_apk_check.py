@@ -16,7 +16,7 @@ SCRIPT = ROOT / "packaging" / "apk_check.py"
 TRIPLE = {"arm64-v8a": "aarch64-linux-android", "x86_64": "x86_64-linux-android"}
 COMUN = ["starlette/applications.pyc", "uvicorn/main.pyc", "kernel_ai/android.py", "kernel_ai/server/app.py", "kernel_ai/ui/index.html", "kernel_ai/ui/js/app.js", "kernel_ai/ui/js/lang/es.js",
          "kernel_ai/game/templates/godot_game/scripts/game.gd", "kernel_ai/game/templates/roblox_collector/src/Main.luau", "kernel_ai/data/examples/pintura.jpg",
-         "kernel_ai/models/u2netp.npz", "kernel_ai/models/movenet_lightning.npz"]
+         "kernel_ai/models/u2netp.npz", "kernel_ai/models/movenet_lightning.npz", "kernel_ai/data/build.json"]
 
 
 def _zip(entries: dict[str, bytes]) -> bytes:
@@ -95,6 +95,7 @@ def test_el_bytecode_de_python_3_10_que_arma_chaquopy_no_es_un_cache_ajeno(tmp_p
     (dict(sin_comun=("kernel_ai/data/examples/pintura.jpg",)), "las imágenes de ejemplo"),
     (dict(sin_comun=("uvicorn/main.pyc",)), "trae uvicorn"),
     (dict(sin_comun=("kernel_ai/models/u2netp.npz",)), "la red de recorte"),
+    (dict(sin_comun=("kernel_ai/data/build.json",)), "el sello de compilación"),
     (dict(sin_comun=("kernel_ai/models/movenet_lightning.npz",)), "la red del esqueleto"),
     (dict(notices=False), "avisos de licencias"),
     (dict(pycache="313"), "no lleva bytecode de otra versión"),
@@ -144,6 +145,7 @@ uses-permission: name='android.permission.FOREGROUND_SERVICE'
 uses-permission: name='android.permission.FOREGROUND_SERVICE_SPECIAL_USE'
 uses-permission: name='android.permission.POST_NOTIFICATIONS'
 uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
 application-label:'Kernel'
 launchable-activity: name='local.kernel.app.MainActivity'  label='Kernel' icon=''
 feature-group: label=''

@@ -106,7 +106,7 @@ def _recorrido(tmp_path, monkeypatch, con_godot):
         assert not p["console"], f"errores o avisos en la consola del navegador: {p['console']}"
         assert not p["csp"], f"la política de seguridad bloqueó algo (la interfaz usa estilos o scripts en línea): {p['csp']}"
         assert not p["http"], f"respuestas de error no previstas: {p['http']}"
-        assert len(res["steps"]) >= (57 if con_godot else 56), "el recorrido está incompleto"
+        assert len(res["steps"]) >= (59 if con_godot else 58), "el recorrido está incompleto"
         if con_godot:
             assert any("Godot" in s["name"] and s["ok"] for s in res["steps"]), "el paso del juego de Godot no corrió"
             assert (shots / "pc-produccion-godot.png").is_file()

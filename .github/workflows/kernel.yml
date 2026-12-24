@@ -57,7 +57,9 @@ jobs:
       - name: traer las redes de visión (con huella verificada)
         run: bash packaging/fetch_models.sh python
       # La suite diaria: sin Godot, Blender ni GPU (lo que necesita el motor se omite y lo dice). Las pruebas lentas con el motor real corren en la máquina de desarrollo.
-      - run: python -m pytest -q -m "not slow" -ra -p no:cacheprovider --durations=10
+      - run: python -m pytest -q -m "not slow" -ra -p no:cacheprovider --durations=10 --junitxml=pruebas.xml
+      - if: failure()
+        run: python packaging/junit_annotate.py pruebas.xml
 
   tests-windows:
     name: pruebas en Windows (informativa)
@@ -78,6 +80,8 @@ jobs:
       - name: traer las redes de visión (con huella verificada)
         run: bash packaging/fetch_models.sh python
       - run: python -m pytest -q -m "not slow" -ra -p no:cacheprovider --durations=10 --junitxml=pruebas-windows.xml
+      - if: failure()
+        run: python packaging/junit_annotate.py pruebas-windows.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -105,6 +109,8 @@ jobs:
       - name: traer las redes de visión (con huella verificada)
         run: bash packaging/fetch_models.sh python
       - run: python -m pytest -m "not slow" -ra -p no:cacheprovider --durations=10 --junitxml=pruebas-compat-apk.xml
+      - if: failure()
+        run: python packaging/junit_annotate.py pruebas-compat-apk.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -125,11 +131,13 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install --upgrade pip
-      - name: traer las redes de visión (con huella verificada)
-        run: bash packaging/fetch_models.sh python
+      - name: traer las redes de visión (con huella verificada) y sellar la compilación
+        run: |
+          bash packaging/fetch_models.sh python
+          python packaging/stamp_build.py
       - run: python -m pip install ".[server]"            # el código fuente con sus dependencias: es contra lo que se compara la rueda
       - name: armar la rueda, instalarla en un entorno nuevo y probarla (no el código fuente)
-        run: bash packaging/wheel_check.sh python --compare-source python --expect-models --json-out build/wheel-smoke.json
+        run: bash packaging/wheel_check.sh python --compare-source python --expect-models --expect-commit "$GITHUB_SHA" --json-out build/wheel-smoke.json
       - name: juntar lo que se publica (rueda + instalador de Termux)
         run: |
           mkdir -p dist-rueda
@@ -176,8 +184,10 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: traer las redes de visión (con huella verificada)
-        run: bash packaging/fetch_models.sh python
+      - name: traer las redes de visión (con huella verificada) y sellar la compilación
+        run: |
+          bash packaging/fetch_models.sh python
+          python packaging/stamp_build.py
 
       - name: armar el ejecutable (PyInstaller)
         id: build
@@ -199,7 +209,7 @@ jobs:
         id: smoke
         if: always() && steps.build.outcome == 'success'
         continue-on-error: true
-        run: ${{ matrix.py }} packaging/smoke.py ${{ matrix.exe }} --compare-source ${{ matrix.py }} --expect-models --json-out release/smoke.json
+        run: ${{ matrix.py }} packaging/smoke.py ${{ matrix.exe }} --compare-source ${{ matrix.py }} --expect-models --expect-commit ${{ github.sha }} --json-out release/smoke.json
 
       - uses: actions/setup-node@v4
         if: always() && steps.build.outcome == 'success'
@@ -315,7 +325,8 @@ jobs:
       - name: notas, huellas y lista de archivos que pasaron las pruebas
         run: |
           python3 kernel/packaging/release_notes.py notes --artifacts artifacts --notes notas.md --sums SHA256SUMS.txt --publish publicar.txt \
-            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --sha "$GITHUB_SHA" --branch "$GITHUB_REF_NAME"
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --sha "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" --latest-out kernel-latest.json
           cat publicar.txt
           cat SHA256SUMS.txt
           cat notas.md >> "$GITHUB_STEP_SUMMARY"
