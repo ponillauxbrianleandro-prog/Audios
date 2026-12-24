@@ -3,6 +3,7 @@
 Un material conserva la forma y las luces de la pieza y cambia su superficie; también cambia cómo se mueve (lo rígido no se balancea)."""
 from __future__ import annotations
 
+import dataclasses
 import math
 
 import numpy as np
@@ -182,25 +183,100 @@ def apply_state(rgba: np.ndarray, state: str, puppet, part, skin=None, seed: int
     return np.dstack([np.clip(out, 0, 1), a]).astype(np.float32)
 
 
+SELECTORS = ("all", "body", "skin", "clothes", "hair")      # además de los nombres de las piezas
+
+
+def resolve(puppet, materials: dict | None) -> dict:
+    """{pieza o selector: material} -> {pieza: [(material, selector)]}: primero lo general y después lo nombrado pieza por pieza."""
+    plan: dict = {}
+    names = [p.name for p in puppet.parts]
+    for key, material in (materials or {}).items():
+        if material not in MATERIALS:
+            continue
+        if key in ("all", "body"):
+            for n in names:
+                if key == "all" or n != "head":
+                    plan.setdefault(n, []).insert(0, (material, None))
+        elif key == "skin":
+            for n in names:
+                plan.setdefault(n, []).append((material, "skin"))
+        elif key == "clothes":
+            for n in names:
+                if n != "head":
+                    plan.setdefault(n, []).append((material, "clothes"))
+        elif key == "hair":
+            if "head" in names:
+                plan.setdefault("head", []).append((material, "hair"))
+        elif key in names:
+            plan.setdefault(key, []).append((material, None))
+    return plan
+
+
+def _selection(arr: np.ndarray, selector: str, skin) -> np.ndarray:
+    """Máscara HxW [0,1] de los píxeles de la pieza que son piel, ropa o pelo (por color)."""
+    rgb, a = arr[..., :3], arr[..., 3]
+    solid = a > 0.5
+    lab = color.rgb_to_oklab(rgb)
+    skin_like = np.zeros_like(solid)
+    if skin is not None:
+        s = color.rgb_to_oklab(np.asarray(skin, np.float32)[None, None])[0, 0]
+        skin_like = (100 * np.linalg.norm(lab[..., 1:] - s[1:], axis=-1) < 6.0) & (np.abs(lab[..., 0] - s[0]) < 0.25) & solid
+    if selector == "skin":
+        sel = skin_like
+    elif selector == "clothes":
+        sel = solid & ~skin_like
+    else:                                                  # pelo: parecido al color de arriba de la cabeza y que no es piel
+        ys = np.nonzero(solid)[0]
+        if not len(ys):
+            return np.zeros(a.shape, np.float32)
+        top = solid & (np.arange(a.shape[0])[:, None] <= ys.min() + (ys.max() - ys.min()) * 0.22)
+        h = np.median(lab[top], axis=0)
+        sel = solid & ~skin_like & (100 * np.linalg.norm(lab - h, axis=-1) < 17)
+        comp, n = ndi.label(sel)                           # solo lo unido a la coronilla: así no caen los ojos ni la boca
+        if n > 1:
+            sel = np.isin(comp, np.unique(comp[top & sel]))
+    soft = ndi.gaussian_filter(sel.astype(np.float32), 0.8)
+    return np.clip(soft * 1.4, 0, 1) * solid
+
+
+def apply_softness(puppet, materials: dict | None):
+    """Lo rígido (metal, piedra…) no se balancea: -> títere con la «blandura» de sus piezas ajustada."""
+    plan = resolve(puppet, materials)
+    if not plan:
+        return puppet
+    parts = []
+    for p in puppet.parts:
+        whole = [m for m, sel in plan.get(p.name, []) if sel in (None, "clothes", "hair")]
+        parts.append(dataclasses.replace(p, soft=min(p.soft, MATERIALS[whole[-1]]["soft"])) if whole else p)
+    return dataclasses.replace(puppet, parts=parts)
+
+
 def textures(puppet, *, materials: dict | None = None, states: list | None = None, face: dict | None = None, expr: str = "neutral",
              seed: int = 0) -> dict:
-    """Texturas modificadas por pieza: {nombre: PIL RGBA}. `materials`: {pieza: material}; `states`: lista de estados."""
+    """Texturas modificadas por pieza: {nombre: PIL RGBA}. `materials`: {pieza o selector: material}; `states`: lista de estados."""
     from . import face as face_mod
 
     out = {}
-    materials = materials or {}
+    plan = resolve(puppet, materials)
     states = [s for s in (states or []) if s in STATES]
     skin = (face or {}).get("skin")
     for part in puppet.parts:
         img = part.image
         if part.name == "head" and face and expr != "neutral":
             img = face_mod.expression(img, face, expr)
-        if part.name in materials or states:
+        if part.name in plan or states:
             arr = np.asarray(img, np.float32) / 255.0
-            if part.name in materials:
-                arr = apply_material(arr, materials[part.name], puppet, part, seed)
+            rigid_surface = False
+            for material, selector in plan.get(part.name, []):
+                made = apply_material(arr, material, puppet, part, seed)
+                if selector:
+                    m = _selection(arr, selector, skin)[..., None]
+                    made = arr * (1 - m) + made * m
+                else:
+                    rigid_surface = True
+                arr = made.astype(np.float32)
             for s in states:
-                if not (s == "transpirado" and part.name in materials) and not (s == "seco" and part.name in materials):
+                if not (rigid_surface and s in ("transpirado", "seco")):       # el metal no transpira ni se agrieta
                     arr = apply_state(arr, s, puppet, part, skin, seed)
             img = Image.fromarray((np.clip(arr, 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA")
         if img is not part.image:

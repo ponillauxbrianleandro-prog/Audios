@@ -13,6 +13,9 @@ COLORS = {  # nombre -> hex (tonos «de dibujo», no puros)
     "marrón": "#7a4a2b", "marron": "#7a4a2b", "café": "#7a4a2b", "cafe": "#7a4a2b", "brown": "#7a4a2b", "castaño": "#6b4226", "chestnut": "#6b4226",
     "negro": "#26232b", "negra": "#26232b", "black": "#26232b", "gris": "#8a8d94", "grey": "#8a8d94", "gray": "#8a8d94", "plateado": "#b8bdc6", "silver": "#b8bdc6",
     "blanco": "#f1eee8", "blanca": "#f1eee8", "white": "#f1eee8", "beige": "#d9c7a3", "crema": "#efe3c6", "cream": "#efe3c6",
+    "bordó": "#7b1e2b", "bordo": "#7b1e2b", "burgundy": "#7b1e2b", "coral": "#ee7766", "salmón": "#f08c75", "salmon": "#f08c75",
+    "ocre": "#c8902c", "mostaza": "#cfa22a", "oliva": "#7a7a2e", "olive": "#7a7a2e", "índigo": "#4b3fa0", "indigo": "#4b3fa0",
+    "caqui": "#a89563", "khaki": "#a89563", "turquesa oscuro": "#1f8079", "petróleo": "#1e5a68", "petroleo": "#1e5a68",
 }
 HAIR_COLOR_WORDS = {"pelirrojo": "#b5471f", "pelirroja": "#b5471f", "redhead": "#b5471f", "ginger": "#b5471f", "rubio": "#e0b94a", "rubia": "#e0b94a", "blonde": "#e0b94a",
                     "moreno": "#2e2118", "morocho": "#2e2118", "morena": "#2e2118", "castaño": "#6b4226", "brunette": "#4a3020", "canoso": "#b9b9bd", "canosa": "#b9b9bd",
@@ -38,7 +41,7 @@ PROPS = {"árbol": "tree", "arbol": "tree", "tree": "tree", "pino": "pine", "pin
 ROLE_WORDS = {"enemigos": "enemy", "villanos": "enemy", "enemies": "enemy", "aliados": "ally", "allies": "ally", "jefes": "boss", "bosses": "boss", "mascotas": "pet", "pets": "pet", "principal": "main", "protagonista": "main", "main": "main", "hero": "main", "héroe": "main", "enemigo": "enemy", "enemy": "enemy", "villano": "enemy", "villain": "enemy",
               "secundario": "secondary", "secondary": "secondary", "npc": "npc", "aliado": "ally", "ally": "ally", "jefe": "boss", "boss": "boss", "mascota": "pet", "pet": "pet", "compañero": "ally"}
 HAIR = {"corto": "short", "short": "short", "largo": "long", "long": "long", "puntiagudo": "spiky", "spiky": "spiky", "pinchudo": "spiky", "coleta": "ponytail", "ponytail": "ponytail",
-        "calvo": "bald", "bald": "bald", "carré": "bob", "bob": "bob"}
+        "calvo": "bald", "bald": "bald", "rapado": "bald", "pelado": "bald", "carré": "bob", "bob": "bob", "melena": "long"}
 OUTFIT = {"túnica": "tunic", "tunica": "tunic", "tunic": "tunic", "túnica larga": "robe", "toga": "robe", "robe": "robe", "armadura": "armor", "armor": "armor", "armour": "armor",
           "vestido": "dress", "dress": "dress", "overol": "overalls", "overoles": "overalls", "overalls": "overalls", "mono": "overalls"}
 HELD = {"espada": "sword", "sword": "sword", "bastón": "staff", "baston": "staff", "staff": "staff", "escudo": "shield", "shield": "shield", "arco": "bow", "bow": "bow",
@@ -48,7 +51,8 @@ BUILD = {"delgado": "slim", "delgada": "slim", "flaco": "slim", "slim": "slim", 
          "stocky": "stocky", "strong": "stocky", "musculoso": "stocky"}
 POSE = {"corriendo": "run", "running": "run", "run": "run", "saltando": "jump", "jumping": "jump", "jump": "jump", "atacando": "attack", "attacking": "attack", "attack": "attack",
         "saludando": "wave", "waving": "wave", "wave": "wave", "festejando": "cheer", "celebrando": "cheer", "cheering": "cheer", "caminando": "walk", "walking": "walk", "walk": "walk",
-        "quieto": "idle", "parado": "idle", "idle": "idle", "standing": "idle"}
+        "quieto": "idle", "parado": "idle", "idle": "idle", "standing": "idle", "brincando": "jump", "trotando": "run", "andando": "walk",
+        "peleando": "attack", "golpeando": "attack", "bailando": "cheer", "dancing": "cheer", "saludo": "wave"}
 # palabras de accesorio a las que se les puede asignar color: nombre -> rol de paleta
 COLORABLE = {"capa": "cape", "cape": "cape", "cloak": "cape", "túnica": "outfit", "tunica": "outfit", "tunic": "outfit", "vestido": "outfit", "dress": "outfit", "armadura": "outfit",
              "armor": "outfit", "robe": "outfit", "toga": "outfit", "overol": "outfit", "sombrero": "hat", "hat": "hat", "casco": "hat", "helmet": "hat", "gorra": "hat", "cap": "hat",

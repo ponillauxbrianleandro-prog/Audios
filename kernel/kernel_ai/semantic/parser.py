@@ -7,6 +7,7 @@ import unicodedata
 from dataclasses import asdict, dataclass, field
 
 from . import lexicon as L
+from .fuzzy import closest
 
 
 def _norm(s: str) -> str:
@@ -55,10 +56,12 @@ class Request:
     unparsed: list = field(default_factory=list)
     unresolved_refs: list = field(default_factory=list)
     unused_refs: list = field(default_factory=list)      # «imagen N» nombradas sin decir qué tomar de ellas (estilo, colores o forma): se informa, no se ignora en silencio
+    corrected: list = field(default_factory=list)        # [(escrito, entendido)]: errores de tipeo corregidos, se muestran
 
     def to_dict(self):
         return {"assets": [a.to_dict() for a in self.assets], "env": self.env.to_dict() if self.env else None, "style_ref": self.style_ref,
-                "platform": self.platform, "unparsed": self.unparsed, "unresolved_refs": self.unresolved_refs, "unused_refs": self.unused_refs}
+                "platform": self.platform, "unparsed": self.unparsed, "unresolved_refs": self.unresolved_refs, "unused_refs": self.unused_refs,
+                "corrected": self.corrected}
 
 
 NUM = r"(?:n[º°o]?\s*)?#?\s*(\d+)"
@@ -66,7 +69,60 @@ REF_PAT = [("style", rf"(?:estilo|style|manera|forma de pintar)\s+(?:de|of|from)
            ("palette", rf"(?:colores|paleta|colors|palette)\s+(?:de|of|from)\s+(?:la\s+|the\s+)?(?:imagen|image|img|foto|referencia)?\s*{NUM}"),
            ("shape", rf"(?:forma|silueta|dise[ñn]o|shape|silhouette|design|personaje|character)\s+(?:de|of|from)\s+(?:la\s+|the\s+)?(?:imagen|image|img|foto|referencia)?\s*{NUM}"),
            ("shape", rf"(?:como|igual\s+a|parecido\s+a|similar\s+a|basado\s+en|like|similar\s+to|based\s+on)\s+(?:la\s+|the\s+)?(?:imagen|image|img|foto|referencia|#)\s*{NUM}")]
-STOP = set("un una unos unas el la los las de del al con y e o a en para por que su sus mi tu me te se lo le les es son esta este eso esa ese muy mas más como the a an of with and or in on for to is are it its my your that this these those please por favor haceme hacé hace hacer quiero want make create crear creá agregá agregar add dame give necesito need un poco algo par dos tres cuatro cinco seis siete ocho two three four five six seven eight".split())
+STOP = set("sin without no ni ningun ninguna ningún un una unos unas el la los las de del al con y e o a en para por que su sus mi tu me te se lo le les es son esta este eso esa ese muy mas más como the a an of with and or in on for to is are it its my your that this these those please por favor haceme hacé hace hacer quiero want make create crear creá agregá agregar add dame give necesito need un poco algo par dos tres cuatro cinco seis siete ocho two three four five six seven eight".split())
+
+
+KNOWN = ("imagen image img foto referencia estilo style plataforma platform juego game colores colors paleta palette forma silueta shape fondo "
+         "background escena scene lugar ambiente setting cielo sky suelo ground parecido similar basado based igual como like pintar "
+         "personaje personajes caballero quiero haceme necesito agregar crear sombrero").split()
+NEGATE = re.compile(r"^(sin|without|no)$")
+
+
+def _vocabulary() -> frozenset:
+    global _VOCAB
+    if _VOCAB is None:
+        words = set(STOP) | set(KNOWN)
+        for table in (L.COLORS, L.HAIR_COLOR_WORDS, L.HUMANOID_WORDS, L.CREATURES, L.BLOBS, L.PROPS, L.ROLE_WORDS, L.HAIR, L.OUTFIT,
+                      L.HELD, L.HAT, L.BUILD, L.POSE, L.COLORABLE, L.BIOMES, L.TIMES, L.PLATFORMS):
+            for key in table:
+                words.update(key.split())
+        words |= {_strip_acc(w) for w in words}
+        _VOCAB = frozenset(words)
+    return _VOCAB
+
+
+_VOCAB = None
+
+
+def fix_typos(text: str) -> tuple[str, list]:
+    """Corrige palabras mal escritas contra el vocabulario propio («corriedno» → «corriendo»). -> (texto, [(escrito, entendido)])."""
+    vocab = _vocabulary()
+    fixed: list = []
+
+    def swap(m):
+        word = m.group(0)
+        low = _norm(word)
+        if low in vocab or _strip_acc(low) in vocab or any(s in vocab for s in _singular(_strip_acc(low))):
+            return word
+        best = closest(_strip_acc(low), vocab)
+        if not best:
+            return word
+        fixed.append((word, best))
+        return best
+
+    return re.sub(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+", swap, text), fixed
+
+
+def _negated(words: list) -> set:
+    """Índices de las palabras que vienen después de «sin…» («sin casco», «sin ninguna capa»)."""
+    out = set()
+    for i, w in enumerate(words):
+        if NEGATE.match(w):
+            for j in range(i + 1, min(len(words), i + 3)):
+                out.add(j)
+                if words[j] not in ("ningun", "ningún", "ninguna", "ni", "el", "la", "un", "una", "a", "the", "any"):
+                    break
+    return out
 
 
 def split_clauses(text: str) -> list:
@@ -182,15 +238,28 @@ def parse_asset(clause: str, resolve=None) -> tuple[AssetSpec | None, set, bool]
             used.add(i)
     # atributos
     table_for = [("hair", L.HAIR), ("outfit", L.OUTFIT), ("held", L.HELD), ("hat", L.HAT), ("build", L.BUILD), ("pose", L.POSE)]
+    negated = _negated(words)
     if spec.kind == "humanoid":
         for i, w in enumerate(words):
+            if i in negated:                                   # «sin casco», «sin espada»: se quita aunque el tipo lo traiga
+                for key, tab in table_for:
+                    if _lookup(tab, w):
+                        spec.params.pop(key, None)
+                        used.add(i)
+                if w in ("pelo", "cabello", "hair"):
+                    spec.params["hair"] = "bald"
+                    used.add(i)
+                if w in ("capa", "cape", "cloak"):
+                    spec.params["cape"] = False
+                    used.add(i)
+                continue
             for key, tab in table_for:
                 v = _lookup(tab, w)
                 if v and not (key == "hair" and w in ("long", "short") and not any(x in words for x in ("hair", "pelo", "cabello", "haired"))):
                     if key in ("hair", "outfit", "held", "hat", "build", "pose"):
                         spec.params[key] = v
                         used.add(i)
-        if "capa" in words or "cape" in words or "cloak" in words:
+        if any(w in ("capa", "cape", "cloak") and i not in negated for i, w in enumerate(words)):
             spec.params["cape"] = True
     elif spec.kind in ("creature", "blob"):
         for i, w in enumerate(words):
@@ -268,6 +337,7 @@ def parse_env(text: str) -> tuple[EnvSpec | None, set]:
 def parse(text: str, resolve=None) -> Request:
     """Texto libre → Request. `resolve(seq)` (opcional) dice si una «imagen N» existe."""
     req = Request()
+    text, req.corrected = fix_typos(text)
     low = _norm(text)
     for key, pat in L.PLATFORMS.items():
         if re.search(rf"\b{re.escape(key)}\b", low):

@@ -302,6 +302,7 @@ export default {
   "parse.unused": "You named image {n}, but not what to take from it: write “style of image {n}”, “colors of image {n}” or “like image {n}”.",
   "parse.nothing": "I did not understand what to paint. Try something like “a knight with a red cape in a forest”.",
   "parse.unparsed": "These words were not understood (they are not used): {words}",
+  "parse.corrected": "Read as: {words}",
 
   // ── platform
   "plan.title": "Target platform",

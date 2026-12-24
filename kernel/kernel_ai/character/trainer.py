@@ -148,7 +148,7 @@ class Body2D:
     kind = "2d"
 
     def __init__(self, analysis, order: dict):
-        self.puppet = analysis.puppet
+        self.puppet = materials.apply_softness(analysis.puppet, order.get("materials"))
         self.face = analysis.face
         self.order = order
         self.base = materials.textures(self.puppet, materials=order.get("materials"), states=order.get("states"), face=self.face)

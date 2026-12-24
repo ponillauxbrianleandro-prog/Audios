@@ -302,6 +302,7 @@ export default {
   "parse.unused": "Nombraste la imagen {n}, pero no dice qué tomar de ella: escribí «estilo de la imagen {n}», «colores de la imagen {n}» o «como la imagen {n}».",
   "parse.nothing": "No entendí qué pintar. Probá con algo como «un caballero con capa roja en un bosque».",
   "parse.unparsed": "No entendí estas palabras (no se usan): {words}",
+  "parse.corrected": "Entendí como: {words}",
 
   // ── plataforma
   "plan.title": "Plataforma de destino",

@@ -107,6 +107,7 @@ export function mount(root) {
     for (const n of r.unused_refs || []) parseEl.append(h("p", { class: "note warn" }, t("parse.unused", { n })));
     if (!r.assets.length && !r.env) parseEl.append(h("p", { class: "note warn" }, t("parse.nothing")));
     if (r.unparsed?.length) parseEl.append(h("p", { class: "small muted" }, t("parse.unparsed", { words: r.unparsed.slice(0, 12).join(", ") })));
+    if (r.corrected?.length) parseEl.append(h("p", { class: "small muted" }, t("parse.corrected", { words: r.corrected.map(([a, b]) => `${a} → ${b}`).join(", ") })));
   }
 
   // ───────────────────────── 4. plataforma

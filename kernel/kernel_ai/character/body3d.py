@@ -28,12 +28,14 @@ class Body3D:
         self.mode = self.kind
         self.analysis, self.order, self.face = a, order, a.face
         # 3D+2D: las piezas salen de TU arte vuelto a pintar desde cero; 3D: de la imagen original (conserva el detalle fotográfico)
-        self.puppet = puppet_mod.build(art, a.mask, a.joints, a.face) if art is not None else a.puppet
+        puppet = puppet_mod.build(art, a.mask, a.joints, a.face) if art is not None else a.puppet
+        self.puppet = materials_mod.apply_softness(puppet, order.get("materials"))
         others = [x for k, x in analyses.items() if k != main_seq]
         self.side = next((x for x in others if x.view == "side"), None)
         self.back = next((x for x in others if x.view == "back"), None)
         mats = order.get("materials") or {}
-        self.metal_parts = tuple(p for p, m in mats.items() if m in ("metal", "oro", "bronce"))
+        self.metal_parts = tuple(n for n, uses in materials_mod.resolve(self.puppet, mats).items()
+                                 if any(m in ("metal", "oro", "bronce") and sel is None for m, sel in uses))
         self.base = materials_mod.textures(self.puppet, materials=mats or None, states=order.get("states"), face=self.face)
         self.model = mesh3d.build(self.puppet, textures=self.base, side=self.side, back=self.back, metal_parts=self.metal_parts)
         self._cache: dict = {"neutral": self.model}
