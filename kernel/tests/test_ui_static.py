@@ -76,9 +76,11 @@ def lex_ids(lexicon) -> set:
 def expected_dynamic() -> dict:
     """Todos los valores que pueden llegar a cada prefijo dinámico, leídos del código Python que los produce (así, si se agrega uno allá, esta prueba obliga a traducirlo acá)."""
     from kernel_ai.artistic.capsule import MODES
+    from kernel_ai.character import gltf
+    from kernel_ai.character.library import KINDS, TYPES, VIEWS
     from kernel_ai.game import design, godot_project
     from kernel_ai.semantic import lexicon, parser
-    from kernel_ai.server import platforms
+    from kernel_ai.server import characters, platforms
 
     ops_src = (Path(__file__).resolve().parents[1] / "kernel_ai" / "server" / "ops.py").read_text(encoding="utf-8")
     api_src = (UI / "js" / "api.js").read_text(encoding="utf-8")
@@ -105,6 +107,16 @@ def expected_dynamic() -> dict:
         # lo que el parser muestra en la vista previa: cada valor de las tablas del léxico (y cada rol de color) tiene que tener palabra en los dos idiomas
         "lex.": lex_ids(lexicon) | {"body", "main"},
         "attr.": {"species", "kind", "hair", "outfit", "held", "hat", "build", "pose", "cape"},
+        # «Mis personajes»: tipos, vistas, calidades y animaciones salen de las listas del motor
+        "char.kind.": set(KINDS),
+        "char.type.": set(TYPES),
+        "char.view.": set(VIEWS),
+        "char.q.": set(characters.QUALITIES),
+        "char.q_hint.": set(characters.QUALITIES),
+        "char.tab_": {"points", "mask"},
+        "char.brush_": {"add", "remove"},
+        "action.": set(gltf.ACTIONS),
+        "proc.": {"steps", "strokes"},
     }
 
 

@@ -3,7 +3,7 @@
   "short_name": "Kernel",
   "description": "IA local que aprende estilos de arte y los recrea con pinceles, píxeles y 3D. / Local AI that learns art styles and recreates them with brushes, pixels and 3D.",
   "id": "/",
-  "start_url": "/#/produce",
+  "start_url": "/#/characters",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

@@ -1,6 +1,6 @@
 // Kernel — service worker mínimo. Deja la app instalable (PC y Android) y, si el servidor local no responde, muestra la última interfaz conocida.
 // NUNCA toca /api: los datos y los trabajos siempre salen del servidor, en vivo.
-const CACHE = "kernel-ui-v2";
+const CACHE = "kernel-ui-v3";
 const SHARE = "kernel-share";          // imágenes compartidas desde el sistema, esperando a que la app las agregue (la app las borra al tomarlas)
 const SHELL = (p) => p === "/" || p.startsWith("/ui/") || p === "/manifest.webmanifest";
 

@@ -2,6 +2,7 @@
 import { api, bus, del, enc, errText, patch, post, uploadImage } from "../api.js";
 import { add, clear, confirmDialog, dialog, h, icon, promptDialog, toast } from "../dom.js";
 import { t } from "../i18n.js";
+import { nativePicker, pickNative } from "../pick.js";
 import { S, loadDatasets, loadItems, setDataset } from "../store.js";
 
 const isImage = (f) => (f.type || "").startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name || "");
@@ -49,6 +50,11 @@ export function refsPanel({ mode = "insert", selected = new Set(), onInsert = nu
     if (files.length) addFiles(files);
     else if (e.dataTransfer) addLinks(linksFrom(e.dataTransfer));           // arrastrada desde otra pestaña: llega la dirección de la imagen, no el archivo
   });
+  drop.addEventListener("click", (e) => {
+    if (!nativePicker()) return;
+    e.preventDefault();                                   // en la app de Android la galería la abre y sube la app, no la página
+    addFromGallery();
+  });
   const onPaste = (e) => {
     if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
     const files = [...(e.clipboardData?.files || [])].filter(isImage);
@@ -78,6 +84,24 @@ export function refsPanel({ mode = "insert", selected = new Set(), onInsert = nu
       h("label", { class: "field grow", for: select.id }, t("refs.dataset"), select),
       h("button", { class: "btn sm", type: "button", onClick: newDataset }, icon("plus", "sm"), t("refs.new_dataset"))),
     drop, linkForm, examples, count, grid);
+
+  async function addFromGallery() {
+    if (busy) return;
+    busy = true;
+    try {
+      const r = await pickNative(`/api/datasets/${enc(S.dataset)}/items`, (p) => {
+        count.textContent = t("char.uploading", { i: Math.min(p.done + 1, p.total), n: p.total });
+      });
+      if (r.dup) toast(t("char.dup", { n: r.dup }));
+      for (const x of r.errors.slice(0, 4)) toast(x, "bad");
+    } finally {
+      busy = false;
+      await loadItems();
+      await loadDatasets();
+      render();
+      flush();
+    }
+  }
 
   async function newDataset() {
     const name = await promptDialog({ title: t("refs.new_dataset"), label: t("refs.dataset_name"), confirm: t("common.create"), maxlength: 40 });

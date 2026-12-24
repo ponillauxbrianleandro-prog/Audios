@@ -1,16 +1,17 @@
-// Arranque de la interfaz: idioma, tema, rutas (#/produce, #/train, #/research, #/settings), bandeja de trabajos, avisos y estados «sin conexión» / «pide clave».
+// Arranque de la interfaz: idioma, tema, rutas (#/characters, #/produce, #/train, #/research, #/settings), bandeja de trabajos, avisos y estados «sin conexión» / «pide clave».
 import { bus, cancelJob, enc, errText, isTerminal, jobs, post, startJobs, uploadImage } from "./api.js";
 import { $, bar, chip, clear, h, icon, toast } from "./dom.js";
 import { applyStatic, initLang, lang, onLang, setLang, t } from "./i18n.js";
 import { S, applyTheme, loadDatasets, loadItems, mem, refreshAll } from "./store.js";
 
 const VIEWS = {
+  characters: { icon: "person", load: () => import("./views/characters.js") },
   produce: { icon: "brush", load: () => import("./views/produce.js") },
   train: { icon: "layers", load: () => import("./views/train.js") },
   research: { icon: "search", load: () => import("./views/research.js") },
   settings: { icon: "sliders", load: () => import("./views/settings.js") },
 };
-const DEFAULT_VIEW = "produce";
+const DEFAULT_VIEW = "characters";
 
 let current = null;       // vista montada ({unmount})
 let routing = 0;          // evita que una vista lenta pise a otra si la persona cambia rápido de sección
@@ -117,7 +118,9 @@ function initTray() {
   bus.on("jobs", renderTray);
   // Lo que lanzó otro proceso (Claude por MCP, la consola) avisa al terminar; lo de esta pestaña ya lo cuenta la vista que lo pidió.
   bus.on("job-finished", (j) => {
-    if (jobs.mine.has(j.id)) return;
+    // un entrenamiento lo cuenta la ficha de su personaje si está abierta; lo demás que lanzó esta pestaña lo cuenta la vista que lo pidió
+    const enFicha = j.kind === "train_character" && location.hash.startsWith(`#/characters/${j.params?.character}`);
+    if (enFicha || (jobs.mine.has(j.id) && j.kind !== "train_character")) return;
     const ok = j.status === "done";
     toast(`${j.title || j.kind}: ${t("job." + j.status)}${!ok && j.error ? " — " + j.error : ""}`, ok ? "ok" : j.status === "failed" ? "bad" : "");
   });

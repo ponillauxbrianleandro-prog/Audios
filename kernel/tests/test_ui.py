@@ -1,5 +1,5 @@
 """Interfaz web en un navegador real: Chromium (Playwright) manejando la aplicación contra un servidor REAL.
-Recorre el uso de verdad —subir referencias, aprender un estilo, exportarlo e importarlo, mezclar, describir, elegir plataforma, pintar, repintar y comparar,
+Recorre el uso de verdad —crear un personaje, entrenarlo y ver su procedimiento, subir referencias, aprender un estilo, exportarlo e importarlo, mezclar, describir, elegir plataforma, pintar, repintar y comparar,
 producir, investigar, ajustes, idiomas, temas, celular, sin conexión, clave— y falla si hay errores de consola, violaciones de la CSP o respuestas HTTP de error no previstas.
 Hace falta Node.js con Playwright (`require('playwright')`); si no están, la prueba se omite y lo dice. Las capturas quedan en KERNEL_UI_SHOTS (o en una carpeta temporal)."""
 import json
@@ -16,6 +16,7 @@ from conftest import make_scene
 from kernel_ai.game import godot
 from kernel_ai.research.http import Polite
 from kernel_ai.server import ops
+from test_characters import hero
 from test_importer import git_init, permitir_file
 from test_server import Running, png
 
@@ -76,6 +77,8 @@ def _recorrido(tmp_path, monkeypatch, con_godot):
     for name, arr in (("a.png", a), ("b.png", a[:, ::-1, [2, 0, 1]].copy()), ("d.png", np.rot90(a).copy())):
         (imgs / name).write_bytes(png(arr))
     shutil.copy(FIX / "cma_1983.155.jpg", imgs / "c.jpg")
+    (imgs / "heroe_1.png").write_bytes(hero("idle", size=480, outfit="armor", hat="none", hair="long"))     # personaje original para «Mis personajes»
+    (imgs / "heroe_2.png").write_bytes(hero("wave", size=480, outfit="armor", hat="none", hair="long"))
     (imgs / "nota.txt").write_text("esto no es una imagen", encoding="utf-8")
     shots = Path(os.environ.get("KERNEL_UI_SHOTS") or tmp_path / "capturas")
     shots.mkdir(parents=True, exist_ok=True)
@@ -103,7 +106,7 @@ def _recorrido(tmp_path, monkeypatch, con_godot):
         assert not p["console"], f"errores o avisos en la consola del navegador: {p['console']}"
         assert not p["csp"], f"la política de seguridad bloqueó algo (la interfaz usa estilos o scripts en línea): {p['csp']}"
         assert not p["http"], f"respuestas de error no previstas: {p['http']}"
-        assert len(res["steps"]) >= (47 if con_godot else 46), "el recorrido está incompleto"
+        assert len(res["steps"]) >= (57 if con_godot else 56), "el recorrido está incompleto"
         if con_godot:
             assert any("Godot" in s["name"] and s["ok"] for s in res["steps"]), "el paso del juego de Godot no corrió"
             assert (shots / "pc-produccion-godot.png").is_file()

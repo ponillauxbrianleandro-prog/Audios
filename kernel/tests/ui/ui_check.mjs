@@ -123,25 +123,27 @@ const shot = async (n) => { await clearToasts(page); await page.evaluate(() => w
 const thumbNums = () => page.locator("ul.thumbs button.thumb .num").allInnerTexts();
 const api = async (p) => (await desk.request.get(BASE + p)).json();
 
-await step("carga inicial: marco, 4 secciones, idioma y título", async () => {
+await step("carga inicial: marco, 5 secciones, «Mis personajes», idioma y título", async () => {
   await page.goto(BASE);
   await page.waitForSelector("#shell:not([hidden])", { timeout: 15000 });
-  ok((await page.locator("#nav a").count()) === 4, "la navegación tiene que tener 4 secciones");
-  ok((await page.locator("main h1").innerText()) === "Producción", "el h1 inicial es Producción");
+  ok((await page.locator("#nav a").count()) === 5, "la navegación tiene que tener 5 secciones");
+  ok((await page.locator("main h1").innerText()) === "Mis personajes", "el h1 inicial es «Mis personajes»");
   ok((await page.locator("html").getAttribute("lang")) === "es", "html lang=es");
-  ok(/Producción · Kernel/.test(await page.title()), "título de la pestaña");
-  ok((await page.locator("#nav a[aria-current=page]").innerText()).includes("Producción"), "la sección activa está marcada");
+  ok(/Personajes · Kernel/.test(await page.title()), "título de la pestaña");
+  ok((await page.locator("#nav a[aria-current=page]").innerText()).includes("Personajes"), "la sección activa está marcada");
   ok(await page.locator("link[rel=manifest]").count() === 1, "manifiesto enlazado");
 });
 
-await step("ruta desconocida vuelve a Producción y los enlaces cambian de sección", async () => {
+await step("ruta desconocida vuelve a «Mis personajes» y los enlaces cambian de sección", async () => {
   await page.goto(`${BASE}/#/no-existe`);
   await page.waitForSelector("main h1");
-  ok((await page.locator("main h1").innerText()) === "Producción", "una ruta inventada cae en Producción");
+  ok((await page.locator("main h1").innerText()) === "Mis personajes", "una ruta inventada cae en «Mis personajes»");
   await navTo("Investigación");
   await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Investigación");
   ok(page.url().endsWith("#/research"), "la URL refleja la sección");
   await page.goBack();
+  await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Mis personajes");
+  await navTo("Producción");
   await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Producción");
 });
 
@@ -152,7 +154,7 @@ await step("service worker registrado (la app se puede instalar)", async () => {
   ok(mf.icons.length >= 3, "el manifiesto trae íconos");
 });
 
-await step("sin estilos: aviso claro con enlace a Entrenamiento", async () => {
+await step("sin estilos: aviso claro con enlace a Estilos", async () => {
   await page.waitForSelector("ul.styles .empty");
   const t = await page.locator("ul.styles .empty").innerText();
   ok(/Todavía no aprendiste ningún estilo/.test(t) && (await page.locator("ul.styles .empty a[href='#/train']").count()) === 1, "falta el aviso o el enlace");
@@ -334,8 +336,8 @@ const styleCard = (name) => page.locator("ul.styles li", { has: page.locator("h3
 const HOSTILE = "<img src=x onerror=window.__xss=1> Óleo";
 
 await step("entrenamiento: elegir dos referencias y aprender un estilo (con un nombre hostil)", async () => {
-  await navTo("Entrenamiento");
-  await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Entrenamiento");
+  await navTo("Estilos");
+  await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Estilos");
   const first = page.locator("button.thumb").nth(0);
   await first.click();
   await page.locator("button.thumb").nth(1).click();
@@ -727,10 +729,10 @@ await step("cambio de idioma: toda la interfaz pasa a inglés y vuelve", async (
   await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Settings", null, { timeout: 8000 });
   ok((await page.locator("html").getAttribute("lang")) === "en", "html lang");
   const nav = (await page.locator("#nav a").allInnerTexts()).map((s) => s.trim());
-  ok(JSON.stringify(nav) === JSON.stringify(["Production", "Training", "Research", "Settings"]), `navegación en inglés: ${nav}`);
+  ok(JSON.stringify(nav) === JSON.stringify(["Characters", "Production", "Styles", "Research", "Settings"]), `navegación en inglés: ${nav}`);
   ok((await page.locator("#jobs-btn").innerText()).includes("Jobs"), "el botón de trabajos sigue en español");
   ok((await api("/api/settings")).lang === "en", "el idioma no se guardó en el servidor");
-  for (const [name, h1] of [["Production", "Production"], ["Training", "Training"], ["Research", "Research"]]) {
+  for (const [name, h1] of [["Characters", "My characters"], ["Production", "Production"], ["Styles", "Styles"], ["Research", "Research"]]) {
     await navTo(name);
     await page.waitForFunction((x) => document.querySelector("main h1")?.textContent === x, h1);
     const body = await page.locator("main").innerText();
@@ -781,7 +783,7 @@ await step("teclado: el enlace «Saltar al contenido» lleva al contenido", asyn
   ok(await page.evaluate(() => document.activeElement?.id === "main"), "Enter tiene que mover el foco al contenido");
 });
 
-for (const view of ["produce", "train", "research", "settings"]) {
+for (const view of ["characters", "produce", "train", "research", "settings"]) {
   await step(`accesibilidad (${view}): nombres, alt, ids, puntos de referencia`, async () => {
     await page.goto(`${BASE}/#/${view}`);
     await page.waitForSelector("#shell:not([hidden]) main h1");
@@ -805,6 +807,107 @@ await step("capturas finales de escritorio", async () => {
   await page.waitForSelector("ul.tools li");
   await shot("ajustes");
 });
+
+// ── Mis personajes: crear, subir, corregir, pedir en palabras, entrenar y mirar el procedimiento
+const charThumbs = () => page.locator("ul.thumbs button.thumb").count();
+const openDialog = () => page.locator("dialog[open]");
+await step("mis personajes: crear, subir dos imágenes y quedan guardadas al recargar", async () => {
+  await page.goto(`${BASE}/#/characters`);
+  await page.click("#new-character");
+  await openDialog().locator("input[type=text]").fill("Arel de prueba");
+  await openDialog().getByRole("button", { name: "Crear" }).click();
+  await page.waitForSelector("#add-images");
+  ok(/#\/characters\/c_/.test(page.url()), `no abrió la ficha: ${page.url()}`);
+  ok((await page.locator("#train-btn").isDisabled()), "sin imágenes no se puede entrenar");
+  await page.setInputFiles("#char-files", [img("heroe_1.png"), img("heroe_2.png")]);
+  await page.waitForFunction(() => document.querySelectorAll("ul.thumbs button.thumb").length === 2, null, { timeout: 60000 });
+  await toast(/Se agregaron 2 imágenes/).waitFor({ timeout: 10000 });
+  await page.reload();
+  await page.waitForFunction(() => document.querySelectorAll("ul.thumbs button.thumb").length === 2, null, { timeout: 15000 });
+  ok((await page.locator("#add-images").innerText()).includes("Agregar más"), "con imágenes el botón dice «Agregar más»");
+  ok((await page.locator("main").innerText()).includes("2 imágenes"), "falta la cuenta de imágenes");
+});
+
+await step("mis personajes: una repetida no suma y un archivo que no es imagen se ignora", async () => {
+  await page.setInputFiles("#char-files", [img("heroe_1.png")]);
+  await toast(/1 ya estaba/).waitFor({ timeout: 15000 });
+  await page.setInputFiles("#char-files", [img("nota.txt")]);
+  await toast(/no son imágenes/).waitFor({ timeout: 10000 });
+  ok((await charThumbs()) === 2, "no tenía que cambiar la cantidad");
+});
+
+await step("mis personajes: el editor muestra qué vio y deja corregir la silueta", async () => {
+  await page.locator("ul.thumbs button.thumb").first().click();
+  await page.waitForFunction(() => /Kernel la ve/.test(document.querySelector("dialog[open]")?.innerText || ""), null, { timeout: 180000 });
+  await openDialog().locator('button[data-tab="mask"]').click();
+  await openDialog().locator("#edit-save").click();
+  await toast(/No cambiaste nada|Corrección guardada/).waitFor({ timeout: 10000 });
+  await clearToasts(page);
+  await page.screenshot({ path: path.join(SHOTS, "pc-personaje-editor.png") });
+  await page.keyboard.press("Escape");
+  await openDialog().waitFor({ state: "detached" });
+});
+
+await step("mis personajes: el pedido en palabras se entiende antes de entrenar", async () => {
+  await page.locator("#brief-train").fill("brazo izquierdo de metal, saltando");
+  await page.waitForFunction(() => /Entendí: /.test(document.querySelector("main").innerText), null, { timeout: 10000 });
+  ok(/brazo izquierdo de metal/.test(await page.locator("main").innerText()), "no muestra lo entendido");
+  await shot("personaje-ficha");
+});
+
+await step("mis personajes: entrenar (rápida) rehace la imagen, la pone en otra pose y la anima", async () => {
+  await page.locator('input[name="train-quality"][value="rapida"]').check();
+  await page.click("#train-btn");
+  await page.waitForFunction(() => location.hash.includes("/runs/"), null, { timeout: 900000 });
+  await page.waitForSelector("section[data-section=anim]", { timeout: 60000 });
+  const secs = await page.locator("section[data-section]").evaluateAll((l) => l.map((s) => s.dataset.section));
+  for (const s of ["recon", "pose", "anim"]) ok(secs.includes(s), `falta la sección ${s}: ${secs}`);
+  await page.waitForFunction(() => [...document.querySelectorAll("main img")].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 60000 });
+  const sim = await page.locator(".similarity").first().innerText();
+  ok(/de parecido con tu imagen/.test(sim) && parseFloat(sim.replace(",", ".")) > 70, `parecido raro: ${sim}`);
+  await shot("personaje-resultado");
+});
+
+await step("mis personajes: «Procedimiento» trazo por trazo y paso a paso", async () => {
+  await page.locator("section[data-section=recon] button[data-proc]").click();
+  await page.waitForFunction(() => /Trazo \d/.test(document.querySelector("dialog[open]")?.innerText || ""), null, { timeout: 30000 });
+  const range = openDialog().locator("input[type=range]");
+  const max = Number(await range.getAttribute("max"));
+  ok(max > 500, `muy pocos trazos: ${max}`);
+  const pixels = () => page.evaluate(() => document.querySelector("dialog[open] .proc-canvas").toDataURL());
+  await range.fill("50");
+  await page.waitForTimeout(600);
+  const early = await pixels();
+  await range.fill(String(max));
+  await page.waitForTimeout(900);
+  ok(early !== (await pixels()), "el lienzo no cambia al avanzar los trazos");
+  await page.click("#proc-play");
+  await page.waitForTimeout(1200);
+  const now = Number(await range.inputValue());
+  ok(now > 0 && now < max, `«Reproducir» no avanza desde el principio: ${now} de ${max}`);
+  await page.screenshot({ path: path.join(SHOTS, "pc-personaje-trazos.png") });
+  await openDialog().locator('button[data-tab="steps"]').click();
+  await page.click("#proc-next");
+  ok(/Paso 2 de \d+/.test(await openDialog().innerText()), "los pasos no avanzan");
+  await page.keyboard.press("Escape");
+  await openDialog().waitFor({ state: "detached" });
+});
+
+await step("mis personajes: tocar la imagen de la pose la abre grande con «Procedimiento»", async () => {
+  await page.locator("section[data-section=pose] button.shot").click();
+  await page.locator("#lightbox-proc").click();
+  await page.waitForFunction(() => document.querySelectorAll("dialog[open]").length === 2);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.querySelectorAll("dialog[open]").length === 0);
+});
+
+await step("mis personajes: la lista muestra la tarjeta con su resultado", async () => {
+  await page.goto(`${BASE}/#/characters`);
+  await page.waitForFunction(() => { const i = document.querySelector(".char-card img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 30000 });
+  ok((await page.locator(".char-card", { hasText: "Arel de prueba" }).count()) === 1, "falta la tarjeta");
+  await shot("personajes-lista");
+});
 await collectCsp(page, "pc");
 
 // ───────────────────────── celular
@@ -822,13 +925,35 @@ await step("celular: barra de navegación abajo, sin desborde horizontal en ning
   const nav = await mp.locator("#nav").boundingBox();
   const vh = mp.viewportSize().height;
   ok(nav && Math.abs(nav.y + nav.height - vh) <= 2, `la navegación tiene que quedar pegada abajo: ${JSON.stringify(nav)} (alto ${vh})`);
-  for (const v of ["produce", "train", "research", "settings"]) {
+  for (const v of ["characters", "produce", "train", "research", "settings"]) {
     await mp.goto(`${BASE}/#/${v}`);
     await mp.waitForSelector("main h1");
     await mp.waitForTimeout(600);
     const o = await mp.evaluate(OVERFLOW);
     ok(o.sw <= o.cw + 1, `desborde horizontal en ${v}: contenido ${o.sw} px en una pantalla de ${o.cw} px`);
   }
+});
+
+await step("celular: la ficha y el resultado de un personaje, sin desborde", async () => {
+  await mp.goto(`${BASE}/#/characters`);
+  await mp.locator(".char-card").first().tap();
+  await mp.waitForSelector("#train-btn");
+  await mp.waitForFunction(() => document.querySelectorAll("ul.thumbs button.thumb").length === 2);
+  let o = await mp.evaluate(OVERFLOW);
+  ok(o.sw <= o.cw + 1, `la ficha desborda: ${o.sw}/${o.cw}`);
+  await mshot("personaje-ficha");
+  await mp.locator(".run-card").first().tap();
+  await mp.waitForSelector("section[data-section=anim]", { timeout: 30000 });
+  await mp.waitForTimeout(500);
+  o = await mp.evaluate(OVERFLOW);
+  ok(o.sw <= o.cw + 1, `el resultado desborda: ${o.sw}/${o.cw}`);
+  await mshot("personaje-resultado");
+  await mp.locator("section[data-section=recon] button[data-proc]").tap();
+  await mp.waitForFunction(() => /Trazo \d/.test(document.querySelector("dialog[open]")?.innerText || ""), null, { timeout: 30000 });
+  const box = await mp.locator("dialog[open]").boundingBox();
+  ok(box && box.width <= mp.viewportSize().width + 1, `el procedimiento no entra en la pantalla: ${box?.width}`);
+  await mp.screenshot({ path: path.join(SHOTS, "celular-personaje-procedimiento.png") });
+  await mp.keyboard.press("Escape");
 });
 
 await step("celular: tocar para elegir miniaturas, diálogo de detalle ajustado a la pantalla", async () => {
@@ -877,6 +1002,20 @@ await droidCtx.addInitScript(() => {
   window.KernelAndroid = {
     info: () => JSON.stringify({ app: "android", version: "9.9.9+prueba", python: "3.10.22 (main)", pageSize: 16384, kernel: "1.2.3", busy: 0 }),
     backup: () => window.__droid.push("backup"), restore: () => window.__droid.push("restore"), shareLog: () => window.__droid.push("shareLog"), quit: () => window.__droid.push("quit"),
+    // como la app de verdad: elige en la galería, sube ella misma a la dirección pedida y avisa con window.__kernelUpload
+    pickImages: (to, id) => {
+      window.__droid.push("pick " + to);
+      (async () => {
+        const c = document.createElement("canvas");
+        c.width = 90; c.height = 130;
+        const g = c.getContext("2d");
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, 90, 130); g.fillStyle = "#c0392b"; g.fillRect(30, 20, 30, 90);
+        const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+        window.__kernelUpload(id, { state: "progress", done: 0, total: 1, name: "foto.png" });
+        const res = await fetch(to, { method: "POST", headers: { "X-Kernel": "1", "X-Filename": "foto.png", "X-Origin": "user" }, body: blob });
+        window.__kernelUpload(id, { state: "done", done: 1, total: 1, added: res.status === 201 ? 1 : 0, dup: res.status === 200 ? 1 : 0, errors: res.ok ? [] : ["error " + res.status] });
+      })();
+    },
   };
 });
 const dp = await droidCtx.newPage();
@@ -931,6 +1070,19 @@ await step("app de Android: lo compartido desde otra app llega como «?shared=N�
   await dp.waitForSelector("#shell:not([hidden]) main h1");
   await dp.waitForTimeout(800);
   ok((await dp.locator("#toasts .toast", { hasText: /compartid|No se agregó nada nuevo/ }).count()) === 0, "sin «shared» no tiene que haber aviso");
+});
+
+await step("app de Android: «Agregar imágenes» abre la galería de la app, que sube sola", async () => {
+  await dp.goto(`${BASE}/#/characters`);
+  await dp.locator(".char-card").first().tap();
+  await dp.waitForFunction(() => document.querySelectorAll("ul.thumbs button.thumb").length === 2, null, { timeout: 30000 });
+  await dp.locator("#add-images").tap();
+  await dp.waitForFunction(() => document.querySelectorAll("ul.thumbs button.thumb").length === 3, null, { timeout: 30000 });
+  await dp.locator("#toasts .toast", { hasText: /Se agregó 1 imagen/ }).first().waitFor({ timeout: 10000 });
+  const calls = await dp.evaluate(() => window.__droid);
+  ok(calls.some((c) => /^pick \/api\/characters\/c_[0-9a-f]+\/images$/.test(c)), `no pidió la galería a la app: ${calls}`);
+  ok((await dp.locator("p.hint", { hasText: "Ctrl+V" }).count()) === 0, "en la app no se habla de soltar ni pegar con el teclado");
+  await dp.screenshot({ path: path.join(SHOTS, "android-personaje.png") });
 });
 
 await step("fuera de la app (navegador común): ajustes sin la tarjeta de Android y con la red local", async () => {
