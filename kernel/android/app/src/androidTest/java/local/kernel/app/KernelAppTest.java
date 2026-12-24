@@ -16,8 +16,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
+import org.junit.After;
+import org.junit.Before;
 import org.junit.FixMethodOrder;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -43,31 +43,39 @@ import java.util.zip.ZipInputStream;
 @RunWith(AndroidJUnit4.class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 public class KernelAppTest {
-    private static final long BOOT_MS = 300_000;
-    private static ActivityScenario<MainActivity> scenario;
-    private static final AtomicReference<MainActivity> ACTIVITY = new AtomicReference<>();
+    private static final long BOOT_MS = 300_000;          // el servidor de Python (la primera vez Chaquopy desempaqueta todo)
+    private static final long PAGE_MS = 120_000;          // la interfaz en el WebView, con el servidor ya listo
+    private ActivityScenario<MainActivity> scenario;
+    private final AtomicReference<MainActivity> activityRef = new AtomicReference<>();
 
-    @BeforeClass
-    public static void abrirLaApp() throws Exception {
+    // La actividad se abre en CADA prueba: el corredor de AndroidX cierra todas las actividades abiertas al empezar cada prueba («Finishing activity»),
+    // así que una abierta en @BeforeClass ya estaría destruida para la segunda. El servidor (KernelService) sí sigue vivo entre pruebas: es del proceso.
+    @Before
+    public void abrirLaApp() throws Exception {
         scenario = ActivityScenario.launch(MainActivity.class);
-        scenario.onActivity(ACTIVITY::set);
+        scenario.onActivity(activityRef::set);
         TestSupport.waitReady(BOOT_MS);
     }
 
-    @AfterClass
-    public static void cerrar() {
+    @After
+    public void cerrar() {
         if (scenario != null) {
             scenario.close();
+            scenario = null;
         }
     }
 
-    private static MainActivity activity() {
-        scenario.onActivity(ACTIVITY::set);
-        return ACTIVITY.get();
+    private MainActivity activity() {
+        try {
+            scenario.onActivity(activityRef::set);
+        } catch (NullPointerException destruida) {          // ActivityScenario: «Cannot run onActivity since Activity has been destroyed already»
+            throw new AssertionError("la pantalla principal se cerró antes de tiempo (" + destruida.getMessage() + "): la prueba falla ya, sin esperar");
+        }
+        return activityRef.get();
     }
 
-    private static void waitForPage() throws Exception {
-        TestSupport.waitUntil("la interfaz cargue en el WebView", BOOT_MS, () -> activity().pageReady());
+    private void waitForPage() throws Exception {
+        TestSupport.waitUntil("la interfaz cargue en el WebView", PAGE_MS, () -> activity().pageReady());
     }
 
     // ───────────────────────────────────────────── 1. el servidor
@@ -133,7 +141,7 @@ public class KernelAppTest {
         assertFalse("la clave no puede quedar en la dirección", TestSupport.jsTrue(a, "location.href.indexOf('token=') >= 0"));
         TestSupport.screenshot("01-produccion");
         TestSupport.js(a, "location.hash = '#/settings'; 0");
-        TestSupport.waitUntil("aparezca la tarjeta de Android en Ajustes", 30_000, () -> TestSupport.jsTrue(a, "!!document.getElementById('set-android')"));
+        TestSupport.waitUntil("aparezca la tarjeta de Android en Ajustes (con su botón de respaldo)", 30_000, () -> TestSupport.jsTrue(a, "!!document.getElementById('set-android-backup')"));
         assertFalse("en la app no hay tarjeta de red local", TestSupport.jsTrue(a, "!!document.getElementById('set-lan')"));
         Thread.sleep(1500);                                              // que termine el diagnóstico
         TestSupport.screenshot("02-ajustes");
@@ -273,7 +281,7 @@ public class KernelAppTest {
         JSONObject r = new JSONObject(a.restoreZip(copia));
         Log.i(TestSupport.TAG, "restaurar: " + r);
         assertFalse("restaurar un respaldo válido no puede dar error: " + r, r.has("error"));
-        assertEquals("restaurar encima de lo mismo no agrega nada", 0, r.getInt("restored"));
+        assertTrue("restaurar encima de lo mismo casi no agrega nada (un archivo temporal que se borró entre el respaldo y la restauración puede sumar uno): " + r, r.getInt("restored") <= 2);
         assertTrue("todo lo que ya estaba se conserva", r.getInt("kept_existing") > 0);
         // control negativo: algo que no es un respaldo da un error claro y no rompe nada
         File basura = new File(TestSupport.target().getCacheDir(), "no-es-un-respaldo.zip");

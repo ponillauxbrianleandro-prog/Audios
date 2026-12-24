@@ -13,11 +13,12 @@ FWD=18765
 mkdir -p "$OUT/shots-instrumentadas" "$OUT/ui" "$OUT/api-png"
 FAIL=0
 say() { echo; echo "════ $* ════"; }
-write_emu() {   # $1 = milisegundos hasta que el servidor de la app contestó (vacío si no se midió)
-  python3 - "$OUT/android-emulator.json" "$REL" "$API" "$ABI" "$PAGE" "${1:-}" <<'PY'
+write_emu() {   # $1 = milisegundos hasta que el servidor de la app contestó, $2 = hasta que la interfaz cargó en el WebView (vacíos si no se midió)
+  python3 - "$OUT/android-emulator.json" "$REL" "$API" "$ABI" "$PAGE" "${1:-}" "${2:-}" <<'PY'
 import json, sys
-out, rel, api, abi, page, ready = sys.argv[1:7]
-json.dump({"ran": True, "why": "", "release": rel, "api": int(api) if api.isdigit() else api, "abi": abi, "page_size": page, "ready_ms": int(ready) if ready.isdigit() else None},
+out, rel, api, abi, page, ready, pagems = sys.argv[1:8]
+json.dump({"ran": True, "why": "", "release": rel, "api": int(api) if api.isdigit() else api, "abi": abi, "page_size": page,
+           "ready_ms": int(ready) if ready.isdigit() else None, "page_ms": int(pagems) if pagems.isdigit() else None},
           open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 PY
 }
@@ -35,8 +36,11 @@ adb shell cat /proc/meminfo | head -2
 say "instalar el APK de verdad (-g: concede el permiso de notificaciones) y el APK de pruebas"
 adb install -r -g "$APK" 2>&1 | tee "$OUT/install.txt"
 adb install -r -g -t "$TEST_APK" 2>&1 | tee -a "$OUT/install.txt"
-if ! adb shell pm list packages | tr -d '\r' | grep -qx "package:$PKG" || ! adb shell pm list packages | tr -d '\r' | grep -qx "package:$PKG.test"; then
+PAQUETES=$(adb shell pm list packages | tr -d '\r')                     # primero a una variable: `grep -q` dentro de una tubería con pipefail da falsos «MAL» (SIGPIPE de adb)
+if ! grep -qx "package:$PKG" <<<"$PAQUETES" || ! grep -qx "package:$PKG.test" <<<"$PAQUETES"; then
   echo "MAL  no se instalaron los APK"; FAIL=1
+else
+  echo "OK   instalados: $PKG y $PKG.test"
 fi
 adb shell dumpsys package "$PKG" | grep -E "versionName|versionCode|firstInstallTime|targetSdk" | head -6 | tee "$OUT/package.txt"
 
@@ -69,7 +73,8 @@ else
   PORT=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["port"])' "$HOSTJSON")
   TOKEN=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["token"])' "$HOSTJSON")
   READY=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("ready_ms",""))' "$HOSTJSON")
-  echo "servidor de la app en el puerto $PORT (listo en ${READY:-?} ms desde el lanzamiento, datos nuevos)"
+  PAGEMS=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("page_ms",""))' "$HOSTJSON")
+  echo "servidor de la app en el puerto $PORT (listo en ${READY:-?} ms y la interfaz cargada en ${PAGEMS:-?} ms desde el lanzamiento, con datos nuevos)"
   adb forward tcp:$FWD tcp:"$PORT"
   adb exec-out screencap -p > "$OUT/ui/emulador-1-recien-abierta.png" 2>/dev/null || true
 
@@ -85,6 +90,27 @@ else
   adb exec-out screencap -p > "$OUT/ui/emulador-2-despues-del-trabajo.png" 2>/dev/null || true
   say "memoria de la app tras el trabajo"
   adb shell dumpsys meminfo "$PKG" 2>/dev/null | head -45 | tee "$OUT/meminfo.txt" | grep -E "TOTAL|Java Heap|Native Heap|App Summary" | head -6
+  say "lo que ocupa la app en el teléfono (código + datos, tras el trabajo)"
+  adb shell dumpsys diskstats 2>/dev/null | tr -d '\r' > "$OUT/diskstats.txt" || true
+  python3 - "$OUT/diskstats.txt" "$PKG" <<'PY' | tee "$OUT/disco.txt"
+import json, re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+def arr(k):
+    m = re.search(k + r": (\[.*?\])", t)
+    try:
+        return json.loads(m.group(1)) if m else []
+    except ValueError:
+        return []
+names = arr("Package Names")
+if sys.argv[2] in names:
+    i = names.index(sys.argv[2])
+    for k in ("App Sizes", "App Data Sizes", "Cache Sizes"):
+        a = arr(k)
+        if i < len(a):
+            print(f"{k}: {a[i] / 1048576:.1f} MiB")
+else:
+    print("diskstats no lista la app (no se pudo medir)")
+PY
   adb forward --remove tcp:$FWD 2>/dev/null || true
 fi
 adb logcat -d -v time 2>&1 | tail -n 30000 > "$OUT/logcat-anfitrion.txt"
@@ -92,7 +118,7 @@ adb shell am force-stop "$PKG"
 kill "$HOST_PID" 2>/dev/null || true
 
 say "resumen del emulador"
-write_emu "${READY:-}"
+write_emu "${READY:-}" "${PAGEMS:-}"
 cat "$OUT/android-emulator.json"
 echo "FAIL=$FAIL"
 exit "$FAIL"
