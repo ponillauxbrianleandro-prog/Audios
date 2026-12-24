@@ -72,13 +72,15 @@ Probado en CI (si el flujo está en verde para este commit; ver el pre-release `
 Máquina: emulador Android 14 (API 34, x86_64, 4 núcleos, 4 GB de RAM, WebView 113) con KVM en un ejecutor de GitHub. Los números cambian de una corrida a otra; los de cada compilación quedan en los artefactos
 `android-emulador` y `ui-Android` y en las notas del pre-release.
 
-| Qué | Valor (una corrida) |
+| Qué | Dos corridas (1.ª: `e27c261`, 8/10 pruebas; 2.ª: `f7eb54a`, 10/10) |
 |---|---|
 | APK | ≈ 72 MiB (las dos ABI: arm64-v8a y x86_64) |
-| Servidor de Python listo, con datos nuevos | ≈ 2 s desde que se abre la app |
-| Interfaz cargada en el WebView | ≈ 4 s |
-| API completa (33 comprobaciones: 6 estilos, pintar, repintar, juegos de Godot 2D y de Roblox, exportar un estilo) | ≈ 90 s en total; el juego de Godot 2D es lo más lento (≈ 55 s) |
-| Memoria de la app después del trabajo | ≈ 210 MB (PSS total; 46 MB de montón nativo) |
+| Servidor de Python listo, con datos nuevos | 2,0 s y 3,8 s desde que se abre la app |
+| Interfaz cargada en el WebView | 4,2 s y 4,1 s |
+| API completa (33 comprobaciones: 6 estilos, pintar, repintar, juegos de Godot 2D y de Roblox, exportar un estilo) | 91 s y 127 s en total; el juego de Godot 2D es lo más lento (54 s y 77 s) |
+| Memoria de la app después del trabajo | ≈ 209 MB las dos veces (PSS total; 45,8 y 44,5 MB de montón nativo) |
+
+Las capturas y los números completos de la segunda corrida están en `demo/kernel-app/android/`.
 
 ## Lo que mostró la prueba en el emulador (y ya está corregido)
 

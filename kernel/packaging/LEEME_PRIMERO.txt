@@ -36,13 +36,15 @@ Android (APK: lo más simple)
      bajó): activalo solo para eso. Play Protect puede avisar que la app no es conocida (no está
      en Google Play): «Más detalles → Instalar de todos modos».
   3. Al abrirla Kernel prepara Python y levanta su servidor (solo dentro del teléfono). En el emulador
-     de pruebas, con datos nuevos, el servidor estuvo listo a los ~2 s y la interfaz a los ~4 s; en un
-     teléfono real no se midió. Mientras está abierta deja una notificación («Listo», «Trabajando en tu
-     pedido…») con el botón «Cerrar Kernel».
+     de pruebas, con datos nuevos, el servidor estuvo listo entre los 2 y los 4 s y la interfaz a los
+     ~4 s (dos corridas); en un teléfono real no se midió. Mientras está abierta deja una
+     notificación («Listo», «Trabajando en tu pedido…») con el botón «Cerrar Kernel».
   4. Xiaomi / Redmi (HyperOS o MIUI): Ajustes → Apps → Administrar apps → Kernel → Ahorro de batería →
      «Sin restricciones», y activá «Inicio automático» (si no, el sistema puede cerrar el servidor
      mientras pintás o aprendés un estilo con la pantalla apagada). No desactives el aviso permanente.
-  5. Actualizar: instalá el APK nuevo ENCIMA del anterior. Los datos se conservan (misma firma).
+  5. Actualizar: instalá el APK nuevo ENCIMA del anterior. Los datos se conservan (misma firma y un
+     número de versión mayor: es lo normal en Android; en las pruebas no se instaló una versión sobre
+     otra, así que antes de actualizar conviene usar «Respaldar mis datos»).
      En Ajustes: «Respaldar mis datos» deja un zip en Descargas (sirve también para pasar tus datos a
      la PC), «Restaurar un respaldo…» lo vuelve a cargar sin pisar nada y «Compartir el registro»
      sirve para pedir correcciones (nunca incluye tu clave).

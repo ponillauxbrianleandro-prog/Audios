@@ -597,10 +597,13 @@ def test_dos_procesos_comparten_la_cola_sin_pisarse(kernel_home, monkeypatch):
         assert j2.get(a["id"])["status"] == "running" and j1.get(a["id"])["status"] == "running"
         j1._beat_stop.set()                       # control negativo: el proceso 1 «se cae» (deja de latir sin terminar)
         end = time.monotonic() + 30
-        while j2.get(a["id"])["status"] != "interrupted":
+        while True:
+            visto = j2.get(a["id"])                    # estado y aviso de UNA sola lectura: dos lecturas seguidas dejaban un hueco para que el hilo vivo de j1 cambiara el aviso
+            if visto["status"] == "interrupted":
+                break
             assert time.monotonic() < end, "un trabajo que dejó de latir tiene que quedar interrumpido"
             time.sleep(0.05)
-        assert "cerró" in j2.get(a["id"])["message"]
+        assert "cerró" in visto["message"], visto["message"]
     finally:
         if a:
             with ws_db(j1) as db:                          # se pide la cancelación por la base: el trabajo (ya «interrumpido» para j2) termina enseguida
@@ -608,6 +611,76 @@ def test_dos_procesos_comparten_la_cola_sin_pisarse(kernel_home, monkeypatch):
         for j in (j1, j2):
             if j is not None:
                 j.close()
+        ws.close()
+
+
+def test_un_trabajo_dado_por_muerto_no_pisa_el_aviso_con_su_avance(kernel_home, monkeypatch):
+    """Si otro proceso ya marcó «interrumpido» un trabajo (dejó de latir) pero su hilo sigue vivo, el avance que ese hilo sigue informando no puede reescribir el aviso
+    ni el progreso. Antes los pisaba cada cuarto de segundo y la prueba de dos procesos fallaba de vez en cuando («esperando…» en vez de «se cerró»)."""
+    from kernel_ai.server import jobs as jm
+    monkeypatch.setattr(jm, "HEARTBEAT_SEC", 1000.0)       # sin hilo de latidos: esta prueba decide cuándo «se cae» el proceso (nada depende de dormir)
+    seguir, avanzo, terminar = threading.Event(), threading.Event(), threading.Event()
+
+    def _retenido(ctx, p):
+        seguir.wait(15)
+        ctx._last_push = 0.0                               # que el avance se escriba ya y no espere el cuarto de segundo de regulación
+        ctx.progress(0.5, "avance de un trabajo dado por muerto")
+        avanzo.set()
+        terminar.wait(15)
+        return {"ok": True}
+
+    ws = Workspace()
+    jobs = Jobs(ws, {"_retenido": _retenido})
+    jobs.start()
+    try:
+        a = jobs.submit("_retenido", {})
+        end = time.monotonic() + 10
+        while jobs.get(a["id"])["status"] != "running":
+            assert time.monotonic() < end
+            time.sleep(0.02)
+        with ws_db(jobs) as db:                            # «el otro proceso» ve un último latido viejo…
+            db.execute("UPDATE jobs SET heartbeat=? WHERE id=?", (time.time() - jm.STALE_SEC - 5, a["id"]))
+        assert jobs._recover_stale() == 1                  # …y lo da por muerto con el barrido de verdad
+        antes = jobs.get(a["id"])
+        assert antes["status"] == "interrupted" and "cerró" in antes["message"], antes
+        seguir.set()
+        assert avanzo.wait(15), "el trabajo no llegó a informar su avance"
+        despues = jobs.get(a["id"])
+        assert despues["status"] == "interrupted", despues
+        assert despues["message"] == antes["message"], f"el avance pisó el aviso: {despues['message']!r}"
+        assert despues["progress"] == antes["progress"], "el avance cambió el progreso de un trabajo ya interrumpido"
+        assert despues["log"] == antes["log"], "el avance reescribió el registro de un trabajo ya interrumpido"
+    finally:
+        terminar.set()
+        seguir.set()
+        jobs.close()
+        ws.close()
+
+
+def test_el_avance_de_un_trabajo_que_corre_sigue_escribiendose(kernel_home, monkeypatch):
+    """Control de la prueba de arriba: mientras el trabajo figura «corriendo» su avance SÍ se guarda (si no, la condición nueva lo habría silenciado)."""
+    from kernel_ai.server import jobs as jm
+    monkeypatch.setattr(jm, "HEARTBEAT_SEC", 1000.0)
+    avanzo, terminar = threading.Event(), threading.Event()
+
+    def _avanza(ctx, p):
+        ctx._last_push = 0.0
+        ctx.progress(0.5, "mitad del camino")
+        avanzo.set()
+        terminar.wait(15)
+        return {"ok": True}
+
+    ws = Workspace()
+    jobs = Jobs(ws, {"_avanza": _avanza})
+    jobs.start()
+    try:
+        a = jobs.submit("_avanza", {})
+        assert avanzo.wait(15), "el trabajo no llegó a informar su avance"
+        vivo = jobs.get(a["id"])
+        assert vivo["status"] == "running" and vivo["message"] == "mitad del camino" and vivo["progress"] == 0.5, vivo
+    finally:
+        terminar.set()
+        jobs.close()
         ws.close()
 
 

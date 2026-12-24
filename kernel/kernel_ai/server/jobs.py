@@ -260,7 +260,9 @@ class Jobs:
         if not sets:
             return
         with self._lock, self._db:
-            self._db.execute(f"UPDATE jobs SET {', '.join(sets)} WHERE id=?", (*vals, jid))
+            # Solo mientras figura «corriendo»: si otro proceso ya lo dio por muerto (dejó de latir) y su hilo sigue vivo, su avance no pisa el aviso
+            # «La aplicación se cerró…» ni el progreso con que quedó. El estado final (`_loop`) sí se escribe siempre: si el trabajo terminó, eso es lo cierto.
+            self._db.execute(f"UPDATE jobs SET {', '.join(sets)} WHERE id=? AND status='running'", (*vals, jid))
         self._publish(self.get(jid))
 
     def _next(self):
