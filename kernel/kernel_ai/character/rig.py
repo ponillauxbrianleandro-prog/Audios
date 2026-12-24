@@ -25,6 +25,7 @@ BONES = {
 PARENT = {"torso": None, "head": "torso", "upperarm_L": "torso", "forearm_L": "upperarm_L", "upperarm_R": "torso", "forearm_R": "upperarm_R",
           "thigh_L": "torso", "shin_L": "thigh_L", "thigh_R": "torso", "shin_R": "thigh_R"}
 _WORK = 256
+_CHIN_SEEDS = (0.1, 0.13, 0.16, 0.2, 0.24, 0.28, 0.32, 0.36, 0.4)     # alturas (de la silueta) donde buscar la cara
 
 
 def _small(mask):
@@ -114,7 +115,20 @@ def _neck_from_widths(m, cx, y0, H) -> float | None:
     return None
 
 
-def _head(m, edt, xc, y0, H, probe, back, fwd_y, nose):
+def _consensus(values, tol: float) -> float:
+    """La altura en la que coinciden más semillas (entre empates, la de más abajo: el mentón está debajo del casco o la frente)."""
+    values = sorted(values)
+    groups = [[values[0]]]
+    for v in values[1:]:
+        if v - groups[-1][-1] <= tol:
+            groups[-1].append(v)
+        else:
+            groups.append([v])
+    best = max(groups, key=lambda g: (len(g), g[-1]))
+    return float(np.median(best))
+
+
+def _head(m, edt, xc, y0, H, probe, back, fwd_y, nose, shoulder=None):
     """-> (hx, hy, radio, altura del cuello) en la imagen chica, combinando la forma, el mentón visto en la imagen y el angostamiento."""
     h, w = m.shape
     yy, xx = np.mgrid[0:h, 0:w]
@@ -128,21 +142,40 @@ def _head(m, edt, xc, y0, H, probe, back, fwd_y, nose):
 
     cx, cy, cr = circle(y0 + 0.55 * H)
     chin = None
+    sh = None if shoulder is None else (fwd_y(shoulder) - y0) / H
     if probe is not None:
-        def plausible(c):
-            return c is not None and y0 + 0.12 * H <= fwd_y(c) <= y0 + 0.5 * H
+        def height(c):
+            return None if c is None else (fwd_y(c) - y0) / H
 
-        by_nose = probe(tuple(nose)) if nose is not None else None
-        if plausible(by_nose):
-            chin = fwd_y(by_nose)
-        else:
-            seeds = [back((cx, y0 + 0.16 * H)), back((cx, y0 + 0.24 * H)), back((cx, cy + 0.25 * cr))]
-            found = [fwd_y(c) for c in (probe(sd) for sd in seeds) if plausible(c)]
-            if found:
-                chin = float(np.median(found))
+        # varias semillas a distintas alturas: con casco o sombrero las de arriba caen en él, y con cabeza chica las de abajo en el cuerpo
+        seeds = [back((cx, y0 + k * H)) for k in _CHIN_SEEDS] + [back((cx, cy + 0.25 * cr))]
+        by_nose = height(probe(tuple(nose))) if nose is not None else None
+        found = [v for v in [height(probe(sd)) for sd in seeds] + [by_nose] if v is not None and 0.08 <= v <= 0.5]
+        rel = None
+        if sh is not None:                                   # la red ve los hombros: el mentón está por ahí
+            low = sh - 0.05
+            if nose is not None:
+                nh = (fwd_y(nose[1]) - y0) / H
+                low = max(low, nh + 0.3 * max(0.0, sh - nh))
+            inside = [v for v in found if low <= v <= sh + 0.16]
+            if inside:
+                rel = _consensus(inside, 0.03)
+            elif by_nose is not None and 0.08 <= by_nose <= 0.5:
+                rel = by_nose
+            else:
+                rel = sh - 0.012
+        else:                                                # sin red: la nariz si vale, si no la mediana de tres semillas
+            if by_nose is not None and 0.12 <= by_nose <= 0.5:
+                rel = by_nose
+            else:
+                three = [height(probe(back((cx, y0 + k * H)))) for k in (0.16, 0.24)] + [height(probe(back((cx, cy + 0.25 * cr))))]
+                three = [v for v in three if v is not None and 0.12 <= v <= 0.5]
+                rel = float(np.median(three)) if three else None
+        if rel is not None:
+            chin = y0 + rel * H
     narrow = _neck_from_widths(m, cx, y0, H)
-    if narrow is not None and (chin is None or narrow < chin - 0.08 * H):
-        neck_y = narrow
+    if narrow is not None and (chin is None or narrow < chin - 0.08 * H) and (sh is None or narrow >= y0 + (sh - 0.05) * H):
+        neck_y = narrow                                      # (el angostamiento de un ala de sombrero queda muy arriba de los hombros)
     elif chin is not None:                                   # pelo largo o capucha: el cuello está donde termina la cara
         neck_y = chin + 0.012 * H
     else:
@@ -153,8 +186,9 @@ def _head(m, edt, xc, y0, H, probe, back, fwd_y, nose):
     return hx, hy, hr, neck_y
 
 
-def geometric(mask: np.ndarray, probe=None, info: dict | None = None, nose=None) -> dict:
-    """Puntos estimados con la silueta (personaje de frente). `probe` (de chin_probe) y `nose` permiten buscar el mentón en la imagen.
+def geometric(mask: np.ndarray, probe=None, info: dict | None = None, nose=None, shoulder: float | None = None) -> dict:
+    """Puntos estimados con la silueta (personaje de frente). `probe` (de chin_probe), `nose` y `shoulder` (altura de los hombros
+    según la red) ayudan a encontrar el mentón.
     -> {nombre: (x, y)} en píxeles de `mask`."""
     m, back, fwd_y = _small(np.asarray(mask) > 0.5)
     h, w = m.shape
@@ -166,7 +200,7 @@ def geometric(mask: np.ndarray, probe=None, info: dict | None = None, nose=None)
     wgt = edt[ys, xs] ** 3 * (band if band.any() else 1)
     xc = float((xs * wgt).sum() / max(1e-9, wgt.sum()))
     yy, xx = np.mgrid[0:h, 0:w]
-    hx, hy, hr, neck_y = _head(m, edt, xc, y0, H, probe, back, fwd_y, nose)
+    hx, hy, hr, neck_y = _head(m, edt, xc, y0, H, probe, back, fwd_y, nose, shoulder)
     top_cols = m[:int(neck_y), max(0, int(hx - 0.7 * hr)):int(hx + 0.7 * hr) + 1]
     head_top = float(np.nonzero(top_cols.any(1))[0].min()) if top_cols.any() else float(y0)
     # entrepierna: la fila más alta (bajo el cuello) donde el eje queda afuera con pierna a ambos lados
@@ -355,9 +389,10 @@ def _chin_below(comp: np.ndarray, sx: int, sy: int, H: float) -> float | None:
     if not 0.07 * H < fw < 0.5 * H:
         return None
     chin = sy
+    lo, hi = max(0, int(sx - 0.6 * fw)), int(sx + 0.6 * fw) + 1
     for y in range(sy + 1, int(rows.max()) + 1):
-        seg = run(y)
-        if seg is None or min(seg[1], sx + 0.6 * fw) - max(seg[0], sx - 0.6 * fw) < 0.45 * fw:
+        # la piel que queda a los costados también cuenta: la boca o la nariz no son el mentón
+        if int(comp[y, lo:hi].sum()) < 0.45 * fw:
             break
         chin = y
     return float(chin) if chin - sy < 0.3 * H else None
@@ -368,7 +403,9 @@ def detect(rgb: np.ndarray, mask: np.ndarray, *, check=None) -> dict:
     mv = _movenet_points(rgb, mask, check)
     nose = mv.get("nose")
     info: dict = {}
-    geo = geometric(mask, chin_probe(rgb, mask), info, (nose[0], nose[1]) if nose and nose[2] > 0.2 else None)
+    shoulders = [mv[n] for n in ("shoulder_L", "shoulder_R") if n in mv]
+    shoulder = float(np.mean([p[1] for p in shoulders])) if shoulders and min(p[2] for p in shoulders) >= 0.25 else None
+    geo = geometric(mask, chin_probe(rgb, mask), info, (nose[0], nose[1]) if nose and nose[2] > 0.2 else None, shoulder)
     ys, _xs = np.nonzero(mask > 0.5)
     H = float(ys.max() - ys.min() + 1)
     near = ndi.binary_dilation(mask > 0.5, iterations=max(1, int(0.02 * H)))
