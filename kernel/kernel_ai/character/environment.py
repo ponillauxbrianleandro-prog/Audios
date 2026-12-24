@@ -123,14 +123,17 @@ def ground_mask(rgb: np.ndarray, sky: np.ndarray, objects_hint: np.ndarray | Non
     return ndi.binary_closing(ground, iterations=2) & ~sky
 
 
-def horizon_row(rgb: np.ndarray, sky: np.ndarray, ground: np.ndarray) -> float:
-    """Dónde empieza el suelo: el borde horizontal más largo que tiene suelo debajo; si no hay uno claro, lo más alto que llega el suelo."""
+def horizon_row(rgb: np.ndarray, sky: np.ndarray, ground: np.ndarray, valid: np.ndarray | None = None) -> float:
+    """Dónde empieza el suelo: el borde horizontal más largo que tiene suelo debajo; si no hay uno claro, lo más alto que llega el suelo.
+    `valid`: los píxeles que se ven de verdad (no los completados donde estaba un personaje)."""
     h, w = sky.shape
     lab = color.rgb_to_oklab(rgb)
     d = max(2, h // 150)
     step = np.linalg.norm(np.roll(lab, -d, axis=0) - np.roll(lab, d, axis=0), axis=-1)
     below = np.roll(ground, -2 * d, axis=0)
-    score = ndi.uniform_filter1d((((step > 0.055) & below) | ((step > 0.09) & np.roll(sky, 2 * d, axis=0))).mean(axis=1), max(3, h // 120))
+    edge = ((step > 0.055) & below) | ((step > 0.09) & np.roll(sky, 2 * d, axis=0))
+    seen = np.ones((h, w), bool) if valid is None else valid
+    score = ndi.uniform_filter1d((edge & seen).sum(axis=1) / np.maximum(seen.sum(axis=1), 0.2 * w), max(3, h // 120))
     lo, hi = int(h * 0.25), int(h * 0.8)
     best = lo + int(np.argmax(score[lo:hi]))
     if score[best] > 0.3:
@@ -272,18 +275,20 @@ def _ground_ahead(ground: np.ndarray, rows: int, horizon: float, center: float) 
     return np.stack([ndi.map_coordinates(ground[..., c], [sy, sx], order=1, mode="reflect") for c in range(3)], -1).astype(np.float32)
 
 
-def analyze_layers(rgb: np.ndarray, *, texture: np.ndarray | None = None, check=None) -> dict:
+def analyze_layers(rgb: np.ndarray, *, texture: np.ndarray | None = None, unknown: np.ndarray | None = None, check=None) -> dict:
     """Separa la imagen en planos con su cercanía y completa lo que cada uno tapa. Las formas se leen de `rgb` (tu imagen) y los colores de
-    las capas salen de `texture` (la pintada desde cero). -> {layers, sky, ground, horizon, far, objects, size}."""
+    las capas salen de `texture` (la pintada desde cero). `unknown` marca lo que tapaba un personaje: no es parte de ningún plano.
+    -> {layers, sky, ground, horizon, far, objects, size}."""
     h, w = rgb.shape[:2]
+    hidden = np.zeros((h, w), bool) if unknown is None else unknown
     sky = sky_mask(rgb)
     sal = models.saliency_u2net(rgb, check=check)
     hint = None if sal is None else ndi.binary_opening(sal > 0.6, iterations=2)
     ground = ground_mask(rgb, sky, hint)
-    horizon = horizon_row(rgb, sky, ground)
+    horizon = horizon_row(rgb, sky, ground, ~ndi.binary_dilation(hidden, iterations=3) if hidden.any() else None)
     ground &= np.arange(h)[:, None] >= horizon - 2
     lab = color.rgb_to_oklab(rgb)
-    things = ~sky & ~ground
+    things = ~sky & ~ground & ~hidden
     # lejanía: tiene el tinte del cielo y se une a él (montañas, ciudad a lo lejos)
     far = np.zeros_like(sky)
     if sky.any():
@@ -307,7 +312,8 @@ def analyze_layers(rgb: np.ndarray, *, texture: np.ndarray | None = None, check=
             far = ndi.binary_closing(far, iterations=max(2, w // 250)) & things
     else:
         far = things.copy()
-    things = ndi.binary_opening(things & ~far, iterations=1)
+    far &= ~hidden
+    things = ndi.binary_opening(things & ~far, iterations=1) & ~hidden
     lbl, n = ndi.label(things)
     objects = []
     if n:
@@ -317,6 +323,8 @@ def analyze_layers(rgb: np.ndarray, *, texture: np.ndarray | None = None, check=
             if sizes[k] < 0.0012 * h * w:
                 break
             comp = lbl == k + 1
+            if hidden.any():                                      # lo partido por el personaje sigue por detrás
+                comp = comp | (_between(comp) & hidden)
             ys = np.nonzero(comp)[0]
             base = float(np.percentile(ys, 98))
             q = float(np.clip(ramp_q(base, horizon, h), 0.04, 1.15))
@@ -353,13 +361,15 @@ def analyze_layers(rgb: np.ndarray, *, texture: np.ndarray | None = None, check=
     mx, pt, pb = int(w * 0.35), int(h * 0.2), int(h * 0.3)
     layers: list[Layer] = []
     # fondo de todo: el cielo completo (o la pared, si no hay cielo)
-    back = sky_behind(rgb, sky) if sky.any() else inpaint(rgb, ndi.binary_dilation(fill | ground, iterations=grow + 1))
+    back = sky_behind(rgb, sky & ~hidden) if sky.any() else inpaint(rgb, ndi.binary_dilation(fill | ground | hidden, iterations=grow + 1))
+    if sky.any() and hidden.any():                              # las nubes siguen por detrás de donde estaba el personaje
+        back = np.where(hidden[..., None], inpaint(back, hidden), back)
     layers.append(Layer("cielo" if sky.any() else "fondo", "sky" if sky.any() else "far", _pad(back, mx, pt, pb),
                         np.ones((h + pt + pb, w + 2 * mx), np.float32), (-mx, -pt), 0.0))
     if sky.any() and far.any():
         ys = np.nonzero(far)[0]
         base = int(min(h - 1, horizon + h * 0.04))
-        a = _skyline_fill(far, fill, base)
+        a = _skyline_fill(far, fill | hidden, base)
         a = ndi.binary_erosion(a, iterations=max(1, w // 500), border_value=1)
         # los colores salen solo de píxeles seguros (lejos del borde contra el cielo): así no queda un halo claro
         sure = ndi.binary_erosion(far, iterations=max(2, w // 180))
@@ -368,7 +378,8 @@ def analyze_layers(rgb: np.ndarray, *, texture: np.ndarray | None = None, check=
         col = np.where(sure[..., None], rgb, ndi.gaussian_filter(rgb[idx[0], idx[1]], (1.0, 1.0, 0)))
         layers.append(Layer("lejos", "far", _pad(np.ascontiguousarray(col, np.float32), mx, 0, 0), _pad(a.astype(np.float32), mx, 0, 0), (-mx, 0), 0.04))
     top = int(max(0, math.floor(horizon) - 1))
-    ground_rgb = inpaint(rgb, ndi.binary_dilation(~ground & (np.arange(h)[:, None] >= top), iterations=grow) & (np.arange(h)[:, None] >= top))[top:]
+    hole = (~ground | hidden) & (np.arange(h)[:, None] >= top)
+    ground_rgb = inpaint(rgb, ndi.binary_dilation(hole, iterations=grow) & (np.arange(h)[:, None] >= top))[top:]
     wide = _pad(ground_rgb.astype(np.float32), mx, 0, 0)
     wide = np.concatenate([wide, _ground_ahead(wide, pb, horizon - top, (w - 1) / 2 + mx)], axis=0)
     ga = np.ones(wide.shape[:2], np.float32)
@@ -380,12 +391,33 @@ def analyze_layers(rgb: np.ndarray, *, texture: np.ndarray | None = None, check=
         y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
         col = rgb[y0:y1, x0:x1]
         solid = comp[y0:y1, x0:x1]
+        behind = solid & hidden[y0:y1, x0:x1]
+        if behind.any() and (solid & ~behind).any():              # la parte escondida toma colores de lo que se ve de la misma cosa
+            col = np.where(behind[..., None], inpaint(col, ~(solid & ~behind)), col)
         if (~solid).any() and solid.any():                        # el borde no arrastra color del fondo
             _d, idx = ndi.distance_transform_edt(~ndi.binary_erosion(solid) if ndi.binary_erosion(solid).any() else ~solid, return_indices=True)
             col = np.where(ndi.binary_erosion(solid)[..., None], col, col[idx[0], idx[1]])
         layers.append(Layer(f"cosa {i + 1}", "object", np.ascontiguousarray(col, np.float32), soft[y0:y1, x0:x1].astype(np.float32),
                             (int(x0), int(y0)), q))
     return {"layers": layers, "sky": sky, "ground": ground, "horizon": float(horizon), "far": far, "objects": taken, "size": (w, h)}
+
+
+def _between(mask: np.ndarray) -> np.ndarray:
+    """Píxeles con parte de `mask` a ambos lados (en la fila) o arriba y abajo (en la columna)."""
+    row = np.maximum.accumulate(mask, axis=1) & np.maximum.accumulate(mask[:, ::-1], axis=1)[:, ::-1]
+    col = np.maximum.accumulate(mask, axis=0) & np.maximum.accumulate(mask[::-1], axis=0)[::-1]
+    return row | col
+
+
+def without_character(rgb: np.ndarray, unknown: np.ndarray, *, check=None) -> np.ndarray:
+    """La imagen sin el personaje: lo que tapaba se completa plano por plano (cielo con cielo, suelo con suelo, cada cosa con lo suyo)."""
+    rough = np.clip(inpaint(rgb, unknown), 0, 1).astype(np.float32)          # solo para leer las formas
+    scene = analyze_layers(rough, unknown=unknown, check=check)
+    if check:
+        check()
+    filled = render(scene, Camera(zoom=1.0), resample=Image.BICUBIC)[0]
+    soft = np.clip(ndi.gaussian_filter(unknown.astype(np.float32), 1.2) * 1.6, 0, 1)[..., None]
+    return np.clip(rough * (1 - soft) + filled * soft, 0, 1).astype(np.float32)
 
 
 # ================================================================================================ cámara 3D
@@ -893,7 +925,7 @@ def load_images(lib: Library, cid: str, seqs: list, side: int, *, remove_charact
                 a = lib.analysis(cid, seq, side, check=check)
                 m = ndi.binary_dilation(a.mask > 0.35, iterations=max(2, side // 250))
                 if 0.01 < m.mean() < 0.6:
-                    rgb, removed = np.clip(inpaint(rgb, m), 0, 1).astype(np.float32), True
+                    rgb, removed = without_character(rgb, m, check=check), True
             except CharacterError:
                 pass
         out[seq] = {"rgb": rgb, "removed": removed}
