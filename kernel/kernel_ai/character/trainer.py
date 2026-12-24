@@ -159,12 +159,13 @@ class Body2D:
         return materials.textures(self.puppet, materials=self.order.get("materials"), states=self.order.get("states"), face=self.face,
                                   expr=expr)
 
-    def box(self):
-        return animate._margins(self.puppet)[0]
+    def box(self, pose_list=()):
+        """El lienzo para esas poses (siempre con lugar para brazos en alto y saltos)."""
+        return animate.fit_box(self.puppet, pose_list)
 
     def layer(self, pose_deg: dict, expr: str):
         """Solo el personaje (RGBA sin fondo ni sombra) y sus puntos, para ponerlo en otra escena."""
-        x0, y0, x1, y1 = self.box()
+        x0, y0, x1, y1 = self.box([pose_deg])
         pose = poses.to_puppet_pose(self.puppet, pose_deg)
         img = puppet_mod.render(self.puppet, pose, size=(x1 - x0, y1 - y0), offset=(-x0, -y0), textures=self.textures(expr))
         T = puppet_mod.transforms(self.puppet, pose)
@@ -173,7 +174,7 @@ class Body2D:
 
     def render(self, pose_deg: dict, expr: str, background):
         """-> (PIL RGB compuesta con sombra, máscara float del personaje, puntos en coordenadas de la salida)."""
-        box = self.box()
+        box = self.box([pose_deg])
         x0, y0, x1, y1 = box
         tex = self.textures(expr)
         pose = poses.to_puppet_pose(self.puppet, pose_deg)
@@ -191,7 +192,7 @@ class Body2D:
     def skeleton(self, pose_deg: dict) -> Image.Image:
         pose = poses.to_puppet_pose(self.puppet, pose_deg)
         T = puppet_mod.transforms(self.puppet, pose)
-        x0, y0, x1, y1 = self.box()
+        x0, y0, x1, y1 = self.box([pose_deg])
         J = {k: (v[0] - x0, v[1] - y0) for k, v in puppet_mod.joints_posed(self.puppet, T).items()}
         base = np.ones((y1 - y0, x1 - x0, 3), np.float32) * 0.96
         return skeleton_image(base, J, dim=1.0)
@@ -413,7 +414,7 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
     pose_name, pose_deg = pick_demo_pose(main_pose, order, turn)
     expr = pick_expression(order, pose_deg)
     pose_deg = dict(pose_deg, expr=expr)
-    box = body.box()
+    box = body.box([pose_deg])
     size = (box[2] - box[0], box[3] - box[1])
     stage_bg = backdrop(main.rgb, main.mask, size)
     render, render_mask, render_joints = body.render(pose_deg, expr, stage_bg)

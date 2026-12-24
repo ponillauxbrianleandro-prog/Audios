@@ -61,8 +61,8 @@ class Body3D:
             self._cache[expr] = dataclasses.replace(self.model, parts=parts)
         return self._cache[expr]
 
-    def box(self):
-        return animate._margins(self.puppet)[0]
+    def box(self, pose_list=()):
+        return animate.fit_box(self.puppet, pose_list)
 
     # ------------------------------------------------------------------------------------------ imágenes
     def front_view(self) -> tuple[np.ndarray, np.ndarray]:
@@ -76,7 +76,7 @@ class Body3D:
     def layer(self, pose_deg: dict, expr: str, *, yaw: float | None = None):
         """Solo el personaje (RGBA sin fondo ni sombra) y sus puntos, para ponerlo en otra escena."""
         yaw = DEMO_YAW if yaw is None else yaw
-        x0, y0, x1, y1 = self.box()
+        x0, y0, x1, y1 = self.box([pose_deg])
         model = self._model(expr)
         T = mesh3d.matrices(model, pose_deg)
         rgb, alpha = mesh3d.render(model, T, size=(x1 - x0, y1 - y0), offset=(-x0, -y0), yaw=yaw, mode=self.mode)
@@ -88,10 +88,11 @@ class Body3D:
         return img, {n: (float(p[0] - x0), float(p[1] - y0)) for n, p in zip(names, pts)}
 
     def render(self, pose_deg: dict, expr: str, background, *, yaw: float | None = None, sway: float = 0.0, pitch: float = 0.0,
-               zoom: float = 1.0):
-        """-> (PIL RGB con sombra, máscara float del personaje, puntos en coordenadas de la salida)."""
+               zoom: float = 1.0, box=None):
+        """-> (PIL RGB con sombra, máscara float del personaje, puntos en coordenadas de la salida). `box`: el lienzo (para que todos
+        los cuadros de una animación midan lo mismo)."""
         yaw = DEMO_YAW if yaw is None else yaw
-        x0, y0, x1, y1 = self.box()
+        x0, y0, x1, y1 = box or self.box([pose_deg])
         W, H = max(1, round((x1 - x0) * zoom)), max(1, round((y1 - y0) * zoom))
         model = self._model(expr)
         T = mesh3d.matrices(model, pose_deg)
@@ -121,7 +122,9 @@ class Body3D:
 
     def animation(self, action: str, background, *, frames: int = 24, check=None, progress=None, max_side: int = 640) -> list:
         sway = animate.sway_series(self.puppet, action, frames) if any(p.soft for p in self.puppet.parts) else [0.0] * frames
-        x0, y0, x1, y1 = self.box()
+        loop = [poses.action_pose(action, i / frames) for i in range(frames)]
+        box = self.box(loop)
+        x0, y0, x1, y1 = box
         scale = min(1.0, max_side / max(x1 - x0, y1 - y0))
         out = []
         for i in range(frames):
@@ -129,7 +132,7 @@ class Body3D:
                 check()
             expr = "cerrados" if action == "natural" and i in (frames // 2, frames // 2 + 1) else "neutral"
             yaw = SWING * math.sin(2 * math.pi * i / frames)
-            im, _a, _j = self.render(poses.action_pose(action, i / frames), expr, background, yaw=yaw, sway=sway[i], zoom=scale)
+            im, _a, _j = self.render(loop[i], expr, background, yaw=yaw, sway=sway[i], zoom=scale, box=box)
             out.append(im)
             if progress:
                 progress((i + 1) / frames)
@@ -137,18 +140,19 @@ class Body3D:
 
     def turntable(self, *, frames: int = 24, check=None, max_side: int = 480) -> list:
         pose = dict(poses.pose_from_joints(self.analysis.joints), expr="neutral")
-        x0, y0, x1, y1 = self.box()
+        box = self.box([pose])
+        x0, y0, x1, y1 = box
         scale = min(1.0, max_side / max(x1 - x0, y1 - y0))
         out = []
         for i in range(frames):
             if check:
                 check()
-            im, _a, _j = self.render(pose, "neutral", None, yaw=360.0 * i / frames, zoom=scale)
+            im, _a, _j = self.render(pose, "neutral", None, yaw=360.0 * i / frames, zoom=scale, box=box)
             out.append(im)
         return out
 
     def skeleton(self, pose_deg: dict) -> Image.Image:
-        x0, y0, x1, y1 = self.box()
+        x0, y0, x1, y1 = self.box([pose_deg])
         model = self.model
         T = mesh3d.matrices(model, pose_deg)
         V = mesh3d.view_matrix(DEMO_YAW)

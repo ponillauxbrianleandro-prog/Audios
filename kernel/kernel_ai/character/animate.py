@@ -29,6 +29,26 @@ def _margins(puppet):
     return (int(x0), int(y0), int(x1), int(y1)), (W, H)
 
 
+def fit_box(puppet, pose_list):
+    """El recorte de siempre, agrandado si en alguna de las poses una pieza se sale (un brazo en alto, un salto largo)."""
+    (x0, y0, x1, y1), _size = _margins(puppet)
+    pad = body_height(puppet.joints) * 0.03
+    boxes = []
+    for part in puppet.parts:
+        bb = part.image.getchannel("A").getbbox()
+        if bb:
+            left, right = part.origin[0] + bb[0], part.origin[0] + bb[2]
+            top, bottom = part.origin[1] + bb[1], part.origin[1] + bb[3]
+            boxes.append((part.name, np.array([[left, right, right, left], [top, top, bottom, bottom], [1, 1, 1, 1]], np.float64)))
+    for pose_deg in pose_list:
+        T = puppet_mod.transforms(puppet, poses.to_puppet_pose(puppet, pose_deg))
+        for name, corners in boxes:
+            p = (T.get(name, T["torso"]) @ corners)[:2]
+            x0, x1 = min(x0, p[0].min() - pad), max(x1, p[0].max() + pad)
+            y0, y1 = min(y0, p[1].min() - pad), max(y1, p[1].max() + pad)
+    return (int(math.floor(x0)), int(math.floor(y0)), int(math.ceil(x1)), int(math.ceil(y1)))
+
+
 def _shadow(size, cx, ground, width, height_off, body):
     layer = Image.new("RGBA", size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
@@ -88,7 +108,8 @@ def sway_series(puppet, action: str, n: int) -> list:
 def render_action(puppet, action: str, *, frames: int = 24, textures=None, background=None, max_side: int = 640, check=None,
                   progress=None, blink: dict | None = None) -> list:
     """Cuadros PIL RGB del bucle. `blink`: texturas con los ojos cerrados para parpadear."""
-    box, _ = _margins(puppet)
+    loop = [poses.action_pose(action, i / frames) for i in range(frames)]
+    box = fit_box(puppet, loop)
     bw, bh = box[2] - box[0], box[3] - box[1]
     scale = min(1.0, max_side / max(bw, bh))
     sway = sway_series(puppet, action, frames) if any(p.soft for p in puppet.parts) else [0.0] * frames
@@ -103,7 +124,7 @@ def render_action(puppet, action: str, *, frames: int = 24, textures=None, backg
         if blink and action in ("natural", "pensar", "triste", "cruzar", "jarra") and i % frames in (frames // 2, frames // 2 + 1):
             tex = dict(textures or {})
             tex.update(blink)
-        out.append(frame(puppet, poses.action_pose(action, i / frames), box=box, textures=tex, background=bg, sway=sway[i], scale=scale))
+        out.append(frame(puppet, loop[i], box=box, textures=tex, background=bg, sway=sway[i], scale=scale))
         if progress:
             progress((i + 1) / frames)
     return out

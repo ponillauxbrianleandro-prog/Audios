@@ -398,8 +398,33 @@ def _chin_below(comp: np.ndarray, sx: int, sy: int, H: float) -> float | None:
     return float(chin) if chin - sy < 0.3 * H else None
 
 
+def _level_torso(joints: dict, source: dict, geo: dict, H: float, near: np.ndarray) -> None:
+    """Hombros y caderas quedan casi a la misma altura. Un hombro que se fue lejos (pelo largo, capas, un arma que la red toma por
+    hombro) se reemplaza por el otro reflejado respecto del cuello. Si las caderas y la pelvis no coinciden, ni la red ni la forma
+    aciertan solas: se usa la altura intermedia."""
+    cx = joints["neck"][0]
+    left, right = joints["shoulder_L"], joints["shoulder_R"]
+    if abs(left[1] - right[1]) > 0.07 * H:
+        # el equivocado es el que está más lejos de lo que marca la forma
+        off = {s: abs(joints[f"shoulder_{s}"][1] - geo[f"shoulder_{s}"][1]) for s in "LR"}
+        bad, good = ("L", "R") if off["L"] > off["R"] else ("R", "L")
+        g = joints[f"shoulder_{good}"]
+        x, y = 2 * cx - g[0], g[1]
+        xi, yi = int(np.clip(x, 0, near.shape[1] - 1)), int(np.clip(y, 0, near.shape[0] - 1))
+        if not near[yi, xi]:
+            x = geo[f"shoulder_{bad}"][0]
+        joints[f"shoulder_{bad}"] = [round(float(x), 2), round(float(y), 2)]
+        source[f"shoulder_{bad}"] = "reflejo"
+    ys = [joints["hip_L"][1], joints["hip_R"][1], joints["pelvis"][1]]
+    if max(ys) - min(ys) > 0.08 * H:
+        y = round(float((ys[0] + ys[1]) / 4 + ys[2] / 2), 2)
+        for k in ("pelvis", "hip_L", "hip_R"):
+            joints[k] = [joints[k][0], y]
+            source[k] = "ambos"
+
+
 def detect(rgb: np.ndarray, mask: np.ndarray, *, check=None) -> dict:
-    """-> {"joints": {nombre: [x, y]}, "source": {nombre: "forma"|"red"|"ambos"}, "face": {...}, "confidence": 0..1, "net": 0..1|None}."""
+    """-> {"joints": {nombre: [x, y]}, "source": {nombre: "forma"|"red"|"ambos"|"reflejo"}, "face": {...}, "confidence": 0..1, "net": 0..1|None}."""
     mv = _movenet_points(rgb, mask, check)
     nose = mv.get("nose")
     info: dict = {}
@@ -428,6 +453,7 @@ def detect(rgb: np.ndarray, mask: np.ndarray, *, check=None) -> dict:
             agree.append(max(0.0, 1 - d / 0.15))
         joints[name] = [round(float(p[0]), 2), round(float(p[1]), 2)]
         source[name] = src
+    _level_torso(joints, source, geo, H, near)
     face = {}
     for k in ("eye_L", "eye_R", "nose"):
         if k in mv and mv[k][2] >= 0.3:

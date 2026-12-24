@@ -213,6 +213,31 @@ def _fine_correction(cv: "RecordingCanvas", target: np.ndarray, region: np.ndarr
     return done
 
 
+def _clean_background(cv: "RecordingCanvas", target: np.ndarray, fg: np.ndarray, side: int, thr: float = 1.5) -> None:
+    """Limpia el fondo liso: donde quedó una mancha tenue (ΔE > thr) va una pasada del color exacto, sin tocar al personaje."""
+    h, w = target.shape[:2]
+    cell = max(6, int(side * 0.018))
+    lum = color.rgb_to_oklab(target)[..., 0]
+    var = ndi.uniform_filter(lum * lum, 9) - ndi.uniform_filter(lum, 9) ** 2
+    zone = ~ndi.binary_dilation(fg, iterations=max(2, int(side * 0.006))) & (var < 0.012 ** 2)
+    diff = 100 * np.linalg.norm(color.rgb_to_oklab(np.clip(cv.img, 0, 1)) - color.rgb_to_oklab(target), axis=-1)
+    dirty = zone & (diff > thr)
+    if not dirty.any():
+        return
+    keep = cv.clip
+    cv.clip = ndi.gaussian_filter(zone.astype(np.float32), 0.8) * zone
+    for y0 in range(0, h, cell):
+        for x0 in range(0, w, cell):
+            if not dirty[y0:y0 + cell, x0:x0 + cell].any():
+                continue
+            here = target[y0:y0 + cell, x0:x0 + cell][zone[y0:y0 + cell, x0:x0 + cell]]
+            col = tuple(float(v) for v in np.median(here, axis=0))
+            y = y0 + cell / 2
+            cv.paint(B.Stroke(pts=[(x0 - cell * 0.2, y), (x0 + cell * 1.2, y)], w0=cell * 1.6, w1=cell * 1.6, color=col, alpha=1.0,
+                              brush="round_hard", seed=y0 * 7 + x0))
+    cv.clip = keep
+
+
 def reconstruct(target: np.ndarray, mask: np.ndarray | None = None, *, joints: dict | None = None, quality: str = "normal",
                 budget: float | None = None, seed: int = 0, progress=None, check=None, frames: int = 72, layer: dict | None = None) -> Reconstruction:
     """target float32 HxWx3; mask: silueta del protagonista (si falta, se pinta todo como una sola zona).
@@ -325,6 +350,9 @@ def reconstruct(target: np.ndarray, mask: np.ndarray | None = None, *, joints: d
         if painted == 0 or (sim["delta_e"] <= q["target"] and sim["pct_close"] >= 99.0) or time.time() > deadline:
             break
     cv.clip = None
+    if has_bg:
+        _clean_background(cv, target, fg, side)
+        sim = similarity(cv.img, target, region)
     add_step("Corrección fina", f"Se compara con la referencia y se retoca punto por punto hasta {sim['pct_close']:.1f} % de píxeles casi idénticos.", n0)
     cv.snap()
     sim = similarity(cv.img, target, region)

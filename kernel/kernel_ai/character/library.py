@@ -25,13 +25,14 @@ from PIL import Image
 from ..core import jsonio, paths
 from ..core.errors import UserError
 from ..dataset.store import Store
+from ..vision.imageio import ImageError
 from . import cutout as cutout_mod
 from . import face as face_mod
 from . import puppet as puppet_mod
 from . import rig
 
 SCHEMA_VERSION = 1
-ANALYSIS_VERSION = 2                     # subir al cambiar recorte, esqueleto o títere: el análisis guardado se rehace solo
+ANALYSIS_VERSION = 4                     # subir al cambiar recorte, esqueleto o títere: el análisis guardado se rehace solo
 KINDS = ("auto", "character", "environment")
 TYPES = ("auto", "2d", "3d2d", "3d")
 VIEWS = ("auto", "front", "side", "back")
@@ -113,6 +114,12 @@ class Library:
         self.root.mkdir(parents=True, exist_ok=True)
         self._lock = threading.RLock()
         self._stores: dict[str, Store] = {}
+
+    def close(self):
+        with self._lock:
+            for store in self._stores.values():
+                store.close()
+            self._stores.clear()
 
     # ---------------------------------------------------------------- fichas
     def dir(self, cid: str) -> Path:
@@ -232,7 +239,10 @@ class Library:
         store = self.refs(cid)
         if len(store) >= MAX_REFS:
             raise CharacterError(f"este personaje ya tiene {MAX_REFS} imágenes")
-        item, new = store.add(src, origin=origin, license=license, note=str(filename or "")[:200])
+        try:
+            item, new = store.add(src, origin=origin, license=license, note=str(filename or "")[:200])
+        except ImageError as e:
+            raise CharacterError(str(e)) from None
         if new:
             with self._lock:
                 self._write(self.get(cid))

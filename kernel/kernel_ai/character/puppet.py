@@ -211,6 +211,17 @@ def _hips(lbl, m, lab, joints, radii, names, D, H, xx, yy):
         band = m & (yy >= y0) & (yy <= y1 + 2)
         legs = np.isin(lbl, thighs + [names.index("shin_L"), names.index("shin_R"), torso, -2])
         lbl = np.where(band & legs, torso, lbl)
+    # lo que asoma bajo la pelvis (o bajo el ruedo) con el color de las piernas es de las piernas: si no, al abrirlas quedan muñones
+    zone = (lbl == torso) & ((yy > rows[1]) if rows else (t > 1 - 0.15 * radii["torso"] / length))
+    legs_px = np.isin(lbl, thighs) & (t > 1 + 0.1 * radii["torso"] / length)
+    body_px = (lbl == torso) & (t > 0.45) & (t < 0.85)
+    if zone.any() and legs_px.sum() > 30 and body_px.sum() > 30:
+        weigh = np.array([0.35, 1.0, 1.0], np.float32)           # la sombra de una tela cambia la luz mucho más que el color
+        to_leg = 100 * np.linalg.norm((lab - np.median(lab[legs_px], axis=0)) * weigh, axis=-1)
+        to_body = 100 * np.linalg.norm((lab - np.median(lab[body_px], axis=0)) * weigh, axis=-1)
+        pants = zone & (to_leg < 14) & (to_leg < 0.6 * to_body)
+        nearest = np.where(D[thighs[0]] <= D[thighs[1]], thighs[0], thighs[1])
+        lbl = np.where(pants, nearest, lbl)
     return lbl
 
 
@@ -359,18 +370,24 @@ def build(rgb: np.ndarray, mask: np.ndarray, joints: dict, face: dict | None = N
             a, b = joints[BONES[n][0]], joints[BONES[n][1]]
             yy, xx = np.mgrid[0:m.shape[0], 0:m.shape[1]].astype(np.float32)
             capsule = _seg_dist(yy, xx, a, (a[0] + (b[0] - a[0]) * 0.55, a[1] + (b[1] - a[1]) * 0.55)) <= radii[n] * 0.95
-            hidden = capsule & (lbl == torso_i)
+            # puente corto desde la cadera aunque en tu pose haya fondo: al abrir las piernas no queda un hueco bajo el torso
+            bridge = _seg_dist(yy, xx, a, (a[0] + (b[0] - a[0]) * 0.35, a[1] + (b[1] - a[1]) * 0.35)) <= radii[n] * 0.8
+            joint = _disk(m.shape, a, radii[n] * 1.05) & m
+            seam = ndi.binary_dilation(px, iterations=2)           # el borde que comparte con el torso, también con su color
+            hidden = ((capsule | joint | seam) & (lbl == torso_i)) | (bridge & ~m)
             if hidden.any():
                 tex_rgb = _fill_from(px, tex_rgb, hidden)
                 extra = hidden
         px = px | extra
         # solape en la articulación de origen: al rotar no queda un hueco
-        if n in BONES and n != "torso":
+        if n in BONES and n != "torso" and not n.startswith("thigh"):     # el muslo ya lo tiene, con su propio color
             origin = joints[BONES[n][0]]
             # en la cabeza el solape es solo del ancho del cuello (no se lleva el pecho)
             reach = radii[n] * (1.15 if "arm" in n else 0.4 if n == "head" else 1.05)
             px = px | (_disk(m.shape, origin, reach) & m)
         grown = ndi.binary_dilation(px, iterations=2) & (m | extra | ndi.binary_dilation(px & (soft > 0.05), iterations=1))
+        if n == "torso":                                  # el torso va encima de los muslos: no se lleva su borde (ellos solapan por debajo)
+            grown &= ~np.isin(lbl, [names.index("thigh_L"), names.index("thigh_R")]) | extra
         alpha = np.where(grown, np.maximum(soft, extra.astype(np.float32)), 0.0)
         alpha = alpha * np.clip(ndi.gaussian_filter(grown.astype(np.float32), 0.6) * 1.6, 0, 1)
         textures[n] = (tex_rgb, alpha)

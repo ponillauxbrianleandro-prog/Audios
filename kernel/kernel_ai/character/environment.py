@@ -835,7 +835,7 @@ def export_scene(scene: dict, layers: list, path: Path) -> dict:
         nodes.append({"name": layer.name, "mesh": len(meshes) - 1})
     while len(bn.data) % 4:
         bn.data.append(0)
-    doc = {"asset": {"version": "2.0", "generator": "Kernel", "extras": {"kind": "scene", "pivot": [0, 0, -2.6 * UNITS]}},
+    doc = {"asset": {"version": "2.0", "generator": "Kernel", "extras": {"kind": "scene", "pivot": [0, 0, -2.6 * UNITS], "focal": FOCAL, "aspect": w / h}},
            "scene": 0, "scenes": [{"nodes": list(range(len(nodes)))}], "nodes": nodes, "meshes": meshes, "materials": materials,
            "textures": textures, "images": images, "samplers": [{"magFilter": 9729, "minFilter": 9729, "wrapS": 33071, "wrapT": 33071}],
            "accessors": bn.accessors, "bufferViews": bn.views, "buffers": [{"byteLength": len(bn.data)}], "extensionsUsed": ["KHR_materials_unlit"]}
