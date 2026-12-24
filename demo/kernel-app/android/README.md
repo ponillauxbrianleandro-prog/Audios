@@ -3,6 +3,8 @@
 Todo esto salió de **una corrida de GitHub Actions** ([51490629713](https://github.com/ponillauxbrianleandro-prog/Audios/actions/runs/51490629713), commit `f7eb54a`, todos los trabajos en verde): el APK `kernel-android.apk` instalado en un **emulador de Android 14 (API 34, x86_64, WebView 113)** y usado de verdad.
 **No es un teléfono real** (ver «Lo que esto NO prueba»).
 
+> **Qué APK es:** el de esta corrida (`f7eb54a`) es el que se mandó por el chat (SHA-256 `3c1c8a058655685a46da9eefaef5491a5a947a6c9c8e99cabe714a0888a23412`). `kernel-latest` se renovó después con un build posterior (`731110c`, SHA-256 `b6b72076bd36afecb89e351bec5a8462f1b37f0d2b4c563d3d1398c90cae9cc9`) que agrega solo un arreglo de la cola de trabajos (`kernel_ai/server/jobs.py`: un trabajo dado por muerto ya no pisa su aviso) y textos de documentación. Ese build repitió todo en el emulador (corrida [51496934990](https://github.com/ponillauxbrianleandro-prog/Audios/actions/runs/51496934990)): **10/10** pruebas de la app, **33/33** por la API (92 s), **12/12** pasos de la interfaz, revisión por dentro **42/42**, servidor listo a los 2,0 s y página cargada a los 4,2 s. Las capturas de esta carpeta son de la corrida de `f7eb54a`; no se rehicieron con la de `731110c`.
+
 | Archivo | Qué muestra |
 |---|---|
 | `01-produccion-en-la-app.jpg` | La pantalla de Producción **dentro de la app** (se ven la barra de estado y los botones de Android; la «K» de la barra de estado es el aviso del servicio en segundo plano). La saca la propia prueba instrumentada con `UiAutomation`. |
