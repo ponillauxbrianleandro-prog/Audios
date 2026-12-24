@@ -13,6 +13,10 @@ FWD=18765
 mkdir -p "$OUT/shots-instrumentadas" "$OUT/ui" "$OUT/api-png"
 FAIL=0
 say() { echo; echo "════ $* ════"; }
+anotar() {  # anotar TÍTULO ARCHIVO: en GitHub deja el final del archivo como anotación del trabajo (se lee por la API aunque los artefactos no se puedan bajar)
+  [ -n "${GITHUB_ACTIONS:-}" ] && [ -s "$2" ] || return 0
+  printf '::notice title=%s::%s\n' "$1" "$(tail -c 3500 "$2" | tr -d '\r' | sed 's/%/%25/g' | awk '{ printf "%s%%0A", $0 }')"
+}
 write_emu() {   # $1 = milisegundos hasta que el servidor de la app contestó, $2 = hasta que la interfaz cargó en el WebView (vacíos si no se midió)
   python3 - "$OUT/android-emulator.json" "$REL" "$API" "$ABI" "$PAGE" "${1:-}" "${2:-}" <<'PY'
 import json, sys
@@ -81,10 +85,12 @@ else
   say "prueba de humo por API (6 estilos, repintar, pintar, juegos de Godot y Roblox, exportar el estilo; la clave es obligatoria)"
   python3 "$KDIR/packaging/smoke_api.py" --url "http://127.0.0.1:$FWD" --token "$TOKEN" --json-out "$OUT/android-smoke-api.json" --out-dir "$OUT/api-png" 2>&1 | tee "$OUT/smoke-api.txt"
   [ "${PIPESTATUS[0]}" -eq 0 ] || FAIL=1
+  anotar "humo por API (final)" "$OUT/smoke-api.txt"
 
   say "la interfaz completa en Chromium (escritorio y celular) contra el servidor de la app"
   node "$KDIR/tests/ui/ui_smoke.mjs" "$OUT/ui" --url "http://127.0.0.1:$FWD" --token "$TOKEN" 2>&1 | tee "$OUT/ui-smoke.txt"
   [ "${PIPESTATUS[0]}" -eq 0 ] || FAIL=1
+  anotar "interfaz (final)" "$OUT/ui-smoke.txt"
   [ -f "$OUT/ui/ui-smoke.json" ] && cp "$OUT/ui/ui-smoke.json" "$OUT/android-ui-smoke.json"
 
   adb exec-out screencap -p > "$OUT/ui/emulador-2-despues-del-trabajo.png" 2>/dev/null || true

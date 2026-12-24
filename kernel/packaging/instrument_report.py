@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -91,6 +92,12 @@ def main() -> int:
     for n in r["omitted"]:
         print(f"OMITIDA  {n}")
     print(f"\n{r['ok']}/{r['total']} pruebas instrumentadas bien" + (f" · {len(r['omitted'])} omitidas" if r["omitted"] else "") + ("" if not why else " · MAL: " + " | ".join(why)))
+    if os.environ.get("GITHUB_ACTIONS"):                       # las anotaciones del trabajo se leen por la API aunque los artefactos no se puedan bajar
+        def esc(s: str) -> str:
+            return s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        for n, e in list(r["failed"].items())[:9]:
+            print(f"::error title=prueba {n}::{esc(e[:1500])}")
+        print(f"::notice title=pruebas instrumentadas::{esc(str(r['ok']) + '/' + str(r['total']) + ' bien; fallaron: ' + (', '.join(r['failed']) or 'ninguna'))}")
     if a.json_out:
         a.json_out.parent.mkdir(parents=True, exist_ok=True)
         a.json_out.write_text(json.dumps({"ok": r["ok"], "total": r["total"], "failed": list(r["failed"]), "omitted": r["omitted"], "problems": why}, ensure_ascii=False, indent=2), encoding="utf-8")
