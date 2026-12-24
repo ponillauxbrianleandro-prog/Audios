@@ -22,3 +22,5 @@ kernel/termux-out/
 # (de main) imágenes de documentación que se regeneran
 doc/img/
 extra/doc/img/
+# redes de visión de Kernel: las trae kernel/tools/fetch_models.py (con huella verificada), no van a git
+kernel/kernel_ai/models/

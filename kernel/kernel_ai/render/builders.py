@@ -81,6 +81,15 @@ def humanoid(p=None, palette=None, seed=0):
         E, Hd, ang = _limb(S, 0.27 * scale, 0.26 * scale, a1, a2)
         return S, E, Hd, ang
 
+    # articulaciones reales (coordenadas normalizadas; L/R = lado de la IMAGEN): sirven para medir el esqueleto automático del motor de personajes
+    joints = {"head_top": (cx, top), "neck": (cx, torso_top), "pelvis": (cx, hip_y)}
+    for sgn, side in ((-1, "L"), (1, "R")):
+        S, E, Hd, _ang = side_limbs(sgn, None)
+        H0 = (cx + sgn * tw * 0.26, hip_y - 0.01)
+        K, F, _a = _limb(H0, 0.28 * scale, 0.28 * scale, *pose["ll" if sgn < 0 else "lr"])
+        joints.update({f"shoulder_{side}": S, f"elbow_{side}": E, f"wrist_{side}": Hd, f"hip_{side}": H0, f"knee_{side}": K, f"ankle_{side}": F})
+    sc.meta["joints"] = {k: [round(float(x), 5), round(float(y), 5)] for k, (x, y) in joints.items()}
+
     # capa (detrás)
     if q["cape"]:
         sc.add("cape", {"type": "poly", "pts": [(cx - tw * 0.55, torso_top + 0.02), (cx + tw * 0.55, torso_top + 0.02),
