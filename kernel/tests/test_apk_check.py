@@ -14,7 +14,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "packaging" / "apk_check.py"
 TRIPLE = {"arm64-v8a": "aarch64-linux-android", "x86_64": "x86_64-linux-android"}
-COMUN = ["starlette/applications.py", "uvicorn/main.py", "kernel_ai/android.py", "kernel_ai/server/app.py", "kernel_ai/ui/index.html", "kernel_ai/ui/js/app.js", "kernel_ai/ui/js/lang/es.js",
+COMUN = ["starlette/applications.pyc", "uvicorn/main.pyc", "kernel_ai/android.py", "kernel_ai/server/app.py", "kernel_ai/ui/index.html", "kernel_ai/ui/js/app.js", "kernel_ai/ui/js/lang/es.js",
          "kernel_ai/game/templates/godot_game/scripts/game.gd", "kernel_ai/game/templates/roblox_collector/src/Main.luau", "kernel_ai/data/examples/pintura.jpg"]
 
 
@@ -92,7 +92,7 @@ def test_el_bytecode_de_python_3_10_que_arma_chaquopy_no_es_un_cache_ajeno(tmp_p
     (dict(sin_comun=("kernel_ai/game/templates/godot_game/scripts/game.gd",)), "las plantillas del juego de Godot"),
     (dict(sin_comun=("kernel_ai/game/templates/roblox_collector/src/Main.luau",)), "las plantillas del juego de Roblox"),
     (dict(sin_comun=("kernel_ai/data/examples/pintura.jpg",)), "las imágenes de ejemplo"),
-    (dict(sin_comun=("uvicorn/main.py",)), "trae uvicorn"),
+    (dict(sin_comun=("uvicorn/main.pyc",)), "trae uvicorn"),
     (dict(notices=False), "avisos de licencias"),
     (dict(pycache="313"), "no lleva bytecode de otra versión"),
     (dict(extra_abi="armeabi-v7a"), "no sobran ABIs"),
@@ -151,7 +151,7 @@ native-code: 'arm64-v8a' 'x86_64'
 
 APKSIGNER = """Verifies
 Verified using v1 scheme (JAR signing): false
-Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v2 scheme (APK Signature Scheme v2): false
 Verified using v3 scheme (APK Signature Scheme v3): true
 Verified using v3.1 scheme (APK Signature Scheme v3.1): false
 Verified using v4 scheme (APK Signature Scheme v4): false
@@ -176,9 +176,9 @@ def test_se_lee_lo_que_dice_aapt2():
 def test_se_lee_lo_que_dice_apksigner():
     m = _modulo()
     s = m.parse_signer(APKSIGNER)
-    assert s == {"verifies": True, "v2": True, "v3": True, "signers": 1, "cert_sha256": "d37036aed9af612ed59db75c1358e1049a8d80371f0314429d172fba545bfa70"}
-    sin = m.parse_signer(APKSIGNER.replace("Verifies\n", "DOES NOT VERIFY\n").replace("v2): true", "v2): false"))
-    assert not sin["verifies"] and not sin["v2"]
+    assert s == {"verifies": True, "v2": False, "v3": True, "signers": 1, "cert_sha256": "d37036aed9af612ed59db75c1358e1049a8d80371f0314429d172fba545bfa70"}
+    sin = m.parse_signer(APKSIGNER.replace("Verifies\n", "DOES NOT VERIFY\n").replace("v3): true", "v3): false"))
+    assert not sin["verifies"] and not sin["v3"]
 
 
 def test_la_huella_documentada_es_la_de_la_llave_del_repositorio(tmp_path):

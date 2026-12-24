@@ -11,7 +11,7 @@ Cada comprobación dice OK o MAL con la causa; sale con código 0 solo si TODAS 
     que el emulador no prueba (las bibliotecas arm64) se mira acá al menos por su presencia;
   · el código de Kernel y su interfaz web (index.html, JavaScript, plantillas de Godot y de Roblox, imágenes de ejemplo) y los avisos de licencias;
   · con --aapt2: paquete, versión mínima y de destino, ABIs, permisos (sin ninguno de más) y el filtro de «Compartir» (SEND / SEND_MULTIPLE con imágenes y texto);
-  · con --apksigner: firma v2 y v3 válidas, un solo firmante y, si se pasa --expect-cert-sha256, que sea ESE certificado (la llave pública del repositorio o la tuya).
+  · con --apksigner: firma válida con el esquema v3 (con minSdk 29 el sistema verifica v3; Gradle ya no agrega v2 ni v1), un solo firmante y, si se pasa --expect-cert-sha256, que sea ESE certificado (la llave pública del repositorio o la tuya).
 `--list` imprime lo que hay (los .imy abiertos) para ver rápido cómo quedó armado."""
 from __future__ import annotations
 
@@ -102,7 +102,7 @@ def check_zip(apk: Path, abis: list[str], min_mb: float, show_list: bool) -> Non
                                  ("SciPy spatial (casco convexo)", r"scipy/spatial/[^/]*qhull[^/]*\.so$"), ("Pillow", r"PIL/_imaging[^/]*\.so$")):
             hits = native_in(nested, a, patron)
             check(hits, f"[{a}] {etiqueta}: biblioteca nativa presente", f"no encontré /{patron}/ para {a}; nombres parecidos: {[n for n in todos if patron.split('/')[1].split('[')[0] in n][:6]}")
-    for etiqueta, patron in (("starlette", r"^starlette/applications\.py$"), ("uvicorn", r"^uvicorn/main\.py$"), ("Kernel (arranque de la app)", r"^kernel_ai/android\.py$"),
+    for etiqueta, patron in (("starlette", r"^starlette/applications\.pyc?$"), ("uvicorn", r"^uvicorn/main\.pyc?$"), ("Kernel (arranque de la app)", r"^kernel_ai/android\.py$"),
                              ("Kernel (servidor)", r"^kernel_ai/server/app\.py$"), ("la interfaz web (index.html)", r"^kernel_ai/ui/index\.html$"),
                              ("la interfaz web (JavaScript)", r"^kernel_ai/ui/js/app\.js$"), ("la interfaz web (idiomas)", r"^kernel_ai/ui/js/lang/es\.js$"),
                              ("las plantillas del juego de Godot", r"^kernel_ai/game/templates/godot_game/scripts/game\.gd$"), ("las plantillas del juego de Roblox", r"\.luau$"),
@@ -156,7 +156,8 @@ def check_signature(apk: Path, apksigner: str, expect: str | None) -> None:
     rc, out = run([apksigner, "verify", "--verbose", "--print-certs", str(apk)])
     s = parse_signer(out) if rc == 0 else {}
     check(rc == 0 and s.get("verifies"), "apksigner: la firma es válida", out[-300:])
-    check(s.get("v2") and s.get("v3"), "firmado con los esquemas v2 y v3 (los que Android 10+ exige y verifica)", f"v2={s.get('v2')} v3={s.get('v3')}")
+    # Con minSdk 29 el APK solo se instala en Android 10+, que verifica el esquema v3 (desde Android 9). Gradle (apksig) omite v1 y v2 cuando v3 los cubre: se mira lo que de verdad hay.
+    check(s.get("v3"), "firmado con el esquema v3 (el que verifica Android 9 o más nuevo; esta app pide Android 10)", f"v2={s.get('v2')} v3={s.get('v3')}")
     check(s.get("signers") == 1, "un solo firmante", f"{s.get('signers')}")
     if expect:
         check(s.get("cert_sha256") == expect.lower().replace(":", ""), "el certificado de la firma es el esperado (la llave del repositorio o la propia, no otra)", f"{s.get('cert_sha256')} ≠ {expect}")
