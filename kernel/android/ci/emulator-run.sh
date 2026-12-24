@@ -90,32 +90,25 @@ else
   adb exec-out screencap -p > "$OUT/ui/emulador-2-despues-del-trabajo.png" 2>/dev/null || true
   say "memoria de la app tras el trabajo"
   adb shell dumpsys meminfo "$PKG" 2>/dev/null | head -45 | tee "$OUT/meminfo.txt" | grep -E "TOTAL|Java Heap|Native Heap|App Summary" | head -6
-  say "lo que ocupa la app en el teléfono (código + datos, tras el trabajo)"
-  adb shell dumpsys diskstats 2>/dev/null | tr -d '\r' > "$OUT/diskstats.txt" || true
-  python3 - "$OUT/diskstats.txt" "$PKG" <<'PY' | tee "$OUT/disco.txt"
-import json, re, sys
-t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
-def arr(k):
-    m = re.search(k + r": (\[.*?\])", t)
-    try:
-        return json.loads(m.group(1)) if m else []
-    except ValueError:
-        return []
-names = arr("Package Names")
-if sys.argv[2] in names:
-    i = names.index(sys.argv[2])
-    for k in ("App Sizes", "App Data Sizes", "Cache Sizes"):
-        a = arr(k)
-        if i < len(a):
-            print(f"{k}: {a[i] / 1048576:.1f} MiB")
-else:
-    print("diskstats no lista la app (no se pudo medir)")
-PY
   adb forward --remove tcp:$FWD 2>/dev/null || true
 fi
 adb logcat -d -v time 2>&1 | tail -n 30000 > "$OUT/logcat-anfitrion.txt"
 adb shell am force-stop "$PKG"
 kill "$HOST_PID" 2>/dev/null || true
+
+say "lo que ocupa la app en el teléfono (mejor esfuerzo: la carpeta de datos solo se lee con adb root, que la imagen del emulador permite)"
+{
+  adb shell pm path "$PKG" 2>/dev/null | tr -d '\r' | sed 's/^package://' | while read -r f; do
+    adb shell stat -c %s "$f" 2>/dev/null </dev/null | tr -d '\r' | awk -v f="$f" 'NF { printf "APK instalado: %.1f MiB (%s)\n", $1 / 1048576, f }'
+  done
+  if adb root >/dev/null 2>&1; then
+    adb wait-for-device; sleep 2
+    adb shell "du -sk /data/data/$PKG" 2>/dev/null | tr -d '\r' | awk '{ printf "datos de la app tras usarla, con lo que desempaqueta Chaquopy: %.0f MiB\n", $1 / 1024 }'
+    adb shell "du -sk /data/data/$PKG/files/chaquopy" 2>/dev/null | tr -d '\r' | awk '{ printf "  de eso, el Python y las bibliotecas desempaquetadas: %.0f MiB\n", $1 / 1024 }'
+  else
+    echo "adb root no está disponible: no se mide la carpeta de datos"
+  fi
+} 2>&1 | tee "$OUT/disco.txt" || true
 
 say "resumen del emulador"
 write_emu "${READY:-}" "${PAGEMS:-}"

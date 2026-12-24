@@ -176,6 +176,44 @@ def test_el_puerto_se_conserva_entre_aperturas_y_el_ocupado_se_cambia(tmp_path):
         assert android._wanted_port(home, 0) == 0
 
 
+def test_el_puerto_guardado_se_reusa_aunque_el_servidor_anterior_dejara_conexiones_cerradas(tmp_path):
+    """El caso real del teléfono, que mostró la prueba t99 en un emulador (el puerto cambiaba en cada cierre y la interfaz «olvidaba» su tema y su conjunto):
+    la interfaz mantiene conexiones abiertas; al cerrar el servidor quedan en TIME_WAIT y un bind() común falla aunque uvicorn SÍ pueda abrir ese puerto."""
+    srv = socket.socket()
+    srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)
+    puerto = srv.getsockname()[1]
+    cli = socket.create_connection(("127.0.0.1", puerto))
+    conn, _ = srv.accept()
+    conn.close()                                   # cierra primero el servidor: el TIME_WAIT queda de su lado, en el puerto del servidor
+    cli.close()
+    srv.close()
+    comun = socket.socket()
+    try:
+        try:
+            comun.bind(("127.0.0.1", puerto))
+            se_puede_con_bind_comun = True
+        except OSError:
+            se_puede_con_bind_comun = False
+    finally:
+        comun.close()
+    if se_puede_con_bind_comun:
+        pytest.skip("en este sistema un bind() común ya puede abrir un puerto en TIME_WAIT: la prueba no demostraría nada")
+    (tmp_path / android.PORT_FILE).write_text(f"{puerto}\n")
+    assert android._free(puerto), "el puerto de un servidor recién cerrado tiene que poder volver a usarse"
+    assert android._wanted_port(tmp_path, 0) == puerto
+    # control negativo: un puerto con un servidor ESCUCHANDO sigue contando como ocupado (SO_REUSEADDR no tiene que dejar pisarlo)
+    vivo = socket.socket()
+    vivo.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    vivo.bind(("127.0.0.1", 0))
+    vivo.listen(1)
+    try:
+        assert not android._free(vivo.getsockname()[1])
+    finally:
+        vivo.close()
+
+
 def test_el_puerto_real_queda_guardado(kernel_home):
     a = Arranque(kernel_home)
     st = a.esperar()

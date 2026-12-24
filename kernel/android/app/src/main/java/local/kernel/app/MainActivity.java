@@ -474,7 +474,10 @@ public class MainActivity extends Activity {
         String a = intent.getAction();
         if (Intent.ACTION_SEND.equals(a) || Intent.ACTION_SEND_MULTIPLE.equals(a)) {
             pendingShare = intent;                           // se entrega apenas el servidor esté listo
-            setIntent(new Intent(Intent.ACTION_MAIN));       // para que girar la pantalla o volver no lo repita
+            // Para que girar la pantalla o volver no lo repita: la pantalla queda con el mismo intent que tiene al abrirla desde el ícono (acción MAIN, categoría LAUNCHER,
+            // esta clase). Igual a ese, y no un MAIN pelado, porque las pruebas instrumentadas reconocen su pantalla por el intent (`filterEquals`) y, si cambia,
+            // dejan de ver cuándo se cierra («Activity never becomes requested state DESTROYED»).
+            setIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setClass(this, MainActivity.class));
         }
     }
 

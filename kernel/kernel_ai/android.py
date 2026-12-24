@@ -35,8 +35,12 @@ GRACEFUL_SECONDS = 3                  # un flujo de eventos abierto no puede dej
 
 
 def _free(port: int) -> bool:
+    """¿Se puede abrir este puerto ahora? Igual que uvicorn en POSIX: con SO_REUSEADDR. Sin eso, el puerto de un servidor que se acaba de cerrar parece ocupado
+    mientras quedan sus conexiones en TIME_WAIT (la interfaz las mantiene abiertas) y el puerto cambiaba en cada cierre: la prueba t99 en un emulador lo mostró."""
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
+        if os.name != "nt":          # en Windows SO_REUSEADDR deja abrir un puerto que YA está en uso: ahí no se usa (uvicorn tampoco)
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         s.bind(("127.0.0.1", port))
         return True
     except OSError:
