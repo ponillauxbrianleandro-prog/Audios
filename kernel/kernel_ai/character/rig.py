@@ -364,7 +364,7 @@ def _chin_below(comp: np.ndarray, sx: int, sy: int, H: float) -> float | None:
 
 
 def detect(rgb: np.ndarray, mask: np.ndarray, *, check=None) -> dict:
-    """-> {"joints": {nombre: [x, y]}, "source": {nombre: "forma"|"red"|"ambos"}, "face": {...}, "confidence": 0..1}."""
+    """-> {"joints": {nombre: [x, y]}, "source": {nombre: "forma"|"red"|"ambos"}, "face": {...}, "confidence": 0..1, "net": 0..1|None}."""
     mv = _movenet_points(rgb, mask, check)
     nose = mv.get("nose")
     info: dict = {}
@@ -395,7 +395,9 @@ def detect(rgb: np.ndarray, mask: np.ndarray, *, check=None) -> dict:
     for k in ("eye_L", "eye_R", "nose"):
         if k in mv and mv[k][2] >= 0.3:
             face[k] = [round(float(mv[k][0]), 2), round(float(mv[k][1]), 2)]
-    return {"joints": joints, "source": source, "face": face, "confidence": round(float(np.mean(agree)) if agree else 0.4, 3)}
+    scores = sorted((v[2] for v in mv.values()), reverse=True)[:8]
+    return {"joints": joints, "source": source, "face": face, "confidence": round(float(np.mean(agree)) if agree else 0.4, 3),
+            "net": round(float(np.mean(scores)), 3) if scores else None}         # cuánto «cuerpo» ve la red (None: sin red)
 
 
 def body_height(joints: dict) -> float:

@@ -162,6 +162,15 @@ class Body2D:
     def box(self):
         return animate._margins(self.puppet)[0]
 
+    def layer(self, pose_deg: dict, expr: str):
+        """Solo el personaje (RGBA sin fondo ni sombra) y sus puntos, para ponerlo en otra escena."""
+        x0, y0, x1, y1 = self.box()
+        pose = poses.to_puppet_pose(self.puppet, pose_deg)
+        img = puppet_mod.render(self.puppet, pose, size=(x1 - x0, y1 - y0), offset=(-x0, -y0), textures=self.textures(expr))
+        T = puppet_mod.transforms(self.puppet, pose)
+        J = {k: (v[0] - x0, v[1] - y0) for k, v in puppet_mod.joints_posed(self.puppet, T).items()}
+        return img, J
+
     def render(self, pose_deg: dict, expr: str, background):
         """-> (PIL RGB compuesta con sombra, máscara float del personaje, puntos en coordenadas de la salida)."""
         box = self.box()
@@ -186,6 +195,40 @@ class Body2D:
         J = {k: (v[0] - x0, v[1] - y0) for k, v in puppet_mod.joints_posed(self.puppet, T).items()}
         base = np.ones((y1 - y0, x1 - x0, 3), np.float32) * 0.96
         return skeleton_image(base, J, dim=1.0)
+
+
+def load_body(lib: Library, cid: str, order: dict, *, check=None):
+    """El cuerpo de un personaje ya entrenado (2D o 3D) para usarlo en otra escena. -> (cuerpo, análisis principal)."""
+    meta = lib.get(cid)
+    if meta.get("kind") == "environment":
+        raise CharacterError("eso es un escenario, no un personaje")
+    last = meta["runs"][-1] if meta.get("runs") else None
+    side = WORK_SIDE.get((last or {}).get("quality"), WORK_SIDE["normal"])
+    seqs = [it.seq for it in lib.refs(cid).items() if it.has_pixels]
+    analyses = {}
+    for seq in seqs:
+        if check:
+            check()
+        try:
+            analyses[seq] = lib.analysis(cid, seq, side, check=check)
+        except CharacterError:
+            pass
+    if not analyses:
+        raise CharacterError(f"«{meta['name']}» todavía no tiene una imagen con un protagonista claro")
+    main_seq = choose_main(analyses, meta.get("main"))
+    main = analyses[main_seq]
+    kind = (last or {}).get("type") or decide_type(meta, order, None)
+    if kind in ("3d", "3d2d"):
+        from . import body3d
+
+        art = None
+        if kind == "3d2d" and last:
+            f = lib.dir(cid) / "runs" / last["id"] / "recon.png"
+            if f.exists():
+                h, w = main.mask.shape
+                art = np.asarray(Image.open(f).convert("RGB").resize((w, h), Image.LANCZOS), np.float32) / 255.0
+        return body3d.Body3D(analyses, main_seq, order, realistic=(kind == "3d"), art=art, check=check), main
+    return Body2D(main, order), main
 
 
 # ---------------------------------------------------------------------------------------------- elecciones
@@ -249,12 +292,14 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
     meta = lib.get(cid)
     t0 = time.time()
     timings: dict = {}
+    both = order.get("kind") == "both" and meta.get("kind") != "environment"
+    share = 0.6 if both else 1.0                              # con «personaje y escenario», el personaje usa la primera parte de la barra
 
     def tick(frac, message):
         if check:
             check()
         if progress:
-            progress(frac, message)
+            progress(frac * share, message)
 
     def mark(name, since):
         timings[name] = round(time.time() - since, 1)
@@ -263,6 +308,12 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
     seqs = [it.seq for it in store.items() if it.has_pixels]
     if not seqs:
         raise CharacterError("agregá al menos una imagen antes de entrenar")
+    if meta.get("kind") == "auto" and order.get("kind") == "environment":
+        meta = lib.update(cid, kind="environment")
+    if meta.get("kind") == "environment":
+        from . import environment
+
+        return environment.train(lib, cid, s, progress=progress, check=check)
 
     # 1. mirar todas las imágenes (las ya vistas salen del análisis guardado)
     side = WORK_SIDE[quality]
@@ -275,17 +326,16 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
             analyses[seq] = lib.analysis(cid, seq, side, check=check)
         except CharacterError as e:
             errors[seq] = str(e)
-    if not analyses:
-        raise CharacterError("en ninguna imagen encontré un protagonista claro. " + next(iter(errors.values()), ""))
     mark("analisis", t)
-
-    kinds = [a.cut.get("kind") for a in analyses.values()]
+    kinds = [a.cut.get("kind") for a in analyses.values()] + ["environment"] * len(errors)
     if meta.get("kind") == "auto":
         meta = lib.update(cid, kind="environment" if kinds.count("environment") > len(kinds) / 2 else "character")
     if meta["kind"] == "environment":
         from . import environment
 
         return environment.train(lib, cid, s, progress=progress, check=check)
+    if not analyses:
+        raise CharacterError("en ninguna imagen encontré un protagonista claro. " + next(iter(errors.values()), ""))
 
     main_seq = choose_main(analyses, meta.get("main"))
     main = analyses[main_seq]
@@ -412,10 +462,28 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
                      "frames_count": len(frames), "fps": info["fps"], "steps": keys})
     mark("animacion", t)
 
-    # 6. guardar lo aprendido
-    tick(0.97, "Guardando lo aprendido…")
+    # 6. «personaje y escenario»: con la misma imagen, ahora el lugar (sin el personaje) y el personaje adentro
+    env_learned = None
+    if both:
+        from . import environment
+
+        t = time.time()
+        env_sections, env_learned, env_warnings = environment.build(
+            lib, cid, folder, s, turn=turn, check=check, remove_character=True, body=body, prefix="env_",
+            progress=(lambda f, m: progress(f, m)) if progress else None, span=(share, 0.985))
+        for sec in env_sections:
+            sec["title"] = "Escenario · " + sec["title"]
+        sections += env_sections
+        warnings += env_warnings
+        mark("escenario", t)
+
+    # 7. guardar lo aprendido
+    if progress:
+        progress(0.99, "Guardando lo aprendido…")
     learned = {"refs": sorted(analyses), "new_refs": new_refs, "poses": learned_poses, "views": views,
                "style": {k: style[k] for k in ("mode", "components", "summary", "title", "tags", "palette", "proportions")}}
+    if env_learned:
+        learned["environment"] = env_learned
     jsonio.write_json(folder / "style_capsule.json", style["capsule"])
     run = {"schema": 1, "id": rid, "character": cid, "name": meta["name"], "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "type": body.kind, "quality": quality, "main": main_seq, "refs": sorted(analyses), "new_refs": new_refs,
@@ -430,7 +498,8 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
         del m["runs"][:-30]
 
     lib.modify(cid, apply)
-    tick(1.0, "Listo")
+    if progress:
+        progress(1.0, "Listo")
     return run
 
 

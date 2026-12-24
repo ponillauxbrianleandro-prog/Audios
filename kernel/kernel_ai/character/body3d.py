@@ -73,6 +73,20 @@ class Body3D:
         h, w = a.mask.shape
         return mesh3d.render(model, T, size=(w, h), mode=self.mode, yaw=0.0)
 
+    def layer(self, pose_deg: dict, expr: str, *, yaw: float | None = None):
+        """Solo el personaje (RGBA sin fondo ni sombra) y sus puntos, para ponerlo en otra escena."""
+        yaw = DEMO_YAW if yaw is None else yaw
+        x0, y0, x1, y1 = self.box()
+        model = self._model(expr)
+        T = mesh3d.matrices(model, pose_deg)
+        rgb, alpha = mesh3d.render(model, T, size=(x1 - x0, y1 - y0), offset=(-x0, -y0), yaw=yaw, mode=self.mode)
+        img = Image.fromarray(_u8(np.dstack([rgb, alpha])), "RGBA")
+        posed = mesh3d.joints_posed(model, T)
+        names = list(posed)
+        ground_model = max(model.joints["ankle_L"][1], model.joints["ankle_R"][1])
+        pts = mesh3d.project(model, np.stack([posed[n] for n in names]), mesh3d.view_matrix(yaw, 0.0), ground_model)
+        return img, {n: (float(p[0] - x0), float(p[1] - y0)) for n, p in zip(names, pts)}
+
     def render(self, pose_deg: dict, expr: str, background, *, yaw: float | None = None, sway: float = 0.0, pitch: float = 0.0,
                zoom: float = 1.0):
         """-> (PIL RGB con sombra, máscara float del personaje, puntos en coordenadas de la salida)."""

@@ -90,6 +90,20 @@ def similarity(a: np.ndarray, b: np.ndarray, region: np.ndarray | None = None) -
     return {"delta_e": round(float(d.mean()), 3), "pct_close": round(float((d < 5.0).mean() * 100), 2), "ssim": round(float(ss.mean()), 4)}
 
 
+def _block_in(cv: "RecordingCanvas", target: np.ndarray, side: int):
+    """Cubre todo el lienzo con pasadas anchas y cortas, cada una del color promedio de lo que tapa."""
+    h, w = target.shape[:2]
+    cell = max(6, int(side * 0.035))
+    r = np.random.default_rng(9)
+    smooth = np.stack([ndi.uniform_filter(target[..., c], cell) for c in range(3)], -1)
+    for y in np.arange(cell * 0.4, h + cell * 0.5, cell * 0.7):
+        for x in np.arange(-cell * 0.3, w + cell * 0.5, cell * 1.15):
+            yy, xx = int(np.clip(y, 0, h - 1)), int(np.clip(x + cell * 0.6, 0, w - 1))
+            tilt = float(r.normal(0, cell * 0.08))
+            cv.paint(B.Stroke(pts=[(float(x) - cell * 0.2, float(y) - tilt), (float(x) + cell * 1.45, float(y) + tilt)], w0=cell * 1.15,
+                              w1=cell * 1.15, color=tuple(float(v) for v in smooth[yy, xx]), alpha=1.0, brush="round_hard", seed=int(x + 7 * y)))
+
+
 def _sketch(cv: B.Canvas, joints: dict | None, mask: np.ndarray, side: int):
     """Líneas de construcción en lápiz celeste: eje, huesos, círculos en las articulaciones y silueta."""
     pencil = (0.45, 0.62, 0.85)
@@ -247,6 +261,12 @@ def reconstruct(target: np.ndarray, mask: np.ndarray | None = None, *, joints: d
             _fine_correction(cv, target, ~fg, max(1.2, side * 0.0022), 2.5, seed + 1, 40000, time.time() + budget * weights["fondo"])
         cv.clip = None
         add_step("Fondo", "Una aguada del color del fondo y encima sus detalles." if not bg_flat else "Fondo liso: pasadas anchas de un solo color.", n0)
+    elif mask is None and not layer:
+        n0 = cv.count
+        cv.stage = 1
+        tick("mancha inicial", 0.02)
+        _block_in(cv, target, side)
+        add_step("Mancha inicial", "Pasadas anchas con el color de cada zona, como se empieza un cuadro.", n0)
     done += weights["fondo"]
     if joints and not layer:
         n0 = cv.count

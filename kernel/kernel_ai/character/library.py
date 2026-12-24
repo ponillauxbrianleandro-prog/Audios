@@ -31,7 +31,7 @@ from . import puppet as puppet_mod
 from . import rig
 
 SCHEMA_VERSION = 1
-ANALYSIS_VERSION = 1                     # subir al cambiar recorte, esqueleto o títere: el análisis guardado se rehace solo
+ANALYSIS_VERSION = 2                     # subir al cambiar recorte, esqueleto o títere: el análisis guardado se rehace solo
 KINDS = ("auto", "character", "environment")
 TYPES = ("auto", "2d", "3d2d", "3d")
 VIEWS = ("auto", "front", "side", "back")
@@ -72,6 +72,23 @@ def guess_view(face_feats: dict, det_face: dict) -> str:
     if eyes or "nose" in det_face:
         return "side"
     return "back"
+
+
+def classify(cut, mask: np.ndarray, net: float | None) -> str:
+    """¿El protagonista es un personaje o el lugar? La red de cuerpo ve poco en un paisaje; si además el fondo es complejo o la «figura» llega
+    a los bordes, es un escenario. Una imagen recortada (con transparencia) siempre es un personaje."""
+    if cut.method == "transparencia":
+        return "character"
+    if net is None:                                             # sin la red: lo que diga el recorte
+        return cut.kind
+    m = mask > 0.5
+    ys, xs = np.nonzero(m)
+    h, w = m.shape
+    touches = int(ys.min() <= 1) + int(ys.max() >= h - 2) + int(xs.min() <= 1) + int(xs.max() >= w - 2)
+    area = float(m.mean())
+    if net < 0.35 and (cut.bg_uniformity < 0.75 or area > 0.45 or touches >= 2 or area < 0.03):
+        return "environment"
+    return cut.kind
 
 
 def _score(cut, mask, joints, view) -> float:
@@ -348,8 +365,8 @@ class Library:
         pup = puppet_mod.build(rgb, mask, joints, det["face"])
         feats = face_mod.detect(pup)
         view = o.get("view") if o.get("view") not in (None, "auto") else guess_view(feats, det["face"])
-        cut_info = {"method": cut.method, "confidence": round(float(cut.confidence), 3), "kind": cut.kind,
-                    "bg_uniformity": round(float(cut.bg_uniformity), 3), "warnings": list(cut.warnings)}
+        cut_info = {"method": cut.method, "confidence": round(float(cut.confidence), 3), "kind": classify(cut, mask, det.get("net")),
+                    "bg_uniformity": round(float(cut.bg_uniformity), 3), "net": det.get("net"), "warnings": list(cut.warnings)}
         score = _score(cut_info, mask, joints, view)
         folder.mkdir(parents=True, exist_ok=True)
         Image.fromarray((np.clip(mask, 0, 1) * 255 + 0.5).astype(np.uint8)).save(folder / "mask.png")
