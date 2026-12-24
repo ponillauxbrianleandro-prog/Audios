@@ -2,7 +2,7 @@ KERNEL PARA ANDROID — AVISOS DE LICENCIAS DE TERCEROS
 =====================================================
 
 La app de Kernel para Android lleva adentro, además del código de Kernel, estos componentes de terceros. Cada uno se usa bajo su propia licencia (el código y los pesos
-se licencian por separado: Kernel no trae modelos de IA generativa de imágenes ni pesos de terceros). Los textos completos de licencia están en el directorio
+se licencian por separado: Kernel no trae modelos de IA generativa de imágenes; los únicos pesos de terceros son dos redes de visión que no generan nada). Los textos completos de licencia están en el directorio
 `*.dist-info` de cada paquete de Python dentro de la app (cuando el paquete los trae) y en los sitios que se indican.
 
 Entorno de ejecución
@@ -30,6 +30,10 @@ Servidor local (Python puro)
   idna 3.22                                                BSD-3-Clause              https://github.com/kjd/idna
   exceptiongroup 1.3.2                                     MIT                       https://github.com/agronholm/exceptiongroup
   typing-extensions 4.16.0                                 PSF-2.0                   https://github.com/python/typing_extensions
+
+Redes de visión (pesos de terceros, convertidos a otro formato sin cambiarlos; texto de la licencia en kernel_ai/models/LICENSES.txt dentro de la app)
+  U²-Netp (Qin et al.): separa al personaje del fondo      Apache-2.0                https://github.com/xuebinqin/U-2-Net
+  MoveNet Lightning (Google): ayuda con el esqueleto       Apache-2.0                https://www.tensorflow.org/hub/tutorials/movenet
 
 Imágenes de ejemplo incluidas en la app («Probar con imágenes de ejemplo»)  — todas CC0 1.0 (dominio público)
   Robert S. Duncanson, «Vale of Kashmir»                   Cleveland Museum of Art, acceso abierto (2014.12)   https://clevelandart.org/art/2014.12

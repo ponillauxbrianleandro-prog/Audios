@@ -44,7 +44,7 @@ def test_sin_la_clave_no_arranca_y_dice_como_se_usa(app_android, tmp_path):
 def test_el_recorrido_completo_pasa_contra_el_servidor_de_la_app(app_android, tmp_path):
     a, st = app_android
     rc, out = correr(tmp_path / "capturas", "--url", f"http://127.0.0.1:{st['port']}", "--token", st["token"], timeout=1200)
-    assert rc == 0 and "12/12 pasos bien" in out, out
+    assert rc == 0 and "16/16 pasos bien" in out, out
     assert (tmp_path / "capturas" / "ui-smoke.json").is_file()
     import json
     import urllib.request

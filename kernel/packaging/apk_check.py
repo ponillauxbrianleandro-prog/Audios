@@ -106,7 +106,8 @@ def check_zip(apk: Path, abis: list[str], min_mb: float, show_list: bool) -> Non
                              ("Kernel (servidor)", r"^kernel_ai/server/app\.py$"), ("la interfaz web (index.html)", r"^kernel_ai/ui/index\.html$"),
                              ("la interfaz web (JavaScript)", r"^kernel_ai/ui/js/app\.js$"), ("la interfaz web (idiomas)", r"^kernel_ai/ui/js/lang/es\.js$"),
                              ("las plantillas del juego de Godot", r"^kernel_ai/game/templates/godot_game/scripts/game\.gd$"), ("las plantillas del juego de Roblox", r"\.luau$"),
-                             ("las imágenes de ejemplo (CC0)", r"^kernel_ai/data/examples/[^/]+\.(jpg|png)$")):
+                             ("las imágenes de ejemplo (CC0)", r"^kernel_ai/data/examples/[^/]+\.(jpg|png)$"),
+                             ("la red de recorte del personaje (U²-Netp)", r"^kernel_ai/models/u2netp\.npz$"), ("la red del esqueleto (MoveNet)", r"^kernel_ai/models/movenet_lightning\.npz$")):
         check(any(re.search(patron, n) for n in todos), f"trae {etiqueta}", f"no encontré /{patron}/ en ningún .imy")
     # Chaquopy puede compilar a bytecode de Python 3.10 (el de la app); lo que NO puede estar es bytecode de OTRA versión: sería un cache de la máquina que armó el APK
     ajenos = [n for n in todos if n.startswith("kernel_ai/") and re.search(r"\.cpython-\d+\.pyc$", n) and not n.endswith(".cpython-310.pyc")]

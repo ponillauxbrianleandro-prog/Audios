@@ -3,8 +3,9 @@
 //   node tests/ui/ui_smoke.mjs RUTA/AL/kernel(.exe) CARPETA_DE_CAPTURAS [--home CARPETA_DE_DATOS]
 // y contra un servidor que YA corre y exige la clave (la app de Android en el emulador de CI, por `adb forward`): no lo arranca ni lo cierra.
 //   node tests/ui/ui_smoke.mjs CARPETA_DE_CAPTURAS --url http://127.0.0.1:PUERTO --token CLAVE
-// Recorre lo que hace una persona la primera vez: abrir la app → «Probar con imágenes de ejemplo» → aprender un estilo de óleo y uno de pixel art → pintar un sujeto nuevo →
-// repintar una referencia con cada estilo → armar un juego de Roblox → mirar todo en pantalla de celular. Las imágenes son reales (CC0, de museos y de Kenney): nada sintético.
+// Recorre lo que hace una persona la primera vez: abrir la app en «Mis personajes» → crear un personaje, subirle una imagen y entrenarlo (con su Procedimiento) →
+// «Probar con imágenes de ejemplo» → aprender un estilo de óleo y uno de pixel art → pintar un sujeto nuevo → repintar una referencia con cada estilo → armar un juego de Roblox →
+// mirar todo en pantalla de celular. Las obras de ejemplo son reales (CC0, de museos y de Kenney); el personaje de prueba es original, hecho por Kernel (tests/fixtures).
 // Falla si un paso falla, si hay errores de consola, violaciones de la CSP o respuestas HTTP de error no previstas. Deja `ui-smoke.json` con cada paso y sus tiempos.
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
@@ -12,6 +13,7 @@ import fs from "node:fs";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const here = createRequire(import.meta.url);
 let pw;
@@ -20,6 +22,7 @@ try { pw = here("playwright"); } catch (e) {
   pw = createRequire(path.join(process.env.PLAYWRIGHT_DIR, "package.json"))("playwright");
 }
 const { chromium } = pw;
+const PERSONAJE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "personaje_original.png");
 
 const argv = process.argv.slice(2);
 const flags = {};
@@ -154,17 +157,54 @@ try {
   const desk = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, locale: "es-AR" });
   await watch(await desk.newPage(), "pc");
 
-  await step("la aplicación abre: marco, 4 secciones, sin imágenes todavía", async () => {
+  await step("la aplicación abre en «Mis personajes»: marco, 5 secciones", async () => {
     await page.goto(START);
     await page.waitForSelector("#shell:not([hidden])", { timeout: 30000 });
     ok(!page.url().includes("token="), `la clave tiene que salir de la barra de direcciones: ${page.url()}`);
-    ok((await page.locator("#nav a").count()) === 4, "tiene que haber 4 secciones");
-    ok((await page.locator("main h1").innerText()) === "Producción", "la primera sección es Producción");
-    ok(await page.locator("#examples-insert").isVisible(), "con el conjunto vacío se ofrece «Probar con imágenes de ejemplo»");
+    ok((await page.locator("#nav a").count()) === 5, "tiene que haber 5 secciones");
+    ok((await page.locator("main h1").innerText()) === "Mis personajes", "la primera sección es «Mis personajes»");
+    ok(await page.locator("#new-character").isVisible(), "tiene que ofrecer «Nuevo personaje»");
     await shot("01-inicio");
   });
 
+  await step("Mis personajes: crear uno y subirle una imagen, que queda numerada", async () => {
+    await page.click("#new-character");
+    await page.locator("dialog[open] input[type=text]").fill("Arel de prueba");
+    await page.locator("dialog[open]").getByRole("button", { name: "Crear" }).click();
+    await page.waitForSelector("#add-images", { timeout: 30000 });
+    await page.setInputFiles("#char-files", PERSONAJE);
+    await page.waitForFunction(() => document.querySelectorAll("ul.thumbs button.thumb").length === 1, null, { timeout: 120000 });
+    await loaded();
+    ok(JSON.stringify(await thumbNums()) === JSON.stringify(["1"]), `números ${await thumbNums()}`);
+  });
+
+  await step("Mis personajes: entrenar (rápida) rehace la imagen, la pone en otra pose y la anima", async () => {
+    await page.locator("#brief-train").fill("brazo izquierdo de metal, saltando");
+    await page.waitForFunction(() => /Entendí: /.test(document.querySelector("main").innerText), null, { timeout: 30000 });
+    await page.locator('input[name="train-quality"][value="rapida"]').check();
+    await page.click("#train-btn");
+    await page.waitForFunction(() => location.hash.includes("/runs/"), null, { timeout: 900000 });
+    await page.waitForSelector("section[data-section=anim]", { timeout: 120000 });
+    await page.waitForFunction(() => [...document.querySelectorAll("main img")].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 120000 });
+    const sim = await page.locator(".similarity").first().innerText();
+    ok(parseFloat(sim.replace(",", ".")) > 70, `parecido raro: ${sim}`);
+    console.log(`     ${sim}`);
+    await shot("01b-personaje-resultado");
+  });
+
+  await step("Mis personajes: «Procedimiento» trazo por trazo", async () => {
+    await page.locator("section[data-section=recon] button[data-proc]").click();
+    await page.waitForFunction(() => /Trazo \d/.test(document.querySelector("dialog[open]")?.innerText || ""), null, { timeout: 60000 });
+    const max = Number(await page.locator("dialog[open] input[type=range]").getAttribute("max"));
+    ok(max > 500, `muy pocos trazos: ${max}`);
+    await page.screenshot({ path: path.join(SHOTS, "01c-procedimiento.png") });
+    await page.keyboard.press("Escape");
+    await page.locator("dialog[open]").waitFor({ state: "detached" });
+  });
+
   await step("«Probar con imágenes de ejemplo»: entran las 4 (óleos y pixel art, CC0) numeradas", async () => {
+    await navTo("Producción");
+    await page.locator("#examples-insert").waitFor({ timeout: 30000 });
     await page.click("#examples-insert");
     await toast(/Se agregaron 4 imágenes de ejemplo/).waitFor({ timeout: 30000 });
     await loaded();
@@ -174,15 +214,15 @@ try {
     await shot("02-referencias-ejemplo");
   });
 
-  await step("Entrenamiento: aprender un estilo de óleo con las 3 pinturas", async () => {
-    await navTo("Entrenamiento");
-    await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Entrenamiento");
+  await step("Estilos: aprender un estilo de óleo con las 3 pinturas", async () => {
+    await navTo("Estilos");
+    await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Estilos");
     await learn([0, 1, 2], "Óleos de museo", "painterly");
     ok((await page.locator("ul.styles li h3", { hasText: "Óleos de museo" }).count()) === 1, "falta la tarjeta del estilo");
     await shot("03-estilo-oleo");
   });
 
-  await step("Entrenamiento: aprender un estilo de pixel art con la escena de Kenney", async () => {
+  await step("Estilos: aprender un estilo de pixel art con la escena de Kenney", async () => {
     await learn([3], "Pixel de mazmorra", "pixel");
     const card = page.locator("ul.styles li", { has: page.locator("h3", { hasText: "Pixel de mazmorra" }) });
     ok((await card.count()) === 1, "falta la tarjeta del estilo pixel");
@@ -243,9 +283,25 @@ try {
   // ── celular
   const mob = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "es-AR" });
   await watch(await mob.newPage(), "celular");
-  await step("celular: Producción con referencias, sin desborde horizontal", async () => {
+  await step("celular: la ficha y el resultado del personaje, sin desborde", async () => {
     await page.goto(START);
     await page.waitForSelector("#shell:not([hidden])", { timeout: 30000 });
+    await page.locator(".char-card").first().tap();
+    await page.waitForSelector("#train-btn", { timeout: 30000 });
+    await loaded();
+    const ancho = () => page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+    let w = await ancho();
+    ok(w.sw <= w.cw + 1, `la ficha desborda: ${w.sw} px de contenido en ${w.cw} px`);
+    await phoneShots("10a-celular-personaje", 2);
+    await page.locator(".run-card").first().tap();
+    await page.waitForSelector("section[data-section=anim]", { timeout: 60000 });
+    await sleep(500);
+    w = await ancho();
+    ok(w.sw <= w.cw + 1, `el resultado desborda: ${w.sw} px de contenido en ${w.cw} px`);
+    await phoneShots("10b-celular-resultado", 3);
+  });
+  await step("celular: Producción con referencias, sin desborde horizontal", async () => {
+    await navTo("Producción");
     await loaded();
     await phoneShots("10-celular-produccion", 3);
     const w = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
@@ -266,8 +322,8 @@ try {
     const w = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
     ok(w.sw <= w.cw + 1, `con el resultado desborda: ${w.sw} px de contenido en ${w.cw} px`);
   });
-  await step("celular: Entrenamiento y Ajustes sin desborde", async () => {
-    for (const [name, file] of [["Entrenamiento", "12-celular-entrenamiento"], ["Ajustes", "13-celular-ajustes"]]) {
+  await step("celular: Estilos y Ajustes sin desborde", async () => {
+    for (const [name, file] of [["Estilos", "12-celular-estilos"], ["Ajustes", "13-celular-ajustes"]]) {
       await navTo(name);
       await page.waitForFunction((n) => document.querySelector("main h1")?.textContent === n, name, { timeout: 15000 });
       await phoneShots(file, 3);

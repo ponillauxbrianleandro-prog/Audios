@@ -83,7 +83,7 @@ else
   adb exec-out screencap -p > "$OUT/ui/emulador-1-recien-abierta.png" 2>/dev/null || true
 
   say "prueba de humo por API (6 estilos, repintar, pintar, juegos de Godot y Roblox, exportar el estilo; la clave es obligatoria)"
-  python3 "$KDIR/packaging/smoke_api.py" --url "http://127.0.0.1:$FWD" --token "$TOKEN" --json-out "$OUT/android-smoke-api.json" --out-dir "$OUT/api-png" 2>&1 | tee "$OUT/smoke-api.txt"
+  python3 "$KDIR/packaging/smoke_api.py" --url "http://127.0.0.1:$FWD" --token "$TOKEN" --expect-models --json-out "$OUT/android-smoke-api.json" --out-dir "$OUT/api-png" 2>&1 | tee "$OUT/smoke-api.txt"
   [ "${PIPESTATUS[0]}" -eq 0 ] || FAIL=1
   anotar "humo por API (final)" "$OUT/smoke-api.txt"
 

@@ -29,6 +29,7 @@ from ..evaluation import hardware, metrics
 from ..game import design, godot_project, rojo
 from ..game import godot as godot_mod
 from ..game.spec import GameSpec
+from ..nn import onnxlite
 from ..render import sdf
 from ..research import images as research_images_mod
 from ..research import roblox as research_roblox_mod
@@ -354,6 +355,7 @@ def doctor(ws: Workspace | None = None) -> dict:
     out = {"kernel": __version__, "python": sys.version.split()[0], "platform": _platform.platform(), "machine": _platform.machine(),
            "modules": {m: have(m) for m in ("numpy", "PIL", "scipy", "cv2", "skimage", "torch", "trimesh", "starlette", "uvicorn")},
            "tools": {k: bool(v) for k, v in tools.items()}, "godot": bool(engine),
+           "redes": {n: onnxlite.available(n) for n in ("u2netp", "movenet_lightning")},         # recorte del personaje y esqueleto (vienen en los paquetes)
            "capabilities": {"pintar": True, "aprender_estilo": True, "entrenar_redes": have("torch"), "juego_roblox": True,
                             "verificar_roblox": all(tools.values()), "proyecto_godot": True, "verificar_godot": bool(engine), "investigacion_en_linea": True}}
     try:

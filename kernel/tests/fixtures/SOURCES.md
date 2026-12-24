@@ -15,3 +15,7 @@ La vista previa de Kenney incluye la insignia «CC0» y el logo de la página (s
 ## research_roblox_aggregate.json
 Resumen agregado (sin nombres de juegos) de una consulta real a los listados públicos de Roblox (12 juegos, dic. 2026), recortado de la salida de `kernel research roblox`.
 Solo sirve para dibujar la pantalla «Investigación» en la prueba del navegador sin salir a internet. Las etiquetas son una estimación por léxico (ver `limits` en el archivo).
+
+## personaje_original.png
+Personaje original (no es de ningún juego ni obra) generado por el renderizador propio de Kernel (`render/builders.humanoid`: armadura, pelo largo, sin sombrero; semilla 3).
+Lo usa la prueba de humo de la interfaz para recorrer «Mis personajes» contra el programa empaquetado y la app de Android.

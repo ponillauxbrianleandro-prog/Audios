@@ -73,6 +73,10 @@ def main(argv=None) -> int:
                 convert(src, out, spec["url"], spec["license"])
         manifest[name] = {k: spec[k] for k in ("url", "sha256", "license", "project", "use")}
     (MODELS / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    # la licencia Apache-2.0 pide que viaje junto con lo que se redistribuye: queda al lado de las redes y entra en todos los paquetes
+    notice = "Redes de visión de terceros que usa Kernel (no generan imágenes), convertidas a otro formato sin cambiar sus pesos:\n" + "".join(
+        f"- {name}: {m['project']} ({m['use']}), {m['license']}\n  origen: {m['url']}\n" for name, m in manifest.items())
+    (MODELS / "LICENSES.txt").write_text(notice + "\n" + (Path(__file__).parent / "licenses" / "Apache-2.0.txt").read_text(encoding="utf-8"), encoding="utf-8")
     print(f"redes listas en {MODELS}")
     return 0
 

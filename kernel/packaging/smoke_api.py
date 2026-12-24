@@ -144,11 +144,14 @@ def step_auth(api: Api, token: str):
 
 
 # ───────────────────────────────────────────────────────────── diagnóstico
-def step_doctor(api: Api):
+def step_doctor(api: Api, expect_models: bool = False):
     st, _, d = api.get("/api/doctor")
     mods, caps = (d.get("modules", {}), d.get("capabilities", {})) if isinstance(d, dict) else ({}, {})
     check(st == 200 and all(mods.get(m) is True for m in ("numpy", "scipy", "PIL", "starlette", "uvicorn")), "doctor: NumPy, SciPy, Pillow y el servidor están en la app", json.dumps(mods))
     check(all(caps.get(c) is True for c in ("pintar", "aprender_estilo", "proyecto_godot", "juego_roblox")), "doctor: pintar, aprender estilos y los exportadores de Godot y Roblox disponibles", json.dumps(caps))
+    if expect_models:
+        redes = d.get("redes") or {}
+        check(len(redes) == 2 and all(redes.values()), "doctor: las redes de visión (recorte y esqueleto) vienen en la app", json.dumps(redes))
     # Lo que la app NO trae tiene que figurar como no disponible: un diagnóstico que prometiera PyTorch, Godot o Rojo en un teléfono mentiría.
     check(caps.get("entrenar_redes") is False and caps.get("verificar_godot") is False and caps.get("verificar_roblox") is False and mods.get("torch") is False,
           "doctor: dice la verdad sobre lo que no trae (sin PyTorch, sin Godot, sin Rojo)", json.dumps({"caps": caps, "torch": mods.get("torch")}))
@@ -250,6 +253,7 @@ def main() -> int:
     ap.add_argument("--url", required=True, help="dirección del servidor, p. ej. http://127.0.0.1:8765")
     ap.add_argument("--token", default="", help="la clave de la app (sin ella solo se pueden probar los controles de que NO pasa nada)")
     ap.add_argument("--only", choices=("auth", "all"), default="all", help="`auth`: solo los controles de seguridad (rápido)")
+    ap.add_argument("--expect-models", action="store_true", help="falla si no vienen las redes de visión (recorte y esqueleto)")
     ap.add_argument("--out-dir", type=Path, help="carpeta donde dejar los PNG que se produjeron (evidencia)")
     ap.add_argument("--json-out", type=Path, help="deja un resumen (cuántas comprobaciones, cuáles fallaron, en qué sistema) en este archivo")
     a = ap.parse_args()
@@ -271,7 +275,7 @@ def main() -> int:
     version = d.get("version", "?") if isinstance(d, dict) else "?"
     step_auth(api, a.token)
     if a.only == "all":
-        doc = step_doctor(api)
+        doc = step_doctor(api, a.expect_models)
         step_trabajo(api, out_dir)
     return _fin(a, version, t0, doc)
 
