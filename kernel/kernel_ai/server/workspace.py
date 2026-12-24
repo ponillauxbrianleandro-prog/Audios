@@ -300,9 +300,14 @@ class Workspace:
 
     def close(self):
         with self._lock:
-            for s in self._stores.values():
+            stores = list(self._stores.values())
+            characters = getattr(self, "_characters", None)          # la biblioteca de personajes (ver server/characters.py)
+            if characters is not None:
+                stores.append(characters)
+            for s in stores:
                 try:
                     s.close()
                 except Exception:   # noqa: BLE001 — cerrar no puede impedir cerrar el resto
                     pass
             self._stores.clear()
+            self._characters = None

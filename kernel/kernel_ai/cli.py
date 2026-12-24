@@ -11,8 +11,10 @@ import os
 import shutil
 import signal
 import socket
+import sqlite3
 import subprocess
 import sys
+import tempfile
 import time
 import zipfile
 from pathlib import Path
@@ -295,17 +297,30 @@ def _backup_files(home: Path):
         rel = f.relative_to(home)
         if not f.is_file() or rel.parts[0] in skip_dirs or rel.name in ("token", "server.json") or "checkpoints" in rel.parts or rel.name.endswith(("-wal", "-shm")):
             continue
+        if rel.parts[0] == "characters" and len(rel.parts) > 2 and rel.parts[2] == "cache":      # el análisis se vuelve a hacer solo
+            continue
         yield f, rel
 
 
 def make_backup(out: Path | None = None) -> Path:
-    """Zip de tus datos (referencias, estilos, proyectos, modelos, ajustes). No incluye la clave de red local, la caché ni los registros."""
+    """Zip de tus datos (referencias, estilos, personajes, proyectos, modelos, ajustes). No incluye la clave de red local, la caché ni los registros."""
     home = paths.home()
     out = out or (paths.sub("backups") / f"kernel-datos-{time.strftime('%Y%m%d-%H%M%S')}.zip")
     out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for f, rel in _backup_files(home):
             if f.resolve() == out.resolve():
+                continue
+            if f.suffix == ".sqlite":                  # copia coherente: lo último puede estar todavía en el archivo -wal
+                with tempfile.TemporaryDirectory() as tmp:
+                    copy = Path(tmp) / f.name
+                    src, dst = sqlite3.connect(f), sqlite3.connect(copy)
+                    try:
+                        src.backup(dst)
+                    finally:
+                        dst.close()
+                        src.close()
+                    z.write(copy, rel.as_posix())
                 continue
             z.write(f, rel.as_posix())
         z.writestr("BACKUP.json", json.dumps({"kernel": __version__, "schema_version": SCHEMA_VERSION, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))

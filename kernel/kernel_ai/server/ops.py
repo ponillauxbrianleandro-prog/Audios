@@ -841,5 +841,12 @@ def run_b0(ctx, p):
     return {"gate": rep["summary"]["gate"], "summary": rep["summary"], "checks": [{"id": c["id"], "name": c.get("name"), "status": c["status"], "seconds": c.get("seconds")} for c in rep["checks"]]}
 
 
-RUNNERS = {"capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
+def run_train_character(ctx, p):
+    """Entrenar un personaje o escenario (ver server/characters.py)."""
+    from . import characters
+
+    return characters.run_train(ctx, p)
+
+
+RUNNERS = {"train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
            "research_images": run_research_images, "produce": run_produce, "b0": run_b0}

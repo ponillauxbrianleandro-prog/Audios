@@ -33,7 +33,9 @@ INSTRUCTIONS = """Kernel es una IA local que aprende estilos de arte de imágene
 Flujo típico: kernel_status → kernel_add_reference (imágenes numeradas por orden de llegada: «imagen 1», «imagen 2»…) → kernel_fit_style (aprende un estilo) →
 kernel_paint (pinta lo que describas), kernel_generate_roblox_game (proyecto Rojo verificado) o kernel_generate_godot_game (proyecto de Godot 2D/3D/híbrido verificado). Las tareas largas devuelven un id: consultalo con kernel_job.
 Los datos de la persona viven en ~/.kernel (o KERNEL_HOME) y no se borran al actualizar; antes de cambiar código de Kernel usá kernel_backup, y después kernel_migrate.
-No se pueden borrar referencias, estilos ni proyectos desde acá: eso lo decide la persona en la aplicación."""
+No se pueden borrar referencias, estilos ni proyectos desde acá: eso lo decide la persona en la aplicación.
+Personajes y escenarios («Mis personajes»): kernel_character_create → kernel_character_add_image (varias, de distintas poses) → kernel_character_train
+(acepta pedidos en palabras: «en 3D, brazo de metal, mojado, corriendo») → rehace la imagen desde cero con su procedimiento, otra pose y una animación."""
 
 
 # ======================================================================================= esquemas
@@ -396,6 +398,70 @@ def t_research_roblox(c: Ctx, a):
 def t_research_images(c: Ctx, a):
     params = {k: v for k, v in a.items() if k != "wait_seconds"}
     return _run_job(c, "research_images", params, a.get("wait_seconds"), "Investigar imágenes", file_keys=())
+
+
+# ======================================================================================= herramientas: personajes y escenarios
+CID = S("string", "Id del personaje o escenario (c_… o e_…, ver kernel_characters).")
+
+
+@tool("kernel_characters", "Lista los personajes y escenarios de la persona (cuántas imágenes tiene cada uno y su último entrenamiento).", readonly=True)
+def t_characters(c: Ctx, a):
+    from ..server import characters
+    return characters.overview(c.ws)
+
+
+@tool("kernel_character", "Ficha de un personaje o escenario: imágenes, lo aprendido y sus entrenamientos.", obj({"character": CID}, ["character"]), readonly=True)
+def t_character(c: Ctx, a):
+    from ..server import characters
+    return characters.detail(c.ws, a["character"])
+
+
+@tool("kernel_character_create", "Crea un personaje o escenario (vacío): después agregale imágenes y entrenalo.",
+      obj({"name": S("string", "Nombre (hasta 60 caracteres)."), "kind": S("string", "auto, character (personaje) o environment (escenario).", enum=["auto", "character", "environment"]),
+           "type": S("string", "Cómo dibujarlo.", enum=["auto", "2d", "3d2d", "3d"]), "brief": S("string", "Descripción o notas.")}, ["name"]))
+def t_character_create(c: Ctx, a):
+    from ..server import characters
+    return characters.create(c.ws, dict(a))
+
+
+@tool("kernel_character_add_image", "Agrega a un personaje o escenario una imagen de un archivo de esta máquina (se numeran en orden; repetir la misma no la duplica).",
+      obj({"character": CID, "path": S("string", "Ruta del archivo de imagen.")}, ["character", "path"]), idempotent=True)
+def t_character_add_image(c: Ctx, a):
+    from ..server import characters
+    p = Path(a["path"]).expanduser()
+    if not p.is_file():
+        raise UserError(f"no existe el archivo {p}")
+    if p.stat().st_size > MAX_IMAGE_BYTES:
+        raise UserError("el archivo pesa más de 25 MB")
+    return characters.add_image(c.ws, a["character"], p.read_bytes(), filename=p.name, origin="mcp")
+
+
+@tool("kernel_character_train", "Entrena un personaje o escenario: rehace la imagen principal desde cero (con procedimiento), crea otra pose o vista y una animación. "
+      "Puede tardar minutos: si no termina en wait_seconds, devuelve el id del trabajo.",
+      obj({"character": CID, "text": S("string", "Pedido en palabras (opcional): tipo, materiales, estados, acción, hora, clima…"),
+           "quality": S("string", "rapida, normal o exhaustiva (por defecto).", enum=["rapida", "normal", "exhaustiva"]),
+           "budget": S("integer", "Segundos de pintura como máximo (5–7200).", minimum=5, maximum=7200),
+           "with_character": S("string", "Para escenarios: id de un personaje ya entrenado para ponerlo adentro."), "wait_seconds": WAIT}, ["character"]))
+def t_character_train(c: Ctx, a):
+    from ..server import characters
+    params = {k: v for k, v in a.items() if k != "wait_seconds"}
+    blocks = _run_job(c, "train_character", params, a.get("wait_seconds"), f"Entrenar {a['character']}", file_keys=())
+    out = json.loads(blocks[0]["text"])
+    res = out.get("result") or {}
+    if res.get("run"):
+        lib = characters.library(c.ws)
+        folder = lib.run_dir(res["character"], res["run"])
+        out["files"] = {n: str(folder / n) for n in ("original.png", "recon.png", "pose.png", "anim.webp", "anim.gif", "env_recon.png", "env_pose.png")
+                        if (folder / n).is_file()}
+        blocks = [_text(out)] + [b for b in (_png_block(folder / n) for n in ("recon.png", "pose.png")) if b]
+    return blocks
+
+
+@tool("kernel_parse_order", "Muestra qué entiende Kernel de un pedido sobre un personaje o escenario (tipo, materiales, estados, acción, hora, clima).",
+      obj({"text": S("string", "El pedido.")}, ["text"]), readonly=True)
+def t_parse_order(c: Ctx, a):
+    from ..server import characters
+    return characters.parse_order({"text": a["text"]})
 
 
 # ======================================================================================= herramientas: trabajos

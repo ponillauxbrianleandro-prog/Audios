@@ -31,7 +31,7 @@ from starlette.routing import Route
 from .. import __version__
 from ..core import paths
 from ..core.errors import UserError
-from . import ops, platforms
+from . import characters, ops, platforms
 from .jobs import JobError, Jobs
 from .workspace import NAME_RX, Workspace, WorkspaceError
 
@@ -39,6 +39,7 @@ UI_DIR = Path(__file__).resolve().parent.parent / "ui"
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "[::1]"}
 MAX_JSON = 1 * 1024 * 1024
 MAX_CAPSULE_JSON = 13 * 1024 * 1024
+MAX_CORRECTION_JSON = 8 * 1024 * 1024            # una máscara pintada a mano (PNG en base64)
 log = logging.getLogger("kernel")
 
 
@@ -397,6 +398,68 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
                 jobs.unsubscribe(q)
         return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
+    # ------------------------------------------------------------------ personajes y escenarios
+    async def characters_list(request):
+        return _json(await run_in_threadpool(characters.overview, ws))
+
+    async def characters_create(request):
+        return _json(await run_in_threadpool(characters.create, ws, await _body_json(request)), 201)
+
+    async def character_get(request):
+        return _json(await run_in_threadpool(characters.detail, ws, request.path_params["cid"]))
+
+    async def character_put(request):
+        return _json(await run_in_threadpool(characters.update, ws, request.path_params["cid"], await _body_json(request)))
+
+    async def character_delete(request):
+        ok = await run_in_threadpool(characters.delete, ws, request.path_params["cid"])
+        return _json({"removed": ok}, 200 if ok else 404)
+
+    async def character_image_add(request):
+        limit = ws.settings()["max_upload_mb"] * 1024 * 1024
+        raw = bytearray()
+        async for chunk in request.stream():
+            raw += chunk
+            if len(raw) > limit:
+                return _err(f"el archivo pesa más de {ws.settings()['max_upload_mb']} MB (límite configurable en Ajustes)", 413)
+        from urllib.parse import unquote
+        h = request.headers
+        res = await run_in_threadpool(lambda: characters.add_image(ws, request.path_params["cid"], bytes(raw),
+                                                                   filename=unquote(h.get("x-filename", "")), origin=unquote(h.get("x-origin", "user"))))
+        return _json(res, 201 if res["new"] else 200)
+
+    async def character_image(request):
+        side = _qint(request, "side", 256, 32, 2048)
+        png = await run_in_threadpool(characters.thumbnail, ws, request.path_params["cid"], int(request.path_params["seq"]), side)
+        return Response(png, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
+
+    async def character_image_delete(request):
+        await run_in_threadpool(characters.remove_image, ws, request.path_params["cid"], int(request.path_params["seq"]))
+        return _json({"removed": True})
+
+    async def character_analysis(request):
+        return _json(await run_in_threadpool(characters.analysis, ws, request.path_params["cid"], int(request.path_params["seq"])))
+
+    async def character_mask(request):
+        png = await run_in_threadpool(characters.mask_png, ws, request.path_params["cid"], int(request.path_params["seq"]))
+        return Response(png, media_type="image/png", headers={"Cache-Control": "no-store"})
+
+    async def character_corrections(request):
+        body = await _body_json(request, MAX_CORRECTION_JSON)
+        return _json(await run_in_threadpool(characters.corrections, ws, request.path_params["cid"], int(request.path_params["seq"]), body))
+
+    async def character_run(request):
+        return _json(await run_in_threadpool(characters.run, ws, request.path_params["cid"], request.path_params["rid"]))
+
+    async def character_run_file(request):
+        path, ctype = await run_in_threadpool(characters.run_file, ws, request.path_params["cid"], request.path_params["rid"], request.path_params["path"])
+        download = request.query_params.get("download") == "1" or not (ctype.startswith("image/") or ctype == "application/json")
+        return FileResponse(path, media_type=ctype, headers={"Content-Disposition": f'{"attachment" if download else "inline"}; filename="{path.name}"',
+                                                            "Cache-Control": "private, max-age=3600"})
+
+    async def order_parse(request):
+        return _json(await run_in_threadpool(characters.parse_order, await _body_json(request)))
+
     async def research_cached(request):
         from ..game import design
         rep = await run_in_threadpool(ops.cached_research, ws)
@@ -439,7 +502,18 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         Route("/api/projects", G(projects_list), methods=["GET"]), Route("/api/projects", G(projects_create), methods=["POST"]),
         Route("/api/projects/{pid}", G(project_get), methods=["GET"]), Route("/api/projects/{pid}", G(project_put), methods=["PUT"]), Route("/api/projects/{pid}", G(project_delete), methods=["DELETE"]),
         Route("/api/projects/{pid}/outputs/{name}", G(output_get)),
-        Route("/api/parse", G(parse_req), methods=["POST"]),
+        Route("/api/parse", G(parse_req), methods=["POST"]), Route("/api/orders", G(order_parse), methods=["POST"]),
+        Route("/api/characters", G(characters_list), methods=["GET"]), Route("/api/characters", G(characters_create), methods=["POST"]),
+        Route("/api/characters/{cid}", G(character_get), methods=["GET"]), Route("/api/characters/{cid}", G(character_put), methods=["PUT"]),
+        Route("/api/characters/{cid}", G(character_delete), methods=["DELETE"]),
+        Route("/api/characters/{cid}/images", G(character_image_add), methods=["POST"]),
+        Route("/api/characters/{cid}/images/{seq:int}", G(character_image), methods=["GET"]),
+        Route("/api/characters/{cid}/images/{seq:int}", G(character_image_delete), methods=["DELETE"]),
+        Route("/api/characters/{cid}/images/{seq:int}/analysis", G(character_analysis)),
+        Route("/api/characters/{cid}/images/{seq:int}/mask", G(character_mask)),
+        Route("/api/characters/{cid}/images/{seq:int}/corrections", G(character_corrections), methods=["PUT"]),
+        Route("/api/characters/{cid}/runs/{rid}", G(character_run)),
+        Route("/api/characters/{cid}/runs/{rid}/files/{path:path}", G(character_run_file)),
         Route("/api/jobs", G(jobs_list), methods=["GET"]), Route("/api/jobs", G(jobs_submit), methods=["POST"]),
         Route("/api/jobs/{jid}", G(job_get), methods=["GET"]), Route("/api/jobs/{jid}/cancel", G(job_cancel), methods=["POST"]),
         Route("/api/events", events), Route("/api/research/roblox", G(research_cached)),
