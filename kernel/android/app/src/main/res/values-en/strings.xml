@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kernel</string>
+
+    <string name="notif_channel">Kernel server</string>
+    <string name="notif_channel_desc">Notice while Kernel is active on this phone</string>
+    <string name="notif_title">Kernel is active</string>
+    <string name="notif_ready">Ready. Tap to go back to the app.</string>
+    <string name="notif_busy">Working on your request…</string>
+    <string name="notif_starting">Getting ready…</string>
+    <string name="notif_stop">Close Kernel</string>
+
+    <string name="loading_title">Getting Kernel ready…</string>
+    <string name="loading_first">The first launch takes longer (everything is being unpacked; it can take a minute). Later launches are much faster.</string>
+    <string name="loading_seconds">%1$d s</string>
+    <string name="error_title">Kernel could not start</string>
+    <string name="error_stopped_title">Kernel is closed</string>
+    <string name="error_stopped_text">The internal server was closed (by “Close Kernel” or from the notification). Your data is saved.</string>
+    <string name="error_page_hint">This phone uses %1$d-byte memory pages and the numeric libraries in this version are built for 4096; if the error names a library (.so), that is the cause.</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_reopen">Open again</string>
+    <string name="action_share_log">Share the log</string>
+    <string name="action_quit">Quit</string>
+
+    <string name="toast_saved_downloads">Saved to Downloads: %1$s</string>
+    <string name="toast_download_failed">Could not save the download: %1$s</string>
+    <string name="toast_backup_working">Making the backup…</string>
+    <string name="toast_backup_done">Backup saved to Downloads: %1$s</string>
+    <string name="toast_backup_failed">Could not make the backup: %1$s</string>
+    <string name="toast_restore_working">Restoring…</string>
+    <string name="toast_restore_done">Restored: %1$d new files; %2$d already existed and were kept.</string>
+    <string name="toast_restore_failed">Could not restore: %1$s</string>
+    <string name="toast_log_saved">Log saved to Downloads: %1$s</string>
+    <string name="toast_shared_failed">Could not add what was shared: %1$s</string>
+    <string name="toast_no_browser">There is no browser to open the link.</string>
+    <string name="share_log_subject">Kernel log</string>
+    <string name="share_log_chooser">Share the log</string>
+    <string name="restore_picker_title">Pick a Kernel backup (.zip)</string>
+</resources>

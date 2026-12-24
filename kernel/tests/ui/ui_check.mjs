@@ -869,6 +869,78 @@ await step("celular: producción y ajustes (capturas) y bandeja como hoja inferi
 await collectCsp(mp, "celular");
 await phone.close();
 
+// ───────────────────────── dentro de la app de Android: WebView con el puente `window.KernelAndroid` (acá simulado; la prueba real corre en el emulador)
+const droidCtx = await browser.newContext({ viewport: { width: 412, height: 860 }, locale: "es-AR", hasTouch: true, isMobile: true });
+await droidCtx.addInitScript(INIT);
+await droidCtx.addInitScript(() => {
+  window.__droid = [];
+  window.KernelAndroid = {
+    info: () => JSON.stringify({ app: "android", version: "9.9.9+prueba", python: "3.10.22 (main)", pageSize: 16384, kernel: "1.2.3", busy: 0 }),
+    backup: () => window.__droid.push("backup"), restore: () => window.__droid.push("restore"), shareLog: () => window.__droid.push("shareLog"), quit: () => window.__droid.push("quit"),
+  };
+});
+const dp = await droidCtx.newPage();
+dp.setDefaultTimeout(15000);
+watch(dp, "android");
+await step("app de Android: ajustes con su tarjeta (versiones, respaldo, registro), sin red local ni comandos de PC", async () => {
+  await dp.goto(`${BASE}/#/settings`);
+  await dp.waitForSelector("#set-android");
+  const txt = await dp.locator("main").innerText();
+  ok(/Esta app \(Android\)/.test(txt), "falta la tarjeta de la app");
+  ok(/Versión de la app: 9\.9\.9\+prueba · Kernel 1\.2\.3 · Python 3\.10\.22/.test(txt), `falta la línea de versiones: ${txt.slice(0, 300)}`);
+  ok(/16384 bytes/.test(txt), "con páginas de 16 KB tiene que avisarlo");
+  ok((await dp.locator("#set-lan").count()) === 0, "en la app no hay red local");
+  const titulos = await dp.locator("main h2").allInnerTexts();
+  ok(!titulos.some((x) => /^(Red local|Segundo plano|Conectar a Claude|Tus datos)$/.test(x.trim())), `en la app no aplican estas tarjetas: ${titulos.join(" | ")}`);
+  ok(!/kernel serve|kernel backup|kernel mcp|kernel update|red local/i.test(txt), "en la app no aplican los comandos de la PC ni la red local");
+  for (const [id, call] of [["#set-android-backup", "backup"], ["#set-android-restore", "restore"], ["#set-android-log", "shareLog"]]) {
+    await dp.locator(id).click();
+    ok((await dp.evaluate(() => window.__droid)).includes(call), `${id} no llamó a ${call}`);
+  }
+  await dp.waitForTimeout(400);
+  await dp.screenshot({ path: path.join(SHOTS, "android-ajustes.png"), fullPage: true });
+  const bad = await dp.evaluate(AUDIT);
+  ok(bad.length === 0, bad.join("\n"));
+});
+
+await step("app de Android: «Cerrar Kernel» pide confirmación y llama al puente (no apaga el servidor por la API)", async () => {
+  await dp.locator(".danger-zone button.btn.danger").click();
+  const dlg = dp.locator("dialog[open]");
+  await dlg.waitFor();
+  ok(/se cierra la app/.test(await dlg.innerText()), "el diálogo tiene que hablar de la app");
+  await dlg.getByRole("button", { name: "Cancelar" }).click();
+  ok(!(await dp.evaluate(() => window.__droid)).includes("quit"), "cancelar no puede cerrar");
+  await dp.locator(".danger-zone button.btn.danger").click();
+  await dlg.waitFor();
+  await dlg.locator("button.danger").click();
+  await dp.waitForFunction(() => window.__droid.includes("quit"));
+  ok((await api("/api/status")).app === "kernel", "el servidor tiene que seguir vivo: lo apaga la app, no la API");
+});
+
+await step("app de Android: lo compartido desde otra app llega como «?shared=N» (imágenes ya subidas por la app) y se avisa", async () => {
+  await dp.goto(`${BASE}/?shared=2#/produce`);
+  await dp.waitForSelector("#shell:not([hidden]) main h1");
+  await dp.locator("#toasts .toast", { hasText: /Se agregaron 2 referencias compartidas/ }).first().waitFor({ timeout: 8000 });
+  ok(!dp.url().includes("shared="), `la dirección tiene que limpiarse: ${dp.url()}`);
+  await dp.goto(`${BASE}/?shared=1#/produce`);
+  await dp.locator("#toasts .toast", { hasText: /Se agregó 1 referencia compartida/ }).first().waitFor({ timeout: 8000 });
+  await dp.goto(`${BASE}/?shared=0#/produce`);
+  await dp.locator("#toasts .toast", { hasText: /No se agregó nada nuevo/ }).first().waitFor({ timeout: 8000 });
+  await clearToasts(dp);                      // control negativo: recargar sin el parámetro no deja ningún aviso de compartir (la dirección ya quedó limpia)
+  await dp.reload();
+  await dp.waitForSelector("#shell:not([hidden]) main h1");
+  await dp.waitForTimeout(800);
+  ok((await dp.locator("#toasts .toast", { hasText: /compartid|No se agregó nada nuevo/ }).count()) === 0, "sin «shared» no tiene que haber aviso");
+});
+
+await step("fuera de la app (navegador común): ajustes sin la tarjeta de Android y con la red local", async () => {
+  await navTo("Ajustes");
+  await page.waitForSelector("#set-lan");
+  ok((await page.locator("#set-android").count()) === 0, "sin el puente no tiene que aparecer la tarjeta de Android");
+});
+await collectCsp(dp, "android");
+await droidCtx.close();
+
 // ───────────────────────── sin conexión y con clave
 const off = await browser.newContext({ viewport: { width: 900, height: 700 }, locale: "es-AR", serviceWorkers: "block" });
 await off.addInitScript(INIT);

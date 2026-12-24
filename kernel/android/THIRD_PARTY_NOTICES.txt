@@ -1,0 +1,40 @@
+KERNEL PARA ANDROID — AVISOS DE LICENCIAS DE TERCEROS
+=====================================================
+
+La app de Kernel para Android lleva adentro, además del código de Kernel, estos componentes de terceros. Cada uno se usa bajo su propia licencia (el código y los pesos
+se licencian por separado: Kernel no trae modelos de IA generativa de imágenes ni pesos de terceros). Los textos completos de licencia están en el directorio
+`*.dist-info` de cada paquete de Python dentro de la app (cuando el paquete los trae) y en los sitios que se indican.
+
+Entorno de ejecución
+  Chaquopy 17.2 (Gradle plugin + biblioteca de ejecución)  MIT                       https://chaquo.com/chaquopy/
+  CPython 3.10 (compilado para Android por Chaquopy)       PSF License Agreement     https://docs.python.org/3.10/license.html
+     (con las bibliotecas que trae esa compilación: OpenSSL, libffi, SQLite, zlib, bzip2, xz; cada una con su licencia permisiva)
+  certifi (almacén de certificados de la conexión segura)  MPL-2.0                   https://github.com/certifi/python-certifi
+
+Cálculo numérico e imágenes (ruedas de Chaquopy para Android)
+  NumPy 1.23.3                                             BSD-3-Clause              https://numpy.org/
+  SciPy 1.8.1                                              BSD-3-Clause (+ partes de terceros con licencias permisivas: ver LICENSES_bundled.txt del paquete)
+                                                                                     https://scipy.org/
+  OpenBLAS (chaquopy-openblas 0.2.20)                      BSD-3-Clause              https://www.openblas.net/
+  libgfortran (chaquopy-libgfortran 4.9)                   GPL-3.0 con la «GCC Runtime Library Exception», que permite redistribuirla con programas de cualquier licencia
+                                                                                     https://gcc.gnu.org/onlinedocs/libgfortran/
+  Pillow 11.0.0                                            MIT-CMU (HPND)            https://python-pillow.org/
+     (con las bibliotecas de imagen que incluye la rueda de Chaquopy, entre ellas libjpeg-turbo, libpng, FreeType y zlib, cada una con su licencia)
+
+Servidor local (Python puro)
+  Starlette 1.7.0                                          BSD-3-Clause              https://www.starlette.io/
+  Uvicorn 0.54.0                                           BSD-3-Clause              https://www.uvicorn.org/
+  AnyIO 4.16.0                                             MIT                       https://github.com/agronholm/anyio
+  h11 0.16.0                                               MIT                       https://github.com/python-hyper/h11
+  Click 8.5.1                                              BSD-3-Clause              https://palletsprojects.com/p/click/
+  idna 3.22                                                BSD-3-Clause              https://github.com/kjd/idna
+  exceptiongroup 1.3.2                                     MIT                       https://github.com/agronholm/exceptiongroup
+  typing-extensions 4.16.0                                 PSF-2.0                   https://github.com/python/typing_extensions
+
+Imágenes de ejemplo incluidas en la app («Probar con imágenes de ejemplo»)  — todas CC0 1.0 (dominio público)
+  Robert S. Duncanson, «Vale of Kashmir»                   Cleveland Museum of Art, acceso abierto (2014.12)   https://clevelandart.org/art/2014.12
+  Thomas Gainsborough, «Rocky, Wooded Landscape…»          Cleveland Museum of Art, acceso abierto (1984.59)   https://clevelandart.org/art/1984.59
+  Ferdinand Georg Waldmüller, «Prater Landscape»           Cleveland Museum of Art, acceso abierto (1983.155)  https://clevelandart.org/art/1983.155
+  Kenney, «Tiny Dungeon» (vista previa)                    kenney.nl                                           https://kenney.nl/assets/tiny-dungeon
+
+Lo que NO lleva la app: PyTorch, Godot, Blender, Rojo/Lune, ffmpeg, git (las funciones que los necesitan avisan que no están).

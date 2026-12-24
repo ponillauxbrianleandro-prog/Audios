@@ -176,7 +176,8 @@ async function consumeShare() {
   const q = new URLSearchParams(location.search);
   const nFiles = Math.min(Number(q.get("share_files")) || 0, 50);
   const links = (q.get("share_links") || "").split(/\s+/).filter((u) => /^https?:\/\//i.test(u)).slice(0, 20);
-  if (!nFiles && !links.length) return;
+  const nativo = q.has("shared") ? Math.min(Math.max(Number(q.get("shared")) || 0, 0), 50) : -1;     // la app de Android ya subió las imágenes ella misma: «shared=N» = cuántas eran nuevas
+  if (!nFiles && !links.length && nativo < 0) return;
   history.replaceState(null, "", location.pathname + location.hash);           // recargar no tiene que volver a agregarlas
   let ok = 0;
   const fallos = [];
@@ -197,7 +198,9 @@ async function consumeShare() {
   for (const u of links) await una(u.replace(/^https?:\/\//i, "").slice(0, 50), () => post(`/api/datasets/${enc(S.dataset)}/items/url`, { url: u, license: "sin verificar" }));
   await loadItems();
   await loadDatasets();
-  if (ok) toast(t("share.done", { n: ok }), "");
+  const total = ok + Math.max(nativo, 0);
+  if (total) toast(t("share.done", { n: total }), "");
+  else if (nativo === 0 && !nFiles && !links.length && !fallos.length) toast(t("share.nothing"), "");
   for (const f of fallos) toast(f, "bad");
 }
 

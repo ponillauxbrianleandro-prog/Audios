@@ -1,4 +1,5 @@
 // Ajustes: idioma, tema, límite de subida, red local (con clave), segundo plano, conexión con Claude por MCP, diagnóstico y cierre.
+// Dentro de la app de Android (WebView con el puente `window.KernelAndroid`) la red local, el segundo plano y MCP no aplican: en su lugar hay una tarjeta propia (respaldo, registro, batería).
 import { bus, errText, get, post, put } from "../api.js";
 import { chip, clear, confirmDialog, copyText, h, icon, toast } from "../dom.js";
 import { lang, setLang, t } from "../i18n.js";
@@ -16,6 +17,7 @@ function cmd(text, label) {
 
 export function mount(root) {
   const cleanup = [];
+  const droid = window.KernelAndroid || null;          // solo existe dentro de la app de Android
 
   function seg(options, current, onPick, label) {
     const box = h("div", { class: "seg", role: "group", "aria-label": label });
@@ -99,6 +101,30 @@ export function mount(root) {
     h("h3", { class: "small", style: { marginTop: "12px" } }, t("set.mcp_json")), cmd('{\n  "mcpServers": {\n    "kernel": { "command": "kernel", "args": ["mcp"] }\n  }\n}', t("set.mcp_json")),
     h("p", { class: "hint", style: { marginTop: "6px" } }, t("set.mcp_safe")));
 
+  // ───────────────────────── esta app (Android)
+  const android = h("section", { class: "card", id: "set-android" });
+  function renderAndroid() {
+    clear(android);
+    if (!droid) return;
+    let info = {};
+    try { info = JSON.parse(droid.info()); } catch { /* sin datos del puente: se muestra lo que haya */ }
+    const action = (id, label, hint, fn) => h("div", { class: "col", style: { marginTop: "12px" } },
+      h("button", { class: "btn", type: "button", id, onClick: () => { try { fn(); } catch (e) { toast(errText(e), "bad"); } } }, label),
+      h("p", { class: "hint" }, hint));
+    android.append(...[
+      h("header", null, h("h2", null, t("set.android"))),
+      h("p", { class: "hint" }, t("set.android_hint")),
+      h("p", { class: "hint", id: "set-android-version" }, t("set.android_version", { v: info.version || "—", k: info.kernel || "—", py: String(info.python || "—").split(" ")[0] })),
+      info.pageSize > 4096 ? h("p", { class: "note warn" }, t("set.android_pagesize", { n: info.pageSize })) : null,
+      action("set-android-backup", t("set.android_backup"), t("set.android_backup_hint"), () => droid.backup()),
+      action("set-android-restore", t("set.android_restore"), t("set.android_restore_hint"), () => droid.restore()),
+      action("set-android-log", t("set.android_log"), t("set.android_log_hint"), () => droid.shareLog()),
+      h("h3", { class: "small", style: { marginTop: "12px" } }, t("set.android_update")),
+      h("p", { class: "hint" }, t("set.android_update_hint")),
+      h("h3", { class: "small", style: { marginTop: "12px" } }, t("set.android_battery")),
+      h("p", { class: "hint" }, t("set.android_battery_hint"))].filter(Boolean));
+  }
+
   // ───────────────────────── diagnóstico
   const diag = h("section", { class: "card" });
   function renderDiag() {
@@ -137,24 +163,25 @@ export function mount(root) {
     h("p", { class: "hint", style: { marginTop: "6px" } }, t("set.update_hint")));
   const quit = h("section", { class: "card danger-zone" },
     h("header", null, h("h2", null, t("set.quit"))),
-    h("p", { class: "hint" }, t("set.quit_hint")),
+    h("p", { class: "hint" }, t(droid ? "set.quit_hint_android" : "set.quit_hint")),
     h("button", { class: "btn danger", type: "button", onClick: async () => {
-      if (!(await confirmDialog({ title: t("set.quit_title"), body: t("set.quit_body"), confirm: t("set.quit_do"), danger: true }))) return;
+      if (!(await confirmDialog({ title: t("set.quit_title"), body: t(droid ? "set.quit_body_android" : "set.quit_body"), confirm: t("set.quit_do"), danger: true }))) return;
+      if (droid) { droid.quit(); return; }              // la app apaga el servidor y se cierra sola
       try { await post("/api/shutdown"); toast(t("set.quit_done"), "ok"); } catch (e) { toast(errText(e), "bad"); }
     } }, icon("power"), t("set.quit_do")));
 
   root.append(
-    h("div", { class: "page-head" }, h("div", null, h("h1", null, t("nav.settings")), h("p", null, t("set.lead")))),
-    h("div", { class: "stack narrow" }, general, net, bg, mcp, diag, data, quit));
+    h("div", { class: "page-head" }, h("div", null, h("h1", null, t("nav.settings")), h("p", null, t(droid ? "set.lead_android" : "set.lead")))),
+    h("div", { class: "stack narrow" }, ...(droid ? [general, android, diag, quit] : [general, net, bg, mcp, diag, data, quit])));
 
   renderGeneral();
-  renderNet();
+  if (droid) renderAndroid(); else renderNet();
   renderDiag();
   (async () => {
     try {
       await Promise.all([loadSettings(), loadStatus()]);
       renderGeneral();
-      renderNet();
+      if (!droid) renderNet();
       await loadDoctor();
       renderDiag();
     } catch (e) { toast(errText(e), "bad"); }
