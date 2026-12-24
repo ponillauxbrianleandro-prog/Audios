@@ -2,7 +2,7 @@
 # Lo invoca kernel.yml (`uses:`), que después arma la página de descargas (kernel-latest) con lo que figura acá. Detalle de la app: kernel/android/README.md.
 #
 #   build      Gradle arma el APK y el APK de pruebas (Python 3.10 + NumPy 1.23.3 + SciPy 1.8.1 + Pillow 11 adentro; las dos ABI: arm64-v8a para el teléfono y x86_64 para el emulador).
-#              Después packaging/apk_check.py lo revisa POR DENTRO: firma v2/v3 y certificado, ABIs, bibliotecas nativas de NumPy/SciPy/Pillow en cada ABI, interfaz, permisos, filtro de «Compartir».
+#              Después packaging/apk_check.py lo revisa POR DENTRO: firma v3 y certificado, ABIs, bibliotecas nativas de NumPy/SciPy/Pillow en cada ABI, interfaz, permisos, filtro de «Compartir».
 #   emulator   Android 14 (x86_64) con KVM en la máquina de GitHub: instala el APK, corre las pruebas instrumentadas (la app de verdad: Python, servidor, WebView, compartir, descargas,
 #              respaldo, cierre y reapertura) y después la deja sirviendo para correrle desde afuera (adb forward) la prueba de humo por API y la interfaz completa en Chromium.
 #              Sin KVM o sin emulador NO se inventa nada: queda anotado que no hubo prueba de ejecución y las notas de la descarga lo dicen.

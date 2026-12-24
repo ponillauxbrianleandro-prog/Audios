@@ -55,7 +55,7 @@ Probado en CI (si el flujo está en verde para este commit; ver el pre-release `
 | Qué | Cómo |
 |---|---|
 | La suite rápida con Python 3.10 + NumPy 1.23.3 + SciPy 1.8.1 + Pillow 11 (las versiones del APK) | trabajo `compat-apk` de `kernel.yml` |
-| El APK está firmado (v2/v3), trae las dos ABI, NumPy/SciPy/Pillow, la interfaz y los avisos de licencias | `android.yml`, trabajo `build` |
+| El APK está firmado (esquema v3, que es lo que arma el plugin de Android con minSdk 29 y `apksigner verify` confirma), trae las dos ABI, NumPy/SciPy/Pillow, la interfaz y los avisos de licencias | `android.yml`, trabajo `build` |
 | La app arranca en un emulador x86_64 (Android 14), Python levanta el servidor, el WebView muestra la interfaz, la clave es obligatoria, el servidor no escucha fuera de 127.0.0.1 | `KernelAppTest` (instrumentada) |
 | Compartir una imagen desde otra app, descargar a Descargas, respaldar y restaurar, cerrar y volver a abrir | `KernelAppTest` |
 | La API y la interfaz completas (6 estilos, repintar, juegos) contra el servidor **real** del emulador, por `adb forward` | `packaging/smoke_api.py` + `tests/ui/ui_smoke.mjs --url` |
@@ -64,5 +64,26 @@ Probado en CI (si el flujo está en verde para este commit; ver el pre-release `
 
 * Un **teléfono real**. El emulador es x86_64 con Android 14: las bibliotecas nativas **arm64** de NumPy/SciPy van en el APK pero en CI no se ejecutan. HyperOS/MIUI (batería, WebView del fabricante) tampoco.
 * **Páginas de memoria de 16 KB** (algunos teléfonos con Android 15+): Chaquopy las soporta, pero muchas ruedas viejas no. Si pasa, la pantalla de error lo dice con el tamaño de página (en Termux: `getconf PAGESIZE`).
-* Tiempos de arranque y de trabajo en el teléfono. La primera vez Chaquopy desempaqueta todo (puede tardar un minuto); las siguientes abre mucho más rápido.
+* Tiempos de arranque y de trabajo **en el teléfono**: solo hay mediciones del emulador (abajo). Un Redmi de última generación debería ir parecido o mejor, pero no está medido.
 * Python 3.10 y SciPy 1.8.1 están **fuera de soporte** (sin parches de seguridad). Solo viven dentro de la app y su API exige clave.
+
+## Medido en el emulador de CI (referencia, no una promesa)
+
+Máquina: emulador Android 14 (API 34, x86_64, 4 núcleos, 4 GB de RAM, WebView 113) con KVM en un ejecutor de GitHub. Los números cambian de una corrida a otra; los de cada compilación quedan en los artefactos
+`android-emulador` y `ui-Android` y en las notas del pre-release.
+
+| Qué | Valor (una corrida) |
+|---|---|
+| APK | ≈ 72 MiB (las dos ABI: arm64-v8a y x86_64) |
+| Servidor de Python listo, con datos nuevos | ≈ 2 s desde que se abre la app |
+| Interfaz cargada en el WebView | ≈ 4 s |
+| API completa (33 comprobaciones: 6 estilos, pintar, repintar, juegos de Godot 2D y de Roblox, exportar un estilo) | ≈ 90 s en total; el juego de Godot 2D es lo más lento (≈ 55 s) |
+| Memoria de la app después del trabajo | ≈ 210 MB (PSS total; 46 MB de montón nativo) |
+
+## Lo que mostró la prueba en el emulador (y ya está corregido)
+
+* **El puerto cambiaba en cada cierre.** `kernel_ai.android` guarda el puerto para que la interfaz no «cambie de sitio» (el navegador asocia lo que recuerda —tema, idioma, conjunto activo— al puerto), pero comprobaba si seguía libre con un
+  `bind()` común: tras cerrar el servidor, las conexiones que la interfaz mantenía abiertas quedan en `TIME_WAIT` y el puerto parecía ocupado. Ahora se comprueba con `SO_REUSEADDR`, como hace uvicorn
+  (`tests/test_android_entry.py`, con su control negativo: el mismo `bind()` común falla en ese estado).
+* **Las pruebas instrumentadas tienen que abrir la pantalla en cada prueba:** el corredor de AndroidX cierra las actividades abiertas al empezar cada una. Y la pantalla, después de consumir un «Compartir», conserva el intent de
+  arranque desde el ícono (no un `MAIN` pelado): `ActivityScenario` la reconoce por su intent y, si cambia, no ve cuándo se cierra.

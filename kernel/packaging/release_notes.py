@@ -225,7 +225,7 @@ Antes de abrir un archivo comprobá su huella con `SHA256SUMS.txt` (en esta mism
 * **Interfaz:** abre la aplicación empaquetada, usa las imágenes de ejemplo (reales, CC0), aprende un estilo de óleo y uno de pixel art, pinta, repinta y arma un juego de Roblox,
   también en pantalla de celular; falla ante cualquier error de consola, violación de la política de seguridad o respuesta HTTP de error. Las capturas quedan como artefacto `ui-<sistema>` de la corrida.
 * Un archivo solo se adjunta si se extrae y corre, pasó **todas** las comprobaciones de la prueba de humo y su huella es la de la compilación.
-* **Android (APK):** se arma con Gradle + Chaquopy y se revisa por dentro (`apk_check.py`: firma v2/v3, las dos ABI, NumPy, SciPy y Pillow nativos, interfaz, permisos y filtro de «Compartir»).
+* **Android (APK):** se arma con Gradle + Chaquopy y se revisa por dentro (`apk_check.py`: firma (esquema v3, el que Android 9+ usa), las dos ABI, NumPy, SciPy y Pillow nativos, interfaz, permisos y filtro de «Compartir»).
   Después se prueba en un emulador Android 14 (x86_64) de GitHub con la app de verdad: arranca Python y el servidor, el WebView muestra la interfaz, la clave es obligatoria, compartir una imagen la agrega
   como referencia, las descargas llegan a «Descargas», se respalda y se restaura, se cierra y se reabre; además corre la API completa (6 estilos, repintar, juegos) y la interfaz en Chromium contra ese mismo servidor.
   Se adjunta solo si todo eso pasó (o, si el emulador no pudo correr, con el aviso de que no tuvo prueba de ejecución). Las capturas del emulador quedan como artefacto `ui-Android` de la corrida.
