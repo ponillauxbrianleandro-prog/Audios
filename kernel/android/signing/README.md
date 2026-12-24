@@ -5,6 +5,8 @@
 Para qué sirve: Android solo instala una versión nueva de una app encima de la vieja (sin borrar tus datos) si las dos están firmadas con la MISMA llave. Con una llave fija,
 cada APK que arma el flujo de GitHub se actualiza sobre el anterior.
 
+**Huella del certificado (SHA-256):** `d37036aed9af612ed59db75c1358e1049a8d80371f0314429d172fba545bfa70` (`CN=Kernel public debug key, O=Kernel, C=AR`). Es la que verifica `packaging/apk_check.py` en CI y la que podés mirar en tu teléfono (Ajustes → Apps → Kernel → Información de la app, o con `apksigner verify --print-certs`).
+
 Qué NO es: una identidad ni una garantía de autoría. Como la llave es pública, cualquiera podría firmar otro APK que Android trate como «actualización» de Kernel si vos
 lo aceptás a mano. Para usar Kernel en tu teléfono propio es un riesgo bajo (instalás solo lo que bajás de tu propio repositorio, con la huella SHA-256 que figura en las
 notas de la descarga), pero si querés distribuir la app a otras personas o publicarla en Google Play, firmala con TU llave:

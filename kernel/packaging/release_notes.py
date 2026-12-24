@@ -7,7 +7,11 @@
 `status` junta, para un sistema, los resultados que dejaron los pasos del flujo (lo que falta cuenta como fallo: un paso que no corrió no prueba nada).
 `notes` lee los estado-*.json de CADA sistema (bajados de los artefactos de la corrida) y escribe una tabla con los números reales. Un archivo se ADJUNTA solo si
 (a) se extrae y el programa corre desde ahí, (b) pasó TODAS las comprobaciones de `smoke.py` y (c) su huella SHA-256 al publicar es la que se calculó al armarlo.
-Lo que falló o no corrió figura así en las notas, con todas las letras: no hay una versión «optimista» del texto. El resultado de la interfaz en el navegador se informa pero no impide publicar."""
+Lo que falló o no corrió figura así en las notas, con todas las letras: no hay una versión «optimista» del texto. El resultado de la interfaz en el navegador se informa pero no impide publicar.
+
+El APK de Android (`kernel-android.apk`) sigue la misma regla con lo que dejó android.yml: se adjunta solo si está armado, su huella es la de la compilación, la revisión por dentro
+(apk_check.py) pasó TODAS las comprobaciones y, si el emulador corrió, pasaron también las pruebas instrumentadas de la app y la prueba de humo por API. Si el emulador no pudo correr
+(sin KVM en la máquina de GitHub) el APK se adjunta con el aviso explícito «sin prueba de ejecución»; si corrió y falló, NO se adjunta."""
 from __future__ import annotations
 
 import argparse
@@ -93,6 +97,57 @@ def ui_text(ui: dict | None) -> tuple[str, bool]:
             + (f" · fallaron: {'; '.join(ui['failed'])[:200]}" if ui["failed"] else "")), ok
 
 
+def android_state(find) -> dict:
+    """Lo que dejó el flujo de Android (android.yml): el APK, la revisión por dentro, las pruebas instrumentadas, la prueba de humo por API y la interfaz. Lo que falta cuenta como fallo."""
+    load_named = lambda name: (load(find(name)) if find(name) else None)
+    apk, chk = find("kernel-android.apk"), load_named("android-apk-check.json")
+    ins, api, ui, emu = load_named("android-instrument.json"), load_named("android-smoke-api.json"), load_named("android-ui-smoke.json"), load_named("android-emulator.json")
+    intact = bool(apk and chk and chk.get("sha256") and sha256(apk) == chk["sha256"])
+    check_ok = bool(chk and chk.get("total") and chk.get("ok") == chk.get("total"))
+    ran = bool(emu and emu.get("ran"))
+    ins_ok = bool(ins and ins.get("total", 0) > 0 and not ins.get("problems"))
+    api_ok = bool(api and api.get("total") and api.get("ok") == api.get("total"))
+    ui_red = ui and {"ok": ui.get("okSteps"), "total": ui.get("totalSteps"), "failed": [s["name"] for s in ui.get("steps", []) if not s.get("ok")],
+                     "problems": sum(len(v) for v in (ui.get("problems") or {}).values()), "platform": ui.get("platform")}
+    publish = bool(apk and intact and check_ok and (not ran or (ins_ok and api_ok)))
+    return {"apk": apk, "chk": chk, "ins": ins, "api": api, "ui": ui_red or None, "emu": emu, "intact": intact, "check_ok": check_ok, "ran": ran, "ins_ok": ins_ok, "api_ok": api_ok,
+            "publish": publish}
+
+
+def android_row(a: dict) -> str:
+    """La fila de Android de la tabla «Qué se probó»: armado y revisado por dentro / pruebas en la app y por API / interfaz / máquina."""
+    chk = a["chk"]
+    if not a["apk"] and not chk:
+        return "| Android (APK, Chaquopy) | ❌ no se armó o no terminó | — | — | — |"
+    built = (f"{mark(a['check_ok'] and a['intact'])} armado y revisado por dentro ({chk['ok']}/{chk['total']}: firma, ABIs, NumPy/SciPy/Pillow, interfaz, permisos)" if chk else "❌ no se revisó por dentro")
+    if chk and a["apk"] and not a["intact"]:
+        built += " · ¡la huella no coincide con la de la compilación!"
+    if a["ran"]:
+        ins, api = a["ins"], a["api"]
+        smoke = (f"{mark(a['ins_ok'])} {ins['ok']}/{ins['total']} pruebas instrumentadas en la app" + (f" · fallaron: {', '.join(ins['failed'])[:160]}" if ins.get("failed") else "") if ins else "❌ las pruebas en la app no corrieron")
+        smoke += " + " + (smoke_text(api)[0] + " por la API" if api else "❌ la prueba de humo por API no corrió")
+        ui_t = ui_text(a["ui"])[0] if a["ui"] else "❌ no corrió"
+        emu = a["emu"] or {}
+        machine = f"emulador Android {emu.get('release', '?')} (API {emu.get('api', '?')}, {emu.get('abi', '?')}) en GitHub · **no probado en un teléfono real**"
+    else:
+        why = (a["emu"] or {}).get("why") or "el emulador no corrió"
+        smoke = f"❌ sin prueba de ejecución: {why}"
+        ui_t, machine = "— (no se probó)", "**no probado en un teléfono real ni en un emulador**"
+    return f"| Android (APK, Chaquopy) | {built} | {smoke} | {ui_t} | {machine} |"
+
+
+def android_limits(a: dict) -> str:
+    base = ("**Android (APK):** es la app con Python 3.10 adentro (Chaquopy), NumPy 1.23.3 y SciPy 1.8.1 (las últimas que existen para ese Python en Android: están **fuera de soporte**, solo viven dentro de la app y su "
+            "servidor exige una clave). La firma es una **llave de depuración pública** del repositorio (ver `kernel/android/signing/README.md`): sirve para que cada versión se instale encima de la anterior sin perder datos, "
+            "no es una identidad. No lleva PyTorch (no entrena la red de estilo), ni Godot, ni Rojo, ni ffmpeg: esas funciones dicen «no está» en Ajustes. Las bibliotecas nativas arm64 que usa un teléfono "
+            "como el Redmi viajan en el mismo APK pero **en CI no se ejecutan** (el emulador es x86_64). ")
+    if a["publish"] and a["ran"]:
+        return base + "Probado solo en ese emulador; nada de esto se probó en un teléfono real."
+    if a["publish"]:
+        return base + "**Sin prueba de ejecución:** el emulador no pudo correr en esta compilación; el APK está armado y revisado por dentro, pero nadie lo abrió."
+    return "**Android (APK):** no hay un APK en esta compilación (ver la tabla: no pasó las comprobaciones). Termux sigue siendo el camino (rueda + `install-termux.sh`); la interfaz se puede instalar como app web (PWA)."
+
+
 def cmd_notes(a) -> int:
     root = Path(a.artifacts)
     find = lambda name: next(iter(sorted(root.rglob(name))), None)
@@ -120,6 +175,9 @@ def cmd_notes(a) -> int:
         if published[o]:
             files.append((PARA[o], f))
 
+    droid = android_state(find)
+    if droid["publish"]:
+        files.append(("Android 10 o más nuevo (Redmi y otros teléfonos)", droid["apk"]))
     whl = find("*.whl")
     inst = find("install-termux.sh")
     if whl:
@@ -134,7 +192,7 @@ def cmd_notes(a) -> int:
     dl = ["| Para | Archivo | Tamaño | SHA-256 (primeros 16) |", "|---|---|---|---|"]
     for who, f in files:
         dl.append(f"| {who} | **{f.name}** | {f.stat().st_size / 1e6:.1f} MB | `{digest[f.name][:16]}…` |")
-    missing = [PARA[o] for o in ORDER if not published[o]]
+    missing = [PARA[o] for o in ORDER if not published[o]] + ([] if droid["publish"] else ["Android (APK)"])
     if missing:
         dl.append(f"| {', '.join(missing)} | _no disponible en esta compilación: no pasó las comprobaciones (ver abajo)_ | — | — |")
 
@@ -143,6 +201,7 @@ def cmd_notes(a) -> int:
     inst_ok = bool(termux and termux.get("installed"))
     rows.append(f"| Android (Termux, en un contenedor x86_64 de Linux) | {mark(inst_ok)} instala desde la rueda" if termux else "| Android (Termux, en un contenedor x86_64 de Linux) | ❌ no corrió")
     rows[-1] += f" | {s_t} | — (la interfaz no se probó acá) | **no probado en un teléfono real** |"
+    rows.insert(len(ORDER), android_row(droid))
 
     notes = f"""# Kernel — compilación automática de `{a.branch}` ({a.sha[:7]})
 
@@ -166,13 +225,17 @@ Antes de abrir un archivo comprobá su huella con `SHA256SUMS.txt` (en esta mism
 * **Interfaz:** abre la aplicación empaquetada, usa las imágenes de ejemplo (reales, CC0), aprende un estilo de óleo y uno de pixel art, pinta, repinta y arma un juego de Roblox,
   también en pantalla de celular; falla ante cualquier error de consola, violación de la política de seguridad o respuesta HTTP de error. Las capturas quedan como artefacto `ui-<sistema>` de la corrida.
 * Un archivo solo se adjunta si se extrae y corre, pasó **todas** las comprobaciones de la prueba de humo y su huella es la de la compilación.
+* **Android (APK):** se arma con Gradle + Chaquopy y se revisa por dentro (`apk_check.py`: firma v2/v3, las dos ABI, NumPy, SciPy y Pillow nativos, interfaz, permisos y filtro de «Compartir»).
+  Después se prueba en un emulador Android 14 (x86_64) de GitHub con la app de verdad: arranca Python y el servidor, el WebView muestra la interfaz, la clave es obligatoria, compartir una imagen la agrega
+  como referencia, las descargas llegan a «Descargas», se respalda y se restaura, se cierra y se reabre; además corre la API completa (6 estilos, repintar, juegos) y la interfaz en Chromium contra ese mismo servidor.
+  Se adjunta solo si todo eso pasó (o, si el emulador no pudo correr, con el aviso de que no tuvo prueba de ejecución). Las capturas del emulador quedan como artefacto `ui-Android` de la corrida.
 * **Pruebas unitarias del código en Windows** (`pytest`; informativa: no frena la publicación): {unit_win}.
 
 ## Límites, sin rodeos
 
-* **Ningún ejecutable está firmado.** Windows (SmartScreen), macOS (Gatekeeper) y algunos antivirus van a avisar; `LEEME_PRIMERO.txt` explica cómo seguir. Firmar requiere un certificado propio de quien publica.
+* **Ningún ejecutable de escritorio está firmado.** Windows (SmartScreen), macOS (Gatekeeper) y algunos antivirus van a avisar; `LEEME_PRIMERO.txt` explica cómo seguir. Firmar requiere un certificado propio de quien publica.
 * **macOS:** solo Apple Silicon (M1 o más nuevo) con macOS 14 (Sonoma) o más nuevo: es lo que piden las bibliotecas numéricas que lleva dentro (se midió en sus encabezados). {"Probado en la máquina de GitHub (ver tabla)." if published["macOS"] else "NO está verificado en esta compilación (ver tabla)."}
-* **Android:** no hay un APK. Kernel usa SciPy en unos 20 lugares y no existe una rueda de SciPy para el Python de las herramientas de APK; la app corre en Termux y la interfaz se instala como app web (PWA). Nada de Android está probado en un teléfono real.
+* {android_limits(droid)}
 * **No incluye** Godot, Blender ni Rojo (se usan si están instalados en la PC); entrenar la red de estilo (StyleNet) necesita PyTorch, que no viene en el programa.
 """
     Path(a.notes).write_text(notes, encoding="utf-8")

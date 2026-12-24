@@ -1,6 +1,8 @@
 // Prueba de humo de la INTERFAZ del programa EMPAQUETADO (el ejecutable de verdad, no el código fuente) en un navegador real (Chromium + Playwright), con capturas.
 // La corre el flujo de GitHub Actions en Windows, Linux y macOS; también sirve a mano:
 //   node tests/ui/ui_smoke.mjs RUTA/AL/kernel(.exe) CARPETA_DE_CAPTURAS [--home CARPETA_DE_DATOS]
+// y contra un servidor que YA corre y exige la clave (la app de Android en el emulador de CI, por `adb forward`): no lo arranca ni lo cierra.
+//   node tests/ui/ui_smoke.mjs CARPETA_DE_CAPTURAS --url http://127.0.0.1:PUERTO --token CLAVE
 // Recorre lo que hace una persona la primera vez: abrir la app → «Probar con imágenes de ejemplo» → aprender un estilo de óleo y uno de pixel art → pintar un sujeto nuevo →
 // repintar una referencia con cada estilo → armar un juego de Roblox → mirar todo en pantalla de celular. Las imágenes son reales (CC0, de museos y de Kenney): nada sintético.
 // Falla si un paso falla, si hay errores de consola, violaciones de la CSP o respuestas HTTP de error no previstas. Deja `ui-smoke.json` con cada paso y sus tiempos.
@@ -19,12 +21,16 @@ try { pw = here("playwright"); } catch (e) {
 }
 const { chromium } = pw;
 
-const args = process.argv.slice(2);
-const EXE = args[0] ? path.resolve(args[0]) : args[0];                    // ruta absoluta: en Windows `spawn` con una relativa con barras no siempre la encuentra
-const SHOTS = args[1];
-if (!EXE || !SHOTS) { console.error("uso: node ui_smoke.mjs RUTA/AL/kernel CARPETA_DE_CAPTURAS [--home CARPETA]"); process.exit(2); }
-const homeArg = args.indexOf("--home");
-const HOME = homeArg >= 0 ? args[homeArg + 1] : fs.mkdtempSync(path.join(os.tmpdir(), "kernel-ui-home-"));
+const argv = process.argv.slice(2);
+const flags = {};
+const pos = [];
+for (let i = 0; i < argv.length; i++) { if (argv[i].startsWith("--")) { flags[argv[i].slice(2)] = argv[i + 1]; i++; } else pos.push(argv[i]); }
+const REMOTE = flags.url ? String(flags.url).replace(/\/+$/, "") : null;               // servidor que ya corre (la app de Android): no se arranca ni se cierra
+const TOKEN = REMOTE ? String(flags.token || process.env.KERNEL_UI_TOKEN || "") : "";
+const EXE = !REMOTE && pos[0] ? path.resolve(pos[0]) : null;                                // ruta absoluta: en Windows `spawn` con una relativa con barras no siempre la encuentra
+const SHOTS = REMOTE ? pos[0] : pos[1];
+if ((!EXE && !REMOTE) || !SHOTS || (REMOTE && !TOKEN)) { console.error("uso: node ui_smoke.mjs RUTA/AL/kernel CARPETA_DE_CAPTURAS [--home CARPETA]   |   node ui_smoke.mjs CARPETA_DE_CAPTURAS --url http://127.0.0.1:PUERTO --token CLAVE"); process.exit(2); }
+const HOME = REMOTE ? "(la app)" : (flags.home || fs.mkdtempSync(path.join(os.tmpdir(), "kernel-ui-home-")));
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const steps = [];
@@ -38,28 +44,37 @@ async function freePort() {
 }
 
 // ───────────────────────── el programa
-const PORT = await freePort();
-const BASE = `http://127.0.0.1:${PORT}`;
-const logPath = path.join(SHOTS, "kernel-server.log");
-const logFd = fs.openSync(logPath, "w");
-const env = { ...process.env, KERNEL_HOME: HOME, PYTHONUNBUFFERED: "1" };
-for (const k of Object.keys(env)) if (k.startsWith("KERNEL_") && k !== "KERNEL_HOME") delete env[k];
-const proc = spawn(EXE, ["serve", "--port", String(PORT)], { env, stdio: ["ignore", logFd, logFd], windowsHide: true });
-let procExit = null;
-proc.on("exit", (code, sig) => { procExit = { code, sig }; });
-proc.on("error", (e) => { procExit = { error: String(e) }; });
+const AUTH = TOKEN ? { Authorization: `Bearer ${TOKEN}` } : {};
+const PORT = REMOTE ? Number(new URL(REMOTE).port) : await freePort();
+const BASE = REMOTE || `http://127.0.0.1:${PORT}`;
+const START = TOKEN ? `${BASE}/?token=${encodeURIComponent(TOKEN)}` : BASE;               // la primera visita cambia la clave por una cookie y la saca de la barra
+let proc = null, logFd = null, procExit = null;
+if (!REMOTE) {
+  const logPath = path.join(SHOTS, "kernel-server.log");
+  logFd = fs.openSync(logPath, "w");
+  const env = { ...process.env, KERNEL_HOME: HOME, PYTHONUNBUFFERED: "1" };
+  for (const k of Object.keys(env)) if (k.startsWith("KERNEL_") && k !== "KERNEL_HOME") delete env[k];
+  proc = spawn(EXE, ["serve", "--port", String(PORT)], { env, stdio: ["ignore", logFd, logFd], windowsHide: true });
+  proc.on("exit", (code, sig) => { procExit = { code, sig }; });
+  proc.on("error", (e) => { procExit = { error: String(e) }; });
+}
 
 async function waitServer() {
   const end = Date.now() + 120000;
   while (Date.now() < end) {
     if (procExit) throw new Error(`el programa terminó antes de abrir el servidor: ${JSON.stringify(procExit)}`);
-    try { const r = await fetch(`${BASE}/api/status`); if (r.ok) return await r.json(); } catch { /* todavía no */ }
+    try {
+      const r = await fetch(`${BASE}/api/status`, { headers: AUTH });
+      if (r.ok) return await r.json();
+      if (REMOTE && (r.status === 401 || r.status === 403)) throw new Error(`el servidor rechazó la clave (HTTP ${r.status}): no tiene sentido seguir`);
+    } catch (e) { if (/rechazó la clave/.test(String(e && e.message))) throw e; /* todavía no */ }
     await sleep(500);
   }
   throw new Error("el servidor no contestó en 120 s");
 }
 
 async function stopServer() {
+  if (REMOTE) return;                                                          // el servidor es de la app: quien lo lanzó lo cierra
   try { await fetch(`${BASE}/api/shutdown`, { method: "POST", headers: { "X-Kernel": "1" } }); } catch { /* ya no contestaba */ }
   const end = Date.now() + 20000;
   while (!procExit && Date.now() < end) await sleep(250);
@@ -115,7 +130,7 @@ const navTo = (name) => page.locator("#nav a", { hasText: name }).click();
 const toast = (re) => page.locator("#toasts .toast", { hasText: re }).first();
 const thumbNums = () => page.locator("ul.thumbs button.thumb .num").allInnerTexts();
 const loaded = () => page.waitForFunction(() => { const l = [...document.querySelectorAll("ul.thumbs img.pic")]; return l.length > 0 && l.every((i) => i.complete && i.naturalWidth > 0); }, null, { timeout: 30000 });
-const api = async (p) => (await fetch(BASE + p)).json();
+const api = async (p) => (await fetch(BASE + p, { headers: AUTH })).json();
 
 const learn = async (picks, name, mode) => {
   const thumbs = page.locator("button.thumb");
@@ -140,8 +155,9 @@ try {
   await watch(await desk.newPage(), "pc");
 
   await step("la aplicación abre: marco, 4 secciones, sin imágenes todavía", async () => {
-    await page.goto(BASE);
+    await page.goto(START);
     await page.waitForSelector("#shell:not([hidden])", { timeout: 30000 });
+    ok(!page.url().includes("token="), `la clave tiene que salir de la barra de direcciones: ${page.url()}`);
     ok((await page.locator("#nav a").count()) === 4, "tiene que haber 4 secciones");
     ok((await page.locator("main h1").innerText()) === "Producción", "la primera sección es Producción");
     ok(await page.locator("#examples-insert").isVisible(), "con el conjunto vacío se ofrece «Probar con imágenes de ejemplo»");
@@ -228,7 +244,7 @@ try {
   const mob = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "es-AR" });
   await watch(await mob.newPage(), "celular");
   await step("celular: Producción con referencias, sin desborde horizontal", async () => {
-    await page.goto(BASE);
+    await page.goto(START);
     await page.waitForSelector("#shell:not([hidden])", { timeout: 30000 });
     await loaded();
     await phoneShots("10-celular-produccion", 3);
@@ -270,7 +286,7 @@ try {
 
 const bad = steps.filter((s) => !s.ok);
 const noise = [...problems.console, ...problems.pageerrors, ...problems.csp, ...problems.http];
-const report = { exe: path.basename(EXE), platform: `${process.platform}-${process.arch}`, node: process.version, steps, problems, okSteps: steps.length - bad.length, totalSteps: steps.length, serverExit: procExit };
+const report = { exe: REMOTE ? "servidor remoto (app de Android)" : path.basename(EXE), platform: `${process.platform}-${process.arch}`, node: process.version, steps, problems, okSteps: steps.length - bad.length, totalSteps: steps.length, serverExit: procExit };
 fs.writeFileSync(path.join(SHOTS, "ui-smoke.json"), JSON.stringify(report, null, 2));
 console.log(`\n${steps.length - bad.length}/${steps.length} pasos bien · ${noise.length} problemas de consola/CSP/HTTP` + (bad.length ? ` · MAL: ${bad.map((s) => s.name).join(" | ")}` : ""));
 for (const n of noise.slice(0, 20)) console.log("  ·", n);

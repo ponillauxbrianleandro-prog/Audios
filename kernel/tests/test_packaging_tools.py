@@ -108,9 +108,26 @@ def estado(art: Path, so: str, nombre: str, *, sha: str | None = None, corre=Tru
     return f
 
 
+def android(art: Path, *, contenido=b"apk", sha=None, revision=(40, 40), corre=True, why="", instr=(10, 10), api=(33, 33), ui=(12, 12), omitidas=()):
+    """Lo que deja android.yml: el APK, la revisión por dentro, el emulador, las pruebas instrumentadas, la prueba de humo por API y la interfaz."""
+    d = art / "kernel-Android"
+    archivo(d, "kernel-android.apk", contenido)
+    archivo(d, "android-apk-check.json", json.dumps({"ok": revision[0], "total": revision[1], "bad": [] if revision[0] == revision[1] else ["[arm64-v8a] SciPy ndimage"], "apk": "kernel-android.apk",
+                                                     "size_bytes": len(contenido), "sha256": sha or hashlib.sha256(contenido).hexdigest()}).encode())
+    archivo(d, "android-emulator.json", json.dumps({"ran": corre, "why": why, "api": 34, "release": "14", "abi": "x86_64"}).encode())
+    if corre:
+        archivo(d, "android-instrument.json", json.dumps({"ok": instr[0], "total": instr[1], "failed": [] if instr[0] == instr[1] else ["t05_compartir"], "omitted": list(omitidas),
+                                                          "problems": [] if instr[0] == instr[1] else ["1 prueba(s) fallaron: t05_compartir"]}).encode())
+        archivo(d, "android-smoke-api.json", json.dumps({"version": "0.1.0", "ok": api[0], "total": api[1], "bad": [] if api[0] == api[1] else ["repintar «pixel»"], "seconds": 90,
+                                                        "platform": "Linux · Python 3.10"}).encode())
+        archivo(d, "android-ui-smoke.json", json.dumps({"okSteps": ui[0], "totalSteps": ui[1], "steps": [{"name": "Producir todo", "ok": ui[0] == ui[1]}], "problems": {}, "platform": "linux-x64"}).encode())
+
+
 def armar(tmp_path: Path, **kw):
     rn = cargar("release_notes")
     art = tmp_path / "artifacts"
+    if kw.get("android", {}) is not None:
+        android(art, **kw.get("android", {}))
     estado(art, "Windows", "kernel-windows-x64.zip", **kw.get("Windows", {}))
     estado(art, "Linux", "kernel-linux-x64.tar.gz", **kw.get("Linux", {}))
     if "macOS" not in kw or kw["macOS"] is not None:
@@ -132,7 +149,7 @@ def armar(tmp_path: Path, **kw):
 
 def test_con_todo_en_verde_se_adjuntan_los_tres_sistemas_la_rueda_y_el_instalador(tmp_path, capsys):
     pub, notas, sums = armar(tmp_path, termux={"installed": True, "smoke": {"ok": 20, "total": 20, "bad": []}})
-    assert sorted(pub) == sorted(["kernel-windows-x64.zip", "kernel-linux-x64.tar.gz", "kernel-macos-arm64.tar.gz", "kernel_ai-0.1.0-py3-none-any.whl", "install-termux.sh", "S.txt"])
+    assert sorted(pub) == sorted(["kernel-windows-x64.zip", "kernel-linux-x64.tar.gz", "kernel-macos-arm64.tar.gz", "kernel-android.apk", "kernel_ai-0.1.0-py3-none-any.whl", "install-termux.sh", "S.txt"])
     for linea in sums.strip().split("\n"):
         h, nombre = linea.split("  ")
         assert len(h) == 64 and nombre in pub
@@ -242,3 +259,63 @@ def test_el_detector_de_no_ascii_puede_fallar():
     assert lineas_no_ascii(roto) == [1]
     assert lineas_no_ascii(b"\xef\xbb\xbf" + roto) == []
     assert lineas_no_ascii(b"Write-Host 'ok'\n") == []
+
+
+# ───────────────────────────── el APK de Android en las notas y en lo que se publica
+def test_el_apk_con_todo_en_verde_se_adjunta_y_la_tabla_dice_lo_que_se_probo(tmp_path, capsys):
+    pub, notas, sums = armar(tmp_path)
+    assert "kernel-android.apk" in pub and hashlib.sha256(b"apk").hexdigest() + "  kernel-android.apk" in sums
+    assert "40/40" in notas and "10/10 pruebas instrumentadas" in notas and "33/33" in notas and "12/12 pasos" in notas
+    assert "emulador Android 14 (API 34, x86_64)" in notas and "no probado en un teléfono real" in notas
+    assert "Probado solo en ese emulador" in notas and "llave de depuración pública" in notas and "fuera de soporte" in notas
+    assert "no hay un APK" not in notas and "no disponible" not in notas
+
+
+def test_si_falla_una_prueba_instrumentada_el_apk_no_se_adjunta(tmp_path, capsys):
+    pub, notas, sums = armar(tmp_path, android={"instr": (9, 10)})
+    assert "kernel-android.apk" not in pub and "kernel-android.apk" not in sums
+    assert "9/10 pruebas instrumentadas" in notas and "t05_compartir" in notas and "no hay un APK en esta compilación" in notas
+    assert "Android (APK)" in notas.split("## Qué se probó")[0] and "no disponible en esta compilación" in notas, "la tabla de descargas dice que el APK no está"
+
+
+def test_si_falla_la_prueba_de_humo_por_api_el_apk_no_se_adjunta(tmp_path, capsys):
+    pub, notas, _ = armar(tmp_path, android={"api": (31, 33)})
+    assert "kernel-android.apk" not in pub and "31/33" in notas and "repintar «pixel»" in notas
+
+
+def test_si_la_revision_por_dentro_falla_el_apk_no_se_adjunta(tmp_path, capsys):
+    pub, notas, _ = armar(tmp_path, android={"revision": (39, 40)})
+    assert "kernel-android.apk" not in pub and "❌ armado y revisado por dentro (39/40" in notas
+
+
+def test_un_apk_adulterado_despues_de_armarlo_no_se_adjunta(tmp_path, capsys):
+    """Control negativo: la huella de la compilación tiene que poder no coincidir."""
+    pub, notas, _ = armar(tmp_path, android={"sha": "0" * 64})
+    assert "kernel-android.apk" not in pub and "la huella no coincide" in notas
+
+
+def test_la_interfaz_en_rojo_del_apk_se_informa_pero_no_impide_adjuntarlo(tmp_path, capsys):
+    pub, notas, _ = armar(tmp_path, android={"ui": (10, 12)})
+    assert "kernel-android.apk" in pub and "10/12 pasos" in notas and "Producir todo" in notas
+
+
+def test_sin_emulador_el_apk_se_adjunta_pero_dice_que_no_tuvo_prueba_de_ejecucion(tmp_path, capsys):
+    pub, notas, _ = armar(tmp_path, android={"corre": False, "why": "esta máquina de GitHub no tiene KVM"})
+    assert "kernel-android.apk" in pub
+    assert "sin prueba de ejecución: esta máquina de GitHub no tiene KVM" in notas and "nadie lo abrió" in notas and "no probado en un teléfono real ni en un emulador" in notas
+
+
+def test_sin_resultados_de_android_figura_como_no_armado_y_no_se_adjunta(tmp_path, capsys):
+    pub, notas, _ = armar(tmp_path, android=None)
+    assert "kernel-android.apk" not in pub and "Android (APK, Chaquopy) | ❌ no se armó o no terminó" in notas and "no hay un APK en esta compilación" in notas
+
+
+def test_un_apk_sin_su_revision_no_se_adjunta(tmp_path, capsys):
+    """Control negativo: el archivo está, pero nadie lo revisó por dentro."""
+    art = tmp_path / "artifacts"
+    android(art)
+    (art / "kernel-Android" / "android-apk-check.json").unlink()
+    rn = cargar("release_notes")
+    find = lambda name: next(iter(sorted(art.rglob(name))), None)
+    st = rn.android_state(find)
+    assert st["apk"] is not None and not st["publish"] and not st["check_ok"]

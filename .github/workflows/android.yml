@@ -1,0 +1,208 @@
+# Kernel para Android: armar el APK (Gradle + Chaquopy), revisarlo por dentro, probarlo en un emulador con la app de verdad y dejar lo que pasó listo para publicar.
+# Lo invoca kernel.yml (`uses:`), que después arma la página de descargas (kernel-latest) con lo que figura acá. Detalle de la app: kernel/android/README.md.
+#
+#   build      Gradle arma el APK y el APK de pruebas (Python 3.10 + NumPy 1.23.3 + SciPy 1.8.1 + Pillow 11 adentro; las dos ABI: arm64-v8a para el teléfono y x86_64 para el emulador).
+#              Después packaging/apk_check.py lo revisa POR DENTRO: firma v2/v3 y certificado, ABIs, bibliotecas nativas de NumPy/SciPy/Pillow en cada ABI, interfaz, permisos, filtro de «Compartir».
+#   emulator   Android 14 (x86_64) con KVM en la máquina de GitHub: instala el APK, corre las pruebas instrumentadas (la app de verdad: Python, servidor, WebView, compartir, descargas,
+#              respaldo, cierre y reapertura) y después la deja sirviendo para correrle desde afuera (adb forward) la prueba de humo por API y la interfaz completa en Chromium.
+#              Sin KVM o sin emulador NO se inventa nada: queda anotado que no hubo prueba de ejecución y las notas de la descarga lo dicen.
+#
+# Aceptar los términos del SDK de Android de Google (sdkmanager --licenses) es cosa de quien corre el flujo: acá se hace en la máquina de GitHub, a nombre del repositorio.
+# Firma: llave pública del repositorio (kernel/android/signing/README.md) salvo que existan los secretos KERNEL_KEYSTORE_B64, KERNEL_KEYSTORE_PASSWORD, KERNEL_KEY_ALIAS y KERNEL_KEY_PASSWORD
+# (kernel.yml los pasa con `secrets: inherit`).
+name: android
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PLAYWRIGHT_VERSION: "1.63.0"
+  PUBLIC_KEY_SHA256: d37036aed9af612ed59db75c1358e1049a8d80371f0314429d172fba545bfa70      # certificado de la llave pública del repositorio (kernel/android/signing/README.md)
+
+jobs:
+  build:
+    name: APK (armar y revisar por dentro)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      apk_built: ${{ steps.juntar.outputs.ok }}        # el emulador corre si el APK se armó, aunque la revisión por dentro haya marcado algo: así una corrida muestra TODO lo que anda mal
+    env:
+      KERNEL_KEYSTORE_B64: ${{ secrets.KERNEL_KEYSTORE_B64 }}
+      KERNEL_KEYSTORE_PASSWORD: ${{ secrets.KERNEL_KEYSTORE_PASSWORD }}
+      KERNEL_KEY_ALIAS: ${{ secrets.KERNEL_KEY_ALIAS }}
+      KERNEL_KEY_PASSWORD: ${{ secrets.KERNEL_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"                       # Chaquopy arma los paquetes de Python del APK con este Python (el mismo 3.10 que lleva la app adentro)
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: SDK de Android (plataforma 35, herramientas de compilación 34) y sus licencias
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install "platforms;android-35" "build-tools;34.0.0" > /dev/null
+          echo "BT=$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_ENV"
+          ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
+
+      - name: armar el APK y el APK de pruebas (Gradle + Chaquopy)
+        run: |
+          export KERNEL_BUILD_PYTHON="$(command -v python3.10)"
+          "$KERNEL_BUILD_PYTHON" --version
+          gradle -p kernel/android --no-daemon --stacktrace assembleRelease assembleAndroidTest
+
+      - name: juntar los APK en dist/
+        id: juntar
+        run: |
+          mkdir -p dist
+          find kernel/android/app/build/outputs/apk -name '*.apk' | sort
+          cp "$(find kernel/android/app/build/outputs/apk/release -name '*.apk' | head -1)" dist/kernel-android.apk
+          cp "$(find kernel/android/app/build/outputs/apk/androidTest -name '*.apk' | head -1)" dist/kernel-android-test.apk
+          ls -l dist
+          sha256sum dist/*.apk | tee dist/SHA256-apk.txt
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: revisar el APK por dentro (firma, ABIs, NumPy/SciPy/Pillow nativos, interfaz, permisos, «Compartir»)
+        run: |
+          expect=()
+          [ -z "$KERNEL_KEYSTORE_B64" ] && expect=(--expect-cert-sha256 "$PUBLIC_KEY_SHA256")        # con tu propia llave no se compara contra la pública
+          python3 kernel/packaging/apk_check.py dist/kernel-android.apk --apksigner "$BT/apksigner" --aapt2 "$BT/aapt2" "${expect[@]}" --list --json-out dist/android-apk-check.json
+      - name: lo que declara el APK (evidencia) y firma del APK de pruebas
+        if: always()
+        run: |
+          "$BT/aapt2" dump badging dist/kernel-android.apk > dist/badging.txt || true
+          "$BT/apksigner" verify --verbose --print-certs dist/kernel-android.apk > dist/apksigner.txt 2>&1 || true
+          "$BT/apksigner" verify --verbose dist/kernel-android-test.apk || true
+          head -12 dist/badging.txt
+          python3 - <<'PY' > dist/apk-contenido.txt
+          import zipfile
+          z = zipfile.ZipFile("dist/kernel-android.apk")
+          infos = sorted(z.infolist(), key=lambda i: -i.compress_size)
+          print(f"{len(infos)} entradas; comprimido {sum(i.compress_size for i in infos)/1048576:.1f} MiB, descomprimido {sum(i.file_size for i in infos)/1048576:.1f} MiB")
+          for i in infos[:25]:
+              print(f"{i.compress_size/1048576:8.2f} MiB comprimido  {i.file_size/1048576:8.2f} MiB  {i.filename}")
+          PY
+          cat dist/apk-contenido.txt
+          {
+            echo "### APK de Android"
+            echo "| archivo | tamaño | SHA-256 |"
+            echo "|---|---|---|"
+            for f in dist/kernel-android.apk dist/kernel-android-test.apk; do echo "| \`$(basename "$f")\` | $(( $(stat -c%s "$f") / 1048576 )) MiB | \`$(sha256sum "$f" | cut -c1-16)…\` |"; done
+            echo; echo '```'; head -12 dist/apk-contenido.txt; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kernel-Android
+          path: dist/
+          retention-days: 14
+          compression-level: 0                         # el APK ya viene comprimido
+          if-no-files-found: warn
+
+  emulator:
+    name: "emulador Android 14 (x86_64): la app de verdad"
+    needs: build
+    if: ${{ always() && needs.build.outputs.apk_built == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    continue-on-error: true                            # hasta que ande de forma estable no frena nada; el resultado se informa tal cual en las notas de la descarga
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kernel-Android
+          path: apk
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --upgrade pip pillow numpy             # smoke_api.py mira de verdad las imágenes que produce la app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: instalar Playwright y Chromium (la interfaz se prueba desde afuera, contra el servidor de la app)
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw"
+          cd "$RUNNER_TEMP/pw"
+          npm init -y > /dev/null
+          npm install "playwright@${PLAYWRIGHT_VERSION}" --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          echo "PLAYWRIGHT_DIR=$RUNNER_TEMP/pw" >> "$GITHUB_ENV"
+
+      - name: KVM (aceleración por hardware del emulador)
+        id: kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || true
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; echo "::warning::esta máquina de GitHub no tiene KVM: no se puede probar la app en un emulador"; fi
+
+      - name: probar la app en un emulador Android 14 (API 34, x86_64)
+        id: emu
+        if: steps.kvm.outputs.ok == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          EMU_OUT: emu-out
+          APK: apk/kernel-android.apk
+          TEST_APK: apk/kernel-android-test.apk
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          profile: pixel_5
+          cores: 4
+          ram-size: 4096M
+          heap-size: 576M
+          disk-size: 8G
+          force-avd-creation: true
+          emulator-boot-timeout: 900
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none -no-snapshot-save
+          script: bash kernel/android/ci/emulator-run.sh
+
+      - name: "dejar anotado que el emulador no corrió (sin KVM): no se inventa una prueba"
+        if: always() && steps.kvm.outputs.ok != 'true'
+        run: |
+          mkdir -p emu-out
+          echo '{"ran": false, "why": "esta máquina de GitHub no tiene KVM, y sin él el emulador de Android no corre"}' > emu-out/android-emulator.json
+      - name: si el emulador no llegó a escribir su resumen, anotarlo
+        if: always() && steps.kvm.outputs.ok == 'true'
+        run: |
+          mkdir -p emu-out
+          [ -f emu-out/android-emulator.json ] || echo '{"ran": false, "why": "el emulador no terminó de arrancar o la corrida se cortó antes de dejar su resumen"}' > emu-out/android-emulator.json
+          cat emu-out/android-emulator.json
+          {
+            echo "### Android en el emulador"
+            [ -f emu-out/instrument-resumen.txt ] && { echo '```'; tail -n 25 emu-out/instrument-resumen.txt; echo '```'; }
+            [ -f emu-out/smoke-api.txt ] && { echo '```'; tail -n 6 emu-out/smoke-api.txt; echo '```'; }
+            [ -f emu-out/ui-smoke.txt ] && { echo '```'; tail -n 6 emu-out/ui-smoke.txt; echo '```'; }
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-emulador
+          path: emu-out/
+          retention-days: 14
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-Android
+          path: |
+            emu-out/ui/*.png
+            emu-out/shots-instrumentadas/*.png
+          retention-days: 30
+          if-no-files-found: ignore

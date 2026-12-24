@@ -9,6 +9,8 @@
 #                       carpeta nueva y lo corre desde ahí; después la prueba de humo (packaging/smoke.py, con el código fuente como referencia) y la interfaz en Chromium
 #                       (tests/ui/ui_smoke.mjs: óleo y pixel art con las imágenes de ejemplo, pintar, repintar, juego de Roblox; escritorio y celular, con capturas).
 #   termux              instala la rueda con el MISMO install-termux.sh que se publica, dentro de un contenedor de Termux x86_64, y le corre la prueba de humo. NO es un teléfono.
+#   android             (android.yml) arma el APK con Gradle + Chaquopy, lo revisa por dentro (firma, ABIs, NumPy/SciPy/Pillow nativos, interfaz, permisos) y lo prueba en un emulador
+#                       Android 14 x86_64 con la app de verdad (pruebas instrumentadas) + la prueba de humo por API y la interfaz en Chromium contra su servidor. NO es un teléfono real.
 #   publicar            (solo en la rama de trabajo y en main) renueva el pre-release fijo `kernel-latest` con lo que pasó la prueba y con una tabla de lo que se probó y lo que no.
 #
 # Las acciones están fijadas por versión mayor (@v4/@v5); para una publicación seria conviene fijarlas por huella (SHA) de commit.
@@ -18,9 +20,9 @@ name: kernel
 on:
   push:
     branches: ["claude/sweet-knuth-32qz5u", "main"]
-    paths: ["kernel/**", ".github/workflows/kernel.yml"]
+    paths: ["kernel/**", ".github/workflows/kernel.yml", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["kernel/**", ".github/workflows/kernel.yml"]
+    paths: ["kernel/**", ".github/workflows/kernel.yml", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
@@ -277,10 +279,16 @@ jobs:
           path: termux-out/
           retention-days: 14
 
+  android:
+    name: "Android (APK: armar, revisar y probar en un emulador)"
+    if: ${{ github.event_name != 'pull_request' }}           # el trabajo de la rama ya cubre el mismo commit; el emulador tarda: no se repite en la copia «fusionada» del PR
+    uses: ./.github/workflows/android.yml
+    secrets: inherit                                         # los secretos de firma propia, si existen (kernel/android/signing/README.md)
+
   publicar:
     name: publicar las descargas (pre-release kernel-latest)
     runs-on: ubuntu-24.04
-    needs: [tests, tests-windows, wheel, package, termux]         # tests-windows se espera solo para informar su resultado: no se exige que pase
+    needs: [tests, tests-windows, wheel, package, termux, android]         # tests-windows se espera solo para informar su resultado: no se exige que pase
     if: ${{ always() && needs.tests.result == 'success' && needs.wheel.result == 'success' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/claude/sweet-knuth-32qz5u' || github.ref == 'refs/heads/main') }}
     timeout-minutes: 20
     permissions:

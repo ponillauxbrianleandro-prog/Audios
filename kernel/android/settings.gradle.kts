@@ -8,7 +8,9 @@ pluginManagement {
     }
 }
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    // Todo (el plugin de Chaquopy, su motor «target» y su «runtime», las pruebas de AndroidX) sale de estos dos repositorios: Google y Maven Central (verificado en Maven Central:
+    // com.chaquo.python:gradle 17.2.0, com.chaquo.python:target y com.chaquo.python.runtime). Si algún plugin agregara un repositorio propio al proyecto, se lo ignora con un aviso.
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
         google()
         mavenCentral()
