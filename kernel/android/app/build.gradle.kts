@@ -27,21 +27,18 @@ pythonSources.walkBottomUp().filter { it.isDirectory && it.name == "__pycache__"
 rootProject.file("THIRD_PARTY_NOTICES.txt").copyTo(file("src/main/assets/THIRD_PARTY_NOTICES.txt"), overwrite = true)
 
 // ───────────────────────── firma: llave pública fija (ver signing/README.md) o la tuya, desde variables de entorno
+class Firma(val archivo: File, val clave: String, val alias: String, val claveDeLaLlave: String)
+
 val signingDir = layout.buildDirectory.dir("signing").get().asFile.also { it.mkdirs() }
-val signFile: File
-val signStorePassword: String
-val signAlias: String
-val signKeyPassword: String
-if (System.getenv("KERNEL_KEYSTORE_B64").isNullOrBlank()) {
-    signFile = File(signingDir, "kernel-debug.p12")
-    signFile.writeBytes(Base64.getMimeDecoder().decode(rootProject.file("signing/kernel-debug.p12.b64").readText()))
-    signStorePassword = "kernel-debug"; signAlias = "kernel-debug"; signKeyPassword = "kernel-debug"
+val firma: Firma = if (System.getenv("KERNEL_KEYSTORE_B64").isNullOrBlank()) {
+    val f = File(signingDir, "kernel-debug.p12")
+    f.writeBytes(Base64.getMimeDecoder().decode(rootProject.file("signing/kernel-debug.p12.b64").readText()))
+    Firma(f, "kernel-debug", "kernel-debug", "kernel-debug")
 } else {
-    signFile = File(signingDir, "propia.p12")
-    signFile.writeBytes(Base64.getMimeDecoder().decode(System.getenv("KERNEL_KEYSTORE_B64")))
-    signStorePassword = System.getenv("KERNEL_KEYSTORE_PASSWORD") ?: throw GradleException("Falta KERNEL_KEYSTORE_PASSWORD")
-    signAlias = System.getenv("KERNEL_KEY_ALIAS") ?: throw GradleException("Falta KERNEL_KEY_ALIAS")
-    signKeyPassword = System.getenv("KERNEL_KEY_PASSWORD") ?: signStorePassword
+    val f = File(signingDir, "propia.p12")
+    f.writeBytes(Base64.getMimeDecoder().decode(System.getenv("KERNEL_KEYSTORE_B64")))
+    val clave = System.getenv("KERNEL_KEYSTORE_PASSWORD") ?: throw GradleException("Falta KERNEL_KEYSTORE_PASSWORD")
+    Firma(f, clave, System.getenv("KERNEL_KEY_ALIAS") ?: throw GradleException("Falta KERNEL_KEY_ALIAS"), System.getenv("KERNEL_KEY_PASSWORD") ?: clave)
 }
 
 android {
@@ -62,10 +59,10 @@ android {
 
     signingConfigs {
         create("kernel") {
-            storeFile = signFile
-            storePassword = signStorePassword
-            keyAlias = signAlias
-            keyPassword = signKeyPassword
+            storeFile = firma.archivo
+            storePassword = firma.clave
+            keyAlias = firma.alias
+            keyPassword = firma.claveDeLaLlave
             enableV1Signing = false
             enableV2Signing = true
             enableV3Signing = true
