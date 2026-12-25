@@ -19,7 +19,7 @@ name: kernel
 
 on:
   push:
-    branches: ["claude/sweet-knuth-32qz5u", "main", "claude/fervent-cerf-oakk2z"]   # la 3ª: TEMPORAL, para probar en CI antes de entregar (se quita)
+    branches: ["claude/sweet-knuth-32qz5u", "main"]
     paths: ["kernel/**", ".github/workflows/kernel.yml", ".github/workflows/android.yml"]
   pull_request:
     paths: ["kernel/**", ".github/workflows/kernel.yml", ".github/workflows/android.yml"]
