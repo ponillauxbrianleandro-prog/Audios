@@ -331,14 +331,15 @@ def _foreign(lbl, m, lab, D, names, radii, joints):
         if i != torso:
             hair = m & (of_head < 0.6 * d) & (d > 9.0) & ((D[i] > 0.55) | near_end)
             not_mine[names[i]] = hair
-            lbl = np.where(hair & (lbl == i), -3, lbl)                 # el pelo de atrás va a la capa de atrás
+            lbl = np.where(hair & (lbl == i), head, lbl)               # ese pelo es de la cabeza: se mueve con ella
     if of_body is not None:
         body = m & (of_body < 0.6 * of_head) & (of_head > 9.0) & (along < 0.15 * radii["head"])
         if body.any():
             not_mine["head"] = body
             near = np.array([torso, names.index("upperarm_L"), names.index("upperarm_R")])
             lbl = np.where(body & (lbl == head), near[D[near].argmin(0)], lbl)
-    return lbl, not_mine
+    # ningún píxel se queda sin dueño: una pieza nunca excluye lo que terminó siendo suyo
+    return lbl, {name: mask & (lbl != names.index(name)) for name, mask in not_mine.items()}
 
 
 def _elbows(lbl, joints, radii, names):
