@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, features
 
 from ..core import jsonio
-from . import animate, materials, poses, puppet as puppet_mod, reconstruct as recon_mod, rig, style as style_mod
+from . import animate, kinship, materials, poses, puppet as puppet_mod, reconstruct as recon_mod, rig, style as style_mod
 from .library import CharacterError, Library
 
 WORK_SIDE = {"rapida": 640, "normal": 896, "exhaustiva": 1024}
@@ -218,6 +218,10 @@ def load_body(lib: Library, cid: str, order: dict, *, check=None):
         raise CharacterError(f"«{meta['name']}» todavía no tiene una imagen con un protagonista claro")
     main_seq = choose_main(analyses, meta.get("main"))
     main = analyses[main_seq]
+    shared = meta.get("learned", {}).get("shared") or {}              # la base prestada con la que se entrenó: el mismo cuerpo en la escena
+    main, used = kinship.transfer(main, shared.get("fixes") or {})
+    if used:
+        analyses[main_seq] = main
     kind = (last or {}).get("type") or decide_type(meta, order, None)
     if kind in ("3d", "3d2d"):
         from . import body3d
@@ -228,7 +232,7 @@ def load_body(lib: Library, cid: str, order: dict, *, check=None):
             if f.exists():
                 h, w = main.mask.shape
                 art = np.asarray(Image.open(f).convert("RGB").resize((w, h), Image.LANCZOS), np.float32) / 255.0
-        return body3d.Body3D(analyses, main_seq, order, realistic=(kind == "3d"), art=art, check=check), main
+        return body3d.Body3D(analyses, main_seq, order, realistic=(kind == "3d"), art=art, check=check, profile=shared.get("side")), main
     return Body2D(main, order), main
 
 
@@ -340,6 +344,13 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
 
     main_seq = choose_main(analyses, meta.get("main"))
     main = analyses[main_seq]
+    base = kinship.find(lib, cid, main)                       # ¿hay un personaje ya entrenado con la misma clase de cuerpo?
+    reused: list[str] = []
+    if base:
+        main, used = kinship.transfer(main, base.get("fixes") or {})
+        if used:
+            analyses[main_seq] = main
+            reused.append(f"tus {len(used)} puntos corregidos del esqueleto" if len(used) > 1 else "tu punto corregido del esqueleto")
     rid, folder = lib.new_run(cid)
     warnings = list(main.warnings)
     warnings += [f"imagen {k}: {v}" for k, v in errors.items()]
@@ -378,7 +389,11 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
         from . import body3d
 
         tick(0.5 if kind3d == "3d2d" else 0.2, "Armando el modelo 3D…")
-        body = body3d.Body3D(analyses, main_seq, order, realistic=(kind3d == "3d"), art=None if kind3d == "3d" else rec.result, check=check)
+        borrowed = base.get("side") if base and not any(a.view == "side" for a in analyses.values()) else None
+        if borrowed:
+            reused.append("el grosor medido en su vista de costado")
+        body = body3d.Body3D(analyses, main_seq, order, realistic=(kind3d == "3d"), art=None if kind3d == "3d" else rec.result, check=check,
+                             profile=borrowed)
         lo = 0.52 if kind3d == "3d2d" else 0.22
         model_section = body.save_model(folder, target, progress=lambda f, label: tick(lo + 0.06 * f, f"Modelo 3D: {label}…"), check=check)
     if kind3d == "3d":
@@ -482,7 +497,11 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
     if progress:
         progress(0.99, "Guardando lo aprendido…")
     learned = {"refs": sorted(analyses), "new_refs": new_refs, "poses": learned_poses, "views": views,
-               "style": {k: style[k] for k in ("mode", "components", "summary", "title", "tags", "palette", "proportions")}}
+               "style": {k: style[k] for k in ("mode", "components", "summary", "title", "tags", "palette", "proportions")},
+               "base": kinship.describe(analyses, main_seq)}
+    shared = {"id": base["id"], "name": base["name"], "reused": reused, "side": base.get("side"), "fixes": base.get("fixes")} if base and reused else None
+    if shared:
+        learned["shared"] = shared
     if env_learned:
         learned["environment"] = env_learned
     jsonio.write_json(folder / "style_capsule.json", style["capsule"])
@@ -492,6 +511,8 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
            "type": body.kind, "quality": quality, "main": main_seq, "refs": sorted(analyses), "new_refs": new_refs,
            "learned_poses": len(learned_poses), "views": views, "style": learned["style"], "understood": order.get("understood", []),
            "warnings": warnings, "seconds": round(time.time() - t0, 1), "timings": timings, "sections": sections}
+    if shared:
+        run["base"] = {k: shared[k] for k in ("id", "name", "reused")}
     jsonio.write_json(folder / "run.json", run)
 
     def apply(m):

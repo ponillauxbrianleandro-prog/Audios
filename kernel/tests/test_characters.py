@@ -9,6 +9,7 @@ import zipfile
 from urllib.parse import quote
 
 import numpy as np
+from scipy import ndimage as ndi
 import pytest
 from PIL import Image
 
@@ -157,6 +158,118 @@ def test_borrar_un_personaje_no_pierde_nada_aunque_no_se_pueda_mover_la_carpeta(
     copia = next((paths.sub("backups") / "personajes-borrados").glob(f"{cid}-*"))
     assert (copia / "character.json").exists() and list((copia / "refs" / "images").iterdir())
     lib.close()
+
+
+def test_un_personaje_parecido_reusa_la_base_y_uno_de_otro_cuerpo_no(kernel_home):
+    from kernel_ai.character import kinship
+
+    lib = Library()
+    a_id, b_id, c_id = (nuevo(lib, n) for n in ("Caballera", "Escudero", "Cabezón"))
+    ficha = dict(hat="none", size=400)
+    lib.add_image(a_id, hero("idle", outfit="armor", hair="long", **ficha))
+    lib.add_image(b_id, hero("idle", outfit="tunic", hair="short", seed=8, **ficha))
+    lib.add_image(c_id, hero("idle", outfit="tunic", hair="short", head_ratio=0.45, **ficha))
+    auto = lib.analysis(a_id, 1, 640)
+    h, w = auto.mask.shape
+    x, y = auto.joints["elbow_L"]
+    lib.set_overrides(a_id, 1, joints={"elbow_L": [x / w - 0.02, y / h]})            # la persona corrige un codo
+    a = lib.analysis(a_id, 1, 640)
+    lib.modify(a_id, lambda m: m["learned"].update(base=kinship.describe({1: a}, 1)))
+
+    b = lib.analysis(b_id, 1, 640)
+    found = kinship.find(lib, b_id, b)
+    assert found and found["id"] == a_id and found["score"] <= kinship.LIMIT
+    moved, used = kinship.transfer(b, found["fixes"])
+    assert used == ["elbow_L"] and moved.joints_source["elbow_L"] == "base"
+    assert moved.joints["elbow_L"][0] < b.joints["elbow_L"][0] and moved.joints["neck"] == b.joints["neck"]
+    assert moved.puppet.part("forearm_L") is not None
+    assert kinship.find(lib, c_id, lib.analysis(c_id, 1, 640)) is None               # otro cuerpo: desde cero
+    lib.set_overrides(b_id, 1, joints={"elbow_L": [b.joints["elbow_L"][0] / w, y / h]})
+    mine = lib.analysis(b_id, 1, 640)
+    assert kinship.transfer(mine, found["fixes"])[1] == []                            # lo que corregiste en este manda
+    lib.close()
+
+
+def test_el_grosor_prestado_cambia_el_3d_y_no_pisa_tu_vista_de_costado(kernel_home):
+    from kernel_ai.character import mesh3d
+
+    lib = Library()
+    cid = nuevo(lib)
+    lib.add_image(cid, hero("idle", size=400, outfit="armor", hat="none"))
+    a = lib.analysis(cid, 1, 640)
+    plain = mesh3d.build(a.puppet)
+    thick = mesh3d.build(a.puppet, profile=[0.3] * 64)
+    torso = lambda m: max(float(np.abs(p.verts[:, 2]).max()) for p in m.parts if p.name == "torso")  # noqa: E731
+    assert torso(thick) > torso(plain) * 1.2 and "grosor tomado de un personaje parecido" in thick.notes
+    own = mesh3d.build(a.puppet, side=a, profile=[0.3] * 64)
+    assert "profundidad medida en tu vista de costado" in own.notes and torso(own) != torso(thick)
+    lib.close()
+
+
+def test_entrenar_un_parecido_en_3d_usa_la_base_y_lo_cuenta(kernel_home):
+    lib = Library()
+    a_id, b_id = nuevo(lib, "Caballera"), nuevo(lib, "Escudero")
+    ficha = dict(hat="none", size=360, hair="long")
+    lib.add_image(a_id, hero("idle", outfit="armor", **ficha))
+    lib.add_image(a_id, hero("wave", outfit="armor", **ficha))
+    lib.set_overrides(a_id, 2, view="side")                                          # la segunda foto es su vista de costado
+    lib.add_image(b_id, hero("idle", outfit="tunic", seed=8, **ficha))
+    quick = {"quality": "rapida", "budget": 5, "order": {"type": "3d2d"}}
+    first = trainer.train(lib, a_id, quick)
+    assert "base" not in first and lib.get(a_id)["learned"]["base"]["side"]
+    second = trainer.train(lib, b_id, quick)
+    assert second["base"]["id"] == a_id and second["base"]["reused"] == ["el grosor medido en su vista de costado"], second.get("base")
+    lent, got = np.array(lib.get(a_id)["learned"]["base"]["side"]), np.array(lib.get(b_id)["learned"]["shared"]["side"])
+    assert lent.max() > 0 and np.all(np.abs(got - lent) <= 0.151 * lent + 1e-4)              # el grosor prestado, ajustado al volumen
+    lib.close()
+
+
+def test_el_titere_en_reposo_es_tu_imagen_y_los_brazos_no_se_llevan_el_pelo(kernel_home):
+    from kernel_ai.character import puppet as puppet_mod
+
+    lib = Library()
+    cid = nuevo(lib)
+    lib.add_image(cid, hero("idle", size=720, outfit="armor", hat="none", hair="long"))
+    a = lib.analysis(cid, 1, 1024)
+    pup = puppet_mod.build(a.rgb, a.mask, a.joints, a.net_face)
+
+    def rotos(parts):
+        lienzo = Image.new("RGBA", (pup.width, pup.height), (246, 246, 246, 255))
+        for part in sorted(parts, key=lambda x: x.z):
+            lienzo.alpha_composite(part.image, (int(part.origin[0]), int(part.origin[1])))
+        d = np.abs(np.asarray(lienzo.convert("RGB"), np.float32) / 255 - a.rgb).max(-1)
+        return int((d[ndi.binary_erosion(a.mask > 0.99, iterations=2)] > 40 / 255).sum())
+
+    assert rotos(pup.parts) == 0                                                     # en reposo, las piezas juntas son tu imagen
+    assert rotos([x for x in pup.parts if x.name != "head"]) > 1000                  # control: sin la cabeza se nota
+    for name in ("upperarm_L", "upperarm_R"):
+        rgba = np.asarray(pup.part(name).image, np.float32) / 255
+        px = rgba[rgba[..., 3] > 0.5][:, :3]
+        pelo = (px[:, 0] > px[:, 2] * 1.4) & (px.max(axis=1) < 0.5)                  # castaño oscuro
+        assert pelo.mean() < 0.05, (name, float(pelo.mean()))
+    lib.close()
+
+
+def test_la_limpieza_del_fondo_borra_manchas_sin_rayar_una_sombra():
+    from kernel_ai.character import reconstruct as recon
+
+    h, w = 900, 900
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    target = np.full((h, w, 3), 0.96, np.float32)
+    shadow = np.exp(-(((xx - 450) / 180) ** 2 + ((yy - 720) / 60) ** 2))[..., None]       # sombra suave
+    target -= 0.2 * shadow
+    fg = np.zeros((h, w), bool)
+    fg[180:480, 330:570] = True
+    cv = recon.RecordingCanvas(w, h, (1.0, 1.0, 1.0), seed=0)
+    cv.img[:] = target
+    cv.img[40:70, 30:60] -= 0.012                                                        # mancha tenue en el fondo liso
+    cv.img[692:700, 420:480] += 0.02                                                     # y otra dentro de la sombra
+    before = cv.img.copy()
+    recon._clean_background(cv, target, fg, w)
+    assert np.abs(cv.img[45:65, 35:55] - target[45:65, 35:55]).max() < 0.004 < np.abs(before[45:65, 35:55] - target[45:65, 35:55]).max()
+    zone = shadow[..., 0] > 0.15                                                         # la sombra no se empareja (no salen franjas)
+    peor, antes = float(np.abs(cv.img - target)[zone].max()), float(np.abs(before - target)[zone].max())
+    assert peor <= antes + 0.004, (peor, antes)
 
 
 # ───────────────────────────────────────────────────────────── entrenar

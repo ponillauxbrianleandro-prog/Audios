@@ -138,6 +138,8 @@ public class KernelAppTest {
         waitForPage();
         MainActivity a = activity();
         TestSupport.waitUntil("el marco de la interfaz se muestre", 60_000, () -> TestSupport.jsTrue(a, "!!document.querySelector('#shell') && !document.querySelector('#shell').hidden"));
+        // la vista se carga aparte, después de mostrar el marco: se espera su título en vez de leerlo una sola vez
+        TestSupport.waitUntil("la pantalla tenga su título", 60_000, () -> TestSupport.jsTrue(a, "!!(document.querySelector('main h1')||{}).textContent"));
         String h1 = TestSupport.js(a, "(document.querySelector('main h1')||{}).textContent");
         Log.i(TestSupport.TAG, "título de la pantalla: " + h1);
         assertTrue("la app abre en «Mis personajes»: " + h1, h1 != null && h1.contains("Mis personajes"));

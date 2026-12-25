@@ -9,6 +9,7 @@ No usa modelos generativos de imagen (difusión/GAN): cada píxel sale de trazos
 2. Cada entrenamiento rehace tu imagen **trazo por trazo** (con el % de parecido), la pone en **otra pose y con otra cara** y la **anima**. Tocando una imagen, «Procedimiento» muestra cómo se hizo.
 3. Dibujo **2D**, **3D + 2D** (tu arte sobre un modelo 3D) o **3D**; automático, o lo elegís o lo pedís con palabras: «en 3D, brazo izquierdo de metal, mojado, corriendo».
 4. En una computadora con Blender: render realista del modelo (botón en el resultado).
+5. Si un personaje nuevo tiene un cuerpo parecido a otro que ya entrenaste, reusa lo que corregiste en aquel (puntos del esqueleto, grosor del 3D) y te lo dice. Si es otra altura o complexión, empieza de cero.
 
 Límites: repinta mirando tu imagen; las poses mueven partes de ella y lo tapado se estima (mejor con cuerpo entero y fondo limpio); el 3D sale de la silueta (ayudan fotos de costado y espalda). No usa IA externa ni entiende páginas web.
 

@@ -213,8 +213,9 @@ def _fine_correction(cv: "RecordingCanvas", target: np.ndarray, region: np.ndarr
     return done
 
 
-def _clean_background(cv: "RecordingCanvas", target: np.ndarray, fg: np.ndarray, side: int, thr: float = 1.5) -> None:
-    """Limpia el fondo liso: donde quedó una mancha tenue (ΔE > thr) va una pasada del color exacto, sin tocar al personaje."""
+def _clean_background(cv: "RecordingCanvas", target: np.ndarray, fg: np.ndarray, side: int, thr: float = 0.6) -> None:
+    """Limpia el fondo liso: donde quedó una mancha tenue (ΔE > thr) va una pasada del color exacto, sin tocar al personaje. Solo donde todo lo que la
+    pasada puede cubrir es de un mismo color: sobre un degradado (una sombra, un cielo) una pasada pareja deja franjas."""
     h, w = target.shape[:2]
     cell = max(6, int(side * 0.018))
     lum = color.rgb_to_oklab(target)[..., 0]
@@ -230,7 +231,10 @@ def _clean_background(cv: "RecordingCanvas", target: np.ndarray, fg: np.ndarray,
         for x0 in range(0, w, cell):
             if not dirty[y0:y0 + cell, x0:x0 + cell].any():
                 continue
-            here = target[y0:y0 + cell, x0:x0 + cell][zone[y0:y0 + cell, x0:x0 + cell]]
+            reach = (slice(max(0, y0 - cell // 2), y0 + cell * 3 // 2), slice(max(0, x0 - cell), x0 + cell * 2))   # hasta donde llega la pasada
+            here = target[reach][zone[reach]]
+            if not len(here) or float((here.max(axis=0) - here.min(axis=0)).max()) > 2.5 / 255:
+                continue                                        # degradado o borde: ahí mandan los retoques punto por punto
             col = tuple(float(v) for v in np.median(here, axis=0))
             y = y0 + cell / 2
             cv.paint(B.Stroke(pts=[(x0 - cell * 0.2, y), (x0 + cell * 1.2, y)], w0=cell * 1.6, w1=cell * 1.6, color=col, alpha=1.0,

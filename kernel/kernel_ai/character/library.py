@@ -35,7 +35,7 @@ from . import puppet as puppet_mod
 from . import rig
 
 SCHEMA_VERSION = 1
-ANALYSIS_VERSION = 4                     # subir al cambiar recorte, esqueleto o títere: el análisis guardado se rehace solo
+ANALYSIS_VERSION = 5                     # subir al cambiar recorte, esqueleto o títere: el análisis guardado se rehace solo
 KINDS = ("auto", "character", "environment")
 TYPES = ("auto", "2d", "3d2d", "3d")
 VIEWS = ("auto", "front", "side", "back")
@@ -65,6 +65,7 @@ class Analysis:
     view: str
     score: float
     warnings: list = field(default_factory=list)
+    net_face: dict = field(default_factory=dict)     # puntos de la cara que dio la red (para rearmar las piezas si cambia el esqueleto)
 
 
 def guess_view(face_feats: dict, det_face: dict) -> str:
@@ -111,6 +112,27 @@ def _score(cut, mask, joints, view) -> float:
     return round(float(full * (0.5 + 0.5 * size) * views * clean), 4)
 
 
+def _busy_files(folder: Path) -> list[str]:
+    """(Windows) Los archivos que alguien tiene abiertos, para anotarlos en el registro. Se prueba abrirlos sin compartir: no se modifica nada."""
+    if os.name != "nt":
+        return []
+    import ctypes
+    from ctypes import wintypes
+
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    k32.CreateFileW.restype = wintypes.HANDLE
+    k32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    k32.CloseHandle.argtypes = [wintypes.HANDLE]
+    out = []
+    for f in sorted(p for p in folder.rglob("*") if p.is_file()):
+        handle = k32.CreateFileW(str(f), 0x80000000, 0, None, 3, 0x80, None)          # lectura, sin compartir, solo si existe
+        if handle == wintypes.HANDLE(-1).value:
+            out.append(f.relative_to(folder).as_posix())
+        else:
+            k32.CloseHandle(handle)
+    return out[:12]
+
+
 def _move_folder(src: Path, dst: Path, waits=(0.0, 0.1, 0.3, 0.7, 1.5)):
     """Mueve la carpeta de un personaje. En Windows no se puede mientras alguien tenga abierto uno de sus archivos (antivirus, indexador, el explorador):
     se reintenta y, si sigue, primero se copia entera y después se borra lo que se deje."""
@@ -123,7 +145,11 @@ def _move_folder(src: Path, dst: Path, waits=(0.0, 0.1, 0.3, 0.7, 1.5)):
         except OSError as e:
             error = e
             gc.collect()                                       # suelta lo que solo esperaba a que pase el recolector
-    logging.getLogger("kernel").warning("plan B al borrar: no se pudo mover %s (%s); se copia a las copias de seguridad", src.name, error)
+    try:
+        busy = ", ".join(_busy_files(src)) or "ningún archivo a la vista"
+    except Exception as e:   # noqa: BLE001 — es solo para el aviso: nunca puede frenar el borrado
+        busy = f"no se pudo averiguar: {e}"
+    logging.getLogger("kernel").warning("plan B al borrar: no se pudo mover %s (%s; en uso: %s); se copia a las copias de seguridad", src.name, error, busy)
     shutil.copytree(src, dst)                                  # la copia entera ANTES de borrar nada
     (src / "character.json").unlink(missing_ok=True)           # sin su ficha ya no aparece en la lista
     shutil.rmtree(src, ignore_errors=True)
@@ -377,7 +403,7 @@ class Library:
                     mask = np.asarray(Image.open(folder / "mask.png"), np.float32) / 255.0
                     pup = puppet_mod.Puppet.load(folder / "puppet")
                     return Analysis(int(seq), rgb, alpha, mask, data["cut"], data["joints"], data["joints_source"], pup, data["face"],
-                                    data["view"], data["score"], data["cut"].get("warnings", []))
+                                    data["view"], data["score"], data["cut"].get("warnings", []), data.get("net_face", {}))
             except (ValueError, KeyError, OSError):
                 pass                                    # análisis roto o de otra versión: se rehace
         has_alpha = float(alpha.min()) < 0.99
@@ -406,8 +432,8 @@ class Library:
         shutil.rmtree(folder / "puppet", ignore_errors=True)
         pup.save(folder / "puppet")
         jsonio.write_json(info, {"key": key, "cut": cut_info, "joints": joints, "joints_source": source, "face": feats, "view": view,
-                                 "score": score})
-        return Analysis(int(seq), rgb, alpha, mask, cut_info, joints, source, pup, feats, view, score, cut_info["warnings"])
+                                 "score": score, "net_face": det["face"]})
+        return Analysis(int(seq), rgb, alpha, mask, cut_info, joints, source, pup, feats, view, score, cut_info["warnings"], det["face"])
 
     # ---------------------------------------------------------------- entrenamientos
     def new_run(self, cid: str) -> tuple[str, Path]:

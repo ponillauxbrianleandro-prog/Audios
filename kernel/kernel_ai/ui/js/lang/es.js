@@ -742,6 +742,7 @@ export default {
   "upd.yours": "Tenés Kernel {v}",
   "upd.from_source": "Este Kernel corre desde el código: para traer lo nuevo usá «kernel update --pull».",
   "upd.open_page": "Abrir la página de descargas",
+  "run.base": "Se parece en proporciones a «{name}»: usé su base ({what}).",
   "run.blender": "Render realista con Blender",
   "run.blender_again": "Renderizar otra vez en alta calidad",
   "run.blender_hint": "Usa el Blender de esta computadora: luces de estudio, sombra, varias vistas y una vuelta de cámara. Puede tardar varios minutos.",

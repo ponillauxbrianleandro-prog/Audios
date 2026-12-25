@@ -129,6 +129,7 @@ export function mountRun(root, cid, rid) {
       h("span", { class: "small muted" }, t("run.seconds", { s: Math.round(run.seconds) }))];
     holder.append(h("div", { class: "page-head" }, h("div", null, h("h1", null, run.name), h("div", { class: "row" }, meta))));
     if (run.understood?.length) holder.append(h("p", { class: "note" }, t("char.understood", { x: run.understood.join(" · ") })));
+    if (run.base) holder.append(h("p", { class: "note", id: "run-base" }, t("run.base", { name: run.base.name, what: run.base.reused.join(" · ") })));
     const warnings = [...new Set(run.warnings || [])];
     if (warnings.length) holder.append(h("div", { class: "note warn" }, h("strong", null, t("run.warnings")), h("ul", null, warnings.map((w) => h("li", null, w)))));
     holder.append(renderBox);

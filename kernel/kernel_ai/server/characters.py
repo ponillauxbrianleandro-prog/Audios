@@ -256,4 +256,4 @@ def run_train(ctx, p: dict) -> dict:
     recon = next((s for s in done["sections"] if s["key"].endswith("recon")), None)
     return {"character": cid, "name": meta["name"], "run": done["id"], "type": done["type"], "seconds": done.get("seconds"),
             "pct": (recon or {}).get("metrics", {}).get("pct"), "sections": [s["key"] for s in done["sections"]],
-            "warnings": done.get("warnings", [])}
+            "warnings": done.get("warnings", []), "base": done.get("base")}

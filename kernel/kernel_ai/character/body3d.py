@@ -22,7 +22,7 @@ def _u8(a):
 
 
 class Body3D:
-    def __init__(self, analyses: dict, main_seq: int, order: dict, *, realistic: bool, art: np.ndarray | None = None, check=None):
+    def __init__(self, analyses: dict, main_seq: int, order: dict, *, realistic: bool, art: np.ndarray | None = None, check=None, profile=None):
         a = analyses[main_seq]
         self.kind = "3d" if realistic else "3d2d"
         self.mode = self.kind
@@ -32,12 +32,13 @@ class Body3D:
         self.puppet = materials_mod.apply_softness(puppet, order.get("materials"))
         others = [x for k, x in analyses.items() if k != main_seq]
         self.side = next((x for x in others if x.view == "side"), None)
+        self.profile = profile if self.side is None else None
         self.back = next((x for x in others if x.view == "back"), None)
         mats = order.get("materials") or {}
         self.metal_parts = tuple(n for n, uses in materials_mod.resolve(self.puppet, mats).items()
                                  if any(m in ("metal", "oro", "bronce") and sel is None for m, sel in uses))
         self.base = materials_mod.textures(self.puppet, materials=mats or None, states=order.get("states"), face=self.face)
-        self.model = mesh3d.build(self.puppet, textures=self.base, side=self.side, back=self.back, metal_parts=self.metal_parts)
+        self.model = mesh3d.build(self.puppet, textures=self.base, side=self.side, back=self.back, metal_parts=self.metal_parts, profile=self.profile)
         self._cache: dict = {"neutral": self.model}
         if check:
             check()
@@ -198,7 +199,7 @@ class Body3D:
              " Con una foto de costado y otra de espalda el volumen mejora."), skeleton_image(target, a.joints), "m_silueta.jpg", 1024)
         if progress:
             progress(0.1, "malla")
-        coarse = mesh3d.build(self.puppet, textures=self.base, side=self.side, back=self.back,
+        coarse = mesh3d.build(self.puppet, textures=self.base, side=self.side, back=self.back, profile=self.profile,
                               step=max(4, int(round(body_height(self.puppet.joints) / 34))))
         step("Malla 3D", "Cada pieza se infla según su ancho; los triángulos siguen el borde de la silueta (acá, simplificada).",
              mesh3d.wireframe(coarse, size, (-box[0], -box[1]), yaw=28.0), "m_malla.png", 1200)

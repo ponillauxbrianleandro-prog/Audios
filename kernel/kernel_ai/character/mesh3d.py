@@ -169,12 +169,16 @@ def prepare_texture(tex: np.ndarray, grow: int = 2, rim: int = 3) -> np.ndarray:
     return np.dstack([rgb, alpha]).astype(np.float32)
 
 
-def build(puppet, *, textures: dict | None = None, side=None, back=None, step: int | None = None, metal_parts=()) -> Model:
-    """puppet: el títere de la imagen principal; textures: las de materiales/estados; side/back: análisis de otras vistas."""
+def build(puppet, *, textures: dict | None = None, side=None, back=None, step: int | None = None, metal_parts=(), profile=None) -> Model:
+    """puppet: el títere de la imagen principal; textures: las de materiales/estados; side/back: análisis de otras vistas;
+    profile: grosor por altura tomado de un personaje parecido (solo si no hay vista de costado propia)."""
     textures = textures or {}
     body = body_height(puppet.joints)
     step = step or max(2, int(round(body / 150)))
-    profile = side_profile(side) if side is not None else None
+    if side is not None:
+        profile = side_profile(side)
+    elif profile is not None:
+        profile = np.asarray(profile, np.float32)
     top, feet = puppet.joints["head_top"][1], max(puppet.joints["ankle_L"][1], puppet.joints["ankle_R"][1]) + body * 0.04
     torso = puppet.part("torso")
     torso_depth = 0.12 * body
@@ -183,7 +187,7 @@ def build(puppet, *, textures: dict | None = None, side=None, back=None, step: i
         _rgb, ta = torso.arrays()
         torso_depth = float(_depth_field(ta > 0.5, DEPTH["torso"]).max())
     if profile is not None:
-        notes.append("profundidad medida en tu vista de costado")
+        notes.append("profundidad medida en tu vista de costado" if side is not None else "grosor tomado de un personaje parecido")
         mid = np.clip(((puppet.joints["neck"][1] + puppet.joints["pelvis"][1]) / 2 - top) / max(1.0, feet - top), 0, 1)
         torso_depth = float(profile[int(mid * (len(profile) - 1))] * body)
     if back is not None:

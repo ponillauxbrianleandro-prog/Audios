@@ -290,6 +290,73 @@ def _clean_labels(lbl, m):
     return lbl
 
 
+def _foreign(lbl, m, lab, D, names, radii, joints):
+    """Por geometría, a un brazo le toca el pelo que tiene detrás, y a la cabeza, las puntas de los hombros; por el color se ve que no son suyos.
+    -> (etiquetas corregidas, {pieza: píxeles que tampoco debe llevarse al solapar su articulación})."""
+    from scipy.spatial import cKDTree
+
+    yy, xx = np.mgrid[0:m.shape[0], 0:m.shape[1]].astype(np.float32)
+    neck, top = np.array(joints["neck"], np.float32), np.array(joints["head_top"], np.float32)
+    axis = (top - neck) / (np.hypot(*(top - neck)) + 1e-6)
+    along = (xx - neck[0]) * axis[0] + (yy - neck[1]) * axis[1]
+    col = lab * np.array([35.0, 100.0, 100.0], np.float32)           # una sombra cambia la luz mucho más que el color
+
+    def distance(sel):
+        """Qué tan lejos está el color de cada píxel de los colores de esa zona (los que ocupan al menos el 0,5 % de ella)."""
+        pts = col[sel]
+        if len(pts) < 60:
+            return None
+        pts = pts[:: max(1, len(pts) // 3000)]
+        out = np.full(m.shape, np.inf, np.float32)
+        out[m] = cKDTree(pts).query(col[m], k=[max(1, len(pts) // 200)])[0][:, 0]
+        return out
+
+    head, torso = names.index("head"), names.index("torso")
+    arms = [names.index(n) for n in ("upperarm_L", "upperarm_R", "forearm_L", "forearm_R")]
+    of_head = distance((lbl == head) & (along > 0.5 * radii["head"]))
+    not_mine: dict = {}
+    if of_head is None:
+        return lbl, not_mine
+    of_body = None
+    for i in [torso] + arms:
+        core, near_end = (lbl == i) & (D[i] < 0.6), None
+        if i != torso:                                           # la punta de arriba del hueso cae sobre pelo u hombro: no define su color
+            a, b = (np.array(joints[k], np.float32) for k in BONES[names[i]])
+            t = ((xx - a[0]) * (b[0] - a[0]) + (yy - a[1]) * (b[1] - a[1])) / (float(np.sum((b - a) ** 2)) + 1e-6)
+            core, near_end = core & (t > 0.35), t < 0.35
+        d = distance(core)
+        if d is None:
+            continue
+        of_body = d if of_body is None else np.minimum(of_body, d)
+        if i != torso:
+            hair = m & (of_head < 0.6 * d) & (d > 9.0) & ((D[i] > 0.55) | near_end)
+            not_mine[names[i]] = hair
+            lbl = np.where(hair & (lbl == i), -3, lbl)                 # el pelo de atrás va a la capa de atrás
+    if of_body is not None:
+        body = m & (of_body < 0.6 * of_head) & (of_head > 9.0) & (along < 0.15 * radii["head"])
+        if body.any():
+            not_mine["head"] = body
+            near = np.array([torso, names.index("upperarm_L"), names.index("upperarm_R")])
+            lbl = np.where(body & (lbl == head), near[D[near].argmin(0)], lbl)
+    return lbl, not_mine
+
+
+def _elbows(lbl, joints, radii, names):
+    """El codo se corta recto (por la bisectriz de los dos huesos): así ni el brazo ni el antebrazo quedan con dientes del otro al doblarse."""
+    yy, xx = np.mgrid[0:lbl.shape[0], 0:lbl.shape[1]].astype(np.float32)
+    for side in ("L", "R"):
+        s, e, w = (np.array(joints[f"{k}_{side}"], np.float32) for k in ("shoulder", "elbow", "wrist"))
+        cut = (e - s) / (np.hypot(*(e - s)) + 1e-6) + (w - e) / (np.hypot(*(w - e)) + 1e-6)
+        if np.hypot(*cut) < 0.6:                          # doblado casi del todo: no hay recta que los separe
+            continue
+        upper, lower = names.index(f"upperarm_{side}"), names.index(f"forearm_{side}")
+        reach = 2.2 * max(radii[f"upperarm_{side}"], radii[f"forearm_{side}"])
+        near = ((lbl == upper) | (lbl == lower)) & ((xx - e[0]) ** 2 + (yy - e[1]) ** 2 < reach ** 2)
+        beyond = (xx - e[0]) * cut[0] + (yy - e[1]) * cut[1] > 0
+        lbl = np.where(near, np.where(beyond, lower, upper), lbl)
+    return lbl
+
+
 def _fill_from(source_mask, rgb, target_mask, blur=1.5):
     """Colorea `target_mask` con los píxeles más cercanos de `source_mask` (relleno de lo tapado)."""
     if not source_mask.any() or not target_mask.any():
@@ -341,6 +408,8 @@ def build(rgb: np.ndarray, mask: np.ndarray, joints: dict, face: dict | None = N
     lbl, D, names, _first = _labels(rgb, m, joints, radii, H)
     lbl, _back = _attach_extras(lbl, names, joints, radii, m)
     lbl = _clean_labels(lbl, m)
+    lbl = _elbows(lbl, joints, radii, names)
+    lbl, not_mine = _foreign(lbl, m, color.rgb_to_oklab(rgb), D, names, radii, joints)
     back = m & (lbl == -3)
     soft = np.clip(mask, 0, 1)
     rgb = _decontaminate(rgb, soft)
@@ -353,7 +422,10 @@ def build(rgb: np.ndarray, mask: np.ndarray, joints: dict, face: dict | None = N
     sl, sr, hl, hr = (np.array(joints[k]) for k in ("shoulder_L", "shoulder_R", "hip_L", "hip_R"))
     mid = (sl + sr + hl + hr) / 4
     grow = lambda p: mid + (p - mid) * 1.12  # noqa: E731
-    hull = _polygon(m.shape, [grow(sl), grow(sr), grow(hr), grow(hl)]) & ndi.binary_dilation(m, iterations=2)
+    hull = _polygon(m.shape, [grow(sl), grow(sr), grow(hr), grow(hl)])
+    for point, side in ((sl, "L"), (sr, "R")):                 # la bola del hombro también es torso: se ve al levantar el brazo
+        hull |= _disk(m.shape, point, radii[f"upperarm_{side}"] * 1.1)
+    hull &= ndi.binary_dilation(m, iterations=2)
     arm_like = np.isin(lbl, [names.index(n) for n in ("upperarm_L", "upperarm_R", "forearm_L", "forearm_R", "head")])
     hidden_torso = hull & arm_like
     torso_px = pixels["torso"]
@@ -384,8 +456,16 @@ def build(rgb: np.ndarray, mask: np.ndarray, joints: dict, face: dict | None = N
             origin = joints[BONES[n][0]]
             # en la cabeza el solape es solo del ancho del cuello (no se lleva el pecho)
             reach = radii[n] * (1.15 if "arm" in n else 0.4 if n == "head" else 1.05)
-            px = px | (_disk(m.shape, origin, reach) & m)
+            joint = _disk(m.shape, origin, reach) & m
+            if n in not_mine:                              # el solape no se lleva lo ajeno (el pelo de atrás rotaría con el brazo)
+                joint &= ~not_mine[n]
+            px = px | joint
+        if n.startswith("upperarm"):                       # punta redondeada en el codo (el antebrazo va encima)
+            side = n[-1]
+            px = px | (_disk(m.shape, joints[f"elbow_{side}"], radii[n] * 0.95) & (lbl == names.index(f"forearm_{side}")) & m)
         grown = ndi.binary_dilation(px, iterations=2) & (m | extra | ndi.binary_dilation(px & (soft > 0.05), iterations=1))
+        if n in not_mine:
+            grown &= ~not_mine[n]
         if n == "torso":                                  # el torso va encima de los muslos: no se lleva su borde (ellos solapan por debajo)
             grown &= ~np.isin(lbl, [names.index("thigh_L"), names.index("thigh_R")]) | extra
         alpha = np.where(grown, np.maximum(soft, extra.astype(np.float32)), 0.0)
