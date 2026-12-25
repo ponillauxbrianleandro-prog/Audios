@@ -96,6 +96,7 @@ export function mount(root) {
     const names = new Set(S.datasets.map((d) => d.name));
     names.add("investigacion");
     for (const n of names) dsSel.append(h("option", { value: n, selected: n === "investigacion" }, n));
+    dsSel.hidden = ![...names].some((n) => n !== "default" && n !== "investigacion");
   }
   async function runImages() {
     if (activeIm) return;
@@ -152,7 +153,7 @@ export function mount(root) {
       const r = await post(`/api/datasets/${enc(S.dataset)}/items/url`, { url, license: x.license || "sin verificar", author: x.creator || "", note: x.title || "" });
       await loadItems();
       await loadDatasets();
-      toast(r.new ? t("research.add_ref_done", { label: r.item.label, ds: S.dataset }) : t("refs.duplicate", { label: r.item.label }), r.new ? "ok" : "");
+      toast(r.new ? t(S.dataset === "default" ? "research.add_ref_done1" : "research.add_ref_done", { label: r.item.label, ds: S.dataset }) : t("refs.duplicate", { label: r.item.label }), r.new ? "ok" : "");
       btn.replaceChildren(icon("check", "sm"), t("research.add_ref_added", { label: r.item.label }));
     } catch (e) {
       btn.disabled = false;

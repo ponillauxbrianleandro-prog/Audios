@@ -160,6 +160,11 @@ await step("sin estilos: aviso claro con enlace a Estilos", async () => {
   ok(/Todavía no aprendiste ningún estilo/.test(t) && (await page.locator("ul.styles .empty a[href='#/train']").count()) === 1, "falta el aviso o el enlace");
 });
 
+await step("con un solo conjunto no se ve ningún «conjunto de imágenes»", async () => {
+  ok(await page.locator("#ds-insert").count() === 1 && !(await page.locator("#ds-insert").isVisible()), "el selector de conjunto no tenía que verse");
+  ok(!/[Cc]onjunto/.test(await page.locator("main").innerText()), "quedó la palabra «conjunto» a la vista");
+});
+
 await step("subir 3 imágenes juntas: la numeración sigue el orden de llegada", async () => {
   await page.setInputFiles("#files-insert", [img("a.png"), img("b.png"), img("c.jpg")]);
   await page.waitForFunction(() => document.querySelectorAll("ul.thumbs button.thumb .num").length === 3 && !document.querySelector(".thumb.uploading"), null, { timeout: 30000 });
@@ -201,8 +206,9 @@ await step("imágenes de ejemplo: el botón agrega las 4 (CC0) al conjunto vací
   ok(r.ok(), `no se pudo crear el conjunto de prueba: ${r.status()}`);
   await page.reload();
   await page.waitForSelector("#shell:not([hidden])", { timeout: 15000 });
+  ok(await page.locator("#ds-insert").isVisible(), "con dos conjuntos el selector tiene que verse");
   await page.selectOption("#ds-insert", "nav");
-  await page.waitForFunction(() => /no hay referencias/.test(document.querySelector("p.hint[role=status]")?.textContent || ""), null, { timeout: 10000 });
+  await page.waitForFunction(() => /no agregaste referencias/.test(document.querySelector("p.hint[role=status]")?.textContent || ""), null, { timeout: 10000 });
   ok(await page.locator("#examples-insert").isVisible(), "el botón de ejemplos tiene que verse con el conjunto vacío");
   await page.click("#examples-insert");
   await toast(/Se agregaron 4 imágenes de ejemplo/).waitFor({ timeout: 20000 });

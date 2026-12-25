@@ -3,7 +3,7 @@ import { api, bus, del, enc, errText, patch, post, uploadImage } from "../api.js
 import { add, clear, confirmDialog, dialog, h, icon, promptDialog, toast } from "../dom.js";
 import { t } from "../i18n.js";
 import { nativePicker, pickNative } from "../pick.js";
-import { S, loadDatasets, loadItems, setDataset } from "../store.js";
+import { S, hasNamedSets, loadDatasets, loadItems, setDataset } from "../store.js";
 
 const isImage = (f) => (f.type || "").startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp)$/i.test(f.name || "");
 const isWebUrl = (s) => /^https?:\/\/\S+$/i.test(s);
@@ -79,11 +79,10 @@ export function refsPanel({ mode = "insert", selected = new Set(), onInsert = nu
     h("button", { class: "btn", type: "button", id: `examples-${mode}`, onClick: addExamples }, icon("image", "sm"), t("refs.examples")),
     h("span", { class: "small muted" }, t("refs.examples_hint")));
 
-  const el = h("div", { class: "col" },
-    h("div", { class: "row" },
-      h("label", { class: "field grow", for: select.id }, t("refs.dataset"), select),
-      h("button", { class: "btn sm", type: "button", onClick: newDataset }, icon("plus", "sm"), t("refs.new_dataset"))),
-    drop, linkForm, examples, count, grid);
+  const setRow = h("div", { class: "row", hidden: !hasNamedSets() },
+    h("label", { class: "field grow", for: select.id }, t("refs.dataset"), select),
+    h("button", { class: "btn sm", type: "button", onClick: newDataset }, icon("plus", "sm"), t("refs.new_dataset")));
+  const el = h("div", { class: "col" }, setRow, drop, linkForm, examples, count, grid);
 
   async function addFromGallery() {
     if (busy) return;
@@ -183,6 +182,7 @@ export function refsPanel({ mode = "insert", selected = new Set(), onInsert = nu
   function render() {
     clear(select);
     for (const d of S.datasets) select.append(h("option", { value: d.name, selected: d.name === S.dataset }, `${d.name} (${d.count})`));
+    setRow.hidden = !hasNamedSets();
     clear(grid);
     for (const it of S.items) grid.append(thumb(it));
     for (const p of pending) {

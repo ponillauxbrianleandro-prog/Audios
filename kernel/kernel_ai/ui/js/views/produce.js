@@ -2,7 +2,7 @@
 import { bus, cancelJob, enc, errText, finished, get, jobs, post, put, submitJob } from "../api.js";
 import { bar, chip, clear, debounce, fmtBytes, h, icon, promptDialog, safeHex, swatches, toast } from "../dom.js";
 import { lang, t } from "../i18n.js";
-import { S, capsule, loadCapsules, loadProjects, mem, setCapsule, setProject } from "../store.js";
+import { S, hasNamedSets, capsule, loadCapsules, loadProjects, mem, setCapsule, setProject } from "../store.js";
 import { refsPanel } from "./refs.js";
 
 const EXAMPLES = ["produce.ex1", "produce.ex2", "produce.ex3"];
@@ -172,7 +172,7 @@ export function mount(root) {
     const c = capsule();
     const row = (k, v) => summaryEl.append(h("dt", null, k), h("dd", null, v));
     row(t("produce.sum_style"), c ? c.name : h("span", { class: "muted" }, t("produce.none")));
-    row(t("produce.sum_refs"), t("produce.sum_refs_n", { n: S.items.length, ds: S.dataset }));
+    row(t("produce.sum_refs"), hasNamedSets() ? t("produce.sum_refs_n", { n: S.items.length, ds: S.dataset }) : String(S.items.length));
     row(t("produce.sum_platform"), answers.platform ? t("plat." + answers.platform) : h("span", { class: "muted" }, t("produce.none")));
   }
   function renderProjects() {

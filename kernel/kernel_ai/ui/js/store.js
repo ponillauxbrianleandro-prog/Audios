@@ -37,6 +37,8 @@ export async function loadDatasets() {
   return S.datasets;
 }
 export function setDataset(name) { S.dataset = name; mem.set("dataset", name); }
+// los «conjuntos» de referencias solo se muestran si la persona tiene más de uno (con uno solo, confundían)
+export const hasNamedSets = () => S.dataset !== "default" || S.datasets.some((d) => d.name !== "default");
 
 export async function loadItems() {
   const { items } = await get(`/api/datasets/${enc(S.dataset)}/items`);
