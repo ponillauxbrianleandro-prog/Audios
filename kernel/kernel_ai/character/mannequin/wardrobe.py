@@ -63,14 +63,22 @@ def _point_on_leg(rig: Rig, side: str, length: float):
     return kn + (an - kn) * min(1.0, (length - d.thigh) / d.shin)
 
 
-def skirt_blob(rig: Rig, length: float, flare: float, grow: float, follow: float = 0.6, top_r=None):
-    """Falda / faldón: un tronco desde la cintura más un cono por pierna: el borde acompaña el movimiento de las piernas."""
+def skirt_blob(rig: Rig, length: float, flare: float, grow: float, follow: float = 0.6, top_r=None, dress: bool = False):
+    """Falda / faldón: un tronco desde la cintura más un cono por pierna: el borde acompaña el movimiento de las piernas.
+    `dress`: línea A discreta (el tronco apenas se ensancha y cada muslo lleva su funda ajustada: no hay «bombachas» ni piernas que atraviesen)."""
     d, J, Fm = rig.dims, rig.J, rig.Fm
     Rp = Fm["pelvis"]
     parts = []
     wc = J["waist"] - Rp[:, 1] * 0.03
     hem_y = d.y_hip - length
     drop = max(0.05, float(wc[1] - hem_y))
+    if dress:
+        parts.append(S.Frustum(wc + Rp[:, 1] * (-drop / 2 + 0.0), drop / 2, (d.hip_w * 0.5 + 0.006 + flare * 0.08 + grow, d.hip_d * 0.5 + 0.006 + flare * 0.07 + grow),
+                               (d.waist_w * 0.5 + grow, d.waist_d * 0.5 + grow), Rp, r=0.012))
+        for s in ("l", "r"):
+            end = _point_on_leg(rig, s, max(length * 0.9, 0.02))
+            parts.append(RC(J["hip_" + s] + Rp[:, 1] * 0.02, end, 0.058 * d.build + grow, 0.037 * d.build + grow + 0.002))
+        return S.Blob(parts, 0.012)
     parts.append(S.Frustum(wc + Rp[:, 1] * (-drop / 2 + 0.0), drop / 2, (d.hip_w * 0.5 + 0.02 + flare * 0.13 + grow, d.hip_d * 0.5 + 0.018 + flare * 0.11 + grow),
                            (d.waist_w * 0.5 + grow, d.waist_d * 0.5 + grow), Rp, r=0.012))
     for s, sx in (("l", 1.0), ("r", -1.0)):
@@ -110,7 +118,7 @@ def add_top(scene, rig: Rig, card: dict, lod=2):
     scene.add(torso, "top", "top")
     L = HEM_LEN[hem]
     if kind == "dress":
-        scene.add(skirt_blob(rig, max(L, 0.2), 0.45, g * 0.8, follow=0.55), "top", "top")
+        scene.add(skirt_blob(rig, max(L, 0.2), 0.20 if L < 0.3 else 0.30, g * 0.8, dress=True), "top", "top")
     elif L > 0.06 and kind not in ("tank", "armor"):
         if kind in ("coat", "uniform", "jacket", "hoodie") and L > 0.12:
             scene.add(skirt_blob(rig, L, 0.30, g, follow=0.25), "top", "top")
