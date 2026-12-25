@@ -13,7 +13,7 @@ from scipy import ndimage as ndi
 import pytest
 from PIL import Image
 
-from kernel_ai.character import trainer
+from kernel_ai.character import rig, trainer
 from kernel_ai.character.library import CharacterError, Library
 from kernel_ai.nn import onnxlite
 from kernel_ai.render import builders, sdf
@@ -114,6 +114,22 @@ def test_el_analisis_encuentra_al_protagonista_y_su_esqueleto(kernel_home):
     assert j["shoulder_L"][0] < j["shoulder_R"][0]                  # izquierda y derecha de la IMAGEN
     ys = np.nonzero(a.mask > 0.5)[0]
     assert 0.2 < (j["neck"][1] - ys.min()) / (ys.max() - ys.min()) < 0.5
+
+
+@pytest.mark.parametrize("con_red", [True, False])
+def test_el_codo_de_un_brazo_pegado_a_la_armadura_no_queda_hundido_en_el_torso(kernel_home, monkeypatch, con_red):
+    if not con_red:
+        monkeypatch.setattr(rig, "_movenet_points", lambda *a, **k: {})
+    lib = Library()
+    cid = nuevo(lib)
+    lib.add_image(cid, hero("idle", size=560, build="stocky", outfit="armor", hat="none", hair="ponytail"))
+    a = lib.analysis(cid, 1, 768)
+    ys = np.nonzero(a.mask > 0.5)[0]
+    H = float(ys.max() - ys.min() + 1)
+    for side, sgn in (("L", -1), ("R", 1)):
+        s, e, w = (a.joints[f"{k}_{side}"] for k in ("shoulder", "elbow", "wrist"))
+        linea = s[0] + (w[0] - s[0]) * (e[1] - s[1]) / (w[1] - s[1])
+        assert (linea - e[0]) * sgn < 0.035 * H, (side, s, e, w)
 
 
 def test_las_correcciones_a_mano_mandan(kernel_home):

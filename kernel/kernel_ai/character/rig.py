@@ -423,6 +423,21 @@ def _level_torso(joints: dict, source: dict, geo: dict, H: float, near: np.ndarr
             source[k] = "ambos"
 
 
+def _hanging_elbows(joints: dict, source: dict, H: float, near: np.ndarray):
+    """Un brazo que cuelga pegado a una armadura o a una capa: por la silueta, el codo se mete hacia el torso y después las piezas se
+    reparten mal. Si ese codo viene solo de la forma y queda claramente adentro de la línea hombro–muñeca, se pone sobre esa línea."""
+    for side, sgn in (("L", -1), ("R", 1)):
+        s, e, w = (joints[f"{k}_{side}"] for k in ("shoulder", "elbow", "wrist"))
+        if source[f"elbow_{side}"] != "forma" or w[1] - e[1] < 0.08 * H or w[1] <= s[1]:
+            continue                                        # la red lo vio, o el brazo no cuelga (saluda, se cruza, apunta)
+        x_line = s[0] + (w[0] - s[0]) * (e[1] - s[1]) / (w[1] - s[1])
+        if (x_line - e[0]) * sgn <= 0.035 * H:
+            continue
+        x, y = (s[0] + w[0]) / 2 + sgn * 0.01 * H, (s[1] + w[1]) / 2
+        if near[int(np.clip(y, 0, near.shape[0] - 1)), int(np.clip(x, 0, near.shape[1] - 1))]:
+            joints[f"elbow_{side}"] = [round(float(x), 2), round(float(y), 2)]
+
+
 def detect(rgb: np.ndarray, mask: np.ndarray, *, check=None) -> dict:
     """-> {"joints": {nombre: [x, y]}, "source": {nombre: "forma"|"red"|"ambos"|"reflejo"}, "face": {...}, "confidence": 0..1, "net": 0..1|None}."""
     mv = _movenet_points(rgb, mask, check)
@@ -454,6 +469,7 @@ def detect(rgb: np.ndarray, mask: np.ndarray, *, check=None) -> dict:
         joints[name] = [round(float(p[0]), 2), round(float(p[1]), 2)]
         source[name] = src
     _level_torso(joints, source, geo, H, near)
+    _hanging_elbows(joints, source, H, near)
     face = {}
     for k in ("eye_L", "eye_R", "nose"):
         if k in mv and mv[k][2] >= 0.3:
