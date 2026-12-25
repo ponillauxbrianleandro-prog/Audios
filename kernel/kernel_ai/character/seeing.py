@@ -21,7 +21,7 @@ from ..vision import color, palette as PAL
 from . import cutout as cutout_mod, fit as fit_mod, parsing
 from .library import CharacterError, Library
 
-SEE_VERSION = 3                      # subir al cambiar el aislamiento, las partes o la ficha: lo guardado se rehace solo
+SEE_VERSION = 6                      # subir al cambiar el aislamiento, las partes o la ficha: lo guardado se rehace solo
 
 
 @dataclass
@@ -48,6 +48,19 @@ class Seen:
     palette: list                    # colores dominantes del personaje (#rrggbb)
     seconds: float = 0.0
     warnings: list = field(default_factory=list)
+    bg_color: list = field(default_factory=lambda: [0.62, 0.62, 0.66])      # color de fondo MEDIDO (lo más frecuente fuera del personaje): telón del dibujo nuevo
+
+
+def background_color(rgb: np.ndarray, mask: np.ndarray, excluded_ids: np.ndarray) -> list:
+    """Color del fondo de la imagen (lo más frecuente fuera del personaje y de lo excluido). Es una MEDIDA: el taller no vuelve a leer píxeles."""
+    outside = (mask < 0.5) & (excluded_ids == 0)
+    if outside.sum() < 200:
+        return [0.62, 0.62, 0.66]
+    px = rgb[outside]
+    q = (np.clip(px, 0, 1) * 15 + 0.5).astype(np.int32)
+    key = q[:, 0] * 256 + q[:, 1] * 16 + q[:, 2]
+    top = np.bincount(key).argmax()
+    return [round(float(v), 4) for v in np.median(px[key == top], axis=0)]
 
 
 # ------------------------------------------------------------------------------------------------------------------ tamaño del píxel
@@ -106,7 +119,7 @@ def see(lib: Library, cid: str, seq: int, max_side: int = 640, *, check=None, fo
     """Mira una imagen del personaje y devuelve todo lo medido (con caché)."""
     meta = lib.get(cid)
     o = meta["refs"].get(str(int(seq)), {})
-    key = {"v": SEE_VERSION, "side": int(max_side), "rev": o.get("rev", 0)}
+    key = {"v": SEE_VERSION, "side": int(max_side), "rev": o.get("rev", 0), "kind": meta.get("kind")}
     folder = lib.dir(cid) / "cache" / str(int(seq)) / "see"
     rgb, alpha = lib.work_image(cid, seq, max_side)
     info = folder / "see.json"
@@ -119,7 +132,7 @@ def see(lib: Library, cid: str, seq: int, max_side: int = 640, *, check=None, fo
                 pm = np.asarray(Image.open(folder / "parts.png"), np.int16).astype(np.int8) - 1
                 return Seen(int(seq), rgb, mask, d["excluded"], ex, d["joints"], d["joints_source"], d["partial"], d["height_px"], pm, d["part_names"],
                             d["card"], d["evidence"], d["notes"], d["yaw"], d["facing"], d["kind"], d["steps"], d["pixel"], d["palette"], d["seconds"],
-                            d.get("warnings", []))
+                            d.get("warnings", []), d.get("bg_color", [0.62, 0.62, 0.66]))
         except (ValueError, KeyError, OSError):
             pass
     t0 = time.time()
@@ -131,7 +144,8 @@ def see(lib: Library, cid: str, seq: int, max_side: int = 640, *, check=None, fo
     if not has_alpha:
         sal = models.saliency_u2net(rgb, 320)
         sal = np.asarray(sal, np.float32) if sal is not None else None
-    iso = parsing.isolate(rgb, mask0, check=check, user_add=add, user_rem=rem, saliency=sal, bg_uniformity=1.0 if has_alpha else float(cut.bg_uniformity))
+    iso = parsing.isolate(rgb, mask0, check=check, user_add=add, user_rem=rem, saliency=sal, bg_uniformity=1.0 if has_alpha else float(cut.bg_uniformity),
+                          choose_kind="character" if meta.get("kind") == "character" else None)
     mask = iso.mask
     if (mask > 0.5).sum() < 200:
         raise CharacterError(f"en la imagen {seq} no encuentro un protagonista: corregí la silueta con el pincel o cambiá la ficha a escenario")
@@ -143,8 +157,8 @@ def see(lib: Library, cid: str, seq: int, max_side: int = 640, *, check=None, fo
     iso.joints = joints
     parts, names = parsing.parts_map(mask, joints, iso.height_px)
     view = o.get("view") if o.get("view") not in (None, "auto") else None
-    ft = fit_mod.fit_card(rgb, iso, parts, name=meta.get("name", "Personaje"), det_face=(iso.det or {}).get("face"), view=view)
     pix = pixel_block(rgb, mask)
+    ft = fit_mod.fit_card(rgb, iso, parts, name=meta.get("name", "Personaje"), det_face=(iso.det or {}).get("face"), view=view, flat=bool(pix["is_pixel"]))
     ys, xs = np.nonzero(mask > 0.5)
     fig_h = float(ys.max() - ys.min() + 1)
     pix["native_h"] = round(fig_h / max(pix["block"], 1.0), 1) if pix["is_pixel"] else None
@@ -162,6 +176,7 @@ def see(lib: Library, cid: str, seq: int, max_side: int = 640, *, check=None, fo
             ex_ids[np.asarray(mk, bool)] = min(255, k)
         ex_list.append({"id": k, "name": e["name"], "reason": e["reason"], "bbox": [int(v) for v in e["bbox"]], "frac": round(float(e["frac"]), 4)})
     palette = _dominant_palette(rgb, mask)
+    bg_color = background_color(rgb, mask, ex_ids)
     steps = list(iso.steps) + [
         {"step": "partes", "texto": "Dividí al personaje en cabeza, torso, brazos, manos, piernas y pies midiendo el esqueleto: " +
          ", ".join(f"{n} {100 * float(v):.0f} %" for n, v in parsing.visible_parts(parts, names, iso.height_px).items() if n in ("head", "torso", "leg_l", "foot_l")) + " visibles."},
@@ -177,9 +192,9 @@ def see(lib: Library, cid: str, seq: int, max_side: int = 640, *, check=None, fo
     jsonio.write_json(info, {"key": key, "excluded": ex_list, "joints": joints, "joints_source": source, "partial": {k: bool(v) for k, v in iso.partial.items()},
                              "height_px": float(iso.height_px), "part_names": names, "card": ft.card, "evidence": ft.evidence, "notes": ft.notes,
                              "yaw": float(ft.yaw), "facing": ft.facing, "kind": iso.kind, "steps": steps, "pixel": pix, "palette": palette, "seconds": seconds,
-                             "warnings": list(ft.notes)})
+                             "warnings": list(ft.notes), "bg_color": bg_color})
     return Seen(int(seq), rgb, mask, ex_list, ex_ids, joints, source, {k: bool(v) for k, v in iso.partial.items()}, float(iso.height_px), parts, names,
-                ft.card, ft.evidence, ft.notes, float(ft.yaw), ft.facing, iso.kind, steps, pix, palette, seconds, list(ft.notes))
+                ft.card, ft.evidence, ft.notes, float(ft.yaw), ft.facing, iso.kind, steps, pix, palette, seconds, list(ft.notes), bg_color)
 
 
 # ------------------------------------------------------------------------------------------------------------------ dibujos del procedimiento

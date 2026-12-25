@@ -198,7 +198,7 @@ def cutout(rgb: np.ndarray, alpha: np.ndarray | None = None, *, check=None) -> C
     m = _fill_small_holes(m, rgb, dist if uni >= 0.5 else None)
     soft = _refine(rgb, m)
     if uni < 0.5:
-        warnings.append("El fondo tiene mucho detalle: revisá el recorte y corregilo con el pincel si hace falta.")
+        warnings.append("El fondo tiene mucho detalle: miré con más cuidado cuál es el personaje. Si algo quedó mal, corregilo con el pincel.")
     return _finish(soft, method, conf, uni, warnings)
 
 

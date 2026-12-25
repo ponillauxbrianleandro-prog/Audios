@@ -329,6 +329,9 @@ DEFAULT_LIGHT = dict(key=(-0.55, 0.60, 0.58), fill=(0.65, 0.05, 0.75), rim=(0.25
                      wrap=0.30, ao=0.9, ao_sigma=0.018)
 
 
+EMISSIVE = ("flash",)
+
+
 def shade(buf: Buffers, color_of_role: dict, gloss_of_role: dict | None = None, light: dict | None = None) -> dict:
     """Buffers → albedo (color de cada rol, sin luz), luz (0..~1.3), rgb compuesto y máscara. Todo a la resolución de los buffers."""
     L = {**DEFAULT_LIGHT, **(light or {})}
@@ -347,6 +350,9 @@ def shade(buf: Buffers, color_of_role: dict, gloss_of_role: dict | None = None, 
     ao = 1.0 - L["ao"] * occ
     light = L["ambient"] * ao + L["key_k"] * diff * (0.55 + 0.45 * ao) + L["fill_k"] * dfill * ao + L["rim_k"] * drim
     light = np.where(m, light, 0.0).astype(F)
+    for i, r in enumerate(buf.roles):                       # lo que emite luz propia (el fogonazo del arma) no recibe sombra
+        if r in EMISSIVE:
+            light = np.where(m & (buf.role == i), 1.12, light).astype(F)
     albedo = np.zeros(m.shape + (3,), F)
     lut = np.zeros((len(buf.roles) + 1, 3), F)
     glut = np.zeros(len(buf.roles) + 1, F)

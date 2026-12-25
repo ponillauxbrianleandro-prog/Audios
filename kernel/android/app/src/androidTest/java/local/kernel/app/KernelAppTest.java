@@ -7,14 +7,13 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 
-import android.accessibilityservice.AccessibilityService;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageInstaller;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.MediaStore;
-import android.provider.Settings;
 import android.util.Log;
 
 import androidx.test.core.app.ActivityScenario;
@@ -29,6 +28,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.MethodSorters;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -36,8 +36,12 @@ import java.net.InetSocketAddress;
 import java.net.NetworkInterface;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -476,73 +480,126 @@ public class KernelAppTest {
         assertFalse("el registro no puede contener la clave de acceso", log.contains(s.token));
     }
 
-    // ───────────────────────────────────────────── 8. actualizar la app (con la propia app como «versión nueva», servida desde el teléfono)
+    // ───────────────────────────────────────────── 8. buscar actualización (la propia app hace de «versión nueva», anunciada desde el teléfono): NO instala nada
     @Test
-    public void t10_actualizarBajaVerificaLaHuellaYAndroidPideConfirmar() throws Exception {
+    public void t10_laAppNoPideInstalarAplicacionesYBuscarActualizacionSoloAvisaYAbreLaPagina() throws Exception {
         waitForPage();
         MainActivity a = activity();
         Context ctx = TestSupport.target();
-        assertTrue("el flujo concede antes el permiso de instalar (appops)", ctx.getPackageManager().canRequestPackageInstalls());
-        File propia = new File(ctx.getPackageCodePath());             // misma firma y misma versión: Android la acepta como actualización
-        File bajada = new File(ctx.getCacheDir(), "update/kernel-update.apk");
-        long nueva = Updater.installedVersionCode(ctx) + 1;
+        PackageInfo info = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), PackageManager.GET_PERMISSIONS);
+        List<String> pedidos = Arrays.asList(info.requestedPermissions == null ? new String[0] : info.requestedPermissions);
+        assertFalse("Kernel no puede pedir instalar aplicaciones (es lo que marcan los escáneres de seguridad): " + pedidos, pedidos.contains("android.permission.REQUEST_INSTALL_PACKAGES"));
+        assertFalse("y no puede estar en condiciones de instalarlas", ctx.getPackageManager().canRequestPackageInstalls());
+        File propia = new File(ctx.getPackageCodePath());
+        String huella = TestSupport.sha256(propia);
+        TestSupport.Picker navegador = TestSupport.answerPicker(new ArrayList<>());           // atrapa lo que se abre (no abre el navegador de verdad)
         try (TestSupport.FakeReleases sitio = new TestSupport.FakeReleases(propia)) {
-            Updater.base = sitio.base();
-            sitio.publish(nueva, "0000000000000000000000000000000000000000000000000000000000000000", propia.length());   // control negativo: huella equivocada
+            UpdateCheck.base = sitio.base();
+            UpdateCheck.page = sitio.base() + "pagina-de-descargas";
+            sitio.publish(UpdateCheck.installedVersionCode(ctx) + 1, huella, propia.length());
             TestSupport.js(a, "location.hash = '#/settings'; 0");
             buscarActualizacion(a);
-            TestSupport.tap(a, "document.getElementById('set-update-install')");
-            TestSupport.waitUntil("rechace la huella que no coincide", 180_000, () -> TestSupport.jsTrue(activity(), "document.body.innerText.indexOf('no coincide') >= 0"));
-            assertFalse("no puede quedar el archivo rechazado", bajada.exists());
+            assertTrue("muestra la huella publicada para que se pueda comprobar", TestSupport.jsTrue(activity(), "document.body.innerText.indexOf('" + huella.substring(0, 16) + "') >= 0"));
+            TestSupport.tap(a, "document.getElementById('set-update-download')");
+            TestSupport.waitUntil("se abra la página de descargas", 30_000, () -> navegador.asked() != null);
+            assertEquals(Intent.ACTION_VIEW, navegador.asked().getAction());
+            assertEquals(sitio.base() + "pagina-de-descargas", String.valueOf(navegador.asked().getData()));
+            assertEquals(sitio.base() + "pagina-de-descargas", UpdateCheck.lastPageOpened);
+            assertFalse("no bajó nada a la carpeta de la app", new File(ctx.getCacheDir(), "update").exists());
 
-            sitio.publish(nueva, TestSupport.sha256(propia), propia.length());
-            InstallReceiver.lastStatus = Integer.MIN_VALUE;
-            buscarActualizacion(a);
-            TestSupport.tap(a, "document.getElementById('set-update-install')");
-            TestSupport.waitUntil("Android pida confirmar la instalación", 240_000, () -> InstallReceiver.lastStatus == PackageInstaller.STATUS_PENDING_USER_ACTION);
-            Thread.sleep(3000);
-            TestSupport.screenshot("05-actualizar-confirmar");
+            // sin versión nueva: solo avisa que está al día (control negativo: no ofrece descargar)
+            sitio.publish(UpdateCheck.installedVersionCode(ctx), huella, propia.length());
+            TestSupport.js(a, "location.hash = '#/settings'; 0");
+            TestSupport.waitUntil("Ajustes muestre el botón para buscar", 60_000, () -> TestSupport.jsTrue(activity(), "!!document.getElementById('set-update-check')"));
+            TestSupport.tap(a, "document.getElementById('set-update-check')");
+            TestSupport.waitUntil("avise que ya tiene la última versión", 60_000, () -> TestSupport.jsTrue(activity(), "document.body.innerText.indexOf('última versión') >= 0"));
+            assertFalse("sin versión nueva no hay botón de descarga", TestSupport.jsTrue(activity(), "!!document.getElementById('set-update-download')"));
         } finally {
-            Updater.base = Updater.RELEASE_BASE;
-            getInstrumentation().getUiAutomation().performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK);      // no se confirma: confirmar cerraría la app en plena prueba
-            PackageInstaller instalador = ctx.getPackageManager().getPackageInstaller();
-            for (PackageInstaller.SessionInfo sesion : instalador.getMySessions()) {
-                try {
-                    instalador.abandonSession(sesion.getSessionId());
-                } catch (RuntimeException ignorada) {
-                    Log.d(TestSupport.TAG, "la sesión ya no estaba");
-                }
-            }
+            navegador.stop();
+            UpdateCheck.base = UpdateCheck.RELEASE_BASE;
+            UpdateCheck.page = UpdateCheck.RELEASE_PAGE;
         }
     }
 
+    // ───────────────────────────────────────────── 9. «Enviar informe»: un zip con lo necesario, SIN tus imágenes ni la clave, y la hoja de «Compartir»
     @Test
-    public void t11_sinPermisoDeInstalarSeAbreLaPantallaDondeSeDa() throws Exception {
+    public void t11_enviarInformeArmaUnZipSinLaClaveNiTusImagenesYAbreCompartir() throws Exception {
         waitForPage();
         MainActivity a = activity();
-        File propia = new File(TestSupport.target().getPackageCodePath());
-        TestSupport.Picker ajustes = TestSupport.answerPicker(new ArrayList<>());           // atrapa la pantalla de permisos (no la abre de verdad)
-        try (TestSupport.FakeReleases sitio = new TestSupport.FakeReleases(propia)) {
-            Updater.base = sitio.base();
-            Updater.permissionForTests = false;
-            sitio.publish(Updater.installedVersionCode(TestSupport.target()) + 1, TestSupport.sha256(propia), propia.length());
+        KernelState.Snapshot s = TestSupport.waitReady(BOOT_MS);
+        byte[] foto = TestSupport.png(0xFF3366CC, 0xFFCC3322, 160);                   // la imagen de la persona: es justo lo que NO tiene que viajar
+        TestSupport.Resp pers = TestSupport.postJson(s, "/api/characters", new JSONObject().put("name", "Informe de prueba"));
+        assertEquals("se creó el personaje: " + pers, 201, pers.code);
+        String cid = pers.json().getString("id");
+        TestSupport.Resp subida = TestSupport.http("POST", s.baseUrl() + "/api/characters/" + cid + "/images", s.token, foto, "image/png");
+        assertTrue("se subió la imagen: " + subida, subida.code == 201 || subida.code == 200);
+
+        TestSupport.Picker hoja = TestSupport.answerPicker(new ArrayList<>());             // atrapa la hoja de «Compartir» (no abre ninguna aplicación de verdad)
+        try {
             TestSupport.js(a, "location.hash = '#/settings'; 0");
-            buscarActualizacion(a);
-            TestSupport.tap(a, "document.getElementById('set-update-install')");
-            TestSupport.waitUntil("explique el permiso", 60_000, () -> TestSupport.jsTrue(activity(), "document.body.innerText.indexOf('pide un permiso') >= 0"));
-            TestSupport.waitUntil("abra la pantalla del permiso", 30_000, () -> ajustes.asked() != null);
-            assertEquals(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, ajustes.asked().getAction());
+            TestSupport.waitUntil("Ajustes muestre «Enviar informe»", 60_000, () -> TestSupport.jsTrue(activity(), "!!document.getElementById('set-android-report')"));
+            TestSupport.tap(a, "document.getElementById('set-android-report')");
+            TestSupport.waitUntil("se abra la hoja de compartir", 120_000, () -> hoja.asked() != null);
+            Intent chooser = hoja.asked();
+            assertEquals(Intent.ACTION_CHOOSER, chooser.getAction());
+            Intent envio = chooser.getParcelableExtra(Intent.EXTRA_INTENT);
+            assertNotNull("la hoja de compartir lleva lo que se comparte", envio);
+            assertEquals(Intent.ACTION_SEND, envio.getAction());
+            assertEquals("application/zip", envio.getType());
+            Uri zip = envio.getParcelableExtra(Intent.EXTRA_STREAM);
+            assertNotNull("el informe va adjunto", zip);
+            assertTrue("se le da permiso de lectura a quien lo reciba", (envio.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0);
+
+            Map<String, byte[]> entradas = new HashMap<>();
+            try (InputStream in = TestSupport.target().getContentResolver().openInputStream(zip); ZipInputStream z = new ZipInputStream(in)) {
+                ZipEntry e;
+                while ((e = z.getNextEntry()) != null) {
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                    byte[] buf = new byte[16 * 1024];
+                    int n;
+                    while ((n = z.read(buf)) > 0) {
+                        bo.write(buf, 0, n);
+                    }
+                    entradas.put(e.getName(), bo.toByteArray());
+                }
+            }
+            for (String esperado : new String[]{"LEEME.txt", "sistema.json", "registro.txt", "trabajos.json", "personajes.json"}) {
+                assertTrue("el informe trae " + esperado + ": " + entradas.keySet(), entradas.containsKey(esperado));
+            }
+            String sistema = new String(entradas.get("sistema.json"), "UTF-8");
+            assertTrue("trae los datos del teléfono: " + sistema, sistema.contains("Android") && sistema.contains("ABI"));
+            assertTrue("el registro trae el encabezado del teléfono", new String(entradas.get("registro.txt"), "UTF-8").contains("Android"));
+            assertTrue("lista el personaje (sin archivos de la persona)", new String(entradas.get("personajes.json"), "UTF-8").contains("Informe de prueba"));
+            byte[] clave = s.token.getBytes("UTF-8");
+            for (Map.Entry<String, byte[]> en : entradas.entrySet()) {
+                assertFalse("la clave de acceso viaja en " + en.getKey(), contiene(en.getValue(), clave));
+                assertFalse("tu imagen original viaja en " + en.getKey(), contiene(en.getValue(), foto));
+                assertFalse("el informe no puede traer archivos de tus imágenes: " + en.getKey(), en.getKey().contains("original") || en.getKey().contains("refs/"));
+            }
+            assertTrue("control: el detector de bytes sí encuentra lo que está (si no, la prueba no probaría nada)", contiene(new String("xx" + s.token + "yy").getBytes("UTF-8"), clave));
+            assertNotNull("quedó también en Descargas", TestSupport.findInDownloads("kernel-informe-%"));
         } finally {
-            ajustes.stop();
-            Updater.base = Updater.RELEASE_BASE;
-            Updater.permissionForTests = null;
+            hoja.stop();
         }
+    }
+
+    private static boolean contiene(byte[] pajar, byte[] aguja) {
+        outer:
+        for (int i = 0; i + aguja.length <= pajar.length; i++) {
+            for (int j = 0; j < aguja.length; j++) {
+                if (pajar[i + j] != aguja[j]) {
+                    continue outer;
+                }
+            }
+            return true;
+        }
+        return false;
     }
 
     private void buscarActualizacion(MainActivity a) throws Exception {
         TestSupport.waitUntil("Ajustes muestre el botón para buscar", 60_000, () -> TestSupport.jsTrue(activity(), "!!document.getElementById('set-update-check')"));
         TestSupport.tap(a, "document.getElementById('set-update-check')");
-        TestSupport.waitUntil("avise que hay una versión nueva", 60_000, () -> TestSupport.jsTrue(activity(), "!!document.getElementById('set-update-install')"));
+        TestSupport.waitUntil("avise que hay una versión nueva", 60_000, () -> TestSupport.jsTrue(activity(), "!!document.getElementById('set-update-download')"));
     }
 
     // ───────────────────────────────────────────── 7. cerrar y volver a abrir (siempre al final: reinicia el servidor)

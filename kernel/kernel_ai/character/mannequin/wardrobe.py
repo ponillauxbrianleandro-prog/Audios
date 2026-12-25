@@ -9,7 +9,7 @@ import numpy as np
 
 from . import body as B
 from . import sdf3 as S
-from .skeleton import Rig, frame_from, unit
+from .skeleton import Rig, Rx, Rz, frame_from, unit
 
 F = np.float32
 RC, E = S.RoundCone, S.Ellipsoid
@@ -70,7 +70,7 @@ def skirt_blob(rig: Rig, length: float, flare: float, grow: float, follow: float
     Rp = Fm["pelvis"]
     parts = []
     wc = J["waist"] - Rp[:, 1] * 0.03
-    hem_y = d.y_hip - length
+    hem_y = float(0.5 * (J["hip_l"][1] + J["hip_r"][1])) - length          # el borde cuelga de la cadera DE AHORA (agachada la falda baja con ella)
     drop = max(0.05, float(wc[1] - hem_y))
     if dress:
         parts.append(S.Frustum(wc + Rp[:, 1] * (-drop / 2 + 0.0), drop / 2, (d.hip_w * 0.5 + 0.006 + flare * 0.08 + grow, d.hip_d * 0.5 + 0.006 + flare * 0.07 + grow),
@@ -285,11 +285,21 @@ def add_hair(scene, rig: Rig, card: dict, lod=2):
     if st == "bald":
         return
     d = rig.dims
-    c, Rh, hh, w, H = _hp(rig, card)
+    c, Rh, hh, w, H0 = _hp(rig, card)
     vol = card["hair"]["volume"]
     ln = card["hair"]["length"]
     hat = card["hat"]["kind"] != "none"
     hr, hr2 = "hair", "hair2"
+    # movimiento secundario: lo que cuelga (largo, coleta, trenza) gira sobre la nuca; el casquete y el flequillo no se mueven
+    sw, sd = float(rig.pose.get("hair_swing", 0.0)), float(rig.pose.get("hair_side", 0.0))
+    pivot = np.array([0.0, 0.12, -0.28], F)
+    Rsw = (Rx(sw) @ Rz(sd)).astype(F) if (sw or sd) else None
+
+    def H(x, y, z, hang=False):
+        if hang and Rsw is not None:
+            q = pivot + Rsw @ (np.array([x, y, z], F) - pivot)
+            return H0(float(q[0]), float(q[1]), float(q[2]))
+        return H0(x, y, z)
     cx = 0.5 * w * 0.98 + 0.012 * vol
     cap_r = (cx, 0.47 + 0.02 * vol, 0.505 + 0.01 * vol)
     cap = E(H(0, 0.105, -0.095), tuple(v * hh for v in cap_r), Rh)
@@ -309,31 +319,31 @@ def add_hair(scene, rig: Rig, card: dict, lod=2):
     sc = scene
     if st in ("long", "wavy_long", "medium", "bob", "curly", "pigtails"):
         length = {"medium": 0.55, "bob": 0.42, "long": 1.15, "wavy_long": 1.0, "curly": 0.7, "pigtails": 0.5}[st] * ln
-        back_c = H(0, -0.10 - length * 0.18, -0.30)
+        back_c = H(0, -0.10 - length * 0.18, -0.30, True)
         parts.append(E(back_c, (cx * hh * 1.08, (0.34 + length * 0.30) * hh, 0.26 * hh * vol), Rh))
         for sx in (-1, 1):
-            sc_c = H(sx * (cx * 0.95), 0.0 - length * 0.12, -0.08)
+            sc_c = H(sx * (cx * 0.95), 0.0 - length * 0.12, -0.08, True)
             parts.append(E(sc_c, (0.075 * hh * vol, (0.30 + length * 0.22) * hh, 0.20 * hh), Rh))
         if st == "wavy_long":
             for i, sx in enumerate((-1, 1)):
                 for j in range(3):
-                    cc = H(sx * (cx * 0.95 + 0.03 * (j % 2)), -0.20 - j * 0.20 * length, -0.02 - 0.05 * j)
+                    cc = H(sx * (cx * 0.95 + 0.03 * (j % 2)), -0.20 - j * 0.20 * length, -0.02 - 0.05 * j, True)
                     sc.add(E(cc, (0.085 * hh, 0.10 * hh, 0.09 * hh), Rh), hr2 if j == 1 else hr, "hair")
     if st == "ponytail":
         base = H(0, 0.10, -0.50)
-        tip = base + Rh @ np.array([0.0, -0.55 * hh * ln, -0.20 * hh], F)
+        tip = H(0.0, 0.10 - 0.55 * ln, -0.50 - 0.20, True)
         mid = (base + tip) * 0.5 + Rh @ np.array([0, 0, -0.10 * hh], F)
         parts.append(S.Sphere(base, 0.07 * hh))
         sc.add(S.Blob([RC(base, mid, 0.07 * hh, 0.085 * hh), RC(mid, tip, 0.085 * hh, 0.035 * hh)], 0.03), hr, "hair")
     if st == "pigtails":
         for sx in (-1, 1):
             base = H(sx * 0.50 * w, 0.04, -0.10)
-            tip = base + Rh @ np.array([sx * 0.10 * hh, -0.55 * hh * ln, 0.0], F)
+            tip = H(sx * 0.50 * w + sx * 0.10, 0.04 - 0.55 * ln, -0.10, True)
             sc.add(RC(base, tip, 0.075 * hh, 0.03 * hh), hr, "hair")
     if st == "bun":
         parts.append(S.Sphere(H(0, 0.50, -0.30), 0.19 * hh))
     if st == "braid":
-        pts = [H(0, 0.05, -0.52), H(0.02, -0.40, -0.55), H(-0.02, -0.85, -0.50), H(0.02, -1.25, -0.48)]
+        pts = [H(0, 0.05, -0.52), H(0.02, -0.40, -0.55, True), H(-0.02, -0.85, -0.50, True), H(0.02, -1.25, -0.48, True)]
         for i in range(3):
             sc.add(RC(pts[i], pts[i + 1], (0.085 - 0.012 * i) * hh, (0.085 - 0.012 * (i + 1)) * hh), hr2 if i == 1 else hr, "hair")
     if st == "spiky":

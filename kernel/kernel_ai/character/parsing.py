@@ -445,7 +445,9 @@ def isolate(rgb: np.ndarray, mask0: np.ndarray, *, check=None, user_add: np.ndar
 
 
 def classify(mask: np.ndarray, det: dict, h: int, w: int) -> str:
-    """«personaje» si hay una figura con forma de cuerpo; «escenario» solo si la figura no es una persona (ocupa casi todo el cuadro y toca 3 lados)."""
+    """«personaje» si hay una figura con forma de cuerpo; «escenario» si no la hay: la «figura» ocupa casi todo y toca los bordes, es diminuta o es un objeto
+    ancho y bajo que la red de poses no reconoce (una casa en un paisaje). Una silueta parada (≥ 1,4 veces más alta que ancha) es una persona o criatura
+    aunque la red de poses no la reconozca (armaduras, pixel art, robots). La persona puede forzar «personaje» en las opciones de la ficha."""
     m = mask > 0.5
     if m.sum() < 0.01 * h * w:
         return "environment"
@@ -457,11 +459,14 @@ def classify(mask: np.ndarray, det: dict, h: int, w: int) -> str:
     J = det["joints"]
     head, pel = np.asarray(J["head_top"], float), np.asarray(J["pelvis"], float)
     spine = float(np.linalg.norm(head - pel))
-    bh = float(ys.max() - ys.min() + 1)
+    bh, bw = float(ys.max() - ys.min() + 1), float(xs.max() - xs.min() + 1)
     body_like = spine >= 0.25 * bh and J["head_top"][1] < J["pelvis"][1]
-    if (det.get("net") or 0) >= 0.3 or body_like:
+    if (det.get("net") or 0) >= 0.3:
         return "character"
-    return "environment" if touches >= 3 else "character"
+    tall = bh >= 1.4 * bw
+    if tall and 0.05 <= area <= 0.7 and body_like:
+        return "character"
+    return "environment" if (touches >= 3 or area < 0.05 or not tall) else "character"
 
 
 # ------------------------------------------------------------------------------------------------------------------ partes del cuerpo

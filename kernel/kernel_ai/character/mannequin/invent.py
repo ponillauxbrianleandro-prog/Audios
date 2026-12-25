@@ -87,6 +87,18 @@ MATERIAL_PARTS = {"pelo": "hair", "cabello": "hair", "melena": "hair", "sombrero
                   "falda": "bottom", "calzas": "bottom", "botas": "feet", "bota": "feet", "zapatos": "feet", "zapatillas": "feet", "borcegos": "feet", "guantes": "hands",
                   "cinturon": "belt", "ojos": "eyes", "piel": "skin", "labios": "lip"}
 
+CLOTHES_W = {"ropa", "ropas", "prendas", "outfit", "conjunto", "todo", "toda", "vestimenta", "traje", "atuendo", "clothes", "outfits"}
+GENERIC = [   # frases generales -> receta (como las variantes, pero sobre ESTA ficha)
+    ("prendas", r"\botr[oa]s? (ropas?|prendas?|outfits?|conjuntos?|vestimentas?|atuendos?)\b|\b(cambia|cambiar|cambiale|cambiar de|cambia de|cambiale la)( la| las| de)? (ropa|ropas|prendas|vestimenta)\b|\bropa (distinta|diferente)\b|\bdistinta ropa\b"),
+    ("colores", r"\botr[oa]s? (colou?res?|paletas?|colores)\b|\bcolores? (distintos?|diferentes?)\b|\b(cambia|cambiar|cambiale)( los| el)? colou?res?\b|\bdistintos colores\b"),
+    ("peinado", r"\botro (peinado|pelo|corte)\b|\bpeinado (distinto|diferente)\b|\b(cambia|cambiar)( el)? (peinado|pelo)\b"),
+    ("equipo", r"\botr[oa]s? (equipo|armas?)\b|\b(arma|equipo) (distint[oa]|diferente)\b"),
+    ("sombrero", r"\botro (sombrero|gorro|gorra)\b|\bsombrero (distinto|diferente)\b"),
+    ("paleta_fria", r"\b(colores|paleta|tonos) (frios?|fria)\b"),
+    ("paleta_calida", r"\b(colores|paleta|tonos) (calidos?|calida)\b"),
+    ("invertido", r"\bcolores (opuestos|invertidos)\b|\binvertir (los )?colores\b"),
+]
+
 # lo que nunca cambia sin pedido explícito: la persona
 IDENTITY_PATHS = ("skin", "face", "body.head_w", "body.neck")
 
@@ -186,11 +198,20 @@ def _one(card, ch, words, understood) -> bool:
                 understood.append("sin mangas")
                 return True
         return False
+    has_color = any(w in COLORS for w in ws)
+    for rc, pat in GENERIC:
+        if re.search(pat, ch) and not (has_color and rc == "prendas"):             # «otras ropas de color azul»: el color manda
+            c2, name, changes = _recipe(C.normalize(card), rc, np.random.default_rng(abs(hash((rc, ch))) % 2 ** 31))
+            card.clear()
+            card.update(c2)
+            understood.append(name.lower())
+            return True
     ok = False
     col = next((COLORS[w] for w in ws if w in COLORS), None)
     part = next((MATERIAL_PARTS[w] for w in ws if w in MATERIAL_PARTS), None)
     # pelo
-    if part == "hair" or any(w in HAIR_COLORS for w in ws) and part in (None, "hair") and not any(w in COLORS for w in ws if w not in HAIR_COLORS):
+    hair_only = any(w in HAIR_COLORS and w not in COLORS for w in ws)                # «rubio», «pelirroja»: solo pueden ser del pelo (negro/blanco/gris pueden ser de la ropa)
+    if part == "hair" or (hair_only and part is None and not (set(ws) & CLOTHES_W)):
         hc = next((HAIR_COLORS[w] for w in ws if w in HAIR_COLORS), None) or (col if part == "hair" else None)
         if hc and part in ("hair", None):
             card["hair"]["color"], card["hair"]["color2"] = hc, _shade(hc, 0.07)
@@ -258,6 +279,12 @@ def _one(card, ch, words, understood) -> bool:
                 card["belt"]["on"] = True
             understood.append(f"{part} {next(x for x in ws if x in COLORS)}")
             ok = True
+    if not ok and col and part is None and (set(ws) & CLOTHES_W or all(w in COLORS for w in ws)):     # «ropa azul», «de color azul», «todo negro»
+        card["top"]["color"], card["top"]["color2"] = col, _shade(col, -0.12)
+        if card["bottom"]["kind"] != "none":
+            card["bottom"]["color"], card["bottom"]["color2"] = col, _shade(col, -0.08)
+        understood.append("ropa " + next(x for x in ws if x in COLORS))
+        ok = True
     if not ok and "guantes" in ws:
         card["hands"]["kind"] = "gloves"
         if col:
@@ -311,66 +338,103 @@ def _rotate_hue(hexc: str, deg: float, dC: float = 0.0, dL: float = 0.0, *, min_
     return color.rgb_to_hex(np.clip(color.oklab_to_rgb(lab2), 0, 1))
 
 
+RECIPES = ["colores", "peinado", "prendas", "equipo", "sombrero", "paleta_fria", "paleta_calida", "invertido"]
+
+
+def _apart_from_skin(card: dict, min_de: float = 14.0) -> list:
+    """Una prenda del color de la piel se ve como si no hubiera prenda (una remera «beige» sobre piel beige = torso desnudo): se corre en claridad hasta que se distinga."""
+    fixed = []
+    skin = card["skin"]
+    for path in ("top.color", "bottom.color", "hat.color", "feet.color", "hands.color"):
+        col = C._get(card, path)
+        if (path == "hat.color" and card["hat"]["kind"] == "none") or (path == "hands.color" and card["hands"]["kind"] == "bare") or (path == "top.color" and card["top"]["kind"] == "none"):
+            continue
+        if path == "bottom.color" and card["bottom"]["kind"] == "none":
+            continue
+        if _delta(col, skin) >= min_de:
+            continue
+        sign = -1.0 if _lum(skin) > 0.55 else 1.0               # piel clara: la prenda se oscurece; piel oscura: se aclara
+        for step in (0.14, 0.22, 0.30, 0.38):
+            cand = _shade(col, sign * step)
+            if _delta(cand, skin) >= min_de:
+                C._set(card, path, cand)
+                fixed.append(path)
+                break
+        else:
+            C._set(card, path, _shade(col, sign * 0.45))
+            fixed.append(path)
+    return fixed
+
+
+def _recipe(base: dict, rc: str, rng) -> tuple:
+    """Una receta de cambio sobre una copia de la ficha. -> (ficha, nombre, [cambios]). La cara, la piel y el cuerpo no se tocan."""
+    c = C.copy_card(base)
+    ch: list = []
+    if rc in ("colores", "paleta_fria", "paleta_calida", "invertido"):
+        deg = {"colores": 120.0 + 40 * rng.random(), "paleta_fria": 200.0 + 30 * rng.random(), "paleta_calida": 20.0 + 30 * rng.random(), "invertido": 180.0}[rc]
+        cloth = ("top.color", "bottom.color", "hat.color", "feet.color", "belt.color", "hands.color")
+        for path in ("top.color", "top.color2", "bottom.color", "bottom.color2", "hat.color", "hat.band", "feet.color", "feet.sole", "belt.color", "top.trim", "hands.color"):
+            C._set(c, path, _rotate_hue(C._get(c, path), deg if path in cloth else deg * 0.6, min_chroma=0.085 if path in cloth else 0.04,
+                                        dL=(0.0 if rc != "invertido" else float(np.clip(1.0 - 2 * _lum(C._get(c, path)), -0.45, 0.45)))))
+        for g in c["gear"]:
+            if g["kind"] not in HELD:
+                g["color"] = _rotate_hue(g["color"], deg, min_chroma=0.07)
+        for path in _apart_from_skin(c):
+            ch.append(f"{path} se oscureció/aclaró un poco para no confundirse con la piel")
+        ch.append(f"giré el matiz de la ropa {deg:.0f}° (los grises, negros y blancos reciben color)" if rc != "invertido" else "colores opuestos: matiz +180° y claro/oscuro invertidos")
+        name = {"colores": "Otros colores", "paleta_fria": "Paleta fría", "paleta_calida": "Paleta cálida", "invertido": "Colores opuestos"}[rc]
+    elif rc == "peinado":
+        hair_opts = [h for h in ("short", "long", "ponytail", "bob", "wavy_long", "bun", "braid", "curly", "buzz") if h != c["hair"]["style"]]
+        c["hair"]["style"] = str(rng.choice(hair_opts))
+        hc = str(rng.choice(["#d9b95a", "#5a3a22", "#2e2018", "#a84a24", "#1c1a1c", "#b9b9b9"]))
+        c["hair"]["color"], c["hair"]["color2"] = hc, _shade(hc, 0.07)
+        ch.append(f"otro peinado ({c['hair']['style']}) y otro color de pelo")
+        name = "Otro peinado"
+    elif rc == "prendas":
+        tops = [t for t in ("tshirt", "shirt", "jacket", "hoodie", "vest", "coat", "tank") if t != c["top"]["kind"]] if c["top"]["kind"] != "dress" else ["jacket"]
+        c["top"]["kind"] = str(rng.choice(tops))
+        if c["top"]["kind"] == "dress" or c["bottom"]["kind"] == "none":
+            c["bottom"]["kind"] = "pants"
+        if c["top"]["kind"] in ("jacket", "hoodie", "coat", "shirt"):
+            c["top"]["sleeve"] = "long"
+        elif c["top"]["kind"] == "tank":
+            c["top"]["sleeve"] = "none"
+        else:
+            c["top"]["sleeve"] = "short"
+        c["top"]["hem"] = "knee" if c["top"]["kind"] == "coat" else "hip"
+        if c["bottom"]["kind"] in ("pants", "shorts", "cargo", "leggings"):
+            c["bottom"]["kind"] = str(rng.choice([k for k in ("pants", "shorts", "cargo", "leggings") if k != c["bottom"]["kind"]]))
+        ch.append(f"otra ropa: {c['top']['kind']} y {c['bottom']['kind']}")
+        name = "Otra ropa"
+    elif rc == "equipo":
+        held = [g for g in c["gear"] if g["kind"] in HELD]
+        options = [k for k in ("pistol", "revolver", "rifle", "shotgun", "sword", "knife", "staff", "bow", "torch") if not held or k != held[0]["kind"]]
+        k = str(rng.choice(options))
+        set_gear(c, k)
+        if rng.random() < 0.5:
+            set_gear(c, str(rng.choice(["backpack", "cape", "scarf", "bandolier", "holster"])))
+        ch.append("otro equipo: " + ", ".join(g["kind"] for g in c["gear"][:3]))
+        name = "Otro equipo"
+    else:  # sombrero
+        hats = [h for h in ("cowboy", "cap", "beanie", "helmet", "hood", "beret", "bandana", "headband", "sunhat", "none") if h != c["hat"]["kind"]]
+        c["hat"]["kind"] = str(rng.choice(hats))
+        hc = _rotate_hue(c["top"]["color"], 30.0)
+        c["hat"]["color"], c["hat"]["band"] = hc, _shade(hc, -0.25)
+        _apart_from_skin(c)
+        ch.append("sombrero: " + c["hat"]["kind"])
+        name = "Otro sombrero"
+    return c, name, ch
+
+
 def variants(card: dict, n: int = 4, seed: int = 0) -> list:
     """`n` variantes del MISMO personaje: ropa, colores y equipo distintos; la cara, la piel y el cuerpo no cambian. -> [{name, card, changes:[str]}]."""
     base = C.normalize(card)
     rng = np.random.default_rng(seed)
-    recipes = ["colores", "peinado", "prendas", "equipo", "sombrero", "paleta_fria", "paleta_calida", "invertido"]
+    recipes = list(RECIPES)
     rng.shuffle(recipes)
     out = []
-    for i, rc in enumerate(recipes[:max(1, n)]):
-        c = C.copy_card(base)
-        ch: list = []
-        if rc in ("colores", "paleta_fria", "paleta_calida", "invertido"):
-            deg = {"colores": 120.0 + 40 * rng.random(), "paleta_fria": 200.0 + 30 * rng.random(), "paleta_calida": 20.0 + 30 * rng.random(), "invertido": 180.0}[rc]
-            cloth = ("top.color", "bottom.color", "hat.color", "feet.color", "belt.color", "hands.color")
-            for path in ("top.color", "top.color2", "bottom.color", "bottom.color2", "hat.color", "hat.band", "feet.color", "feet.sole", "belt.color", "top.trim", "hands.color"):
-                C._set(c, path, _rotate_hue(C._get(c, path), deg if path in cloth else deg * 0.6, min_chroma=0.085 if path in cloth else 0.04,
-                                            dL=(0.0 if rc != "invertido" else float(np.clip(1.0 - 2 * _lum(C._get(c, path)), -0.45, 0.45)))))
-            for g in c["gear"]:
-                if g["kind"] not in HELD:
-                    g["color"] = _rotate_hue(g["color"], deg, min_chroma=0.07)
-            ch.append(f"giré el matiz de la ropa {deg:.0f}° (los grises, negros y blancos reciben color)" if rc != "invertido" else "colores opuestos: matiz +180° y claro/oscuro invertidos")
-            name = {"colores": "Otros colores", "paleta_fria": "Paleta fría", "paleta_calida": "Paleta cálida", "invertido": "Colores opuestos"}[rc]
-        elif rc == "peinado":
-            hair_opts = [h for h in ("short", "long", "ponytail", "bob", "wavy_long", "bun", "braid", "curly", "buzz") if h != c["hair"]["style"]]
-            c["hair"]["style"] = str(rng.choice(hair_opts))
-            hc = str(rng.choice(["#d9b95a", "#5a3a22", "#2e2018", "#a84a24", "#1c1a1c", "#b9b9b9"]))
-            c["hair"]["color"], c["hair"]["color2"] = hc, _shade(hc, 0.07)
-            ch.append(f"otro peinado ({c['hair']['style']}) y otro color de pelo")
-            name = "Otro peinado"
-        elif rc == "prendas":
-            tops = [t for t in ("tshirt", "shirt", "jacket", "hoodie", "vest", "coat", "tank") if t != c["top"]["kind"]] if c["top"]["kind"] != "dress" else ["jacket"]
-            c["top"]["kind"] = str(rng.choice(tops))
-            if c["top"]["kind"] == "dress" or c["bottom"]["kind"] == "none":
-                c["bottom"]["kind"] = "pants"
-            if c["top"]["kind"] in ("jacket", "hoodie", "coat", "shirt"):
-                c["top"]["sleeve"] = "long"
-            elif c["top"]["kind"] == "tank":
-                c["top"]["sleeve"] = "none"
-            else:
-                c["top"]["sleeve"] = "short"
-            c["top"]["hem"] = "knee" if c["top"]["kind"] == "coat" else "hip"
-            if c["bottom"]["kind"] in ("pants", "shorts", "cargo", "leggings"):
-                c["bottom"]["kind"] = str(rng.choice([k for k in ("pants", "shorts", "cargo", "leggings") if k != c["bottom"]["kind"]]))
-            ch.append(f"otra ropa: {c['top']['kind']} y {c['bottom']['kind']}")
-            name = "Otra ropa"
-        elif rc == "equipo":
-            held = [g for g in c["gear"] if g["kind"] in HELD]
-            options = [k for k in ("pistol", "revolver", "rifle", "shotgun", "sword", "knife", "staff", "bow", "torch") if not held or k != held[0]["kind"]]
-            k = str(rng.choice(options))
-            set_gear(c, k)
-            if rng.random() < 0.5:
-                set_gear(c, str(rng.choice(["backpack", "cape", "scarf", "bandolier", "holster"])))
-            ch.append("otro equipo: " + ", ".join(g["kind"] for g in c["gear"][:3]))
-            name = "Otro equipo"
-        else:  # sombrero
-            hats = [h for h in ("cowboy", "cap", "beanie", "helmet", "hood", "beret", "bandana", "headband", "sunhat", "none") if h != c["hat"]["kind"]]
-            c["hat"]["kind"] = str(rng.choice(hats))
-            hc = _rotate_hue(c["top"]["color"], 30.0)
-            c["hat"]["color"], c["hat"]["band"] = hc, _shade(hc, -0.25)
-            ch.append("sombrero: " + c["hat"]["kind"])
-            name = "Otro sombrero"
+    for rc in recipes[:max(1, n)]:
+        c, name, ch = _recipe(base, rc, rng)
         c["name"] = f"{base['name']} · {name}"[:60]
         out.append({"name": name, "card": C.normalize(c), "changes": ch, "recipe": rc})
     return out

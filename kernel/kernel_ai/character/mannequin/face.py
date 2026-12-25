@@ -118,8 +118,9 @@ def draw_face(sh: dict, buf: S.Buffers, rig, card: dict, lod: int = 2):
     from .card import hex_rgb
     eye_c, brow_c, lip_c, glow_c = hex_rgb(f["eye_color"]), hex_rgb(f["brow"]), hex_rgb(f["lip"]), hex_rgb(f["glow"])
     skin_c = np.asarray(hex_rgb(card["skin"]), F)
-    expr = EXPR.get(f["expr"], EXPR["neutral"])
+    expr = EXPR.get(rig.pose.get("expr") or f["expr"], EXPR["neutral"])                # la pose puede pedir una cara (recibir un golpe: susto); si no, la de la ficha
     mouth_curve, mouth_open, brow_tilt, brow_up, lid = expr
+    lid = max(lid, float(rig.pose.get("blink") or 0.0))                                 # parpadeo: el párpado baja
     brow_tilt = brow_tilt + f["brow_tilt"] * 0.4
     found = {}
     es, esep, ey = f["eye_size"], f["eye_sep"], f["eye_y"] * 0.1

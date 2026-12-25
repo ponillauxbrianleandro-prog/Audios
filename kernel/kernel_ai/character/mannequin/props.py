@@ -14,7 +14,7 @@ F = np.float32
 RC, E, RB = S.RoundCone, S.Ellipsoid, S.RBox
 HELD = ("pistol", "revolver", "rifle", "shotgun", "knife", "sword", "staff", "bow", "shield", "torch", "bottle")
 TWO_HAND = ("rifle", "shotgun", "bow", "staff")
-SIZES = {"pistol": 0.8, "revolver": 0.9, "rifle": 1.0, "shotgun": 1.0, "knife": 1.0, "sword": 1.0, "staff": 1.0, "bow": 1.0, "shield": 1.0, "torch": 1.0, "bottle": 1.0}
+SIZES = {"pistol": 1.0, "revolver": 1.1, "rifle": 1.45, "shotgun": 1.45, "knife": 1.0, "sword": 1.0, "staff": 1.0, "bow": 1.0, "shield": 1.0, "torch": 1.0, "bottle": 1.0}
 # punto de agarre principal y de apoyo en el marco del arma (x lado, y arriba, z adelante), en unidades de altura
 GRIP = {"pistol": ((0, -0.036, -0.012), None), "revolver": ((0, -0.040, -0.016), None), "rifle": ((0, -0.040, -0.040), (0, -0.012, 0.135)),
         "shotgun": ((0, -0.040, -0.040), (0, -0.010, 0.120)), "knife": ((0, 0, -0.04), None), "sword": ((0, 0, -0.05), None), "staff": ((0, 0, 0.0), (0, 0, 0.30)),
@@ -53,19 +53,24 @@ def prop_frame(rig: Rig, card: dict, item: dict):
     return R, origin, side, sz
 
 
+GUN_THICK = {"pistol": 1.15, "revolver": 1.15, "rifle": 1.25, "shotgun": 1.25}     # armas un poco más robustas que las reales: a 40–80 px de alto un caño de 1 px desaparece
+# y el arma es lo que más cuenta de quién es el personaje (la del soldado de tu imagen es enorme y gruesa, como suele dibujarse en un juego).
+
+
 def _pistol(sc, R, o, sz, role, rolem, revolver=False):
     P = lambda x, y, z: o + R @ (np.array([x, y, z], F) * sz)  # noqa: E731
     s = sz
-    sc.add(RC(P(0, 0.022, 0.015), P(0, 0.022, 0.118 if revolver else 0.105), 0.0068 * s), rolem, "gun")
-    sc.add(RB(P(0, 0.016, 0.004), (0.0085 * s, 0.017 * s, 0.040 * s), R, 0.004 * s), rolem, "gun")
+    T = GUN_THICK["revolver" if revolver else "pistol"]
+    sc.add(RC(P(0, 0.022, 0.015), P(0, 0.022, 0.118 if revolver else 0.105), 0.0068 * s * T), rolem, "gun")
+    sc.add(RB(P(0, 0.016, 0.004), (0.0085 * s * T, 0.017 * s * T, 0.040 * s), R, 0.004 * s), rolem, "gun")
     if revolver:
         Rz_ = S.rot_from_axis(R @ np.array([0, 0, 1], F), tuple(R @ np.array([0, 1, 0], F)))
-        sc.add(S.Frustum(P(0, 0.018, 0.036), 0.020 * s, (0.0175 * s, 0.0175 * s), (0.0175 * s, 0.0175 * s), Rz_, r=0.003 * s), rolem, "gun")
-        sc.add(RB(P(0, 0.040, -0.026), (0.0035 * s, 0.009 * s, 0.006 * s), R, 0.002 * s), rolem, "gun")           # martillo
+        sc.add(S.Frustum(P(0, 0.018, 0.036), 0.020 * s * (1 + (T - 1) * 0.6), (0.0175 * s * T, 0.0175 * s * T), (0.0175 * s * T, 0.0175 * s * T), Rz_, r=0.003 * s), rolem, "gun")
+        sc.add(RB(P(0, 0.040, -0.026), (0.0035 * s * T, 0.009 * s, 0.006 * s), R, 0.002 * s), rolem, "gun")           # martillo
     else:
-        sc.add(RB(P(0, 0.026, 0.040), (0.0105 * s, 0.0125 * s, 0.072 * s), R, 0.004 * s), rolem, "gun")           # corredera
+        sc.add(RB(P(0, 0.026, 0.040), (0.0105 * s * T, 0.0125 * s * T, 0.072 * s), R, 0.004 * s), rolem, "gun")        # corredera
     gr = R @ Rx(-17)
-    sc.add(RB(P(0, -0.030, -0.014), (0.0105 * s, 0.039 * s, 0.0165 * s), gr, 0.004 * s), role, "grip")
+    sc.add(RB(P(0, -0.030, -0.014), (0.0105 * s * T, 0.039 * s, 0.0165 * s * T), gr, 0.004 * s), role, "grip")
     sc.add(S.Ring(P(0, -0.0005, 0.020), 0.0085 * s, 0.0135 * s, 0.0032 * s, R @ Rx(90) @ Rz(0)), rolem, "gun")
     sc.add(RC(P(0, 0.004, 0.012), P(0, -0.008, 0.008), 0.0026 * s), rolem, "gun")
 
@@ -73,19 +78,19 @@ def _pistol(sc, R, o, sz, role, rolem, revolver=False):
 def _rifle(sc, R, o, sz, role, rolem, shotgun=False):
     P = lambda x, y, z: o + R @ (np.array([x, y, z], F) * sz)  # noqa: E731
     s = sz
-    sc.add(RB(P(0, 0.006, 0.0), (0.0115 * s, 0.021 * s, 0.078 * s), R, 0.004 * s), rolem, "gun")                    # caja
-    sc.add(RC(P(0, 0.012, 0.07), P(0, 0.012, 0.32), 0.0068 * s), rolem, "gun")                                        # cañón
-    sc.add(RC(P(0, 0.030, 0.10), P(0, 0.030, 0.23), 0.0048 * s), rolem, "gun")                                        # tubo de gases
-    sc.add(RB(P(0, 0.002, 0.135), (0.0125 * s, 0.0150 * s, 0.058 * s), R, 0.005 * s), role, "handguard")             # guardamanos
-    sc.add(RB(P(0, 0.030, 0.30), (0.0030 * s, 0.0080 * s, 0.0030 * s), R, 0.001 * s), rolem, "gun")                  # mira
-    sc.add(RB(P(0, 0.030, 0.30), (0.0030 * s, 0.0080 * s, 0.0030 * s), R, 0.001 * s), rolem, "gun")
-    sc.add(S.Ring(P(0, 0.012, 0.325), 0.0085 * s, 0.0085 * s, 0.003 * s, R @ Rx(90)), rolem, "gun")
-    sc.add(RB(P(0, -0.013, -0.155), (0.0095 * s, 0.027 * s, 0.085 * s), R @ Rx(7), 0.005 * s), role, "stock")
-    sc.add(RB(P(0, -0.040, -0.040), (0.0095 * s, 0.032 * s, 0.0135 * s), R @ Rx(-20), 0.004 * s), role, "grip")
-    sc.add(S.Blob([RC(P(0, -0.018, 0.035), P(0, -0.062, 0.045), 0.0105 * s, 0.0105 * s), RC(P(0, -0.062, 0.045), P(0, -0.098, 0.070), 0.0105 * s, 0.0105 * s)], 0.006 * s), rolem, "mag")
-    sc.add(S.Ring(P(0, -0.020, -0.001), 0.0085 * s, 0.025 * s, 0.003 * s, R @ Rx(90)), rolem, "gun")
+    T = GUN_THICK["shotgun" if shotgun else "rifle"]
+    sc.add(RB(P(0, 0.006, 0.0), (0.0115 * s * T, 0.021 * s * T, 0.078 * s), R, 0.004 * s), rolem, "gun")                    # caja
+    sc.add(RC(P(0, 0.012, 0.07), P(0, 0.012, 0.32), 0.0068 * s * T), rolem, "gun")                                        # cañón
+    sc.add(RC(P(0, 0.030, 0.10), P(0, 0.030, 0.23), 0.0048 * s * T), rolem, "gun")                                        # tubo de gases
+    sc.add(RB(P(0, 0.002, 0.135), (0.0125 * s * T, 0.0150 * s * T, 0.058 * s), R, 0.005 * s), role, "handguard")             # guardamanos
+    sc.add(RB(P(0, 0.030, 0.30), (0.0030 * s * T, 0.0080 * s * T, 0.0030 * s), R, 0.001 * s), rolem, "gun")                  # mira
+    sc.add(S.Ring(P(0, 0.012, 0.325), 0.0085 * s * T, 0.0085 * s * T, 0.003 * s, R @ Rx(90)), rolem, "gun")
+    sc.add(RB(P(0, -0.013, -0.155), (0.0095 * s * T, 0.027 * s * T, 0.085 * s), R @ Rx(7), 0.005 * s), role, "stock")
+    sc.add(RB(P(0, -0.040, -0.040), (0.0095 * s * T, 0.032 * s, 0.0135 * s * T), R @ Rx(-20), 0.004 * s), role, "grip")
+    sc.add(S.Blob([RC(P(0, -0.018, 0.035), P(0, -0.062, 0.045), 0.0105 * s * T, 0.0105 * s * T), RC(P(0, -0.062, 0.045), P(0, -0.098, 0.070), 0.0105 * s * T, 0.0105 * s * T)], 0.006 * s), rolem, "mag")
+    sc.add(S.Ring(P(0, -0.020, -0.001), 0.0085 * s, 0.025 * s * T, 0.003 * s, R @ Rx(90)), rolem, "gun")
     if shotgun:
-        sc.add(RB(P(0, -0.003, 0.17), (0.0135 * s, 0.0125 * s, 0.05 * s), R, 0.005 * s), role, "handguard")
+        sc.add(RB(P(0, -0.003, 0.17), (0.0135 * s * T, 0.0125 * s * T, 0.05 * s), R, 0.005 * s), role, "handguard")
 
 
 def _blade(sc, R, o, sz, role, rolem, length, width):
@@ -126,7 +131,26 @@ def add_held(scene, rig: Rig, card: dict):
         scene.add(RC(pts[0], pts[-1], 0.0012 * sz), rolem, "string")
     elif k == "bottle":
         scene.add(S.Blob([RC(o + R @ np.array([0, -0.03, 0], F) * sz, o + R @ np.array([0, 0.03, 0], F) * sz, 0.014 * sz), RC(o + R @ np.array([0, 0.03, 0], F) * sz, o + R @ np.array([0, 0.07, 0], F) * sz, 0.007 * sz)], 0.01), role, "bottle")
+    flash = float((rig.pose.get("fx") or {}).get("muzzle", 0.0))
+    if flash > 0.0 and k in MUZZLE:
+        _muzzle_flash(scene, R, o, sz, k, min(flash, 1.0))
     return {"item": i, "side": side, "frame": R, "origin": o, "size": sz}
+
+
+# boca del arma en su marco (x, y, z) en unidades de altura
+MUZZLE = {"pistol": (0, 0.022, 0.105), "revolver": (0, 0.022, 0.118), "rifle": (0, 0.012, 0.325), "shotgun": (0, 0.012, 0.325)}
+
+
+def _muzzle_flash(scene, R, o, sz, kind, k):
+    """Fogonazo: un núcleo alargado hacia adelante y cuatro puntas cruzadas, de luz propia (rol `flash`). `k` ∈ (0, 1] es su intensidad (tamaño)."""
+    tip = o + R @ (np.array(MUZZLE[kind], F) * sz)
+    P = lambda x, y, z: tip + R @ (np.array([x, y, z], F) * sz * k)  # noqa: E731
+    scene.add(E(P(0, 0, 0.030), (0.016 * sz * k, 0.016 * sz * k, 0.046 * sz * k), R), "flash", "flash")
+    for ax, ay in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        scene.add(RC(P(0, 0, 0.004), P(ax * 0.062, ay * 0.062, 0.020), 0.0062 * sz * k, 0.0015 * sz * k), "flash", "flash")
+    for ax, ay in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+        scene.add(RC(P(0, 0, 0.004), P(ax * 0.040, ay * 0.040, 0.030), 0.0045 * sz * k, 0.0012 * sz * k), "flash", "flash")
+    scene.add(RC(P(0, 0, 0.010), P(0, 0, 0.115), 0.0050 * sz * k, 0.0010 * sz * k), "flash", "flash")
 
 
 def support_target(rig: Rig, card: dict):

@@ -34,8 +34,13 @@ for _flujo in (sys.stdout, sys.stderr):                  # en Windows la tuberí
 PACKAGE = "local.kernel.app"
 # Permisos que la app declara (y NINGUNO más): una app que pide de más no es la que se diseñó.
 PERMISOS = {"android.permission.INTERNET", "android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_SPECIAL_USE", "android.permission.POST_NOTIFICATIONS",
-            "android.permission.REQUEST_INSTALL_PACKAGES",
             "android.permission.WAKE_LOCK"}
+# Permisos que los escáneres de seguridad de los teléfonos (Play Protect, Xiaomi, etc.) marcan como riesgo en una app: Kernel NO los pide y este revisor falla si vuelven.
+PROHIBIDOS = {"android.permission.REQUEST_INSTALL_PACKAGES": "instalar aplicaciones (Kernel no instala nada: «Buscar actualización» abre la página de descargas)",
+              "android.permission.REQUEST_DELETE_PACKAGES": "borrar aplicaciones", "android.permission.QUERY_ALL_PACKAGES": "ver todas las aplicaciones instaladas",
+              "android.permission.SYSTEM_ALERT_WINDOW": "dibujar encima de otras aplicaciones", "android.permission.BIND_ACCESSIBILITY_SERVICE": "servicio de accesibilidad",
+              "android.permission.READ_SMS": "leer mensajes", "android.permission.RECEIVE_SMS": "recibir mensajes", "android.permission.READ_CONTACTS": "leer contactos",
+              "android.permission.MANAGE_EXTERNAL_STORAGE": "acceso total al almacenamiento", "android.permission.READ_PHONE_STATE": "leer el estado del teléfono"}
 RESULTS: list[tuple[bool, str]] = []
 
 
@@ -148,6 +153,9 @@ def check_manifest(apk: Path, aapt2: str, abis: list[str]) -> dict:
     check(sorted(info.get("abis") or []) == sorted(abis), f"las ABIs declaradas son exactamente {', '.join(abis)}", str(info.get("abis")))
     extra, faltan = sorted(set(info.get("permissions") or []) - PERMISOS), sorted(PERMISOS - set(info.get("permissions") or []))
     check(not extra and not faltan, "los permisos son exactamente los de diseño (Internet, servicio en primer plano, notificaciones y wake lock) y ninguno más", f"de más: {extra} · faltan: {faltan}")
+    riesgosos = {p: PROHIBIDOS[p] for p in sorted(set(info.get("permissions") or []) & set(PROHIBIDOS))}
+    check(not riesgosos, "no pide ningún permiso que los escáneres de seguridad del teléfono marquen como riesgo (instalar o borrar aplicaciones, ver las instaladas, accesibilidad, SMS, contactos…)",
+          "; ".join(f"{p.rsplit('.', 1)[-1]}: {why}" for p, why in riesgosos.items()))
     rc, xml = run([aapt2, "dump", "xmltree", "--file", "AndroidManifest.xml", str(apk)])
     share = {k: (k in xml) for k in ('android.intent.action.SEND"', 'android.intent.action.SEND_MULTIPLE"', "image/*", "text/plain")}
     check(rc == 0 and all(share.values()), "el filtro de «Compartir» recibe imágenes (una y varias) y enlaces (texto)", f"{share}" if rc == 0 else xml[-300:])

@@ -48,9 +48,8 @@ else
 fi
 adb shell dumpsys package "$PKG" | grep -E "versionName|versionCode|firstInstallTime|targetSdk" | head -6 | tee "$OUT/package.txt"
 
-# «Actualizar» desde la app: el permiso de instalar lo da la persona; acá se concede antes de las pruebas (cambiarlo con la app abierta la cierra)
-adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES allow
-say "pruebas instrumentadas (la app de verdad: Python, servidor, WebView, compartir, imágenes, actualizar, descargas, respaldo, cierre y reapertura)"
+# La app NO pide instalar aplicaciones (REQUEST_INSTALL_PACKAGES): «Buscar actualización» solo avisa y abre la página de descargas; las pruebas comprueban que el permiso no vuelva.
+say "pruebas instrumentadas (la app de verdad: Python, servidor, WebView, compartir, imágenes, actualización, descargas, respaldo, cierre y reapertura)"
 adb logcat -c
 timeout 1800 adb shell am instrument -w -r -e class local.kernel.app.KernelAppTest "$RUNNER" > "$OUT/instrument.txt" 2>&1
 echo "am instrument terminó con código $?"

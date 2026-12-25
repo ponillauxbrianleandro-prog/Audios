@@ -31,6 +31,8 @@ from ..game import godot as godot_mod
 from ..game.spec import GameSpec
 from ..nn import onnxlite
 from ..render import sdf
+from ..agent import capabilities as capabilities_mod
+from ..research import health as research_health
 from ..research import images as research_images_mod
 from ..research import roblox as research_roblox_mod
 from ..research import sources as research_sources
@@ -778,6 +780,7 @@ def run_research_images(ctx, p):
     client = _polite()
     ctx.progress(0.1, f"Buscando «{query}»…")
     cands, errors = research_sources.search(client, query, tuple(srcs), n, public_domain_only=bool(_get(p, "public_domain_only", True)))
+    _note_health(ctx.ws, srcs, errors, cands)
     results = []
     for i, c in enumerate(cands[:n]):
         ctx.progress(0.2 + 0.7 * i / max(1, n), f"Analizando {i + 1}/{min(n, len(cands))}…")
@@ -796,6 +799,36 @@ def run_research_images(ctx, p):
         results.append(row)
     return {"query": query, "results": results, "errors": errors, "sources": list(srcs), "stored": bool(store_in), "pixels_saved": False,
             "note": "Las imágenes se analizaron en memoria; no se guardó ningún píxel, solo rasgos y la procedencia (autor, licencia, enlace)."}
+
+
+def _note_health(ws, srcs, errors, cands) -> None:
+    """Anota qué pasó con cada fuente (para «Qué sabe hacer Kernel»). Si no se puede escribir, la búsqueda sigue igual."""
+    try:
+        research_health.record_search(ws.home, srcs, errors, cands)
+    except Exception:   # noqa: BLE001 — la salud es un dato de cortesía
+        pass
+
+
+PROBE_QUERY = "portrait"             # una palabra neutra: la prueba no lleva ningún dato de la persona
+
+
+def run_research_probe(ctx, p):
+    """«Probar el buscador»: consulta DE VERDAD cada fuente con una búsqueda corta y anota qué pasó (anda, la fuente no lo permite, limita los pedidos, no respondió)."""
+    srcs = _get(p, "sources") or list(capabilities_mod.SOURCES)
+    if not isinstance(srcs, list) or not srcs or not all(s in research_sources.ADAPTERS for s in srcs):
+        raise JobError("sources: lista con cleveland, artic, openverse o wikimedia")
+    client = _polite()
+    for i, s in enumerate(srcs):
+        ctx.progress(0.05 + 0.9 * i / len(srcs), f"Probando {s}…")
+        cands, errors = research_sources.search(client, PROBE_QUERY, (s,), 2, public_domain_only=False)
+        _note_health(ctx.ws, (s,), errors, cands)
+    return {"sources": research_health.summary(ctx.ws.home, tuple(srcs)), "query": PROBE_QUERY,
+            "note": "Es una consulta real, con identificación honesta y pocos pedidos; lo que anda hoy puede no andar mañana."}
+
+
+def capabilities(ws: Workspace | None = None) -> dict:
+    """Lo que Kernel sabe hacer en ESTA máquina (sondas reales) y cómo le fue la última vez a cada fuente de búsqueda."""
+    return capabilities_mod.status(ws.home if ws is not None else None)
 
 
 def ws_dataset_add_features(ws: Workspace, name: str, desc: dict, cand):
@@ -861,4 +894,4 @@ def run_blender_render(ctx, p):
 
 
 RUNNERS = {"blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
-           "research_images": run_research_images, "produce": run_produce, "b0": run_b0}
+           "research_images": run_research_images, "research_probe": run_research_probe, "produce": run_produce, "b0": run_b0}

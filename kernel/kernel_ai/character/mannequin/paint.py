@@ -123,6 +123,8 @@ def smooth_render(r: dict, ao: float = 0.55, rim: float = 0.10) -> tuple[np.ndar
     """Sombreado suave, semirrealista: la luz continua del render + oclusión ambiental barata (rincones más oscuros) + un reborde de luz fría."""
     m = r["mask"] > 0.5
     albedo, light = r["albedo"].astype(F), np.clip(r["light"].astype(F), 0, 1.3)
+    if m.any():                                                   # la luz se normaliza: el color medido en la imagen YA trae su luz; sin esto el dibujo sale ~25 % más oscuro
+        light = np.clip(light * (0.97 / max(0.25, float(light[m].mean()))), 0, 1.35)
     d = np.where(m, r["depth"], 0.0)
     k = max(2.0, m.shape[0] / 90.0)
     blur = ndi.gaussian_filter(d, k)

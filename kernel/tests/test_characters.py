@@ -355,7 +355,8 @@ def test_una_imagen_sin_protagonista_se_reconoce_como_escenario(kernel_home):
     lib = Library()
     cid = nuevo(lib, "Paisaje")
     lib.add_image(cid, landscape())
-    assert lib.analysis(cid, 1, 640).cut["kind"] == "environment"
+    from kernel_ai.character import seeing
+    assert seeing.see(lib, cid, 1, 640).kind == "environment"            # la decisión que usan «Obra nueva» y el entrenamiento (forma de la figura + red de poses)
 
 
 # ───────────────────────────────────────────────────────────── API
@@ -391,7 +392,7 @@ def test_api_crear_subir_corregir_entrenar_y_ver(api, kernel_home, caplog):
     assert st == 200
     st, _, parsed = api.post("/api/orders", {"text": "en 3d, brazo izquierdo de metal, mojado"})
     assert st == 200 and parsed["type"] and parsed["materials"] and parsed["states"]
-    st, _, job = api.post("/api/jobs", {"kind": "train_character", "params": {"character": cid, "quality": "rapida", "budget": 5}})
+    st, _, job = api.post("/api/jobs", {"kind": "train_character", "params": {"character": cid, "quality": "rapida", "budget": 5, "mode": "estudio"}})
     assert st == 202
     job = api.wait_job(job["id"])
     assert job["status"] == "done", job
@@ -429,11 +430,48 @@ def test_un_trabajo_de_entrenar_con_parametros_raros_falla_con_mensaje(api):
     st, _, c = api.post("/api/characters", {"name": "Vacío"})
     cid = c["id"]
     for params, texto in ((({"character": cid}), "agregá"), ({"character": "c_nada0000"}, "no existe"), ({"character": cid, "quality": "ultra"}, "quality"),
-                          ({}, "falta")):
+                          ({"character": cid, "mode": "magia"}, "mode"), ({"character": cid, "mode": "estudio"}, "agregá"), ({}, "falta")):
         st, _, job = api.post("/api/jobs", {"kind": "train_character", "params": params})
         assert st == 202
         job = api.wait_job(job["id"])
         assert job["status"] == "failed" and texto in job["error"].lower(), job
+
+
+def test_api_obra_nueva_dibuja_desde_la_ficha_y_entrega_informe(api, kernel_home):
+    """El modo normal: el dibujo sale de una ficha (sin pasarle la imagen al generador), con procedimiento, animación, variantes e informe; sin «% de parecido»."""
+    st, _, c = api.post("/api/characters", {"name": "Héroe"})
+    cid = c["id"]
+    st, _, r = api.req("POST", f"/api/characters/{cid}/images", body=hero("idle"), headers={"X-Filename": "heroe.png"})
+    assert st == 201
+    st, _, prev = api.post("/api/orders", {"text": "que corra, con ropa azul", "mode": "obra"})
+    assert st == 200 and prev["mode"] in ("mismo", "cambios") and prev["action"] == "run" and prev["understood"], prev
+    st, _, job = api.post("/api/jobs", {"kind": "train_character", "params": {"character": cid, "quality": "rapida", "text": "que corra, con ropa azul"}})
+    assert st == 202
+    job = api.wait_job(job["id"], timeout=600)
+    assert job["status"] == "done", job
+    res = job["result"]
+    assert res["type"] == "obra" and res["mode"] == "cambios" and res["pct"] is None and res["character"] == cid, res
+    st, _, run = api.get(f"/api/characters/{cid}/runs/{res['run']}")
+    assert st == 200 and run["type"] == "obra" and isinstance(run["pixel"], bool), run
+    keys = [x["key"] for x in run["sections"]]
+    for k in ("see", "style", "plan", "obra", "anim", "edit", "report"):          # «cambios»: la edición pedida reemplaza a las variantes
+        assert k in keys, keys
+    assert not any(x.get("metrics", {}).get("pct") for x in run["sections"]), "la obra nueva no se mide por parecido con tu imagen"
+    obra = next(x for x in run["sections"] if x["key"] == "obra")
+    st, h, img = api.get(f"/api/characters/{cid}/runs/{res['run']}/files/{obra['image']}", raw=True)
+    assert st == 200 and img[:4] == b"\x89PNG"
+    st, h, strokes = api.get(f"/api/characters/{cid}/runs/{res['run']}/files/{obra['strokes']}", raw=True)
+    assert st == 200 and len(strokes) > 1000
+    st, h, rep = api.get(f"/api/characters/{cid}/runs/{res['run']}/files/report.json", raw=True)
+    informe = json.loads(rep)
+    assert st == 200 and any("no recibió ninguna imagen" in x for x in informe["lines"]), informe
+    st, _, d = api.get(f"/api/characters/{cid}")
+    assert d["runs"][0]["id"] == res["run"] and d["runs"][0]["cover"] == "obra.png" and d["runs"][0]["pct"] is None
+    # corrección «esto sí es del personaje»: solo piezas que Kernel dejó afuera, con un tamaño de trabajo conocido
+    for body, texto in (({"include_excluded": 99}, "ya no está excluida"), ({"include_excluded": 0}, "número de la pieza"), ({"include_excluded": True}, "número de la pieza"),
+                        ({"include_excluded": 1, "side": 7}, "tamaño de trabajo"), ({"include_excluded": 1, "side": True}, "tamaño de trabajo")):
+        st, _, e = api.req("PUT", f"/api/characters/{cid}/images/1/corrections", json_body=body)
+        assert st == 400 and texto in json.dumps(e, ensure_ascii=False), (body, st, e)
 
 
 # ───────────────────────────────────────────────────────────── MCP y respaldo

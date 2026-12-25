@@ -194,6 +194,21 @@ def t_doctor(c: Ctx, a):
     return ops.doctor(c.ws)
 
 
+@tool("kernel_capabilities", "Qué sabe hacer Kernel en esta máquina: cada capacidad con su estado real (anda / anda con límites / no disponible / todavía no se probó / todavía no sé), "
+      "con qué método, qué mide y cuándo la usa sola; incluye cómo le fue la última vez a cada fuente de búsqueda. Léelo antes de decidir qué pedirle.", readonly=True)
+def t_capabilities(c: Ctx, a):
+    from ..server import ops
+    return ops.capabilities(c.ws)
+
+
+@tool("kernel_research_probe", "«Probar el buscador»: consulta de verdad cada fuente abierta (Cleveland, Chicago, Openverse, Wikimedia) con una búsqueda corta y anota si anda, "
+      "si la fuente no lo permite, si limita los pedidos o si no respondió. No lleva datos de la persona.",
+      obj({"sources": S("array", "Fuentes a probar (por defecto todas).", items={"type": "string"}), "wait_seconds": S("number", "Cuánto esperar el resultado.")}), openworld=True)
+def t_research_probe(c: Ctx, a):
+    params = {"sources": a["sources"]} if a.get("sources") else {}
+    return _run_job(c, "research_probe", params, a.get("wait_seconds"), "Probar el buscador", file_keys=())
+
+
 @tool("kernel_add_reference", "Agrega una imagen de referencia desde un archivo local. Se numera por orden de llegada («imagen 1», «imagen 2»…); si ya estaba, conserva su número.",
       obj({"path": S("string", "Ruta del archivo de imagen en esta máquina."), "dataset": DS, "license": S("string", "Licencia o permiso de la imagen (CC0, propia…)."),
            "origin": S("string", "De dónde salió (user, cleveland…)."), "note": S("string", "Nota corta."), "tags": S("array", "Etiquetas.", items={"type": "string"})}, ["path"]), idempotent=True)
@@ -437,10 +452,13 @@ def t_character_add_image(c: Ctx, a):
     return characters.add_image(c.ws, a["character"], p.read_bytes(), filename=p.name, origin="mcp")
 
 
-@tool("kernel_character_train", "Entrena un personaje o escenario: rehace la imagen principal desde cero (con procedimiento), crea otra pose o vista y una animación. "
+@tool("kernel_character_train", "Trabaja con un personaje o escenario. Modo «obra» (el predeterminado): mide tus imágenes UNA vez (ficha de diseño) y dibuja una obra nueva desde cero "
+      "—otra pose, animación, variantes o un personaje nuevo del mismo estilo— sin copiar ni recortar tu imagen; el pedido en palabras puede ser «otro personaje», «que corra», «pelo rojo». "
+      "Modo «estudio»: repinta tu imagen mirándola y mide el parecido (sirve para entrenar el pincel). "
       "Puede tardar minutos: si no termina en wait_seconds, devuelve el id del trabajo.",
-      obj({"character": CID, "text": S("string", "Pedido en palabras (opcional): tipo, materiales, estados, acción, hora, clima…"),
-           "quality": S("string", "rapida, normal o exhaustiva (por defecto).", enum=["rapida", "normal", "exhaustiva"]),
+      obj({"character": CID, "text": S("string", "Pedido en palabras (opcional): otro personaje, acción, cambios de ropa o colores; en «estudio»: tipo, materiales, estados, hora, clima…"),
+           "mode": S("string", "obra (predeterminado) o estudio.", enum=["obra", "estudio"]),
+           "quality": S("string", "rapida, normal o exhaustiva (por defecto: normal en «obra», exhaustiva en «estudio»).", enum=["rapida", "normal", "exhaustiva"]),
            "budget": S("integer", "Segundos de pintura como máximo (5–7200).", minimum=5, maximum=7200),
            "with_character": S("string", "Para escenarios: id de un personaje ya entrenado para ponerlo adentro."), "wait_seconds": WAIT}, ["character"]))
 def t_character_train(c: Ctx, a):
@@ -452,9 +470,12 @@ def t_character_train(c: Ctx, a):
     if res.get("run"):
         lib = characters.library(c.ws)
         folder = lib.run_dir(res["character"], res["run"])
-        out["files"] = {n: str(folder / n) for n in ("original.png", "recon.png", "pose.png", "anim.webp", "anim.gif", "env_recon.png", "env_pose.png", "model.glb", "blender/frente.png")
-                        if (folder / n).is_file()}
-        blocks = [_text(out)] + [b for b in (_png_block(folder / n) for n in ("recon.png", "pose.png")) if b]
+        names = ["original.png", "recon.png", "pose.png", "anim.webp", "anim.gif", "env_recon.png", "env_pose.png", "model.glb", "blender/frente.png",
+                 "obra.png", "obra_vs_original.png", "variants.png", "new.png", "new_vs_original.png", "report.json"]
+        names += sorted(f.name for f in folder.glob("anim_*.webp"))[:4]
+        out["files"] = {n: str(folder / n) for n in names if (folder / n).is_file()}
+        shown = ("recon.png", "pose.png") if res.get("type") != "obra" else ("obra_vs_original.png", "variants.png")
+        blocks = [_text(out)] + [b for b in (_png_block(folder / n) for n in shown) if b]
     return blocks
 
 

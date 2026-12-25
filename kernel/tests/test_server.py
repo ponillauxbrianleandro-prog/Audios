@@ -1055,3 +1055,34 @@ def test_el_juego_generado_se_verifica_con_las_herramientas_reales(api, estilo):
     assert done["status"] == "done", done
     v = done["result"]["verification"]
     assert v["ok"] is True and v["tests"]["passed"] >= 80 and v["tests"]["failed"] == 0 and v["format"]["ok"] and v["lint"]["ok"] and v["build"]["ok"]
+
+
+def test_capacidades_en_la_api_y_probar_el_buscador_anota_la_salud_de_cada_fuente(srv, api, monkeypatch):
+    st, _, d = api.get("/api/capabilities")
+    assert st == 200 and d["summary"]["ready"] >= 10 and d["areas"] and d["probes"]["core"]["ok"]
+    fuentes = {c["id"]: c for c in d["capabilities"] if c["id"] in ("research.cleveland", "research.artic", "research.openverse", "research.wikimedia")}
+    assert len(fuentes) == 4 and all(c["state"] == "untested" for c in fuentes.values()), "sin consultar, ninguna fuente figura como que anda"
+    client, calls = _fake_net({"https://api.artic.edu/": (503, {}, b"")})
+    monkeypatch.setattr(ops, "_polite", lambda: client)
+    _, _, job = api.post("/api/jobs", {"kind": "research_probe", "params": {"sources": ["cleveland", "artic"]}})
+    done = api.wait_job(job["id"])
+    assert done["status"] == "done", done
+    assert done["result"]["sources"]["cleveland"]["state"] == "ok"
+    assert done["result"]["sources"]["artic"]["state"] == "blocked", "con el robots.txt de la fuente caído (503) Kernel NO sigue: se asume «no permitido» (regla documentada en http.py)"
+    assert all(h.get("User-Agent", "").startswith("KernelResearch/") and "@" not in h.get("User-Agent", "") for _, h in calls)
+    _, _, d = api.get("/api/capabilities")
+    rows = {c["id"]: c for c in d["capabilities"]}
+    assert rows["research.cleveland"]["state"] == "ready" and rows["research.artic"]["state"] == "unavailable"
+    assert rows["research.openverse"]["state"] == "untested" and rows["research.wikimedia"]["state"] == "untested", "lo que no se probó sigue sin probar (control)"
+    _, _, job = api.post("/api/jobs", {"kind": "research_probe", "params": {"sources": ["pinterest"]}})
+    assert api.wait_job(job["id"])["status"] == "failed"
+
+
+def test_una_busqueda_comun_tambien_anota_la_salud(srv, api, monkeypatch):
+    client, _ = _fake_net({"https://api.artic.edu/": (503, {}, b"")})
+    monkeypatch.setattr(ops, "_polite", lambda: client)
+    _, _, job = api.post("/api/jobs", {"kind": "research_images", "params": {"query": "paisaje", "n": 2, "sources": ["artic", "cleveland"]}})
+    assert api.wait_job(job["id"])["status"] == "done"
+    _, _, d = api.get("/api/capabilities")
+    rows = {c["id"]: c for c in d["capabilities"]}
+    assert rows["research.cleveland"]["state"] == "ready" and rows["research.artic"]["state"] == "unavailable"

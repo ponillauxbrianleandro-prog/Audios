@@ -19,22 +19,25 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont, features
 from scipy import ndimage as ndi
 
+from ..agent import capabilities as CAP
 from ..agent import planner
 from ..artistic import pixelart as PX
 from ..core import jsonio
 from . import mannequin as M
 from . import animate, reconstruct as recon_mod, seeing, trainer as T
-from .library import CharacterError, Library
+from .library import ENGINE, CharacterError, Library
 from .mannequin import audit, card as C, invent, paint as P, style as ST
 
 F = np.float32
 ATELIER_VERSION = 1
 SIDE = {"rapida": 640, "normal": 768, "exhaustiva": 896}              # tamaño con el que se mira la imagen
 PAINT_H = {"rapida": 560, "normal": 720, "exhaustiva": 920}           # alto del cuadro pintado (px)
-N_FRAMES = {"pixel": 16, "painted": 18}
+PAINT_CAP = {"rapida": 150.0, "normal": 420.0, "exhaustiva": 1200.0}   # segundos: TOPE de seguridad del repintado (no una meta). Con el tope tan por encima de lo que tarda, el resultado
+#                                                                         no depende de la velocidad del aparato (mismo dibujo en la PC y en el teléfono); si alguna vez se alcanza, el informe lo dice
+N_FRAMES = {"rapida": {"pixel": 12, "painted": 12}, "normal": {"pixel": 16, "painted": 16}, "exhaustiva": {"pixel": 24, "painted": 24}}   # cuadros por ciclo
+N_VARIANTS = {"rapida": 3, "normal": 5, "exhaustiva": 6}
 FPS = {"pixel": 12, "painted": 15}
 SHOW_PX = 640                                                          # los pixel art se muestran agrandados sin suavizar hasta ~esto
-REGEN_VARIANTS = 5
 MODULES_THAT_READ_IMAGES = ("seeing", "fit", "parsing")
 
 
@@ -59,19 +62,6 @@ def _font(size: int = 12):
 def _over(rgb: np.ndarray, alpha: np.ndarray, bg) -> np.ndarray:
     a = np.clip(alpha, 0, 1)[..., None]
     return (rgb * a + np.asarray(bg, F) * (1 - a)).astype(F)
-
-
-def _bg_color(seen) -> tuple:
-    """Color del fondo de la imagen (lo más frecuente fuera del personaje y de lo excluido): solo para el telón del dibujo nuevo."""
-    outside = (seen.mask < 0.5) & (seen.excluded_ids == 0)
-    if outside.sum() < 200:
-        return (0.62, 0.62, 0.66)
-    px = seen.rgb[outside]
-    q = (np.clip(px, 0, 1) * 15 + 0.5).astype(np.int32)
-    key = q[:, 0] * 256 + q[:, 1] * 16 + q[:, 2]
-    top = np.bincount(key).argmax()
-    sel = key == top
-    return tuple(float(v) for v in np.median(px[sel], axis=0))
 
 
 def card_image(card: dict, w: int = 560) -> Image.Image:
@@ -123,7 +113,7 @@ class Look:
         x1 = y1 = -1e9
         ppu_m, W_m, H_m, cx_m, cy_m = 150.0, 480, 300, 0.0, 0.5
         for cd, pose in [(card, p) for p in poses] + list(extra):
-            r = M.render(cd, pose, yaw=yaw, px=H_m, width=W_m, cam={"ppu": ppu_m, "cx": cx_m, "cy": cy_m}, faces=False, ground_shadow=False)
+            r = M.render(cd, pose, yaw=float(pose.get("_yaw", yaw)), px=H_m, width=W_m, cam={"ppu": ppu_m, "cx": cx_m, "cy": cy_m}, faces=False, ground_shadow=False)
             ys, xs = np.nonzero(r["mask"] > 0.5)
             if not len(xs):
                 continue
@@ -147,7 +137,10 @@ class Look:
         ningún color (ojos brillantes, hebilla, arma) se pierde porque una pose lo tape."""
         spec = PX.PixelSpec(grid=max(self.H, self.W), **self.spec)
         px = int(self.ppu * self.ssaa * 1.1)
-        outs = [M.render(card, M.poses.pose(pn, 0.0, card), yaw=yy, px=px, faces=True) for pn, yy in (("idle", 0.0), ("idle", 90.0), ("idle", yaw), ("aim", yaw))]
+        views = [("idle", 0.0, {}), ("idle", 90.0, {}), ("idle", yaw, {}), ("aim", yaw, {})]
+        if any(k in planner.RANGED for k in planner.held_kinds(card)):                    # el color del fogonazo también necesita su rampa
+            views.append(("aim", yaw, {"fx": {"muzzle": 1.0}}))
+        outs = [M.render(card, {**M.poses.pose(pn, 0.0, card), **extra}, yaw=yy, px=px, faces=True) for pn, yy, extra in views]
         h = min(o["mask"].shape[0] for o in outs)
         w = min(o["mask"].shape[1] for o in outs)
         albedo = np.concatenate([o["albedo"][:h, :w] for o in outs], 0)
@@ -198,20 +191,43 @@ def pose_at(card: dict, name: str, t: float | None = None) -> dict:
     return M.poses.pose(name, planner.KEY_T.get(name, 0.3) if t is None else t, card)
 
 
+def pose_reason(name: str, deg: float, n: int, table: dict) -> str:
+    """Por qué esa pose (para el procedimiento y el informe): lo que midió el crítico y lo que descartó."""
+    t = table.get(name, {})
+    others = ", ".join(f"{k} ({v['score']:.2f})" for k, v in sorted(table.items(), key=lambda kv: -kv[1]["score"]) if k != name)
+    txt = (f"Se aparta {deg}° de la pose de tu imagen (media sobre {n} segmentos de brazos y piernas) y se lee bien: legibilidad {t.get('read', 0):.2f} "
+           f"(se ven la cara, las manos, los pies y lo que lleva en la mano).")
+    if t.get("notes"):
+        txt += " Ojo: " + "; ".join(t["notes"]) + "."
+    return txt + (f" Descarté: {others}." if others else "")
+
+
+STILL_SKIP = ("run", "jump", "dance", "celebrate")                      # poses de «en pleno movimiento»: sirven de animación, mal de foto fija (salvo que las pidas)
+
+
 def choose_pose(card: dict, seen, *, exclude=()) -> tuple[str, float, int, dict]:
-    """La pose NUEVA que más se diferencia de la de la imagen entre las que le quedan bien a este personaje.
-    -> (nombre, grados de diferencia media, segmentos comparados, tabla {pose: grados})."""
+    """La pose NUEVA para el cuadro fijo: distinta de la de la imagen (≥ 35° de diferencia media si se puede) y LEGIBLE: se ven la cara, las dos manos, los pies y lo
+    que lleva en la mano. Una pose que se aparta mucho pero deja una mano o el arma escondidas pierde contra una que se lee bien.
+    -> (nombre, grados de diferencia media, segmentos comparados, tabla {pose: {"deg", "read", "score"}})."""
     src = P.pose_vector({k: v for k, v in seen.joints.items() if v is not None})
-    table = {}
+    ref = audit.part_areas(M.render(card, pose_at(card, "idle"), yaw=0.0, px=240, faces=False, ground_shadow=False))
+    table, n_seg = {}, 0
     for name in planner.candidate_poses(card):
-        if name in exclude:
+        if name in exclude or name in STILL_SKIP:
             continue
-        r = M.render(card, pose_at(card, name), yaw=yaw_for(name, seen.yaw), px=240, faces=False, ground_shadow=False)
+        r = M.render(card, pose_at(card, name), yaw=yaw_for(name, seen.yaw), px=240, faces=True, ground_shadow=False)
         d, n = P.pose_distance(src, P.pose_vector(P.joints2d(r)))
-        table[name] = (d, n)
-    ranked = sorted(table.items(), key=lambda kv: -kv[1][0])
-    best = ranked[0]
-    return best[0], round(best[1][0], 1), best[1][1], {k: round(v[0], 1) for k, v in table.items()}
+        rd = audit.readability(r, ref)
+        n_seg = max(n_seg, n)
+        far = min(1.0, d / 45.0) - 0.25 * max(0.0, (d - 90.0) / 60.0)           # más distinta es mejor hasta ~45°; pasada de 90° ya es una pose extrema
+        # quien lleva un arma de fuego se dibuja listo para usarla: agacharse con el arma a un costado casi nunca se lee bien (la mano y el arma se esconden)
+        armed = any(k in planner.RANGED for k in planner.held_kinds(card))
+        prior = {"ready": 0.06, "aim": 0.05, "shoot": 0.04, "crouch": -0.06}.get(name, 0.0) if armed else 0.0
+        table[name] = {"deg": round(float(d), 1), "n": n, "read": rd["score"], "notes": rd["notes"], "score": round(float(0.6 * rd["score"] + 0.4 * far + prior), 3)}
+    if not table:                                                                  # todo excluido: la menos mala de las que había
+        return choose_pose(card, seen, exclude=())
+    best = max(table, key=lambda k: (table[k]["score"], table[k]["deg"]))
+    return best, table[best]["deg"], table[best]["n"], table
 
 
 # ------------------------------------------------------------------------------------------------------------------ guardado
@@ -271,6 +287,7 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
     timings: dict = {}
     warnings: list = []
     sections: list = []
+    led = CAP.Ledger()                              # qué capacidades de verdad se usaron en esta corrida (se compara con lo planeado)
 
     def tick(frac, message):
         if check:
@@ -297,7 +314,8 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
             errors[seq] = str(e)
             continue
         if sn.kind == "environment" and meta.get("kind") != "environment":
-            sn.warnings.append("No encontré a una persona o criatura en esta imagen; la salteé.")
+            sn.warnings.append("No encontré una figura de personaje en esta imagen (parece un lugar), así que la salteé. Si sí hay un personaje, elegí «Personaje» en Opciones de la ficha; "
+                               "para lugares usá un «Escenario».")
             errors[seq] = sn.warnings[-1]
             continue
         seens.append(sn)
@@ -306,6 +324,10 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
         raise CharacterError("no encontré ningún personaje en tus imágenes. " + next(iter(errors.values()), ""))
     for k, v in errors.items():
         warnings.append(f"imagen {k}: {v}")
+    n_exc = sum(len(sn.excluded) for sn in seens)
+    led.use("see.person", f"{len(seens)} imagen(es); {n_exc} zona(s) descartada(s) por no ser del personaje (logos, números, íconos, fondo)")
+    led.use("see.pose", "esqueleto medido en cada imagen; lo que no se veía quedó marcado como inferido")
+    led.use("see.card", "una ficha de diseño por imagen")
     main = max(seens, key=lambda x: (not x.partial.get("legs"), not x.partial.get("feet"), x.height_px))
     for sn in seens:
         warnings += [w for w in sn.warnings if w not in warnings]
@@ -320,14 +342,15 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
         see_steps.append({"title": f"Imagen {tag}: ficha de diseño medida", "detail": next((x["texto"] for x in sn.steps if "ficha" in x["texto"].lower()), "Medí colores, prendas y proporciones."),
                           "image": T._save(card_image(C.normalize(sn.card)), folder, f"steps/see_{tag}_card.png"), "strokes": 0})
     sections.append({"key": "see", "title": f"Cómo vi {'tu imagen' if len(seens) == 1 else 'tus imágenes'}", "image": T._save(seeing.isolation_image(main), folder, "see.jpg", 1024),
-                     "steps": see_steps, "excluded": [{"name": e["name"], "reason": e["reason"], "id": e["id"], "seq": main.seq} for e in main.excluded]})
+                     "steps": see_steps, "excluded": [{"name": e["name"], "reason": e["reason"], "id": e["id"], "seq": main.seq, "side": SIDE[quality]} for e in main.excluded]})
 
     # ───────────────────────────────────────────────────────────────────────── 2 · ESTILO
     t = time.time()
     tick(0.18, "Reconociendo el estilo…")
     info = _style_info(main, seens)
+    nf = N_FRAMES[quality][info["kind"]]
     card0 = C.normalize(main.card)
-    bg = _bg_color(main)
+    bg = tuple(main.bg_color)
     if info["kind"] == "pixel":
         native = float(info["native_h"] or 72.0)
         ppu = float(np.clip(native / (1.06 if card0["hat"]["kind"] != "none" else 1.0), 40.0, 160.0))
@@ -343,9 +366,12 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
                      "steps": [{"title": "Lo que medí del estilo", "detail": style_text, "image": T._save(palette_img, folder, "steps/style_palette.png"), "strokes": 0}],
                      "style": {"kind": info["kind"], "native_h": info["native_h"], "block": info["block"], "palette": info["palette"]}})
     mark("estilo", t)
+    led.use("style.learn", style_text[:140])
 
     # ───────────────────────────────────────────────────────────────────────── 3 · PLAN
     pl = planner.plan(text, card0, n_images=len(seens), style_kind=info["kind"])
+    led.planned = CAP.recommend(n_images=len(seens), text=text, kind=info["kind"], wants_new=pl["mode"] == "otro")
+    led.use("agent.plan", "; ".join(pl["decisions"])[:160])
     working = card0
     new_decisions: list = []
     if pl["mode"] == "cambios":
@@ -367,8 +393,11 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
     yaw = yaw_for(pose_name, main.yaw)
     action = pl["action"] or ("run" if pose_name == "walk" else "walk")
     second = ("shoot" if any(k in planner.RANGED for k in planner.held_kinds(card0)) else "wave") if not pl["action"] else None
-    action_poses = M.poses.clip(action, N_FRAMES[info["kind"]], card0)
-    second_poses = M.poses.clip(second, N_FRAMES[info["kind"]], card0) if second and second != action else None
+    action_poses = M.poses.clip(action, nf, card0)
+    second_poses = M.poses.clip(second, nf, card0) if second and second != action else None
+    # vuelta completa (hoja de personaje): cuerpo y ropa se arman en 3D, así que la espalda sale de las mismas piezas; lo que no se ve en tu imagen queda «inferido» por reglas
+    third = "turn" if (not pl["action"] and quality != "rapida") else None
+    third_poses = M.poses.clip(third, nf, card0) if third else None
     still_pose = pose_at(card0, pose_name)
     # la cámara del cuadro quieto se ajusta a SU pose (para que el personaje se vea grande); cada animación tiene su cámara, ajustada a todos sus cuadros
     extra = ((working, pose_at(working, pose_name)),) if pl["mode"] != "mismo" else ()
@@ -381,9 +410,8 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
     seed = int(s.get("seed") or 0)
     steps = [{"title": "Ficha de diseño (lo único que sé del personaje)", "detail": f"{len(json.dumps(card0, ensure_ascii=False).encode())} bytes de colores, prendas y proporciones. "
               "Sin píxeles de tu imagen: de acá en adelante no vuelvo a mirarla.", "image": T._save(card_image(card0), folder, "steps/card.png"), "strokes": 0},
-             {"title": f"Pose elegida: {pose_name}", "detail": (f"Es la que más se aparta de la de tu imagen ({pose_deg}° de diferencia media en {pose_n} segmentos de brazos y piernas), "
-                                                              "entre las que le quedan bien a este personaje. " if pose_deg is not None else "La pediste vos. ") +
-                                                             "El esqueleto respeta el largo de cada hueso.", "image": T._save(P.skeleton_image(r), folder, "steps/skeleton.jpg", 1024), "strokes": 0},
+             {"title": f"Pose elegida: {pose_name}", "detail": (pose_reason(pose_name, pose_deg, pose_n, pose_table) if pose_deg is not None else "La pediste vos. ") +
+                                                             " El esqueleto respeta el largo de cada hueso.", "image": T._save(P.skeleton_image(r), folder, "steps/skeleton.jpg", 1024), "strokes": 0},
              {"title": "Volúmenes", "detail": "Cuerpo, ropa, pelo y equipo como formas 3D con una luz gris: así se bloquea el cuerpo antes de darle color.",
               "image": T._save(look.show(_over(P.volume_image(r), r["mask"], (0.93, 0.93, 0.92))), folder, "steps/volumes.jpg", 1024), "strokes": 0},
              {"title": "Colores base", "detail": "Cada pieza con su color de la ficha, sin luz.", "image": T._save(look.show(_over(P.flat_colors(r), r["mask"], (0.93, 0.93, 0.92))), folder, "steps/flat.jpg", 1024), "strokes": 0}]
@@ -416,13 +444,18 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
     else:
         tick(0.3, "Pintando la obra…")
         target = fr["rgb"]
-        rec = recon_mod.reconstruct(target, r["mask"], joints=P.joints2d(r), quality=quality, seed=seed,
+        rec = recon_mod.reconstruct(target, r["mask"], joints=P.joints2d(r), quality=quality, seed=seed, budget=PAINT_CAP[quality],
                                     progress=lambda f, label: tick(0.3 + 0.28 * f, f"Pintando: {label}…"), check=check)
         data = T._save_reconstruction(rec, folder, "obra")
         data["steps"] = steps + data["steps"]
         final_rgb = rec.result
-        obra = {**data, "metrics": {"strokes": data["total_strokes"], "target": "render del maniquí (no tu imagen)"}}
+        capped = bool(rec.seconds >= PAINT_CAP[quality] * 0.98)
+        if capped:
+            warnings.append(f"El repintado llegó al tope de {PAINT_CAP[quality]:.0f} s de este aparato antes de terminar: la obra puede tener menos detalle fino que en una máquina más rápida.")
+        obra = {**data, "metrics": {"strokes": data["total_strokes"], "target": "render del maniquí (no tu imagen)", "capped": capped}}
     mark("obra", t)
+    led.use("draw.mannequin", "el generador recibió la ficha y la pose, nunca la imagen")
+    led.use("draw.pixel" if info["kind"] == "pixel" else "draw.painted", f"{obra['metrics'].get('strokes')} pinceladas")
     T._save(look.show(final_rgb), folder, "obra.png")
     sections.append({"key": "obra", "title": f"Obra nueva: {card0['name']} en pose «{pose_name}»", "image": "obra.png", "model": None, **{k: v for k, v in obra.items() if k != "model"},
                      "pose": pose_name, "yaw": yaw})
@@ -435,38 +468,41 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
     # ───────────────────────────────────────────────────────────────────────── 5 · ANIMACIÓN
     t = time.time()
     anim_sections = []
-    clips = [(action, action_poses)] + ([(second, second_poses)] if second_poses else [])
+    clips = [(action, action_poses)] + ([(second, second_poses)] if second_poses else []) + ([(third, third_poses)] if third_poses else [])
     audits = {}
     for ci, (cname, cposes) in enumerate(clips):
-        tick(0.6 + 0.12 * ci / max(1, len(clips)), f"Animando ({cname})…")
+        tick(0.6 + 0.12 * ci / max(1, len(clips)), f"Animando ({M.poses.label(cname)})…")
         ya = yaw_for(cname, main.yaw)
         cl_look = look
-        if cname in ("walk", "run") and abs(ya - yaw) > 1:
-            cl_look = Look(look.kind, look.ppu, look.bg, quality, look.spec).fit_camera(card0, cposes, ya)
+        if cname in ("walk", "run", "shoot", "turn") or abs(ya - yaw) > 1:
+            cl_look = Look(look.kind, look.ppu, look.bg, quality, look.spec).fit_camera(card0, cposes, ya)        # cada clip, con su cámara (el fogonazo y el giro no se cortan)
             if info["kind"] == "pixel":
                 cl_look.ramps = look.ramps
         rgb_frames, rigs, masks = [], [], []
         for i, ps in enumerate(cposes):
             if check:
                 check()
-            f = cl_look.frame(card0, ps, ya)
+            f = cl_look.frame(card0, ps, float(ps.get("_yaw", ya)))
             rgb_frames.append(f["rgb"])
             rigs.append(f["r"]["rig"])
-            masks.append(f["r"]["mask"] > 0.5)
+            masks.append(audit.body_mask(f["r"]))
         pil = [cl_look.show(x) for x in rgb_frames]
-        inf = _save_anim(pil, folder, f"anim_{cname}", FPS[info["kind"]], lossless=info["kind"] == "pixel")
+        inf = _save_anim(pil, folder, f"anim_{cname}", M.poses.clip_fps(cname, len(pil)), lossless=info["kind"] == "pixel")
         strip = animate.filmstrip(pil, cols=min(8, len(pil)))
         keys = [{"title": f"Cuadro {i + 1} de {len(pil)}", "detail": "Pose del esqueleto en este momento; el largo de los huesos no cambia.",
-                 "image": T._save(P.skeleton_image(M.render(card0, cposes[i], yaw=ya, px=cl_look.H * cl_look.ssaa, width=cl_look.W * cl_look.ssaa,
+                 "image": T._save(P.skeleton_image(M.render(card0, cposes[i], yaw=float(cposes[i].get("_yaw", ya)), px=cl_look.H * cl_look.ssaa, width=cl_look.W * cl_look.ssaa,
                                                             cam={"ppu": cl_look.ppu * cl_look.ssaa, **cl_look.cam}, faces=False, ground_shadow=False)),
                                   folder, f"steps/anim_{cname}_key{i}.jpg", 640), "strokes": 0} for i in (0, len(pil) // 4, len(pil) // 2, 3 * len(pil) // 4)]
         keys.append({"title": "Todos los cuadros", "detail": "Cada cuadro se dibuja entero desde la ficha y la pose; nada se recorta ni se mueve de otro dibujo.",
                      "image": T._save(strip, folder, f"anim_{cname}_strip.png" if info["kind"] == "pixel" else f"anim_{cname}_strip.jpg", 1600), "strokes": 0})
         audits[cname] = audit.clip_report(cname, rigs, masks, card0)
-        anim_sections.append({"key": "anim" if ci == 0 else f"anim{ci + 1}", "title": f"Animación: {cname}", "image": inf.get("webp") or inf.get("gif"), "gif": inf.get("gif"),
+        anim_sections.append({"key": "anim" if ci == 0 else f"anim{ci + 1}", "title": f"Animación: {M.poses.label(cname)}", "image": inf.get("webp") or inf.get("gif"), "gif": inf.get("gif"),
                               "action": cname, "frames_count": inf["frames"], "fps": inf["fps"], "steps": keys, "audit": audits[cname]})
     sections += anim_sections
     mark("animacion", t)
+    led.use("move.clips", ", ".join(M.poses.label(c) for c in audits))
+    led.use("move.secondary", "pelo con resortes, parpadeo" + (", fogonazo del arma" if "shoot" in audits else ""))
+    led.use("agent.critic", f"{len(audits)} animación(es) medidas: largo de huesos, piezas sueltas, alcance de las manos al arma")
 
     # ───────────────────────────────────────────────────────────────────────── 6 · VARIANTES / PERSONAJE NUEVO / CAMBIOS
     t = time.time()
@@ -484,7 +520,7 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
         return lk.show(f["rgb"]), f
 
     if pl["mode"] == "mismo":
-        vs = invent.variants(card0, pl["variants"], seed=seed + 7)
+        vs = invent.variants(card0, min(pl["variants"], N_VARIANTS[quality]) if quality == "rapida" else max(pl["variants"], N_VARIANTS[quality]), seed=seed + 7)
         cells, vsteps, vlist = [], [], []
         for i, v in enumerate(vs):
             if check:
@@ -499,6 +535,8 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
         T._save(_sheet(cells, cols=min(3, len(cells))), folder, "variants.png")
         sections.append({"key": "variants", "title": f"{len(vs)} variantes del mismo personaje", "image": "variants.png", "variants": vlist, "steps": vsteps})
         extra_info["variants"] = vlist
+        led.use("invent.same", "mismo personaje, otra pose: la cara y el cuerpo no cambian")
+        led.use("invent.variants", f"{len(vs)} variantes")
     elif pl["mode"] == "cambios":
         im_old, _ = sprite_of(card0, base_still)
         im_new, f2 = sprite_of(working, pose_at(working, pose_name))
@@ -510,6 +548,7 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
                                     ("La cara, la piel y el cuerpo no cambian: no los pediste." if invent.identity_intact(card0, working) else "Cambió la identidad porque lo pediste."),
                                     "image": "edit_compare.png", "strokes": 0}], "novelty": nov})
         extra_info["edit"] = nov
+        led.use("invent.words", text[:120])
     else:  # otro personaje
         tick(0.78, "Pintando el personaje nuevo…")
         nov_ok, nov = invent.is_novel(card0, working)
@@ -524,16 +563,18 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
         sections.append({"key": "new", "title": f"Personaje nuevo: {working['name']}", "image": "new.png", "sheet": "new_vs_original.png", "steps": nsteps, "novelty": nov, "novel": nov_ok,
                          "decisions": new_decisions})
         extra_info["new"] = {**nov, "novel": nov_ok, "card_digest": C.digest(working)}
+        led.use("invent.new", "diseño nuevo en el mismo estilo; guarda de novedad: " + ("pasó" if nov_ok else "no pasó"))
         if not nov_ok:
             warnings.append("El personaje nuevo no pasó todas las guardas de novedad; mirá la comparación.")
         # su propia animación corta en el mismo estilo
         ya = yaw_for(action, main.yaw)
-        lk = Look(look.kind, look.ppu, look.bg, quality, look.spec).fit_camera(working, M.poses.clip(action, N_FRAMES[info["kind"]], working), ya)
+        new_poses = M.poses.clip(action, nf, working)
+        lk = Look(look.kind, look.ppu, look.bg, quality, look.spec).fit_camera(working, new_poses, ya)
         if info["kind"] == "pixel":
             lk.make_ramps(working, ya)
-        pil = [lk.show(lk.frame(working, ps, ya)["rgb"]) for ps in M.poses.clip(action, N_FRAMES[info["kind"]], working)]
-        inf = _save_anim(pil, folder, "anim_new", FPS[info["kind"]], lossless=info["kind"] == "pixel")
-        sections.append({"key": "anim_new", "title": f"Animación del personaje nuevo: {action}", "image": inf.get("webp") or inf.get("gif"), "gif": inf.get("gif"), "action": action,
+        pil = [lk.show(lk.frame(working, ps, float(ps.get("_yaw", ya)))["rgb"]) for ps in new_poses]
+        inf = _save_anim(pil, folder, "anim_new", M.poses.clip_fps(action, len(pil)), lossless=info["kind"] == "pixel")
+        sections.append({"key": "anim_new", "title": f"Animación del personaje nuevo: {M.poses.label(action)}", "image": inf.get("webp") or inf.get("gif"), "gif": inf.get("gif"), "action": action,
                          "frames_count": inf["frames"], "fps": inf["fps"], "steps": [{"title": "Todos los cuadros", "detail": "Dibujados desde la ficha nueva.",
                                                                                       "image": T._save(animate.filmstrip(pil, cols=min(8, len(pil))), folder, "anim_new_strip.png", 1600), "strokes": 0}]})
     # el resto de las imágenes: cada personaje, de nuevo
@@ -544,12 +585,13 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
                 continue
             c2 = C.normalize(sn.card)
             pn, _, _, _ = choose_pose(c2, sn)
-            lk = Look(look.kind, look.ppu, _bg_color(sn), quality, look.spec).fit_camera(c2, [pose_at(c2, pn)], yaw_for(pn, sn.yaw))
+            lk = Look(look.kind, look.ppu, tuple(sn.bg_color), quality, look.spec).fit_camera(c2, [pose_at(c2, pn)], yaw_for(pn, sn.yaw))
             if info["kind"] == "pixel":
                 lk.make_ramps(c2, yaw_for(pn, sn.yaw))
             im = lk.show(lk.frame(c2, pose_at(c2, pn), yaw_for(pn, sn.yaw))["rgb"])
             cells.append(_label(im, f"imagen {sn.seq} rehecha ({pn})"))
         if cells:
+            led.use("style.gallery", f"{len(seens)} imágenes: un solo estilo y un dibujo rehecho por personaje")
             sections.append({"key": "gallery", "title": "Los demás personajes, rehechos desde cero", "image": T._save(_sheet(cells, cols=3), folder, "gallery.png")})
     mark("variantes", t)
 
@@ -560,7 +602,8 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
         "generator_inputs": {"card_digest": C.digest(card0), "card_bytes": len(json.dumps(card0, ensure_ascii=False).encode()), "pose": pose_name, "yaw": yaw, "style": info["kind"]},
         "modules_that_read_images": list(MODULES_THAT_READ_IMAGES),
         "pose_difference_deg": pose_deg, "pose_segments_compared": pose_n, "pose_table": pose_table,
-        "paint": {"strokes": obra["metrics"].get("strokes"), "exact_sum": obra["metrics"].get("strokes_exact_sum"), "seconds": obra.get("seconds")},
+        "paint": {"strokes": obra["metrics"].get("strokes"), "exact_sum": obra["metrics"].get("strokes_exact_sum"), "seconds": obra.get("seconds"),
+                  "capped": obra["metrics"].get("capped", False)},
         "audits": audits, "extra": extra_info,
         "timings": {**timings, "total": round(time.time() - t0, 1)},
         "cannot_represent": ["texturas finas de tela y piel", "insignias o logos con forma exacta", "detalles que estaban tapados en la imagen (los completé con reglas de vestuario)"],
@@ -573,25 +616,32 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
         slide = f", el pie de apoyo se desliza {a['foot_slide_pct']} % de la altura" if a.get("foot_slide_pct") is not None else ""
         lines.append(f"Animación «{cname}»: el largo de los huesos varía {a['bone_dev_pct']} %{slide}; el dibujo tiene {a['components_max']} pieza(s) conectada(s) como máximo.")
     lines.append("No pude representar: " + "; ".join(report["cannot_represent"]) + ".")
+    report["capabilities"] = led.report()
+    used = report["capabilities"]["used"]
+    lines.append(f"Capacidades que usé en esta corrida ({len(used)}): " + "; ".join(u["title"] for u in used) + ".")
+    if report["capabilities"]["not_used"]:
+        lines.append("Planeadas y no usadas: " + "; ".join(f"{u['title']} ({u['why']})" for u in report["capabilities"]["not_used"]) + ".")
     sections.append({"key": "report", "title": "Informe de la corrida", "lines": lines, "report": report})
 
     # ───────────────────────────────────────────────────────────────────────── guardar
     if progress:
         progress(0.99, "Guardando…")
     jsonio.write_json(folder / "card.json", card0)
+    jsonio.write_json(folder / "report.json", {"lines": lines, "report": report, "warnings": list(dict.fromkeys(warnings)), "understood": pl["understood"], "text": text,
+                                               "version": ATELIER_VERSION})
     if pl["mode"] != "mismo":
         jsonio.write_json(folder / "card_new.json", working)
     cap = {"mode": info["kind"], "components": [style_text], "summary": style_text, "title": "pixel art" if info["kind"] == "pixel" else "pintado",
            "tags": [info["kind"]], "palette": info["palette"], "proportions": card0["body"]}
-    run = {"schema": 2, "kind": "obra", "id": rid, "character": cid, "name": meta["name"], "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "type": "obra",
+    run = {"schema": 2, "engine": ENGINE, "kind": "obra", "id": rid, "character": cid, "name": meta["name"], "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "type": "obra",
            "quality": quality, "main": main.seq, "refs": [x.seq for x in seens], "new_refs": [], "learned_poses": 0, "views": {}, "style": cap,
            "understood": pl["understood"], "warnings": list(dict.fromkeys(warnings)), "seconds": round(time.time() - t0, 1), "timings": timings,
-           "mode": pl["mode"], "sections": sections, "text": text, "atelier_version": ATELIER_VERSION}
+           "mode": pl["mode"], "sections": sections, "text": text, "atelier_version": ATELIER_VERSION, "pixel": info["kind"] == "pixel"}
     jsonio.write_json(folder / "run.json", run)
 
     def apply(m):
         m["learned"] = {"refs": [x.seq for x in seens], "new_refs": [], "poses": [], "views": {}, "style": cap, "card": card0, "base": {}}
-        m["runs"].append({"id": rid, "created": run["created"], "quality": quality, "type": "obra", "pct": None})
+        m["runs"].append({"id": rid, "engine": ENGINE, "created": run["created"], "quality": quality, "type": "obra", "pct": None})
         del m["runs"][:-30]
 
     lib.modify(cid, apply)

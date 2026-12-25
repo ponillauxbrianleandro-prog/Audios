@@ -159,6 +159,41 @@ def test_sin_reintentos_ante_429_403():
             assert e.value.retry_after == 7.0
 
 
+def _secuencia(*respuestas):
+    it = iter(respuestas)
+    return lambda url: next(it)
+
+
+def test_un_solo_reintento_cortes_cuando_el_servidor_pide_una_espera_corta():
+    ok = (200, {"Content-Type": "application/json"}, b"{}")
+    for st in (429, 503):
+        c, net, ck = client({"https://e.test/x": _secuencia((st, {"Retry-After": "2"}, b"despacio"), ok)})
+        r = c.get("https://e.test/x")
+        assert r.status == 200 and net.urls().count("https://e.test/x") == 2, st
+        assert 2.0 in ck.sleeps, "esperó lo que pidió el servidor"
+        xs = [c for c in net.calls if c[0] == "https://e.test/x"]
+        assert xs[1][2] - xs[0][2] >= 2.0 - 1e-9, "el segundo pedido salió después de la espera"
+    # si vuelve a negarse, se rinde: exactamente dos pedidos y el error dice el motivo
+    c, net, ck = client({"https://e.test/x": (429, {"Retry-After": "2"}, b"no")})
+    with pytest.raises(FetchError) as e:
+        c.get("https://e.test/x")
+    assert e.value.kind == "rate_limited" and e.value.retry_after == 2.0 and "una vez" in str(e.value)
+    assert net.urls().count("https://e.test/x") == 2, "ni un pedido más"
+
+
+def test_sin_reintento_si_la_espera_es_larga_no_se_sabe_o_es_un_403_control_negativo():
+    for hd, st in [({"Retry-After": "30"}, 429), ({}, 429), ({"Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT"}, 429), ({"Retry-After": "-3"}, 429), ({"Retry-After": "1"}, 403), ({"Retry-After": "1"}, 401)]:
+        c, net, ck = client({"https://e.test/x": (st, hd, b"no")})
+        with pytest.raises(FetchError):
+            c.get("https://e.test/x")
+        assert net.urls().count("https://e.test/x") == 1 and not [x for x in ck.sleeps if x > 1.0], (st, hd)       # (la pausa de cortesía entre pedidos es de 1 s)
+    # control del control: con una espera corta SÍ reintenta (si no, las comprobaciones de arriba no probarían nada)
+    c, net, ck = client({"https://e.test/x": (429, {"Retry-After": "1"}, b"no")})
+    with pytest.raises(FetchError):
+        c.get("https://e.test/x")
+    assert net.urls().count("https://e.test/x") == 2
+
+
 def test_tope_de_bytes_y_tipo_de_contenido():
     c, _, _ = client({"https://t.test/g": (200, {"Content-Type": "image/png"}, b"x" * 3000), "https://t.test/h": (200, {"Content-Type": "text/html"}, b"<html>")}, max_bytes=2000)
     with pytest.raises(FetchError) as e:

@@ -1,7 +1,8 @@
-// Actualizar Kernel. En la app de Android: busca, baja e instala el APK (lo hace el lado Java, que avisa con window.__kernelUpdate). En la PC: avisa si hay algo nuevo y lleva a
-// la página de descargas. El estado vive acá (no en la pantalla) para que una descarga siga a la vista si salís de Ajustes y volvés.
+// Actualizar Kernel. En la app de Android: busca si hay una versión nueva (lo hace el lado Java, que avisa con window.__kernelUpdate) y abre la página de descargas en el navegador:
+// la app NO instala nada ni pide el permiso de instalar aplicaciones. En la PC: avisa si hay algo nuevo y lleva a la misma página.
+// El estado vive acá (no en la pantalla) para que el aviso siga a la vista si salís de Ajustes y volvés.
 import { bus, errText, get, post } from "./api.js";
-import { bar, chip, clear, confirmDialog, fmtBytes, fmtDate, h, icon, safeUrl } from "./dom.js";
+import { bar, chip, clear, fmtBytes, fmtDate, h, icon, safeUrl } from "./dom.js";
 import { t } from "./i18n.js";
 
 let state = { state: "idle" };
@@ -21,25 +22,16 @@ export function updateCard(droid) {
 
   const button = (id, label, fn, cls = "btn") => h("button", { class: cls, type: "button", id, onClick: fn }, label);
 
-  async function install() {
-    let info = {};
-    try { info = JSON.parse(droid.info()); } catch { /* sin datos: se actualiza igual */ }
-    if (info.busy && !(await confirmDialog({ title: t("upd.busy_title"), body: t("upd.busy_body"), confirm: t("upd.busy_confirm"), danger: true }))) return;
-    droid.installUpdate();
-  }
-
   function renderAndroid() {
     const check = () => { window.__kernelUpdate({ state: "checking" }); droid.checkUpdate(); };
     const s = state;
     const nodes = [];
     if (s.state === "checking") nodes.push(h("p", null, t("upd.checking")), bar(0, { indeterminate: true, label: t("upd.checking") }));
-    else if (s.state === "downloading") {
-      const frac = s.total ? s.done / s.total : 0;
-      nodes.push(h("p", null, t("upd.downloading", { p: `${Math.round(frac * 100)} %` })), bar(frac, { label: t("upd.title") }));
-    } else if (s.state === "installing") nodes.push(h("p", { class: "note" }, t("upd.installing")), button("set-update-install", t("upd.retry"), install));
-    else if (s.state === "available") nodes.push(h("p", { class: "note" }, t("upd.available", { v: s.version, size: fmtBytes(s.size) })), button("set-update-install", t("upd.install"), install, "btn primary"));
-    else if (s.state === "permission") nodes.push(h("p", { class: "note warn" }, t("upd.permission")), button("set-update-install", t("upd.install"), install, "btn primary"));
-    else {
+    else if (s.state === "available") {
+      nodes.push(h("p", { class: "note" }, t("upd.available", { v: s.version, size: fmtBytes(s.size) })));
+      if (typeof s.sha256 === "string" && /^[0-9a-f]{64}$/.test(s.sha256)) nodes.push(h("p", { class: "hint" }, t("upd.sha", { h: s.sha256 })));
+      nodes.push(h("p", { class: "hint" }, t("upd.manual")), button("set-update-download", t("upd.download"), () => droid.openDownload(), "btn primary"));
+    } else {
       if (s.state === "current") nodes.push(chip(t("upd.current"), "ok"));
       if (s.state === "error") nodes.push(h("p", { class: "note bad" }, t("upd.failed", { m: s.message })));
       nodes.push(button("set-update-check", t(s.state === "idle" ? "upd.check" : "upd.retry"), check));

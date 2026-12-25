@@ -163,9 +163,10 @@ def find_glow(rgb, head, mask):
     return {"color": np.mean([rgb[lbl == b[3]].mean(0) for b in blobs], 0), "blobs": blobs, "mask": hot_m}
 
 
-def analyze_head(rgb, mask, parts, J, H, ev, interior=None, skin_ref=None):
+def analyze_head(rgb, mask, parts, J, H, ev, interior=None, skin_ref=None, det_face=None):
     """Piel, pelo, sombrero/casco, máscara de gas y ojos brillantes a partir de lo que se ve en la cabeza.
-    `skin_ref`: piel medida en brazos y manos (la cara se reconoce contra ese color; el pelo rubio y la piel clara se parecen demasiado por matiz)."""
+    `skin_ref`: piel medida en brazos y manos (la cara se reconoce contra ese color; el pelo rubio y la piel clara se parecen demasiado por matiz).
+    `det_face`: ojos y nariz que vio la red de poses: con ellos se sabe dónde termina la coronilla (por posición, no solo por color) y dónde está el mentón."""
     head = _region(parts, "head") & mask
     interior = interior if interior is not None else np.ones_like(mask)
     out = {"skin": None, "hair": None, "hat": None, "mask": None, "glow": None, "face_center": None, "hat_brim_ratio": 1.0}
@@ -176,12 +177,56 @@ def analyze_head(rgb, mask, parts, J, H, ev, interior=None, skin_ref=None):
     ys, xs = np.nonzero(head)
     y0, y1 = ys.min(), ys.max()
     hh = max(1, y1 - y0 + 1)
-    skin_share = float(sk.mean())
+    # coronilla y mentón por POSICIÓN: el pelo rubio y la piel clara tienen el mismo matiz, y la región «cabeza» baja hasta el cuello y el cuello de la camisa
+    eye_y = None
+    if det_face:
+        e = [float(det_face[k][1]) for k in ("eye_L", "eye_R") if k in det_face]
+        eye_y = float(np.mean(e)) if e else (float(det_face["nose"][1]) - 0.05 * H if "nose" in det_face else None)
+    if eye_y is not None and not (y0 + 0.10 * hh < eye_y < y0 + 0.80 * hh):
+        eye_y = None
+    crown_y = y0 + 0.5 * (eye_y - y0) if eye_y is not None else y0 + 0.30 * hh
+    chin_y = min(y0 + 0.82 * hh, eye_y + 1.05 * (eye_y - y0)) if eye_y is not None else y0 + 0.80 * hh
+    out["crown_y"], out["chin_y"] = float(crown_y), float(chin_y)
+    cr = (ys < crown_y) & (~sk) & (interior[ys, xs] if interior is not None else True)
+    if cr.sum() >= 40:                                                  # la coronilla solo tiene pelo o sombrero: de ahí sale el color base (plano) y el iluminado (render/foto)
+        lab = color.rgb_to_oklab(px[cr])
+        order = np.argsort(lab[:, 0])
+        n_c = len(order)
+        pick = lambda q: np.median(lab[order[max(0, int(q * n_c) - n_c // 8): min(n_c, int(q * n_c) + n_c // 8 + 1)]], axis=0)  # noqa: E731
+        out["crown"] = {"flat": color.oklab_to_rgb(pick(0.5)), "lit": color.oklab_to_rgb(pick(0.92)), "dark": color.oklab_to_rgb(pick(0.2)), "n": int(n_c)}
+        # ¿hay pelo por debajo del mentón? (largo): píxeles de la cabeza, bajo el mentón, con el color de la coronilla
+        cx0, cx1 = float(xs[cr].min()), float(xs[cr].max())
+        pad = 0.15 * (cx1 - cx0 + 1)
+        under = (ys > chin_y) & ~sk & (xs >= cx0 - pad) & (xs <= cx1 + pad)                # solo bajo la cabeza (no manos ni armas que entran en la región)
+        if under.sum() >= 20:
+            ref_lab = pick(0.5)
+            lab_u = color.rgb_to_oklab(px[under])
+            d_lab = np.sqrt(((lab_u - ref_lab) ** 2).sum(1)) * 100.0
+            c_ref, h_ref = float(np.hypot(ref_lab[1], ref_lab[2])), float(np.degrees(np.arctan2(ref_lab[2], ref_lab[1])))
+            c_u, h_u = np.hypot(lab_u[:, 1], lab_u[:, 2]), np.degrees(np.arctan2(lab_u[:, 2], lab_u[:, 1]))
+            dh = np.abs((h_u - h_ref + 180.0) % 360.0 - 180.0)
+            same = (d_lab < 9.0) & ((dh < 16.0) | (c_ref < 0.02)) & (c_u > 0.5 * c_ref)         # mismo color, mismo matiz y no más apagado (una chaqueta oscura no es pelo)
+            out["hair_below"] = (float(same.mean()), int(under.sum()))
+    # óvalo de la cara por geometría (ojos que vio la red): lo de adentro es cara aunque esté en sombra; el pelo es lo de afuera
+    face_oval = None
+    if det_face and "eye_L" in det_face and "eye_R" in det_face and eye_y is not None:
+        (lx, ly), (rx, ry) = det_face["eye_L"], det_face["eye_R"]
+        d = float(np.hypot(rx - lx, ry - ly))
+        if 0.12 * hh <= d <= 0.62 * hh:
+            ccx, ccy = 0.5 * (lx + rx), 0.5 * (ly + ry) + 0.28 * d
+            face_oval = ((xs - ccx) / (1.30 * d)) ** 2 + ((ys - ccy) / (1.60 * d)) ** 2 <= 1.0
+            out["face_oval"] = (float(ccx), float(ccy), float(1.30 * d), float(1.60 * d))
+    below = ys >= crown_y
+    sk = sk & below                                        # sobre la frente solo hay pelo o sombrero (una cabeza pelada queda con el color de la piel: se ve calva igual)
+    skin_share = float(sk[below].mean()) if below.any() else 0.0
     skin_col = None
     if sk.sum() >= 8:
         skin_col = skin_ref if skin_ref is not None else dominant_color(px[sk & interior[head]] if (sk & interior[head]).sum() >= 8 else px[sk], 2, prefer_light=True)[0]
         sm = np.zeros_like(mask)
-        sm[ys[sk], xs[sk]] = True
+        face_px = sk & (ys <= chin_y)                       # la cara: sin el cuello ni el pecho
+        if face_px.sum() < 8:
+            face_px = sk
+        sm[ys[face_px], xs[face_px]] = True
         fy, fx = ndi.center_of_mass(sm)
         out["face_center"] = (float(fx), float(fy))
         out["skin_bbox"] = _bbox(sm)
@@ -194,7 +239,10 @@ def analyze_head(rgb, mask, parts, J, H, ev, interior=None, skin_ref=None):
         out["glow"] = {"color": glow["color"], "blobs": glow["blobs"]}
     # lo que no es piel: grupos por color y por altura
     nonskin = np.zeros_like(mask)
-    nonskin[ys[~sk], xs[~sk]] = True
+    keep = ~sk & (ys <= chin_y)                             # lo que está bajo el mentón (cuello, cuello de la camisa, hombros) no es pelo ni sombrero
+    if face_oval is not None:
+        keep &= ~(face_oval & below)                        # la cara (aunque esté a oscuras) no es pelo; la frente sobre la coronilla sí puede serlo
+    nonskin[ys[keep], xs[keep]] = True
     if out["glow"]:
         nonskin &= ~ndi.binary_dilation(hot_m, iterations=1)
     if nonskin.sum() < 20:
@@ -235,6 +283,21 @@ def analyze_head(rgb, mask, parts, J, H, ev, interior=None, skin_ref=None):
         dh = abs(a["h"] - b["h"])
         return min(dh, 360 - dh) < 45.0
     haircol = [c for c in others if hair_like(c) and c["cy"] >= topc["cy"] and c["share"] >= 0.12 and c["C"] > 0.07 and not same_family(c, topc)]
+    # pelo largo: el color de más arriba también enmarca la cara a los costados (un sombrero no baja a los lados de la cara); ancho de pelo ≠ ala
+    flanked = False
+    if hair_like(topc) and out["hat_brim_ratio"] < 1.9:
+        r0, r1 = (eye_y - 0.10 * hh, eye_y + 0.15 * hh) if eye_y is not None else (y0 + 0.40 * hh, y0 + 0.62 * hh)
+        in_rows = (ys >= r0) & (ys <= r1)
+        face_x = xs[sk & in_rows]
+        if len(face_x) >= 6:
+            fx0, fx1 = np.percentile(face_x, 3), np.percentile(face_x, 97)
+            rows = (ny >= r0) & (ny <= r1)
+            side = rows & ((nx < fx0 - 1) | (nx > fx1 + 1))
+            if side.sum() >= 12:
+                ids, cnt = np.unique(assign[side], return_counts=True)
+                fc = next((c for c in info if c["i"] == int(ids[cnt.argmax()])), None)           # el color que más enmarca la cara…
+                flanked = fc is not None and (fc["i"] == topc["i"] or (same_family(fc, topc) and abs(fc["L"] - topc["L"]) < 0.25))   # …¿es del mismo pelo que lo de arriba?
+    wide = wide and not flanked
     glow_mask = out["glow"] is not None and skin_share < 0.18
     if glow_mask:
         hatc = topc
@@ -467,8 +530,9 @@ def facing_of(head_info, J, det_face, view_hint=None):
 
 
 # ------------------------------------------------------------------------------------------------------------------ ajuste principal
-def fit_card(rgb: np.ndarray, iso, parts: np.ndarray, *, name: str = "Personaje", det_face: dict | None = None, view: str | None = None) -> Fit:
-    """`rgb` float32 HxWx3 en [0,1]; `iso`: `parsing.Isolation` (máscara, esqueleto, parcial); `parts`: mapa de partes. -> Fit (con la ficha)."""
+def fit_card(rgb: np.ndarray, iso, parts: np.ndarray, *, name: str = "Personaje", det_face: dict | None = None, view: str | None = None, flat: bool = True) -> Fit:
+    """`rgb` float32 HxWx3 en [0,1]; `iso`: `parsing.Isolation` (máscara, esqueleto, parcial); `parts`: mapa de partes. -> Fit (con la ficha).
+    `flat`: dibujo plano (pixel art, cel); si es False (render, foto, pintura con luz) el color medido ya trae sombra: el color BASE se toma de las zonas iluminadas."""
     mask = iso.mask > 0.5
     J = iso.joints
     H = float(iso.height_px)
@@ -516,7 +580,7 @@ def fit_card(rgb: np.ndarray, iso, parts: np.ndarray, *, name: str = "Personaje"
         skin_limb = nose_skin
     elif skin_limb is not None and (len(cand_px) < 0.0016 * H * H or is_bg(skin_limb)):
         skin_limb = None                                   # muy poca piel a la vista: probablemente son adornos amarillos, no piel
-    head = analyze_head(rgb, mask, parts, J, H, ev, interior, skin_limb)
+    head = analyze_head(rgb, mask, parts, J, H, ev, interior, skin_limb, det_face=det_face)
     skin_col = head["skin"] if head["skin"] is not None else skin_limb
     if skin_col is not None:
         put("skin", _hex(skin_col), "medido", 0.8, "color de piel medido en la cara o las manos")
@@ -525,17 +589,23 @@ def fit_card(rgb: np.ndarray, iso, parts: np.ndarray, *, name: str = "Personaje"
     # ---- pelo / sombrero / máscara
     hat, hair = head.get("hat"), head.get("hair")
     if hair is not None:
-        fam = [c for c in (head.get("clusters") or []) if c["L"] > 0.12 and c["C"] > 0.02 and c["share"] >= 0.08 and not (c["L"] > 0.9 and c["C"] < 0.09) and abs(((c["h"] - hair["h"] + 180) % 360) - 180) < 45.0 and c is not hat]
+        sk_ref = head.get("skin")
+        fam = [c for c in (head.get("clusters") or []) if c["L"] > 0.12 and c["C"] > 0.02 and c["share"] >= 0.08 and not (c["L"] > 0.9 and c["C"] < 0.09) and abs(((c["h"] - hair["h"] + 180) % 360) - 180) < 45.0 and c is not hat
+               and (sk_ref is None or de(c["color"], sk_ref) > 9.0)]               # un tono de piel en sombra no es pelo
         if len(fam) >= 2:
             fam.sort(key=lambda c: c["L"])
             tot = sum(c["share"] for c in fam)
             acc = 0.0
+            lit_q = 0.6 if flat else 0.85                      # en un render/foto la mayor parte del pelo está en sombra: el color base es el de las zonas iluminadas
             for c in fam:
                 acc += c["share"] / tot
-                if acc >= 0.6:
+                if acc >= lit_q:
                     hair = dict(hair, color=c["color"])
                     break
-        put("hair.color", _hex(hair["color"]), "medido", 0.7, "color del pelo")
+        cw = head.get("crown")
+        if cw is not None and hat is None:                                   # sin sombrero la coronilla ES el pelo
+            hair = dict(hair, color=cw["flat"] if flat else cw["lit"])
+        put("hair.color", _hex(hair["color"]), "medido", 0.7, "color del pelo" + ("" if flat else " (de las zonas iluminadas: el color medido ya trae sombra)"))
         long_ = False
         torso_y = float(J["neck"][1])
         hair_reg = np.zeros_like(mask)
@@ -544,7 +614,11 @@ def fit_card(rgb: np.ndarray, iso, parts: np.ndarray, *, name: str = "Personaje"
         t_up = _region(parts, "torso") & mask
         yy, xx = np.nonzero(t_up)
         sel = yy < torso_y + 0.16 * H
-        long_ = float(_frac_color(rgb[yy[sel], xx[sel]], hair["color"], 11.0)) > 0.06 if sel.sum() > 10 else False
+        hb = head.get("hair_below")
+        if hb is not None and cw is not None and hat is None:
+            long_ = hb[0] > 0.22 and hb[1] >= 20                                       # pelo bajo el mentón, medido contra el color de la coronilla
+        else:
+            long_ = float(_frac_color(rgb[yy[sel], xx[sel]], hair["color"], 11.0)) > 0.06 if sel.sum() > 10 else False
         hy_y, hy_x = np.nonzero(hy)
         if long_ or hair["share"] > 0.55 and head.get("skin_share", 0) < 0.45:
             style = "wavy_long" if long_ else "medium"

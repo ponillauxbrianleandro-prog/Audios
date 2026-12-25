@@ -50,9 +50,10 @@ La versión (`versionName`) es la de `kernel_ai/__init__.py` + el commit; el `ve
 
 ### Actualizar desde la app
 
-En **Ajustes → Buscar actualización** (`Updater.java`): lee `kernel-latest.json` del pre-release público `kernel-latest` (lo escribe `packaging/release_notes.py` en cada publicación: versión, commit, fecha y el APK con su tamaño, `versionCode` y
-SHA-256), y si hay una compilación más nueva baja el APK a la caché privada, **comprueba tamaño y SHA-256** y lo entrega al instalador de Android (`PackageInstaller`). Android siempre pide confirmar; la primera vez, además, hay que permitir
-«Instalar apps desconocidas» para Kernel (`REQUEST_INSTALL_PACKAGES`; la app abre esa pantalla). Los datos quedan. El APK que hay que instalar **a mano** es el primero que trae este botón.
+La app **no instala nada por su cuenta y no pide el permiso de instalar aplicaciones** (`REQUEST_INSTALL_PACKAGES`): es justo el permiso que Play Protect y los escáneres de seguridad de los teléfonos marcan como riesgo, y
+`packaging/apk_check.py` falla si vuelve. En **Ajustes → Buscar actualización** (`UpdateCheck.java`) la app lee `kernel-latest.json` del pre-release público `kernel-latest` (lo escribe `packaging/release_notes.py` en cada publicación:
+versión, commit, fecha y el APK con su tamaño, `versionCode` y SHA-256) y compara el número de versión con el instalado. Si hay una más nueva, muestra la versión y la huella SHA-256 del APK y el botón **«Abrir la descarga»** abre la
+página de descargas en el navegador: ahí bajás el APK y la instalación la confirmás vos en Android (con la misma firma se instala encima y los datos quedan). El primer APK con este cambio hay que instalarlo **a mano**.
 
 ## Qué se probó y qué no
 
@@ -65,12 +66,12 @@ Probado en CI (si el flujo está en verde para este commit; ver el pre-release `
 | La app arranca en un emulador x86_64 (Android 14), Python levanta el servidor, el WebView muestra la interfaz, la clave es obligatoria, el servidor no escucha fuera de 127.0.0.1 | `KernelAppTest` (instrumentada) |
 | Compartir una imagen desde otra app, descargar a Descargas, respaldar y restaurar, cerrar y volver a abrir | `KernelAppTest` |
 | Elegir **varias** imágenes de la galería (la respuesta del selector con `ClipData`), imágenes HEIC, errores de lectura, subir a un personaje | `KernelAppTest` (`t06d`–`t06g`) |
-| «Buscar actualización»: baja el APK de un servidor local, rechaza un SHA-256 distinto (control negativo), Android pide confirmar; sin permiso se abre la pantalla donde darlo | `KernelAppTest` (`t10`, `t11`) |
+| La app no declara `REQUEST_INSTALL_PACKAGES`; «Buscar actualización» (contra un servidor local) avisa si hay versión nueva, muestra la huella y «Abrir la descarga» lanza la página en el navegador sin bajar ni instalar nada; sin versión nueva dice que estás al día | `KernelAppTest` (`t10`) |
 | La API y la interfaz completas (6 estilos, repintar, juegos) contra el servidor **real** del emulador, por `adb forward` | `packaging/smoke_api.py` + `tests/ui/ui_smoke.mjs --url` |
 
 **No** probado (y lo que eso significa):
 
-* El último toque de la actualización (confirmar en la pantalla del sistema) no lo da la prueba, y nada se probó contra la descarga real de GitHub desde un teléfono.
+* Nada se probó contra la descarga real de GitHub desde un teléfono (la prueba usa un servidor local y una intención interceptada: no abre el navegador de verdad).
 * Un **teléfono real**. El emulador es x86_64 con Android 14: las bibliotecas nativas **arm64** de NumPy/SciPy van en el APK pero en CI no se ejecutan. HyperOS/MIUI (batería, WebView del fabricante) tampoco.
 * **Páginas de memoria de 16 KB** (algunos teléfonos con Android 15+): Chaquopy las soporta, pero muchas ruedas viejas no. Si pasa, la pantalla de error lo dice con el tamaño de página (en Termux: `getconf PAGESIZE`).
 * Tiempos de arranque y de trabajo **en el teléfono**: solo hay mediciones del emulador (abajo). Un Redmi de última generación debería ir parecido o mejor, pero no está medido.

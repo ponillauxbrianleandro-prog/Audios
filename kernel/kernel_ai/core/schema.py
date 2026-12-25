@@ -19,6 +19,33 @@ def migration(to_version: int):
     return deco
 
 
+@migration(2)
+def _runs_de_la_version_anterior(home):
+    """0.3: las corridas hechas por Kernel 0.2 (el muñeco recortado de tu imagen) quedan marcadas `engine: "0.2"` en su ficha y en su `run.json`, para que la interfaz las muestre
+    como «versión anterior» y no se confundan con las nuevas (que dibuja el maniquí sin mirar tu imagen). Solo AGREGA ese campo: no borra ni cambia nada más."""
+    chars = home / "characters"
+    if not chars.is_dir():
+        return
+    for d in sorted(chars.iterdir()):
+        ficha = d / "character.json"
+        if not ficha.is_file():
+            continue
+        meta = jsonio.read_json(ficha)
+        cambio = False
+        for r in meta.get("runs", []):
+            if isinstance(r, dict) and "engine" not in r:
+                r["engine"] = "0.2"
+                cambio = True
+            run_json = d / "runs" / str(r.get("id", "")) / "run.json" if isinstance(r, dict) else None
+            if run_json is not None and run_json.is_file():
+                run = jsonio.read_json(run_json)
+                if "engine" not in run:
+                    run["engine"] = "0.2"
+                    jsonio.write_json(run_json, run)
+        if cambio:
+            jsonio.write_json(ficha, meta)
+
+
 def current() -> int:
     f = paths.home() / "schema.json"
     return int(jsonio.read_json(f).get("schema_version", 0)) if f.exists() else 0

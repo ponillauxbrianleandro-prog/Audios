@@ -14,7 +14,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.Settings;
 import android.provider.MediaStore;
 import android.util.Log;
 import android.util.TypedValue;
@@ -46,6 +45,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -95,9 +95,6 @@ public class MainActivity extends Activity {
     private long lastLoadMs;                      // para no reintentar la carga más de una vez cada 1,5 s
     private boolean ticking;
     private volatile boolean pageReady;           // la interfaz ya cargó entera desde `loadedBase`
-    static volatile boolean visible;              // la pantalla está adelante: solo así Android deja abrir el cartel de instalación
-    static volatile Intent pendingInstallConfirm; // si no lo estaba, se abre al volver
-    private volatile boolean updating;            // una sola actualización a la vez
 
     // ───────────────────────────────────────── ciclo de vida
     @Override
@@ -140,12 +137,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        visible = true;
-        Intent confirm = pendingInstallConfirm;
-        if (confirm != null) {
-            pendingInstallConfirm = null;
-            startActivity(confirm);
-        }
         ticking = true;
         ui.removeCallbacks(tick);
         ui.post(tick);
@@ -153,7 +144,6 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
-        visible = false;
         ticking = false;
         ui.removeCallbacks(tick);
         super.onPause();
@@ -665,7 +655,7 @@ public class MainActivity extends Activity {
         });
     }
 
-    // ───────────────────────────────────────── actualizar la app (ver Updater)
+    // ───────────────────────────────────────── buscar actualización (ver UpdateCheck): no instala nada, abre la página de descargas
     private void replyUpdate(final JSONObject event) {
         ui.post(() -> {
             if (webView != null) {
@@ -677,9 +667,10 @@ public class MainActivity extends Activity {
     private void checkUpdate() {
         new Thread(() -> {
             try {
-                Updater.Release r = Updater.fetch();
-                long installed = Updater.installedVersionCode(this);
-                replyUpdate(event(r.versionCode > installed ? "available" : "current", "version", r.versionName, "size", r.size, "code", r.versionCode, "installed", installed));
+                UpdateCheck.Release r = UpdateCheck.fetch();
+                long installed = UpdateCheck.installedVersionCode(this);
+                replyUpdate(event(r.versionCode > installed ? "available" : "current", "version", r.versionName, "size", r.size, "code", r.versionCode, "installed", installed,
+                        "sha256", r.sha256));
             } catch (IOException | RuntimeException e) {
                 Log.w(TAG, "no pude buscar la actualización", e);
                 replyUpdate(event("error", "message", String.valueOf(e.getMessage())));
@@ -687,39 +678,15 @@ public class MainActivity extends Activity {
         }, "kernel-update-check").start();
     }
 
-    /** Baja e instala la versión publicada. Android pide confirmación; si falta el permiso de instalar, abre la pantalla donde se da. */
-    private void installUpdate() {
-        if (updating) {
-            return;
+    /** Abre la página de descargas en el navegador. Kernel no baja ni instala nada por su cuenta: la instalación la confirma la persona en Android. */
+    private void openDownload() {
+        String url = UpdateCheck.page;
+        UpdateCheck.lastPageOpened = url;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE));
+        } catch (ActivityNotFoundException e) {
+            toast(getString(R.string.toast_no_browser));
         }
-        if (!Updater.canInstall(this)) {
-            replyUpdate(event("permission"));
-            try {
-                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
-            } catch (ActivityNotFoundException e) {
-                replyUpdate(event("error", "message", getString(R.string.toast_update_no_settings)));
-            }
-            return;
-        }
-        updating = true;
-        new Thread(() -> {
-            try {
-                Updater.Release r = Updater.fetch();
-                if (r.versionCode <= Updater.installedVersionCode(this)) {
-                    replyUpdate(event("current", "version", r.versionName));
-                    return;
-                }
-                replyUpdate(event("downloading", "done", 0, "total", r.size));
-                File apk = Updater.download(r, new File(getCacheDir(), "update"), (done, total) -> replyUpdate(event("downloading", "done", done, "total", total)));
-                replyUpdate(event("installing", "version", r.versionName));
-                Updater.install(this, apk);
-            } catch (IOException | RuntimeException e) {
-                Log.w(TAG, "no pude actualizar", e);
-                replyUpdate(event("error", "message", String.valueOf(e.getMessage())));
-            } finally {
-                updating = false;
-            }
-        }, "kernel-update").start();
     }
 
     private void download(String url, String contentDisposition, String mime) {
@@ -925,6 +892,45 @@ public class MainActivity extends Activity {
         }, "kernel-log").start();
     }
 
+    /**
+     * «Enviar informe»: arma el zip (registro, datos del teléfono, últimos trabajos y de las últimas corridas su informe y la obra en miniatura; NUNCA tus imágenes ni la clave),
+     * lo guarda en Descargas y abre la hoja de «Compartir» para que la persona elija a dónde va. Nada sale solo.
+     */
+    private void shareReport() {
+        new Thread(() -> {
+            File f = new File(getCacheDir(), "informe.zip");
+            try {
+                String err = Py.module().callAttr("report_zip", f.getAbsolutePath(), deviceInfo()).toString();
+                if (!err.isEmpty()) {
+                    throw new IOException(err);
+                }
+                String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(new Date());
+                Downloads.Saved saved;
+                try (InputStream in = new FileInputStream(f)) {
+                    saved = Downloads.saveStreamUri(this, in, "kernel-informe-" + stamp + ".zip", "application/zip");
+                }
+                ui.post(() -> {
+                    toast(getString(R.string.toast_report_saved, saved.name));
+                    Intent send = new Intent(Intent.ACTION_SEND).setType("application/zip");
+                    send.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.share_report_subject));
+                    send.putExtra(Intent.EXTRA_STREAM, saved.uri);
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    try {
+                        startActivity(Intent.createChooser(send, getString(R.string.share_report_chooser)));
+                    } catch (ActivityNotFoundException e) {
+                        toast(getString(R.string.toast_report_no_share, saved.name));
+                    }
+                });
+            } catch (Exception e) {
+                Log.w(TAG, "no pude armar el informe", e);
+                ui.post(() -> toast(getString(R.string.toast_report_failed, String.valueOf(e.getMessage()))));
+            } finally {
+                //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            }
+        }, "kernel-report").start();
+    }
+
     private void toast(String msg) {
         Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
     }
@@ -954,9 +960,10 @@ public class MainActivity extends Activity {
             ui.post(MainActivity.this::checkUpdate);
         }
 
+        /** Abre la página de descargas en el navegador (no instala nada por su cuenta). */
         @JavascriptInterface
-        public void installUpdate() {
-            ui.post(MainActivity.this::installUpdate);
+        public void openDownload() {
+            ui.post(MainActivity.this::openDownload);
         }
 
         @JavascriptInterface
@@ -972,6 +979,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void shareLog() {
             ui.post(MainActivity.this::shareLog);
+        }
+
+        @JavascriptInterface
+        public void shareReport() {
+            ui.post(MainActivity.this::shareReport);
         }
 
         @JavascriptInterface

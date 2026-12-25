@@ -34,8 +34,24 @@ public final class Downloads {
         return n.length() > 120 ? n.substring(n.length() - 120) : n;
     }
 
+    /** Lo que quedó en Descargas: el nombre FINAL y la dirección (content://) para compartirlo con otra aplicación. */
+    public static final class Saved {
+        public final String name;
+        public final Uri uri;
+
+        Saved(String name, Uri uri) {
+            this.name = name;
+            this.uri = uri;
+        }
+    }
+
     /** Copia el flujo a Descargas y devuelve el nombre FINAL (Android agrega « (1)» si ya existía uno igual). */
     public static String saveStream(Context ctx, InputStream in, String displayName, String mime) throws IOException {
+        return saveStreamUri(ctx, in, displayName, mime).name;
+    }
+
+    /** Igual que saveStream, pero devuelve también la dirección del archivo guardado (para «Compartir»). */
+    public static Saved saveStreamUri(Context ctx, InputStream in, String displayName, String mime) throws IOException {
         ContentResolver cr = ctx.getContentResolver();
         ContentValues v = new ContentValues();
         v.put(MediaStore.Downloads.DISPLAY_NAME, displayName);
@@ -64,10 +80,10 @@ public final class Downloads {
         cr.update(uri, done, null, null);
         try (Cursor c = cr.query(uri, new String[]{MediaStore.Downloads.DISPLAY_NAME}, null, null, null)) {
             if (c != null && c.moveToFirst()) {
-                return c.getString(0);
+                return new Saved(c.getString(0), uri);
             }
         }
-        return displayName;
+        return new Saved(displayName, uri);
     }
 
     public static String saveFile(Context ctx, File f, String displayName, String mime) throws IOException {

@@ -6,7 +6,7 @@ import { openImageEditor } from "../editor.js";
 import { t } from "../i18n.js";
 import { isImage, nativePicker, pickNative, uploadFiles } from "../pick.js";
 import { mem } from "../store.js";
-import { mountRun } from "./run.js";
+import { mountRun, runType } from "./run.js";
 
 export function mount(root) {
   const [, cid, sub, rid] = location.hash.replace(/^#\//, "").split("/");
@@ -26,7 +26,8 @@ function mountList(root) {
       h("div", null, h("h1", null, t("char.title")), h("p", null, t("char.lead"))),
       h("div", { class: "row" },
         h("button", { class: "btn primary", type: "button", id: "new-character", onClick: () => create("character") }, icon("plus", "sm"), t("char.new")),
-        h("button", { class: "btn", type: "button", id: "new-environment", onClick: () => create("environment") }, icon("image", "sm"), t("char.new_env")))),
+        h("button", { class: "btn", type: "button", id: "new-environment", onClick: () => create("environment") }, icon("image", "sm"), t("char.new_env")),
+        h("a", { class: "btn", id: "open-know", href: "#/know" }, icon("info", "sm"), t("know.open")))),
     guide, grid);
 
   async function create(kind) {
@@ -38,7 +39,7 @@ function mountList(root) {
     } catch (e) { toast(errText(e), "bad"); }
   }
 
-  const cover = (c) => (c.last_run ? `/api/characters/${enc(c.id)}/runs/${enc(c.last_run.id)}/files/recon.png`
+  const cover = (c) => (c.last_run ? `/api/characters/${enc(c.id)}/runs/${enc(c.last_run.id)}/files/${c.last_run.type === "obra" ? "obra.png" : "recon.png"}`
     : c.cover != null ? `/api/characters/${enc(c.id)}/images/${c.cover}?side=384` : null);
 
   function card(c) {
@@ -48,7 +49,7 @@ function mountList(root) {
       h("div", { class: "cover" }, src ? h("img", { src, alt: "", loading: "lazy" }) : icon(c.kind === "environment" ? "image" : "person")),
       h("div", { class: "cc-body" }, h("h2", null, c.name),
         h("p", { class: "small muted" }, [t("char.n_images", { n: c.n_refs }), last].filter(Boolean).join(" · ")),
-        h("div", { class: "chips" }, chip(t("char.kind." + c.kind)), c.last_run ? chip(t("char.type." + c.last_run.type), "accent") : null),
+        h("div", { class: "chips" }, chip(t("char.kind." + c.kind)), c.last_run ? chip(runType(c.last_run.type), "accent") : null),
         c.broken ? h("p", { class: "note bad" }, t("char.broken")) : null)));
   }
 
@@ -85,7 +86,7 @@ function mountDetail(root, cid) {
   const thumbs = h("ul", { class: "thumbs whole", "aria-label": t("char.images") });
   const count = h("span", { class: "chip" });
   const addBtn = h("button", { class: "btn primary", type: "button", id: "add-images", onClick: addImages });
-  const fileInput = h("input", { type: "file", accept: "image/*", multiple: true, class: "sr-only", id: "char-files", "aria-label": t("char.add_images"),
+  const fileInput = h("input", { type: "file", accept: "image/*,video/*", multiple: true, class: "sr-only", id: "char-files", "aria-label": t("char.add_images"),
     onChange: () => { sendFiles([...fileInput.files]); fileInput.value = ""; } });
   const progressBox = h("div", { class: "col", hidden: true });
   const addHint = h("p", { class: "hint" });
@@ -122,7 +123,7 @@ function mountDetail(root, cid) {
     try { uploaded(await pickNative(`${base}/images`, showUpload)); } finally { uploading = false; }
   }
   async function sendFiles(files) {
-    const imgs = files.filter(isImage);
+    const imgs = files.filter((f) => isImage(f) || /^video\//.test(f.type || ""));
     if (files.length - imgs.length) toast(t("refs.not_image", { n: files.length - imgs.length }), "bad");
     if (!imgs.length || uploading) return;
     uploading = true;
@@ -147,35 +148,49 @@ function mountDetail(root, cid) {
   const brief = h("textarea", { id: "brief-train", maxlength: 500, rows: 3 });
   const examples = h("div", { class: "chips" });
   const preview = h("p", { class: "note", hidden: true, role: "status" });
+  const modeBox = h("fieldset", { class: "q" }, h("legend", null, t("char.mode_label")));
+  const modeHint = h("p", { class: "hint" });
   const typeBox = h("fieldset", { class: "q" }, h("legend", null, t("char.type_label")));
   const qualityBox = h("fieldset", { class: "q" }, h("legend", null, t("char.q_label")));
   const qHint = h("p", { class: "hint" });
   const intoSelect = h("select", { id: "into-scene" });
   const intoRow = h("label", { class: "field", hidden: true, for: "into-scene" }, t("char.into_scene"), intoSelect);
+  const briefHint = h("p", { class: "hint" });
   const trainBtn = h("button", { class: "btn primary", type: "button", id: "train-btn", onClick: train });
   const trainProgress = h("div", { class: "col", hidden: true });
   const trainCard = h("section", { class: "card" }, h("header", null, h("span", { class: "step-n" }, "2"), h("h2", null, t("char.train"))),
-    h("label", { class: "field", for: brief.id }, t("char.brief"), brief), h("p", { class: "hint" }, t("char.brief_hint")), examples, preview,
+    modeBox, modeHint, h("label", { class: "field", for: brief.id }, t("char.brief"), brief), briefHint, examples, preview,
     typeBox, qualityBox, qHint, intoRow, h("div", { class: "row" }, trainBtn), trainProgress);
 
-  let quality = mem.get("quality", "exhaustiva");
+  let mode = mem.get("mode", "obra");
+  if (!["obra", "estudio"].includes(mode)) mode = "obra";
+  let quality = mem.get("quality", "normal");
   function choices(box, name, values, current, label, onPick) {
     const row = h("div", { class: "choices" }, values.map((v) => h("label", { class: "choice" },
       h("input", { type: "radio", name, value: v, checked: v === current, onChange: () => onPick(v) }), label(v))));
     box.querySelector(".choices")?.remove();
     box.append(row);
   }
-  const hintQuality = () => { qHint.textContent = t("char.q_hint." + quality); };
+  const isEnv = () => detail?.kind === "environment";
+  const obra = () => mode === "obra" && !isEnv();                          // el modo «obra nueva» es solo para personajes; los escenarios siguen con el estudio
+  const hintQuality = () => { qHint.textContent = t((obra() ? "char.qo_hint." : "char.q_hint.") + quality); };
+  const hintMode = () => {
+    modeHint.textContent = t("char.mode_hint." + mode);
+    briefHint.textContent = t(obra() ? "char.brief_hint_obra" : "char.brief_hint");
+    brief.placeholder = t(isEnv() ? "char.brief_ph_env" : obra() ? "char.brief_ph_obra" : "char.brief_ph");
+    typeBox.hidden = isEnv() || obra();
+  };
 
   const parsePreview = debounce(async () => {
     const text = brief.value.trim();
     if (!text) { preview.hidden = true; return; }
     try {
-      const o = await post("/api/orders", { text });
+      const o = await post("/api/orders", obra() ? { text, mode: "obra" } : { text });
       if (brief.value.trim() !== text) return;
       const parts = [];
       if (o.understood.length) parts.push(t("char.understood", { x: o.understood.join(" · ") }));
       if (o.unparsed.length) parts.push(t("char.unknown_words", { words: o.unparsed.join(", ") }));
+      if (o.notes?.length) parts.push(o.notes.join(" "));
       preview.textContent = parts.join(" — ");
       preview.hidden = !parts.length;
     } catch { preview.hidden = true; }
@@ -195,7 +210,7 @@ function mountDetail(root, cid) {
     trainProgress.hidden = !j;
     trainBtn.disabled = !!j || !detail?.images.length;
     if (!j) return;
-    clear(trainProgress).append(bar(j.progress, { indeterminate: !(j.progress > 0), label: t("char.training") }),
+    clear(trainProgress).append(bar(j.progress, { indeterminate: !(j.progress > 0), label: t(j.params?.mode !== "estudio" && !isEnv() ? "char.making" : "char.training") }),
       h("p", { class: "hint", role: "status" }, j.message || t("jobs.starting")),
       h("div", { class: "row" }, h("button", { class: "btn sm danger", type: "button", id: "train-cancel", onClick: () => cancelJob(j.id).catch((e) => toast(errText(e), "bad")) },
         icon("stop", "sm"), t("common.cancel"))));
@@ -206,8 +221,9 @@ function mountDetail(root, cid) {
       trainBtn.disabled = true;
       await saveBrief();
       const params = { character: cid, text: brief.value.trim(), quality };
-      if (detail.kind === "environment" && intoSelect.value) params.with_character = intoSelect.value;
-      await submitJob("train_character", params, t("char.job_title", { name: detail.name }));
+      if (!isEnv()) params.mode = mode;
+      if (isEnv() && intoSelect.value) params.with_character = intoSelect.value;
+      await submitJob("train_character", params, t(obra() ? "char.job_title_obra" : "char.job_title", { name: detail.name }));
     } catch (e) { toast(errText(e), "bad"); }
     paintProgress();
   }
@@ -222,7 +238,7 @@ function mountDetail(root, cid) {
       runs.append(h("li", null, h("a", { class: "run-card", href: `#/characters/${cid}/runs/${r.id}` },
         r.cover ? h("img", { src: `${base}/runs/${enc(r.id)}/files/${r.cover}`, alt: "", loading: "lazy" }) : icon("image"),
         h("span", { class: "grow" }, h("strong", null, fmtDate(r.created)),
-          h("span", { class: "small muted" }, [t("char.type." + r.type), t("char.q." + r.quality), r.pct != null ? `${r.pct.toLocaleString()} %` : ""].filter(Boolean).join(" · "))),
+          h("span", { class: "small muted" }, [runType(r.type), t("char.q." + r.quality), r.pct != null ? `${r.pct.toLocaleString()} %` : "", r.engine === "0.3" ? "" : t("char.old_engine")].filter(Boolean).join(" · "))),
         h("span", { class: "btn sm" }, t("common.open")))));
     }
   }
@@ -247,6 +263,26 @@ function mountDetail(root, cid) {
     } catch (e) { toast(errText(e), "bad"); }
   }
 
+  function paintTrainBtn() {
+    const fresh = detail.images.length - detail.images.filter((i) => i.trained).length;
+    trainBtn.textContent = "";
+    trainBtn.append(icon("play", "sm"), obra() ? t(detail.runs.some((r) => r.type === "obra") ? "char.make_again" : "char.make")
+      : !detail.runs.length ? t("char.train") : fresh > 0 ? t("char.retrain_new", { n: fresh }) : t("char.retrain"));
+  }
+
+  function paintExamples() {
+    clear(examples);
+    const keys = isEnv() ? ["char.env_example1", "char.env_example2", "char.env_example3"]
+      : obra() ? ["char.ex_obra1", "char.ex_obra2", "char.ex_obra3", "char.ex_obra4", "char.ex_obra5"] : ["char.example1", "char.example2", "char.example3", "char.example4", "char.example5"];
+    for (const k of keys) {
+      examples.append(h("button", { class: "chip", type: "button", onClick: () => {
+        brief.value = [brief.value.trim(), t(k)].filter(Boolean).join(", ");
+        parsePreview();
+        saveBrief().catch((e) => toast(errText(e), "bad"));
+      } }, "+ " + t(k)));
+    }
+  }
+
   function render() {
     document.title = `${detail.name} · Kernel`;
     title.textContent = detail.name;
@@ -259,24 +295,18 @@ function mountDetail(root, cid) {
     clear(thumbs);
     for (const img of detail.images) thumbs.append(thumb(img));
     if (document.activeElement !== brief) brief.value = detail.brief || "";
-    brief.placeholder = t(env ? "char.brief_ph_env" : "char.brief_ph");
-    clear(examples);
-    for (const k of env ? ["char.env_example1", "char.env_example2", "char.env_example3"] : ["char.example1", "char.example2", "char.example3", "char.example4", "char.example5"]) {
-      examples.append(h("button", { class: "chip", type: "button", onClick: () => {
-        brief.value = [brief.value.trim(), t(k)].filter(Boolean).join(", ");
-        parsePreview();
-        saveBrief().catch((e) => toast(errText(e), "bad"));
-      } }, "+ " + t(k)));
-    }
-    typeBox.hidden = env;
+    paintExamples();
+    modeBox.hidden = modeHint.hidden = env;
+    choices(modeBox, "train-mode", ["obra", "estudio"], mode, (v) => t("char.mode." + v), (v) => {
+      mode = v; mem.set("mode", v); hintMode(); hintQuality(); paintExamples(); paintTrainBtn(); parsePreview();
+    });
+    hintMode();
     choices(typeBox, "train-type", ["auto", "2d", "3d2d", "3d"], detail.type, (v) => t("char.type." + v), async (v) => {
       try { await put(base, { type: v }); detail.type = v; } catch (e) { toast(errText(e), "bad"); }
     });
     choices(qualityBox, "train-quality", ["rapida", "normal", "exhaustiva"], quality, (v) => t("char.q." + v), (v) => { quality = v; mem.set("quality", v); hintQuality(); });
     hintQuality();
-    const fresh = n - detail.images.filter((i) => i.trained).length;
-    trainBtn.textContent = "";
-    trainBtn.append(icon("play", "sm"), !detail.runs.length ? t("char.train") : fresh > 0 ? t("char.retrain_new", { n: fresh }) : t("char.retrain"));
+    paintTrainBtn();
     trainBtn.disabled = !n || !!myJob();
     if (!n) trainBtn.title = t("char.need_images");
     intoRow.hidden = !env;

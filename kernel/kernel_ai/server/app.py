@@ -215,6 +215,9 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
     async def doctor(request):
         return _json(await run_in_threadpool(ops.doctor, ws))
 
+    async def capabilities(request):
+        return _json(await run_in_threadpool(ops.capabilities, ws))
+
     async def settings_get(request):
         return _json(ws.settings())
 
@@ -425,17 +428,40 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         return _json({"removed": ok}, 200 if ok else 404)
 
     async def character_image_add(request):
-        limit = ws.settings()["max_upload_mb"] * 1024 * 1024
-        raw = bytearray()
-        async for chunk in request.stream():
-            raw += chunk
-            if len(raw) > limit:
-                return _err(f"el archivo pesa más de {ws.settings()['max_upload_mb']} MB (límite configurable en Ajustes)", 413)
+        """Una imagen, o un video/animación compartido (se reconoce por los primeros bytes): todo va a un archivo temporal, no a memoria. Del video se sacan cuadros."""
+        import os
+        import tempfile
+
+        from ..research import video as video_mod
         from urllib.parse import unquote
-        h = request.headers
-        res = await run_in_threadpool(lambda: characters.add_image(ws, request.path_params["cid"], bytes(raw),
-                                                                   filename=unquote(h.get("x-filename", "")), origin=unquote(h.get("x-origin", "user"))))
-        return _json(res, 201 if res["new"] else 200)
+        img_limit = ws.settings()["max_upload_mb"] * 1024 * 1024
+        vid_limit = max(ws.settings()["max_upload_mb"], characters.VIDEO_MIN_MB) * 1024 * 1024
+        fd, tmp = tempfile.mkstemp(prefix="kernel_up_", dir=str(ws.home))
+        size = 0
+        try:
+            with os.fdopen(fd, "wb") as f:
+                async for chunk in request.stream():
+                    size += len(chunk)
+                    if size > vid_limit:
+                        return _err(f"el archivo pesa más de {vid_limit // (1024 * 1024)} MB", 413)
+                    f.write(chunk)
+            h = request.headers
+            name = unquote(h.get("x-filename", ""))
+            kind = await run_in_threadpool(video_mod.classify_file, tmp)
+            if kind:
+                res = await run_in_threadpool(lambda: characters.add_video(ws, request.path_params["cid"], tmp, filename=name))
+                return _json(res, 201 if res["added"] else 200)
+            if size > img_limit:
+                return _err(f"el archivo pesa más de {ws.settings()['max_upload_mb']} MB (límite configurable en Ajustes)", 413)
+            with open(tmp, "rb") as f:
+                raw = f.read()
+            res = await run_in_threadpool(lambda: characters.add_image(ws, request.path_params["cid"], raw, filename=name, origin=unquote(h.get("x-origin", "user"))))
+            return _json(res, 201 if res["new"] else 200)
+        finally:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
 
     async def character_image(request):
         side = _qint(request, "side", 256, 32, 2048)
@@ -494,12 +520,26 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
             return _err("no existe", 404)
         return FileResponse(f, media_type=mimetypes.guess_type(f.name)[0] or "application/octet-stream", headers={"Cache-Control": "no-cache"})
 
+    async def report_make(request):
+        """«Enviar informe» en la PC: arma el zip (sin tus imágenes ni la clave) en ~/.kernel/reports y devuelve cómo bajarlo."""
+        from .. import report
+        res = await run_in_threadpool(report.build_in_reports_folder, "PC · " + __import__("platform").platform())
+        return _json({"name": res["name"], "bytes": res["bytes"], "entries": res["entries"], "url": f"/api/report/{res['name']}"}, 201)
+
+    async def report_get(request):
+        name = request.path_params["name"]
+        f = paths.home() / "reports" / name
+        if not re.fullmatch(r"informe-\d{8}-\d{6}\.zip", name) or not f.is_file():
+            return _err("ese informe no existe", 404)
+        return FileResponse(f, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
+
     G = guarded
     routes = [
         Route("/", index), Route("/ui/{path:path}", ui_file), Route("/manifest.webmanifest", root_file), Route("/sw.js", root_file),
-        Route("/api/status", G(status)), Route("/api/doctor", G(doctor)),
+        Route("/api/status", G(status)), Route("/api/doctor", G(doctor)), Route("/api/capabilities", G(capabilities)),
         Route("/api/update", G(update_info), methods=["GET"]), Route("/api/update/check", G(update_check), methods=["POST"]), Route("/api/settings", G(settings_get), methods=["GET"]), Route("/api/settings", G(settings_put), methods=["PUT"]),
         Route("/api/token", G(token_get)), Route("/api/shutdown", G(shutdown), methods=["POST"]),
+        Route("/api/report", G(report_make), methods=["POST"]), Route("/api/report/{name}", G(report_get), methods=["GET"]),
         Route("/api/platform/questions", G(platform_questions)), Route("/api/platform/plan", G(platform_plan), methods=["POST"]),
         Route("/api/datasets", G(datasets_list), methods=["GET"]), Route("/api/datasets", G(datasets_create), methods=["POST"]),
         Route("/api/datasets/{ds}/items", G(items_list), methods=["GET"]), Route("/api/datasets/{ds}/items", G(items_add), methods=["POST"]),

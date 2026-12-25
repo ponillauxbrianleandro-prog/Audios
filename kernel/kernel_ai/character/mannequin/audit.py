@@ -53,6 +53,15 @@ def foot_slide(rigs: list) -> float:
     return worst
 
 
+def body_mask(r: dict) -> np.ndarray:
+    """Máscara del cuerpo sin la luz propia (el fogonazo del arma): una chispa que sale del cañón no es «una pieza suelta» ni parte del esqueleto."""
+    m = r["mask"] > 0.5
+    roles = list(r.get("roles", []))
+    if "flash" in roles:
+        m = m & (r["role"] != roles.index("flash"))
+    return m
+
+
 def components(mask: np.ndarray, min_frac: float = 0.002) -> int:
     """Piezas conectadas del dibujo (más de una = algo flota o se cortó)."""
     m = mask > 0.5
@@ -87,3 +96,55 @@ def passes(rep: dict) -> tuple[bool, list]:
     if not rep.get("reach_ok", True):
         bad.append("un brazo o una pierna no llegó a donde la pose lo pedía")
     return (not bad), bad
+
+
+# ------------------------------------------------------------------------------------------------------------------ legibilidad de una pose
+# Un crítico del cuadro fijo: ¿se ven la cara, las dos manos, los dos pies y lo que lleva en la mano? Mide áreas del mapa de piezas del render (nada de mirar imágenes del usuario).
+READ_PARTS = {"head": ("head",), "hands": ("hand_l", "hand_r"), "feet": ("foot_l", "foot_r"), "arms": ("arm_l", "arm_r"), "legs": ("leg_l", "leg_r")}
+
+
+def part_areas(r: dict) -> dict:
+    """Área visible de cada pieza en el render, como fracción del alto al cuadrado (así no depende del tamaño del cuadro)."""
+    m = r["mask"] > 0.5
+    H = float(m.shape[0])
+    names = list(r["parts"])
+    part = r["part"]
+    out = {}
+    for n in names:
+        out[n] = float(((part == names.index(n)) & m).sum()) / (H * H)
+    held = 0.0
+    for i, role in enumerate(r.get("roles", [])):
+        if role.startswith("g") and role[1:2].isdigit():
+            held += float(((r["role"] == i) & m).sum()) / (H * H)
+    out["_held"] = held
+    return out
+
+
+def readability(r: dict, ref: dict) -> dict:
+    """Legibilidad de la pose (0..1) contra las áreas `ref` del mismo personaje de frente, sin pose. Una pieza cuenta como «a la vista» si muestra al menos el 80 %
+    de lo que mostraría de frente (hay vistas de costado, donde por definición se ve menos). -> {score, head, hands, feet, arms, legs, held, notes}."""
+    a = part_areas(r)
+
+    def vis(group):
+        v = []
+        for n in READ_PARTS[group]:
+            base = ref.get(n, 0.0)
+            v.append(1.0 if base <= 1e-6 else min(1.0, a.get(n, 0.0) / (0.8 * base)))
+        return float(np.mean(v)) if v else 1.0
+
+    face = r.get("face") or {}
+    eyes = int("eye_l" in face) + int("eye_r" in face)
+    head = {2: 1.0, 1: 0.8}.get(eyes, 0.15)                                  # de espaldas no se lee la cara; de tres cuartos se ve un ojo y está bien
+    out = {"head": head, "hands": vis("hands"), "feet": vis("feet"), "arms": vis("arms"), "legs": vis("legs")}
+    hb = ref.get("_held", 0.0)
+    out["held"] = 1.0 if hb <= 1e-6 else float(min(1.0, a.get("_held", 0.0) / (0.8 * hb)))
+    w = {"head": 0.28, "hands": 0.22, "feet": 0.12, "arms": 0.10, "legs": 0.10, "held": 0.18}
+    out["score"] = round(sum(w[k] * out[k] for k in w), 3)
+    notes = []
+    for k, label in (("head", "la cara"), ("hands", "las manos"), ("feet", "los pies"), ("held", "lo que lleva en la mano")):
+        if out[k] < 0.6:
+            notes.append(f"{label} casi no se ve")
+    out["notes"] = notes
+    for k in w:
+        out[k] = round(float(out[k]), 3)
+    return out

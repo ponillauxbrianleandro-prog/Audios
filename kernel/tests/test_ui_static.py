@@ -53,7 +53,7 @@ def used_keys():
         s = f.read_text(encoding="utf-8")
         for m in re.finditer(r'''["']([a-z][a-z0-9_]*\.[a-z0-9_.]*[a-z0-9_])["']''', s):
             k = m.group(1)
-            if k.startswith("kernel.ui") or k.endswith((".js", ".css")):
+            if k.startswith("kernel.ui") or k.endswith((".js", ".css", ".png", ".json", ".webp", ".gif")):
                 continue
             literal.add(k)
         for m in re.finditer(r'''t\(\s*["']([a-z][a-z0-9_.]*)["']\s*\+''', s):
@@ -113,6 +113,9 @@ def expected_dynamic() -> dict:
         "char.view.": set(VIEWS),
         "char.q.": set(characters.QUALITIES),
         "char.q_hint.": set(characters.QUALITIES),
+        "char.qo_hint.": set(characters.QUALITIES),
+        "char.mode.": set(characters.MODES),
+        "char.mode_hint.": set(characters.MODES),
         "char.tab_": {"points", "mask"},
         "char.brush_": {"add", "remove"},
         "action.": set(gltf.ACTIONS),

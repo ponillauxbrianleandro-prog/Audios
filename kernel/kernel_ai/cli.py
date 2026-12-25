@@ -283,6 +283,38 @@ def cmd_doctor(a) -> int:
     return EXIT_OK
 
 
+def cmd_capabilities(a) -> int:
+    from .server import ops
+    ws = _workspace()
+    d = ops.capabilities(ws)
+    if a.json:
+        say(dump(d))
+        return EXIT_OK
+    mark = {"ready": "✔", "limited": "~", "unavailable": "✘", "untested": "?", "not_yet": "·"}
+    for ar in d["areas"]:
+        rows = [c for c in d["capabilities"] if c["area"] == ar["id"]]
+        if not rows:
+            continue
+        say(f"\n{ar['title']}")
+        for c in rows:
+            say(f"  {mark.get(c['state'], '?')} {c['title']} — {c['state_label']}" + (f" ({c['why']})" if c["why"] and c["state"] != "ready" else ""))
+    sm = d["summary"]
+    say(f"\n{sm['ready']} andan · {sm['limited']} con límites · {sm['unavailable']} no disponibles acá · {sm['untested']} sin probar · {sm['not_yet']} todavía no sé.")
+    say("Leyenda: ✔ anda · ~ anda con límites · ✘ no disponible acá · ? todavía no se probó · · todavía no sé. «kernel research-probe» prueba las fuentes de búsqueda ahora.")
+    return EXIT_OK
+
+
+def cmd_research_probe(a) -> int:
+    ws = _workspace()
+    res = run_job(ws, "research_probe", {"sources": a.sources.split(",")} if a.sources else {}, a.quiet)
+    if a.json:
+        say(dump(res))
+        return EXIT_OK
+    for src, v in res["sources"].items():
+        say(f"{src}: {v['label']}" + (f" — {v['detail']}" if v.get("detail") else "") + f" ({v['results']} resultados)")
+    return EXIT_OK
+
+
 def cmd_token(a) -> int:
     ws = _workspace()
     say(ws.rotate_token() if a.rotate else ws.token())
@@ -771,6 +803,9 @@ def build_parser() -> argparse.ArgumentParser:
     add("stop", cmd_stop, "cierra Kernel si está en segundo plano")
     p = add("status", cmd_status, "dice si Kernel está corriendo"); p.add_argument("--strict", action="store_true")
     p = add("doctor", cmd_doctor, "qué hay disponible en esta máquina"); p.add_argument("--json", action="store_true")
+    p = add("capabilities", cmd_capabilities, "qué sabe hacer Kernel en esta máquina (cada cosa con su estado real)"); p.add_argument("--json", action="store_true")
+    p = add("research-probe", cmd_research_probe, "probar el buscador: consulta de verdad cada fuente abierta y anota qué pasó"); p.add_argument("--sources", default="", help="lista separada por comas (por defecto todas)")
+    p.add_argument("--json", action="store_true"); p.add_argument("--quiet", action="store_true")
     p = add("token", cmd_token, "clave del acceso por red local"); p.add_argument("--rotate", action="store_true")
     p = add("backup", cmd_backup, "copia de tus datos (zip)"); p.add_argument("--out")
     p = add("restore", cmd_restore, "vuelca un backup sin pisar nada"); p.add_argument("file")

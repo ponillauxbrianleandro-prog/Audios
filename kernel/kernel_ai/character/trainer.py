@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, features
 
 from ..core import jsonio
 from . import animate, kinship, materials, poses, puppet as puppet_mod, reconstruct as recon_mod, rig, style as style_mod
-from .library import CharacterError, Library
+from .library import ENGINE, CharacterError, Library
 
 WORK_SIDE = {"rapida": 640, "normal": 896, "exhaustiva": 1024}
 DEMO_POSES = ("saltar", "festejar", "atacar", "saludar", "bailar", "correr", "jarra", "señalar", "defender", "agacharse")
@@ -334,6 +334,16 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
     mark("analisis", t)
     kinds = [a.cut.get("kind") for a in analyses.values()] + ["environment"] * len(errors)
     if meta.get("kind") == "auto":
+        # la decisión personaje/escenario es la de «ver» (forma de la figura + red de poses), la misma que usa la obra nueva: un fondo con detalle no vuelve escenario a un personaje
+        from . import seeing
+
+        kinds = []
+        for seq, a in analyses.items():
+            try:
+                kinds.append(seeing.see(lib, cid, seq, side, check=check).kind)
+            except CharacterError:
+                kinds.append(a.cut.get("kind"))
+        kinds += ["environment"] * len(errors)
         meta = lib.update(cid, kind="environment" if kinds.count("environment") > len(kinds) / 2 else "character")
     if meta["kind"] == "environment":
         from . import environment
@@ -507,7 +517,7 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
     jsonio.write_json(folder / "style_capsule.json", style["capsule"])
     if order.get("blender"):
         _blender(folder, sections, warnings, quality=quality, tick=tick, check=check)
-    run = {"schema": 1, "id": rid, "character": cid, "name": meta["name"], "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    run = {"schema": 1, "engine": ENGINE, "id": rid, "character": cid, "name": meta["name"], "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "type": body.kind, "quality": quality, "main": main_seq, "refs": sorted(analyses), "new_refs": new_refs,
            "learned_poses": len(learned_poses), "views": views, "style": learned["style"], "understood": order.get("understood", []),
            "warnings": warnings, "seconds": round(time.time() - t0, 1), "timings": timings, "sections": sections}
@@ -517,7 +527,7 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
 
     def apply(m):
         m["learned"] = learned
-        m["runs"].append({"id": rid, "created": run["created"], "quality": quality, "type": body.kind,
+        m["runs"].append({"id": rid, "engine": ENGINE, "created": run["created"], "quality": quality, "type": body.kind,
                           "pct": sections_metric(run, "recon")})
         del m["runs"][:-30]
 

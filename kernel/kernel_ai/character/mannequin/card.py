@@ -8,6 +8,8 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+
+import numpy as np
 import re
 
 VERSION = 1
@@ -145,10 +147,46 @@ def role_colors(card: dict) -> dict:
          "lip": c["face"]["lip"], "glow": c["face"]["glow"], "white": "#f4f1ea", "hat": c["hat"]["color"], "hat2": c["hat"]["band"],
          "top": c["top"]["color"], "top2": c["top"]["color2"], "trim": c["top"]["trim"], "bottom": c["bottom"]["color"], "bottom2": c["bottom"]["color2"],
          "boots": c["feet"]["color"], "sole": c["feet"]["sole"], "gloves": c["hands"]["color"], "belt": c["belt"]["color"], "buckle": c["belt"]["buckle"],
-         "metal": "#8c929a", "grip": "#2a2622", "dark": "#1a1820"}
+         "metal": "#8c929a", "grip": "#2a2622", "dark": "#1a1820", "flash": "#fff0b8"}
     for i, g in enumerate(c["gear"]):
         r[f"g{i}"], r[f"g{i}b"] = g["color"], g["color2"]
-    return {k: hex_rgb(v) for k, v in r.items()}
+    out = {k: hex_rgb(v) for k, v in r.items()}
+    _legible_weapons(c, out)
+    return out
+
+
+ARMED = ("pistol", "revolver", "rifle", "shotgun", "knife", "sword")
+SEPARATION = {"metal": 0.12, "body": 0.07}       # diferencia mínima de luminosidad entre el arma y la ropa que la rodea (0 = igual, 1 = negro contra blanco)
+
+
+def _lum(c) -> float:
+    return 0.2126 * float(c[0]) + 0.7152 * float(c[1]) + 0.0722 * float(c[2])
+
+
+def _separate(L0: float, others, gap: float) -> float:
+    """Luminosidad más cercana a `L0` que se aleja `gap` de todas las de `others`. Un arma oscura solo puede aclararse (el metal sube; no se hunde en lo negro)
+    y una clara solo oscurecerse. Si no hay ninguna, queda como está."""
+    if all(abs(L0 - o) >= gap for o in others):
+        return L0
+    grid = np.arange(0.04, 0.60, 0.01)
+    grid = grid[grid >= L0] if L0 < 0.35 else (grid[grid <= L0] if L0 > 0.60 else grid)
+    ok = [x for x in grid if all(abs(x - o) >= gap for o in others)]
+    return float(min(ok, key=lambda x: abs(x - L0))) if ok else L0
+
+
+def _legible_weapons(c: dict, out: dict) -> None:
+    """Regla de dibujo (no toca la ficha): un arma negra sobre ropa negra no se ve, y el arma suele ser lo que más dice del personaje. El metal y el cuerpo del arma se
+    llevan lo justo para separarse de la ropa vecina (torso, pantalón, guantes); si ya se distinguen, no cambian."""
+    near = [_lum(out[k]) for k in ("top", "top2", "bottom", "gloves") if k in out]
+    for i, g in enumerate(c["gear"]):
+        if g["kind"] not in ARMED:
+            continue
+        for role, gap in ((f"g{i}b", SEPARATION["metal"]), (f"g{i}", SEPARATION["body"])):
+            col = np.asarray(out[role], np.float32)
+            L0 = _lum(col)
+            L1 = _separate(L0, near + ([_lum(out[f"g{i}b"])] if role == f"g{i}" else []), gap)
+            if abs(L1 - L0) > 1e-4:
+                out[role] = tuple(float(x) for x in np.clip(col + (L1 - L0), 0.0, 1.0))
 
 
 def gloss_roles(card: dict) -> dict:

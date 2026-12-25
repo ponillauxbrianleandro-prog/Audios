@@ -33,11 +33,13 @@
     <string name="toast_log_saved">Registro guardado en Descargas: %1$s</string>
     <string name="toast_shared_failed">No se pudo agregar lo compartido: %1$s</string>
     <string name="toast_no_browser">No hay un navegador para abrir el enlace.</string>
-    <string name="toast_update_conflict">Android no dejó instalar encima (está firmada con otra llave): %1$s</string>
-    <string name="toast_update_failed">No se pudo instalar la actualización: %1$s</string>
-    <string name="toast_update_no_settings">No pude abrir la pantalla de permisos: activá «Instalar apps desconocidas» para Kernel en los ajustes de Android.</string>
     <string name="toast_no_gallery">No hay una galería ni un selector de archivos para elegir.</string>
     <string name="share_log_subject">Registro de Kernel</string>
     <string name="share_log_chooser">Compartir el registro</string>
+    <string name="toast_report_saved">Informe guardado en Descargas: %1$s</string>
+    <string name="toast_report_failed">No se pudo armar el informe: %1$s</string>
+    <string name="toast_report_no_share">No hay con qué compartirlo: el informe quedó en Descargas (%1$s).</string>
+    <string name="share_report_subject">Informe de Kernel</string>
+    <string name="share_report_chooser">Enviar el informe</string>
     <string name="restore_picker_title">Elegí un respaldo de Kernel (.zip)</string>
 </resources>

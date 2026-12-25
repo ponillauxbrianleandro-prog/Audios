@@ -8,16 +8,37 @@ import math
 
 import numpy as np
 
+from .card import normalize
 from .props import HELD, TWO_HAND, held_item
 
 TAU = 2 * math.pi
-ACTIONS = ("idle", "walk", "run", "jump", "crouch", "aim", "shoot", "wave", "celebrate", "dance", "hit", "punch", "ready", "sit")
+ACTIONS = ("idle", "walk", "run", "jump", "crouch", "aim", "shoot", "wave", "celebrate", "dance", "hit", "punch", "ready", "sit", "turn")
 STATIC = ("idle", "crouch", "aim", "ready", "wave", "celebrate", "hit", "punch", "sit", "shoot", "dance", "walk", "run", "jump")
 
 
 def sm(t):
     t = min(max(t, 0.0), 1.0)
     return t * t * (3 - 2 * t)
+
+
+def _mix(a, b, w):
+    """Mezcla recursiva de dos valores de pose: números y listas de números se interpolan; lo demás (agarre, expresión) cambia a la mitad."""
+    if isinstance(a, dict) or isinstance(b, dict):
+        a, b = a if isinstance(a, dict) else {}, b if isinstance(b, dict) else {}
+        return {k: _mix(a.get(k), b.get(k), w) for k in dict.fromkeys([*a, *b])}
+    if isinstance(a, (list, tuple)) or isinstance(b, (list, tuple)):
+        a = list(a) if isinstance(a, (list, tuple)) else [0.0] * len(b)
+        b = list(b) if isinstance(b, (list, tuple)) else [0.0] * len(a)
+        return [_mix(x, y, w) for x, y in zip(a, b)]
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)    # noqa: E731
+    if (num(a) or a is None) and (num(b) or b is None) and not (a is None and b is None):
+        return (a or 0.0) * (1 - w) + (b or 0.0) * w
+    return b if w >= 0.5 else a
+
+
+def blend_pose(a: dict, b: dict, w: float) -> dict:
+    """Pose intermedia entre `a` (w = 0) y `b` (w = 1). Admite w fuera de [0, 1] (sobreimpulso al llegar a la pose)."""
+    return _mix(a, b, float(w))
 
 
 def _grip_for(card, side):
@@ -75,15 +96,52 @@ def aim(t=0.0, card=None):
     return _hold(card, p, (0.0, 0.02, 1.0), two)
 
 
-def shoot(t=0.0, card=None):
-    k = math.exp(-6 * (t % 1.0))                                        # retroceso que decae
-    p = aim(0.0, card)
-    p["spine"]["pitch"] -= 3.0 * k
-    p["root"][2] -= 0.012 * k
-    p["arm_r"]["d"][2] -= 0.025 * k
-    p["arm_r"]["d"][1] += 0.015 * k
+FIREARMS = ("pistol", "revolver", "rifle", "shotgun")
+SHOTS = (0.40, 0.58)                       # instantes del ciclo en que sale cada disparo (clip() los ajusta al cuadro más cercano)
+
+
+def shoot(t=0.0, card=None, shots=SHOTS, window=0.09):
+    """Secuencia de DOS disparos: sube el arma desde la guardia (con un leve sobreimpulso al llegar), apunta, dispara con retroceso que decae y fogonazo,
+    vuelve a disparar y baja a la guardia. Cierra el ciclo: el último cuadro empalma con el primero."""
+    t = t % 1.0
+    r, a = ready(0.0, card), aim(0.0, card)
+    if t < 0.30:
+        k = sm(t / 0.24)
+        up = k + 0.07 * math.sin(math.pi * min(1.0, t / 0.24)) ** 2           # sobreimpulso: llega un poco pasado y se acomoda
+    elif t < 0.78:
+        up = 1.0
+    else:
+        up = 1.0 - sm((t - 0.78) / 0.22)
+    p = blend_pose(r, a, up)
+    breathe = math.sin(t * TAU * 2)
+    for k in ("spine", "neck", "leg_r"):
+        p.setdefault(k, {})
+    p["leg_r"].setdefault("d", [0.0, 0.0, 0.0])
+    p["spine"]["pitch"] = p["spine"].get("pitch", 0.0) + 0.6 * breathe * up
+    kick = flash = 0.0
+    for t0 in shots:
+        d = t - t0
+        if d >= -1e-6:
+            kick += math.exp(-max(d, 0.0) / 0.05)
+            if d < window:
+                flash = max(flash, 1.0 - max(d, 0.0) / window)
+    kick = min(kick, 1.6)
+    p["spine"]["pitch"] = p["spine"].get("pitch", 0.0) - 4.5 * kick
+    p["neck"]["pitch"] = p["neck"].get("pitch", 0.0) + 2.5 * kick
+    p["root"][2] -= 0.014 * kick
+    for side in ("r", "l"):
+        key = "arm_" + side
+        if key in p and "d" in p[key]:
+            p[key]["d"][2] -= 0.026 * kick
+            p[key]["d"][1] += 0.014 * kick
     if p.get("aim"):
-        p["aim"]["dir"] = [0.0, 0.02 + 0.10 * k, 1.0]
+        p["aim"]["dir"][1] += 0.20 * kick                                     # la boca del arma sube con el disparo
+    p["leg_r"]["d"][2] -= 0.012 * kick                                        # el cuerpo absorbe el golpe con las piernas
+    _, gun = held_item(card) if card else (None, None)
+    if card and gun is None:
+        p.pop("aim", None)
+    if flash > 0.02 and (card is None or (gun is not None and gun["kind"] in FIREARMS)):          # solo las armas de fuego largan fogonazo
+        p["fx"] = {"muzzle": round(flash, 3)}
     return p
 
 
@@ -232,10 +290,36 @@ def jump(t=0.0, card=None):
     return p
 
 
-POSES = {"idle": idle, "ready": ready, "aim": aim, "shoot": shoot, "crouch": crouch, "sit": sit, "wave": wave, "celebrate": celebrate, "dance": dance, "hit": hit,
+def turn(t=0.0, card=None):
+    """Vuelta completa sobre el eje (hoja de personaje: de frente, 3/4, de perfil, de espaldas). `_yaw` es el giro de la cámara en este cuadro; el cuerpo respira."""
+    p = idle(t, card)
+    p["_yaw"] = (360.0 * (t % 1.0)) % 360.0
+    return p
+
+
+POSES = {"turn": turn, "idle": idle, "ready": ready, "aim": aim, "shoot": shoot, "crouch": crouch, "sit": sit, "wave": wave, "celebrate": celebrate, "dance": dance, "hit": hit,
          "punch": punch, "walk": walk, "run": run, "jump": jump}
-LOOPS = {"idle": 1.2, "walk": 1.0, "run": 0.7, "dance": 1.6, "wave": 1.2, "celebrate": 1.0, "jump": 1.0, "hit": 0.8, "punch": 0.7, "shoot": 0.9}
-ALIASES = {"caminar": "walk", "correr": "run", "saltar": "jump", "agacharse": "crouch", "apuntar": "aim", "disparar": "shoot", "saludar": "wave", "festejar": "celebrate",
+LOOPS = {"turn": 3.2, "idle": 1.6, "walk": 1.0, "run": 0.66, "dance": 1.6, "wave": 1.4, "celebrate": 1.1, "jump": 1.0, "hit": 0.9, "punch": 0.7, "shoot": 1.8,
+         "aim": 1.6, "ready": 1.6, "crouch": 1.2, "sit": 1.2}               # segundos que dura cada gesto o ciclo: de ahí salen los cuadros por segundo y el resorte del pelo
+LABELS = {"idle": "quieto", "walk": "caminar", "run": "correr", "jump": "saltar", "crouch": "agacharse", "aim": "apuntar", "shoot": "disparar", "wave": "saludar",
+          "celebrate": "festejar", "dance": "bailar", "hit": "recibir un golpe", "punch": "golpear", "ready": "guardia", "sit": "sentarse", "turn": "vuelta completa"}
+
+
+def cycle_seconds(name: str) -> float:
+    return LOOPS.get(ALIASES.get(name, name), 1.2)
+
+
+def clip_fps(name: str, frames: int, lo: int = 6, hi: int = 24) -> int:
+    """Cuadros por segundo para que un clip de `frames` cuadros dure lo que dura de verdad ese gesto (correr es más rápido que caminar)."""
+    return int(min(hi, max(lo, round(frames / cycle_seconds(name)))))
+
+
+def label(name: str) -> str:
+    """Nombre de la acción para mostrar (en español)."""
+    return LABELS.get(ALIASES.get(name, name), name)
+
+
+ALIASES = {"girar": "turn", "vuelta": "turn", "360": "turn", "turnaround": "turn", "caminar": "walk", "correr": "run", "saltar": "jump", "agacharse": "crouch", "apuntar": "aim", "disparar": "shoot", "saludar": "wave", "festejar": "celebrate",
            "bailar": "dance", "golpear": "punch", "atacar": "punch", "recibir golpe": "hit", "quieto": "idle", "natural": "idle", "guardia": "ready", "sentarse": "sit",
            "parado": "idle", "reposo": "idle"}
 
@@ -244,12 +328,38 @@ def pose(name: str, t: float = 0.0, card: dict | None = None, **kw) -> dict:
     n = ALIASES.get(name, name)
     if n not in POSES:
         raise KeyError(f"pose desconocida: {name}")
-    return POSES[n](t, card, **kw) if n in ("walk", "run") else POSES[n](t, card)
+    if card is not None and "gear" not in card:                      # una ficha a medias (p. ej. escrita a mano) se completa con lo de siempre
+        card = normalize(card)
+    return POSES[n](t, card, **kw) if n in ("walk", "run", "shoot") else POSES[n](t, card)
 
 
 def clip(name: str, frames: int = 16, card: dict | None = None, **kw) -> list:
-    """Cuadros de una acción: los que se repiten (caminar, correr, bailar…) cierran el ciclo; los demás recorren el gesto una vez."""
+    """Cuadros de una acción: los que se repiten (caminar, correr, bailar, disparar…) cierran el ciclo; los demás recorren el gesto una vez.
+    El pelo largo se mueve con resorte (movimiento secundario) y los disparos caen justo en un cuadro."""
     n = ALIASES.get(name, name)
-    loop = n in ("idle", "walk", "run", "dance", "wave", "celebrate", "ready", "aim")
+    loop = n in ("idle", "walk", "run", "dance", "wave", "celebrate", "ready", "aim", "shoot", "turn")
     ts = [i / frames for i in range(frames)] if loop else [i / max(1, frames - 1) for i in range(frames)]
-    return [pose(n, t, card, **kw) for t in ts]
+    if n == "shoot" and "shots" not in kw:
+        kw["shots"] = tuple(round(t0 * frames) / frames for t0 in SHOTS)
+        kw["window"] = 1.6 / frames
+    out = [pose(n, t, card, **kw) for t in ts]
+    if n not in ("hit", "jump"):
+        add_blinks(out, cycle_seconds(n), loop)
+    if card is not None:
+        from . import secondary
+        secondary.add_hair_swing(card, out, loop=loop, fps=clip_fps(n, frames))
+    return out
+
+
+def add_blinks(poses: list, seconds: float, loop: bool = True) -> list:
+    """Parpadeo: un cuadro con el ojo cerrado y otro a medias (≈ 0,15 s) cada ~3 s; en ciclos cortos, uno por ciclo. Los cuadros son siempre los mismos (nada al azar)."""
+    n = len(poses)
+    if n < 6:
+        return poses
+    for b in range(max(1, round(seconds / 3.0))):
+        i = int(round((0.58 + b / max(1, round(seconds / 3.0))) * n)) % n
+        if not loop and i + 1 >= n:
+            continue
+        poses[i]["blink"] = 1.0
+        poses[(i + 1) % n]["blink"] = max(0.55, poses[(i + 1) % n].get("blink", 0.0)) if (loop or i + 1 < n) else 0.0
+    return poses

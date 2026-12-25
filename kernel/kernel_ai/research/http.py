@@ -5,7 +5,8 @@ Reglas que cumple (y que las pruebas verifican):
   · identifica a Kernel con un User-Agent genérico (nunca datos del usuario) y no envía cookies ni credenciales;
   · respeta robots.txt (si no se puede leer por un 403/5xx se asume «no permitido»; un 404 significa «sin restricciones»);
   · una pausa mínima entre pedidos al mismo host y un tope de bytes por respuesta;
-  · ante 429 o 403 NO reintenta: informa el motivo y quien llama decide (no se «machaca» al servidor).
+  · ante 429/503 que pide una espera CORTA (Retry-After de hasta 5 s) espera lo que pide y reintenta UNA sola vez; si vuelve a negarse, o pide más espera, o no dice cuánto,
+    o es un 403, NO reintenta: informa el motivo y quien llama decide (no se «machaca» al servidor).
 El transporte es inyectable para probar sin red."""
 from __future__ import annotations
 
@@ -18,8 +19,25 @@ import urllib.request
 import urllib.robotparser
 from dataclasses import dataclass, field
 
-UA = "KernelResearch/0.1 (offline art-style analysis tool)"
+UA = "KernelResearch/0.3 (art-reference research tool; low rate; no personal data)"
 MAX_BYTES = 24 * 1024 * 1024
+RETRY_MAX_WAIT = 5.0        # s: la espera más larga que se acepta para un único reintento cortés tras un 429/503
+
+# APIs que su operador DOCUMENTA para uso programático (con reglas de uso: identificarse con un User-Agent descriptivo, pedidos en serie y con pausa). El robots.txt de esos
+# hosts está escrito para rastreadores de páginas web y desaconseja `/w/` completo, lo que dejaría afuera hasta a los clientes oficiales de la propia API.
+# Se usan SOLO cuando una persona pide una búsqueda, con la identificación honesta de Kernel (nada de disfraces) y la misma pausa entre pedidos.
+# Nada fuera de esta lista salta robots.txt: las páginas web, los hosts de imágenes y cualquier API que prohíba su endpoint (Openverse: `Disallow: /v1/images/`) siguen sujetos a él.
+DOCUMENTED_APIS = {"commons.wikimedia.org": ("/w/api.php",)}
+
+
+def retry_after_seconds(headers: dict) -> float | None:
+    """Segundos de la cabecera Retry-After si vienen como número (no se interpretan fechas); None si falta o no se entiende."""
+    ra = (headers.get("retry-after") or "").strip()
+    try:
+        v = float(ra)
+    except ValueError:
+        return None
+    return v if 0 <= v < 1e6 else None
 
 
 class FetchError(Exception):
@@ -149,16 +167,25 @@ class Polite:
         host = (p.hostname or "")
         if is_internal_host(host, resolve=False):
             raise FetchError("internal_host", f"{host} es un host interno")
-        if self.respect_robots and not self._allowed(url):
+        documented = any(p.path == path for path in DOCUMENTED_APIS.get((p.hostname or "").lower(), ()))
+        if self.respect_robots and not documented and not self._allowed(url):
             raise FetchError("robots", f"robots.txt de {p.netloc} no permite este pedido (o no pudo leerse)")
-        self._pace(p.netloc.lower())
         t0 = self.now()
         limit = min(max_bytes or self.max_bytes, self.max_bytes)
-        st, hd, body, trunc = self.transport(url, {"User-Agent": self.ua, "Accept": ", ".join(accept) if accept else "*/*", **(headers or {})}, self.timeout, limit)
-        self.log.append((url, st))
+        retried = False
+        while True:
+            self._pace(p.netloc.lower())
+            st, hd, body, trunc = self.transport(url, {"User-Agent": self.ua, "Accept": ", ".join(accept) if accept else "*/*", **(headers or {})}, self.timeout, limit)
+            self.log.append((url, st))
+            wait = retry_after_seconds(hd) if st in (429, 503) else None
+            if wait is not None and wait <= RETRY_MAX_WAIT and not retried:
+                retried = True                                  # una única vez, y solo si el servidor mismo dice que alcanza con una espera corta
+                self.sleep(wait)
+                continue
+            break
         if st == 429 or st == 503:
-            ra = hd.get("retry-after")
-            raise FetchError("rate_limited", f"{p.netloc} limita los pedidos (HTTP {st}); no se reintenta", st, float(ra) if ra and ra.replace(".", "", 1).isdigit() else None)
+            raise FetchError("rate_limited", f"{p.netloc} limita los pedidos (HTTP {st}); " + ("se esperó lo que pidió y se reintentó una vez, sin éxito" if retried else "no se reintenta"),
+                             st, retry_after_seconds(hd))
         if st in (401, 403):
             raise FetchError("forbidden", f"{p.netloc} rechazó el pedido (HTTP {st}); no se reintenta", st)
         if st == 404 or st == 410:

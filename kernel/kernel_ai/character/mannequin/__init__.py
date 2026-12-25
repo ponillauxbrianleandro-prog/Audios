@@ -13,6 +13,7 @@ from .card import default_card, normalize
 
 F = np.float32
 CHAR_H = 1.0
+SUPPORT_TOL = 0.004         # la mano de apoyo tiene que quedar a menos de 0,4 % de la altura del agarre del arma
 
 
 def build_scene(card: dict, pose: dict | None = None, yaw: float = 0.0, pitch: float = 0.0, lod: int = 2):
@@ -20,11 +21,24 @@ def build_scene(card: dict, pose: dict | None = None, yaw: float = 0.0, pitch: f
     card = normalize(card)
     pose = dict(pose or {})
     rig = skeleton.solve(card, pose)
-    # armas de dos manos: la mano de apoyo busca el agarre del arma
+    # armas de dos manos: la mano de apoyo busca el agarre del arma; si el brazo no llega, el arma se acerca al cuerpo (la mano principal la trae hacia el hombro de apoyo)
     side, target = props.support_target(rig, card)
     if side is not None and (pose.get("two_hand") or props.held_item(card)[1]["kind"] in props.TWO_HAND):
-        pose = skeleton.merge_pose(pose, {"arm_" + side: {"world": target.tolist()}})
-        rig = skeleton.solve(card, pose)
+        main = "r" if side == "l" else "l"
+        base = pose
+        for _ in range(5):
+            pose = skeleton.merge_pose(base, {"arm_" + side: {"world": target.tolist()}})
+            rig = skeleton.solve(card, pose)
+            gap = rig.reach_gap["arm_" + side]
+            if gap <= SUPPORT_TOL:
+                break
+            shift = skeleton.unit(rig.J["sh_" + side] - target) * (gap + 0.002)
+            base = skeleton.merge_pose(base, {"arm_" + main: {"world": (rig.J["wr_" + main] + shift).tolist()}})
+            rig0 = skeleton.solve(card, base)
+            side2, target2 = props.support_target(rig0, card)
+            if side2 is None or rig0.reach_gap["arm_" + main] > SUPPORT_TOL:
+                break                                              # la mano principal ya no puede acercarse más: se deja lo mejor que llegó
+            side, target = side2, target2
     skeleton.apply_view(rig, yaw, pitch)
     sc = sdf3.Scene3()
     body.add_body(sc, rig, card, wardrobe.coverage(card), lod)

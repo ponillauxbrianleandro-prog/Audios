@@ -18,12 +18,16 @@ export function drawStroke(g, s, i) {
   const b = s.body;
   let o = s.at[i];
   const r = b[o + 2], gg = b[o + 3], bb = b[o + 4], alpha = b[o + 5], w0 = b[o + 6], w1 = b[o + 7], n = b[o + 8];
+  const pixel = s.head.brushes?.[b[o + 1]] === "pixel";                 // pixel art: tramos de píxeles sobre la cuadrícula, sin suavizar ni redondear
   o += 9;
   const p = [];
   for (let k = 0; k < n; k++) p.push([b[o + k * 2], b[o + k * 2 + 1]]);
   g.globalAlpha = Math.max(0, Math.min(1, alpha));
   const color = `rgb(${Math.round(r * 255)},${Math.round(gg * 255)},${Math.round(bb * 255)})`;
-  if (Math.abs(w0 - w1) < 0.75) {
+  if (pixel) {
+    g.strokeStyle = color; g.lineWidth = Math.max(1, Math.round((w0 + w1) / 2)); g.lineCap = "butt"; g.lineJoin = "miter";
+    g.beginPath(); g.moveTo(p[0][0], p[0][1]); g.lineTo(p[n - 1][0], p[n - 1][1]); g.stroke();
+  } else if (Math.abs(w0 - w1) < 0.75) {
     g.strokeStyle = color; g.lineWidth = Math.max(0.5, (w0 + w1) / 2); g.lineCap = "round"; g.lineJoin = "round";
     g.beginPath(); g.moveTo(p[0][0], p[0][1]);
     if (n >= 4) g.bezierCurveTo(p[1][0], p[1][1], p[2][0], p[2][1], p[3][0], p[3][1]);
@@ -147,6 +151,13 @@ function player(base, section) {
     canvas.width = data.head.width;
     canvas.height = data.head.height;
     const g = canvas.getContext("2d");
+    if (data.head.brushes?.includes("pixel")) {                          // pixel art: el lienzo es chico (la cuadrícula del dibujo); se agranda sin suavizar
+      g.imageSmoothingEnabled = false;
+      canvas.dataset.pixel = "1";
+      const scale = Math.max(1, Math.floor(Math.min(window.innerHeight * 0.58, 640) / canvas.height));
+      canvas.style.width = `${canvas.width * scale}px`;
+      canvas.style.height = `${canvas.height * scale}px`;
+    }
     g.fillStyle = "#ffffff";
     g.fillRect(0, 0, canvas.width, canvas.height);
     slider.max = String(data.head.count);

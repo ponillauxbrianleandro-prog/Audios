@@ -145,7 +145,6 @@ uses-permission: name='android.permission.FOREGROUND_SERVICE'
 uses-permission: name='android.permission.FOREGROUND_SERVICE_SPECIAL_USE'
 uses-permission: name='android.permission.POST_NOTIFICATIONS'
 uses-permission: name='android.permission.WAKE_LOCK'
-uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
 application-label:'Kernel'
 launchable-activity: name='local.kernel.app.MainActivity'  label='Kernel' icon=''
 feature-group: label=''
@@ -176,6 +175,44 @@ def test_se_lee_lo_que_dice_aapt2():
     sobra = m.parse_badging(BADGING + "uses-permission: name='android.permission.READ_EXTERNAL_STORAGE'\n")
     assert set(sobra["permissions"]) - m.PERMISOS == {"android.permission.READ_EXTERNAL_STORAGE"}, "un permiso de más se ve (y la revisión lo rechaza)"
     assert m.parse_badging("basura")["package"] is None
+
+
+def _manifiesto_y_revision(permisos_extra: list):
+    """Corre `check_manifest` con un `aapt2` de mentira que devuelve BADGING (más los permisos pedidos) y devuelve las comprobaciones que fallaron."""
+    m = _modulo()
+    badging = BADGING + "".join(f"uses-permission: name='{p}'\n" for p in permisos_extra)
+    xml = 'E: action (line=1)\n A: android:name="android.intent.action.SEND"\n A: android:name="android.intent.action.SEND_MULTIPLE"\n image/*\n text/plain\n com.chaquo.python.android.PyApplication\n'
+
+    def falso(cmd, *a, **k):
+        return (0, badging) if "badging" in cmd else (0, xml)
+    m.run = falso
+    m.RESULTS.clear()
+    m.check_manifest(Path("kernel.apk"), "aapt2", ["arm64-v8a", "x86_64"])
+    return [n for ok, n in m.RESULTS if not ok]
+
+
+def test_el_apk_sin_permisos_de_riesgo_pasa_la_revision_de_permisos():
+    mal = _manifiesto_y_revision([])
+    assert not any("permiso" in n for n in mal), mal
+
+
+@pytest.mark.parametrize("permiso", ["android.permission.REQUEST_INSTALL_PACKAGES", "android.permission.QUERY_ALL_PACKAGES", "android.permission.SYSTEM_ALERT_WINDOW",
+                                     "android.permission.READ_SMS", "android.permission.MANAGE_EXTERNAL_STORAGE"])
+def test_si_vuelve_un_permiso_de_riesgo_la_revision_falla_control_negativo(permiso):
+    mal = _manifiesto_y_revision([permiso])
+    assert any("los permisos son exactamente los de diseño" in n for n in mal), "es un permiso de más: tiene que fallar la lista exacta"
+    assert any("ningún permiso que los escáneres de seguridad" in n for n in mal), f"y también la lista de permisos de riesgo: {mal}"
+
+
+def test_el_manifiesto_de_la_app_no_declara_instalar_aplicaciones_ni_tiene_el_instalador_interno():
+    manifiesto = (ROOT / "android" / "app" / "src" / "main" / "AndroidManifest.xml").read_text(encoding="utf-8")
+    assert "REQUEST_INSTALL_PACKAGES" not in manifiesto.replace("A propósito NO se pide REQUEST_INSTALL_PACKAGES", ""), "el manifiesto vuelve a pedir instalar aplicaciones"
+    assert "InstallReceiver" not in manifiesto
+    java = ROOT / "android" / "app" / "src" / "main" / "java" / "local" / "kernel" / "app"
+    assert not (java / "Updater.java").exists() and not (java / "InstallReceiver.java").exists()
+    for f in java.glob("*.java"):
+        txt = f.read_text(encoding="utf-8")
+        assert "PackageInstaller" not in txt and "canRequestPackageInstalls" not in txt and "MANAGE_UNKNOWN_APP_SOURCES" not in txt, f.name
 
 
 def test_se_lee_lo_que_dice_apksigner():

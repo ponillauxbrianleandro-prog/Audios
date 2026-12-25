@@ -178,7 +178,8 @@ try {
     ok(JSON.stringify(await thumbNums()) === JSON.stringify(["1"]), `números ${await thumbNums()}`);
   });
 
-  await step("Mis personajes: entrenar (rápida) rehace la imagen, la pone en otra pose y la anima", async () => {
+  await step("Mis personajes: Estudio (rápida) rehace la imagen mirándola, la pone en otra pose y la anima", async () => {
+    await page.locator('input[name="train-mode"][value="estudio"]').check();
     await page.locator("#brief-train").fill("brazo izquierdo de metal, saltando");
     await page.waitForFunction(() => /Entendí: /.test(document.querySelector("main").innerText), null, { timeout: 30000 });
     await page.locator('input[name="train-quality"][value="rapida"]').check();
@@ -198,6 +199,30 @@ try {
     const max = Number(await page.locator("dialog[open] input[type=range]").getAttribute("max"));
     ok(max > 500, `muy pocos trazos: ${max}`);
     await page.screenshot({ path: path.join(SHOTS, "01c-procedimiento.png") });
+    await page.keyboard.press("Escape");
+    await page.locator("dialog[open]").waitFor({ state: "detached" });
+  });
+
+  await step("Mis personajes: «Obra nueva» (lo normal) dibuja desde la ficha, con procedimiento, animación y variantes", async () => {
+    await page.goto(START);
+    await page.waitForSelector("#shell:not([hidden])", { timeout: 30000 });
+    await page.locator(".char-card").first().click();
+    await page.waitForSelector("#train-btn", { timeout: 30000 });
+    await page.locator('input[name="train-mode"][value="obra"]').check();
+    await page.locator("#brief-train").fill("");                       // sin pedido: Kernel decide todo (mismo personaje, otra pose, animación y variantes)
+    await page.locator('input[name="train-quality"][value="rapida"]').check();
+    await page.click("#train-btn");
+    await page.waitForFunction(() => location.hash.includes("/runs/"), null, { timeout: 900000 });
+    await page.waitForSelector("section[data-section=report]", { timeout: 180000 });
+    const secs = await page.locator("section[data-section]").evaluateAll((l) => l.map((s) => s.dataset.section));
+    for (const s of ["see", "style", "plan", "obra", "anim", "variants", "report"]) ok(secs.includes(s), `falta la sección ${s}: ${secs}`);
+    ok((await page.locator(".similarity").count()) === 0, "la obra nueva no se presenta con un «% de parecido»");
+    await page.waitForFunction(() => [...document.querySelectorAll("main img")].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 120000 });
+    await shot("01d-obra-nueva");
+    await page.locator("section[data-section=obra] button[data-proc]").click();
+    await page.waitForFunction(() => /Trazo \d/.test(document.querySelector("dialog[open]")?.innerText || ""), null, { timeout: 60000 });
+    const max = Number(await page.locator("dialog[open] input[type=range]").getAttribute("max"));
+    ok(max > 100, `muy pocos trazos: ${max}`);
     await page.keyboard.press("Escape");
     await page.locator("dialog[open]").waitFor({ state: "detached" });
   });

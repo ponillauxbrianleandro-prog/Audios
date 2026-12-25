@@ -1,9 +1,12 @@
 // Resultado de un entrenamiento: la imagen rehecha desde cero, el modelo 3D, la pose nueva y la animación; cada cosa con su «Procedimiento».
-import { bus, cancelJob, enc, errText, get, jobs, submitJob } from "../api.js";
+import { bus, cancelJob, enc, errText, get, jobs, put, submitJob } from "../api.js";
 import { bar, chip, clear, dialog, fmtDate, h, icon, toast } from "../dom.js";
 import { t } from "../i18n.js";
 import { mountViewer } from "../glb.js";
 import { openProcedure } from "../procedure.js";
+
+/** Etiqueta del tipo de un resultado: «obra nueva» o el tipo del estudio (2D, 3D…). */
+export const runType = (type) => (type === "obra" ? t("char.mode.obra") : t("char.type." + type));
 
 const downloadName = (run, file) => `${run.name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "kernel"}-${file.replace(/\//g, "-")}`;
 
@@ -28,8 +31,9 @@ export function mountRun(root, cid, rid) {
     dialog({ title: sec.title, body, wide: true });
   }
 
+  // los dibujos de pixel art se muestran agrandados sin suavizar (se ven los píxeles tal cual); la foto de «cómo vi tu imagen» no
   const shot = (run, sec, file) => h("button", { class: "shot preview", type: "button", "aria-label": t("run.open", { name: sec.title }), onClick: () => lightbox(run, sec, file) },
-    h("img", { src: base + file, alt: sec.title, loading: "lazy" }));
+    h("img", { src: base + file, alt: sec.title, loading: "lazy", dataset: run.pixel && !["see", "style", "plan"].includes(sec.key) ? { pixel: "1" } : {} }));
 
   /** Antes/después con un deslizador: a la izquierda la original, a la derecha lo que pintó Kernel. */
   function compare(sec) {
@@ -99,19 +103,57 @@ export function mountRun(root, cid, rid) {
       run.can_render ? blenderButton(run, true) : null);
   }
 
+  /** Secciones de texto (qué decidió Kernel, informe de la corrida). */
+  function textSection(run, sec) {
+    return h("div", { class: "col" }, h("ul", { class: "lines" }, sec.lines.map((x) => h("li", null, x))),
+      sec.unparsed?.length ? h("p", { class: "hint" }, t("char.unknown_words", { words: sec.unparsed.join(", ") })) : null,
+      sec.report ? h("div", { class: "row" }, download(run, "report.json", t("run.report_download"))) : null);
+  }
+
+  /** Variantes del mismo personaje: cada una con lo que cambió. */
+  function variantsSection(run, sec) {
+    return h("div", { class: "col" }, h("div", { class: "views" }, sec.variants.map((v) => h("figure", { class: "view" }, shot(run, { ...sec, title: v.name }, v.image),
+      h("figcaption", { class: "small" }, h("strong", null, v.name), h("span", { class: "muted" }, ` · ${v.changes.join("; ")}`),
+        v.identity_intact === false ? h("span", { class: "note warn" }, ` ${t("run.identity_changed")}`) : null)))),
+    h("div", { class: "row" }, procedure(sec, "steps"), download(run, sec.image, t("common.download"))));
+  }
+
+  /** Lo que Kernel dejó afuera del personaje (logos, números, íconos, objetos del fondo): con un toque se corrige. */
+  function excludedList(sec) {
+    if (!sec.excluded?.length) return null;
+    return h("div", { class: "col" }, h("h3", null, t("run.excluded_title")), h("p", { class: "hint" }, t("run.excluded_hint")),
+      h("ul", { class: "excluded" }, sec.excluded.map((e) => h("li", null, h("span", null, h("strong", null, e.name), h("span", { class: "small muted" }, ` · ${e.reason}`)),
+        h("button", { class: "btn sm", type: "button", dataset: { include: String(e.id) }, onClick: async (ev) => {
+          const btn = ev.currentTarget;
+          btn.disabled = true;
+          try {
+            await put(`/api/characters/${enc(cid)}/images/${e.seq}/corrections`, { include_excluded: e.id, side: e.side });
+            toast(t("run.included"), "ok");
+          } catch (err) { toast(errText(err), "bad"); btn.disabled = false; }
+        } }, t("run.include"))))));
+  }
+
+  const auditText = (a) => [t("run.audit_bones", { p: a.bone_dev_pct }), a.foot_slide_pct != null ? t("run.audit_slide", { p: a.foot_slide_pct }) : null,
+    t("run.audit_parts", { n: a.components_max })].filter(Boolean).join(" · ");
+
   function section(run, sec) {
     const kind = sec.key.replace(/^env_/, "");
     let body;
-    if (kind === "model" && sec.model) body = model(run, sec);
+    if (sec.lines && !sec.image) body = textSection(run, sec);
+    else if (sec.variants?.length) body = variantsSection(run, sec);
+    else if (kind === "model" && sec.model) body = model(run, sec);
     else if (kind === "blender") body = blender(run, sec);
-    else if (kind === "anim") {
-      body = h("div", { class: "col" }, shot(run, sec, sec.image),
+    else if (kind.startsWith("anim")) {
+      body = h("div", { class: "col" }, shot(run, sec, sec.image), sec.audit ? h("p", { class: "hint" }, auditText(sec.audit)) : null,
         h("div", { class: "row" }, procedure(sec, "steps"), sec.gif ? download(run, sec.gif, t("run.download_gif")) : download(run, sec.image, t("common.download"))));
     } else {
       const area = h("div", null, shot(run, sec, sec.image));
       let comparing = false;
       body = h("div", { class: "col" }, area,
+        sec.sheet ? h("figure", { class: "view wide" }, shot(run, { ...sec, title: t("run.sheet") }, sec.sheet), h("figcaption", { class: "small muted" }, t("run.sheet_caption"))) : null,
         sec.metrics?.pct != null && kind === "recon" ? h("p", { class: "similarity" }, t("run.similarity", { p: `${sec.metrics.pct.toLocaleString()} %` })) : null,
+        sec.metrics?.strokes != null && run.kind === "obra" && kind === "obra" ? h("p", { class: "hint" }, t("run.obra_strokes", { n: sec.metrics.strokes.toLocaleString() })) : null,
+        excludedList(sec),
         h("div", { class: "row" }, procedure(sec, sec.strokes ? "strokes" : "steps"),
           sec.compare ? h("button", { class: "btn sm", type: "button", dataset: { compare: sec.key }, "aria-pressed": "false", onClick: (e) => {
             comparing = !comparing;
@@ -125,7 +167,7 @@ export function mountRun(root, cid, rid) {
 
   function render(run) {
     clear(holder);
-    const meta = [chip(t("char.type." + run.type), "accent"), chip(t("char.q." + run.quality)), h("span", { class: "small muted" }, fmtDate(run.created)),
+    const meta = [chip(runType(run.type), "accent"), chip(t("char.q." + run.quality)), h("span", { class: "small muted" }, fmtDate(run.created)),
       h("span", { class: "small muted" }, t("run.seconds", { s: Math.round(run.seconds) }))];
     holder.append(h("div", { class: "page-head" }, h("div", null, h("h1", null, run.name), h("div", { class: "row" }, meta))));
     if (run.understood?.length) holder.append(h("p", { class: "note" }, t("char.understood", { x: run.understood.join(" · ") })));

@@ -10,6 +10,7 @@ const VIEWS = {
   train: { icon: "layers", load: () => import("./views/train.js") },
   research: { icon: "search", load: () => import("./views/research.js") },
   settings: { icon: "sliders", load: () => import("./views/settings.js") },
+  know: { icon: "info", load: () => import("./views/know.js"), hidden: true },       // se llega desde Personajes y Ajustes; no ocupa lugar en la barra
 };
 const DEFAULT_VIEW = "characters";
 
@@ -28,6 +29,7 @@ function renderNav() {
   clear(nav);
   nav.setAttribute("aria-label", t("nav.label"));
   for (const [name, v] of Object.entries(VIEWS)) {
+    if (v.hidden) continue;
     nav.append(h("a", { href: `#/${name}`, "aria-current": name === active ? "page" : false }, icon(v.icon), h("span", null, t("nav." + name))));
   }
 }

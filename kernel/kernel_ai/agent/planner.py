@@ -12,21 +12,32 @@ from ..semantic import orders
 ACTION_CLIP = {"caminar": "walk", "correr": "run", "saltar": "jump", "saludar": "wave", "festejar": "celebrate", "bailar": "dance"}
 POSE_CLIP = {"natural": "idle", "señalar": "aim", "agacharse": "crouch", "defender": "ready"}
 UNSUPPORTED_POSE = {"pensar": "pensar", "jarra": "brazos en jarra", "cruzar": "brazos cruzados"}
-EXTRA_CLIPS = {                                      # palabras que `orders` no conoce
-    "sentarse": "sit", "sentado": "sit", "sentada": "sit", "sentandose": "sit", "sit": "sit",
-    "disparar": "shoot", "disparando": "shoot", "dispara": "shoot", "tirando": "shoot", "tirar": "shoot", "shooting": "shoot",
-    "apuntar": "aim", "apuntando": "aim", "apunta": "aim", "aiming": "aim",
-    "golpear": "punch", "golpeando": "punch", "pegar": "punch", "pelear": "punch", "punch": "punch",
-    "golpeado": "hit", "herido": "hit", "herida": "hit",
-    "alerta": "ready", "listo": "ready", "lista": "ready", "preparado": "ready", "preparada": "ready", "ready": "ready",
+VERBS = {                                            # formas que `orders` no conoce (subjuntivo, imperativo, gerundio, inglés) -> clip
+    "walk": "caminar camina camine caminando caminata andar andando walking walk",
+    "run": "correr corre corra corran corriendo corrida trotar trota trote trotando running run",
+    "jump": "saltar salta salte saltando salto jumping jump",
+    "wave": "saludar saluda salude saludando saludo waving wave",
+    "celebrate": "festejar festeja festeje festejando celebrar celebra celebre celebrando celebration celebrate",
+    "dance": "bailar baila baile bailando danza dance dancing",
+    "shoot": "disparar dispara dispare disparando tirar tirando tira shoot shooting",
+    "aim": "apuntar apunta apunte apuntando aim aiming",
+    "punch": "golpear golpea golpee golpeando pegar pega pelear pelea pelee peleando punch punching",
+    "hit": "herido herida golpeado golpeada",
+    "sit": "sentarse sentado sentada siente sientese sentate sit sitting sentandose",
+    "crouch": "agacharse agachado agachada agachate agache crouch crouching",
+    "ready": "alerta listo lista preparado preparada ready",
+    "idle": "quieto quieta parado parada estatico estatica",
+    "turn": "girar gira gire girando giro vuelta turnaround turntable giratoria 360 turn",
 }
+EXTRA_CLIPS = {w: clip for clip, words in VERBS.items() for w in words.split()}
+ANIMATED = ("walk", "run", "jump", "wave", "celebrate", "dance", "shoot", "punch", "turn")     # clips que se animan en bucle; el resto es una pose quieta
 NEW_WORDS = ("otro personaje", "personaje nuevo", "personaje distinto", "personaje diferente", "nuevo personaje", "otro diseno", "diseno nuevo", "inventa un personaje",
              "inventa otro", "crea un personaje", "crea otro personaje", "otro personaje distinto", "un personaje distinto", "otro tipo de personaje",
              "another character", "new character", "different character")
 RANGED = ("pistol", "revolver", "rifle", "shotgun", "bow")
 MELEE = ("sword", "knife", "staff", "torch", "shield")
 KEY_T = {"walk": 0.12, "run": 0.15, "jump": 0.42, "punch": 0.45, "shoot": 0.3, "dance": 0.3, "celebrate": 0.5, "wave": 0.3, "hit": 0.3, "aim": 0.5, "idle": 0.0,
-         "ready": 0.5, "crouch": 0.5, "sit": 0.5}
+         "ready": 0.5, "crouch": 0.5, "sit": 0.5, "turn": 0.0}
 
 
 def _norm(t: str) -> str:
@@ -64,14 +75,19 @@ def plan(text: str, card: dict, *, n_images: int = 1, style_kind: str = "pixel")
     for w in nt.replace(",", " ").split():
         if w in EXTRA_CLIPS:
             consumed.add(w)
-            if clip is None:
+            if EXTRA_CLIPS[w] in ANIMATED and action is None:
+                action = EXTRA_CLIPS[w]
+                understood.append(f"animación «{action}»")
+            elif EXTRA_CLIPS[w] not in ANIMATED and clip is None:
                 clip = EXTRA_CLIPS[w]
                 understood.append(f"pose «{clip}»")
     unparsed = [u for u in unparsed if _norm(u) not in consumed]
-    if o.get("action") in ACTION_CLIP:
+    if o.get("action") in ACTION_CLIP and action is None:
         action = ACTION_CLIP[o["action"]]
-    elif o.get("action") == "atacar":
+    elif o.get("action") == "atacar" and action is None:
         action = "shoot" if any(k in RANGED for k in held_kinds(card)) else "punch"
+    if action and clip is None and o.get("pose") not in POSE_CLIP:
+        clip = action                                       # «que corra»: la imagen quieta también es de una persona corriendo
     if o.get("pose") in POSE_CLIP and clip is None:
         clip = POSE_CLIP[o["pose"]]
     elif o.get("pose") in UNSUPPORTED_POSE:

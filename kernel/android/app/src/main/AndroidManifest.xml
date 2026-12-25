@@ -6,8 +6,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <!-- «Actualizar» desde la app: Android pide además que la persona lo habilite y confirme cada instalación. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- A propósito NO se pide REQUEST_INSTALL_PACKAGES: Kernel no instala aplicaciones. «Buscar actualización» abre la página de descargas en el navegador. -->
 
     <!-- PyApplication arranca Python en el hilo principal al iniciar el proceso (así «hilo principal de Python» = hilo principal de Android y uvicorn no toca las señales). -->
     <application
@@ -51,11 +50,6 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
-
-        <!-- Recibe el resultado de instalar una actualización (y abre el cartel de confirmación). No lo puede llamar otra app. -->
-        <receiver
-            android:name=".InstallReceiver"
-            android:exported="false" />
 
         <!-- El servidor de Kernel vive en este servicio en primer plano: sigue trabajando si cambiás de app (con aviso en la barra de notificaciones). No es accesible desde otras apps. -->
         <service

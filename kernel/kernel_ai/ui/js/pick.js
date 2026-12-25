@@ -36,7 +36,7 @@ export async function uploadFiles(path, files, headers = {}, onProgress) {
     onProgress?.({ done: i, total: files.length, name: f.name });
     try {
       const r = await api("POST", path, { body: f, headers: { "X-Filename": enc(f.name || "imagen"), "Content-Type": f.type || "application/octet-stream", ...headers } });
-      if (r.new) out.added++; else out.dup++;
+      if (r.new) out.added += (r.added ?? 1); else out.dup++;                 // un video aporta varios cuadros de una vez
     } catch (e) {
       out.errors.push(`${f.name}: ${errText(e)}`);
     }

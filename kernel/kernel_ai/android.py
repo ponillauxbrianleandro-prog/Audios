@@ -237,6 +237,16 @@ def restore(zip_path: str) -> str:
     return json.dumps({"restored": r["restored"], "kept_existing": len(r["kept_existing"]), "from_version": r["from_version"]}, ensure_ascii=False)
 
 
+def report_zip(dest: str, header: str = "") -> str:
+    """Arma el informe (zip) en `dest` para compartirlo desde la app. Devuelve "" si salió bien o el motivo del error. Nunca lleva tus imágenes ni la clave."""
+    try:
+        from . import report
+        report.build(dest, header)
+        return ""
+    except Exception as e:    # noqa: BLE001 — se lo mostramos a la persona
+        return f"{type(e).__name__}: {e}"[:300]
+
+
 def log_text(header: str = "", max_bytes: int = 200_000) -> str:
     """El final del registro del servidor, con un encabezado de datos del teléfono (para pedir correcciones). Nunca incluye la clave."""
     home = Path(os.environ.get("KERNEL_HOME") or _S.get("home") or ".")

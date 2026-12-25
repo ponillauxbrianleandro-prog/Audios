@@ -19,7 +19,7 @@ from ..core import jsonio
 from ..nn import models
 from ..vision import color
 from . import animate, gltf, poses, reconstruct as recon_mod, rig, style as style_mod
-from .library import CharacterError, Library
+from .library import ENGINE, CharacterError, Library
 
 TIMES = {"amanecer": "al amanecer", "dia": "de día", "atardecer": "al atardecer", "noche": "de noche"}
 WEATHERS = {"despejado": "despejado", "lluvia": "con lluvia", "nieve": "con nieve", "niebla": "con niebla", "tormenta": "con tormenta",
@@ -1127,7 +1127,7 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
         body = load_body(lib, who, order, check=check)[0]
     sections, learned, warnings = build(lib, cid, folder, s, turn=turn, progress=progress, check=check, span=(0.0, 0.98), body=body)
     known = set(meta.get("learned", {}).get("refs", []))
-    run = {"schema": 1, "id": rid, "character": cid, "name": meta["name"], "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    run = {"schema": 1, "engine": ENGINE, "id": rid, "character": cid, "name": meta["name"], "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "type": "environment", "quality": quality, "main": learned["main"], "refs": learned["refs"],
            "new_refs": sorted(set(learned["refs"]) - known), "learned_poses": 0, "views": {}, "style": learned["style"],
            "understood": order.get("understood", []), "warnings": warnings, "seconds": round(time.time() - t0, 1), "timings": {},
@@ -1136,7 +1136,7 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
 
     def apply(m):
         m["learned"] = learned
-        m["runs"].append({"id": rid, "created": run["created"], "quality": quality, "type": "environment",
+        m["runs"].append({"id": rid, "engine": ENGINE, "created": run["created"], "quality": quality, "type": "environment",
                           "pct": sections[0].get("metrics", {}).get("pct")})
         del m["runs"][:-30]
 

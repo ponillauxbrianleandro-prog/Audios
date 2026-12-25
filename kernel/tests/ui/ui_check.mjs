@@ -716,6 +716,23 @@ await step("ajustes: diagnóstico de la máquina con estado de cada pieza", asyn
   ok((await page.locator("ul.tools li .sr-only", { hasText: /^disponible$/ }).count()) >= 5, "cada pieza dice (también para lectores de pantalla) si está disponible");
 });
 
+await step("ajustes: «Armar el informe» arma un zip con el registro y los datos de la máquina, lo ofrece para bajar y no lleva la clave", async () => {
+  await navTo("Ajustes");
+  await page.locator("#set-report").click();
+  await page.locator("#set-report-download").waitFor();
+  const href = await page.locator("#set-report-download").getAttribute("href");
+  ok(/^\/api\/report\/informe-\d{8}-\d{6}\.zip$/.test(href), `dirección inesperada: ${href}`);
+  const res = await page.evaluate(async (u) => {
+    const r = await fetch(u, { credentials: "same-origin" });
+    const b = new Uint8Array(await r.arrayBuffer());
+    return { status: r.status, type: r.headers.get("content-type"), magic: [b[0], b[1]], size: b.length };
+  }, href);
+  ok(res.status === 200 && res.type === "application/zip" && res.magic[0] === 0x50 && res.magic[1] === 0x4b && res.size > 200, `no es un zip: ${JSON.stringify(res)}`);
+  const txt = await page.locator("#set-report-out").innerText();
+  ok(/sistema\.json/.test(txt) && /registro\.txt/.test(txt) && /LEEME\.txt/.test(txt), `faltan los archivos del informe: ${txt}`);
+  ok(/No lleva tus imágenes originales ni tu clave/.test(await page.locator("main").innerText()), "tiene que decir qué NO lleva");
+});
+
 await step("tema oscuro: cambia colores y se recuerda", async () => {
   await page.locator(".seg button", { hasText: "Oscuro" }).click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
@@ -872,14 +889,15 @@ await step("mis personajes: el editor muestra qué vio y deja corregir la siluet
   await openDialog().waitFor({ state: "detached" });
 });
 
-await step("mis personajes: el pedido en palabras se entiende antes de entrenar", async () => {
+await step("mis personajes: el pedido en palabras se entiende antes de entrenar (modo Estudio)", async () => {
+  await page.locator('input[name="train-mode"][value="estudio"]').check();
   await page.locator("#brief-train").fill("brazo izquierdo de metal, saltando");
   await page.waitForFunction(() => /Entendí: /.test(document.querySelector("main").innerText), null, { timeout: 10000 });
   ok(/brazo izquierdo de metal/.test(await page.locator("main").innerText()), "no muestra lo entendido");
   await shot("personaje-ficha");
 });
 
-await step("mis personajes: entrenar (rápida) rehace la imagen, la pone en otra pose y la anima", async () => {
+await step("mis personajes: Estudio (rápida) rehace la imagen mirándola, la pone en otra pose y la anima", async () => {
   await page.locator('input[name="train-quality"][value="rapida"]').check();
   await page.click("#train-btn");
   await page.waitForFunction(() => location.hash.includes("/runs/"), null, { timeout: 900000 });
@@ -932,6 +950,47 @@ await step("mis personajes: la lista muestra la tarjeta con su resultado", async
   ok((await page.locator(".char-card", { hasText: "Arel de prueba" }).count()) === 1, "falta la tarjeta");
   await shot("personajes-lista");
 });
+await step("mis personajes: «Obra nueva» (lo normal) entiende el pedido y dibuja desde la ficha, sin mirar la imagen", async () => {
+  await page.locator(".char-card", { hasText: "Arel de prueba" }).click();
+  await page.waitForSelector("#train-btn");
+  await page.locator('input[name="train-mode"][value="obra"]').check();
+  ok(/obra/i.test(await page.locator("#train-btn").innerText()), `el botón no dice «obra»: ${await page.locator("#train-btn").innerText()}`);
+  await page.locator("#brief-train").fill("que corra, con ropa azul");
+  await page.waitForFunction(() => /Entendí: /.test(document.querySelector("main").innerText), null, { timeout: 15000 });
+  ok(/corr/i.test(await page.locator("main").innerText()), "no muestra que entendió «que corra»");
+  await shot("personaje-ficha-obra");
+  await page.locator('input[name="train-quality"][value="rapida"]').check();
+  await page.click("#train-btn");
+  await page.waitForFunction(() => location.hash.includes("/runs/"), null, { timeout: 900000 });
+  await page.waitForSelector("section[data-section=report]", { timeout: 120000 });
+  const secs = await page.locator("section[data-section]").evaluateAll((l) => l.map((s) => s.dataset.section));
+  for (const s of ["see", "style", "plan", "obra", "anim", "edit", "report"]) ok(secs.includes(s), `falta la sección ${s}: ${secs}`);   // con pedido de cambios: la edición reemplaza a las variantes
+  ok((await page.locator(".similarity").count()) === 0, "la obra nueva no se presenta con un «% de parecido» (eso es del modo Estudio)");
+  await page.waitForFunction(() => [...document.querySelectorAll("main img")].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 60000 });
+  const body = await page.locator("main").innerText();
+  ok(/Obra nueva/.test(body) && /Informe de la corrida/.test(body), "falta el título de la obra o el informe");
+  ok(/no recibió ninguna imagen/.test(body), "el informe tiene que decir que el generador no recibió la imagen");
+  await shot("personaje-obra");
+});
+
+await step("mis personajes: el procedimiento de la obra nueva se ve pincelada a pincelada", async () => {
+  await page.locator("section[data-section=obra] button[data-proc]").click();
+  await page.waitForFunction(() => /Trazo \d/.test(document.querySelector("dialog[open]")?.innerText || ""), null, { timeout: 30000 });
+  const range = openDialog().locator("input[type=range]");
+  const max = Number(await range.getAttribute("max"));
+  ok(max > 100, `muy pocos trazos: ${max}`);
+  const pixels = () => page.evaluate(() => document.querySelector("dialog[open] .proc-canvas").toDataURL());
+  await range.fill("20");
+  await page.waitForTimeout(500);
+  const early = await pixels();
+  await range.fill(String(max));
+  await page.waitForTimeout(900);
+  ok(early !== (await pixels()), "el lienzo no cambia al avanzar los trazos");
+  await page.screenshot({ path: path.join(SHOTS, "pc-obra-trazos.png") });
+  await page.keyboard.press("Escape");
+  await openDialog().waitFor({ state: "detached" });
+});
+
 await collectCsp(page, "pc");
 
 // ───────────────────────── celular
@@ -972,7 +1031,7 @@ await step("celular: la ficha y el resultado de un personaje, sin desborde", asy
   o = await mp.evaluate(OVERFLOW);
   ok(o.sw <= o.cw + 1, `el resultado desborda: ${o.sw}/${o.cw}`);
   await mshot("personaje-resultado");
-  await mp.locator("section[data-section=recon] button[data-proc]").tap();
+  await mp.locator("section[data-section=obra] button[data-proc]").tap();
   await mp.waitForFunction(() => /Trazo \d/.test(document.querySelector("dialog[open]")?.innerText || ""), null, { timeout: 30000 });
   const box = await mp.locator("dialog[open]").boundingBox();
   ok(box && box.width <= mp.viewportSize().width + 1, `el procedimiento no entra en la pantalla: ${box?.width}`);
@@ -1025,15 +1084,10 @@ await droidCtx.addInitScript(() => {
   window.__droid = [];
   window.KernelAndroid = {
     info: () => JSON.stringify({ app: "android", version: "9.9.9+prueba", python: "3.10.22 (main)", pageSize: 16384, kernel: "1.2.3", busy: 0 }),
-    backup: () => window.__droid.push("backup"), restore: () => window.__droid.push("restore"), shareLog: () => window.__droid.push("shareLog"), quit: () => window.__droid.push("quit"),
-    // actualizar: la app de verdad consulta la página de descargas, baja el APK y avisa con window.__kernelUpdate
-    checkUpdate: () => { window.__droid.push("check"); setTimeout(() => window.__kernelUpdate({ state: "available", version: "9.9.10", size: 75 * 1024 * 1024, code: 2, installed: 1 }), 50); },
-    installUpdate: () => {
-      window.__droid.push("install");
-      window.__kernelUpdate({ state: "downloading", done: 0, total: 100 });
-      setTimeout(() => window.__kernelUpdate({ state: "downloading", done: 40, total: 100 }), 50);
-      setTimeout(() => window.__kernelUpdate({ state: "installing", version: "9.9.10" }), 1500);
-    },
+    backup: () => window.__droid.push("backup"), restore: () => window.__droid.push("restore"), shareLog: () => window.__droid.push("shareLog"), shareReport: () => window.__droid.push("shareReport"), quit: () => window.__droid.push("quit"),
+    // buscar actualización: la app de verdad consulta la página de descargas y avisa con window.__kernelUpdate; «Abrir la descarga» abre el navegador (no instala nada)
+    checkUpdate: () => { window.__droid.push("check"); setTimeout(() => window.__kernelUpdate({ state: "available", version: "9.9.10", size: 75 * 1024 * 1024, code: 2, installed: 1, sha256: "ab".repeat(32) }), 50); },
+    openDownload: () => window.__droid.push("download"),
     // como la app de verdad: elige en la galería, sube ella misma a la dirección pedida y avisa con window.__kernelUpload
     pickImages: (to, id) => {
       window.__droid.push("pick " + to);
@@ -1064,7 +1118,7 @@ await step("app de Android: ajustes con su tarjeta (versiones, respaldo, registr
   const titulos = await dp.locator("main h2").allInnerTexts();
   ok(!titulos.some((x) => /^(Red local|Segundo plano|Conectar a Claude|Tus datos)$/.test(x.trim())), `en la app no aplican estas tarjetas: ${titulos.join(" | ")}`);
   ok(!/kernel serve|kernel backup|kernel mcp|kernel update|red local/i.test(txt), "en la app no aplican los comandos de la PC ni la red local");
-  for (const [id, call] of [["#set-android-backup", "backup"], ["#set-android-restore", "restore"], ["#set-android-log", "shareLog"]]) {
+  for (const [id, call] of [["#set-android-backup", "backup"], ["#set-android-restore", "restore"], ["#set-android-report", "shareReport"], ["#set-android-log", "shareLog"]]) {
     await dp.locator(id).click();
     ok((await dp.evaluate(() => window.__droid)).includes(call), `${id} no llamó a ${call}`);
   }
@@ -1074,16 +1128,18 @@ await step("app de Android: ajustes con su tarjeta (versiones, respaldo, registr
   ok(bad.length === 0, bad.join("\n"));
 });
 
-await step("app de Android: «Buscar actualización» ofrece la versión nueva, la baja con avance y explica qué va a pasar", async () => {
+await step("app de Android: «Buscar actualización» ofrece la versión nueva con su huella y abre la descarga en el navegador (no instala nada ni pide permisos)", async () => {
   await dp.locator("#set-update-check").click();
-  await dp.locator("#set-update-install").waitFor();
+  await dp.locator("#set-update-download").waitFor();
   const card = () => dp.locator("#set-update").innerText();
   ok(/Hay una versión nueva: 9\.9\.10 \(75\.0 MB\)/.test(await card()), `falta la versión nueva: ${await card()}`);
-  await dp.locator("#set-update-install").click();
-  await dp.waitForFunction(() => /Bajando… 40 %/.test(document.getElementById("set-update").innerText));
-  await dp.waitForFunction(() => /Android te va a pedir que confirmes/.test(document.getElementById("set-update").innerText));
+  ok((await card()).includes("ab".repeat(32)), `falta la huella SHA-256: ${await card()}`);
+  ok(/Si Android pregunta, es el navegador el que pide permiso, no Kernel/.test(await card()), "falta explicar quién pide el permiso");
+  ok(!/Actualizar ahora|Bajando|permiso para instalar/.test(await card()), `quedó texto del instalador interno: ${await card()}`);
+  ok((await dp.locator("#set-update-install").count()) === 0, "no tiene que haber un botón que instale");
+  await dp.locator("#set-update-download").click();
   const calls = await dp.evaluate(() => window.__droid);
-  ok(calls.includes("check") && calls.includes("install"), `no llamó al puente: ${calls}`);
+  ok(calls.includes("check") && calls.includes("download") && !calls.includes("install"), `no llamó al puente como corresponde: ${calls}`);
   await dp.screenshot({ path: path.join(SHOTS, "android-actualizar.png"), fullPage: true });
 });
 

@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import math
 
+import re
+
 import numpy as np
 from scipy import ndimage as ndi
 
@@ -13,7 +15,49 @@ from ...vision import color
 from ...vision.imageio import area_resize
 
 F = np.float32
-FEATURE_ROLES = ("eye", "brow", "lip", "glow", "white", "buckle", "trim")
+FEATURE_ROLES = ("eye", "brow", "lip", "glow", "white", "buckle", "trim", "flash")
+
+
+_GUN_METAL = re.compile(r"g\d+b$")
+
+
+def feature_roles(roles) -> list:
+    """Roles chicos que no pueden perderse al elegir los colores base del pixel art: rasgos de la cara, hebillas y la parte metálica de lo que lleva en la mano."""
+    return [r for r in roles if r in FEATURE_ROLES or _GUN_METAL.match(r)]
+
+
+# Centro (en luz cruda) de cada escalón de la rampa. El color de la ficha cae en el escalón «base» (penúltimo; luz ≈ 1.0), la sombra va por debajo y SOLO lo más
+# iluminado llega al escalón claro: así una ropa oscura sigue siendo oscura (antes se reescalaba por cuadro y todo salía lavado y parpadeaba).
+_CENTERS = {2: (0.80, 1.15), 3: (0.58, 0.97, 1.22), 4: (0.50, 0.76, 1.00, 1.22), 5: (0.45, 0.62, 0.80, 1.00, 1.22)}
+
+
+def band_centers(n: int) -> np.ndarray:
+    n = int(n)
+    if n in _CENTERS:
+        return np.asarray(_CENTERS[n], F)
+    return np.concatenate([np.linspace(0.45, 0.80, max(0, n - 2)), [1.00, 1.22]]).astype(F)[-n:] if n > 2 else np.asarray(_CENTERS[2], F)
+
+
+FAR_DARKEN = 0.74           # el brazo o la pierna del lado de atrás se pinta en el tono de sombra: así se lee qué miembro es cuál cuando se cruzan
+FAR_MIN_GAP = 0.04          # solo si de verdad están a distinta profundidad (de frente no se oscurece ninguno)
+
+
+def far_limb_cells(r: dict, gh: int, gw: int, k: int) -> np.ndarray:
+    """Celdas (gh×gw) que pertenecen al brazo o a la pierna que queda detrás en esta vista (menor profundidad media). Nada se oscurece si los dos lados están a la par."""
+    pm = r["part"][:gh * k, :gw * k]
+    dep = r["depth"][:gh * k, :gw * k]
+    msk = r["mask"][:gh * k, :gw * k] > 0.5
+    names = list(r["parts"])
+    gid = np.array([group_of(n) for n in names] + [""], dtype=object)[np.where(pm < 0, len(names), pm)]
+    far = np.zeros(msk.shape, bool)
+    for a, b in (("arml", "armr"), ("legl", "legr")):
+        ma, mb = msk & (gid == a), msk & (gid == b)
+        if ma.sum() < 6 or mb.sum() < 6:
+            continue
+        da, db = float(dep[ma].mean()), float(dep[mb].mean())
+        if abs(da - db) > FAR_MIN_GAP:
+            far |= ma if da < db else mb
+    return far.reshape(gh, k, gw, k).mean((1, 3)) > 0.5
 
 
 def group_of(part: str) -> str:
@@ -42,7 +86,7 @@ def _mode_cells(ids, k, n):
 
 
 def pixelize_render(r: dict, cap=None, grid_h: int = 120, *, ssaa: int | None = None, spec_over: dict | None = None, ramps=None, palette_strength=0.7,
-                    inner_lines=True) -> PX.PixelArt:
+                    inner_lines=True, depth_cue=True) -> PX.PixelArt:
     """`r` = salida de `mannequin.render` hecha a (grid_h·ssaa) píxeles de alto. Devuelve un PixelArt (índices + paleta)."""
     H, W = r["mask"].shape
     k = int(ssaa or max(1, round(H / grid_h)))
@@ -58,9 +102,8 @@ def pixelize_render(r: dict, cap=None, grid_h: int = 120, *, ssaa: int | None = 
     if ramps is None:
         feat = np.zeros(m.shape, F)
         rl = r["role"][:gh * k, :gw * k]
-        for nm in FEATURE_ROLES:                                      # los rasgos chicos pesan más para no perderse al elegir los colores base
-            if nm in roles:
-                feat[m & (rl == roles.index(nm))] = 1.0
+        for nm in feature_roles(roles):                               # los rasgos chicos pesan más para no perderse al elegir los colores base
+            feat[m & (rl == roles.index(nm))] = 1.0
         bases = PX.dominant_bases(albedo, m.astype(F), PX.n_bases_for(spec), boost=1.0 + 25.0 * feat)
         ramps = PX.ramps_from_bases(bases, spec)
         log.append({"step": "build_ramps", "from": "colores de la ficha (cada rol = una rampa)", "bases": int(len(ramps.bases)), "ramp_len": spec.ramp_len,
@@ -76,8 +119,8 @@ def pixelize_render(r: dict, cap=None, grid_h: int = 120, *, ssaa: int | None = 
     counts = _mode_cells(base_id, k, nb + 1)
     prio = np.ones(nb + 1, F)
     rolemap = r["role"][:gh * k, :gw * k]
-    for nm in FEATURE_ROLES:                                         # los rasgos chicos (ojos, boca, hebilla) ganan aunque ocupen menos de la mitad de la celda
-        if nm in roles and (m & (rolemap == roles.index(nm))).any():
+    for nm in feature_roles(roles):                                  # los rasgos chicos (ojos, boca, hebilla, metal del arma) ganan aunque ocupen menos de la mitad de la celda
+        if (m & (rolemap == roles.index(nm))).any():
             prio[int(base_id[m & (rolemap == roles.index(nm))].min() if False else np.bincount(base_id[m & (rolemap == roles.index(nm))]).argmax())] = 2.6
     for nm_col in ("eye_iris", "pupil"):
         pass
@@ -85,13 +128,14 @@ def pixelize_render(r: dict, cap=None, grid_h: int = 120, *, ssaa: int | None = 
     bid = np.where(bid >= nb, 0, bid)
     cover = m.reshape(gh, k, gw, k).mean((1, 3))
     fg = cover > 0.5
-    lt = r["light"][:gh * k, :gw * k]
-    inside = lt[m]
-    lo, hi = (np.percentile(inside, 3), np.percentile(inside, 97)) if inside.size else (0.0, 1.0)
-    ltn = np.clip((lt - lo) / max(1e-4, hi - lo), 0, 1)
+    lt = r["light"][:gh * k, :gw * k] + 0.8 * r["spec"][:gh * k, :gw * k]       # el brillo del metal (cañón, hebilla, ojos) llega al tono más claro de su rampa
     wsum = np.maximum(m.reshape(gh, k, gw, k).sum((1, 3)), 1)
-    light_cell = (ltn * m).reshape(gh, k, gw, k).sum((1, 3)) / wsum
-    pos = light_cell * n - 0.5
+    light_cell = (lt * m).reshape(gh, k, gw, k).sum((1, 3)) / wsum              # luz cruda: 1.0 = el color de la ficha tal cual; no se reescala por cuadro (no parpadea)
+    if depth_cue:
+        far = far_limb_cells(r, gh, gw, k)
+        light_cell = np.where(far, light_cell * FAR_DARKEN, light_cell)
+        log.append({"step": "depth_cue", "cells": int(far.sum()), "what": "el brazo y la pierna que quedan detrás, un tono más oscuros"})
+    pos = np.interp(light_cell, band_centers(n), np.arange(n, dtype=F))         # coordenada continua en «escalones de la rampa»
     lvl = np.floor(pos + 0.5)
     if spec.dither > 0:
         frac = pos - np.floor(pos)

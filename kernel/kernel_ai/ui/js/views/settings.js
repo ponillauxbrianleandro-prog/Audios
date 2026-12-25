@@ -1,7 +1,7 @@
 // Ajustes: idioma, tema, límite de subida, red local (con clave), segundo plano, conexión con Claude por MCP, diagnóstico y cierre.
 // Dentro de la app de Android (WebView con el puente `window.KernelAndroid`) la red local, el segundo plano y MCP no aplican: en su lugar hay una tarjeta propia (respaldo, registro, batería).
 import { bus, errText, get, post, put } from "../api.js";
-import { chip, clear, confirmDialog, copyText, h, icon, toast } from "../dom.js";
+import { chip, clear, confirmDialog, copyText, fmtBytes, h, icon, toast } from "../dom.js";
 import { lang, setLang, t } from "../i18n.js";
 import { S, applyTheme, loadDoctor, loadSettings, loadStatus } from "../store.js";
 import { updateCard } from "../update.js";
@@ -119,6 +119,7 @@ export function mount(root) {
       info.pageSize > 4096 ? h("p", { class: "note warn" }, t("set.android_pagesize", { n: info.pageSize })) : null,
       action("set-android-backup", t("set.android_backup"), t("set.android_backup_hint"), () => droid.backup()),
       action("set-android-restore", t("set.android_restore"), t("set.android_restore_hint"), () => droid.restore()),
+      action("set-android-report", t("set.android_report"), t("set.android_report_hint"), () => droid.shareReport()),
       action("set-android-log", t("set.android_log"), t("set.android_log_hint"), () => droid.shareLog()),
       h("h3", { class: "small", style: { marginTop: "12px" } }, t("set.android_battery")),
       h("p", { class: "hint" }, t("set.android_battery_hint"))].filter(Boolean));
@@ -128,7 +129,7 @@ export function mount(root) {
   const diag = h("section", { class: "card" });
   function renderDiag() {
     clear(diag);
-    diag.append(h("header", null, h("h2", null, t("set.diag"))));
+    diag.append(h("header", null, h("h2", null, t("set.diag"))), h("p", null, h("a", { class: "btn sm", id: "open-know-set", href: "#/know" }, icon("info", "sm"), t("know.open"))));
     const d = S.doctor;
     if (!d) { diag.append(h("p", { class: "hint" }, t("set.diag_loading"))); return; }
     const hw = d.hardware || {};
@@ -153,13 +154,26 @@ export function mount(root) {
       hw.notes?.length ? h("div", { class: "note" }, h("ul", null, ...hw.notes.map((n) => h("li", null, n)))) : null);
   }
 
+  // ───────────────────────── informe para pedir correcciones (PC): arma el zip en la carpeta de datos y lo ofrece para bajar; no sale nada solo
+  const reportOut = h("div", { class: "col", id: "set-report-out", role: "status" });
+  const reportBtn = h("button", { class: "btn", type: "button", id: "set-report", onClick: async () => {
+    reportBtn.disabled = true;
+    try {
+      const r = await post("/api/report");
+      clear(reportOut);
+      reportOut.append(h("a", { class: "btn sm", id: "set-report-download", href: r.url, download: r.name }, icon("download", "sm"), `${r.name} · ${fmtBytes(r.bytes)}`),
+        h("p", { class: "hint" }, t("set.report_has")), h("ul", { class: "hint" }, ...r.entries.map((e) => h("li", null, e))));
+    } catch (e) { toast(errText(e), "bad"); } finally { reportBtn.disabled = false; }
+  } }, t("set.report"));
+
   // ───────────────────────── datos y cierre
   const data = h("section", { class: "card" },
     h("header", null, h("h2", null, t("set.data"))),
     h("p", { class: "hint" }, t("set.data_hint")),
     h("h3", { class: "small" }, t("set.backup")), cmd("kernel backup", t("set.backup")),
     h("h3", { class: "small", style: { marginTop: "12px" } }, t("set.update")), cmd("kernel update --pull", t("set.update")),
-    h("p", { class: "hint", style: { marginTop: "6px" } }, t("set.update_hint")));
+    h("p", { class: "hint", style: { marginTop: "6px" } }, t("set.update_hint")),
+    h("h3", { class: "small", style: { marginTop: "12px" } }, t("set.report_title")), h("p", { class: "hint" }, t("set.report_hint")), reportBtn, reportOut);
   const quit = h("section", { class: "card danger-zone" },
     h("header", null, h("h2", null, t("set.quit"))),
     h("p", { class: "hint" }, t(droid ? "set.quit_hint_android" : "set.quit_hint")),

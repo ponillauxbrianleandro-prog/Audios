@@ -33,11 +33,13 @@
     <string name="toast_log_saved">Log saved to Downloads: %1$s</string>
     <string name="toast_shared_failed">Could not add what was shared: %1$s</string>
     <string name="toast_no_browser">There is no browser to open the link.</string>
-    <string name="toast_update_conflict">Android refused to install over it (signed with a different key): %1$s</string>
-    <string name="toast_update_failed">The update could not be installed: %1$s</string>
-    <string name="toast_update_no_settings">I could not open the permission screen: allow “Install unknown apps” for Kernel in Android settings.</string>
     <string name="toast_no_gallery">There is no gallery or file picker to choose from.</string>
     <string name="share_log_subject">Kernel log</string>
     <string name="share_log_chooser">Share the log</string>
+    <string name="toast_report_saved">Report saved to Downloads: %1$s</string>
+    <string name="toast_report_failed">Could not build the report: %1$s</string>
+    <string name="toast_report_no_share">Nothing to share it with: the report stayed in Downloads (%1$s).</string>
+    <string name="share_report_subject">Kernel report</string>
+    <string name="share_report_chooser">Send the report</string>
     <string name="restore_picker_title">Pick a Kernel backup (.zip)</string>
 </resources>

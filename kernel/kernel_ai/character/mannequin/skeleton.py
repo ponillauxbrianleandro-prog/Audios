@@ -131,6 +131,8 @@ def dims_from_card(card: dict) -> Dims:
 
 
 # ------------------------------------------------------------------------------------------------------------ pose
+REACH_TOL = 0.008          # una mano o un pie que se queda a menos de 0,8 % de la altura de su objetivo «llegó» (menos que un píxel a 120 px de alto)
+
 REST_POSE = {
     "yaw": 0.0, "root": [0.0, 0.0, 0.0], "pelvis": {"pitch": 0.0, "roll": 0.0, "yaw": 0.0}, "spine": {"pitch": 0.0, "roll": 0.0, "yaw": 0.0},
     "neck": {"pitch": 0.0, "roll": 0.0, "yaw": 0.0},
@@ -157,6 +159,7 @@ class Rig:
     J: dict = field(default_factory=dict)       # nombre -> punto (3,)
     Fm: dict = field(default_factory=dict)      # nombre -> marco 3×3 (columnas x, y, z)
     reach_ok: dict = field(default_factory=dict)
+    reach_gap: dict = field(default_factory=dict)   # cuánto le falta a la mano o al pie para llegar a donde la pose lo pedía (unidades de altura)
 
     def bone_lengths(self):
         pairs = {"upper_l": ("sh_l", "el_l"), "fore_l": ("el_l", "wr_l"), "upper_r": ("sh_r", "el_r"), "fore_r": ("el_r", "wr_r"),
@@ -173,7 +176,7 @@ class Rig:
         return self
 
 
-def solve(card: dict, pose: dict | None = None, dims: Dims | None = None) -> Rig:
+def solve(card: dict, pose: dict | None = None, dims: Dims | None = None, _pass: int = 0) -> Rig:
     d = dims or dims_from_card(card)
     P = merge_pose(REST_POSE, pose)
     rig = Rig(d, P)
@@ -213,9 +216,13 @@ def solve(card: dict, pose: dict | None = None, dims: Dims | None = None) -> Rig
         pole = Rc @ unit(np.array([sx * (0.45 + float(a.get("out", 0.0)) / 90.0), -0.25, -0.85], F))
         el, wr = ik2(sh, tgt, d.upper, d.fore, pole)
         J["el_" + side], J["wr_" + side] = el, wr
-        rig.reach_ok["arm_" + side] = bool(np.linalg.norm(tgt - sh) <= reach)
+        gap = max(0.0, float(np.linalg.norm(tgt - sh)) - reach)
+        rig.reach_gap["arm_" + side] = gap
+        # un brazo libre que se estira al máximo hacia su objetivo es un gesto válido (puño, brazos arriba); si agarra algo (objetivo en el mundo), tiene que llegar
+        rig.reach_ok["arm_" + side] = gap <= REACH_TOL or a.get("world") is None
         J["hand_" + side] = wr + unit(wr - el) * d.hand * 0.92
     # caderas y piernas
+    drop = 0.0
     for side, sx in (("l", 1.0), ("r", -1.0)):
         hip = pelvis_c + Rp @ np.array([sx * d.hip_sep / 2, d.y_hip - d.y_pelvis, 0.0], F)
         J["hip_" + side] = hip
@@ -229,10 +236,20 @@ def solve(card: dict, pose: dict | None = None, dims: Dims | None = None) -> Rig
         pole = unit(fwd + Rb @ np.array([sx * 0.10, 0.0, 0.0], F))
         kn, an = ik2(hip, tgt, d.thigh, d.shin, pole)
         J["kn_" + side], J["an_" + side] = kn, an
-        rig.reach_ok["leg_" + side] = bool(np.linalg.norm(tgt - hip) <= d.thigh + d.shin)
+        gap = max(0.0, float(np.linalg.norm(tgt - hip)) - (d.thigh + d.shin))
+        rig.reach_gap["leg_" + side] = gap
+        planted = float(tgt[1]) <= d.ankle_h + 0.012                                # un pie que pisa el suelo tiene que llegar a él; uno en el aire puede quedarse corto
+        rig.reach_ok["leg_" + side] = gap <= REACH_TOL or not planted
+        if planted and gap > 1e-4:
+            drop = max(drop, gap / max(0.35, abs(float(unit(tgt - hip)[1]))))       # cuánto hay que bajar la cadera para que el pie llegue al suelo
         Rf = Rb @ Ry(fy) @ Rx(-float(a.get("pitch", 0.0)))                            # pitch > 0: puntas hacia arriba
         Fm["foot_" + side] = Rf
         J["toe_" + side] = an + Rf @ np.array([0.0, -d.ankle_h * 0.55, d.foot * 0.78], F)
+    if drop > 1e-4 and _pass < 3:
+        # zancada más larga que la pierna: el cuerpo baja lo que falta (rodillas más flexionadas) y los pies siguen pisando el suelo
+        root_p = list(P["root"])
+        root_p[1] = float(root_p[1]) - drop * 1.02
+        return solve(card, merge_pose(pose or {}, {"root": root_p}), d, _pass + 1)
     return rig
 
 
