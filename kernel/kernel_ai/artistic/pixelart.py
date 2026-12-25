@@ -112,8 +112,9 @@ class RampSet:
         return self.ramps.reshape(-1, 3)
 
 
-def build_ramps(albedo_rgb, mask, spec: PixelSpec, weights=None) -> RampSet:
-    """Agrupa los colores del sujeto en pocas bases (k-means en OKLab) y arma una rampa por base."""
+def build_ramps(albedo_rgb, mask, spec: PixelSpec, weights=None, force=None) -> RampSet:
+    """Agrupa los colores del sujeto en pocas bases (k-means en OKLab) y arma una rampa por base.
+    `force`: colores que SIEMPRE tienen rampa propia (ojos, labios, insignias: ocupan pocos píxeles y el k-means los fusionaría con otros)."""
     m = mask > 0.5
     px = albedo_rgb[m]
     if len(px) == 0:
@@ -124,7 +125,7 @@ def build_ramps(albedo_rgb, mask, spec: PixelSpec, weights=None) -> RampSet:
         n_base = spec.n_colors // (spec.ramp_len + 1)
     else:
         n_base = (spec.n_colors - 1) // spec.ramp_len
-    n_base = int(np.clip(n_base, 2, 14))
+    n_base = int(np.clip(n_base - (len(force) if force is not None else 0), 2, 14))
     lab = color.rgb_to_oklab(px.astype(np.float32))
     if len(lab) > 30000:
         lab = lab[rng(spec.seed, "pxs").choice(len(lab), 30000, replace=False)]
@@ -142,10 +143,59 @@ def build_ramps(albedo_rgb, mask, spec: PixelSpec, weights=None) -> RampSet:
             keep.append([i, float(wts[i])])
     keep = sorted(keep, key=lambda t: -t[1])[:n_base] or [[int(np.argmax(wts)), 1.0]]
     bases = color.oklab_to_rgb(cent[[k[0] for k in keep]]).astype(np.float32)
+    if force is not None:
+        for c in force:
+            c = np.asarray(c, np.float32)
+            if not len(bases) or min(color.delta_e(color.rgb_to_oklab(c), color.rgb_to_oklab(b)) for b in bases) >= 5.0:
+                bases = np.concatenate([bases, c[None]]).astype(np.float32)
+    return ramps_from_bases(bases, spec)
+
+
+def ramps_from_bases(bases, spec: PixelSpec) -> RampSet:
+    """Una rampa (oscuro → claro, con corrimiento de matiz) por cada color base, más su tinta de contorno."""
+    bases = np.asarray(bases, np.float32)
     ramps = np.stack([make_ramp(b, spec.ramp_len, spec.hue_shift) for b in bases])
     ink = np.stack([_in_gamut(max(0.08, float(color.rgb_to_oklab(r[0])[0]) - 0.14), float(color.to_oklch(color.rgb_to_oklab(r[0]))[1]) * 0.9,
                               float(color.to_oklch(color.rgb_to_oklab(r[0]))[2])) for r in ramps])
     return RampSet(bases, ramps, ink.astype(np.float32), np.asarray(color.hex_to_rgb(spec.outline_color), np.float32))
+
+
+def n_bases_for(spec: PixelSpec) -> int:
+    if spec.outline == "none":
+        return max(2, spec.n_colors // spec.ramp_len)
+    if spec.outline_colored:
+        return max(2, spec.n_colors // (spec.ramp_len + 1))
+    return max(2, (spec.n_colors - 1) // spec.ramp_len)
+
+
+def dominant_bases(albedo_rgb, mask, n_base: int, tau: float = 3.5) -> np.ndarray:
+    """Colores base de un sujeto de colores PLANOS (como el albedo del maniquí): los colores exactos más frecuentes, fusionando los casi iguales
+    (ΔE < tau, que sube hasta que entren en `n_base`). A diferencia de k-means, no pierde los rasgos chicos (ojos, boca, hebilla) si son distintos."""
+    m = np.asarray(mask) > 0.5
+    px = albedo_rgb[m]
+    if len(px) == 0:
+        return np.array([[0.5, 0.5, 0.5]], np.float32)
+    q = np.clip(px * 255 + 0.5, 0, 255).astype(np.int32)
+    key = (q[:, 0] << 16) | (q[:, 1] << 8) | q[:, 2]
+    u, cnt = np.unique(key, return_counts=True)
+    order = np.argsort(-cnt)[:600]
+    cols = np.stack([(u[order] >> 16) & 255, (u[order] >> 8) & 255, u[order] & 255], 1).astype(np.float32) / 255
+    lab = color.rgb_to_oklab(cols)
+    cnt = cnt[order]
+    while True:
+        bases = []
+        for i in range(len(cols)):
+            for b in bases:
+                if color.delta_e(lab[i], b[0]) < tau:
+                    b[1] += cnt[i]
+                    break
+            else:
+                bases.append([lab[i], float(cnt[i]), cols[i]])
+        if len(bases) <= n_base or tau > 60:
+            break
+        tau *= 1.3
+    bases.sort(key=lambda b: -b[1])
+    return np.stack([b[2] for b in bases[:n_base]]).astype(np.float32)
 
 
 # ------------------------------------------------------------------------------------------ resultado
