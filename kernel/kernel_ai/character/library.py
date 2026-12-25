@@ -266,7 +266,7 @@ class Library:
             if not d.exists():
                 return False
             store = self._stores.pop(cid, None)
-            if store:
+            if store is not None:          # ojo: un Store sin imágenes vale «falso» (tiene __len__) y hay que cerrarlo igual
                 store.close()
             dst = paths.sub("backups") / "personajes-borrados"
             dst.mkdir(parents=True, exist_ok=True)
@@ -276,9 +276,9 @@ class Library:
     # ---------------------------------------------------------------- imágenes
     def refs(self, cid: str) -> Store:
         d = self.dir(cid)
-        if not d.exists():
-            raise CharacterError(f"no existe el personaje {cid}")
-        with self._lock:
+        with self._lock:                   # la comprobación va adentro: si no, un pedido simultáneo podía recrear la carpeta recién borrada
+            if not d.exists():
+                raise CharacterError(f"no existe el personaje {cid}")
             if cid not in self._stores:
                 self._stores[cid] = Store("refs", root=d)
             return self._stores[cid]

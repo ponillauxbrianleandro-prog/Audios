@@ -85,6 +85,18 @@ def test_las_imagenes_se_numeran_no_se_duplican_y_lo_borrado_queda_en_copia(kern
         lib.get(cid)
 
 
+def test_borrar_un_personaje_sin_imagenes_cierra_su_base(kernel_home):
+    lib = Library()
+    cid = nuevo(lib)
+    lib.add_image(cid, hero("idle"))
+    lib.remove_image(cid, 1)
+    store = lib.refs(cid)
+    assert len(store) == 0 and not store                             # vacío: en Python vale «falso», y así se quedaba abierto
+    assert lib.delete(cid) is True
+    with pytest.raises(sqlite3.ProgrammingError):                    # cerrada: en Windows una base abierta no deja mover la carpeta
+        store.db.execute("SELECT 1")
+
+
 @pytest.mark.parametrize("bad", ["../x", "c_1/../../etc", "", "C_ABC", "a" * 50])
 def test_los_identificadores_raros_se_rechazan(kernel_home, bad):
     with pytest.raises(CharacterError):

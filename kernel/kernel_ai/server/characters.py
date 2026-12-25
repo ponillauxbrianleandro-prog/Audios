@@ -21,9 +21,10 @@ FILE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", 
 
 def library(ws: Workspace) -> Library:
     """La biblioteca de personajes de este espacio de trabajo (se crea una vez: guarda abiertas las bases de cada ficha)."""
-    lib = getattr(ws, "_characters", None)
-    if lib is None:
-        lib = ws._characters = Library()
+    with ws._lock:                       # dos pedidos a la vez no pueden crear dos bibliotecas (cada una con sus bases abiertas)
+        lib = getattr(ws, "_characters", None)
+        if lib is None:
+            lib = ws._characters = Library()
     return lib
 
 
