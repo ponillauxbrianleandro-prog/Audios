@@ -56,7 +56,12 @@ def pixelize_render(r: dict, cap=None, grid_h: int = 120, *, ssaa: int | None = 
         log.append({"step": "map_palette", "from": "cápsula", "strength": palette_strength, "n_palette": len(cap.palette)})
     roles = r["roles"]
     if ramps is None:
-        bases = PX.dominant_bases(albedo, m.astype(F), PX.n_bases_for(spec))
+        feat = np.zeros(m.shape, F)
+        rl = r["role"][:gh * k, :gw * k]
+        for nm in FEATURE_ROLES:                                      # los rasgos chicos pesan más para no perderse al elegir los colores base
+            if nm in roles:
+                feat[m & (rl == roles.index(nm))] = 1.0
+        bases = PX.dominant_bases(albedo, m.astype(F), PX.n_bases_for(spec), boost=1.0 + 25.0 * feat)
         ramps = PX.ramps_from_bases(bases, spec)
         log.append({"step": "build_ramps", "from": "colores de la ficha (cada rol = una rampa)", "bases": int(len(ramps.bases)), "ramp_len": spec.ramp_len,
                     "hue_shift_deg": spec.hue_shift, "colors": int(len(ramps.bases) * spec.ramp_len)})

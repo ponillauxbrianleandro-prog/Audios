@@ -394,8 +394,12 @@ def add_hat(scene, rig: Rig, card: dict, lod=2):
         scene.add(S.Blob([E(H(0, 0.16, -0.05), (0.535 * w * hh, 0.46 * hh, 0.545 * hh), Rh), S.Sphere(H(0, 0.58, -0.05), 0.07 * hh)], 0.03), "hat", "hat")
         scene.add(S.Ring(H(0, 0.19, -0.05), 0.54 * w * hh, 0.55 * hh, 0.04 * hh, Rh), "hat2", "hat_band")
     elif kind == "helmet":
-        scene.add(S.Blob([E(H(0, 0.14, -0.07), (0.56 * w * hh, 0.52 * hh, 0.60 * hh), Rh), E(H(0, -0.08, -0.22), (0.54 * w * hh, 0.30 * hh, 0.42 * hh), Rh)], 0.04), "hat", "hat")
-        scene.add(S.Ring(H(0, 0.20, -0.04), 0.575 * w * hh, 0.60 * hh, 0.018 * hh, Rh @ _rx(-6)), "hat2", "hat_band")
+        # cúpula que deja la cara al descubierto (el borde delantero queda sobre las cejas), cubrenuca atrás y orejeras a los costados
+        parts = [E(H(0, 0.31, -0.05), (0.57 * w * hh, 0.36 * hh, 0.60 * hh), Rh), E(H(0, -0.08, -0.30), (0.50 * w * hh, 0.24 * hh, 0.30 * hh), Rh)]
+        for sx in (-1, 1):
+            parts.append(E(H(sx * 0.50 * w, 0.04, -0.07), (0.09 * hh, 0.20 * hh, 0.22 * hh), Rh))
+        scene.add(S.Blob(parts, 0.035), "hat", "hat")
+        scene.add(S.Ring(H(0, 0.30, -0.04), 0.585 * w * hh, 0.62 * hh, 0.016 * hh, Rh @ _rx(-6)), "hat2", "hat_band")
     elif kind == "hood":
         scene.add(S.Blob([E(H(0, 0.10, -0.12), (0.62 * w * hh, 0.60 * hh, 0.68 * hh), Rh), E(H(0, -0.45, -0.20), (0.50 * hh, 0.34 * hh, 0.42 * hh), Rh)], 0.06), "hat", "hat")
     elif kind == "beret":

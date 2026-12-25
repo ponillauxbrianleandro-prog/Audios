@@ -261,15 +261,26 @@ def color_model_pass(rgb: np.ndarray, main: np.ndarray, joints: dict, H: float, 
         i = rs.choice(len(ys), min(n, len(ys)), replace=False)
         return lab[ys[i], xs[i]]
 
+    ring = ndi.binary_dilation(main, structure=S8, iterations=max(3, int(0.025 * H))) & ~ndi.binary_dilation(main, structure=S8, iterations=2)
     fgs, bgs = sample(core, 6000), sample(far, 12000)
-    fgc, _, _ = PAL.kmeans(fgs / 100, min(8, max(2, len(fgs) // 60)), seed=3)
+    if ring.sum() > 200:                                           # lo que rodea al contorno también es «fondo»: un hueco entre las piernas tiene ese color
+        bgs = np.concatenate([bgs, sample(ring, 4000)])
+    fgc, fg_lbl, _ = PAL.kmeans(fgs / 100, min(8, max(2, len(fgs) // 60)), seed=3)
     bgc, _, _ = PAL.kmeans(bgs / 100, min(12, max(2, len(bgs) // 60)), seed=4)
     fgc, bgc = fgc * 100, bgc * 100
+    if len(fgc) > 3:                                              # un color «del cuerpo» que pesa poco y es igual al de afuera es fondo colado en los huesos
+        share = np.bincount(fg_lbl, minlength=len(fgc)) / max(1, len(fg_lbl))
+        keep = np.ones(len(fgc), bool)
+        for i in range(len(fgc)):
+            if share[i] < 0.12 and np.sqrt(((bgc - fgc[i]) ** 2).sum(-1)).min() < 8.0:
+                keep[i] = False
+        if keep.sum() >= 2:
+            fgc = fgc[keep]
     ys, xs = np.nonzero(main)
     px = lab[ys, xs]
     d_fg = np.sqrt(((px[:, None, :] - fgc[None]) ** 2).sum(-1)).min(1)
     d_bg = np.sqrt(((px[:, None, :] - bgc[None]) ** 2).sum(-1)).min(1)
-    bad = (d_bg < d_bg_max) & (d_fg > d_fg_min) & (d_fg - d_bg > 4.0)
+    bad = ((d_bg < d_bg_max) & (d_fg > d_fg_min) & (d_fg - d_bg > 4.0)) | ((d_bg < 2.2 * d_bg_max) & (d_fg > 30.0) & (d_fg - d_bg > 15.0))
     out = np.zeros_like(main)
     out[ys[bad], xs[bad]] = True
     return out
@@ -283,17 +294,33 @@ def _clean_thin(m: np.ndarray, rgb_shape) -> np.ndarray:
     return m
 
 
+def halo_leak(mask0: np.ndarray, sal: np.ndarray) -> float | None:
+    """Si el recorte actual se lleva zonas que la red de «lo que destaca» no ve ni cerca (un resplandor, un marco) devuelve qué fracción es; None si el
+    recorte está bien (casi nada lejos de lo destacado) o si la red no es confiable acá (no explica la mayor parte del recorte: sprites chicos)."""
+    m = mask0 > 0.5
+    if m.sum() < 200:
+        return None
+    side = max(m.shape)
+    near = ndi.binary_dilation(sal > 0.3, iterations=max(1, int(0.05 * side)))
+    leak = float((m & ~near).sum() / m.sum())
+    cover = float((sal > 0.5).sum() / m.sum())
+    return leak if (0.06 < leak < 0.4 and cover > 0.25) else None
+
+
 def isolate(rgb: np.ndarray, mask0: np.ndarray, *, check=None, user_add: np.ndarray | None = None, user_rem: np.ndarray | None = None,
             choose_kind: str | None = None, saliency: np.ndarray | None = None, bg_uniformity: float = 1.0) -> Isolation:
     """Pasadas 1-3. `mask0`: recorte actual. `saliency`: mapa suave de «lo que destaca» (si el fondo no es liso se recorta por semillas con él).
     `user_add/user_rem`: correcciones de la persona (mandan sobre todo)."""
     h, w = mask0.shape
     steps = []
-    if saliency is not None and bg_uniformity < 0.75:
+    leak = halo_leak(mask0, saliency) if saliency is not None else None
+    if saliency is not None and (bg_uniformity < 0.75 or leak is not None):
         seeded = seed_cut(rgb, saliency)
-        steps.append({"step": "recorte_por_semillas", "px": int(seeded.sum()), "antes": int((mask0 > 0.5).sum()),
-                      "texto": "El fondo no es liso: recortó con semillas (lo más destacado = personaje, lo que no destaca y está lejos = fondo; el resto se decide por color)."})
-        mask0 = seeded.astype(F)
+        if seeded.sum() >= 0.35 * (mask0 > 0.5).sum() and seeded.sum() >= 200:
+            steps.append({"step": "recorte_por_semillas", "px": int(seeded.sum()), "antes": int((mask0 > 0.5).sum()),
+                          "texto": ("El fondo no es liso" if bg_uniformity < 0.75 else f"Una parte del recorte ({100 * leak:.0f} %) quedaba lejos de lo que la red ve como protagonista (un resplandor, un marco)") +
+                          ": recortó con semillas (lo más destacado = personaje, lo que no destaca y está lejos = fondo; el resto se decide por color)."})
+            mask0 = seeded.astype(F)
     m0 = mask0 > 0.5
     bg, bg_ids, lbl = background_clusters(rgb, mask0)
     if (bg & m0).sum() > 0.35 * m0.sum():                       # se llevaría a la figura: no es un fondo plano; solo valen los colores que la red casi no cubre
@@ -308,6 +335,11 @@ def isolate(rgb: np.ndarray, mask0: np.ndarray, *, check=None, user_add: np.ndar
     # los huecos cerrados que NO son color de fondo (un ojo claro, un brillo) son del personaje
     filled = ndi.binary_fill_holes(m1)
     hole = filled & ~m1 & ~bg
+    hl, hn = ndi.label(hole)
+    if hn:                                                       # un hueco grande entre las piernas o el brazo es el fondo visto a través: no se rellena
+        sizes = ndi.sum(hole, hl, range(1, hn + 1))
+        small = np.isin(hl, [i + 1 for i, a in enumerate(sizes) if a <= max(40, 0.006 * m1.sum())])
+        hole = hole & small
     m1 = m1 | hole
     m1 = _clean_thin(m1, rgb.shape)
     main, lab_all, main_id = pick_main(m1, mask0)
@@ -383,7 +415,13 @@ def isolate(rgb: np.ndarray, mask0: np.ndarray, *, check=None, user_add: np.ndar
         final |= user_add > 0.5
     if user_rem is not None:
         final &= ~(user_rem > 0.5)
-    final = ndi.binary_fill_holes(final) & (final | ~bg) if final.any() else final
+    if final.any():
+        hole2 = ndi.binary_fill_holes(final) & ~final & ~bg
+        hl2, hn2 = ndi.label(hole2)
+        if hn2:                                                  # igual que antes: los huecos grandes son el fondo visto a través (entre las piernas)
+            sizes2 = ndi.sum(hole2, hl2, range(1, hn2 + 1))
+            hole2 = hole2 & np.isin(hl2, [i + 1 for i, a in enumerate(sizes2) if a <= max(40, 0.006 * final.sum())])
+        final = final | hole2
     for e in excluded:
         steps.append({"step": "excluido", "nombre": e["name"], "bbox": e["bbox"], "texto": f"No es del personaje: {e['name']} ({e['reason']}); se puede incluir con un toque."})
     det2 = det

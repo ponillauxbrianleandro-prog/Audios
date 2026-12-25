@@ -168,34 +168,54 @@ def n_bases_for(spec: PixelSpec) -> int:
     return max(2, (spec.n_colors - 1) // spec.ramp_len)
 
 
-def dominant_bases(albedo_rgb, mask, n_base: int, tau: float = 3.5) -> np.ndarray:
-    """Colores base de un sujeto de colores PLANOS (como el albedo del maniquí): los colores exactos más frecuentes, fusionando los casi iguales
-    (ΔE < tau, que sube hasta que entren en `n_base`). A diferencia de k-means, no pierde los rasgos chicos (ojos, boca, hebilla) si son distintos."""
+def dominant_bases(albedo_rgb, mask, n_base: int, tau: float = 2.0, boost=None) -> np.ndarray:
+    """Colores base de un sujeto de colores PLANOS (como el albedo del maniquí): los colores exactos, unidos de a pares con el criterio de Ward (se unen
+    primero los más parecidos y de menos superficie) hasta quedar `n_base`. `boost` (HxW, ≥ 1) da más peso a ciertos píxeles: así los rasgos chicos
+    (ojos, boca, hebilla) no se pierden y un color grande como el pelo no se funde con la piel mientras haya lugar."""
     m = np.asarray(mask) > 0.5
     px = albedo_rgb[m]
     if len(px) == 0:
         return np.array([[0.5, 0.5, 0.5]], np.float32)
     q = np.clip(px * 255 + 0.5, 0, 255).astype(np.int32)
     key = (q[:, 0] << 16) | (q[:, 1] << 8) | q[:, 2]
-    u, cnt = np.unique(key, return_counts=True)
-    order = np.argsort(-cnt)[:600]
+    u, inv = np.unique(key, return_inverse=True)
+    wsum = np.bincount(inv, weights=(np.asarray(boost)[m].astype(np.float64) if boost is not None else None), minlength=len(u))
+    order = np.argsort(-wsum)[:500]
     cols = np.stack([(u[order] >> 16) & 255, (u[order] >> 8) & 255, u[order] & 255], 1).astype(np.float32) / 255
-    lab = color.rgb_to_oklab(cols)
-    cnt = cnt[order]
-    while True:
-        bases = []
-        for i in range(len(cols)):
-            for b in bases:
-                if color.delta_e(lab[i], b[0]) < tau:
-                    b[1] += cnt[i]
-                    break
-            else:
-                bases.append([lab[i], float(cnt[i]), cols[i]])
-        if len(bases) <= n_base or tau > 60:
+    lab = color.rgb_to_oklab(cols).astype(np.float64)
+    w = wsum[order].astype(np.float64)
+    n = len(cols)
+    alive = np.ones(n, bool)
+    rep = cols.copy()
+    D = np.full((n, n), np.inf)
+
+    def cost(i):
+        d2 = (100.0 * np.linalg.norm(lab - lab[i], axis=-1)) ** 2
+        c = d2 * (w * w[i]) / (w + w[i])
+        c[~alive] = np.inf
+        c[i] = np.inf
+        return c
+
+    for i in range(n):
+        D[i, :] = cost(i)
+    while alive.sum() > n_base and alive.sum() > 1:
+        k = int(np.argmin(D))
+        i, j = divmod(k, n)
+        if not np.isfinite(D[i, j]):
             break
-        tau *= 1.3
-    bases.sort(key=lambda b: -b[1])
-    return np.stack([b[2] for b in bases[:n_base]]).astype(np.float32)
+        if w[j] > w[i]:
+            i, j = j, i                                    # `i` es el más pesado: queda con su color
+        lab[i] = (lab[i] * w[i] + lab[j] * w[j]) / (w[i] + w[j])
+        w[i] += w[j]
+        alive[j] = False
+        D[j, :] = np.inf
+        D[:, j] = np.inf
+        c = cost(i)
+        D[i, :] = c
+        D[:, i] = c
+    idx = np.nonzero(alive)[0]
+    idx = idx[np.argsort(-w[idx])][:n_base]
+    return rep[idx].astype(np.float32)
 
 
 # ------------------------------------------------------------------------------------------ resultado
