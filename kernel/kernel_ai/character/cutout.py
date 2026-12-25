@@ -78,18 +78,49 @@ def _keep_main(m: np.ndarray, sal: np.ndarray | None) -> np.ndarray:
     return main
 
 
+def _own_colours(rgb: np.ndarray, m: np.ndarray, solid: np.ndarray):
+    """Para fondos con detalle (sin modelo de fondo): dice si un hueco es del personaje porque sus colores están en él y no en lo que lo rodea."""
+    from scipy.spatial import cKDTree
+
+    lab = color.rgb_to_oklab(rgb) * 100
+    ring = ndi.distance_transform_edt(~solid)
+    around = lab[(ring > 2) & (ring <= 0.10 * max(m.shape))]
+    inside = lab[ndi.binary_erosion(m, iterations=2)]
+    if len(around) < 50 or len(inside) < 50:
+        return lambda comp: False
+    rng = np.random.default_rng(0)
+
+    def pick(a, k):
+        return a if len(a) <= k else a[rng.choice(len(a), k, replace=False)]
+
+    own, other = cKDTree(pick(inside, 6000)), cKDTree(pick(around, 6000))
+
+    def is_own(comp):
+        px = pick(lab[comp], 600)
+        near, far = float(np.median(own.query(px)[0])), float(np.median(other.query(px)[0]))
+        return near < 4.0 and near < 0.6 * far
+
+    return is_own
+
+
 def _fill_small_holes(m: np.ndarray, rgb: np.ndarray, bg_dist: np.ndarray | None) -> np.ndarray:
-    """Rellena huecos internos que NO son fondo (brillos, ojos claros); un hueco del color del fondo (entre brazo y torso) se respeta."""
-    holes = ndi.binary_fill_holes(m) & ~m
-    lbl, n = ndi.label(holes)
+    """Rellena huecos internos que NO son fondo (brillos, ojos claros, una armadura clara que la red no vio); un hueco del color del fondo (entre brazo
+    y torso) se respeta."""
+    solid = ndi.binary_fill_holes(m)
+    lbl, n = ndi.label(solid & ~m)
     if not n:
         return m
     out = m.copy()
+    is_own = None
     for i in range(1, n + 1):
         comp = lbl == i
         area = comp.sum()
         if area < 0.0006 * m.size or (bg_dist is not None and area < 0.04 * m.size and float(bg_dist[comp].mean()) > 4.0):
             out |= comp
+        elif bg_dist is None and area < 0.25 * m.sum():
+            is_own = is_own or _own_colours(rgb, m, solid)
+            if is_own(comp):
+                out |= comp
     return out
 
 

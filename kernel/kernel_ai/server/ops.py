@@ -38,6 +38,7 @@ from ..research import webimage
 from ..research.http import FetchError, Polite
 from ..semantic import factory, parser
 from . import updates
+from ..pro3d import blender as blender_mod
 from ..vision import describe as describe_mod
 from ..vision import imageio, multi
 from . import importer, platforms
@@ -352,13 +353,14 @@ def doctor(ws: Workspace | None = None) -> dict:
         except Exception:   # noqa: BLE001
             return False
     tools = {n: rojo.find_tool(n) for n in ("rojo", "lune", "stylua", "selene")}
+    tools["blender"] = blender_mod.find()                  # opcional (PC): render realista del personaje
     engine = godot_mod.find()
     out = {"kernel": __version__, "build": updates.local(), "python": sys.version.split()[0], "platform": _platform.platform(), "machine": _platform.machine(),
            "modules": {m: have(m) for m in ("numpy", "PIL", "scipy", "cv2", "skimage", "torch", "trimesh", "starlette", "uvicorn")},
            "tools": {k: bool(v) for k, v in tools.items()}, "godot": bool(engine),
            "redes": {n: onnxlite.available(n) for n in ("u2netp", "movenet_lightning")},         # recorte del personaje y esqueleto (vienen en los paquetes)
            "capabilities": {"pintar": True, "aprender_estilo": True, "entrenar_redes": have("torch"), "juego_roblox": True,
-                            "verificar_roblox": all(tools.values()), "proyecto_godot": True, "verificar_godot": bool(engine), "investigacion_en_linea": True}}
+                            "verificar_roblox": all(v for k, v in tools.items() if k != "blender"), "proyecto_godot": True, "verificar_godot": bool(engine), "investigacion_en_linea": True}}
     try:
         out["hardware"] = hardware.audit()
     except Exception as e:   # noqa: BLE001 — el diagnóstico no puede fallar por no poder medir el hardware
@@ -851,5 +853,12 @@ def run_train_character(ctx, p):
     return characters.run_train(ctx, p)
 
 
-RUNNERS = {"train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
+def run_blender_render(ctx, p):
+    """Render realista con Blender de un entrenamiento con modelo 3D (ver server/characters.py)."""
+    from . import characters
+
+    return characters.run_blender(ctx, p)
+
+
+RUNNERS = {"blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
            "research_images": run_research_images, "produce": run_produce, "b0": run_b0}

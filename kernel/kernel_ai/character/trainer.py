@@ -486,6 +486,8 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
     if env_learned:
         learned["environment"] = env_learned
     jsonio.write_json(folder / "style_capsule.json", style["capsule"])
+    if order.get("blender"):
+        _blender(folder, sections, warnings, quality=quality, tick=tick, check=check)
     run = {"schema": 1, "id": rid, "character": cid, "name": meta["name"], "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "type": body.kind, "quality": quality, "main": main_seq, "refs": sorted(analyses), "new_refs": new_refs,
            "learned_poses": len(learned_poses), "views": views, "style": learned["style"], "understood": order.get("understood", []),
@@ -502,6 +504,22 @@ def train(lib: Library, cid: str, settings: dict | None = None, *, progress=None
     if progress:
         progress(1.0, "Listo")
     return run
+
+
+def _blender(folder: Path, sections: list, warnings: list, *, quality: str, tick, check) -> None:
+    """El render realista que se pidió con palabras («render», «con Blender»). Si no se puede, el entrenamiento igual queda y se dice por qué."""
+    from ..pro3d import blender
+
+    exe = blender.find()
+    model = blender.model_section({"sections": sections})
+    if not exe or not model:
+        warnings.append("No hice el render con Blender: " + (blender.MISSING if not exe else "hace falta un modelo 3D (entrenalo en 3D o 3D + 2D)") + ".")
+        return
+    try:
+        sections.append(blender.render_section(folder, {"sections": sections}, quality="rapida" if quality == "rapida" else "normal", exe=exe,
+                                               progress=lambda f, m: tick(0.97 + 0.029 * f, f"Render con Blender: {m}…"), check=check))
+    except blender.BlenderError as e:
+        warnings.append(f"No pude hacer el render con Blender: {e}")
 
 
 def sections_metric(run: dict, key: str):

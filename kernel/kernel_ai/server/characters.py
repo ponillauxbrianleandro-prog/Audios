@@ -178,7 +178,13 @@ def corrections(ws: Workspace, cid: str, seq: int, body) -> dict:
 
 # ---------------------------------------------------------------- entrenamientos
 def run(ws: Workspace, cid: str, rid: str) -> dict:
-    return library(ws).run(cid, rid)
+    """El resultado de un entrenamiento; `can_render` dice si acá se puede hacer el render con Blender (hay modelo 3D y Blender instalado)."""
+    from ..pro3d import blender
+
+    data = library(ws).run(cid, rid)
+    if blender.model_section(data):
+        data["can_render"] = bool(blender.find())
+    return data
 
 
 def run_file(ws: Workspace, cid: str, rid: str, rel: str):
@@ -208,6 +214,31 @@ def train_settings(p: dict) -> dict:
     if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed < 2 ** 31:
         raise JobError("seed: número entero positivo")
     return {"quality": quality, "order": order, "budget": budget, "seed": seed, "character": _str(p, "with_character", 40) or None}
+
+
+def run_blender(ctx, p: dict) -> dict:
+    """Trabajo «blender_render»: el render realista de un entrenamiento que tiene modelo 3D (solo en una computadora con Blender)."""
+    from ..core import jsonio
+    from ..pro3d import blender
+
+    p = _body(p)
+    cid, rid, quality = _str(p, "character", 40), _str(p, "run", 60), _str(p, "quality", 12) or "normal"
+    if not cid or not rid:
+        raise JobError("faltan el personaje y el entrenamiento")
+    if quality not in blender.QUALITY:
+        raise JobError("quality: rapida, normal o alta")
+    lib = library(ctx.ws)
+    meta = lib.get(cid)
+    folder = lib.run_dir(cid, rid)
+    run = lib.run(cid, rid)
+    try:
+        section = blender.render_section(folder, run, quality=quality, progress=ctx.progress, check=ctx.check)
+    except blender.BlenderError as e:
+        raise JobError(str(e)) from None
+    run = lib.run(cid, rid)                                   # se relee: el render tarda y no hay que pisar otro cambio
+    run["sections"] = [s for s in run["sections"] if s["key"] != "blender"] + [section]
+    jsonio.write_json(folder / "run.json", run)
+    return {"character": cid, "name": meta["name"], "run": rid, "seconds": section["seconds"], "device": section["device"]}
 
 
 def run_train(ctx, p: dict) -> dict:

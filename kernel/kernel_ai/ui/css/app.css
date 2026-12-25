@@ -340,9 +340,12 @@ ul.chips { list-style: none; margin: 0; padding: 0; }
 .shot { display: block; width: 100%; padding: 0; cursor: zoom-in; border: 1px solid var(--line); font: inherit; color: inherit; }
 .shot img { width: 100%; height: auto; max-height: 72dvh; object-fit: contain; }
 .compare { position: relative; }
-.compare > img { width: 100%; height: auto; }
-.compare > .compare-top { position: absolute; inset: 0; height: 100%; }
+.compare > img { width: 100%; height: auto; max-height: 72dvh; object-fit: contain; }
+.compare > .compare-top { position: absolute; inset: 0; height: 100%; max-height: none; }
 .row.spread { justify-content: space-between; }
+.views { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+figure.view { margin: 0; display: grid; gap: 4px; justify-items: center; align-content: start; }
+figure.view .shot img { max-height: 48dvh; }
 .similarity { font-weight: 700; margin: 0; color: var(--ok); }
 .viewer-host { display: grid; gap: 8px; justify-items: center; }
 canvas.viewer3d { width: 100%; max-width: 640px; max-height: 72dvh; touch-action: none; cursor: grab; border: 1px solid var(--line); border-radius: var(--radius-sm); background: radial-gradient(120% 90% at 50% 20%, var(--surface), var(--surface-2)); }

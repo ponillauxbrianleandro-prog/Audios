@@ -1,6 +1,6 @@
 // Resultado de un entrenamiento: la imagen rehecha desde cero, el modelo 3D, la pose nueva y la animación; cada cosa con su «Procedimiento».
-import { enc, errText, get } from "../api.js";
-import { chip, clear, dialog, fmtDate, h, icon, toast } from "../dom.js";
+import { bus, cancelJob, enc, errText, get, jobs, submitJob } from "../api.js";
+import { bar, chip, clear, dialog, fmtDate, h, icon, toast } from "../dom.js";
 import { t } from "../i18n.js";
 import { mountViewer } from "../glb.js";
 import { openProcedure } from "../procedure.js";
@@ -64,13 +64,46 @@ export function mountRun(root, cid, rid) {
       clear(stage).append(h("div", { class: "preview" }, h("img", { src: base + (sec.turntable || sec.image), alt: sec.title })), h("p", { class: "note" }, t("run.no_webgl")));
     });
     return h("div", { class: "col" }, stage, controls,
-      h("div", { class: "row" }, procedure(sec, "steps"), download(run, sec.model, t("run.download_glb"))));
+      h("div", { class: "row" }, procedure(sec, "steps"), download(run, sec.model, t("run.download_glb"))),
+      sec.key === "model" && run.can_render && !run.sections.some((s) => s.key === "blender") ? blenderButton(run) : null);
+  }
+
+  // ── render realista con Blender (solo en una computadora que lo tenga)
+  const renderBox = h("div", { class: "col", id: "blender-progress", "aria-live": "polite" });
+  const renderJob = () => jobs.running().find((j) => j.kind === "blender_render" && j.params?.run === rid);
+  function paintRender() {
+    const j = renderJob();
+    clear(renderBox);
+    renderBox.hidden = !j;
+    if (!j) return;
+    renderBox.append(bar(j.progress, { indeterminate: !(j.progress > 0), label: t("run.blender") }), h("p", { class: "hint", role: "status" }, j.message || t("jobs.starting")),
+      h("div", { class: "row" }, h("button", { class: "btn sm danger", type: "button", onClick: () => cancelJob(j.id).catch((e) => toast(errText(e), "bad")) }, icon("stop", "sm"), t("common.cancel"))));
+  }
+  function blenderButton(run, again = false) {
+    const quality = again ? "alta" : "normal";
+    return h("div", { class: "col" }, h("button", { class: "btn", type: "button", id: "render-blender", disabled: !!renderJob(), onClick: async (e) => {
+      e.currentTarget.disabled = true;
+      try { await submitJob("blender_render", { character: cid, run: rid, quality }, t("run.blender_job", { name: run.name })); } catch (err) { toast(errText(err), "bad"); }
+      paintRender();
+    } }, icon("play", "sm"), t(again ? "run.blender_again" : "run.blender")),
+    h("p", { class: "hint" }, t("run.blender_hint")),
+    renderBox);                                              // el avance queda al lado del botón
+  }
+
+  function blender(run, sec) {
+    const extra = (sec.extra || []).map((x) => h("figure", { class: "view" }, shot(run, { ...sec, title: x.title }, x.image), h("figcaption", { class: "small muted" }, x.title)));
+    return h("div", { class: "col" }, shot(run, sec, sec.image), h("div", { class: "views" }, extra),
+      sec.turntable ? h("figure", { class: "view" }, shot(run, { ...sec, title: t("run.turntable") }, sec.turntable), h("figcaption", { class: "small muted" }, t("run.turntable"))) : null,
+      sec.notes?.length ? h("p", { class: "hint" }, sec.notes.join(" ")) : null,
+      h("div", { class: "row" }, procedure(sec, "steps"), download(run, sec.image, t("common.download")), sec.gif ? download(run, sec.gif, t("run.download_gif")) : null),
+      run.can_render ? blenderButton(run, true) : null);
   }
 
   function section(run, sec) {
     const kind = sec.key.replace(/^env_/, "");
     let body;
     if (kind === "model" && sec.model) body = model(run, sec);
+    else if (kind === "blender") body = blender(run, sec);
     else if (kind === "anim") {
       body = h("div", { class: "col" }, shot(run, sec, sec.image),
         h("div", { class: "row" }, procedure(sec, "steps"), sec.gif ? download(run, sec.gif, t("run.download_gif")) : download(run, sec.image, t("common.download"))));
@@ -98,11 +131,30 @@ export function mountRun(root, cid, rid) {
     if (run.understood?.length) holder.append(h("p", { class: "note" }, t("char.understood", { x: run.understood.join(" · ") })));
     const warnings = [...new Set(run.warnings || [])];
     if (warnings.length) holder.append(h("div", { class: "note warn" }, h("strong", null, t("run.warnings")), h("ul", null, warnings.map((w) => h("li", null, w)))));
+    holder.append(renderBox);
     for (const sec of run.sections) holder.append(section(run, sec));
+    paintRender();
   }
 
-  get(`/api/characters/${enc(cid)}/runs/${enc(rid)}`).then((run) => { if (alive) render(run); })
-    .catch((e) => { if (alive) { clear(holder).append(h("p", { class: "note bad" }, errText(e))); toast(errText(e), "bad"); } });
+  const load = () => get(`/api/characters/${enc(cid)}/runs/${enc(rid)}`).then((run) => {
+    if (!alive) return;
+    viewers.splice(0).forEach((v) => v.destroy());
+    render(run);
+  }).catch((e) => { if (alive) { clear(holder).append(h("p", { class: "note bad" }, errText(e))); toast(errText(e), "bad"); } });
 
-  return { unmount() { alive = false; viewers.forEach((v) => v.destroy()); } };
+  const mine = (j) => j.kind === "blender_render" && j.params?.run === rid;
+  const offs = [bus.on("jobs", (j) => { if (mine(j)) paintRender(); }),
+    bus.on("job-finished", async (j) => {
+      if (!mine(j) || !alive) return;
+      paintRender();
+      if (j.status === "failed") {
+        const full = await get(`/api/jobs/${enc(j.id)}`).catch(() => j);
+        toast(t("run.blender_failed", { why: full.error || "" }), "bad");
+      }
+      await load();
+      if (j.status === "done") holder.querySelector('[data-section="blender"]')?.scrollIntoView({ behavior: "smooth", block: "start" });
+    })];
+  load();
+
+  return { unmount() { alive = false; offs.forEach((off) => off()); viewers.forEach((v) => v.destroy()); } };
 }

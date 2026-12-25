@@ -17,10 +17,11 @@ Todo lo que la persona crea vive **fuera del código**, en `KERNEL_HOME` (por de
   kernel.sqlite        cola de trabajos (estado, avance, resultado, latido)
   datasets/<nombre>/   referencias numeradas por orden de llegada (dataset.sqlite + imágenes)
   capsules/<id>.json   estilos aprendidos («cápsulas»; el id sale del contenido)
+  characters/<id>/     «Mis personajes»: character.json, refs/ (imágenes numeradas), cache/ (análisis), runs/<id>/ (resultados y procedimiento)
   projects/<id>/       project.json + outputs/
   models/  runs/       modelos entrenados y corridas de entrenamiento
   cache/ logs/         se pueden borrar sin perder nada
-  backups/             copias previas a migraciones y lo «borrado» (nada se borra de verdad): capsulas-borradas/, proyectos-borrados/, imagenes-quitadas/<dataset>-<n°>-<sha8>.png
+  backups/             copias previas a migraciones y lo «borrado» (nada se borra de verdad): capsulas-borradas/, proyectos-borrados/, personajes-borrados/, imagenes-quitadas/<dataset>-<n°>-<sha8>.png
 ```
 
 **Antes de cambiar código que toque formatos de datos**, y siempre que actualices Kernel en una máquina con datos:
@@ -65,7 +66,10 @@ cd kernel
 |---|---|
 | `core/` | rutas de datos, migraciones (`schema.py`), JSON atómico, `UserError`, geometría y RNG deterministas |
 | `vision/` | paleta OKLab, segmentación clásica, luz, composición, líneas, textura, grilla de píxel-art, multivista |
-| `semantic/` | parser es/en (`parser.parse`) → `AssetSpec`; «imagen 3», «la segunda»; constructores de personajes/objetos/entornos |
+| `semantic/` | parser es/en (`parser.parse`) → `AssetSpec`; «imagen 3», «la segunda»; constructores de personajes/objetos/entornos. `orders.py`: pedidos sobre un personaje en palabras (tipo, materiales y estados por parte, acción, hora, clima, «render de Blender», errores de tipeo) |
+| `character/` | «Mis personajes» (ver 3.2): recorte, esqueleto, reconstrucción trazo por trazo, títere 2D, cuerpo y malla 3D, GLB, escenarios; `trainer.py` orquesta y `library.py` guarda |
+| `nn/` | ejecutor ONNX propio en NumPy (`onnxlite.py`) y las dos redes de visión (U²-Netp: protagonista; MoveNet: puntos del cuerpo; Apache-2.0). Solo **miden**. Pesos en `models/` (no van al repo: `tools/fetch_models.py`, huella fijada) |
+| `pro3d/` | render realista con Blender (solo PC, el Blender que esté instalado): `blender.py` lo lanza y compone; `blender_scene.bpy` corre dentro de Blender |
 | `dataset/` | `Store`: referencias numeradas por llegada, pHash anti-duplicados, procedencia/licencia, splits sin fuga |
 | `artistic/` | pinceles, pintor de trazos, línea, NPR, pixel-art (`pixelize` para escenas, `pixelize_image` para repintar una referencia), refinamiento, **cápsula de estilo** (`StyleCapsule`: fit/blend/to_text/from_text) |
 | `render/` | SDF + constructores paramétricos (humanoides, criaturas, props) para escenas sin referencia |
@@ -73,7 +77,7 @@ cd kernel
 | `evaluation/` | métricas (SSIM, PSNR, ΔE, bordes…) y el **benchmark B0** (10 comprobaciones) |
 | `game/` | `GameSpec`, juego Roblox «coleccionista» (plantilla Luau en `templates/`), exportador Rojo + `rojo.verify`. **Godot**: `godot_project.py` (entrada: `export_project` → 2D `platformer2d` o 3D/híbrido `explore3d`; `verify` = importar + pruebas unitarias + robot + calibración de color; `export`; `selftest_build` corre el ejecutable exportado), `godot3d.py` + `world3d.py` (isla, física y oráculo del 3D), `art.py` (sprites/tiles/fondos pintados con la cápsula), `levels.py` (2D), `synth.py` en `core/` (sonido procedural); plantillas GDScript en `templates/godot_game` (común + `p2d/`) y `templates/godot_game_3d` (`p3d/` + sombreadores) |
 | `research/` | investigación en línea **sin descargar** (cliente cortés: robots.txt, 1 s entre pedidos, UA genérico) |
-| `server/` | `workspace` (datos), `jobs` (cola SQLite + latido), `ops` (operaciones compartidas), `platforms` (cuestionario), `app` (HTTP+SSE), `importer` (traer estilos de una carpeta o de una rama de git) |
+| `server/` | `workspace` (datos), `jobs` (cola SQLite + latido), `ops` (operaciones compartidas), `characters` (API de personajes), `platforms` (cuestionario), `app` (HTTP+SSE), `importer` (traer estilos de una carpeta o de una rama de git), `updates` (Buscar actualización: compara con `kernel-latest.json`) |
 | `cli.py` · `mcp/server.py` · `service.py` | línea de comandos · MCP por stdio · arranque automático (systemd/launchd/Tareas/Termux:Boot) |
 
 **Una sola implementación de cada operación** (`server/ops.py`): la interfaz web, la CLI y el MCP llaman a lo mismo. Si agregás una operación, agregala ahí y exponela en las tres.
@@ -96,6 +100,14 @@ cd kernel
 - Pruebas: rápidas en `tests/test_godot_game.py` y `tests/test_godot_3d.py`; con el motor real (`-m slow`): importar/robot/probe/controles negativos, exportar y correr el ejecutable (con control negativo: paquete sin un nivel → falla),
   el trabajo completo por la API (`tests/test_server.py -k godot`) y el recorrido de la interfaz (`tests/test_ui.py -m slow`).
 
+### 3.2 Mis personajes: entrenar, poses, 3D y escenarios
+
+- **Recorrido** (`character/trainer.py`): analiza cada imagen (recorte `cutout.py`, esqueleto `rig.py`; todo corregible a mano) → **reconstruye desde cero** la principal con pinceladas anotadas (`reconstruct.py`, % de parecido medido) → arma el cuerpo (títere 2D `puppet.py`, o malla 3D `body3d.py`/`mesh3d.py` + GLB) →
+  otra pose y expresión → animación; escenarios en `environment.py` (capas, cámara, hora y clima, meter un personaje). Cada sección guarda sus pasos (y sus trazos) para «Procedimiento».
+- **Límites que hay que decir:** repinta mirando la imagen (no la dibuja de memoria); las poses mueven partes de la imagen y lo tapado se estima (anda mejor con cuerpo entero y fondo limpio); el 3D sale de la silueta (con solo el frente, los costados quedan estimados); no entiende páginas web ni usa IA externa.
+- **Blender (PC):** trabajo `blender_render` (`server/characters.py::run_blender`), botón en el resultado 3D, o «render» en el pedido. Calidades `rapida`/`normal`/`alta`; en 4 núcleos de CPU «normal» ≈ 3–4 min.
+- **Pruebas:** `tests/test_characters.py`, `test_orders.py`, `test_pro3d.py` (con un «Blender» de mentira; el render de verdad es `-m slow`), recorrido de interfaz en `tests/ui/ui_check.mjs`. **Mirar las imágenes**: varios fallos (torso agujereado en fondos complejos, sombras dobles) solo se vieron mirando.
+
 ## 4. Cómo me conecto a Kernel (Claude)
 
 ```bash
@@ -104,7 +116,8 @@ claude mcp add kernel -- /opt/kernel-engine/venv/bin/python -m kernel_ai.mcp.ser
 
 Herramientas `kernel_*`: `status`, `doctor`, `add_reference`, `list_references`, `fit_style`, `list_styles`, `get_style`, `export_style`, `import_style` (texto pegado, archivo, **carpeta** o **rama de git**), `blend_styles`,
 `parse_request`, `paint`, `repaint`, `decompose`, `create_project`, `list_projects`, `get_project`, `platform_plan`, `generate_roblox_game`, `generate_godot_game`, `produce`,
-`research_roblox`, `research_images`, `job`, `list_jobs`, `cancel_job`, `backup`, `migrate`, `benchmark_b0`.
+`research_roblox`, `research_images`, `characters`, `character`, `character_create`, `character_add_image`, `character_train`, `character_render` (Blender), `parse_order`,
+`job`, `list_jobs`, `cancel_job`, `backup`, `migrate`, `benchmark_b0`.
 Lo lento corre en la cola de trabajos (compartida con la aplicación, que puede estar abierta a la vez: los trabajos «laten» y un proceso no da por muerto el trabajo del otro).
 `kernel_paint`/`kernel_repaint` devuelven la imagen para **mirarla** — mirala siempre antes de decir que quedó bien.
 stdout del MCP es solo protocolo; todo lo demás va a stderr.

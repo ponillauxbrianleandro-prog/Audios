@@ -57,7 +57,7 @@ jobs:
       - name: traer las redes de visión (con huella verificada)
         run: bash packaging/fetch_models.sh python
       # La suite diaria: sin Godot, Blender ni GPU (lo que necesita el motor se omite y lo dice). Las pruebas lentas con el motor real corren en la máquina de desarrollo.
-      - run: python -m pytest -q -m "not slow" -ra -p no:cacheprovider --durations=10 --junitxml=pruebas.xml
+      - run: python -m pytest -q -m "not slow" -ra -p no:cacheprovider --durations=10 -o junit_logging=all --junitxml=pruebas.xml
       - if: failure()
         run: python packaging/junit_annotate.py pruebas.xml
 
@@ -79,7 +79,7 @@ jobs:
       - run: python -m pip install -e ".[server,test]"
       - name: traer las redes de visión (con huella verificada)
         run: bash packaging/fetch_models.sh python
-      - run: python -m pytest -q -m "not slow" -ra -p no:cacheprovider --durations=10 --junitxml=pruebas-windows.xml
+      - run: python -m pytest -q -m "not slow" -ra -p no:cacheprovider --durations=10 -o junit_logging=all --junitxml=pruebas-windows.xml
       - if: failure()
         run: python packaging/junit_annotate.py pruebas-windows.xml
       - uses: actions/upload-artifact@v4
@@ -108,7 +108,7 @@ jobs:
       - run: python -c "import sys, numpy, scipy, PIL; print(sys.version.split()[0], numpy.__version__, scipy.__version__, PIL.__version__)"
       - name: traer las redes de visión (con huella verificada)
         run: bash packaging/fetch_models.sh python
-      - run: python -m pytest -m "not slow" -ra -p no:cacheprovider --durations=10 --junitxml=pruebas-compat-apk.xml
+      - run: python -m pytest -m "not slow" -ra -p no:cacheprovider --durations=10 -o junit_logging=all --junitxml=pruebas-compat-apk.xml
       - if: failure()
         run: python packaging/junit_annotate.py pruebas-compat-apk.xml
       - uses: actions/upload-artifact@v4

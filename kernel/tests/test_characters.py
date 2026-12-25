@@ -122,6 +122,43 @@ def test_las_correcciones_a_mano_mandan(kernel_home):
         lib.set_overrides(cid, 1, joints={"cola": [0.5, 0.5]})
 
 
+def test_en_fondos_con_detalle_un_hueco_con_los_colores_del_personaje_se_rellena_y_uno_con_los_del_fondo_no():
+    from kernel_ai.character import cutout
+
+    rgb = np.zeros((200, 200, 3), np.float32) + (0.30, 0.55, 0.20)          # pasto
+    rgb += np.random.default_rng(1).normal(0, 0.02, rgb.shape).astype(np.float32)
+    body = np.zeros((200, 200), bool)
+    body[40:180, 60:140] = True
+    rgb[body] = (0.82, 0.85, 0.90)                                          # armadura clara
+    missed, window = np.zeros_like(body), np.zeros_like(body)
+    missed[60:90, 80:120] = True                                            # un pedazo de armadura que la red no vio
+    window[120:150, 80:120] = True                                          # acá sí se ve el pasto de atrás (entre brazo y torso)
+    rgb[window] = (0.30, 0.55, 0.20)
+    out = cutout._fill_small_holes(body & ~missed & ~window, np.clip(rgb, 0, 1).astype(np.float32), None)
+    assert out[missed].all()
+    assert not out[window].any()
+
+
+def test_borrar_un_personaje_no_pierde_nada_aunque_no_se_pueda_mover_la_carpeta(kernel_home, monkeypatch):
+    from kernel_ai.character import library as library_mod
+    from kernel_ai.core import paths
+
+    lib = Library()
+    cid = nuevo(lib)
+    lib.add_image(cid, hero("idle"))
+
+    def ocupado(src, dst):
+        raise PermissionError("el archivo está en uso")
+
+    monkeypatch.setattr(library_mod.os, "rename", ocupado)            # lo que hace Windows con un archivo abierto
+    monkeypatch.setattr(library_mod.time, "sleep", lambda s: None)
+    assert lib.delete(cid) is True
+    assert not lib.headers() and not lib.dir(cid).exists()
+    copia = next((paths.sub("backups") / "personajes-borrados").glob(f"{cid}-*"))
+    assert (copia / "character.json").exists() and list((copia / "refs" / "images").iterdir())
+    lib.close()
+
+
 # ───────────────────────────────────────────────────────────── entrenar
 def test_entrenar_rehace_la_imagen_arma_otra_pose_y_una_animacion(kernel_home):
     lib = Library()
@@ -148,6 +185,12 @@ def test_entrenar_rehace_la_imagen_arma_otra_pose_y_una_animacion(kernel_home):
     meta = lib.get(cid)
     assert meta["learned"]["refs"] == [1] and meta["runs"][-1]["pct"] == recon["metrics"]["pct"]
     assert lib.header(meta)["last_run"]["id"] == run["id"]
+    # agregar otra foto y reentrenar: aprende de la nueva (la otra pose) sin perder la anterior
+    lib.add_image(cid, hero("wave"))
+    again = trainer.train(lib, cid, {"quality": "rapida", "budget": 5})
+    assert again["refs"] == [1, 2] and again["new_refs"] == [2] and again["learned_poses"] == 1
+    meta = lib.get(cid)
+    assert meta["learned"]["refs"] == [1, 2] and [r["id"] for r in meta["runs"]] == [run["id"], again["id"]]
 
 
 def test_un_escenario_se_rehace_en_3d_y_exporta_el_glb(kernel_home):
@@ -187,7 +230,7 @@ def api(srv):
     return Client(srv.port)
 
 
-def test_api_crear_subir_corregir_entrenar_y_ver(api, kernel_home):
+def test_api_crear_subir_corregir_entrenar_y_ver(api, kernel_home, caplog):
     st, _, c = api.post("/api/characters", {"name": "Maniquí"})
     assert st == 201 and c["n_refs"] == 0 and c["id"].startswith("c_")
     cid = c["id"]
@@ -234,7 +277,9 @@ def test_api_crear_subir_corregir_entrenar_y_ver(api, kernel_home):
     st, _, r = api.req("DELETE", f"/api/characters/{cid}/images/1")
     assert st == 200 and r["removed"]
     st, _, r = api.req("DELETE", f"/api/characters/{cid}")
-    assert st == 200 and r["removed"]
+    assert st == 200 and r["removed"], r
+    avisos = [x.getMessage() for x in caplog.records if "plan B" in x.getMessage()]
+    assert not avisos, avisos                                          # la carpeta se movió entera (en Windows: nada quedó abierto)
     st, _, lst = api.get("/api/characters")
     assert st == 200 and lst["characters"] == []
 

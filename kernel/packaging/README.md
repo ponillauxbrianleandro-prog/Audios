@@ -4,6 +4,7 @@ Kernel es un programa de Python (NumPy, SciPy, Pillow + servidor Starlette/Uvico
 
 **Dónde bajarlo:** el pre-release fijo [`kernel-latest`](https://github.com/ponillauxbrianleandro-prog/Audios/releases/tag/kernel-latest) (el repositorio es público: no hace falta cuenta). Lo arma y lo prueba solo GitHub Actions (`.github/workflows/kernel.yml`) en cada
 subida a la rama de trabajo y a `main`, **se reemplaza en cada compilación** y sus notas traen la tabla de ESA compilación (qué pasó y qué no). Un sistema que no pasa sus pruebas **no se adjunta**. Cada archivo tiene su huella en `SHA256SUMS.txt`.
+También publica `kernel-latest.json` (versión, commit, fecha y el APK con su huella): es lo que lee el botón **Buscar actualización** de la app (en PC, Kernel avisa y muestra el enlace; no se reemplaza solo).
 Para entregarla desde una sesión: `python packaging/ship.py --dispatch` (dispara el flujo, espera, baja lo publicado, **verifica cada SHA-256** y las capturas de la interfaz, y deja todo listo en una carpeta).
 
 Resultados de la corrida de referencia (commit `9ddcaff`, [corrida 51189966945](https://github.com/ponillauxbrianleandro-prog/Audios/actions/runs/51189966945), todo en verde):
@@ -21,7 +22,7 @@ Resultados de la corrida de referencia (commit `9ddcaff`, [corrida 51189966945](
 
 * **Lleva:** Python, NumPy, SciPy, Pillow, Starlette y Uvicorn, la interfaz web (`ui/`), las plantillas de juegos (Roblox y Godot) y todos los datos que el código necesita.
 * **No lleva (a propósito):** PyTorch, OpenCV, scikit-image y trimesh. Con el ejecutable se aprende un estilo con el ajuste clásico, se pinta, se investiga y se arman juegos; **entrenar la red StyleNet necesita PyTorch** (`pip install "kernel-ai[ml]"` en una instalación de Python normal). `kernel doctor` lo dice: en el paquete `entrenar_redes` sale `false`.
-* **No lleva Godot, Blender ni Rojo.** Kernel los usa si los encuentra (`KERNEL_GODOT`, `GODOT_BIN`, el `PATH` o `/opt/kernel-engine`). Sin Godot, Kernel igual arma y exporta el proyecto de Godot (un zip) pero **no lo puede verificar ni exportar a ejecutables**, y lo dice en el resultado.
+* **No lleva Godot, Blender ni Rojo.** Kernel los usa si los encuentra (`KERNEL_GODOT`, `GODOT_BIN`, el `PATH` o `/opt/kernel-engine`; Blender para el render realista: `KERNEL_BLENDER`, `PATH`, macOS y Windows en su ubicación habitual). Sin Godot, Kernel igual arma y exporta el proyecto de Godot (un zip) pero **no lo puede verificar ni exportar a ejecutables**, y lo dice en el resultado.
 * **Los datos de la persona** viven en `~/.kernel/` (o `KERNEL_HOME`), nunca dentro del paquete: reemplazar el ejecutable o actualizar la rueda no los toca (ver `CLAUDE_DEV.md`).
 
 ## Cómo se arma y se prueba

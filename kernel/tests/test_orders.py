@@ -34,6 +34,12 @@ def test_errores_de_tipeo_negaciones_y_lo_que_no_entiende():
     assert o["unparsed"] == ["zarandajas"]                                            # control: no se inventa nada con lo desconocido
 
 
+@pytest.mark.parametrize("texto,pide", [("en 3D realista, con render de Blender", True), ("renderizalo en blender", True),
+                                        ("en 3D sin blender", False), ("en 3D sin render", False), ("en 3D", False)])
+def test_el_render_con_blender_se_pide_con_palabras(texto, pide):
+    assert orders.parse(texto)["blender"] is pide
+
+
 def test_un_pedido_vacio_no_pide_nada():
     o = orders.parse("   ")
     assert not o["type"] and not o["materials"] and not o["states"] and not o["understood"]

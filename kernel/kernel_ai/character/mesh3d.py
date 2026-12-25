@@ -149,15 +149,22 @@ def _back_texture(part_name: str, rgba: np.ndarray, skin, back_part=None) -> np.
     return np.dstack([rgb, a]).astype(np.float32)
 
 
-def prepare_texture(tex: np.ndarray, grow: int = 2) -> np.ndarray:
-    """Textura lista para envolver: el color y la opacidad se estiran unos píxeles hacia afuera, así de costado no quedan agujeros
-    ni halos en la unión entre adelante y atrás."""
+def prepare_texture(tex: np.ndarray, grow: int = 2, rim: int = 3) -> np.ndarray:
+    """Textura lista para envolver: se limpia el borde que quedó mezclado con un fondo claro (de costado se veía como una franja gris) y el color y la
+    opacidad se estiran unos píxeles hacia afuera, así no quedan agujeros ni halos en la unión entre adelante y atrás."""
     a = tex[..., 3]
     solid = a > 0.5
     if not solid.any():
         return tex.astype(np.float32)
+    own = tex[..., :3].copy()
+    core = ndi.binary_erosion(solid, iterations=rim)
+    if core.sum() >= 0.3 * solid.sum():                        # en partes muy finas no queda interior del que tomar el color
+        _d, (iy, ix) = ndi.distance_transform_edt(~core, return_indices=True)
+        inner = own[iy, ix]
+        halo = solid & ~core & (color.rgb_to_oklab(own)[..., 0] - color.rgb_to_oklab(inner)[..., 0] > 0.08)     # solo lo más claro: una línea oscura se queda
+        own[halo] = inner[halo]
     _d, idx = ndi.distance_transform_edt(~solid, return_indices=True)
-    rgb = np.where(solid[..., None], tex[..., :3], tex[..., :3][idx[0], idx[1]])
+    rgb = np.where(solid[..., None], own, own[idx[0], idx[1]])
     alpha = np.maximum(a, ndi.binary_dilation(solid, iterations=grow).astype(np.float32))
     return np.dstack([rgb, alpha]).astype(np.float32)
 

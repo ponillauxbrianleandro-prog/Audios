@@ -742,4 +742,10 @@ export default {
   "upd.yours": "You have Kernel {v}",
   "upd.from_source": "This Kernel runs from source: to get the latest use “kernel update --pull”.",
   "upd.open_page": "Open the download page",
+  "run.blender": "Realistic render with Blender",
+  "run.blender_again": "Render again in high quality",
+  "run.blender_hint": "Uses the Blender installed on this computer: studio lights, a shadow, several views and a camera orbit. It can take several minutes.",
+  "run.blender_job": "Blender render: {name}",
+  "run.blender_failed": "The Blender render failed: {why}",
+  "run.turntable": "Camera orbit",
 };

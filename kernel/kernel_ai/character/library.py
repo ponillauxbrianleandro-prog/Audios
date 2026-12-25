@@ -8,9 +8,12 @@
 Nada se borra para siempre: lo que se borra se copia antes a backups/."""
 from __future__ import annotations
 
+import gc
 import io
 import json
+import logging
 import math
+import os
 import re
 import secrets
 import shutil
@@ -106,6 +109,24 @@ def _score(cut, mask, joints, view) -> float:
     views = {"front": 1.0, "side": 0.6, "back": 0.4}[view]
     clean = 0.5 + 0.5 * float(cut.get("confidence", 0.5))
     return round(float(full * (0.5 + 0.5 * size) * views * clean), 4)
+
+
+def _move_folder(src: Path, dst: Path, waits=(0.0, 0.1, 0.3, 0.7, 1.5)):
+    """Mueve la carpeta de un personaje. En Windows no se puede mientras alguien tenga abierto uno de sus archivos (antivirus, indexador, el explorador):
+    se reintenta y, si sigue, primero se copia entera y después se borra lo que se deje."""
+    error: OSError | None = None
+    for wait in waits:
+        time.sleep(wait)
+        try:
+            os.rename(src, dst)
+            return
+        except OSError as e:
+            error = e
+            gc.collect()                                       # suelta lo que solo esperaba a que pase el recolector
+    logging.getLogger("kernel").warning("plan B al borrar: no se pudo mover %s (%s); se copia a las copias de seguridad", src.name, error)
+    shutil.copytree(src, dst)                                  # la copia entera ANTES de borrar nada
+    (src / "character.json").unlink(missing_ok=True)           # sin su ficha ya no aparece en la lista
+    shutil.rmtree(src, ignore_errors=True)
 
 
 class Library:
@@ -213,15 +234,17 @@ class Library:
                 "cover": cover, "last_run": last, "trained_refs": len(meta.get("learned", {}).get("refs", []))}
 
     def delete(self, cid: str) -> bool:
+        """Saca el personaje de la lista y deja la carpeta entera en las copias de seguridad."""
         d = self.dir(cid)
-        if not d.exists():
-            return False
-        store = self._stores.pop(cid, None)
-        if store:
-            store.close()
-        dst = paths.sub("backups") / "personajes-borrados"
-        dst.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(d), str(dst / f"{cid}-{time.strftime('%Y%m%d-%H%M%S')}"))
+        with self._lock:
+            if not d.exists():
+                return False
+            store = self._stores.pop(cid, None)
+            if store:
+                store.close()
+            dst = paths.sub("backups") / "personajes-borrados"
+            dst.mkdir(parents=True, exist_ok=True)
+            _move_folder(d, dst / f"{cid}-{time.strftime('%Y%m%d-%H%M%S')}")
         return True
 
     # ---------------------------------------------------------------- imágenes

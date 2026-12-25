@@ -24,6 +24,10 @@ def annotations(path: str, limit: int = 10) -> list[str]:
                 continue
             name = f"{case.get('classname', '')}::{case.get('name', '')}"
             detail = f"{node.get('message', '')}\n{(node.text or '')[-1500:]}"
+            for stream in ("system-out", "system-err"):          # lo que se escribió y lo que se anotó en el log (con -o junit_logging=all)
+                extra = (case.findtext(stream) or "").strip()
+                if extra:
+                    detail += f"\n--- {stream} ---\n{extra[-900:]}"
             out.append(f"::error title={esc(name, True)}::{esc(detail.strip())}")
     return out[:limit]
 

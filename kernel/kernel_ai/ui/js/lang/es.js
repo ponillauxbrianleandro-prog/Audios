@@ -742,4 +742,10 @@ export default {
   "upd.yours": "Tenés Kernel {v}",
   "upd.from_source": "Este Kernel corre desde el código: para traer lo nuevo usá «kernel update --pull».",
   "upd.open_page": "Abrir la página de descargas",
+  "run.blender": "Render realista con Blender",
+  "run.blender_again": "Renderizar otra vez en alta calidad",
+  "run.blender_hint": "Usa el Blender de esta computadora: luces de estudio, sombra, varias vistas y una vuelta de cámara. Puede tardar varios minutos.",
+  "run.blender_job": "Render con Blender: {name}",
+  "run.blender_failed": "El render con Blender falló: {why}",
+  "run.turntable": "Vuelta de cámara",
 };

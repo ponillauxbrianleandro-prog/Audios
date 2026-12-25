@@ -26,7 +26,7 @@ No es una versión recortada para el teléfono: pinta con los pinceles propios, 
 * **Servidor**: `kernel/kernel_ai/android.py` (entrada de Python) + `server/app.py` con `require_token=True`. Escucha **solo** en `127.0.0.1` y exige la clave en cada pedido (en un teléfono otras apps también llegan a 127.0.0.1). La clave vive en la carpeta privada de la app; la interfaz la recibe una vez en la dirección (`/?token=…`) y el servidor la cambia por una cookie y la saca de la barra.
 * **Datos**: `filesDir/kernel` (carpeta privada de la app). Sin permisos de almacenamiento: lo que sale (descargas, respaldos, registro) va a **Descargas** por MediaStore; lo que entra se elige con el selector del sistema.
 * **Puerto**: aleatorio la primera vez y se conserva (así la interfaz no pierde lo que recuerda el navegador: tema, conjunto activo…).
-* **Sin Internet salvo lo que pidas**: la app declara `INTERNET` solo para las referencias por enlace y la investigación en línea; no hay telemetría. El tráfico sin cifrar (`http`) está permitido **únicamente** hacia `127.0.0.1`/`localhost` (`network_security_config.xml`).
+* **Sin Internet salvo lo que pidas**: la app declara `INTERNET` solo para las referencias por enlace, la investigación en línea y «Buscar actualización» (Ajustes); no hay telemetría. El tráfico sin cifrar (`http`) está permitido **únicamente** hacia `127.0.0.1`/`localhost` (`network_security_config.xml`).
 * **Segundo plano**: mientras hay un trabajo en curso el servicio toma un *wake lock* parcial; la notificación permanente («Kernel está activo») tiene el botón «Cerrar Kernel». En Xiaomi/Redmi hay que dejar la app en **Sin restricciones** de batería (Ajustes → Apps → Kernel → Ahorro de batería) para que el sistema no la cierre con la pantalla apagada.
 
 ## Armar el APK
@@ -48,6 +48,12 @@ Android solo deja actualizar una app si la nueva está firmada con **la misma ll
 
 La versión (`versionName`) es la de `kernel_ai/__init__.py` + el commit; el `versionCode` crece con cada compilación.
 
+### Actualizar desde la app
+
+En **Ajustes → Buscar actualización** (`Updater.java`): lee `kernel-latest.json` del pre-release público `kernel-latest` (lo escribe `packaging/release_notes.py` en cada publicación: versión, commit, fecha y el APK con su tamaño, `versionCode` y
+SHA-256), y si hay una compilación más nueva baja el APK a la caché privada, **comprueba tamaño y SHA-256** y lo entrega al instalador de Android (`PackageInstaller`). Android siempre pide confirmar; la primera vez, además, hay que permitir
+«Instalar apps desconocidas» para Kernel (`REQUEST_INSTALL_PACKAGES`; la app abre esa pantalla). Los datos quedan. El APK que hay que instalar **a mano** es el primero que trae este botón.
+
 ## Qué se probó y qué no
 
 Probado en CI (si el flujo está en verde para este commit; ver el pre-release `kernel-latest`):
@@ -58,10 +64,13 @@ Probado en CI (si el flujo está en verde para este commit; ver el pre-release `
 | El APK está firmado (esquema v3, que es lo que arma el plugin de Android con minSdk 29 y `apksigner verify` confirma), trae las dos ABI, NumPy/SciPy/Pillow, la interfaz y los avisos de licencias | `android.yml`, trabajo `build` |
 | La app arranca en un emulador x86_64 (Android 14), Python levanta el servidor, el WebView muestra la interfaz, la clave es obligatoria, el servidor no escucha fuera de 127.0.0.1 | `KernelAppTest` (instrumentada) |
 | Compartir una imagen desde otra app, descargar a Descargas, respaldar y restaurar, cerrar y volver a abrir | `KernelAppTest` |
+| Elegir **varias** imágenes de la galería (la respuesta del selector con `ClipData`), imágenes HEIC, errores de lectura, subir a un personaje | `KernelAppTest` (`t06d`–`t06g`) |
+| «Buscar actualización»: baja el APK de un servidor local, rechaza un SHA-256 distinto (control negativo), Android pide confirmar; sin permiso se abre la pantalla donde darlo | `KernelAppTest` (`t10`, `t11`) |
 | La API y la interfaz completas (6 estilos, repintar, juegos) contra el servidor **real** del emulador, por `adb forward` | `packaging/smoke_api.py` + `tests/ui/ui_smoke.mjs --url` |
 
 **No** probado (y lo que eso significa):
 
+* El último toque de la actualización (confirmar en la pantalla del sistema) no lo da la prueba, y nada se probó contra la descarga real de GitHub desde un teléfono.
 * Un **teléfono real**. El emulador es x86_64 con Android 14: las bibliotecas nativas **arm64** de NumPy/SciPy van en el APK pero en CI no se ejecutan. HyperOS/MIUI (batería, WebView del fabricante) tampoco.
 * **Páginas de memoria de 16 KB** (algunos teléfonos con Android 15+): Chaquopy las soporta, pero muchas ruedas viejas no. Si pasa, la pantalla de error lo dice con el tamaño de página (en Termux: `getconf PAGESIZE`).
 * Tiempos de arranque y de trabajo **en el teléfono**: solo hay mediciones del emulador (abajo). Un Redmi de última generación debería ir parecido o mejor, pero no está medido.
@@ -84,6 +93,8 @@ Las capturas y los números completos de la segunda corrida están en `demo/kern
 
 ## Lo que mostró la prueba en el emulador (y ya está corregido)
 
+* **Elegir imágenes de la galería no subía nada** (0.1.0): el selector múltiple de Android devuelve las imágenes en `ClipData` y `FileChooserParams.parseResult` solo mira `getData()`; además el `WebView` no tenía `EXTRA_ALLOW_MULTIPLE`.
+  Se reprodujo en el emulador antes de arreglarlo (`t06c` fallaba sin el arreglo y pasa con él); ahora la app sube los archivos ella misma (`ImageUploader`) y muestra el avance.
 * **El puerto cambiaba en cada cierre.** `kernel_ai.android` guarda el puerto para que la interfaz no «cambie de sitio» (el navegador asocia lo que recuerda —tema, idioma, conjunto activo— al puerto), pero comprobaba si seguía libre con un
   `bind()` común: tras cerrar el servidor, las conexiones que la interfaz mantenía abiertas quedan en `TIME_WAIT` y el puerto parecía ocupado. Ahora se comprueba con `SO_REUSEADDR`, como hace uvicorn
   (`tests/test_android_entry.py`, con su control negativo: el mismo `bind()` común falla en ese estado).

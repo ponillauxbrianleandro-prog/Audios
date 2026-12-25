@@ -123,9 +123,9 @@ def _lookup(word: str):
 
 
 def parse(text: str) -> dict:
-    """-> {type, pose, action, expression, materials, states, quality, kind, time, weather, view, understood, unparsed, raw}."""
+    """-> {type, pose, action, expression, materials, states, quality, kind, time, weather, view, blender, understood, unparsed, raw}."""
     out = {"type": None, "pose": None, "action": None, "expression": None, "materials": {}, "states": [], "quality": None, "kind": None,
-           "time": None, "weather": None, "view": None, "understood": [], "unparsed": [], "raw": (text or "").strip()[:500]}
+           "time": None, "weather": None, "view": None, "blender": False, "understood": [], "unparsed": [], "raw": (text or "").strip()[:500]}
     if not out["raw"]:
         return out
     t = _norm(out["raw"])
@@ -196,6 +196,9 @@ def parse(text: str) -> dict:
         out["type"] = "2d"
     if out["type"]:
         understood.insert(0, {"2d": "en 2D", "3d": "en 3D", "3d2d": "en 3D con tu arte 2D encima"}[out["type"]])
+    if any(c == "type" and w in ("blender", "render") and not neg for c, _v, w, neg, _i, _r in seen):
+        out["blender"] = True
+        understood.append("con render de Blender (en la computadora)")
     _materials(seen, out)
     if out["kind"]:
         understood.append({"environment": "es un escenario", "character": "es un personaje", "both": "personaje y escenario"}[out["kind"]])

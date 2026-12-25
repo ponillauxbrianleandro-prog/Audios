@@ -35,7 +35,8 @@ kernel_paint (pinta lo que describas), kernel_generate_roblox_game (proyecto Roj
 Los datos de la persona viven en ~/.kernel (o KERNEL_HOME) y no se borran al actualizar; antes de cambiar código de Kernel usá kernel_backup, y después kernel_migrate.
 No se pueden borrar referencias, estilos ni proyectos desde acá: eso lo decide la persona en la aplicación.
 Personajes y escenarios («Mis personajes»): kernel_character_create → kernel_character_add_image (varias, de distintas poses) → kernel_character_train
-(acepta pedidos en palabras: «en 3D, brazo de metal, mojado, corriendo») → rehace la imagen desde cero con su procedimiento, otra pose y una animación."""
+(acepta pedidos en palabras: «en 3D, brazo de metal, mojado, corriendo») → rehace la imagen desde cero con su procedimiento, otra pose y una animación.
+Si la computadora tiene Blender: kernel_character_render hace el render realista del modelo 3D (o pedilo con «render» en el texto del entrenamiento)."""
 
 
 # ======================================================================================= esquemas
@@ -451,9 +452,25 @@ def t_character_train(c: Ctx, a):
     if res.get("run"):
         lib = characters.library(c.ws)
         folder = lib.run_dir(res["character"], res["run"])
-        out["files"] = {n: str(folder / n) for n in ("original.png", "recon.png", "pose.png", "anim.webp", "anim.gif", "env_recon.png", "env_pose.png")
+        out["files"] = {n: str(folder / n) for n in ("original.png", "recon.png", "pose.png", "anim.webp", "anim.gif", "env_recon.png", "env_pose.png", "model.glb", "blender/frente.png")
                         if (folder / n).is_file()}
         blocks = [_text(out)] + [b for b in (_png_block(folder / n) for n in ("recon.png", "pose.png")) if b]
+    return blocks
+
+
+@tool("kernel_character_render", "Render realista con Blender de un entrenamiento que tiene modelo 3D (solo si esta computadora tiene Blender): luces de estudio, "
+      "varias vistas, una vuelta de cámara y los pasos.", obj({"character": CID, "run": S("string", "Id del entrenamiento (r_…)."),
+      "quality": S("string", "rapida, normal (por defecto) o alta.", enum=["rapida", "normal", "alta"]), "wait_seconds": WAIT}, ["character", "run"]))
+def t_character_render(c: Ctx, a):
+    from ..server import characters
+    params = {k: v for k, v in a.items() if k != "wait_seconds"}
+    blocks = _run_job(c, "blender_render", params, a.get("wait_seconds"), f"Render con Blender {a['run']}", file_keys=())
+    out = json.loads(blocks[0]["text"])
+    res = out.get("result") or {}
+    if res.get("run"):
+        folder = characters.library(c.ws).run_dir(res["character"], res["run"]) / "blender"
+        out["files"] = {n: str(folder / n) for n in ("frente.png", "tres_cuartos.png", "pose.png", "espalda.png", "vuelta.webp", "vuelta.gif") if (folder / n).is_file()}
+        blocks = [_text(out)] + [b for b in (_png_block(folder / "frente.png"),) if b]
     return blocks
 
 
