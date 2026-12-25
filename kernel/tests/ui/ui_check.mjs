@@ -828,6 +828,24 @@ await step("mis personajes: crear, subir dos imágenes y quedan guardadas al rec
   ok((await page.locator("main").innerText()).includes("2 imágenes"), "falta la cuenta de imágenes");
 });
 
+await step("mis personajes: la ficha aparece ya armada (nada se corre debajo del dedo)", async () => {
+  // con la respuesta demorada: un botón dibujado antes que los datos se corre cuando llegan, y el toque cae en otro lado
+  const ficha = /\/api\/characters\/c_[0-9a-z]+$/;
+  await page.route(ficha, async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+  try {
+    await page.reload();
+    const add = page.locator("#add-images");
+    await add.waitFor({ state: "visible", timeout: 15000 });
+    const antes = await add.boundingBox();
+    await page.waitForTimeout(2500);
+    const despues = await add.boundingBox();
+    ok(Math.abs(antes.x - despues.x) < 2 && Math.abs(antes.y - despues.y) < 2, `el botón de agregar se corrió de ${antes.x},${antes.y} a ${despues.x},${despues.y}`);
+    ok((await charThumbs()) === 2, "con los datos puestos, las 2 imágenes tienen que estar");
+  } finally {
+    await page.unroute(ficha);
+  }
+});
+
 await step("mis personajes: una repetida no suma y un archivo que no es imagen se ignora", async () => {
   await page.setInputFiles("#char-files", [img("heroe_1.png")]);
   await toast(/1 ya estaba/).waitFor({ timeout: 15000 });

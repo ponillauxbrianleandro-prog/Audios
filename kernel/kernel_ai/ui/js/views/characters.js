@@ -227,8 +227,6 @@ function mountDetail(root, cid) {
     }
   }
 
-  stack.append(imagesCard, trainCard, runsCard);
-
   async function options() {
     if (!detail) return;
     const name = h("input", { type: "text", maxlength: 60, value: detail.name });
@@ -300,6 +298,8 @@ function mountDetail(root, cid) {
     if (!alive) return;
     detail = d;
     render();
+    // recién con los datos: dibujada antes, la pantalla «saltaba» al llegar y un toque sobre «Agregar imágenes» caía en otro lado
+    if (!imagesCard.isConnected) stack.append(imagesCard, trainCard, runsCard);
     if (d.kind === "environment") await loadIntoOptions();
   }
 

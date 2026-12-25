@@ -200,11 +200,26 @@ final class TestSupport {
     }
 
     // ───────────────────────── tocar la pantalla y contestar el selector de imágenes
-    /** Un toque de verdad (con gesto de la persona) en el centro del elemento que devuelve la expresión de JavaScript. */
+    /** Un toque de verdad (con gesto de la persona) en el centro del elemento que devuelve la expresión de JavaScript.
+     *  Antes se espera a que esté quieto y sea lo que está en ese punto: si no, el toque caería en otro lado y la falla no diría por qué. */
     static void tap(MainActivity a, String element) throws Exception {
         js(a, "(function(){var e=" + element + ";e.scrollIntoView({block:'center'});return 0})()");
-        Thread.sleep(600);
-        JSONArray r = new JSONArray(js(a, "(function(){var b=(" + element + ").getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2,window.devicePixelRatio]})()"));
+        String donde = "(function(){var e=" + element + ",b=e.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,h=document.elementFromPoint(x,y);"
+                + "return [x,y,window.devicePixelRatio,h&&(h===e||e.contains(h))?'':String(h&&(h.tagName+'#'+h.id+'.'+h.className))]})()";
+        JSONArray r;
+        String antes = "";
+        long fin = SystemClock.uptimeMillis() + 10_000;
+        while (true) {
+            Thread.sleep(500);
+            r = new JSONArray(js(a, donde));
+            if (r.toString().equals(antes) && r.getString(3).isEmpty()) {
+                break;
+            }
+            if (SystemClock.uptimeMillis() > fin) {
+                throw new AssertionError("no se puede tocar " + element + ": no se queda quieto o lo tapa " + r.getString(3));
+            }
+            antes = r.toString();
+        }
         final int[] loc = new int[2];
         Instrumentation inst = InstrumentationRegistry.getInstrumentation();
         inst.runOnMainSync(() -> a.webView().getLocationOnScreen(loc));
