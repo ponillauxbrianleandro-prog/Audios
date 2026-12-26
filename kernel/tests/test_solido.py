@@ -248,3 +248,18 @@ def test_perfil_antropometrico_razones_por_segmento_y_control_del_inflado():
     assert abs(razon("inflado", "shin_L") - 1.0) > 0.03
     with pytest.raises(ValueError):
         capas.construir(b, perfil="globo")
+
+
+def test_perfil_antropometrico_torso_no_es_de_papel_de_costado_y_el_inflado_si():
+    """Profundidad del torso ÷ estatura del modelo (un adulto real ronda 0,12–0,14 en el pecho; de memoria, sin verificar): el perfil antropométrico (con piso de estatura y brazos al costado) la lleva a
+    0,09–0,15; el inflado, de un personaje de torso angosto, da ≈ 0,05 (control: tiene que quedar FUERA del rango)."""
+    a = seer.see(np.asarray(Image.open(REF).convert("RGB")))
+    b, _ = vestir.vestir(a)
+    r = {}
+    for perfil in ("inflado", "antropometrico"):
+        m, ex = capas.construir(b, perfil=perfil)
+        ys = np.concatenate([p.verts[:, 1] for p in m.parts])
+        t = next(p for p in m.parts if p.name == "torso")
+        r[perfil] = float(np.ptp(t.verts[:, 2]) / np.ptp(ys))
+    assert 0.09 <= r["antropometrico"] <= 0.15, r
+    assert r["inflado"] < 0.07, r

@@ -131,7 +131,7 @@ EXPONENTE = {"torso": 2.6, "head": 2.15}                                      # 
 
 
 # profundidad total MÍNIMA de cada segmento como fracción de la estatura (valores de memoria, sin verificar): un personaje de torso angosto (estilizado) no es de papel visto de costado.
-PISO = {"torso": 0.085, "head": 0.105}
+PISO = {"torso": 0.125}
 
 
 def _depth_antro(mask: np.ndarray, hueso: str, alto: float = 0.0) -> np.ndarray:
@@ -284,7 +284,7 @@ def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara
             continue
         dm = prof(m, hueso)
         if "arm" in hueso:
-            off = d_t * 0.55 + float(dm.max()) * 0.3
+            off = (d_t * 0.10 + float(dm.max()) * 0.1) if perfil == "antropometrico" else d_t * 0.55 + float(dm.max()) * 0.3          # antropométrico: el brazo cuelga al costado del torso, no adelante
         elif hueso.startswith(("thigh", "shin")):
             off = -d_t * 0.18
         elif hueso == "head":
