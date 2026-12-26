@@ -9,6 +9,7 @@ from PIL import Image
 
 from kernel_ai.character.replica import seer
 from kernel_ai.style import descriptores as D
+from kernel_ai.style import resultado2 as R2m
 from kernel_ai.style import vestir
 
 REF = Path(__file__).parent / "fixtures" / "refs_usuario"
@@ -147,3 +148,18 @@ def test_ida_y_vuelta_del_modelo_de_a(trio):
     a, _, b, _ = trio
     b2, _ = vestir.vestir(vestir.seen_de_dict(vestir.seen_a_dict(a)))
     assert vestir.firma(b) == vestir.firma(b2)
+
+
+def test_otro_cuerpo_el_soldado_se_viste_pero_no_pasa_proporciones_y_se_dice():
+    """El armario se lleva a otro cuerpo (soldado, 31 % de la escala, torso 1,58× más ancho) y se trae de vuelta: mecánicamente funciona, la novedad pasa, pero las proporciones NO (torso +4,8 %, hombros +4,5 % > 4 %).
+    Esta prueba fija el hecho (no es un éxito): si alguien lo arregla, tiene que cambiar el número aquí."""
+    soldado = Path(__file__).parent / "fixtures" / "refs_usuario" / "img3_pixel_soldado_logo.jpg"
+    if not soldado.exists():
+        pytest.skip("falta la imagen")
+    s = seer.see(np.asarray(Image.open(soldado).convert("RGB")))
+    assert not R2m.compatible(s)["ok"]
+    n, info = R2m.vestir_otro_cuerpo(s)
+    assert D._layer(n).idx.shape == D._layer(s).idx.shape and 0.25 < info["escala_alto"] < 0.4
+    p = vestir.proporciones(s, n)
+    assert p["ok"] is False and 0.04 < max(p["diferencia_relativa"].values()) < 0.07
+    assert vestir.novedad(n, [s])["ok"]

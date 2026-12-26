@@ -130,3 +130,66 @@ def vestir_imagen(ref, salida, trabajo) -> dict:
            "salto_de_luz_entre_vecinos": gran, "granulado_ok": gran_ok, "ok": bool(prop["ok"] and nov["ok"] and sello["ok"] and gran_ok)}
     (salida / "nuevo_medidas.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
     return doc
+
+
+# ------------------------------------------------------------------------------------------------------------------ otro cuerpo: se lleva al armario y se trae de vuelta
+def _mapa(a_ref: dict, a_obj: dict):
+    """Correspondencia (y,x) de la retícula del armario → la del personaje: por tramos en y (cabeza, tronco, piernas, pies) y por escala del ancho del torso en x."""
+    ys_r = [a_ref["top"], a_ref["neck"], a_ref["hip"], a_ref["ankle"]]
+    ys_o = [a_obj["top"], a_obj["neck"], a_obj["hip"], a_obj["ankle"]]
+    k = a_obj["tw"] / a_ref["tw"]
+
+    def y_o(y):
+        y = np.asarray(y, np.float64)
+        pend = (ys_o[-1] - ys_o[-2]) / (ys_r[-1] - ys_r[-2])
+        arr = np.interp(y, ys_r, ys_o)
+        arr = np.where(y > ys_r[-1], ys_o[-1] + (y - ys_r[-1]) * pend, arr)
+        return np.where(y < ys_r[0], ys_o[0] + (y - ys_r[0]) * (ys_o[1] - ys_o[0]) / (ys_r[1] - ys_r[0]), arr)
+
+    def x_o(x):
+        return a_obj["cx"] + (np.asarray(x, np.float64) - a_ref["cx"]) * k
+    return y_o, x_o
+
+
+def vestir_otro_cuerpo(seen) -> tuple:
+    """Viste a un personaje pixel de OTRO cuerpo con el mismo armario: el personaje se lleva (por tramos, vecino más cercano) a la retícula del armario, se viste ahí con `vestir` y el resultado se trae
+    de vuelta a SU retícula. Lo fino del armario (diseñado a la escala de la vaquera) se pierde si el personaje es más chico: se mide en `perdida_de_detalle`. -> (Seen nuevo, informe)."""
+    from . import vestir as V
+    a = anclas(seen)
+    y_o, x_o = _mapa(REF_ANCLAS, a)
+    d = V.seen_a_dict(seen)
+    idx0, parts0 = np.array(d["idx"], np.int16), np.array(d["parts"], np.int8)
+    Ho, Wo = idx0.shape
+    Hr, Wr = 220, 110                                    # retícula del armario (la de la vaquera, con margen)
+    yy, xx = np.mgrid[0:Hr, 0:Wr]
+    sy, sx = np.rint(y_o(yy) - 0.0).astype(int), np.rint(x_o(xx)).astype(int)
+    ok = (sy >= 0) & (sy < Ho) & (sx >= 0) & (sx < Wo)
+    wi, wp = np.full((Hr, Wr), -1, np.int16), np.full((Hr, Wr), -1, np.int8)
+    wi[ok], wp[ok] = idx0[sy[ok], sx[ok]], parts0[sy[ok], sx[ok]]
+    dw = dict(d, idx=wi.tolist(), parts=wp.tolist(), size=[Wr, Hr])
+    aw = V.seen_de_dict(dw)
+    bw, info = V.vestir(aw)
+    Lw = D._layer(bw).idx
+    # de vuelta: cada celda del personaje toma la celda del armario que le corresponde (inversa por búsqueda del vecino más cercano)
+    gy, gx = np.mgrid[0:Ho + 40, 0:Wo + 20]
+    ry = np.interp(gy, [y_o(0), y_o(Hr - 1)], [0, Hr - 1]) if False else None
+    inv_y = np.zeros(Ho + 40)
+    ys_r = np.arange(Hr)
+    mapped = y_o(ys_r)
+    for j in range(Ho + 40):
+        inv_y[j] = ys_r[np.argmin(np.abs(mapped - (j - 20)))]
+    k = a["tw"] / REF_ANCLAS["tw"]
+    out = np.full((Ho, Wo), -1, np.int16)
+    outp = np.full((Ho, Wo), -1, np.int8)
+    pw = bw.parts
+    for y in range(Ho):
+        ry_ = int(inv_y[y + 20])
+        for x in range(Wo):
+            rx_ = int(round(REF_ANCLAS["cx"] + (x - a["cx"]) / k))
+            if 0 <= rx_ < Wr:
+                out[y, x] = Lw[ry_, rx_]
+                outp[y, x] = pw[ry_, rx_]
+    dn = dict(V.seen_a_dict(bw), idx=out.tolist(), parts=outp.tolist(), size=list(seen.size))
+    nuevo = V.seen_de_dict(dn)
+    nuevo.palette = list(bw.palette)
+    return nuevo, {"anclas": a, "escala_alto": (a["ankle"] - a["top"]) / (REF_ANCLAS["ankle"] - REF_ANCLAS["top"]), "escala_ancho": k, "celdas_antes": int((idx0 >= 0).sum()), "celdas_despues": int((out >= 0).sum()), "vestir": info}
