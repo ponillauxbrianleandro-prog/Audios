@@ -28,6 +28,10 @@ varying vec3 vcol;
 varying float vmask;
 varying vec3 wpos;
 
+// Compatibilidad: ALBEDO/EMISSION en sRGB y `source_color` sin convertir. Forward+ y Mobile: lineal; convierten solos los `source_color` (uniformes y texturas)
+// pero no los colores de vértice (van en sRGB). Ver toon.gdshader.
+const float SUN_LINEAR = 0.8;
+
 vec3 to_lin(vec3 c) {
 	return mix(pow((max(c, vec3(0.0)) + vec3(0.055)) / 1.055, vec3(2.4)), c / 12.92, vec3(lessThan(c, vec3(0.04045))));
 }
@@ -56,7 +60,12 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 c = vcol;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec3 vc = vcol;
+#else
+	vec3 vc = to_lin(vcol);
+#endif
+	vec3 c = vc;
 	if (use_tex) {
 		vec2 uv = wpos.xz * tex_scale;
 		vec3 g = texture(tex_grass, uv).rgb;
@@ -64,7 +73,7 @@ void fragment() {
 		vec3 s = texture(tex_sand, uv * 0.9 + vec2(0.21, 0.53)).rgb;
 		float sand = 1.0 - smoothstep(0.75, 1.5, wpos.y);
 		vec3 base = mix(g, s, sand);
-		c = mix(base, r, smoothstep(0.35, 0.65, vmask)) * vcol;
+		c = mix(base, r, smoothstep(0.35, 0.65, vmask)) * vc;
 	} else {
 		// manchas de pincel: dos escalas de ruido suave que rompen el color liso de los vértices
 		float n = vnoise(wpos.xz * 0.28) * 0.6 + vnoise(wpos.xz * 1.1 + 7.3) * 0.4;
@@ -75,7 +84,11 @@ void fragment() {
 	float foam = smoothstep(0.34, 0.0, abs(wpos.y - water_y - 0.12 - 0.1 * sin(TIME * 1.4 + wpos.x * 0.45 + wpos.z * 0.35)));
 	c = mix(c, foam_color, foam * 0.85);
 	ALBEDO = c;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	EMISSION = to_srgb(to_lin(c) * to_lin(lift_tint) * shadow_lift);
+#else
+	EMISSION = c * lift_tint * shadow_lift;
+#endif
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 }
@@ -90,7 +103,13 @@ void light() {
 		// El sol (con sombras) se dibuja en una pasada aparte que el renderizador de compatibilidad suma DESPUÉS de pasar a sRGB:
 		// lo que aporta es una fracción del color tal como se ve en pantalla. `pow(.., 2.2)` hace que la banda sume `sun_gain * v`
 		// veces el color de paleta (sombra = ambiente solo, banda media ≈ paleta, banda alta un poco más clara) sin importar el color.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 		DIFFUSE_LIGHT += pow(vec3(sun_gain * v), vec3(2.2)) * (LIGHT_COLOR / PI);
+#else
+		// Forward+ y Mobile iluminan en lineal y suman el sol en la misma pasada: la banda aporta `SUN_LINEAR * v` veces el color de la luz
+		// (sombra = solo ambiente ≈ 0,5 lineal; banda media ≈ paleta; banda alta un poco más clara). Calibrado con `--probe` en ambos renderizadores.
+		DIFFUSE_LIGHT += vec3(SUN_LINEAR * v) * (LIGHT_COLOR / PI);
+#endif
 	} else {
 		DIFFUSE_LIGHT += LIGHT_COLOR * (v / PI);        // luces puntuales (la baliza): pasada base, se suman en lineal
 	}

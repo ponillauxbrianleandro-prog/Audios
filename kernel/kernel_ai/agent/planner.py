@@ -99,7 +99,7 @@ def plan(text: str, card: dict, *, n_images: int = 1, style_kind: str = "pixel")
     if o.get("pose") in POSE_CLIP and clip is None:
         clip = POSE_CLIP[o["pose"]]
     elif o.get("pose") in UNSUPPORTED_POSE:
-        notes.append(f"Todavía no sé dibujar «{UNSUPPORTED_POSE[o['pose']]}»: lo dejé en la pose natural y lo anoté para sumarlo.")
+        notes.append(f"«{UNSUPPORTED_POSE[o['pose']]}» todavía está aprendiéndose: por ahora usé la pose natural y quedó anotado como próxima mejora.")
         clip = clip or "idle"
     # 2) ¿personaje nuevo? ¿cambios en la ficha?
     wants_new = any(p in nt for p in NEW_WORDS)
@@ -127,7 +127,7 @@ def plan(text: str, card: dict, *, n_images: int = 1, style_kind: str = "pixel")
     if style_kind == "pixel":
         decisions.append("El dibujo es pixel art: respeto el tamaño del píxel y la cantidad de colores que medí, con contorno y rampas de 3 tonos.")
     else:
-        decisions.append("El dibujo es pintado/realista: pinto por capas con pinceles (boceto, colores base, volumen, detalles); el realismo se simplifica donde no llego.")
+        decisions.append("El dibujo es pintado/realista: pinto por capas con pinceles (boceto, colores base, volumen, detalles); donde todavía no iguala la referencia pinto en más pasadas, con trazos más finos, hasta igualar (se mide y se sigue mejorando).")
     if n_images > 1:
         decisions.append(f"Hay {n_images} imágenes: aprendo el estilo de todas, rehago cada personaje desde cero y recién después creo lo pedido.")
     return {"mode": mode, "clip": clip, "action": action, "edits": edits, "variants": 5 if mode != "otro" else 3, "notes": notes, "understood": understood,

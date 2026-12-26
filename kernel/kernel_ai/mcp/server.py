@@ -194,7 +194,7 @@ def t_doctor(c: Ctx, a):
     return ops.doctor(c.ws)
 
 
-@tool("kernel_capabilities", "Qué sabe hacer Kernel en esta máquina: cada capacidad con su estado real (anda / anda con límites / no disponible / todavía no se probó / todavía no sé), "
+@tool("kernel_capabilities", "Qué sabe hacer Kernel en esta máquina: cada capacidad con su estado real (anda / en mejora / no disponible acá / sin probar / aprendiendo), "
       "con qué método, qué mide y cuándo la usa sola; incluye cómo le fue la última vez a cada fuente de búsqueda. Léelo antes de decidir qué pedirle.", readonly=True)
 def t_capabilities(c: Ctx, a):
     from ..server import ops

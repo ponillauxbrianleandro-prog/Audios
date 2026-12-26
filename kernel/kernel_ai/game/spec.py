@@ -22,6 +22,7 @@ class GameSpec:
     mechanics: dict = field(default_factory=dict)  # patrones investigados que el diseño recoge (ver design.py)
     tuning: dict = field(default_factory=dict)     # cifras de equilibrio que reemplazan las de fábrica
     codes: list | None = None
+    renderer: str = "auto"      # Godot: auto (forward_plus en PC, mobile en celulares) | forward_plus | mobile | gl_compatibility (solo si se pide)
 
     def validate(self) -> list[str]:
         errs = []
@@ -31,6 +32,8 @@ class GameSpec:
             errs.append(f"archetype: {self.archetype!r} no existe (opciones: {', '.join(ARCHETYPES)})")
         if self.lang not in LANGS:
             errs.append(f"lang: {self.lang!r} no existe (opciones: {', '.join(LANGS)})")
+        if self.renderer not in ("auto", "forward_plus", "mobile", "gl_compatibility"):
+            errs.append(f"renderer: {self.renderer!r} no existe (opciones: auto, forward_plus, mobile, gl_compatibility)")
         if self.platform not in PLATFORMS:
             errs.append(f"platform: {self.platform!r} no existe (opciones: {', '.join(PLATFORMS)})")
         for c in self.palette:

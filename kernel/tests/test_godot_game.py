@@ -216,7 +216,7 @@ def test_presets_de_exportacion_y_projectgodot(proyecto):
     assert not re.search(r"\\u[0-9a-f]{4}", pres), "escapes \\uXXXX: Godot los lee mal (regresión: 'Unicode parsing error' al importar)"
     assert "keystore" not in pres.lower() or 'keystore/release=""' in pres, "nunca se incluyen claves de firma"
     pg = (out / "project.godot").read_text(encoding="utf-8")
-    assert 'PackedStringArray("4.8", "GL Compatibility")' in pg and "gl_compatibility" in pg
+    assert 'PackedStringArray("4.8", "Forward Plus")' in pg and 'rendering_method="forward_plus"' in pg and 'rendering_method.mobile="mobile"' in pg and 'rendering_method.web="gl_compatibility"' in pg
     assert "run/main_scene" in pg and "Game=" in pg and "Sfx=" in pg
     assert "compress/mode" in pg, "el WAV no debe importarse comprimido (el bucle de música depende de ello)"
 
@@ -340,3 +340,19 @@ def test_la_exportacion_web_arranca_en_un_navegador_y_juega(request, tmp_path):
     (build / "index.wasm").unlink()
     mal = web_boot.boot(build, tmp_path / "roto", timeout_ms=15_000)
     assert mal["ready_ms"] is None and mal["rc"] == 2 and mal["errors"], mal
+
+
+def test_renderizador_por_destino_sin_techo():
+    """G1: no se fija el renderizador más modesto; cada destino usa el que le corresponde y gl_compatibility solo si se pide."""
+    from kernel_ai.game import godot_project as gp
+    auto = gp.project_godot("X", "d", {}, "explore3d", "#101010")
+    assert 'rendering_method="forward_plus"' in auto and 'rendering_method.mobile="mobile"' in auto and 'rendering_method.web="gl_compatibility"' in auto
+    assert "msaa_3d=2" in auto and "directional_shadow/size=4096" in auto and "use_taa=true" in auto
+    mob = gp.project_godot("X", "d", {}, "explore3d", "#101010", renderer="mobile")
+    assert 'rendering_method="mobile"' in mob and "use_taa" not in mob and '"Mobile")' in mob
+    compat = gp.project_godot("X", "d", {}, "explore3d", "#101010", renderer="gl_compatibility")
+    assert 'rendering_method="gl_compatibility"' in compat and 'rendering_method.mobile="gl_compatibility"' in compat and "msaa_3d=1" in compat
+    # control negativo: un nombre inventado no baja el nivel en silencio a lo modesto, vuelve a «auto»
+    assert 'rendering_method="forward_plus"' in gp.project_godot("X", "d", {}, "platformer2d", "#101010", renderer="inventado")
+    from kernel_ai.game.spec import GameSpec
+    assert any("renderer" in e for e in GameSpec(renderer="inventado").validate()) and not any("renderer" in e for e in GameSpec(renderer="mobile").validate())

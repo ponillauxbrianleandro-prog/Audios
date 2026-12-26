@@ -56,7 +56,7 @@ export function mount(root) {
           h("dt", null, t("know.where_k")), h("dd", null, c.where),
           h("dt", null, t("know.measures_k")), h("dd", null, c.measures),
           h("dt", null, t("know.when_k")), h("dd", null, c.when),
-          c.limit ? h("dt", null, t("know.limit_k")) : null, c.limit ? h("dd", null, c.limit) : null)));
+          c.next ? h("dt", null, t("know.limit_k")) : null, c.next ? h("dd", null, c.next) : null)));
   }
 
   function render(d) {

@@ -56,6 +56,7 @@ static func environment(root: Node3D, tint: Color) -> void:
 	env.fog_light_color = haze * tint
 	env.fog_density = 0.0026
 	env.fog_sky_affect = 0.0
+	rich_look(env)
 	var we := WorldEnvironment.new()
 	we.name = "Env"
 	we.environment = env
@@ -73,6 +74,22 @@ static func environment(root: Node3D, tint: Color) -> void:
 	sun.shadow_bias = 0.08
 	sun.shadow_normal_bias = 1.8
 	root.add_child(sun)
+
+
+## Lo que ofrece cada renderizador, sin techo: Forward+ (PC) suma oclusión ambiental y brillo; Mobile suma brillo; Compatibilidad se queda con lo básico.
+## La calibración de color (--probe) mide el sombreado puro y lo apaga (ver probe.gd).
+static func rich_look(env: Environment) -> void:
+	var method := RenderingServer.get_current_rendering_method()
+	if method == "forward_plus":
+		env.ssao_enabled = true
+		env.ssao_radius = 1.6
+		env.ssao_intensity = 1.2
+		env.ssil_enabled = false
+	if method != "gl_compatibility":
+		env.glow_enabled = true
+		env.glow_intensity = 0.35
+		env.glow_bloom = 0.04
+		env.glow_hdr_threshold = 1.2
 
 
 static func water(root: Node3D, data: Dictionary) -> void:

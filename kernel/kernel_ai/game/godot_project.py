@@ -30,6 +30,20 @@ TEMPLATE = Path(__file__).parent / "templates" / "godot_game"
 GENERATOR_VERSION = 1
 GODOT_FEATURES = "4.8"
 MODES = ("platformer2d", "explore3d")
+# Renderizadores de Godot 4: «auto» elige el que corresponde a cada destino (PC → forward_plus, celulares → mobile, web → gl_compatibility, el único que
+# el navegador soporta). gl_compatibility en PC/celular solo se usa si se pide (equipos viejos).
+RENDERERS = ("auto", "forward_plus", "mobile", "gl_compatibility")
+_FEATURE_NAME = {"forward_plus": "Forward Plus", "mobile": "Mobile", "gl_compatibility": "GL Compatibility"}
+
+
+def renderer_plan(renderer: str = "auto") -> dict:
+    """Método de render por destino: {«desktop», «mobile», «web»}. Se elige por destino y no se fija el más modesto."""
+    r = renderer if renderer in RENDERERS else "auto"
+    if r == "auto":
+        return {"desktop": "forward_plus", "mobile": "mobile", "web": "gl_compatibility"}
+    if r == "gl_compatibility":
+        return {"desktop": r, "mobile": r, "web": r}
+    return {"desktop": r, "mobile": r, "web": "gl_compatibility"}
 DIMENSIONS = ("2d", "3d", "hybrid")
 EXPORT_PLATFORMS = ("linux", "windows", "macos", "web", "android")
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", ".godot", "*.uid")
@@ -103,15 +117,17 @@ def build_strings(spec: GameSpec, theme: dict) -> dict:
 
 
 # ============================================================================================ archivos de configuración de Godot
-def project_godot(title: str, desc: str, art_info: dict, mode: str, bg_hex: str, version: str = "1.0.0") -> str:
+def project_godot(title: str, desc: str, art_info: dict, mode: str, bg_hex: str, version: str = "1.0.0", renderer: str = "auto") -> str:
     pixel = bool(art_info.get("pixel"))
     is3d = mode == "explore3d"
+    rp = renderer_plan(renderer)
+    rich = rp["desktop"] != "gl_compatibility"          # lo que ofrecen forward_plus y mobile (MSAA 4x, sombras 4096, TAA solo en forward_plus)
     lines = [
         "; Proyecto generado por Kernel. Si lo regenerás, estos archivos se reemplazan; los datos del jugador (user://save.json) no se tocan.",
         "config_version=5", "",
         "[application]", "",
         f'config/name="{title}"', f'config/description="{desc}"', 'run/main_scene="res://main.tscn"',
-        f'config/features=PackedStringArray("{GODOT_FEATURES}", "GL Compatibility")', 'config/icon="res://art/icon.png"', f'config/version="{version}"',
+        f'config/features=PackedStringArray("{GODOT_FEATURES}", "{_FEATURE_NAME[rp["desktop"]]}")', 'config/icon="res://art/icon.png"', f'config/version="{version}"',
         "boot_splash/show_image=false", f"boot_splash/bg_color={_color(bg_hex)}", "run/max_fps=0", "",
         "[autoload]", "", 'Game="*res://scripts/game.gd"', 'Sfx="*res://scripts/sfx.gd"', "",
         "[display]", "", "window/size/viewport_width=1280", "window/size/viewport_height=720", 'window/stretch/mode="canvas_items"', 'window/stretch/aspect="expand"',
@@ -119,11 +135,15 @@ def project_godot(title: str, desc: str, art_info: dict, mode: str, bg_hex: str,
         "[input_devices]", "", "pointing/emulate_mouse_from_touch=false", "",
         "[importer_defaults]", "", 'wav={\n"compress/mode": 0,\n"force/max_rate": false\n}', *(['texture={\n"mipmaps/generate": true\n}'] if is3d else []), "",
         "[physics]", "", *(['3d/physics_engine="Jolt Physics"'] if is3d else []), "common/physics_ticks_per_second=60", "common/max_physics_steps_per_frame=8", "common/physics_jitter_fix=0.0", "",
-        "[rendering]", "", 'renderer/rendering_method="gl_compatibility"', 'renderer/rendering_method.mobile="gl_compatibility"', "textures/vram_compression/import_etc2_astc=true",
+        "[rendering]", "", f'renderer/rendering_method="{rp["desktop"]}"', f'renderer/rendering_method.mobile="{rp["mobile"]}"', f'renderer/rendering_method.web="{rp["web"]}"',
+        "textures/vram_compression/import_etc2_astc=true",
         f"textures/canvas_textures/default_texture_filter={0 if pixel else 1}", f"environment/defaults/default_clear_color={_color(bg_hex)}",
     ]
     if is3d:
-        lines += ["anti_aliasing/quality/msaa_3d=1", "lights_and_shadows/directional_shadow/size=2048"]
+        lines += ["anti_aliasing/quality/msaa_3d=2" if rich else "anti_aliasing/quality/msaa_3d=1",
+                  "lights_and_shadows/directional_shadow/size=4096" if rich else "lights_and_shadows/directional_shadow/size=2048"]
+        if rp["desktop"] == "forward_plus":
+            lines.append("anti_aliasing/quality/use_taa=true")
     lines.append("")
     return "\n".join(lines)
 
@@ -244,7 +264,7 @@ def export_project(spec: GameSpec, cap: StyleCapsule | None, out_dir, *, mode: s
     _write_json(out / "tests" / "golden.json", _golden(lvls))
     bg = kit["palette"].get("sky", "#87a8c8")
     desc = f"{spec.name}: plataformas 2D generado por Kernel (estilo {cap.name})."
-    (out / "project.godot").write_text(project_godot(spec.name, desc, kit, "platformer2d", bg), encoding="utf-8")
+    (out / "project.godot").write_text(project_godot(spec.name, desc, kit, "platformer2d", bg, renderer=spec.renderer), encoding="utf-8")
     (out / "export_presets.cfg").write_text(export_presets(spec.name, slug, pkg), encoding="utf-8")
     (out / ".gitignore").write_text(".godot/\nbuild/\n*.import\n.DS_Store\n", encoding="utf-8")
     shutil.copyfile(out / "art" / "icon.png", out / "icon.png")
@@ -534,29 +554,57 @@ def probe_checks(rep: dict) -> list[dict]:
     return checks
 
 
-def probe(project_dir, *, env=None, timeout: int = 180) -> dict:
-    """Corre `--probe` del proyecto 3D con el motor real y verifica que el color que sale en pantalla sea fiel a la paleta. Necesita pantalla: usa xvfb-run si no hay DISPLAY."""
+def _project_renderers(pd: Path) -> list[str]:
+    """Métodos de render del proyecto que se miden: el de PC y, si es otro, el de celulares (web queda afuera: es solo Compatibilidad y se mide con el de PC si coincide)."""
+    try:
+        txt = (pd / "project.godot").read_text(encoding="utf-8")
+    except OSError:
+        return ["gl_compatibility"]
+    out = []
+    for key in ("renderer/rendering_method", "renderer/rendering_method.mobile"):
+        m = re.search(rf'^{re.escape(key)}="(\w+)"', txt, re.M)
+        if m and m.group(1) in ("forward_plus", "mobile", "gl_compatibility") and m.group(1) not in out:
+            out.append(m.group(1))
+    return out or ["gl_compatibility"]
+
+
+def _probe_one(exe, pd: Path, method: str, env, timeout: int) -> dict:
+    """Una calibración con el renderizador `method` (Compatibilidad dibuja con OpenGL; Forward+ y Mobile con Vulkan: sin GPU, lavapipe)."""
+    xv = shutil.which("xvfb-run")
+    driver = "opengl3" if method == "gl_compatibility" else "vulkan"
+    with tempfile.TemporaryDirectory() as td:
+        png = Path(td) / "probe.png"
+        base = [exe, "--path", str(pd), "--rendering-method", method, "--rendering-driver", driver, "--resolution", "1280x720", "--fixed-fps", "60", "--", f"--probe={png}"]
+        cmd = base if os.environ.get("DISPLAY") else [xv, "-a", "-s", "-screen 0 1280x720x24", *base]
+        r = _run(cmd, pd, timeout, env or _engine_env())
+        m = re.search(r"KGAME_PROBE (\{.*\})", r["out"])
+        if not m:
+            if driver == "vulkan" and not re.search(r"Vulkan \d", r["out"] + r["err"]):
+                return {"status": "omitido", "renderer": method, "seconds": r["seconds"], "why": f"Sin Vulkan en esta máquina (ni lavapipe): no se pudo medir {method}", "tail": (r["out"] + r["err"])[-400:]}
+            return {"status": "falló", "renderer": method, "seconds": r["seconds"], "why": "El proyecto no devolvió la calibración", "tail": (r["out"] + r["err"])[-600:]}
+        rep = json.loads(m.group(1))
+        checks = probe_checks(rep)
+        ok = all(c["ok"] for c in checks)
+        return {"status": "pasó" if ok else "falló", "renderer": method, "seconds": r["seconds"], "report": rep, "checks": checks,
+                "tail": "" if ok else json.dumps([c for c in checks if not c["ok"]], ensure_ascii=False)}
+
+
+def probe(project_dir, *, env=None, timeout: int = 240, renderers: list | None = None) -> dict:
+    """Corre `--probe` del proyecto 3D con el motor real, con CADA renderizador que usa el proyecto (PC y celulares), y verifica que el color que sale en pantalla sea fiel a la paleta.
+    Necesita pantalla: usa xvfb-run si no hay DISPLAY. Estado: falló si alguno falló; pasó si alguno pasó y ninguno falló; omitido si no se pudo medir ninguno."""
     pd = Path(project_dir)
     exe = godot.find()
     if not exe:
         return {"status": "omitido", "why": "No hay Godot"}
     if _project_mode(pd) != "explore3d":
         return {"status": "omitido", "why": "La calibración de color es solo del modo 3D"}
-    xv = shutil.which("xvfb-run")
-    if not os.environ.get("DISPLAY") and not xv:
+    if not os.environ.get("DISPLAY") and not shutil.which("xvfb-run"):
         return {"status": "omitido", "why": "No hay pantalla (DISPLAY) ni xvfb-run: la calibración necesita dibujar de verdad"}
-    with tempfile.TemporaryDirectory() as td:
-        png = Path(td) / "probe.png"
-        base = [exe, "--path", str(pd), "--rendering-driver", "opengl3", "--resolution", "1280x720", "--fixed-fps", "60", "--", f"--probe={png}"]
-        cmd = base if os.environ.get("DISPLAY") else [xv, "-a", "-s", "-screen 0 1280x720x24", *base]
-        r = _run(cmd, pd, timeout, env or _engine_env())
-        m = re.search(r"KGAME_PROBE (\{.*\})", r["out"])
-        if not m:
-            return {"status": "falló", "seconds": r["seconds"], "why": "El proyecto no devolvió la calibración", "tail": (r["out"] + r["err"])[-600:]}
-        rep = json.loads(m.group(1))
-        checks = probe_checks(rep)
-        return {"status": "pasó" if all(c["ok"] for c in checks) else "falló", "seconds": r["seconds"], "report": rep, "checks": checks,
-                "tail": "" if all(c["ok"] for c in checks) else json.dumps([c for c in checks if not c["ok"]], ensure_ascii=False)}
+    parts = [_probe_one(exe, pd, m, env, timeout) for m in (renderers or _project_renderers(pd))]
+    st = "falló" if any(x["status"] == "falló" for x in parts) else ("pasó" if any(x["status"] == "pasó" for x in parts) else "omitido")
+    first = next((x for x in parts if x["status"] != "omitido"), parts[0])
+    return {"status": st, "seconds": round(sum(x["seconds"] for x in parts), 1), "renderers": {x["renderer"]: x for x in parts}, "report": first.get("report"), "checks": first.get("checks"),
+            "tail": " | ".join(f"{x['renderer']}: {x['tail']}" for x in parts if x.get("tail")), "why": " | ".join(x["why"] for x in parts if x.get("why"))}
 
 
 EXPORT_TARGETS = {"linux": ("Linux", "linux/{slug}.x86_64"), "windows": ("Windows", "windows/{slug}.exe"), "macos": ("macOS", "macos/{slug}.zip"), "web": ("Web", "web/index.html"),

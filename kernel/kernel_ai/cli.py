@@ -299,8 +299,8 @@ def cmd_capabilities(a) -> int:
         for c in rows:
             say(f"  {mark.get(c['state'], '?')} {c['title']} — {c['state_label']}" + (f" ({c['why']})" if c["why"] and c["state"] != "ready" else ""))
     sm = d["summary"]
-    say(f"\n{sm['ready']} andan · {sm['limited']} con límites · {sm['unavailable']} no disponibles acá · {sm['untested']} sin probar · {sm['not_yet']} todavía no sé.")
-    say("Leyenda: ✔ anda · ~ anda con límites · ✘ no disponible acá · ? todavía no se probó · · todavía no sé. «kernel research-probe» prueba las fuentes de búsqueda ahora.")
+    say(f"\n{sm['ready']} andan · {sm['limited']} en mejora · {sm['unavailable']} no disponibles acá · {sm['untested']} sin probar · {sm['not_yet']} aprendiendo.")
+    say("Leyenda: ✔ anda · ~ en mejora · ✘ no disponible acá · ? sin probar · · aprendiendo. «kernel research-probe» prueba las fuentes de búsqueda ahora.")
     return EXIT_OK
 
 
@@ -766,7 +766,7 @@ def cmd_plan(a) -> int:
     say(f"Exportador: {p['exporter']} — {p['exporter_status']}. {p.get('exporter_note', '')}")
     if p.get("targets"):
         say("Formatos: " + ", ".join(p["targets"]))
-    for key, title in (("kernel_does", "Kernel hace"), ("you_do", "Te toca a vos"), ("limits", "Límites")):
+    for key, title in (("kernel_does", "Kernel hace"), ("you_do", "Te toca a vos"), ("limits", "Qué falta / próxima mejora")):
         say(f"{title}:")
         for x in p.get(key, []):
             say(f"  · {x}")

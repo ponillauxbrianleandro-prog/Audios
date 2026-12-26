@@ -77,6 +77,12 @@ def detect(rgb, max_cell=24):
         # corrida media de color constante por fila: en pixel art 1:1 las áreas planas son chicas; un vector plano sin AA tiene corridas largas
         run = float(w / (1.0 + (gx > 6).sum(1).mean()))
         native = bool(n_colors is not None and n_colors <= 64 and hard > 0.75 and (max(h, w) <= 640 or run <= 12.0))
+    edge_soft = None
+    if not is_blocky and not native and max(h, w) <= 640:
+        # arte 1:1 guardado como JPEG: el ruido de compresión mete miles de colores y bordes falsos, así que el conteo de colores no sirve.
+        # Se mira la estructura tras un mediano de 3×3 (borra el ruido pero no el borde duro): mucho plano y casi todo el borde es de un paso
+        # (pixel art) y no degradado (render o foto: bordes suaves, «soft/strong» alto).
+        native, edge_soft = _native_denoised(u8)
     cell = int(s) if is_blocky else 1
     if is_blocky and cell > 1:
         # los bloques empiezan en las columnas/filas congruentes con el desfase; se muestrea el centro de cada celda
@@ -92,12 +98,42 @@ def detect(rgb, max_cell=24):
         "available": True, "kind": "measured",
         "is_pixel_art": bool(is_blocky or native),
         "cell_size": cell if (is_blocky or native) else None, "offset": [int(offx), int(offy)] if is_blocky else [0, 0],
-        "block_score": float(score), "within_block_diff": float(within), "grid_leak": float(leak), "grid_support": float(support), "native_resolution": bool(native),
+        "edge_softness": edge_soft, "block_score": float(score), "within_block_diff": float(within), "grid_leak": float(leak), "grid_support": float(support), "native_resolution": bool(native),
         "n_colors": sub_n if (is_blocky or native) else (n_colors or None),
         "n_colors_98": n98 if (is_blocky or native) else None,
         "dithering": _dither(sub) if (is_blocky or native) else None,
         "antialiasing": _aa(sub) if (is_blocky or native) else None,
     }
+
+
+def _stepness(y):
+    """Mediana de |salto de 1 px| / |cambio total en 5 px| en los bordes fuertes: 1 = escalón de un solo píxel (arte 1:1, con o sin ruido JPEG);
+    ≈ 0,2–0,3 = rampa de varios píxeles (arte chico agrandado con suavizado bicúbico o render). Medido: JPEG 1:1 0,95–1,0; vaquera 0,69; bicúbico ×3…×8: 0,22–0,29."""
+    out = []
+    for a in (y, y.T):
+        d = np.diff(a, axis=1)[:, 2:-2]
+        T = a[:, 5:] - a[:, :-5]
+        n = min(d.shape[1], T.shape[1])
+        d, T = d[:, :n], T[:, :n]
+        m = np.abs(d) > 40
+        if m.any():
+            out.append(np.clip(np.abs(d[m]) / np.maximum(np.abs(T[m]), 1e-6), 0, 1.5))
+    return float(np.median(np.concatenate(out))) if out else 0.0
+
+
+def _native_denoised(u8):
+    """(¿es arte 1:1 aunque venga con ruido JPEG?, relación bordes suaves/duros). Medido: vaquera (JPEG) 1,39; render realista 4,44."""
+    from scipy import ndimage as ndi
+    # solo luminancia (×3 para quedar en la misma escala que la suma de canales): el submuestreo de crominancia del JPEG ensancha los bordes de color
+    y = (u8.astype(np.float32) @ np.array([0.299, 0.587, 0.114], np.float32)) * 3.0
+    m = ndi.median_filter(y, size=3)
+    g = np.concatenate([np.abs(np.diff(m, axis=1)).ravel(), np.abs(np.diff(m, axis=0)).ravel()])
+    strong = int((g > 40).sum())
+    if strong == 0:
+        return False, None
+    soft = int(((g > 8) & (g <= 40)).sum())
+    ratio = soft / strong
+    return bool((g <= 8).mean() > 0.70 and strong / g.size > 0.05 and ratio < 2.5 and _stepness(y) >= 0.55), float(ratio)
 
 
 def _dither(sub):

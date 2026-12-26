@@ -117,3 +117,15 @@ def test_la_bitacora_compara_lo_planeado_con_lo_usado():
     assert led2.report()["not_used"][0]["why"] == "no hizo falta en esta corrida"
     with pytest.raises(KeyError):
         led.use("inventado.x")
+
+
+def test_sin_techos_ni_limites_en_estados_y_filas(tmp_path):
+    """G1: ningún estado ni fila habla de «límites» o «todavía no sé»: dicen qué mide y cuál es la próxima mejora."""
+    from kernel_ai.agent import capabilities as C
+    for lab in C.STATE_LABEL.values():
+        assert "límite" not in lab and "no sé" not in lab, lab
+    rows = list(_rows(tmp_path).values())
+    assert rows and all("next" in r and "limit" not in r for r in rows)
+    assert any(r["next"] for r in rows), "alguna capacidad dice cuál es su próxima mejora"
+    # control negativo: el chequeo detecta un texto con techo
+    assert "límite" in "anda con límites"

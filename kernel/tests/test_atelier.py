@@ -191,3 +191,14 @@ def test_la_ficha_medida_de_un_pixel_art_propio_se_parece_a_la_de_origen(kernel_
     for path, want in (("top.color", c0["top"]["color"]), ("bottom.color", c0["bottom"]["color"])):
         grp, key = path.split(".")
         assert de(C.hex_rgb(got[grp][key]), C.hex_rgb(want)) < 22.0, (path, got[grp][key], want)
+
+
+def test_toda_corrida_abre_con_investigar_y_lo_muestra(kernel_home, rapido):
+    """G1: «Investigar» no es opcional: la sección está, en orden (después del plan y antes de la obra), con estado y fuentes; sin red lo dice y la capacidad queda usada."""
+    lib, cid, run = _make(kernel_home)
+    keys = [s["key"] for s in run["sections"]]
+    assert "research" in keys and keys.index("plan") < keys.index("research") < keys.index("obra")
+    sec = next(s for s in run["sections"] if s["key"] == "research")
+    assert sec["research"]["status"] in ("ok", "sin_acceso", "sin_resultados") and sec["research"]["queries"] and sec["research"]["sources"] and sec["lines"]
+    assert sec["research"]["pixels_saved"] is False
+    assert any(u["id"] == "research.investigate" for u in run["sections"][-1]["report"]["capabilities"]["used"])

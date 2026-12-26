@@ -311,3 +311,43 @@ def test_area_resize_es_igual_a_opencv_inter_area_y_la_comparacion_puede_fallar(
     ref = cv2.resize(img, (48, 48), interpolation=cv2.INTER_AREA)
     assert np.abs(img[::4, ::4] - ref).max() > 0.1, "vecino más cercano no es un promedio"
     assert np.abs(imageio.resize(img, (48, 48)) - ref).max() > 0.05, "LANCZOS no es un promedio por superficie"
+
+
+def _sprite_1a1(h=96, w=64):
+    """Sprite 1:1 de 10 colores con bordes duros (una figura con casco, torso, piernas y fondo)."""
+    pal = np.array([[30, 30, 40], [200, 160, 120], [120, 60, 30], [40, 90, 160], [220, 220, 60], [90, 90, 90], [250, 250, 250], [20, 120, 40], [160, 30, 30], [60, 40, 20]], np.uint8)
+    a = np.zeros((h, w, 3), np.uint8) + pal[0]
+    rng = np.random.default_rng(3)
+    for _ in range(26):
+        y, x = int(rng.integers(0, h - 14)), int(rng.integers(0, w - 14))
+        a[y:y + int(rng.integers(6, 14)), x:x + int(rng.integers(6, 14))] = pal[int(rng.integers(1, 10))]
+    return a
+
+
+def test_pixelgrid_arte_1a1_con_ruido_jpeg_es_pixel_art_y_el_render_suave_no():
+    """G1: la vaquera (1:1, JPEG con 7.498 colores) se detectaba como «no es pixel art». Con control negativo: el mismo sprite desenfocado (render)
+    y un degradado no lo son, y los bordes suaves se reflejan en `edge_softness`."""
+    import io
+    from PIL import Image, ImageFilter
+    sp = _sprite_1a1()
+    buf = io.BytesIO(); Image.fromarray(sp).save(buf, "JPEG", quality=75)
+    jpg = np.asarray(Image.open(io.BytesIO(buf.getvalue())).convert("RGB"), np.float32) / 255
+    assert len(np.unique((jpg * 255).astype(np.uint8).reshape(-1, 3), axis=0)) > 500, "el JPEG tiene que traer ruido (cientos de colores)"
+    d = pixelgrid.detect(jpg)
+    assert d["is_pixel_art"] and d["cell_size"] == 1 and d["native_resolution"], d
+    blur = np.asarray(Image.fromarray(sp).filter(ImageFilter.GaussianBlur(2.2)), np.float32) / 255
+    db = pixelgrid.detect(blur)
+    assert not db["is_pixel_art"], "control negativo: un render suave no es pixel art"
+    # arte chico agrandado con suavizado bicúbico (rampas de varios píxeles): tampoco (lo exige también B0-4)
+    small = Image.fromarray(_sprite_1a1(40, 40)).quantize(colors=12, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+    for k in (3, 4):
+        assert not pixelgrid.detect(np.asarray(small.resize((40 * k, 40 * k), Image.BICUBIC), np.float32) / 255)["is_pixel_art"], k
+    grad = np.tile(np.linspace(0, 1, 96, dtype=np.float32)[:, None, None], (1, 64, 3))
+    assert not pixelgrid.detect(grad)["is_pixel_art"]
+    # y con las referencias reales del usuario (si están)
+    from pathlib import Path
+    refs = Path(__file__).parent / "fixtures" / "refs_usuario"
+    if (refs / "img1_pixel_vaquera.jpg").exists():
+        vaq = pixelgrid.detect(np.asarray(Image.open(refs / "img1_pixel_vaquera.jpg").convert("RGB"), np.float32) / 255)
+        rea = pixelgrid.detect(np.asarray(Image.open(refs / "img2_realista_revolver.jpg").convert("RGB"), np.float32) / 255)
+        assert vaq["is_pixel_art"] and vaq["cell_size"] == 1 and not rea["is_pixel_art"]

@@ -30,6 +30,10 @@ uniform float near_fade_max = 0.0;     // a más de esta distancia se ve entero
 
 varying vec3 vcol;
 
+// Dos renderizadores, un mismo aspecto. Compatibilidad trabaja con ALBEDO/EMISSION en sRGB y los `source_color` llegan sin convertir;
+// Forward+ y Mobile trabajan en lineal y convierten solos los `source_color`, pero NO los colores de vértice (esos van en sRGB).
+const float SUN_LINEAR = 0.8;
+
 vec3 to_lin(vec3 c) {
 	return mix(pow((max(c, vec3(0.0)) + vec3(0.055)) / 1.055, vec3(2.4)), c / 12.92, vec3(lessThan(c, vec3(0.04045))));
 }
@@ -50,11 +54,17 @@ void fragment() {
 			discard;
 		}
 	}
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), rim_power);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	vec3 c = albedo.rgb * (vertex_color ? vcol : vec3(1.0));
 	ALBEDO = c;
-	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), rim_power);
 	vec3 glow = to_lin(emission_color) * emission_energy + to_lin(c) * to_lin(lift_tint) * shadow_lift + to_lin(rim_color) * (fres * rim_strength);
 	EMISSION = to_srgb(glow);
+#else
+	vec3 c = albedo.rgb * (vertex_color ? to_lin(vcol) : vec3(1.0));
+	ALBEDO = c;
+	EMISSION = emission_color * emission_energy + c * lift_tint * shadow_lift + rim_color * (fres * rim_strength);
+#endif
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 }
@@ -69,7 +79,13 @@ void light() {
 		// El sol (con sombras) se dibuja en una pasada aparte que el renderizador de compatibilidad suma DESPUÉS de pasar a sRGB:
 		// lo que aporta es una fracción del color tal como se ve en pantalla. `pow(.., 2.2)` hace que la banda sume `sun_gain * v`
 		// veces el color de paleta (sombra = ambiente solo, banda media ≈ paleta, banda alta un poco más clara) sin importar el color.
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 		DIFFUSE_LIGHT += pow(vec3(sun_gain * v), vec3(2.2)) * (LIGHT_COLOR / PI);
+#else
+		// Forward+ y Mobile iluminan en lineal y suman el sol en la misma pasada: la banda aporta `SUN_LINEAR * v` veces el color de la luz
+		// (sombra = solo ambiente ≈ 0,5 lineal; banda media ≈ paleta; banda alta un poco más clara). Calibrado con `--probe` en ambos renderizadores.
+		DIFFUSE_LIGHT += vec3(SUN_LINEAR * v) * (LIGHT_COLOR / PI);
+#endif
 	} else {
 		DIFFUSE_LIGHT += LIGHT_COLOR * (v / PI);        // luces puntuales (la baliza): pasada base, se suman en lineal
 	}

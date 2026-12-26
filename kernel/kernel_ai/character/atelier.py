@@ -383,6 +383,19 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
     sections.append({"key": "plan", "title": "Qué decidí hacer y por qué", "lines": pl["decisions"] + pl["notes"] + new_decisions,
                      "understood": pl["understood"], "unparsed": pl["unparsed"]})
     warnings += pl["notes"]
+    # ───────────────────────────────────────────────────────────────────────── 3b · INVESTIGAR (obligatorio y visible en cada corrida)
+    t = time.time()
+    tick(0.20, "Investigando referencias abiertas…")
+    from ..core import paths as _paths
+    from ..research import investigate as INV
+    try:
+        inv = INV.investigate(_paths.home(), INV.queries_for(kind=info["kind"], card=card0, name=meta.get("name", ""), text=text, by_name=bool(s.get("research_by_name", True))),
+                              own_palette=[c for c in (info.get("palette") or []) if isinstance(c, str) and c.startswith("#")][:8], check=check)
+    except Exception as e:   # noqa: BLE001 — investigar nunca tira la corrida: queda dicho qué pasó
+        inv = {"status": "error", "queries": [], "sources": [], "findings": [], "n_findings": 0, "lines": [f"La investigación falló ({type(e).__name__}); la anoto y sigo con lo que ya sé."], "pixels_saved": False}
+    sections.append({"key": "research", "title": "Investigar: lo que busqué y encontré", "lines": inv["lines"], "research": inv})
+    mark("investigar", t)
+    led.use("research.investigate", f"{inv['n_findings'] if 'n_findings' in inv else 0} hallazgo(s) · estado {inv['status']}")
 
     # ───────────────────────────────────────────────────────────────────────── 4 · OBRA (el personaje original, de nuevo, en otra pose)
     t = time.time()
@@ -625,7 +638,7 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
     for cname, a in audits.items():
         slide = f", el pie de apoyo se desliza {a['foot_slide_pct']} % de la altura" if a.get("foot_slide_pct") is not None else ""
         lines.append(f"Animación «{cname}»: el largo de los huesos varía {a['bone_dev_pct']} %{slide}; el dibujo tiene {a['components_max']} pieza(s) conectada(s) como máximo.")
-    lines.append("No pude representar: " + "; ".join(report["cannot_represent"]) + ".")
+    lines.append("Todavía no iguala la referencia (próxima mejora, se mide y se sigue entrenando): " + "; ".join(report["cannot_represent"]) + ".")
     report["capabilities"] = led.report()
     used = report["capabilities"]["used"]
     lines.append(f"Capacidades que usé en esta corrida ({len(used)}): " + "; ".join(u["title"] for u in used) + ".")

@@ -27,6 +27,17 @@ def kernel_home(tmp_path, monkeypatch):
     return home
 
 
+@pytest.fixture(autouse=True)
+def sin_red_para_investigar(monkeypatch):
+    """«Investigar» abre cada corrida: las pruebas no salen a internet (red falsa que siempre falla). Las pruebas de investigación inyectan su propio cliente."""
+    from kernel_ai.research import http, investigate
+
+    def sin_red(url, headers, timeout, max_bytes):
+        raise http.FetchError("network", "red de pruebas: sin conexión")
+
+    monkeypatch.setattr(investigate, "default_client", lambda: http.Polite(transport=sin_red, sleep=lambda s: None))
+
+
 def make_sprite(seed=1, n=48, ncol=8):
     from kernel_ai.core.rng import rng
     r = rng(seed, "sprite")

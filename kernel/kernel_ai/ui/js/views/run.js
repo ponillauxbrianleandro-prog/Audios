@@ -110,6 +110,19 @@ export function mountRun(root, cid, rid) {
       sec.report ? h("div", { class: "row" }, download(run, "report.json", t("run.report_download"))) : null);
   }
 
+  /** «Investigar»: lo que Kernel buscó y encontró en cada corrida, con fuente, licencia, autoría y qué aportó cada hallazgo (o por qué no hubo). */
+  function researchSection(run, sec) {
+    const r = sec.research || {};
+    const srcs = (r.sources || []).map((s) => h("li", null, h("strong", null, s.label || s.source), h("span", { class: s.error ? "small note warn" : "small muted" },
+      ` · ${s.error ? s.error : t("run.res_found", { n: s.found })}`)));
+    const found = (r.findings || []).map((f) => h("li", null, h("a", { href: f.page_url, target: "_blank", rel: "noopener noreferrer" }, f.title || f.page_url),
+      h("span", { class: "small muted" }, ` · ${f.source} · ${f.license} · ${f.creator}`), h("div", { class: "small" }, f.changed || "")));
+    return h("div", { class: "col" }, h("ul", { class: "lines" }, (sec.lines || []).map((x) => h("li", null, x))),
+      srcs.length ? h("div", { dataset: { researchSources: "1" } }, h("h3", null, t("run.res_sources")), h("ul", { class: "lines" }, srcs)) : null,
+      found.length ? h("div", { dataset: { researchFindings: "1" } }, h("h3", null, t("run.res_findings", { n: r.n_findings || found.length })), h("ul", { class: "lines" }, found)) : null,
+      h("p", { class: "hint" }, r.note || ""));
+  }
+
   /** Variantes del mismo personaje: cada una con lo que cambió. */
   function variantsSection(run, sec) {
     return h("div", { class: "col" }, h("div", { class: "views" }, sec.variants.map((v) => h("figure", { class: "view" }, shot(run, { ...sec, title: v.name }, v.image),
@@ -139,7 +152,8 @@ export function mountRun(root, cid, rid) {
   function section(run, sec) {
     const kind = sec.key.replace(/^env_/, "");
     let body;
-    if (sec.lines && !sec.image) body = textSection(run, sec);
+    if (kind === "research" && sec.research) body = researchSection(run, sec);
+    else if (sec.lines && !sec.image) body = textSection(run, sec);
     else if (sec.variants?.length) body = variantsSection(run, sec);
     else if (kind === "model" && sec.model) body = model(run, sec);
     else if (kind === "blender") body = blender(run, sec);

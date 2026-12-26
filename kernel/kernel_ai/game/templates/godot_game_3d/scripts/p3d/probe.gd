@@ -33,7 +33,10 @@ func _ready() -> void:
 	shot_path = Game.arg("probe")
 	Island.environment(self, Color(1, 1, 1))
 	sun = get_node("Sun") as DirectionalLight3D
-	((get_node("Env") as WorldEnvironment).environment as Environment).fog_enabled = false        # se mide el sombreado, no la bruma
+	var probe_env := (get_node("Env") as WorldEnvironment).environment as Environment
+	probe_env.fog_enabled = false        # se mide el sombreado, no la bruma
+	probe_env.ssao_enabled = false       # ni la oclusión ambiental ni el brillo de Forward+/Mobile: la calibración compara el color directo con la paleta
+	probe_env.glow_enabled = false
 	grass = Color(str(Game.palette.get("grass", "#6bb04a")))
 	cam = Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL

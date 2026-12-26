@@ -7,6 +7,7 @@ import math
 import os
 import re
 import shutil
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -289,7 +290,7 @@ def test_proyecto_3d_esta_completo_y_sus_huellas_coinciden(proyecto3d):
     assert all(not s["geometry_errors"] for s in rep["sim"])
     assert not list(out.rglob("*.exe")) and not list(out.rglob("*.so")), "sin binarios"
     pg = (out / "project.godot").read_text(encoding="utf-8")
-    assert 'PackedStringArray("4.8", "GL Compatibility")' in pg and 'physics_engine="Jolt Physics"' in pg and "mipmaps/generate" in pg
+    assert 'PackedStringArray("4.8", "Forward Plus")' in pg and 'renderer/rendering_method.mobile="mobile"' in pg and 'physics_engine="Jolt Physics"' in pg and "mipmaps/generate" in pg
     pres = (out / "export_presets.cfg").read_text(encoding="utf-8")
     assert "keystore" not in pres.lower() or 'keystore/release=""' in pres, "nunca se incluyen claves de firma"
 
@@ -390,6 +391,7 @@ def test_el_color_en_pantalla_es_fiel_a_la_paleta_con_el_motor_real(proyecto3d):
     _godot_run(out, ["--import"], 600)                # sin el caché de clases (`.godot`) el proyecto no compila: esta prueba no tiene que depender de que otra importe antes
     r = godot_project.probe(out)
     assert r["status"] == "pasó", r
+    assert set(r["renderers"]) == {"forward_plus", "mobile"} and all(x["status"] in ("pasó", "omitido") for x in r["renderers"].values()), r["renderers"]
     rep = r["report"]
     assert len(rep["palette"]) == 3 and all(0 <= c <= 255 for c in rep["palette"])
     assert len(r["checks"]) == 10
@@ -399,15 +401,17 @@ def test_el_color_en_pantalla_es_fiel_a_la_paleta_con_el_motor_real(proyecto3d):
 
 @pytest.mark.slow
 @pytest.mark.skipif(not GODOT or not HAY_PANTALLA, reason="hace falta Godot y una pantalla (xvfb-run)")
-@pytest.mark.parametrize("error,archivo,viejo,nuevo,que_falla", [
-    ("terreno con el color linealizado dos veces", "shaders/terrain.gdshader", "vcol = COLOR.rgb;", "vcol = to_lin(COLOR.rgb);", "terrain/lit"),
-    ("sol sin calibrar para la pasada aditiva", "shaders/toon.gdshader", "if (LIGHT_IS_DIRECTIONAL) {", "if (false) {", "toon/lit"),
-    ("el escenario no se puntea cerca de la cámara (sombreador)", "shaders/toon.gdshader", "if (near_fade_max > 0.0) {", "if (false) {", "escenario/cerca_desaparece"),
-    ("el escenario no se puntea cerca de la cámara (material)", "scripts/p3d/props3d.gd", 'shm.set_shader_parameter("near_fade_max", NEAR_FADE_MAX)', "pass", "escenario/cerca_desaparece"),
+@pytest.mark.parametrize("error,archivo,viejo,nuevo,que_falla,renderer", [
+    ("terreno con el color linealizado dos veces", "shaders/terrain.gdshader", "vcol = COLOR.rgb;", "vcol = to_lin(COLOR.rgb);", "terrain/lit", "gl_compatibility"),
+    ("el sol lineal de Forward+ sin calibrar", "shaders/toon.gdshader", "const float SUN_LINEAR = 0.8;", "const float SUN_LINEAR = 3.0;", "toon/lit", "forward_plus"),
+    ("el sol lineal de Mobile sin calibrar", "shaders/terrain.gdshader", "const float SUN_LINEAR = 0.8;", "const float SUN_LINEAR = 0.0;", "terrain/lit", "mobile"),
+    ("sol sin calibrar para la pasada aditiva", "shaders/toon.gdshader", "if (LIGHT_IS_DIRECTIONAL) {", "if (false) {", "toon/lit", "gl_compatibility"),
+    ("el escenario no se puntea cerca de la cámara (sombreador)", "shaders/toon.gdshader", "if (near_fade_max > 0.0) {", "if (false) {", "escenario/cerca_desaparece", "gl_compatibility"),
+    ("el escenario no se puntea cerca de la cámara (material)", "scripts/p3d/props3d.gd", 'shm.set_shader_parameter("near_fade_max", NEAR_FADE_MAX)', "pass", "escenario/cerca_desaparece", "gl_compatibility"),
     ("los carteles del híbrido no se puntean cerca de la cámara", "scripts/p3d/props3d.gd", "sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER",
-     "sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_DISABLED", "escenario/cartel_cerca_desaparece"),
+     "sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_DISABLED", "escenario/cartel_cerca_desaparece", "gl_compatibility"),
 ])
-def test_la_calibracion_de_color_falla_con_los_errores_que_ya_tuvimos(proyecto3d, tmp_path, error, archivo, viejo, nuevo, que_falla):
+def test_la_calibracion_de_color_falla_con_los_errores_que_ya_tuvimos(proyecto3d, tmp_path, error, archivo, viejo, nuevo, que_falla, renderer):
     """Control negativo: se vuelve a introducir cada error de color que costó encontrar y la calibración tiene que detectarlo."""
     out, _ = proyecto3d
     copia = tmp_path / "roto"
@@ -417,7 +421,7 @@ def test_la_calibracion_de_color_falla_con_los_errores_que_ya_tuvimos(proyecto3d
     assert txt.count(viejo) == 1, f"el parche no aplica: {error}"
     f.write_text(txt.replace(viejo, nuevo), encoding="utf-8")
     _godot_run(copia, ["--import"], 600)
-    r = godot_project.probe(copia)
+    r = godot_project.probe(copia, renderers=[renderer])
     assert r["status"] == "falló", (error, r)
     assert not next(c for c in r["checks"] if c["name"] == que_falla)["ok"], (error, r["checks"])
 
@@ -463,3 +467,35 @@ def test_la_exportacion_web_arranca_en_un_navegador_y_juega(request, tmp_path):
     (build / "index.wasm").unlink()
     mal = web_boot.boot(build, tmp_path / "roto", timeout_ms=15_000)
     assert mal["ready_ms"] is None and mal["rc"] == 2 and mal["errors"], mal
+
+
+# Mediciones reales de `--probe` hechas con Godot 4.8 (lavapipe) el 26/12/2026 sobre el mismo proyecto de prueba.
+_PAL = [115.0, 177.0, 138.0]
+_ANTES_FORWARD = {"palette": _PAL, "terrain": {"lit": [140.4, 176.3, 169.6], "shadow": [132.3, 166.9, 162.7]}, "toon": {"lit": [98.1, 149.0, 120.3], "shadow": [86.7, 132.6, 110.0]},
+                  "fade": {"far": 0.596, "near": 0.016, "plain": 0.553, "sprite": 0.016}}
+_AHORA_FORWARD = {"palette": _PAL, "terrain": {"lit": [118.4, 175.0, 133.2], "shadow": [92.4, 138.0, 108.9]}, "toon": {"lit": [130.1, 191.3, 143.9], "shadow": [88.1, 132.2, 104.6]},
+                  "fade": {"far": 0.569, "near": 0.016, "plain": 0.561, "sprite": 0.016}}
+_AHORA_MOBILE = {"palette": _PAL, "terrain": {"lit": [117.2, 174.0, 132.3], "shadow": [92.1, 138.2, 108.7]}, "toon": {"lit": [128.4, 189.6, 142.5], "shadow": [87.1, 132.0, 104.1]},
+                 "fade": {"far": 0.565, "near": 0.016, "plain": 0.565, "sprite": 0.02}}
+
+
+def test_la_calibracion_acepta_forward_plus_y_mobile_y_rechaza_los_sombreadores_viejos():
+    """G1: pasar a Forward+/Mobile sin adaptar los sombreadores lavaba el color (terreno claro y sin sombra). Con controles negativos medidos."""
+    malos = [c["name"] for c in godot_project.probe_checks(_ANTES_FORWARD) if not c["ok"]]
+    assert "terrain/shadow" in malos and "terrain/sol_vs_sombra" in malos, malos
+    assert not [c for c in godot_project.probe_checks(_AHORA_FORWARD) if not c["ok"]]
+    assert not [c for c in godot_project.probe_checks(_AHORA_MOBILE) if not c["ok"]]
+
+
+def test_los_sombreadores_se_adaptan_al_renderizador():
+    sh = Path(godot_project.TEMPLATE).parent / "godot_game_3d" / "shaders"
+    for n in ("toon.gdshader", "terrain.gdshader"):
+        t = (sh / n).read_text(encoding="utf-8")
+        assert "CURRENT_RENDERER == RENDERER_COMPATIBILITY" in t and "SUN_LINEAR" in t and "to_lin(vcol)" in t, n
+
+
+def test_el_proyecto_calibra_con_cada_renderizador_que_usa(tmp_path):
+    (tmp_path / "project.godot").write_text('[rendering]\n\nrenderer/rendering_method="forward_plus"\nrenderer/rendering_method.mobile="mobile"\nrenderer/rendering_method.web="gl_compatibility"\n', encoding="utf-8")
+    assert godot_project._project_renderers(tmp_path) == ["forward_plus", "mobile"]
+    (tmp_path / "project.godot").write_text('[rendering]\n\nrenderer/rendering_method="gl_compatibility"\nrenderer/rendering_method.mobile="gl_compatibility"\n', encoding="utf-8")
+    assert godot_project._project_renderers(tmp_path) == ["gl_compatibility"]

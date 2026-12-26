@@ -1,4 +1,4 @@
-# KNOWN_ISSUES — límites reales y problemas conocidos
+# KNOWN_ISSUES — problemas conocidos y próximas mejoras medidas (nada de esto es un techo: se mide, se dice qué difiere y se sigue mejorando)
 
 ## Entorno
 - **Sin GPU.** Todo el render es por software (Mesa llvmpipe; Vulkan con lavapipe). Las cifras de `PERFORMANCE_REPORT.md` son una línea base comparativa, **no** requisitos de hardware. El entrenamiento de Kernel será de escala chica.

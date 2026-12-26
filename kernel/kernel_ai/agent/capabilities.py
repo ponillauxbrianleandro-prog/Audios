@@ -2,7 +2,7 @@
 
 Es la «memoria de capacidades» de Kernel: cada entrada dice QUÉ hace, CÓMO (con qué método), DÓNDE anda (teléfono, PC), QUÉ MIDE y CUÁNDO la elige sola, y el
 estado se calcula en cada máquina con sondas reales (¿está la red de análisis?, ¿hay ffmpeg?, ¿Godot?, ¿qué pasó la última vez que se consultó cada fuente de
-búsqueda?), nunca con promesas. Lo que no sabe hacer también está escrito, con su porqué.
+búsqueda?), nunca con promesas. Lo que todavía está aprendiendo también está escrito, con su próxima mejora.
 
 La usan tres cosas: (1) el planificador (`recommend` arma el camino para lo que recibió: imágenes, pedido, video…), (2) cada corrida (`Ledger` anota lo que de
 verdad se usó y compara con lo planeado: lo que no se pudo queda dicho en el informe) y (3) la pantalla «Qué sabe hacer Kernel» y la herramienta MCP."""
@@ -13,7 +13,7 @@ import shutil
 from dataclasses import dataclass
 
 READY, LIMITED, UNAVAILABLE, UNTESTED, NOT_YET = "ready", "limited", "unavailable", "untested", "not_yet"
-STATE_LABEL = {READY: "anda", LIMITED: "anda con límites", UNAVAILABLE: "no disponible acá", UNTESTED: "todavía no se probó", NOT_YET: "todavía no sé"}
+STATE_LABEL = {READY: "anda", LIMITED: "en mejora", UNAVAILABLE: "no disponible acá", UNTESTED: "sin probar", NOT_YET: "aprendiendo"}
 AREAS = {"ver": "Ver y entender una imagen", "estilo": "Aprender un estilo", "dibujar": "Dibujar desde cero", "mover": "Mover y animar", "inventar": "Cambiar e inventar",
          "buscar": "Buscar y estudiar referencias", "juegos": "Juegos", "agente": "Decidir y controlarse", "app": "La aplicación"}
 AREA_ORDER = tuple(AREAS)
@@ -30,9 +30,9 @@ class Capability:
     measures: str              # qué mide / qué evidencia deja
     when: str                  # cuándo la elige sola
     needs: tuple = ()          # sondas que tienen que dar sí
-    optional: tuple = ()       # sondas que la mejoran (sin ellas anda con límites)
-    limit: str = ""            # límite honesto
-    not_yet: bool = False      # todavía no sabe hacerlo (se lista igual, para no prometer de más)
+    optional: tuple = ()       # sondas que la mejoran (sin ellas anda, pero queda «en mejora»)
+    next: str = ""             # qué mide hoy lo que falta y cuál es la próxima mejora (nunca un techo: se mide y se sigue mejorando)
+    not_yet: bool = False      # todavía lo está aprendiendo (se lista igual, para no prometer de más)
 
 
 # ------------------------------------------------------------------------------------------ sondas
@@ -108,15 +108,15 @@ CAPS: tuple = (
     Capability("see.person", "ver", "Encontrar al personaje", "Separa al personaje de logos, números, íconos, menús y fondo; si hay una persona, es el personaje.",
                "Red de «lo que destaca» + piezas pegadas al cuerpo + descarte de lo que flota aparte; lo descartado queda a la vista y se corrige con un toque.",
                "teléfono y PC", "Máscara del personaje y % de área descartada (logos/íconos/fondo); aparece en «Cómo vi tu imagen».", "Siempre que recibe una imagen.",
-               needs=("core",), optional=("net:u2netp",), limit="Sin la red de análisis separa con reglas de color y cercanía: anda, pero con más errores en fondos complicados."),
+               needs=("core",), optional=("net:u2netp",), next="Sin la red de análisis separa con reglas de color y cercanía y se equivoca más en fondos complicados; con la red, la separación mejora (se mide con la confianza de la máscara)."),
     Capability("see.pose", "ver", "Leer la pose y el esqueleto", "Mide dónde están cabeza, hombros, codos, muñecas, caderas, rodillas y pies; lo que no se ve se marca «inferido».",
                "Red de puntos del cuerpo (MoveNet) o, sin ella, el esqueleto de un ajuste de proporciones; varias pasadas (escalas y espejo) con control de proporciones.",
                "teléfono y PC", "Ángulo medio de diferencia de la pose nueva contra la de tu imagen (por segmento).", "Siempre que hay una figura.",
-               needs=("core",), optional=("net:movenet",), limit="Si faltan las piernas en la imagen no se inventan articulaciones medidas: se completan por reglas y se marcan."),
+               needs=("core",), optional=("net:movenet",), next="Si faltan las piernas en la imagen no se mide lo que no se ve: se completan por reglas y se marcan «inferido» hasta encontrar otra vista que las muestre."),
     Capability("see.card", "ver", "Armar la ficha de diseño", "Anota, parte por parte, qué ve: pelo, sombrero, cara, ropa de arriba y de abajo, calzado, manos, objeto en la mano, colores y proporciones.",
                "Medición de color y forma por zona del cuerpo; reglas de vestuario para lo tapado (con pantalón hay calzado, etc.).",
                "teléfono y PC", "La ficha (≤ 8 KB, sin píxeles) con la procedencia de cada dato: medido, inferido o por defecto.", "Después de ver al personaje.", needs=("core",),
-               limit="No lee texturas finas ni insignias exactas: de una insignia deja una marca del color."),
+               next="La ficha deja una marca del color donde hay una insignia o una textura fina; el modelo de réplica (0.4) las traza con su forma exacta."),
     # — estilo —
     Capability("style.learn", "estilo", "Aprender el estilo", "Mide paleta, ADN de pincelada, forma de las manchas, luz y, si es pixel art, el tamaño del píxel y los tonos por color.",
                "Cápsula de estilo (se exporta como texto `*.kernel-style.txt` y se comparte).", "teléfono y PC", "Número de colores, píxel nativo, bandas de luz y contorno medidos de tus imágenes.",
@@ -128,14 +128,14 @@ CAPS: tuple = (
     Capability("draw.mannequin", "dibujar", "Dibujar desde la ficha (sin copiar)", "Construye el personaje en 3D con piezas propias y lo dibuja; el generador recibe la ficha y la pose, NUNCA la imagen.",
                "Maniquí articulado con piezas de ropa y accesorios, trazado de esferas ortográfico, sombreado propio.", "teléfono y PC",
                "Prueba de construcción: dibujo idéntico byte a byte aunque se cambie o borre tu imagen; un generador tramposo tiene que fallar (control negativo).",
-               "Siempre: es lo único que dibuja la «Obra nueva».", needs=("core",), limit="Es un maniquí estilizado: el realismo de un videojuego de gran presupuesto no se alcanza con estos métodos."),
+               "Siempre: es lo único que dibuja la «Obra nueva».", needs=("core",), next="Es un maniquí estilizado y queda como apoyo: la identidad pasa a la réplica (silueta exacta → partes → volumen → detalle → entrenar hasta igualar)."),
     Capability("draw.pixel", "dibujar", "Pixel art", "Cuadrícula, rampas de tonos por color, contorno y líneas internas; los miembros de atrás van un tono más oscuros para que se lean.",
                "Reducción del dibujo 3D a la cuadrícula medida de tu estilo.", "teléfono y PC", "Colores usados, píxel nativo, pinceladas de píxel que suman exactamente el dibujo final.",
                "Cuando el estilo medido es pixel art.", needs=("core",)),
     Capability("draw.painted", "dibujar", "Pintado por etapas", "Pinta como una persona: gesto, volúmenes, color base, luz y sombra, detalles; guarda cada pincelada y se puede ver el procedimiento.",
                "Pinceles propios (trazos con ADN de pincelada) sobre el dibujo del maniquí; para antes de tiempo si una pasada ya no mejora.", "teléfono y PC",
                "Pinceladas por etapa, tiempo por etapa y por qué paró.", "Cuando el estilo medido no es pixel art.", needs=("core",),
-               limit="Los rostros y las texturas finas salen simplificados; es pintura semirrealista, no fotografía."),
+               next="Rostros y texturas finas se pintan en más pasadas hasta igualar la referencia; se mide la energía de textura contra el original y se sigue mejorando."),
     Capability("draw.blender", "dibujar", "Render realista con Blender", "Si hay Blender en la PC, un render 3D más rico del mismo personaje.", "Blender sin pantalla (opcional).", "solo PC",
                "Imagen y registro del render.", "Solo si lo pedís y la herramienta está.", needs=("blender",)),
     # — mover —
@@ -148,7 +148,7 @@ CAPS: tuple = (
     Capability("move.from_video", "mover", "Movimiento desde un video tuyo", "De un video que compartas: pose en cada cuadro (solo números, no píxeles) → un clip propio.",
                "Lectura de pose por cuadro y paso a los huesos del maniquí.", "teléfono y PC", "Cuadros leídos, poses halladas y confianza.",
                "Cuando compartís un video.", needs=("core",), not_yet=True,
-               limit="Todavía no sé pasar el movimiento de un video a una animación mía. Lo que sí hago con un video o animación compartidos está en «Estudiar un video o animación»."),
+               next="Estoy aprendiendo a pasar el movimiento de un video a una animación propia (pose por cuadro → huesos). Mientras tanto estudio el video o animación compartidos en «Estudiar un video o animación»."),
     # — inventar —
     Capability("invent.same", "inventar", "El mismo personaje, otra pose", "Sin pedido: mismo personaje, otra pose, animado y con variantes; la cara y el cuerpo no cambian.", "Cambia la pose, no la ficha.", "teléfono y PC",
                "Lista de lo que cambió: vacía para la cara y el cuerpo.", "Cuando no pedís nada.", needs=("core",)),
@@ -159,12 +159,16 @@ CAPS: tuple = (
     Capability("invent.new", "inventar", "Otro personaje del mismo estilo", "Diseña un personaje nuevo (silueta, paleta y atributos distintos) con las proporciones y el trazo del estilo.",
                "Generador de fichas con guardas de novedad.", "teléfono y PC", "Prendas distintas, distancia de color, cara distinta, y si pasó o no la guarda.", "Cuando pedís «otro personaje».", needs=("core",)),
     # — buscar —
+    Capability("research.investigate", "buscar", "Investigar en cada corrida", "Abre toda corrida buscando referencias abiertas del personaje y del estilo (otras vistas, hojas de modelo, paleta, materiales) y muestra qué encontró.",
+               "Consultas armadas con lo medido (y, si lo permitís, el nombre del personaje) contra Wikimedia Commons, Openverse y museos; cada fuente con su estado; si una falla se prueba otra; análisis en memoria.",
+               "teléfono y PC", "Consultas, fuentes (con su estado), hallazgos con licencia, autoría y qué aportó cada uno; «sin red» si no hubo.", "Siempre, al abrir cada corrida.", needs=("core",),
+               next="Sumar fuentes con tu clave (Europeana, Smithsonian, Flickr, Pexels, Unsplash, Sketchfab) y poner a los hallazgos de vistas a completar el modelo del personaje."),
     Capability("research.analyze", "buscar", "Analizar una imagen encontrada", "Mira una referencia abierta EN MEMORIA y guarda solo rasgos y procedencia (autor, licencia, enlace); ningún píxel.",
                "Análisis de paleta, luz y estilo.", "teléfono y PC", "Rasgos medidos y procedencia.", "Después de encontrar una referencia.", needs=("core",)),
     Capability("research.video", "buscar", "Estudiar un video o animación que compartís", "Saca cuadros repartidos de un video o de un GIF/WebP animado que vos compartiste, descarta los repetidos y los estudia como una galería.",
                "Lectura local del archivo: GIF/WebP/PNG animados con Pillow; MP4, MOV, WebM, MKV y AVI con ffmpeg. No baja videos de ningún sitio ni se hace pasar por otro aparato.",
                "teléfono (GIF/WebP) y PC (todo)", "Cuadros leídos, repetidos y vacíos descartados.", "Cuando compartís un video o una animación.", needs=("core",), optional=("ffmpeg",),
-               limit="Sin ffmpeg (el teléfono no lo trae) solo leo GIF y WebP animados; MP4/MOV/WebM andan en la PC."),
+               next="Sin ffmpeg (el teléfono no lo trae) leo GIF y WebP animados; MP4/MOV/WebM andan en la PC y se está sumando su lectura en el teléfono."),
     # — juegos —
     Capability("game.godot", "juegos", "Proyecto Godot", "Escribe un proyecto Godot 2D/3D y, si Godot está, lo verifica y exporta.", "Plantillas propias con bot de autoprueba.", "PC (teléfono: solo escribe)",
                "Proyecto verificado con el motor; si no hay motor lo dice.", "Cuando elegís Godot.", needs=("core",), optional=("godot",)),
@@ -227,7 +231,7 @@ def status(home=None, ctx=None) -> dict:
         lacking = [n for n in c.optional if not probes.get(n, {}).get("ok")]
         why = ""
         if c.not_yet:
-            state, why = NOT_YET, c.limit
+            state, why = NOT_YET, c.next
         elif missing:
             state, why = UNAVAILABLE, "; ".join(probes[n]["detail"] for n in missing)
         elif c.id.startswith("research.") and c.id.split(".", 1)[1] in SOURCES:
@@ -238,14 +242,14 @@ def status(home=None, ctx=None) -> dict:
             if hs == "ok" and h.get("at"):
                 why = f"última consulta con resultados: {h['at']}"
         elif lacking:
-            state, why = LIMITED, "; ".join(probes[n]["detail"] for n in lacking) + (f". {c.limit}" if c.limit else "")
+            state, why = LIMITED, "; ".join(probes[n]["detail"] for n in lacking) + (f". {c.next}" if c.next else "")
         else:
             state, why = READY, ""
-        limit = c.limit
+        nxt = c.next
         if c.id == "move.clips":
-            limit = "Acciones: " + _actions()
+            nxt = "Acciones: " + _actions()
         rows.append({"id": c.id, "area": c.area, "title": c.title, "does": c.does, "how": c.how, "where": c.where, "measures": c.measures, "when": c.when,
-                     "state": state, "state_label": STATE_LABEL[state], "why": why, "limit": limit})
+                     "state": state, "state_label": STATE_LABEL[state], "why": why, "next": nxt})
     return {"areas": [{"id": a, "title": AREAS[a]} for a in AREA_ORDER], "capabilities": rows, "probes": probes, "sources": health,
             "summary": {s: sum(1 for r in rows if r["state"] == s) for s in (READY, LIMITED, UNAVAILABLE, UNTESTED, NOT_YET)}}
 
@@ -259,7 +263,7 @@ def recommend(*, n_images: int = 1, has_person: bool = True, text: str = "", kin
         path += ["see.person", "see.pose", "see.card"]
     if n_images > 1:
         path += ["style.gallery"]
-    path += ["style.learn", "agent.plan"]
+    path += ["style.learn", "agent.plan", "research.investigate"]
     if has_video:
         path += ["move.from_video"]
     if wants_search:

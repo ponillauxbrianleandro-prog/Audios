@@ -362,12 +362,12 @@ await step("entrenamiento: una segunda técnica (pixel art) con otras referencia
   ok((await styleCard("Pixel de prueba").innerText()).toLowerCase().includes("pixel"), "la tarjeta tiene que decir que es pixel art");
 });
 
-await step("estilo: detalle (paleta, tono, pincelada, límites) y cierre con Esc", async () => {
+await step("estilo: detalle (paleta, tono, pincelada, qué falta medir) y cierre con Esc", async () => {
   await styleCard("Óleo").getByRole("button", { name: "Detalle" }).click();
   const dlg = page.getByRole("dialog");
   await dlg.waitFor();
   const txt = await dlg.innerText();
-  ok(/tono y luz/i.test(txt) && /pincelada/i.test(txt) && /origen/i.test(txt) && /límites de este estilo/i.test(txt), `faltan secciones en el detalle: ${txt.slice(0, 300)}`);
+  ok(/tono y luz/i.test(txt) && /pincelada/i.test(txt) && /origen/i.test(txt) && /qué falta medir de este estilo/i.test(txt), `faltan secciones en el detalle: ${txt.slice(0, 300)}`);
   ok((await dlg.locator("[role=img][aria-label^='Paleta de']").count()) >= 1, "falta la paleta con su etiqueta");
   ok(!/[a-z]_[a-z]/.test(txt), `el detalle muestra un identificador técnico en vez de texto para personas: ${txt.match(/\S*[a-z]_[a-z]\S*/)}`);
   await page.keyboard.press("Escape");
@@ -620,11 +620,11 @@ if (process.env.KERNEL_UI_GODOT === "1") {
 }
 
 // ── Investigación (red falsa en el servidor)
-await step("investigación: resumen de Roblox con porcentajes, estado y límites", async () => {
+await step("investigación: resumen de Roblox con porcentajes, estado y qué falta", async () => {
   await navTo("Investigación");
   await page.waitForSelector("ul.bars li", { timeout: 10000 });
   const t = await page.locator("main").innerText();
-  ok(/12 juegos analizados/.test(t) && /estimación/.test(t) && /Límites/.test(t), "faltan datos básicos del resumen");
+  ok(/12 juegos analizados/.test(t) && /estimación/.test(t) && /Qué falta \/ próxima mejora/.test(t), "faltan datos básicos del resumen");
   ok((await page.locator("ul.bars li").count()) >= 5, "pocas barras");
   ok((await page.locator(".bar[role=progressbar]").count()) >= 5, "las barras son progressbar con valor");
   ok(/implementado|parcial|no implementado|fuera del arquetipo/.test(t), "falta el estado de cada patrón");

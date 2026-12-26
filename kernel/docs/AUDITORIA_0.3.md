@@ -33,7 +33,7 @@ imagen(es) → seeing/parsing (separa personaje de logos, números, íconos, fon
 
 ## 3. Inventario por área
 
-Estado: **anda** = lo probé con pruebas o con una corrida real; **límites** = anda con límites que están dichos; **pendiente** = no está hecho.
+Estado: **anda** = lo probé con pruebas o con una corrida real; **en mejora** = anda y lo que todavía no iguala está dicho con su próxima mejora; **pendiente** = no está hecho.
 
 ### Ver y entender una imagen
 | Módulo | Qué hace | Estado | Decisión 0.3 |

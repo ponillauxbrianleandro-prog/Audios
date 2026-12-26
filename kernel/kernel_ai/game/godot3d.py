@@ -104,7 +104,7 @@ def export_project(spec: GameSpec, cap: StyleCapsule | None, out_dir, *, dimensi
     _write_json(out / "tests" / "golden.json", golden(lvls))
     bg = kit["palette"].get("sky", "#87a8c8")
     desc = f"{spec.name}: exploración {'3D' if dimension == '3d' else '3D con arte pintado'} generada por Kernel (estilo {cap.name})."
-    (out / "project.godot").write_text(project_godot(spec.name, desc, kit, "explore3d", bg), encoding="utf-8")
+    (out / "project.godot").write_text(project_godot(spec.name, desc, kit, "explore3d", bg, renderer=spec.renderer), encoding="utf-8")
     (out / "export_presets.cfg").write_text(export_presets(spec.name, slug, pkg), encoding="utf-8")
     (out / ".gitignore").write_text(".godot/\nbuild/\n*.import\n.DS_Store\n", encoding="utf-8")
     shutil.copyfile(out / "art" / "icon.png", out / "icon.png")
