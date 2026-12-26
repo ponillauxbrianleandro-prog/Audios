@@ -94,13 +94,14 @@ def solido(ref, salida, trabajo=None, *, blender: bool = False, progreso=None) -
             marcos.append((r * 255 * al[..., None] + bg * (1 - al[..., None])).astype(np.uint8))
     Image.fromarray(np.concatenate(marcos, 1)).save(salida / "solido_vistas.png")
     info = gltf.export(m, salida / "solido.glb", unlit=True, frames=8, actions=("natural", "caminar"))
+    info_pbr = gltf.export(m, salida / "solido_pbr.glb", unlit=False, frames=8, actions=("natural",))          # con luz propia del visor: color base + mapa de normales + rugosidad/metal por material
     rep = capas.informe(m, ex)
     malas = capas.texturas_incompletas(rep)
     origen = capas.origen_de_texturas(m, ex)
     prendas = sorted({v["prenda"] for v in ex["piezas"].values() if v.get("tipo") == "ropa"})
     doc = {"hecho": True, "iou_frente_vs_2d": iou, "piezas": {k: {kk: vv for kk, vv in v.items() if kk != "cubre"} for k, v in ex["piezas"].items()}, "inferidas_bajo_ropa": ex["inferidas_bajo_ropa"], "choques": res,
            "texturas_incompletas": malas, "barrido_de_poses": {k: v for k, v in capas.barrido_de_poses(m, ex, 30).items() if k != "malas"}, "origen_de_texturas": {k: v for k, v in origen.items() if k != "piezas"}, "piezas_de_textura": origen["piezas"],
-           "prendas": prendas, "nota_prendas": None if prendas else "Esta imagen no deja separar prendas (no hay una silueta propia de ropa que Kernel pueda observar): solo hay cuerpo, no «cuerpo → ropa → pincel»", "glb": info, "blender": None}
+           "prendas": prendas, "nota_prendas": None if prendas else "Esta imagen no deja separar prendas (no hay una silueta propia de ropa que Kernel pueda observar): solo hay cuerpo, no «cuerpo → ropa → pincel»", "glb": info, "glb_pbr": info_pbr, "blender": None}
     if blender:
         from ...pro3d import blender as B
         exe = B.find()

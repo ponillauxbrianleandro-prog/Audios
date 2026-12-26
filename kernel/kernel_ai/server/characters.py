@@ -413,7 +413,7 @@ def run_replica(ctx, p: dict) -> dict:
 
 
 REPLICA_FILES = ("replica_comparacion.png", "replica_etapas.png", "replica_replica.png", "replica_capa_escenario.png", "replica_capa_personaje.png", "replica_medidas.json",
-                 "nuevo_comparacion.png", "nuevo_medidas.json", "replica_poses.png", "replica_poses.json", "solido_vistas.png", "solido_medidas.json", "solido.glb")
+                 "nuevo_comparacion.png", "nuevo_medidas.json", "replica_poses.png", "replica_poses.json", "solido_vistas.png", "solido_medidas.json", "solido.glb", "solido_pbr.glb")
 
 
 def _investigar_replica(ctx, meta: dict, kind: str, rep: dict, por_nombre: bool) -> dict:

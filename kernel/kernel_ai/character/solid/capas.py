@@ -151,6 +151,10 @@ def _mesh(nombre, mask, rgb, z_delta, z_base, origin_pad=2, step=1, inferido=Non
     rgba = mesh3d.prepare_texture(tex.astype(np.float32))
     back_tex = mesh3d.prepare_texture(mesh3d._back_texture(nombre, tex.astype(np.float32), None))
     part = MeshPart(nombre, np.concatenate([front, back]).astype(np.float32), np.concatenate([uv, uv]).astype(np.float32), nrm, tris.astype(np.int32), (tris[:, ::-1] + n).astype(np.int32), rgba, back_tex)
+    hy, hx = np.gradient(ndi.gaussian_filter(d.astype(np.float32), 1.0))              # mapa de normales de la profundidad del cuerpo/prenda: el relieve que se ve de lado
+    nn = np.stack([-hx * 2.0, -hy * 2.0, np.ones_like(hx)], -1)
+    nn /= np.linalg.norm(nn, axis=-1, keepdims=True)
+    part.relieve = (nn * 0.5 + 0.5).astype(np.float32)
     # nodos de la rejilla que son del solape (celdas que en realidad son de la pieza vecina): no cuentan al medir choques
     ox = np.clip(np.floor(xy[:, 0]).astype(int) + x0, 0, mask0.shape[1] - 1)
     oy = np.clip(np.floor(xy[:, 1]).astype(int) + y0, 0, mask0.shape[0] - 1)

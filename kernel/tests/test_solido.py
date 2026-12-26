@@ -209,3 +209,21 @@ def test_resolver_deja_sin_choques_tambien_en_inclinado(solido):
     assert antes["atraviesa"] + antes["invade"] > 0
     _, inf = capas.poner(m, d, ex)
     assert inf["restante"] == 0
+
+
+def test_glb_pbr_lleva_mapa_de_normales_y_el_control_sin_relieve_no(solido, tmp_path):
+    """GLB con luz (no «unlit»): cada material trae color base + mapa de normales (de la profundidad del cuerpo/prenda) + metal/rugosidad; control negativo: una pieza sin `relieve` no lo lleva."""
+    _, m, ex = solido
+    ruta = tmp_path / "a.glb"
+    gltf.export(m, ruta, unlit=False, frames=2, actions=("natural",))
+    raw = ruta.read_bytes()
+    n = struct.unpack("<I", raw[12:16])[0]
+    j = json.loads(raw[20:20 + n])
+    con = [mt for mt in j["materials"] if "normalTexture" in mt]
+    assert len(con) == len(j["materials"]) and all("baseColorTexture" in mt["pbrMetallicRoughness"] for mt in j["materials"])
+    assert all("roughnessFactor" in mt["pbrMetallicRoughness"] for mt in j["materials"])
+    m.parts[0].relieve = None
+    gltf.export(m, tmp_path / "b.glb", unlit=False, frames=2, actions=("natural",))
+    raw2 = (tmp_path / "b.glb").read_bytes()
+    j2 = json.loads(raw2[20:20 + struct.unpack("<I", raw2[12:16])[0]])
+    assert sum("normalTexture" in mt for mt in j2["materials"]) == len(j["materials"]) - 2
