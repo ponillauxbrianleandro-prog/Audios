@@ -1,0 +1,287 @@
+# Guion que corre DENTRO de Blender (no importa nada de Kernel). Arma un estudio con el modelo GLB del personaje y lo renderiza con Cycles.
+# Uso: blender --background --factory-startup --python-exit-code 1 --python <este archivo como .py> -- parametros.json
+# Escribe PNG con transparencia (la sombra del piso va en el canal alfa); Kernel los compone después sobre el fondo.
+import json
+import math
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Matrix, Vector
+
+
+def say(frac, message):
+    print(f"KERNEL_PROGRESS {frac:.3f} {message}", flush=True)
+
+
+def params():
+    argv = sys.argv[sys.argv.index("--") + 1:]
+    return json.loads(Path(argv[0]).read_text(encoding="utf-8"))
+
+
+def texture_of(mat):
+    """La imagen de un material importado, y si es metal."""
+    image, metallic = None, 0.0
+    if mat and mat.use_nodes:
+        for node in mat.node_tree.nodes:
+            if node.type == "TEX_IMAGE" and node.image:
+                image = node.image
+            if node.type == "BSDF_PRINCIPLED":
+                metallic = node.inputs["Metallic"].default_value
+    return image, metallic > 0.5
+
+
+def node_material(mat, image, *, mode, metal):
+    """mode: «arcilla» (solo forma), «textura» (color sin luces) o «final» (color con luces, relieve fino y metal)."""
+    mat.use_nodes = True
+    nt = mat.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = image
+    tex.interpolation = "Cubic"
+    hard = nt.nodes.new("ShaderNodeMath")
+    hard.operation = "GREATER_THAN"
+    hard.inputs[1].default_value = 0.5
+    nt.links.new(tex.outputs["Alpha"], hard.inputs[0])
+    nt.links.new(hard.outputs[0], bsdf.inputs["Alpha"])
+    if mode == "arcilla":
+        bsdf.inputs["Base Color"].default_value = (0.55, 0.50, 0.46, 1.0)
+        bsdf.inputs["Roughness"].default_value = 0.8
+    elif mode == "textura":
+        bsdf.inputs["Base Color"].default_value = (0.0, 0.0, 0.0, 1.0)
+        bsdf.inputs["Specular IOR Level"].default_value = 0.0
+        nt.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = 1.0
+    else:
+        nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+        nt.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = 0.08          # un poco de luz propia: los colores no se apagan en las sombras
+        bsdf.inputs["Metallic"].default_value = 1.0 if metal else 0.0
+        bsdf.inputs["Roughness"].default_value = 0.26 if metal else 0.55
+        bw = nt.nodes.new("ShaderNodeRGBToBW")
+        bump = nt.nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = 0.3
+        bump.inputs["Distance"].default_value = 0.012
+        nt.links.new(tex.outputs["Color"], bw.inputs["Color"])
+        nt.links.new(bw.outputs["Val"], bump.inputs["Height"])
+        nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+
+
+class Studio:
+    def __init__(self, p):
+        self.p = p
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        self.scene = bpy.context.scene
+        bpy.ops.import_scene.gltf(filepath=p["glb"])
+        self.meshes = [o for o in self.scene.objects if o.type == "MESH"]
+        if not self.meshes:
+            raise RuntimeError("el archivo 3D no trae ninguna malla")
+        self.parts = [o for o in self.scene.objects if o.type in ("MESH", "EMPTY")]
+        self.tracks = sorted({t.name for o in self.parts if o.animation_data for t in o.animation_data.nla_tracks})
+        for o in self.parts:
+            if o.animation_data:
+                o.animation_data.action = None
+        self.rest = {o.name: o.matrix_basis.copy() for o in self.parts}
+        self.pose(None)
+        self.images = {}
+        for o in self.meshes:
+            for slot in o.material_slots:
+                if slot.material and slot.material.name not in self.images:
+                    self.images[slot.material.name] = (slot.material, *texture_of(slot.material))
+        self.rest_box = self.bounds()
+        lo, hi = self.rest_box
+        self.lo, self.size = lo, hi - lo
+        self.center = (lo + hi) / 2
+        self.height = max(self.size.z, 0.5)
+        self.stage()
+        self.engine()
+
+    # ---------------------------------------------------------------- pose
+    def pose(self, action, fraction=0.5):
+        """Deja el modelo en reposo o en un momento de una de las animaciones que trae el archivo."""
+        end = 1.0
+        for o in self.parts:
+            o.matrix_basis = self.rest[o.name].copy()
+            ad = o.animation_data
+            if not ad:
+                continue
+            for tr in ad.nla_tracks:
+                tr.mute = tr.name != action
+                if tr.name == action and tr.strips:
+                    end = max(end, tr.strips[0].frame_end)
+        self.scene.frame_set(int(round(1 + (end - 1) * fraction)) if action else 1)
+        bpy.context.view_layer.update()
+
+    def bounds(self):
+        # la cadena de transformaciones se arma a mano: en modo sin ventana, `matrix_world` no siempre refleja la animación (el render sí)
+        def world(o):
+            base = world(o.parent) @ o.matrix_parent_inverse if o.parent else Matrix.Identity(4)
+            return base @ o.matrix_basis
+
+        pts = []
+        for o in self.meshes:
+            m = world(o)
+            pts += [m @ Vector(c) for c in o.bound_box]
+        lo = Vector((min(v.x for v in pts), min(v.y for v in pts), min(v.z for v in pts)))
+        hi = Vector((max(v.x for v in pts), max(v.y for v in pts), max(v.z for v in pts)))
+        return lo, hi
+
+    # ---------------------------------------------------------------- estudio: cielo, tres luces, piso que solo recibe sombra y cámara
+    def stage(self):
+        world = bpy.data.worlds.new("estudio")
+        self.scene.world = world
+        world.use_nodes = True
+        bg = world.node_tree.nodes["Background"]
+        bg.inputs["Color"].default_value = (0.60, 0.64, 0.72, 1.0)
+        bg.inputs["Strength"].default_value = 0.45
+        self.rig = bpy.data.objects.new("giro", None)
+        self.scene.collection.objects.link(self.rig)
+        self.rig.location = self.center
+        h = self.height
+
+        def aim(obj):
+            track = obj.constraints.new("TRACK_TO")
+            track.target = self.rig
+            track.track_axis = "TRACK_NEGATIVE_Z"
+            track.up_axis = "UP_Y"
+
+        only_model = bpy.data.collections.new("modelo")
+        self.scene.collection.children.link(only_model)
+        for mesh in self.meshes:
+            only_model.objects.link(mesh)
+
+        def area(name, energy, color, offset, size, floor_too):
+            light = bpy.data.lights.new(name, "AREA")
+            light.energy, light.color, light.size = energy * h * h, color, size * h
+            obj = bpy.data.objects.new(name, light)
+            self.scene.collection.objects.link(obj)
+            obj.parent = self.rig
+            obj.location = Vector(offset) * h
+            aim(obj)
+            if not floor_too and hasattr(obj, "light_linking"):
+                obj.light_linking.receiver_collection = only_model        # no ilumina el piso: una sola sombra
+
+        area("principal", 18.0, (1.0, 0.93, 0.84), (-0.8, -1.1, 1.0), 0.8, True)
+        area("relleno", 6.0, (0.80, 0.86, 1.0), (1.3, -0.9, 0.15), 1.4, False)
+        area("contraluz", 9.0, (0.92, 0.95, 1.0), (0.8, 1.1, 0.8), 0.5, False)
+        bpy.ops.mesh.primitive_plane_add(size=h * 20, location=(self.center.x, self.center.y, self.lo.z - 0.002))
+        floor = bpy.context.object
+        floor.is_shadow_catcher = True
+        cam = bpy.data.cameras.new("camara")
+        cam.lens, cam.sensor_fit, cam.sensor_height = 85.0, "VERTICAL", 36.0
+        self.camera = bpy.data.objects.new("camara", cam)
+        self.scene.collection.objects.link(self.camera)
+        self.camera.parent = self.rig
+        aim(self.camera)
+        self.scene.camera = self.camera
+
+    def engine(self):
+        s = self.scene
+        s.render.engine = "CYCLES"
+        s.cycles.use_adaptive_sampling = True
+        s.cycles.use_denoising = True
+        s.cycles.adaptive_threshold = 0.02                        # el filtro de ruido hace el resto: casi la mitad de tiempo
+        s.render.use_persistent_data = True                       # la escena no se vuelve a armar en cada cuadro de la vuelta
+        s.render.film_transparent = True
+        s.view_settings.view_transform = "Standard"                # los colores del personaje tienen que ser los suyos
+        s.render.image_settings.file_format = "PNG"
+        s.render.image_settings.color_mode = "RGBA"
+        self.device = "CPU"
+        try:
+            prefs = bpy.context.preferences.addons["cycles"].preferences
+            for kind in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+                try:
+                    prefs.compute_device_type = kind
+                except TypeError:
+                    continue
+                prefs.get_devices()
+                gpus = [d for d in prefs.devices if d.type == kind]
+                if gpus:
+                    for d in prefs.devices:
+                        d.use = d.type == kind
+                    s.cycles.device = "GPU"
+                    self.device = f"GPU ({kind})"
+                    break
+        except Exception as e:                                     # sin preferencias de GPU: se renderiza en el procesador
+            print(f"sin GPU: {e}", flush=True)
+
+    # ---------------------------------------------------------------- render
+    def materials(self, mode):
+        for mat, image, metal in self.images.values():
+            if image is not None:
+                node_material(mat, image, mode=mode, metal=metal)
+
+    def frame(self):
+        """La caja que tiene que entrar en el cuadro: la pose de ahora y el reposo (así el piso no se mueve y un salto no se corta)."""
+        lo, hi = self.bounds()
+        rlo, rhi = self.rest_box
+        lo = Vector((min(lo.x, rlo.x), min(lo.y, rlo.y), min(lo.z, rlo.z)))
+        hi = Vector((max(hi.x, rhi.x), max(hi.y, rhi.y), max(hi.z, rhi.z)))
+        return (lo + hi) / 2, hi - lo
+
+    def shot(self, name, *, azimuth, height_px, samples, elevation=4.0, width_px=None):
+        center, size = self.frame()
+        tall = max(size.z, 0.5)
+        aspect = width_px / height_px if width_px else max(0.55, min(1.3, max(size.x, size.y) / tall * 1.08))
+        width_px = width_px or int(round(height_px * aspect / 2)) * 2
+        r = self.scene.render
+        r.resolution_x, r.resolution_y, r.resolution_percentage = int(width_px), int(height_px), 100
+        self.scene.cycles.samples = int(samples)
+        vfov = 2 * math.atan(36.0 / 2 / 85.0)
+        hfov = 2 * math.atan(math.tan(vfov / 2) * width_px / height_px)
+        wide = max(size.x, size.y)
+        dist = max(tall * 0.56 / math.tan(vfov / 2), wide * 0.56 / math.tan(hfov / 2)) + wide / 2
+        self.rig.location = center
+        el = math.radians(elevation)
+        self.camera.location = Vector((0.0, -dist * math.cos(el), dist * math.sin(el)))
+        self.rig.rotation_euler = (0.0, 0.0, math.radians(azimuth))
+        bpy.context.view_layer.update()
+        path = Path(self.p["out"]) / name
+        r.filepath = str(path)
+        bpy.ops.render.render(write_still=True)
+        return path
+
+
+def main():
+    p = params()
+    say(0.02, "abriendo el modelo")
+    st = Studio(p)
+    height, samples = int(p.get("height", 1400)), int(p.get("samples", 64))
+    step_px, step_samples = min(900, height), max(8, samples // 4)
+    say(0.06, f"estudio armado ({st.device})")
+    st.materials("arcilla")
+    st.shot("paso_arcilla.png", azimuth=25, height_px=step_px, samples=step_samples)
+    say(0.14, "forma del modelo")
+    st.materials("textura")
+    st.shot("paso_textura.png", azimuth=25, height_px=step_px, samples=step_samples)
+    say(0.2, "tu arte sobre el modelo")
+    st.materials("final")
+    st.shot("paso_luces.png", azimuth=25, height_px=step_px, samples=4)
+    say(0.24, "luces")
+    st.shot("frente.png", azimuth=0, height_px=height, samples=samples)
+    say(0.42, "render de frente")
+    st.shot("tres_cuartos.png", azimuth=35, height_px=height, samples=samples)
+    say(0.54, "tres cuartos")
+    st.shot("espalda.png", azimuth=180, height_px=step_px, samples=step_samples * 2)
+    say(0.6, "espalda")
+    action = p.get("action")
+    if action in st.tracks:
+        st.pose(action, float(p.get("fraction", 0.45)))
+        st.shot("pose.png", azimuth=18, height_px=height, samples=samples)
+        st.pose(None)
+    say(0.7, "pose en movimiento")
+    frames = int(p.get("turn_frames", 24))
+    turn_px = int(p.get("turn_height", 720))
+    turn_w = int(round(turn_px * max(0.55, min(1.1, max(st.size.x, st.size.y) / st.height * 1.05)) / 2)) * 2
+    for k in range(frames):
+        st.shot(f"vuelta_{k:03d}.png", azimuth=360.0 * k / frames, height_px=turn_px, width_px=turn_w, samples=int(p.get("turn_samples", 24)))
+        say(0.7 + 0.3 * (k + 1) / max(1, frames), f"vuelta de cámara {k + 1}/{frames}")
+    info = {"device": st.device, "samples": samples, "tracks": st.tracks, "frames": frames, "blender": bpy.app.version_string}
+    (Path(p["out"]) / "blender.json").write_text(json.dumps(info), encoding="utf-8")
+    say(1.0, "listo")
+
+
+main()

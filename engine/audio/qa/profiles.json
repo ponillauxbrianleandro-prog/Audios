@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "note": "Umbrales de AUDIO_QA por categoría. Son criterios técnicos medibles, no juicio perceptivo.",
+  "voice":   {"lufs": [-20, -12], "true_peak_max": -1.0, "clip_max": 0, "lead_silence_max": 0.6, "trail_silence_max": 1.2, "internal_silence_max": 1.6, "sample_rate_min": 22050, "dc_max": 0.01, "bandwidth_min": 5500, "phase_min": -0.3},
+  "music":   {"lufs": [-22, -10], "true_peak_max": -1.0, "clip_max": 0, "sample_rate_min": 32000, "dc_max": 0.01, "bandwidth_min": 9000, "phase_min": -0.3, "mono_cancel_min_db": -6},
+  "ambient": {"lufs": [-36, -18], "true_peak_max": -1.0, "clip_max": 0, "loop_required": true, "sample_rate_min": 32000, "dc_max": 0.01, "phase_min": -0.3},
+  "sfx":     {"true_peak_max": -1.0, "clip_max": 0, "lead_silence_max": 0.05, "duration_max": 6.0, "sample_rate_min": 32000, "dc_max": 0.02, "phase_min": -0.3},
+  "ui":      {"true_peak_max": -1.0, "clip_max": 0, "lead_silence_max": 0.03, "duration_max": 1.2, "sample_rate_min": 32000, "dc_max": 0.02}
+}

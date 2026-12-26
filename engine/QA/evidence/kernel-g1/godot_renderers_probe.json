@@ -1,0 +1,12 @@
+{
+  "fecha": "2026-12-26",
+  "motor": "Godot 4.8-stable, sin GPU: OpenGL por software (Compatibilidad) y Vulkan con lavapipe/llvmpipe (Forward+ y Mobile)",
+  "metodo": "`--probe` del proyecto 3D de Kernel (calibración de color y luz contra la paleta; razón entre el brillo en pantalla y el de la hierba de la paleta)",
+  "paleta_hierba_rgb": [115.0, 177.0, 138.0],
+  "antes_forward_plus_con_sombreadores_de_compatibilidad": {"terrain": {"lit": [140.4, 176.3, 169.6], "shadow": [132.3, 166.9, 162.7]}, "toon": {"lit": [98.1, 149.0, 120.3], "shadow": [86.7, 132.6, 110.0]}, "veredicto": "FALLA terrain/shadow y terrain/sol_vs_sombra (color lavado, sombra casi sin contraste)"},
+  "gl_compatibility": {"terrain": {"lit": [116.9, 179.0, 136.1], "shadow": [90.5, 134.5, 107.4]}, "toon": {"lit": [134.9, 203.7, 154.2], "shadow": [89.4, 133.2, 106.0]}},
+  "forward_plus_ahora": {"terrain": {"lit": [118.4, 175.0, 133.2], "shadow": [92.4, 138.0, 108.9]}, "toon": {"lit": [130.1, 191.3, 143.9], "shadow": [88.1, 132.2, 104.6]}, "veredicto": "pasa los 10 chequeos"},
+  "mobile_ahora": {"terrain": {"lit": [117.2, 174.0, 132.3], "shadow": [92.1, 138.2, 108.7]}, "toon": {"lit": [128.4, 189.6, 142.5], "shadow": [87.1, 132.0, 104.1]}, "veredicto": "pasa los 10 chequeos"},
+  "diferencias_que_quedan": "En Forward+/Mobile la sombra del sol es más suave (filtrado de sombras distinto) y el 'toon' lit sale ~5 % más oscuro que en Compatibilidad; el cubo oscuro de Mobile es un poco más negro. Se mide y se sigue afinando.",
+  "controles_negativos": "tests/test_godot_3d.py: la calibración FALLA si se vuelve al sol de Compatibilidad en Forward+ (SUN_LINEAR 3.0 -> toon/lit) o se anula en Mobile (0.0 -> terrain/lit); 7 mutaciones de sombreador/material verificadas con el motor real"
+}

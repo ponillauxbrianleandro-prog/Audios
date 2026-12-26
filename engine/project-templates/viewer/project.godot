@@ -1,0 +1,14 @@
+config_version=5
+
+[application]
+config/name="EngineViewer"
+run/main_scene="res://viewer.tscn"
+config/features=PackedStringArray("4.8")
+
+[display]
+window/size/viewport_width=800
+window/size/viewport_height=600
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

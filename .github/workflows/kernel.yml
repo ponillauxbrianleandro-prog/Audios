@@ -1,0 +1,357 @@
+# Kernel: pruebas, rueda (wheel), ejecutables para Windows / Linux / macOS (con la interfaz probada en un navegador real), Termux en un contenedor y la página de descargas.
+#
+# Qué pasa en cada corrida:
+#   pruebas             Python 3.10 y 3.13: la suite rápida, con SOLO las dependencias del núcleo (sin OpenCV, scikit-image, trimesh ni PyTorch: lo que trae el programa empaquetado).
+#   pruebas-windows     la misma suite en Windows (informativa: sirve para encontrar supuestos de POSIX; no frena la publicación).
+#   compat-apk          la misma suite con Python 3.10 y las versiones de NumPy / SciPy / Pillow que lleva la app de Android (android/requirements-android.txt).
+#   rueda               arma la rueda, la instala en un entorno nuevo y le corre la prueba de humo (packaging/wheel_check.sh).
+#   ejecutable          para cada sistema: arma el programa con PyInstaller, lo comprime (.zip en Windows, .tar.gz en Linux y macOS: conservan lo que hace falta para abrirlo), lo extrae en una
+#                       carpeta nueva y lo corre desde ahí; después la prueba de humo (packaging/smoke.py, con el código fuente como referencia) y la interfaz en Chromium
+#                       (tests/ui/ui_smoke.mjs: óleo y pixel art con las imágenes de ejemplo, pintar, repintar, juego de Roblox; escritorio y celular, con capturas).
+#   termux              instala la rueda con el MISMO install-termux.sh que se publica, dentro de un contenedor de Termux x86_64, y le corre la prueba de humo. NO es un teléfono.
+#   android             (android.yml) arma el APK con Gradle + Chaquopy, lo revisa por dentro (firma, ABIs, NumPy/SciPy/Pillow nativos, interfaz, permisos) y lo prueba en un emulador
+#                       Android 14 x86_64 con la app de verdad (pruebas instrumentadas) + la prueba de humo por API y la interfaz en Chromium contra su servidor. NO es un teléfono real.
+#   publicar            (solo en la rama de trabajo y en main) renueva el pre-release fijo `kernel-latest` con lo que pasó la prueba y con una tabla de lo que se probó y lo que no.
+#
+# Las acciones están fijadas por versión mayor (@v4/@v5); para una publicación seria conviene fijarlas por huella (SHA) de commit.
+# Ningún ejecutable se firma: Windows (SmartScreen), macOS (Gatekeeper) y algunos antivirus van a avisar (LEEME_PRIMERO.txt lo explica). Los certificados de firma son de quien publica.
+name: kernel
+
+on:
+  push:
+    branches: ["claude/sweet-knuth-32qz5u", "main"]
+    paths: ["kernel/**", ".github/workflows/kernel.yml", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["kernel/**", ".github/workflows/kernel.yml", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kernel-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: "1.63.0"
+
+jobs:
+  tests:
+    name: pruebas (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120                       # la suite rápida de Kernel 0.3 con Python 3.10 tarda entre 35 y 65 minutos (la de 0.2 ya tardaba 36 de un tope de 45)
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    defaults:
+      run:
+        working-directory: kernel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[server,test]" pytest-xdist
+      - name: traer las redes de visión (con huella verificada)
+        run: bash packaging/fetch_models.sh python
+      # La suite diaria: sin Godot, Blender ni GPU (lo que necesita el motor se omite y lo dice). Las pruebas lentas con el motor real corren en la máquina de desarrollo.
+      # En paralelo (-n auto = los 4 núcleos del corredor): en serie tardaba entre 28 y 76 minutos según el corredor y la mitad del tiempo estaba en 7 pruebas de 933;
+      # medido en la máquina de desarrollo (4 núcleos) con el entorno de la app (Python 3.10, NumPy 1.23.3) pasan las 933 y tarda 20 minutos. Cada prueba tiene que ser independiente de las demás (carpetas propias, puertos libres).
+      - run: python -m pytest -q -m "not slow" -n auto -ra -p no:cacheprovider --durations=10 -o junit_logging=all --junitxml=pruebas.xml
+      - if: failure()
+        run: python packaging/junit_annotate.py pruebas.xml
+
+  tests-windows:
+    name: pruebas en Windows (informativa)
+    runs-on: windows-2022
+    timeout-minutes: 60
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: kernel
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[server,test]"
+      - name: traer las redes de visión (con huella verificada)
+        run: bash packaging/fetch_models.sh python
+      - run: python -m pytest -q -m "not slow" -ra -p no:cacheprovider --durations=10 -o junit_logging=all --junitxml=pruebas-windows.xml
+      - if: failure()
+        run: python packaging/junit_annotate.py pruebas-windows.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pruebas-windows
+          path: kernel/pruebas-windows.xml
+          retention-days: 14
+
+  compat-apk:
+    name: pruebas con lo que lleva la app de Android (Python 3.10, NumPy 1.23.3, SciPy 1.8.1)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120                       # igual que arriba: sin OpenCV ni scikit-image todo corre por los caminos de NumPy/SciPy, que son los lentos (37 minutos con las pruebas de 0.2)
+    defaults:
+      run:
+        working-directory: kernel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"                              # el mismo Python que Chaquopy lleva dentro de la app
+      - run: python -m pip install --upgrade pip
+      # EXACTAMENTE las versiones que se empaquetan en el APK (android/requirements-android.txt): NumPy 1.23.3, SciPy 1.8.1, Pillow 11.0.0 y el servidor.
+      # Sin OpenCV, scikit-image, trimesh ni PyTorch (la app no los lleva). Si Kernel usa algo de una biblioteca más nueva, esta prueba lo atrapa antes de que llegue al teléfono.
+      - run: python -m pip install -r android/requirements-android.txt pytest pytest-xdist       # pytest-xdist es solo del banco de pruebas: no se empaqueta en el APK
+      - run: python -c "import sys, numpy, scipy, PIL; print(sys.version.split()[0], numpy.__version__, scipy.__version__, PIL.__version__)"
+      - name: traer las redes de visión (con huella verificada)
+        run: bash packaging/fetch_models.sh python
+      # En paralelo, como arriba: en serie esta suite tardó 76–80 minutos en el corredor lento (27 en el rápido; tope de 120).
+      - run: python -m pytest -m "not slow" -n auto -ra -p no:cacheprovider --durations=10 -o junit_logging=all --junitxml=pruebas-compat-apk.xml
+      - if: failure()
+        run: python packaging/junit_annotate.py pruebas-compat-apk.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pruebas-compat-apk
+          path: kernel/pruebas-compat-apk.xml
+          retention-days: 14
+
+  wheel:
+    name: rueda instalable en un entorno limpio
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: kernel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --upgrade pip
+      - name: traer las redes de visión (con huella verificada) y sellar la compilación
+        run: |
+          bash packaging/fetch_models.sh python
+          python packaging/stamp_build.py
+      - run: python -m pip install ".[server]"            # el código fuente con sus dependencias: es contra lo que se compara la rueda
+      - name: armar la rueda, instalarla en un entorno nuevo y probarla (no el código fuente)
+        run: bash packaging/wheel_check.sh python --compare-source python --expect-models --expect-commit "$GITHUB_SHA" --json-out build/wheel-smoke.json
+      - name: juntar lo que se publica (rueda + instalador de Termux)
+        run: |
+          mkdir -p dist-rueda
+          cp build/wheel/*.whl packaging/termux/install-termux.sh dist-rueda/
+          cp build/wheel-smoke.json dist-rueda/
+          ls -l dist-rueda
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel-rueda
+          path: kernel/dist-rueda/
+          retention-days: 14
+
+  package:
+    name: ejecutable (${{ matrix.so }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    continue-on-error: ${{ matrix.so == 'macOS' }}          # no hay una Mac para mirar de cerca: si falla, se publica sin macOS y la nota lo dice
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            so: Linux
+            archive: kernel-linux-x64.tar.gz
+            exe: dist/kernel/kernel
+            py: build/venv-package/bin/python
+          - os: windows-2022
+            so: Windows
+            archive: kernel-windows-x64.zip
+            exe: dist/kernel/kernel.exe
+            py: build/venv-package/Scripts/python.exe
+          - os: macos-15
+            so: macOS
+            archive: kernel-macos-arm64.tar.gz
+            exe: dist/kernel/kernel
+            py: build/venv-package/bin/python
+    defaults:
+      run:
+        working-directory: kernel
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: traer las redes de visión (con huella verificada) y sellar la compilación
+        run: |
+          bash packaging/fetch_models.sh python
+          python packaging/stamp_build.py
+
+      - name: armar el ejecutable (PyInstaller)
+        id: build
+        env:
+          KERNEL_BUILD_ONLY: "1"
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            powershell -ExecutionPolicy Bypass -File packaging/build.ps1
+          else
+            bash packaging/build.sh python
+          fi
+
+      - name: comprimir, extraer en una carpeta nueva y correr desde ahí
+        id: archive
+        if: steps.build.outcome == 'success'
+        run: python packaging/make_archive.py dist/kernel "release/${{ matrix.archive }}" --readme packaging/LEEME_PRIMERO.txt --json-out release/archive.json
+
+      - name: prueba de humo del ejecutable (con el código fuente como referencia)
+        id: smoke
+        if: always() && steps.build.outcome == 'success'
+        continue-on-error: true
+        run: ${{ matrix.py }} packaging/smoke.py ${{ matrix.exe }} --compare-source ${{ matrix.py }} --expect-models --expect-commit ${{ github.sha }} --json-out release/smoke.json
+
+      - uses: actions/setup-node@v4
+        if: always() && steps.build.outcome == 'success'
+        with:
+          node-version: "22"
+      - name: instalar Playwright y Chromium
+        id: pw
+        if: always() && steps.build.outcome == 'success'
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw"
+          cd "$RUNNER_TEMP/pw"
+          npm init -y > /dev/null
+          npm install "playwright@${PLAYWRIGHT_VERSION}" --no-audit --no-fund
+          if [ "$RUNNER_OS" = "Linux" ]; then npx playwright install --with-deps chromium; else npx playwright install chromium; fi
+          echo "PLAYWRIGHT_DIR=$RUNNER_TEMP/pw" >> "$GITHUB_ENV"
+
+      - name: la interfaz del ejecutable en un navegador real (escritorio y celular, con capturas)
+        id: ui
+        if: always() && steps.pw.outcome == 'success'
+        continue-on-error: true
+        run: node tests/ui/ui_smoke.mjs ${{ matrix.exe }} ui-shots
+
+      - name: juntar el resultado de este sistema
+        if: always()
+        run: |
+          mkdir -p release ui-shots
+          args=(status --os "${{ matrix.so }}" --runner "${{ matrix.os }}" --out "release/estado-${{ matrix.so }}.json")
+          [ -f release/archive.json ] && args+=(--archive release/archive.json)
+          [ -f release/smoke.json ] && args+=(--smoke release/smoke.json)
+          [ -f ui-shots/ui-smoke.json ] && args+=(--ui ui-shots/ui-smoke.json)
+          python packaging/release_notes.py "${args[@]}"
+          {
+            echo "### ${{ matrix.so }}: armar \`${{ steps.build.outcome }}\` · archivo \`${{ steps.archive.outcome }}\` · humo \`${{ steps.smoke.outcome }}\` · interfaz \`${{ steps.ui.outcome }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kernel-${{ matrix.so }}
+          path: kernel/release/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-${{ matrix.so }}
+          path: kernel/ui-shots/
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: veredicto del sistema
+        if: always()
+        run: |
+          echo "armar=${{ steps.build.outcome }} archivo=${{ steps.archive.outcome }} humo=${{ steps.smoke.outcome }} interfaz=${{ steps.ui.outcome }}"
+          [ "${{ steps.build.outcome }}" = "success" ] && [ "${{ steps.archive.outcome }}" = "success" ] && [ "${{ steps.smoke.outcome }}" = "success" ] && [ "${{ steps.ui.outcome }}" = "success" ]
+
+  termux:
+    name: Android (Termux en un contenedor x86_64)
+    runs-on: ubuntu-24.04
+    needs: wheel
+    timeout-minutes: 60
+    continue-on-error: true                                  # hasta que ande de forma estable no frena nada; el resultado se informa tal cual en las notas
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kernel-rueda
+          path: rueda
+      - name: instalar con install-termux.sh y correr la prueba de humo dentro de Termux
+        id: termux
+        run: |
+          mkdir -p termux-out && chmod 777 termux-out
+          chmod +x kernel/packaging/termux/ci-termux.sh
+          docker run --rm \
+            -v "$PWD/rueda:/mnt/rueda:ro" \
+            -v "$PWD/kernel:/mnt/kernel:ro" \
+            -v "$PWD/termux-out:/mnt/out" \
+            termux/termux-docker:x86_64 \
+            bash /mnt/kernel/packaging/termux/ci-termux.sh
+      - name: dejar el resultado
+        if: always()
+        run: |
+          [ -f termux-out/estado-termux.json ] || echo '{"installed": false, "smoke": null}' > termux-out/estado-termux.json
+          cat termux-out/estado-termux.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: estado-termux
+          path: termux-out/
+          retention-days: 14
+
+  android:
+    name: "Android (APK: armar, revisar y probar en un emulador)"
+    if: ${{ github.event_name != 'pull_request' }}           # el trabajo de la rama ya cubre el mismo commit; el emulador tarda: no se repite en la copia «fusionada» del PR
+    uses: ./.github/workflows/android.yml
+    secrets: inherit                                         # los secretos de firma propia, si existen (kernel/android/signing/README.md)
+
+  publicar:
+    name: publicar las descargas (pre-release kernel-latest)
+    runs-on: ubuntu-24.04
+    needs: [tests, tests-windows, wheel, package, termux, android]         # tests-windows se espera solo para informar su resultado: no se exige que pase
+    if: ${{ always() && needs.tests.result == 'success' && needs.wheel.result == 'success' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/claude/sweet-knuth-32qz5u' || github.ref == 'refs/heads/main') }}
+    timeout-minutes: 20
+    permissions:
+      contents: write                                        # solo este trabajo puede escribir: crea/actualiza el pre-release y mueve su etiqueta
+    concurrency:
+      group: kernel-publicar
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: notas, huellas y lista de archivos que pasaron las pruebas
+        run: |
+          python3 kernel/packaging/release_notes.py notes --artifacts artifacts --notes notas.md --sums SHA256SUMS.txt --publish publicar.txt \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --sha "$GITHUB_SHA" --branch "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" --latest-out kernel-latest.json
+          cat publicar.txt
+          cat SHA256SUMS.txt
+          cat notas.md >> "$GITHUB_STEP_SUMMARY"
+      - name: renovar el pre-release fijo (sin dejar la página vacía en ningún momento)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: kernel-latest
+        run: |
+          title="Kernel: compilación automática (${GITHUB_REF_NAME}, ${GITHUB_SHA::7})"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --prerelease --latest=false --title "$title" --notes-file notas.md
+          else
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "$title" --notes-file notas.md
+          fi
+          # la etiqueta apunta a la compilación que se publica
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true > /dev/null
+          mapfile -t files < publicar.txt
+          # SHA256SUMS.txt al final: mientras se sube, quien baja ve la huella vieja junto al archivo viejo
+          gh release upload "$TAG" "${files[@]}" --clobber
+          # lo que quedó de una compilación anterior y ya no se publica (otro nombre de rueda, un sistema que no pasó) se borra
+          keep=$(for f in "${files[@]}"; do basename "$f"; done)
+          for name in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do
+            echo "$keep" | grep -qx "$name" || { echo "borro $name (no está en esta compilación)"; gh release delete-asset "$TAG" "$name" --yes; }
+          done
+          gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "\(.name)  \(.size) bytes")'

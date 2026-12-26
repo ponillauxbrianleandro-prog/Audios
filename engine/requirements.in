@@ -1,0 +1,20 @@
+# Dependencias directas del entorno Python del motor (el resto sale de engine/requirements.lock.txt, fijado con uv pip freeze).
+numpy
+pillow
+scipy
+scikit-image
+opencv-python-headless
+trimesh
+networkx
+pyloudnorm
+soundfile
+edge-tts
+requests
+jsonschema
+pyyaml
+pytest
+build123d
+faster-whisper
+# Kernel (kernel/): servidor local. PyTorch va aparte (requirements.torch.txt, índice de PyTorch).
+starlette
+uvicorn

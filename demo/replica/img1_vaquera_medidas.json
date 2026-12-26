@@ -1,0 +1,142 @@
+{
+ "name": "img1_vaquera",
+ "ref": "img1_pixel_vaquera.jpg",
+ "size": [
+  109,
+  283
+ ],
+ "grid": {
+  "personaje": {
+   "cell": 1,
+   "offset": [
+    0,
+    0
+   ],
+   "source": "medida (pixelgrid)"
+  },
+  "escenario": {
+   "cell": 1,
+   "offset": [
+    0,
+    0
+   ],
+   "source": "1:1"
+  },
+  "interfaz": {
+   "cell": 1,
+   "offset": [
+    0,
+    0
+   ],
+   "source": "1:1"
+  }
+ },
+ "palette": 42,
+ "cleaning": {
+  "personaje": {
+   "cells": 10394,
+   "changed": 800,
+   "pct": 7.7,
+   "palette": {
+    "mean_de": 1.6,
+    "p98_de": 3.89,
+    "k": 38
+   }
+  },
+  "escenario": {
+   "palette": {
+    "mean_de": 0.68,
+    "p98_de": 2.98,
+    "k": 4
+   }
+  }
+ },
+ "notes": [],
+ "history": [
+  {
+   "ronda": 0,
+   "absorbidas": 0,
+   "costo_max": 0.0,
+   "cells_equal_pct": 100.0,
+   "raw_de5_pct": 99.12,
+   "raw_de_mean": 0.837,
+   "silhouette_iou": 1.0,
+   "one_cell_ratio": 0.389,
+   "strokes": 2676,
+   "problems": [
+    "38.9 % de los trazos son de una sola celda (máximo 8 %): es un bitmap disfrazado"
+   ]
+  },
+  {
+   "ronda": 1,
+   "absorbidas": 957,
+   "costo_max": 37.56,
+   "tope": 40.0,
+   "cells_equal_pct": 100.0,
+   "raw_de5_pct": 97.2,
+   "raw_de_mean": 1.088,
+   "silhouette_iou": 1.0,
+   "one_cell_ratio": 0.0986,
+   "strokes": 1785,
+   "problems": [
+    "9.9 % de los trazos son de una sola celda (máximo 8 %): es un bitmap disfrazado"
+   ]
+  },
+  {
+   "ronda": 2,
+   "absorbidas": 51,
+   "costo_max": 13.7,
+   "tope": 16.0,
+   "cells_equal_pct": 100.0,
+   "raw_de5_pct": 97.19,
+   "raw_de_mean": 1.09,
+   "silhouette_iou": 1.0,
+   "one_cell_ratio": 0.0761,
+   "strokes": 1748,
+   "problems": []
+  }
+ ],
+ "final": {
+  "ronda": 2,
+  "absorbidas": 51,
+  "costo_max": 13.7,
+  "tope": 16.0,
+  "cells_equal_pct": 100.0,
+  "raw_de5_pct": 97.19,
+  "raw_de_mean": 1.09,
+  "silhouette_iou": 1.0,
+  "one_cell_ratio": 0.0761,
+  "strokes": 1748,
+  "problems": []
+ },
+ "verify": {
+  "ok": true,
+  "scan": [],
+  "runs": {
+   "presente": "fd79b97ab65fe14143ebb801f2a475b25d49797ad94f5bbe3406da65b7e709b0 283x109x3",
+   "borrada": "fd79b97ab65fe14143ebb801f2a475b25d49797ad94f5bbe3406da65b7e709b0 283x109x3",
+   "basura": "fd79b97ab65fe14143ebb801f2a475b25d49797ad94f5bbe3406da65b7e709b0 283x109x3"
+  },
+  "same": true
+ },
+ "gates": {
+  "raw_de5_pct": true,
+  "silhouette_iou": true,
+  "one_cell_ratio": true,
+  "cells_equal_pct": true,
+  "verify_sin_imagen": true,
+  "visible_por_tamano_de_trazo": true
+ },
+ "all_gates": true,
+ "visible": {
+  "visible": 10394,
+  "le2": 0.1065,
+  "le4": 0.2509,
+  "le8": 0.4135,
+  "mediana_celdas_del_trazo": 12
+ },
+ "visible_problemas": [],
+ "model_sha256": "594acc252701b820a79aba68b0c845071b8ca2f45a292686b6d2d931e1a4a65e",
+ "strokes": 1748,
+ "model_bytes": 302558
+}

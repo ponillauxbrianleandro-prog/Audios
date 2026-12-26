@@ -1,0 +1,2 @@
+# environments — entornos
+Escenario de la prueba T1: `blender/scripts/t1_world.py` + `blender/lib/kprop.py` (calle mojada, fachadas con ventanas, tienda de ramen estilo *yatai*, rótulos de neón, horizonte de rascacielos, FX congelados). Se exporta a GLB (`env.glb`, `skyline.glb`, `fx.glb`) y `project-templates/timestop/t1_scene.gd` le pone luz, niebla volumétrica, lluvia, charcos reflectantes y posproceso.

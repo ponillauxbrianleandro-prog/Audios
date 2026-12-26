@@ -1,0 +1,25 @@
+{
+ "mutantes": {
+  "no verifica el SHA-256 del archivo": {
+   "detectado": true,
+   "primer_problema": "control negativo «un byte cambiado en el archivo»: NO se rechazó como corresponde ({'rechazado': False, 'rc': [0], 'binarios': [], 'marcas': [], 'motivo_en_el_l"
+  },
+  "no mira qué versión dice cada programa": {
+   "detectado": true,
+   "primer_problema": "control negativo «programas que no son los que dicen (SHA-256 «arreglado» en el lock)»: NO se rechazó como corresponde ({'rechazado': False, 'rc': [0], 'binario"
+  },
+  "ignora la plataforma": {
+   "detectado": true,
+   "primer_problema": "control negativo «otra plataforma»: NO se rechazó como corresponde ({'rechazado': False, 'rc': [0], 'binarios': ['lune', 'rojo', 'selene', 'stylua'], 'marcas': "
+  },
+  "instala aunque el archivo no esté": {
+   "detectado": true,
+   "primer_problema": "control negativo «archivo ausente»: NO se rechazó como corresponde ({'rechazado': False, 'rc': [0], 'binarios': [], 'marcas': [], 'motivo_en_el_log': False})"
+  },
+  "no deja la marca de `cargo` al terminar": {
+   "detectado": true,
+   "primer_problema": "marcas ['roblox']: tienen que estar `roblox` y `cargo` (el trabajo de compilar ya está hecho)"
+  }
+ },
+ "sin_mutar": "OK"
+}

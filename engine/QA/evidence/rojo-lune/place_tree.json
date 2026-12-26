@@ -1,0 +1,64 @@
+[
+ {
+  "class": "Lighting",
+  "path": "Lighting"
+ },
+ {
+  "class": "ReplicatedStorage",
+  "path": "ReplicatedStorage"
+ },
+ {
+  "class": "ServerScriptService",
+  "path": "ServerScriptService"
+ },
+ {
+  "class": "StarterPlayer",
+  "path": "StarterPlayer"
+ },
+ {
+  "class": "Workspace",
+  "path": "Workspace"
+ },
+ {
+  "class": "Folder",
+  "path": "ReplicatedStorage.Shared"
+ },
+ {
+  "class": "Folder",
+  "path": "ServerScriptService.Server"
+ },
+ {
+  "class": "StarterPlayerScripts",
+  "path": "StarterPlayer.StarterPlayerScripts"
+ },
+ {
+  "anchored": true,
+  "class": "Part",
+  "path": "Workspace.Baseplate",
+  "size": [
+   512,
+   20,
+   512
+  ]
+ },
+ {
+  "class": "ModuleScript",
+  "path": "ReplicatedStorage.Shared.Economy"
+ },
+ {
+  "class": "ModuleScript",
+  "path": "ReplicatedStorage.Shared.Config"
+ },
+ {
+  "class": "Script",
+  "path": "ServerScriptService.Server.Main"
+ },
+ {
+  "class": "Folder",
+  "path": "StarterPlayer.StarterPlayerScripts.Client"
+ },
+ {
+  "class": "LocalScript",
+  "path": "StarterPlayer.StarterPlayerScripts.Client.Hud"
+ }
+]

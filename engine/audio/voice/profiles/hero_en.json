@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "hero_en",
+  "label": "Hero (English)",
+  "language": "en",
+  "elevenlabs": {
+    "voice_id": null,
+    "model_id": "eleven_multilingual_v2",
+    "output_format": "mp3_44100_128",
+    "seed": 1234,
+    "voice_settings": {
+      "stability": 0.35,
+      "similarity_boost": 0.75,
+      "style": 0.3,
+      "use_speaker_boost": true,
+      "speed": 1.0
+    }
+  },
+  "edge_tts": {
+    "voice": "en-US-GuyNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz"
+  },
+  "pronunciation": {},
+  "post": {
+    "target_lufs": -16.0,
+    "true_peak_limit_db": -1.5,
+    "sample_rate": 24000,
+    "trim_silence": true,
+    "silence_threshold_db": -45.0,
+    "keep_margin_s": 0.08,
+    "lead_pad_s": 0.15,
+    "tail_pad_s": 0.35
+  }
+}

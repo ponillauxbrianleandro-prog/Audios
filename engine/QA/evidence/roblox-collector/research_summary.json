@@ -1,0 +1,413 @@
+{
+ "kind": "estimated",
+ "n_games": 40,
+ "queried_at_utc": "2026-12-21T22:16:01Z",
+ "source": "apis públicas de Roblox (explore-api, games, thumbnails)",
+ "min_share": 0.03,
+ "decisions": [
+  {
+   "tag": "genre:simulator",
+   "family": "genre",
+   "share": 0.5,
+   "status": "implemented",
+   "es": "Bucle de simulador: recoger → vender → mejorar → renacer, con números que crecen de forma exponencial.",
+   "en": "Simulator loop: collect → sell → upgrade → rebirth, with exponentially growing numbers.",
+   "modules": [
+    "Economy",
+    "Game"
+   ],
+   "tests": [
+    "logic_test",
+    "game_test",
+    "balance_test"
+   ]
+  },
+  {
+   "tag": "genre:pets_collect",
+   "family": "genre",
+   "share": 0.257,
+   "status": "implemented",
+   "es": "Compañeros («wisps») de 8 especies × 6 rarezas, dibujados con piezas y distintos en cada juego; se consiguen en huevos y se fusionan.",
+   "en": "Companions (“wisps”) of 8 species × 6 rarities, built from parts and different in each game; hatched from eggs and fused.",
+   "modules": [
+    "Collection",
+    "Gacha",
+    "WispModel"
+   ],
+   "tests": [
+    "logic_test",
+    "content_test"
+   ]
+  },
+  {
+   "tag": "genre:roleplay",
+   "family": "genre",
+   "share": 0.224,
+   "status": "out_of_scope",
+   "es": "Fuera del arquetipo: este generador produce juegos de recolección y progreso, no de este género.",
+   "en": "Outside the archetype: this generator makes collection-and-progress games, not this genre.",
+   "modules": [],
+   "tests": []
+  },
+  {
+   "tag": "social:roleplay_chat",
+   "family": "social",
+   "share": 0.176,
+   "status": "out_of_scope",
+   "es": "Fuera del arquetipo: este generador produce juegos de recolección y progreso, no de este género.",
+   "en": "Outside the archetype: this generator makes collection-and-progress games, not this genre.",
+   "modules": [],
+   "tests": []
+  },
+  {
+   "tag": "loop:hatch_open",
+   "family": "loop",
+   "share": 0.16,
+   "status": "implemented",
+   "es": "Cuatro huevos (uno por zona) y uno de gemas, con probabilidades en una tabla, garantía («piedad») y un huevo gratis de bienvenida.",
+   "en": "Four eggs (one per zone) plus a gem egg, with a probability table, pity guarantee and a free welcome egg.",
+   "modules": [
+    "Gacha"
+   ],
+   "tests": [
+    "logic_test",
+    "content_test",
+    "client_test"
+   ]
+  },
+  {
+   "tag": "genre:fighting_pvp",
+   "family": "genre",
+   "share": 0.155,
+   "status": "out_of_scope",
+   "es": "Fuera del arquetipo: este generador produce juegos de recolección y progreso, no de este género.",
+   "en": "Outside the archetype: this generator makes collection-and-progress games, not this genre.",
+   "modules": [],
+   "tests": []
+  },
+  {
+   "tag": "social:friends_coop",
+   "family": "social",
+   "share": 0.152,
+   "status": "partial",
+   "es": "Hay cooperación pasiva: lo que recogen todos en el servidor llena una baliza que da suerte a todos. No hay equipos, grupos ni misiones en conjunto.",
+   "en": "Passive cooperation only: what everyone collects on the server fills a beacon that gives everyone luck. There are no teams, parties or group quests.",
+   "modules": [
+    "Events",
+    "Game"
+   ],
+   "tests": [
+    "logic_test",
+    "game_test"
+   ]
+  },
+  {
+   "tag": "genre:survival",
+   "family": "genre",
+   "share": 0.15,
+   "status": "out_of_scope",
+   "es": "Fuera del arquetipo: este generador produce juegos de recolección y progreso, no de este género.",
+   "en": "Outside the archetype: this generator makes collection-and-progress games, not this genre.",
+   "modules": [],
+   "tests": []
+  },
+  {
+   "tag": "loop:farm_idle",
+   "family": "loop",
+   "share": 0.133,
+   "status": "implemented",
+   "es": "Los compañeros equipados producen monedas solos y se cobran ganancias sin conexión (con tope y rendimiento parcial).",
+   "en": "Equipped companions earn coins on their own, and offline earnings are paid (capped, partial efficiency).",
+   "modules": [
+    "Economy",
+    "Game"
+   ],
+   "tests": [
+    "game_test",
+    "server_test"
+   ]
+  },
+  {
+   "tag": "economy:codes",
+   "family": "economy",
+   "share": 0.128,
+   "status": "implemented",
+   "es": "Códigos canjeables una vez por jugador, con vencimiento opcional.",
+   "en": "Codes redeemable once per player, with optional expiry.",
+   "modules": [
+    "Codes"
+   ],
+   "tests": [
+    "logic_test",
+    "client_test"
+   ]
+  },
+  {
+   "tag": "economy:limited_events",
+   "family": "economy",
+   "share": 0.122,
+   "status": "implemented",
+   "es": "Evento por reloj (mismo en todos los servidores) con más valor y más motas, y baliza comunitaria.",
+   "en": "Clock-driven event (same on every server) with more value and more motes, plus a community beacon.",
+   "modules": [
+    "Events"
+   ],
+   "tests": [
+    "logic_test",
+    "game_test"
+   ]
+  },
+  {
+   "tag": "loop:trade",
+   "family": "loop",
+   "share": 0.11,
+   "status": "not_implemented",
+   "es": "No implementado: el intercambio entre jugadores necesita confirmación doble, límites y defensa contra estafas; es la función con más riesgo de abuso y no se improvisa. Queda para una segunda versión.",
+   "en": "Not implemented: player trading needs double confirmation, limits and scam protection; it is the feature most prone to abuse and is not improvised. Left for a second version.",
+   "modules": [],
+   "tests": []
+  },
+  {
+   "tag": "social:trading_market",
+   "family": "social",
+   "share": 0.11,
+   "status": "not_implemented",
+   "es": "No implementado (ver intercambio).",
+   "en": "Not implemented (see trading).",
+   "modules": [],
+   "tests": []
+  },
+  {
+   "tag": "genre:rpg_adventure",
+   "family": "genre",
+   "share": 0.106,
+   "status": "out_of_scope",
+   "es": "Fuera del arquetipo: este generador produce juegos de recolección y progreso, no de este género.",
+   "en": "Outside the archetype: this generator makes collection-and-progress games, not this genre.",
+   "modules": [],
+   "tests": []
+  },
+  {
+   "tag": "economy:gems_premium",
+   "family": "economy",
+   "share": 0.097,
+   "status": "not_implemented",
+   "es": "Las gemas existen y se ganan jugando, pero no hay compras con Robux ni pases de pago: es una decisión comercial del dueño y se configura en el Creator Hub.",
+   "en": "Gems exist and are earned by playing, but there are no Robux purchases or game passes: that is the owner's commercial decision, configured in the Creator Hub.",
+   "modules": [],
+   "tests": []
+  },
+  {
+   "tag": "genre:racing",
+   "family": "genre",
+   "share": 0.095,
+   "status": "out_of_scope",
+   "es": "Fuera del arquetipo: este generador produce juegos de recolección y progreso, no de este género.",
+   "en": "Outside the archetype: this generator makes collection-and-progress games, not this genre.",
+   "modules": [],
+   "tests": []
+  },
+  {
+   "tag": "loop:upgrade",
+   "family": "loop",
+   "share": 0.076,
+   "status": "implemented",
+   "es": "Cinco mejoras (bolsa, velocidad, imán, valor, suerte) con costo creciente y tope.",
+   "en": "Five upgrades (bag, speed, magnet, value, luck) with growing cost and a cap.",
+   "modules": [
+    "Economy",
+    "Game"
+   ],
+   "tests": [
+    "logic_test",
+    "game_test",
+    "client_test"
+   ]
+  },
+  {
+   "tag": "genre:shooter",
+   "family": "genre",
+   "share": 0.074,
+   "status": "out_of_scope",
+   "es": "Fuera del arquetipo: este generador produce juegos de recolección y progreso, no de este género.",
+   "en": "Outside the archetype: this generator makes collection-and-progress games, not this genre.",
+   "modules": [],
+   "tests": []
+  },
+  {
+   "tag": "loop:craft",
+   "family": "loop",
+   "share": 0.074,
+   "status": "implemented",
+   "es": "Fusión: 3 compañeros iguales dan uno de nivel superior.",
+   "en": "Fusion: 3 identical companions make one of a higher tier.",
+   "modules": [
+    "Collection"
+   ],
+   "tests": [
+    "logic_test",
+    "client_test"
+   ]
+  },
+  {
+   "tag": "session:offline_progress",
+   "family": "session",
+   "share": 0.056,
+   "status": "implemented",
+   "es": "Ganancias sin conexión al volver.",
+   "en": "Offline earnings when the player returns.",
+   "modules": [
+    "Economy",
+    "Game"
+   ],
+   "tests": [
+    "server_test",
+    "game_test"
+   ]
+  },
+  {
+   "tag": "loop:build_decorate",
+   "family": "loop",
+   "share": 0.05,
+   "status": "not_implemented",
+   "es": "No implementado: construcción libre o decoración de terrenos no forma parte del arquetipo coleccionista.",
+   "en": "Not implemented: free building or plot decoration is not part of the collector archetype.",
+   "modules": [],
+   "tests": []
+  },
+  {
+   "tag": "loop:fight_enemies",
+   "family": "loop",
+   "share": 0.05,
+   "status": "out_of_scope",
+   "es": "Fuera del arquetipo: este generador produce juegos de recolección y progreso, no de este género.",
+   "en": "Outside the archetype: this generator makes collection-and-progress games, not this genre.",
+   "modules": [],
+   "tests": []
+  },
+  {
+   "tag": "economy:boosts_luck",
+   "family": "economy",
+   "share": 0.049,
+   "status": "implemented",
+   "es": "Suerte que sube la probabilidad de rarezas altas: mejora permanente, premio de código y beneficio del servidor.",
+   "en": "Luck that raises the odds of high rarities: permanent upgrade, code reward and a server-wide buff.",
+   "modules": [
+    "Economy",
+    "Gacha",
+    "Events"
+   ],
+   "tests": [
+    "logic_test",
+    "game_test"
+   ]
+  },
+  {
+   "tag": "loop:compete_rank",
+   "family": "loop",
+   "share": 0.048,
+   "status": "implemented",
+   "es": "Tablero global de motas recogidas (OrderedDataStore) y panel de posiciones.",
+   "en": "Global leaderboard of motes collected (OrderedDataStore) and a ranking panel.",
+   "modules": [
+    "Main",
+    "Panels"
+   ],
+   "tests": [
+    "server_test",
+    "client_test"
+   ]
+  },
+  {
+   "tag": "social:clans_groups",
+   "family": "social",
+   "share": 0.03,
+   "status": "not_implemented",
+   "es": "No implementado: los clanes necesitan servicios propios (listas, roles, moderación).",
+   "en": "Not implemented: clans need their own services (lists, roles, moderation).",
+   "modules": [],
+   "tests": []
+  }
+ ],
+ "coverage": 0.528,
+ "top_combos": [
+  {
+   "tags": [
+    "genre:simulator",
+    "genre:pets_collect"
+   ],
+   "share": 0.227
+  },
+  {
+   "tags": [
+    "genre:simulator",
+    "genre:roleplay"
+   ],
+   "share": 0.199
+  },
+  {
+   "tags": [
+    "genre:simulator",
+    "social:roleplay_chat"
+   ],
+   "share": 0.176
+  },
+  {
+   "tags": [
+    "genre:roleplay",
+    "social:roleplay_chat"
+   ],
+   "share": 0.176
+  },
+  {
+   "tags": [
+    "loop:trade",
+    "social:trading_market"
+   ],
+   "share": 0.11
+  },
+  {
+   "tags": [
+    "genre:pets_collect",
+    "loop:hatch_open"
+   ],
+   "share": 0.107
+  }
+ ],
+ "limits": {
+  "es": [
+   "Las etiquetas salen de nombre, descripción y género públicos con un léxico: es una estimación, no el diseño real de cada juego.",
+   "La popularidad es una foto del momento de la consulta.",
+   "Que un patrón sea frecuente no prueba que haga divertido a un juego: la diversión y la retención solo se miden con jugadores reales.",
+   "El equilibrio de la economía está modelado con un jugador-robot (pruebas `balance_test`), no medido con personas."
+  ],
+  "en": [
+   "Tags come from public names, descriptions and genres through a lexicon: an estimate, not each game's real design.",
+   "Popularity is a snapshot of the moment of the query.",
+   "A pattern being common does not prove it makes a game fun: fun and retention are only measured with real players.",
+   "Economy balance is modeled with a robot player (`balance_test`), not measured with people."
+  ]
+ },
+ "requests": [
+  {
+   "endpoint": "https://apis.roblox.com/robots.txt",
+   "status": 404
+  },
+  {
+   "endpoint": "https://apis.roblox.com/explore-api/v1/get-sorts",
+   "status": 200
+  },
+  {
+   "endpoint": "https://games.roblox.com/robots.txt",
+   "status": 404
+  },
+  {
+   "endpoint": "https://games.roblox.com/v1/games",
+   "status": 200
+  },
+  {
+   "endpoint": "https://games.roblox.com/v1/games",
+   "status": 200
+  }
+ ]
+}

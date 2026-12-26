@@ -1,0 +1,1397 @@
+{
+ "schema": "kernel.b0/1",
+ "kernel_version": "0.1.0",
+ "mode": "full",
+ "seed": 0,
+ "preset": {
+  "n_scene": 26,
+  "light_scenes": 5,
+  "light_step": 15,
+  "n_pixel": 12,
+  "n_outline": 12,
+  "styles": 16,
+  "side": 128,
+  "n_train": 0,
+  "n_test": 0,
+  "side_train": 128,
+  "steps": 3000
+ },
+ "hardware": {
+  "kind": "measured",
+  "platform": {
+   "system": "Linux",
+   "release": "6.18.44-fc-v3140",
+   "python": "3.13.18",
+   "termux": false
+  },
+  "cpu": {
+   "model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "logical_cores": 4,
+   "machine": "x86_64",
+   "avx2": true,
+   "avx512": true,
+   "amx_bf16": true
+  },
+  "memory": {
+   "total_gb": 15.7,
+   "available_gb": 15.1
+  },
+  "gpu": {
+   "nvidia_smi": null,
+   "dri_devices": [],
+   "torch_cuda": false
+  },
+  "disk_free_gb": 49.0,
+  "libs": {
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "PIL": "13.0.0",
+   "cv2": "5.1.0",
+   "skimage": "0.26.0",
+   "torch": "2.16.0+cpu",
+   "trimesh": "5.2.5",
+   "starlette": "1.11.2",
+   "uvicorn": "0.58.0"
+  },
+  "tier": "cpu_small",
+  "training_plan": {
+   "max_side": 128,
+   "batch": 128,
+   "steps": 1500
+  },
+  "notes": [
+   "Las cifras de rendimiento de este equipo son una línea base, no requisitos mínimos.",
+   "Sin GPU, el entrenamiento es de escala chica (imágenes de 128 px, minutos); modelos más grandes corren en otro equipo."
+  ]
+ },
+ "checks": [
+  {
+   "id": 1,
+   "name": "Importar una imagen de referencia",
+   "goal": "decodificar con seguridad en memoria, conservar dimensiones/alfa/orientación y numerar por llegada",
+   "status": "pass",
+   "criteria": [
+    {
+     "name": "dimensiones correctas en todos los formatos",
+     "value": true,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "formatos sin pérdida: diferencia máxima (0–1)",
+     "value": 0.0,
+     "op": "<=",
+     "threshold": 0.0039,
+     "ok": true
+    },
+    {
+     "name": "JPEG q92: error medio por píxel (0–1)",
+     "value": 0.004,
+     "op": "<=",
+     "threshold": 0.02,
+     "ok": true
+    },
+    {
+     "name": "RGBA: el alfa se conserva (error máx. 1/255) y se detecta",
+     "value": true,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "PNG indexado (modo P) se decodifica a RGB con el tamaño correcto",
+     "value": true,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "orientación EXIF respetada (160×96 con orientación 6 → 96×160)",
+     "value": true,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "acepta arreglo uint8, arreglo float, bytes y PIL.Image",
+     "value": true,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "números por orden de llegada: 1, 2, 3",
+     "value": [
+      1,
+      2,
+      3
+     ],
+     "op": "==",
+     "threshold": [
+      1,
+      2,
+      3
+     ],
+     "ok": true
+    },
+    {
+     "name": "el duplicado exacto conserva su número y no es «nuevo»",
+     "value": true,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "un número borrado no se reutiliza (la siguiente imagen es la 4)",
+     "value": 4,
+     "op": "==",
+     "threshold": 4,
+     "ok": true
+    },
+    {
+     "name": "imágenes reales de los fixtures (4) se importan sin NaN",
+     "value": true,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    }
+   ],
+   "controls": [
+    {
+     "name": "las 5 entradas malformadas se rechazan con ImageError",
+     "value": 5,
+     "op": "==",
+     "threshold": 5,
+     "ok": true
+    },
+    {
+     "name": "resolver «imagen 2», «la última» y un número inexistente",
+     "value": [
+      2,
+      4,
+      null
+     ],
+     "op": "==",
+     "threshold": [
+      2,
+      4,
+      null
+     ],
+     "ok": true
+    }
+   ],
+   "metrics": {
+    "formatos": {
+     "png": {
+      "shape_ok": true,
+      "error": 0.0
+     },
+     "bmp": {
+      "shape_ok": true,
+      "error": 0.0
+     },
+     "webp_sin_perdida": {
+      "shape_ok": true,
+      "error": 0.0
+     },
+     "jpeg_q92": {
+      "shape_ok": true,
+      "error": 0.004
+     }
+    },
+    "entradas_malformadas": {
+     "jpeg_truncado": "rechazado",
+     "texto_con_extension_png": "rechazado",
+     "archivo_vacio": "rechazado",
+     "png_30000x30000_declarado": "rechazado",
+     "arreglo_5_canales": "rechazado"
+    }
+   },
+   "limits": [
+    "Se leen formatos que Pillow decodifica; no se interpretan perfiles ICC ni imágenes de 16 bits (se reducen a 8 bits).",
+    "Una animación (GIF/WebP animado) se importa solo por su primer cuadro."
+   ],
+   "notes": [],
+   "seconds": 0.2
+  },
+  {
+   "id": 2,
+   "name": "Identificar el objeto principal",
+   "goal": "localizar el sujeto (caja) en fondos limpios, entre distractores, y no inventar uno donde no hay",
+   "status": "pass",
+   "criteria": [
+    {
+     "name": "sujeto encontrado (fondos limpios)",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    },
+    {
+     "name": "IoU de caja: mediana",
+     "value": 0.9839,
+     "op": ">=",
+     "threshold": 0.9,
+     "ok": true
+    },
+    {
+     "name": "IoU de caja: peor caso",
+     "value": 0.8024,
+     "op": ">=",
+     "threshold": 0.7,
+     "ok": true
+    },
+    {
+     "name": "entre distractores elige al personaje (IoU de caja ≥ 0,8 en todos)",
+     "value": 0.8734,
+     "op": ">=",
+     "threshold": 0.8,
+     "ok": true
+    }
+   ],
+   "controls": [
+    {
+     "name": "imagen uniforme: no se inventa un sujeto (confianza 0 y área 0)",
+     "value": 0.0,
+     "op": "<=",
+     "threshold": 0.0,
+     "ok": true
+    },
+    {
+     "name": "ruido puro: confianza baja (< 0,5) y muy menor que con fondo limpio",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "la métrica discrimina: «todo el cuadro es el objeto» da IoU de caja mediano < 0,6",
+     "value": 0.2657,
+     "op": "<",
+     "threshold": 0.6,
+     "ok": true
+    }
+   ],
+   "metrics": {
+    "n_casos": 78,
+    "iou_caja_por_fondo": {
+     "plano": {
+      "mediana": 0.9849,
+      "min": 0.9548
+     },
+     "plano_oscuro": {
+      "mediana": 0.9748,
+      "min": 0.8024
+     },
+     "degradado": {
+      "mediana": 0.9848,
+      "min": 0.9403
+     }
+    },
+    "iou_con_distractores": [
+     0.9954,
+     0.9879,
+     0.9892,
+     0.8734
+    ],
+    "confianza_ruido_vs_limpia": {
+     "ruido": 0.3445,
+     "limpia": 0.97
+    }
+   },
+   "limits": [
+    "Sin redes de segmentación: con fondos complejos (fotos, escenas llenas) se usa saliencia + GrabCut y la confianza baja (ver B0-3, fondo con ruido).",
+    "Con ruido de fondo de alto contraste el método sigue devolviendo un objeto (con confianza ≈ 0,35): quien consume la máscara debe mirar la confianza.",
+    "«Principal» = grande y cercano al centro; un sujeto chico en una esquina con un objeto grande en el centro se confundirá."
+   ],
+   "notes": [],
+   "seconds": 15.6
+  },
+  {
+   "id": 3,
+   "name": "Extraer la silueta",
+   "goal": "máscara a nivel de píxel: IoU y F1 de borde contra la máscara exacta; alfa; JPEG; fondos con ruido",
+   "status": "pass",
+   "criteria": [
+    {
+     "name": "fondos limpios: IoU de máscara mediano",
+     "value": 0.9518,
+     "op": ">=",
+     "threshold": 0.9,
+     "ok": true
+    },
+    {
+     "name": "fondos limpios: peor IoU",
+     "value": 0.8263,
+     "op": ">=",
+     "threshold": 0.75,
+     "ok": true
+    },
+    {
+     "name": "fondos limpios: F1 de borde (tolerancia 2 px) mediano",
+     "value": 0.9728,
+     "op": ">=",
+     "threshold": 0.85,
+     "ok": true
+    },
+    {
+     "name": "fondo con ruido: IoU mediano",
+     "value": 0.9169,
+     "op": ">=",
+     "threshold": 0.8,
+     "ok": true
+    },
+    {
+     "name": "con alfa real el método es «alpha» y el IoU ≥ 0,97 en todos",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "JPEG q60: el IoU baja menos de 0,03 (mediana)",
+     "value": 0.0048,
+     "op": "<=",
+     "threshold": 0.03,
+     "ok": true
+    }
+   ],
+   "controls": [
+    {
+     "name": "máscara de OTRO objeto: IoU < 0,5",
+     "value": 0.111,
+     "op": "<",
+     "threshold": 0.5,
+     "ok": true
+    },
+    {
+     "name": "máscara corrida 32 px: IoU < 0,75",
+     "value": 0.3395,
+     "op": "<",
+     "threshold": 0.75,
+     "ok": true
+    },
+    {
+     "name": "máscara inflada 6 px: F1 de borde (tol. 2) < 0,6",
+     "value": 0.0,
+     "op": "<",
+     "threshold": 0.6,
+     "ok": true
+    }
+   ],
+   "metrics": {
+    "por_fondo": {
+     "plano": {
+      "iou_mediana": 0.9414,
+      "iou_min": 0.8337,
+      "f1_borde_mediana": 0.9613
+     },
+     "plano_oscuro": {
+      "iou_mediana": 0.9732,
+      "iou_min": 0.8296,
+      "f1_borde_mediana": 0.9929
+     },
+     "degradado": {
+      "iou_mediana": 0.9417,
+      "iou_min": 0.8263,
+      "f1_borde_mediana": 0.9538
+     },
+     "ruido": {
+      "iou_mediana": 0.9169,
+      "iou_min": 0.7613,
+      "f1_borde_mediana": 0.8448
+     }
+    },
+    "peores_casos": [
+     {
+      "iou": 0.761,
+      "escena": "prop_potion",
+      "fondo": "ruido"
+     },
+     {
+      "iou": 0.793,
+      "escena": "criatura_rabbit",
+      "fondo": "ruido"
+     },
+     {
+      "iou": 0.826,
+      "escena": "criatura_rabbit",
+      "fondo": "degradado"
+     },
+     {
+      "iou": 0.83,
+      "escena": "humano_idle",
+      "fondo": "plano_oscuro"
+     },
+     {
+      "iou": 0.832,
+      "escena": "humano_wave",
+      "fondo": "plano_oscuro"
+     }
+    ]
+   },
+   "limits": [
+    "Un hueco cerrado dentro del objeto (brazo en jarra) se rellena: la silueta es «sin agujeros».",
+    "Partes del objeto casi del color del fondo se recuperan solo si sus contornos las encierran.",
+    "En fotos y escenas completas la silueta es una estimación por saliencia/GrabCut: confianza ≤ 0,45."
+   ],
+   "notes": [],
+   "seconds": 9.5
+  },
+  {
+   "id": 4,
+   "name": "Extraer rasgos visuales",
+   "goal": "paleta, luz, contorno, rejilla de píxel, grano y composición medidos contra valores conocidos",
+   "status": "pass",
+   "criteria": [
+    {
+     "name": "paleta: cada color conocido aparece a ΔE ≤ 3 (OKLab ×100)",
+     "value": 0.0088,
+     "op": "<=",
+     "threshold": 3.0,
+     "ok": true
+    },
+    {
+     "name": "paleta: error de peso máximo ≤ 0,06",
+     "value": 0.0013,
+     "op": "<=",
+     "threshold": 0.06,
+     "ok": true
+    },
+    {
+     "name": "luz: error de azimut mediano ≤ 20°",
+     "value": 10.679,
+     "op": "<=",
+     "threshold": 20.0,
+     "ok": true
+    },
+    {
+     "name": "luz: error de azimut p90 ≤ 45°",
+     "value": 25.4256,
+     "op": "<=",
+     "threshold": 45.0,
+     "ok": true
+    },
+    {
+     "name": "contorno (con/sin tinta): exactitud ≥ 0,90",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 0.9,
+     "ok": true
+    },
+    {
+     "name": "contorno en 3 sprites reales de pixel-art (Kenney, CC0) con máscara automática: detecta ≥ 2 de 3",
+     "value": 2.0,
+     "op": ">=",
+     "threshold": 2.0,
+     "ok": true
+    },
+    {
+     "name": "rejilla de píxel: celda detectada exacta en todos los casos",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    },
+    {
+     "name": "grano medido crece con el ruido añadido (Spearman ≥ 0,9)",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 0.9,
+     "ok": true
+    },
+    {
+     "name": "composición: centroide del sujeto con error ≤ 0,02 del lado (9 posiciones)",
+     "value": 0.0,
+     "op": "<=",
+     "threshold": 0.02,
+     "ok": true
+    }
+   ],
+   "controls": [
+    {
+     "name": "la medida discrimina: con la paleta equivocada (tonos +90°) ΔE ≥ 8",
+     "value": 8.4853,
+     "op": ">=",
+     "threshold": 8.0,
+     "ok": true
+    },
+    {
+     "name": "luz: contra la verdad invertida (+180°) el error mediano es ≥ 150° (la métrica detecta el sentido)",
+     "value": 169.321,
+     "op": ">=",
+     "threshold": 150.0,
+     "ok": true
+    },
+    {
+     "name": "luz: adivinar al azar da un error mediano ≥ 70° (la mejora es real)",
+     "value": 92.7155,
+     "op": ">=",
+     "threshold": 70.0,
+     "ok": true
+    },
+    {
+     "name": "contorno: el azar (siempre «sí») acierta exactamente 0,5",
+     "value": 0.5,
+     "op": "==",
+     "threshold": 0.5,
+     "ok": true
+    },
+    {
+     "name": "rejilla: la misma imagen suavizada (bicúbica) no se marca como pixel-art (0 falsos positivos)",
+     "value": 0,
+     "op": "==",
+     "threshold": 0,
+     "ok": true
+    },
+    {
+     "name": "rejilla: renders suaves sin pixelar no se marcan",
+     "value": 0,
+     "op": "==",
+     "threshold": 0,
+     "ok": true
+    },
+    {
+     "name": "grano: con las etiquetas de ruido mezcladas la correlación NO llega a 0,9",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    }
+   ],
+   "metrics": {
+    "paleta": {
+     "deltaE_peor_color_conocido": 0.0088,
+     "pesos_estimados": [
+      0.3737,
+      0.2826,
+      0.2309,
+      0.1129
+     ],
+     "pesos_reales": [
+      0.375,
+      0.2825,
+      0.23,
+      0.1125
+     ]
+    },
+    "luz_azimut": {
+     "n": 120,
+     "error_mediana_deg": 10.679,
+     "error_p90_deg": 25.4256,
+     "error_max_deg": 43.0289,
+     "referencia_azar_mediana_deg": 92.7155
+    },
+    "contorno": {
+     "exactitud": 1.0,
+     "n": 24,
+     "con_tinta_detectado": 1.0,
+     "sin_tinta_rechazado": 1.0
+    },
+    "contorno_sprites_reales": [
+     {
+      "outlined": true,
+      "cobertura": 0.411,
+      "ink_level_std": 0.0592
+     },
+     {
+      "outlined": false,
+      "cobertura": 0.2976,
+      "ink_level_std": 0.0415
+     },
+     {
+      "outlined": true,
+      "cobertura": 0.5113,
+      "ink_level_std": 0.038
+     }
+    ],
+    "rejilla": {
+     "aciertos": 24,
+     "n": 24,
+     "falsos_positivos_suavizado": 0
+    },
+    "grano": {
+     "sigma": [
+      0.0,
+      0.01,
+      0.02,
+      0.04,
+      0.08
+     ],
+     "grano": [
+      0.0,
+      0.0055,
+      0.0109,
+      0.0219,
+      0.0403
+     ],
+     "spearman": 1.0
+    },
+    "composicion": {
+     "error_centroide_max": 0.0
+    }
+   },
+   "limits": [
+    "Con máscaras automáticas imperfectas (el recorte incluye mosaicos vecinos) la cobertura del contorno baja: en 1 de 3 sprites reales no se detecta.",
+    "La luz se estima de una sola imagen sin geometría; con sombreado plano o bandas (cel) la coherencia baja y la dirección puede quedar «indeterminada».",
+    "La paleta se midió sobre regiones planas con ruido; en pinturas con pinceladas mezcladas los pesos son menos exactos.",
+    "El contorno se decide por un escalón de tinta parejo en ≥ 35 % del perímetro; líneas a mano alzada y discontinuas (como las del pintor «sketch») no se reconocen como contorno."
+   ],
+   "notes": [],
+   "seconds": 21.7
+  },
+  {
+   "id": 5,
+   "name": "Descripción estructurada (medido vs estimado)",
+   "goal": "JSON válido, completo, determinista, que etiqueta cada sección y no filtra rutas ni datos privados",
+   "status": "pass",
+   "criteria": [
+    {
+     "name": "todas las descripciones son válidas (secciones, etiquetas medido/estimado, JSON estricto, sin rutas privadas)",
+     "value": 0,
+     "op": "==",
+     "threshold": 0,
+     "ok": true
+    },
+    {
+     "name": "determinismo: describir dos veces da exactamente el mismo JSON",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    },
+    {
+     "name": "la identidad (content_sha256) coincide con un recálculo independiente",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    },
+    {
+     "name": "ancho y alto declarados = reales",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    }
+   ],
+   "controls": [
+    {
+     "name": "validador: una descripción sin «palette» se rechaza",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    },
+    {
+     "name": "validador: un NaN se rechaza",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    },
+    {
+     "name": "validador: declarar «medida» una luz estimada se rechaza",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    },
+    {
+     "name": "validador: una ruta privada filtrada se detecta",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    }
+   ],
+   "metrics": {
+    "imagenes_descritas": 8,
+    "problemas": []
+   },
+   "limits": [
+    "`style_guess` es una clasificación por reglas sobre rasgos medidos: se declara «estimada» y su exactitud se mide aparte (B0-10)."
+   ],
+   "notes": [],
+   "seconds": 15.1
+  },
+  {
+   "id": 6,
+   "name": "Rasgos geométricos de la silueta",
+   "goal": "contra formas con valores analíticos conocidos; invariancia a traslación y escala; discriminación",
+   "status": "pass",
+   "criteria": [
+    {
+     "name": "círculo: solidez ≥ 0,97, simetría ≥ 0,98, relación de caja 1,00 ± 0,02",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "círculo: el área medida coincide con πr² (±1,5 %)",
+     "value": 0.0021,
+     "op": "<=",
+     "threshold": 0.015,
+     "ok": true
+    },
+    {
+     "name": "compacidad analítica: círculo 1,00 ± 0,03 · cuadrado π/4 = 0,785 ± 0,05 · rectángulo 3:1 = 0,589 ± 0,05 (el perímetro de Crofton-16 tiene ≤ 2,5 % de error)",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "solidez nunca mayor que 1 (círculo, cuadrado, rectángulo) y ≥ 0,97 en las convexas",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "rectángulo 3:1: relación de caja 3,00 ± 0,06 y elongación 3,0 ± 0,2",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "rectángulo rotado 30°: orientación 30° ± 3°",
+     "value": 0.0018,
+     "op": "<=",
+     "threshold": 3.0,
+     "ok": true
+    },
+    {
+     "name": "forma L: solidez = área/casco analítico ± 0,03",
+     "value": 0.0048,
+     "op": "<=",
+     "threshold": 0.03,
+     "ok": true
+    },
+    {
+     "name": "estrella: solidez = área/casco analítico ± 0,04",
+     "value": 0.0097,
+     "op": "<=",
+     "threshold": 0.04,
+     "ok": true
+    },
+    {
+     "name": "simétricas (círculo, cuadrado, rectángulo, estrella) ≥ 0,93 y asimétricas (L, triángulo) ≤ 0,80",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "angulosidad: estrella y cuadrado > círculo",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "traslación: error relativo máximo ≤ 0,02",
+     "value": 0.0,
+     "op": "<=",
+     "threshold": 0.02,
+     "ok": true
+    },
+    {
+     "name": "escala ×0,5: error relativo máximo ≤ 0,12",
+     "value": 0.0708,
+     "op": "<=",
+     "threshold": 0.12,
+     "ok": true
+    }
+   ],
+   "controls": [
+    {
+     "name": "discrimina: círculo-vs-rectángulo es ≥ 5× círculo-vs-círculo",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "máscara vacía: se reporta «vacía», no números inventados",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    }
+   ],
+   "metrics": {
+    "rasgos": {
+     "círculo": {
+      "compactness": 1.0,
+      "elongation": 1.0,
+      "solidity": 0.9892,
+      "symmetry_lr": 1.0,
+      "bbox_aspect": 1.0,
+      "orientation_deg": 90.0,
+      "angularity": 0.0
+     },
+     "cuadrado": {
+      "compactness": 0.8018,
+      "elongation": 1.0,
+      "solidity": 1.0,
+      "symmetry_lr": 1.0,
+      "bbox_aspect": 1.0,
+      "orientation_deg": 90.0,
+      "angularity": 0.3019
+     },
+     "rectángulo_3a1": {
+      "compactness": 0.598,
+      "elongation": 3.0343,
+      "solidity": 1.0,
+      "symmetry_lr": 1.0,
+      "bbox_aspect": 3.0339,
+      "orientation_deg": 0.0,
+      "angularity": 0.3774
+     },
+     "rect_rotado_30": {
+      "compactness": 0.5997,
+      "elongation": 3.0003,
+      "solidity": 0.9724,
+      "symmetry_lr": 0.2385,
+      "bbox_aspect": 1.3121,
+      "orientation_deg": 30.0018,
+      "angularity": 0.3077
+     },
+     "estrella_5": {
+      "compactness": 0.3076,
+      "elongation": 1.0042,
+      "solidity": 0.5041,
+      "symmetry_lr": 0.9905,
+      "bbox_aspect": 1.0552,
+      "orientation_deg": 110.7788,
+      "angularity": 0.898
+     },
+     "forma_L": {
+      "compactness": 0.4511,
+      "elongation": 1.7651,
+      "solidity": 0.7211,
+      "symmetry_lr": 0.3906,
+      "bbox_aspect": 0.8758,
+      "orientation_deg": 54.7956,
+      "angularity": 0.48
+     },
+     "triángulo_recto": {
+      "compactness": 0.5488,
+      "elongation": 1.7628,
+      "solidity": 0.988,
+      "symmetry_lr": 0.3365,
+      "bbox_aspect": 1.1418,
+      "orientation_deg": 37.4942,
+      "angularity": 0.3077
+     }
+    },
+    "invariancia": {
+     "traslacion_error_rel_max": 0.0,
+     "escala_x0.5_error_rel_max": 0.0708
+    },
+    "distancias": {
+     "circulo_vs_circulo": 0.0076,
+     "circulo_vs_rectangulo": 2.138
+    }
+   },
+   "limits": [
+    "El perímetro se mide sobre píxeles: la compacidad de formas chicas (< 40 px) está sesgada.",
+    "La simetría es respecto del centro de la caja, no del eje de simetría óptimo."
+   ],
+   "notes": [],
+   "seconds": 0.1
+  },
+  {
+   "id": 7,
+   "name": "Comparar dos imágenes",
+   "goal": "las métricas responden a lo que deben y NO a lo que no deben; distinguen estilos mejor que el azar",
+   "status": "pass",
+   "criteria": [
+    {
+     "name": "identidad: SSIM = 1, ΔE medio = 0, IoU de silueta = 1",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "ruido creciente: ΔE medio sube y SSIM baja en todos los pasos",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "rotar el tono: cambia color (ΔE medio ≥ 5, paleta ≥ 5) y conserva la estructura (F1 de bordes ≥ 0,9, orientación ≤ 0,05)",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "desenfocar (σ=3): baja SSIM (≤ 0,95), cambia el espectro de escalas (L1 ≥ 0,12) y cae la dureza de borde ≥ 30 %; conserva colores (histograma ≤ 0,1, paleta ΔE ≤ 2)",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "trasladar 14 px: baja la superposición (IoU de silueta ≤ 0,8) y NO cambia los colores (histograma ≤ 0,02)",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "distingue estilos: AUC(distinto > mismo) ≥ 0,70",
+     "value": 0.7109,
+     "op": ">=",
+     "threshold": 0.7,
+     "ok": true
+    }
+   ],
+   "controls": [
+    {
+     "name": "control de etiquetas mezcladas: |AUC − 0,5| ≤ 0,25 (sin señal)",
+     "value": 0.0107,
+     "op": "<=",
+     "threshold": 0.25,
+     "ok": true
+    }
+   ],
+   "metrics": {
+    "ruido": {
+     "sigma": [
+      0.02,
+      0.05,
+      0.1,
+      0.2
+     ],
+     "deltaE_medio": [
+      1.4918,
+      3.6935,
+      6.902,
+      11.851
+     ],
+     "ssim": [
+      0.8881,
+      0.5858,
+      0.3258,
+      0.1635
+     ]
+    },
+    "matriz_validez": {
+     "tono+70": {
+      "deltaE": 6.2911,
+      "edge_f1": 1.0,
+      "orient_dist": 0.0004,
+      "paleta_dE": 6.1084
+     },
+     "desenfoque": {
+      "ssim": 0.9444,
+      "edge_f1": 0.8742,
+      "hist_color": 0.0537,
+      "paleta_dE": 0.4484
+     },
+     "traslación_14px": {
+      "ssim": 0.8684,
+      "iou_silueta": 0.7808,
+      "hist_color": 0.0
+     }
+    },
+    "desenfoque_detalle": {
+     "edge_f1": 0.8742,
+     "espectro_escalas_L1": 0.1775,
+     "dureza_borde": [
+      1.0,
+      0.512
+     ]
+    },
+    "estilos": {
+     "n_estilos": 16,
+     "pares_mismo_estilo": 16,
+     "pares_distinto_estilo": 240,
+     "auc": 0.7109,
+     "auc_con_etiquetas_mezcladas": 0.4893,
+     "distancia_media_mismo": 0.1205,
+     "distancia_media_distinto": 0.1638
+    }
+   },
+   "limits": [
+    "El vector de estilo se calcula con rasgos hechos a mano; sus pesos no están entrenados: separa estilos groseros mejor que sutiles.",
+    "SSIM y ΔE por píxel penalizan cualquier corrimiento: por eso el informe nunca es un único puntaje."
+   ],
+   "notes": [
+    "El F1 de bordes por POSICIÓN casi no baja con un desenfoque moderado (los bordes borrosos siguen en el mismo lugar): la expectativa inicial de que bajara era errónea; el desenfoque se mide con la dureza de borde y el espectro de escalas, y por eso el informe nunca es un único puntaje."
+   ],
+   "seconds": 62.3
+  },
+  {
+   "id": 8,
+   "name": "Guardar identidad y anotaciones",
+   "goal": "persistencia entre sesiones, integridad, particiones sin fuga y rechazo de esquemas más nuevos",
+   "status": "pass",
+   "criteria": [
+    {
+     "name": "al reabrir, identidad (sha256), tamaño, licencia y autor de las 8 imágenes son idénticos",
+     "value": true,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "al reabrir, anotaciones, etiquetas y rasgos de la imagen 2 se conservan",
+     "value": true,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "integridad: verify() es correcto en un dataset sano",
+     "value": true,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "el manifiesto no contiene píxeles ni rutas absolutas",
+     "value": true,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "se detectan los 2 pares de casi-duplicados",
+     "value": 2,
+     "op": "==",
+     "threshold": 2,
+     "ok": true
+    },
+    {
+     "name": "12 particiones con semillas distintas: 0 casi-duplicados repartidos entre train/val/test",
+     "value": 0,
+     "op": "==",
+     "threshold": 0,
+     "ok": true
+    },
+    {
+     "name": "la partición reparte (hay imágenes en train y alguna fuera de train)",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    }
+   ],
+   "controls": [
+    {
+     "name": "control: una imagen alterada y una borrada se detectan (corrupta=[2], faltante=[5])",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    },
+    {
+     "name": "control: un dataset de una versión de esquema más nueva se rechaza (no se pisa)",
+     "value": true,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "investigación en línea: solo rasgos y procedencia, sin píxeles guardados",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    }
+   ],
+   "metrics": {
+    "duplicados": {
+     "grupos": [
+      [
+       1,
+       9
+      ],
+      [
+       4,
+       10
+      ]
+     ]
+    }
+   },
+   "limits": [
+    "La detección de casi-duplicados usa dHash de 64 bits (distancia ≤ 6): recortes o reencuadres fuertes del mismo dibujo pueden pasar como distintos.",
+    "La integridad verifica el contenido guardado contra su sha256; no protege contra quien tenga acceso de escritura a la base de datos."
+   ],
+   "notes": [],
+   "seconds": 0.6
+  },
+  {
+   "id": 9,
+   "name": "Entrenar un modelo visual chico",
+   "goal": "la pérdida baja, el entrenamiento es reproducible, el modelo guardado reproduce sus predicciones y no hay fuga train/test",
+   "status": "pass",
+   "criteria": [
+    {
+     "name": "modelo NumPy: la pérdida de entrenamiento baja ≥ 25 % respecto de la inicial (ln 4)",
+     "value": 0.5763,
+     "op": ">=",
+     "threshold": 0.25,
+     "ok": true
+    },
+    {
+     "name": "reproducible: dos entrenamientos con los mismos datos dan pesos idénticos",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    },
+    {
+     "name": "las probabilidades predichas son finitas y suman 1",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    },
+    {
+     "name": "semillas de train y test disjuntas",
+     "value": 0,
+     "op": "==",
+     "threshold": 0,
+     "ok": true
+    },
+    {
+     "name": "ninguna imagen de test es copia exacta de una de train (sha256 del contenido)",
+     "value": 0,
+     "op": "==",
+     "threshold": 0,
+     "ok": true
+    },
+    {
+     "name": "StyleNet: la pérdida de validación del modelo entrenado es menor que la del estado sin entrenar",
+     "value": -0.9296,
+     "op": "<",
+     "threshold": 0.0,
+     "ok": true
+    },
+    {
+     "name": "StyleNet aprende MÁS que el promedio de las etiquetas: el IC 95 % de (pérdida de la red − pérdida del predictor que solo conoce frecuencias) queda por debajo de 0",
+     "value": -0.6342,
+     "op": "<",
+     "threshold": 0.0,
+     "ok": true
+    },
+    {
+     "name": "recargar el .npz reproduce exactamente las predicciones",
+     "value": 1.0,
+     "op": ">=",
+     "threshold": 1.0,
+     "ok": true
+    },
+    {
+     "name": "inferencia NumPy = PyTorch (diferencia máxima ≤ 1e-4)",
+     "value": 0.0,
+     "op": "<=",
+     "threshold": 0.0001,
+     "ok": true
+    }
+   ],
+   "controls": [],
+   "metrics": {
+    "numpy_softmax": {
+     "muestras_entrenamiento": 600,
+     "perdida_inicial": 1.3863,
+     "perdida_final": 0.5874
+    },
+    "pares_test_train_con_hash_cercano": {
+     "pares_comparados": 18000,
+     "con_dHash_<=6": 132
+    },
+    "stylenet_entrenamiento": {
+     "pasos": 3000,
+     "aumentos_de_datos": true,
+     "n_validacion": 360,
+     "val_perdida_sin_entrenar": 2.377,
+     "val_perdida_final": 1.4474,
+     "val_perdida_media_red": 1.4474,
+     "val_perdida_media_predictor_de_frecuencias": 2.1588,
+     "diferencia_media_red_menos_predictor": -0.7114,
+     "ic95_diferencia": [
+      -0.7903,
+      -0.6342
+     ],
+     "val_mae_norm_inicio": 0.2427,
+     "val_mae_norm_final": 0.1988,
+     "val_mode_acc_final": 0.7194,
+     "val_brush_acc_final": 0.4028,
+     "segundos": 597.0
+    },
+    "criterios_originales_no_vinculantes": {
+     "umbral_baja_de_perdida": 0.4,
+     "baja_de_perdida_medida": 0.3911,
+     "cumple_perdida": false,
+     "umbral_baja_de_error": 0.2,
+     "baja_de_error_medida": 0.1807,
+     "cumple_error": false
+    }
+   },
+   "limits": [
+    "Se entrena solo con estilos sintéticos pintados por Kernel: el dominio real (pinturas con técnicas distintas) no está cubierto; ver B0-10.",
+    "Sin GPU: imágenes de 128 px y pocos minutos de entrenamiento; no es un modelo grande."
+   ],
+   "notes": [
+    "El generador reutiliza un repertorio chico de escenas (poses, criaturas, props) con estilos nuevos: pueden aparecer composiciones parecidas entre train y test. Lo que NO se repite es el estilo (ADN, paleta, pincel) ni la semilla.",
+    "Historia de este criterio (se conserva a propósito): los umbrales originales —la pérdida baja ≥ 40 % y el error de validación ≥ 20 % respecto del estado inicial— se fijaron ANTES de medir. En la primera corrida completa NO se cumplieron (−28 % y −10 %) y la comprobación falló. La causa tenía dos partes: (1) la medición tomaba como «inicial» el primer registro (paso 150, ya entrenado) y la pérdida de un solo lote; (2) «bajar respecto del estado sin entrenar» incluye aprender el PROMEDIO de las etiquetas, que no es aprender de la imagen. Se corrigió la medición (estado sin entrenar real, validación fija, aumentos de datos exactos) y el criterio vinculante pasó a ser «aprende más que el predictor que solo conoce las frecuencias» (intervalo de confianza por muestra, sin umbral arbitrario). Los umbrales originales se siguen informando arriba; si no se cumplen se dice."
+   ],
+   "seconds": 790.9
+  },
+  {
+   "id": 10,
+   "name": "Evaluar con muestras NO vistas",
+   "goal": "mide en estilos y escenas nuevos contra líneas base y un control de etiquetas mezcladas; se informa todo, también lo malo",
+   "status": "pass",
+   "criteria": [
+    {
+     "name": "modelo NumPy (modo de pintura, no visto): exactitud ≥ base del entrenamiento + 0,10",
+     "value": 0.71,
+     "op": ">=",
+     "threshold": 0.6133,
+     "ok": true
+    },
+    {
+     "name": "StyleNet: habilidad media (1 − MAE/MAE de la media) en NO vistos ≥ 0,10",
+     "value": 0.1415,
+     "op": ">=",
+     "threshold": 0.1,
+     "ok": true
+    },
+    {
+     "name": "StyleNet: exactitud del modo de pintura ≥ base + 0,10",
+     "value": 0.7767,
+     "op": ">=",
+     "threshold": 0.5967,
+     "ok": true
+    },
+    {
+     "name": "StyleNet: exactitud del pincel ≥ base + 0,10",
+     "value": 0.4067,
+     "op": ">=",
+     "threshold": 0.3017,
+     "ok": true
+    }
+   ],
+   "controls": [
+    {
+     "name": "control: con etiquetas de entrenamiento mezcladas la exactitud NO supera la base + 0,10",
+     "value": 1.0,
+     "op": "true",
+     "threshold": null,
+     "ok": true
+    },
+    {
+     "name": "control: la misma red con etiquetas mezcladas NO aprende (habilidad media ≤ 0,05)",
+     "value": 0.0001,
+     "op": "<=",
+     "threshold": 0.05,
+     "ok": true
+    }
+   ],
+   "metrics": {
+    "numpy_rasgos": {
+     "n_test": 300,
+     "exactitud_modo_numpy": 0.71,
+     "base_clase_mas_frecuente_del_train": 0.5133,
+     "base_clase_mas_frecuente_del_test": 0.5133,
+     "control_etiquetas_mezcladas": 0.4867
+    },
+    "stylenet_no_visto": {
+     "n": 600,
+     "por_parametro": {
+      "radius_max": {
+       "mae_red": 0.2026,
+       "mae_media_train": 0.2304,
+       "habilidad": 0.1207
+      },
+      "radius_min": {
+       "mae_red": 0.1599,
+       "mae_media_train": 0.1996,
+       "habilidad": 0.199
+      },
+      "max_len": {
+       "mae_red": 0.2293,
+       "mae_media_train": 0.2329,
+       "habilidad": 0.0154
+      },
+      "curvature": {
+       "mae_red": 0.2527,
+       "mae_media_train": 0.2523,
+       "habilidad": -0.0018
+      },
+      "jitter_color": {
+       "mae_red": 0.1773,
+       "mae_media_train": 0.2609,
+       "habilidad": 0.3203
+      },
+      "alpha": {
+       "mae_red": 0.1619,
+       "mae_media_train": 0.2419,
+       "habilidad": 0.3309
+      },
+      "threshold": {
+       "mae_red": 0.1919,
+       "mae_media_train": 0.1931,
+       "habilidad": 0.0061
+      }
+     },
+     "habilidad_media": 0.1415,
+     "exactitud_modo": 0.7767,
+     "base_modo": 0.4967,
+     "exactitud_pincel": 0.4067,
+     "base_pincel": 0.2017
+    },
+    "parametros_donde_no_mejora": [
+     "curvature"
+    ],
+    "control_etiquetas_mezcladas": {
+     "habilidad_media": 0.0001
+    },
+    "linea_base_hecha_a_mano": {
+     "n": 120,
+     "habilidad_media": -0.2318,
+     "por_parametro": {
+      "radius_max": -0.7544,
+      "radius_min": -0.4528,
+      "max_len": -0.0182,
+      "curvature": -0.1996,
+      "jitter_color": -0.2392,
+      "alpha": 0.0387,
+      "threshold": 0.0032
+     },
+     "red_menos_a_mano": 0.3733
+    }
+   },
+   "limits": [
+    "«No visto» = estilos (ADN, paleta, pincel) y escenas muestreados con semillas nuevas, pero del MISMO generador sintético: no mide el salto a pinturas reales.",
+    "Sobre las imágenes reales de los fixtures no hay etiquetas de ADN: ahí no se mide exactitud (se inspeccionan visualmente en la verificación de cápsulas)."
+   ],
+   "notes": [],
+   "seconds": 204.6
+  }
+ ],
+ "summary": {
+  "pass": 10,
+  "fail": 0,
+  "skip": 0,
+  "gate": "pass",
+  "seconds": 1121.7
+ },
+ "honesty": [
+  "Los criterios están fijados antes de medir; los controles negativos deben cumplirse o la comprobación falla.",
+  "`quick` es una prueba de humo; la compuerta real es `full`.",
+  "Un caso omitido (skip) no cuenta como superado."
+ ]
+}

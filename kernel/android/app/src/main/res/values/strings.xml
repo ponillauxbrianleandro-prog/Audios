@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kernel</string>
+
+    <string name="notif_channel">Servidor de Kernel</string>
+    <string name="notif_channel_desc">Aviso mientras Kernel está activo en este teléfono</string>
+    <string name="notif_title">Kernel está activo</string>
+    <string name="notif_ready">Listo. Tocá para volver a la app.</string>
+    <string name="notif_busy">Trabajando en tu pedido…</string>
+    <string name="notif_starting">Preparando…</string>
+    <string name="notif_stop">Cerrar Kernel</string>
+
+    <string name="loading_title">Preparando Kernel…</string>
+    <string name="loading_first">La primera vez tarda más (se desempaqueta todo; puede ser un minuto). Las próximas veces abre mucho más rápido.</string>
+    <string name="loading_seconds">%1$d s</string>
+    <string name="error_title">Kernel no pudo arrancar</string>
+    <string name="error_stopped_title">Kernel está cerrado</string>
+    <string name="error_stopped_text">Se cerró el servidor interno (por «Cerrar Kernel» o desde la notificación). Tus datos están guardados.</string>
+    <string name="error_page_hint">Este teléfono usa páginas de memoria de %1$d bytes y las bibliotecas numéricas de esta versión están compiladas para 4096; si el error nombra una biblioteca (.so), es esa la causa.</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_reopen">Abrir de nuevo</string>
+    <string name="action_share_log">Compartir el registro</string>
+    <string name="action_quit">Salir</string>
+
+    <string name="toast_saved_downloads">Guardado en Descargas: %1$s</string>
+    <string name="toast_download_failed">No se pudo guardar la descarga: %1$s</string>
+    <string name="toast_backup_working">Armando el respaldo…</string>
+    <string name="toast_backup_done">Respaldo guardado en Descargas: %1$s</string>
+    <string name="toast_backup_failed">No se pudo hacer el respaldo: %1$s</string>
+    <string name="toast_restore_working">Restaurando…</string>
+    <string name="toast_restore_done">Restaurado: %1$d archivos nuevos; %2$d ya estaban y se conservaron.</string>
+    <string name="toast_restore_failed">No se pudo restaurar: %1$s</string>
+    <string name="toast_log_saved">Registro guardado en Descargas: %1$s</string>
+    <string name="toast_shared_failed">No se pudo agregar lo compartido: %1$s</string>
+    <string name="toast_no_browser">No hay un navegador para abrir el enlace.</string>
+    <string name="toast_no_gallery">No hay una galería ni un selector de archivos para elegir.</string>
+    <string name="share_log_subject">Registro de Kernel</string>
+    <string name="share_log_chooser">Compartir el registro</string>
+    <string name="toast_report_saved">Informe guardado en Descargas: %1$s</string>
+    <string name="toast_report_failed">No se pudo armar el informe: %1$s</string>
+    <string name="toast_report_no_share">No hay con qué compartirlo: el informe quedó en Descargas (%1$s).</string>
+    <string name="share_report_subject">Informe de Kernel</string>
+    <string name="share_report_chooser">Enviar el informe</string>
+    <string name="restore_picker_title">Elegí un respaldo de Kernel (.zip)</string>
+</resources>

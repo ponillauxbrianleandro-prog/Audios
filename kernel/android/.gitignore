@@ -1,0 +1,10 @@
+# Lo que arma Gradle y lo que se copia en cada build
+.gradle/
+build/
+app/build/
+local.properties
+# `app/build.gradle.kts` copia kernel/kernel_ai acá en cada corrida (fuente de verdad: kernel/kernel_ai)
+app/src/main/python/kernel_ai/
+app/src/main/assets/THIRD_PARTY_NOTICES.txt
+*.apk
+*.aab

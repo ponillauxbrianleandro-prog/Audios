@@ -1,0 +1,349 @@
+"""Operaciones de «Mis personajes» para la aplicación web, el MCP y la cola de trabajos: fichas, imágenes, correcciones, entrenar y ver.
+
+Todo pasa por `character.library.Library` (una por instalación); acá solo se validan los pedidos y se arman las respuestas."""
+from __future__ import annotations
+
+import io
+
+from PIL import Image
+
+from ..character import trainer
+from ..character.library import KINDS, TYPES, CharacterError, Library
+from ..core import jsonio
+from ..semantic import orders
+from .jobs import JobError
+from .workspace import Workspace
+
+QUALITIES = ("rapida", "normal", "exhaustiva")
+MODES = ("obra", "estudio")           # «obra»: dibuja algo nuevo desde la ficha de diseño (no copia) · «estudio»: repinta tu imagen mirándola y mide el parecido
+FILE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".glb": "model/gltf-binary",
+              ".bin": "application/octet-stream", ".json": "application/json"}
+
+
+def library(ws: Workspace) -> Library:
+    """La biblioteca de personajes de este espacio de trabajo (se crea una vez: guarda abiertas las bases de cada ficha)."""
+    with ws._lock:                       # dos pedidos a la vez no pueden crear dos bibliotecas (cada una con sus bases abiertas)
+        lib = getattr(ws, "_characters", None)
+        if lib is None:
+            lib = ws._characters = Library()
+    return lib
+
+
+def _str(body: dict, key: str, maxlen: int, default: str = "") -> str:
+    v = body.get(key, default)
+    if v is None:
+        v = default
+    if not isinstance(v, str) or len(v) > maxlen:
+        raise CharacterError(f"«{key}» tiene que ser texto de hasta {maxlen} caracteres")
+    return v.strip()
+
+
+def _body(body) -> dict:
+    if not isinstance(body, dict):
+        raise CharacterError("el pedido tiene que ser un objeto {campo: valor}")
+    return body
+
+
+# ---------------------------------------------------------------- fichas
+def overview(ws: Workspace) -> dict:
+    return {"characters": library(ws).headers(), "kinds": KINDS, "types": TYPES, "qualities": QUALITIES}
+
+
+def create(ws: Workspace, body) -> dict:
+    body = _body(body)
+    lib = library(ws)
+    meta = lib.create(_str(body, "name", 60), kind=_str(body, "kind", 20, "auto") or "auto", type_=_str(body, "type", 10, "auto") or "auto",
+                      brief=_str(body, "brief", 4000), source=_str(body, "source", 200))
+    return lib.header(meta)
+
+
+def update(ws: Workspace, cid: str, body) -> dict:
+    body = _body(body)
+    unknown = set(body) - {"name", "kind", "type", "brief", "source", "main"}
+    if unknown:
+        raise CharacterError(f"campo desconocido: {', '.join(sorted(unknown))}")
+    main = body.get("main")
+    if main is not None and (isinstance(main, bool) or not isinstance(main, int)):
+        raise CharacterError("la imagen principal es un número")
+    lib = library(ws)
+    return lib.header(lib.update(cid, **body))
+
+
+def delete(ws: Workspace, cid: str) -> bool:
+    return library(ws).delete(cid)
+
+
+def _cached_analysis(lib: Library, cid: str, seq: int) -> dict | None:
+    f = lib.dir(cid) / "cache" / str(int(seq)) / "analysis.json"
+    if not f.exists():
+        return None
+    try:
+        return jsonio.read_json(f)
+    except (ValueError, OSError):
+        return None
+
+
+def _view_of(facing: str | None, override=None) -> str:
+    """La vista que muestra la interfaz (de frente / de perfil / de espaldas) a partir de hacia dónde mira lo medido; lo que eligió la persona manda."""
+    if override in ("front", "side", "back"):
+        return override
+    return "front" if facing in (None, "front") else "side"
+
+
+def _cached_seen(lib: Library, cid: str, seq: int) -> dict | None:
+    """Lo último que «Obra nueva» vio en esa imagen (si ya la miró): vista, si es personaje y los avisos."""
+    f = lib.dir(cid) / "cache" / str(int(seq)) / "see" / "see.json"
+    if not f.exists():
+        return None
+    try:
+        d = jsonio.read_json(f)
+        o = lib.get(cid)["refs"].get(str(int(seq)), {})
+        return {"view": _view_of(d.get("facing"), o.get("view")), "looks": d.get("kind"), "warnings": d.get("warnings", [])}
+    except (ValueError, OSError, KeyError):
+        return None
+
+
+def detail(ws: Workspace, cid: str) -> dict:
+    lib = library(ws)
+    meta = lib.get(cid)
+    learned = meta.get("learned", {})
+    trained = set(learned.get("refs", []))
+    images = []
+    for item in lib.refs(cid).items():
+        if not item.has_pixels:
+            continue
+        entry = {"seq": item.seq, "width": item.width, "height": item.height, "name": item.note, "trained": item.seq in trained}
+        a = _cached_seen(lib, cid, item.seq) or _cached_analysis(lib, cid, item.seq)
+        if a:
+            entry.update(view=a.get("view"), looks=a.get("looks", a.get("cut", {}).get("kind")), warnings=a.get("warnings", a.get("cut", {}).get("warnings", [])))
+        images.append(entry)
+    runs = []
+    for r in reversed(meta.get("runs", [])):
+        folder = lib.dir(cid) / "runs" / r["id"]
+        if (folder / "run.json").exists():
+            runs.append(dict(r, cover=next((n for n in ("recon.png", "obra.png") if (folder / n).exists()), None)))
+    header = lib.header(meta)
+    return dict(header, brief=meta.get("brief", ""), main=meta.get("main"), images=images, runs=runs,
+                learned={"style": learned.get("style"), "environment": learned.get("environment"), "poses": len(learned.get("poses", [])),
+                         "views": learned.get("views", {}), "refs": sorted(trained)})
+
+
+# ---------------------------------------------------------------- imágenes
+def add_image(ws: Workspace, cid: str, data: bytes, *, filename: str = "", origin: str = "user") -> dict:
+    limit = ws.settings()["max_upload_mb"] * 1024 * 1024
+    if not data:
+        raise CharacterError("el archivo está vacío")
+    if len(data) > limit:
+        raise CharacterError(f"el archivo pesa más de {ws.settings()['max_upload_mb']} MB (límite configurable en Ajustes)")
+    return library(ws).add_image(cid, data, filename=filename[:200], origin=origin[:60] or "user")
+
+
+VIDEO_MIN_MB = 200                        # un video pesa más que una foto: aunque el límite de imágenes sea chico, esto deja pasar hasta 200 MB (se lee de a pedazos, no se carga entero)
+
+
+def add_video(ws: Workspace, cid: str, path, *, filename: str = "", want: int = 12) -> dict:
+    """Saca cuadros repartidos de un video (o animación) que la persona compartió, descarta los casi idénticos y suma cada uno como una imagen del personaje."""
+    from ..research import video
+
+    try:
+        res = video.frames_from_file(path, want)
+    except video.VideoError as e:
+        raise CharacterError(str(e)) from None
+    lib = library(ws)
+    seqs, news = [], 0
+    for i, im in enumerate(res["frames"], 1):
+        r = lib.add_image(cid, video.png_bytes(im), filename=f"{str(filename)[:150]} · cuadro {i}", origin="video")
+        seqs.append(r["seq"])
+        news += 1 if r["new"] else 0
+    return {"new": news > 0, "seq": seqs[0], "kind": "video" if res["kind"] == "video" else "animation", "frames": len(res["frames"]), "added": news, "seqs": seqs, "read": res["read"],
+            "dropped": res["dropped"], "count": r["count"]}
+
+
+def remove_image(ws: Workspace, cid: str, seq: int) -> None:
+    library(ws).remove_image(cid, seq)
+
+
+def thumbnail(ws: Workspace, cid: str, seq: int, side: int = 256) -> bytes:
+    side = max(32, min(int(side), 2048))
+    path = library(ws).ref_path(cid, seq)
+    with Image.open(path) as im:
+        im = im.convert("RGBA")
+        im.thumbnail((side, side), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def analysis(ws: Workspace, cid: str, seq: int) -> dict:
+    """Lo que Kernel ve en una imagen (si hace falta, la mira ahora): puntos del esqueleto en fracciones, vista y avisos."""
+    lib = library(ws)
+    if lib.get(cid).get("kind") == "environment":                      # los escenarios siguen con el análisis de siempre
+        a = lib.analysis(cid, seq, trainer.WORK_SIDE["normal"])
+        h, w = a.mask.shape
+        return {"seq": a.seq, "width": w, "height": h, "view": a.view, "looks": a.cut.get("kind"), "method": a.cut.get("method"),
+                "joints": {n: [round(x / w, 5), round(y / h, 5)] for n, (x, y) in a.joints.items()}, "source": a.joints_source,
+                "warnings": a.warnings, "score": a.score}
+    from ..character import atelier, seeing
+
+    sn = seeing.see(lib, cid, seq, atelier.SIDE["normal"])             # lo MISMO que mira «Obra nueva»: el personaje sin logos, números, íconos ni fondo
+    h, w = sn.mask.shape
+    o = lib.get(cid)["refs"].get(str(int(seq)), {})
+    return {"seq": sn.seq, "width": w, "height": h, "view": _view_of(sn.facing, o.get("view")), "looks": sn.kind, "method": "personaje aislado",
+            "joints": {n: [round(x / w, 5), round(y / h, 5)] for n, (x, y) in sn.joints.items()}, "source": sn.joints_source,
+            "warnings": sn.warnings, "excluded": [{"id": e["id"], "name": e["name"], "reason": e["reason"]} for e in sn.excluded], "score": None}
+
+
+def mask_png(ws: Workspace, cid: str, seq: int) -> bytes:
+    lib = library(ws)
+    if lib.get(cid).get("kind") == "environment":
+        mask = lib.analysis(cid, seq, trainer.WORK_SIDE["normal"]).mask
+    else:
+        from ..character import atelier, seeing
+
+        mask = seeing.see(lib, cid, seq, atelier.SIDE["normal"]).mask
+    buf = io.BytesIO()
+    Image.fromarray((mask.clip(0, 1) * 255 + 0.5).astype("uint8")).save(buf, "PNG")
+    return buf.getvalue()
+
+
+def corrections(ws: Workspace, cid: str, seq: int, body) -> dict:
+    import base64
+    import binascii
+
+    body = _body(body)
+    unknown = set(body) - {"view", "joints", "mask_add", "mask_remove", "reset", "include_excluded", "side"}
+    if unknown:
+        raise CharacterError(f"campo desconocido: {', '.join(sorted(unknown))}")
+
+    def png(key):
+        v = body.get(key)
+        if v is None:
+            return None
+        if not isinstance(v, str):
+            raise CharacterError(f"«{key}» es un PNG en base64")
+        try:
+            return base64.b64decode(v.split(",", 1)[-1], validate=True)
+        except (binascii.Error, ValueError):
+            raise CharacterError(f"«{key}» no es base64 válido") from None
+
+    joints = body.get("joints")
+    if joints is not None and not isinstance(joints, dict):
+        raise CharacterError("los puntos van como {nombre: [x, y]}")
+    mask_add = png("mask_add")
+    inc = body.get("include_excluded")
+    if inc is not None:                                      # «esto sí es del personaje»: la pieza que Kernel dejó afuera (logo, ícono, objeto) pasa a la máscara
+        if isinstance(inc, bool) or not isinstance(inc, int) or not 1 <= inc <= 255:
+            raise CharacterError("«include_excluded» es el número de la pieza que quedó afuera")
+        from ..character import atelier, seeing
+
+        side = body.get("side", atelier.SIDE["normal"])             # el tamaño con el que se miró en esa corrida: los números de pieza dependen de él
+        if isinstance(side, bool) or side not in set(atelier.SIDE.values()):
+            raise CharacterError("«side» no es un tamaño de trabajo conocido")
+        sn = seeing.see(library(ws), cid, seq, side)
+        if not any(e["id"] == inc for e in sn.excluded):
+            raise CharacterError("esa pieza ya no está excluida")
+        buf = io.BytesIO()
+        Image.fromarray(((sn.excluded_ids == inc) * 255).astype("uint8")).save(buf, "PNG")
+        mask_add = buf.getvalue()
+    return library(ws).set_overrides(cid, seq, view=body.get("view"), joints=joints, mask_add=mask_add,
+                                     mask_remove=png("mask_remove"), reset=bool(body.get("reset")))
+
+
+# ---------------------------------------------------------------- entrenamientos
+def run(ws: Workspace, cid: str, rid: str) -> dict:
+    """El resultado de un entrenamiento; `can_render` dice si acá se puede hacer el render con Blender (hay modelo 3D y Blender instalado)."""
+    from ..pro3d import blender
+
+    data = library(ws).run(cid, rid)
+    if blender.model_section(data):
+        data["can_render"] = bool(blender.find())
+    return data
+
+
+def run_file(ws: Workspace, cid: str, rid: str, rel: str):
+    """(ruta, tipo de contenido) de un archivo de un entrenamiento; solo de los tipos que Kernel genera."""
+    path = library(ws).run_file(cid, rid, rel)
+    ctype = FILE_TYPES.get(path.suffix.lower())
+    if ctype is None:
+        raise CharacterError("archivo inexistente")
+    return path, ctype
+
+
+def parse_order(body) -> dict:
+    body = _body(body)
+    text = _str(body, "text", 500)
+    if _str(body, "mode", 10) == "obra":                     # «obra nueva»: lo que entiende el planificador (otro personaje, acción, cambios de ropa/colores)
+        from ..agent import planner
+        from ..character.mannequin import card as C
+
+        pl = planner.plan(text, C.default_card())
+        return {"understood": pl["understood"], "unparsed": pl["unparsed"], "mode": pl["mode"], "notes": pl["notes"], "action": pl["action"], "clip": pl["clip"]}
+    return orders.parse(text)
+
+
+def train_settings(p: dict) -> dict:
+    """Parámetros del trabajo «train_character» ya validados -> ajustes para `trainer.train` o `atelier.make`."""
+    text = _str(p, "text", 500)
+    order = orders.parse(text) if text else {}
+    mode = _str(p, "mode", 10) or "obra"
+    if mode not in MODES:
+        raise JobError("mode: obra (obra nueva) o estudio")
+    quality = _str(p, "quality", 12) or order.get("quality") or ("normal" if mode == "obra" else "exhaustiva")
+    if quality not in QUALITIES:
+        raise JobError("quality: rapida, normal o exhaustiva")
+    budget = p.get("budget")
+    if budget is not None and (isinstance(budget, bool) or not isinstance(budget, int) or not 5 <= budget <= 7200):
+        raise JobError("budget: segundos entre 5 y 7200")
+    seed = p.get("seed", 0)
+    if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed < 2 ** 31:
+        raise JobError("seed: número entero positivo")
+    return {"quality": quality, "order": order, "budget": budget, "seed": seed, "character": _str(p, "with_character", 40) or None, "mode": mode, "text": text}
+
+
+def run_blender(ctx, p: dict) -> dict:
+    """Trabajo «blender_render»: el render realista de un entrenamiento que tiene modelo 3D (solo en una computadora con Blender)."""
+    from ..core import jsonio
+    from ..pro3d import blender
+
+    p = _body(p)
+    cid, rid, quality = _str(p, "character", 40), _str(p, "run", 60), _str(p, "quality", 12) or "normal"
+    if not cid or not rid:
+        raise JobError("faltan el personaje y el entrenamiento")
+    if quality not in blender.QUALITY:
+        raise JobError("quality: rapida, normal o alta")
+    lib = library(ctx.ws)
+    meta = lib.get(cid)
+    folder = lib.run_dir(cid, rid)
+    run = lib.run(cid, rid)
+    try:
+        section = blender.render_section(folder, run, quality=quality, progress=ctx.progress, check=ctx.check)
+    except blender.BlenderError as e:
+        raise JobError(str(e)) from None
+    run = lib.run(cid, rid)                                   # se relee: el render tarda y no hay que pisar otro cambio
+    run["sections"] = [s for s in run["sections"] if s["key"] != "blender"] + [section]
+    jsonio.write_json(folder / "run.json", run)
+    return {"character": cid, "name": meta["name"], "run": rid, "seconds": section["seconds"], "device": section["device"]}
+
+
+def run_train(ctx, p: dict) -> dict:
+    """Trabajo «train_character»: entrena (modo «estudio») o hace una obra nueva (modo «obra»), informa el avance y devuelve qué quedó."""
+    p = _body(p)
+    cid = _str(p, "character", 40)
+    if not cid:
+        raise JobError("falta el personaje")
+    settings = train_settings(p)
+    lib = library(ctx.ws)
+    meta = lib.get(cid)
+    if settings["character"]:
+        lib.get(settings["character"])
+    if settings["mode"] == "obra" and meta.get("kind") != "environment":
+        from ..character import atelier
+
+        done = atelier.make(lib, cid, {"quality": settings["quality"], "text": settings["text"], "seed": settings["seed"]}, progress=ctx.progress, check=ctx.check)
+        return {"character": cid, "name": meta["name"], "run": done["id"], "type": "obra", "mode": done.get("mode"), "seconds": done.get("seconds"), "pct": None,
+                "sections": [s["key"] for s in done["sections"]], "warnings": done.get("warnings", []), "base": None}
+    done = trainer.train(lib, cid, settings, progress=ctx.progress, check=ctx.check)
+    recon = next((s for s in done["sections"] if s["key"].endswith("recon")), None)
+    return {"character": cid, "name": meta["name"], "run": done["id"], "type": done["type"], "seconds": done.get("seconds"),
+            "pct": (recon or {}).get("metrics", {}).get("pct"), "sections": [s["key"] for s in done["sections"]],
+            "warnings": done.get("warnings", []), "base": done.get("base")}

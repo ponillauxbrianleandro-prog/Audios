@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kernel-ai"
+version = "0.2.0"
+description = "Kernel: IA local que aprende estilos de arte y los recrea con pinceles, píxeles y 3D (sin modelos generativos de imagen)."
+requires-python = ">=3.10"
+readme = "README.md"
+# Núcleo mínimo: debe instalarse también en Termux (Android). Todo lo demás es opcional.
+dependencies = ["numpy>=1.26", "pillow>=10", "scipy>=1.11"]
+
+[project.optional-dependencies]
+server = ["starlette>=0.37", "uvicorn>=0.30"]
+ml = ["torch>=2.2"]            # solo para ENTRENAR; pintar/inferir funciona sin torch (pesos exportados a .npz)
+vision = ["opencv-python-headless>=4.9", "scikit-image>=0.22"]
+mesh = ["trimesh>=4"]
+test = ["pytest>=8"]
+
+[project.scripts]
+kernel = "kernel_ai.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["kernel_ai*"]
+
+[tool.setuptools.package-data]
+kernel_ai = ["data/*.json", "data/**/*.json", "data/examples/*", "game/templates/**/*", "ui/**/*", "models/*.npz", "models/*.json", "models/*.txt", "pro3d/*.bpy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q -p no:cacheprovider"
+filterwarnings = ["error::pytest.PytestUnhandledThreadExceptionWarning"]     # un hilo que muere en silencio es un error, no un aviso
+markers = ["slow: pruebas largas (B0 quick completo con entrenamiento, ajuste real con refinamiento); correr con `pytest -m slow`"]

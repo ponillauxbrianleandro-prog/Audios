@@ -1,0 +1,16 @@
+{
+ "torch": "2.16.0+cpu",
+ "pinned": "2.16.0+cpu",
+ "cuda_build": null,
+ "cuda_available": false,
+ "threads_used_in_check": 1,
+ "loss_first": 0.39803,
+ "loss_last": 0.000698,
+ "drop": 0.9982,
+ "same_seed_identical": true,
+ "other_seed_differs": true,
+ "lr0_loss_first": 0.39803,
+ "lr0_loss_last": 0.39803,
+ "bf16_matmul_rel_error": 0.00289,
+ "mkldnn": true
+}
