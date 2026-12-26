@@ -86,9 +86,12 @@ def solido(ref, salida, trabajo=None, *, blender: bool = False, progreso=None) -
     Image.fromarray(np.concatenate(marcos, 1)).save(salida / "solido_vistas.png")
     info = gltf.export(m, salida / "solido.glb", unlit=True, frames=8, actions=("natural", "caminar"))
     rep = capas.informe(m, ex)
-    malas = [k for k, v in rep.items() if v["texels"] and (v["vacios"] > 0.02 or v["blancos"] > 0)]
+    malas = capas.texturas_incompletas(rep)
+    origen = capas.origen_de_texturas(m, ex)
+    prendas = sorted({v["prenda"] for v in ex["piezas"].values() if v.get("tipo") == "ropa"})
     doc = {"hecho": True, "iou_frente_vs_2d": iou, "piezas": {k: {kk: vv for kk, vv in v.items() if kk != "cubre"} for k, v in ex["piezas"].items()}, "inferidas_bajo_ropa": ex["inferidas_bajo_ropa"], "choques": res,
-           "texturas_incompletas": malas, "glb": info, "blender": None}
+           "texturas_incompletas": malas, "origen_de_texturas": {k: v for k, v in origen.items() if k != "piezas"}, "piezas_de_textura": origen["piezas"],
+           "prendas": prendas, "nota_prendas": None if prendas else "Esta imagen no deja separar prendas (no hay una silueta propia de ropa que Kernel pueda observar): solo hay cuerpo, no «cuerpo → ropa → pincel»", "glb": info, "blender": None}
     if blender:
         from ...pro3d import blender as B
         exe = B.find()

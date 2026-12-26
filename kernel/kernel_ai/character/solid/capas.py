@@ -20,7 +20,8 @@ from ..mesh3d import MeshPart, Model
 ROPA = ("casco", "chaleco", "mochila", "fusil", "bolsillo", "rodilleras", "cuello_tela")
 # prenda -> hueso del que cuelga (las que cuelgan de dos lados se reparten por la parte del cuerpo que cubren)
 CUELGA = {"rodilleras": "shin_L", "casco": "head", "chaleco": "torso", "mochila": "torso", "fusil": "forearm_L", "bolsillo": "thigh_R", "cuello_tela": "head"}
-SUELTA = {"chaleco": {"thigh_L": "torso", "thigh_R": "torso", "shin_L": "torso", "shin_R": "torso", "forearm_L": "torso", "forearm_R": "torso"}}
+SUELTA = {"chaleco": {"thigh_L": "torso", "thigh_R": "torso", "shin_L": "torso", "shin_R": "torso", "forearm_L": "torso", "forearm_R": "torso"},
+          "casco": {h: "head" for h in ("torso", "upperarm_L", "upperarm_R", "forearm_L", "forearm_R", "thigh_L", "thigh_R", "shin_L", "shin_R")}}      # el casco es rígido: se queda en la cabeza aunque la mano lo toque
 ESPACIO = 1.6          # px entre la superficie del cuerpo y la cara interior de la prenda
 GROSOR = 1.4           # px de grosor de tela
 
@@ -260,7 +261,7 @@ def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara
             piezas.append(part)
             ajenos[nombre] = extra["ajeno"]
             attach[nombre] = SUELTA.get(n, {}).get(h, h)
-            cubre = [h] if sobre.any() and n not in ("mochila", "fusil") else []
+            cubre = [h] if sobre.any() and n not in ("mochila", "fusil") and attach[nombre] == h or (sobre.any() and n not in ("mochila", "fusil", "casco")) else []   # el casco es rígido: lo que la mano roza de él no es «cubierto» por el casco
             info_p[nombre] = {"tipo": "ropa", "prenda": n, "celdas": int(tm.sum()), "sobre_el_cuerpo": int((tm & sobre).sum()), "cuelga_de": attach[nombre], "cubre": cubre, "inferidas": 0}
     body_h = mesh3d.body_height({k: v for k, v in J.items()})
     modelo = Model(piezas, J, int(cub.shape[1]), int(cub.shape[0]), body_h, ((J["pelvis"][0] + J["neck"][0]) / 2, 0.0), ["Cuerpo → ropa → pincel: la ropa envuelve al cuerpo; la espalda y lo tapado son «inferidos»"], attach)
@@ -275,6 +276,8 @@ def pose_relativa(modelo: Model, delta: dict) -> dict:
     """Pose para `mesh3d.matrices`: ángulo de reposo de cada hueso + `delta` grados (positivo = sentido horario en la imagen)."""
     ang = {}
     for hueso, d in delta.items():
+        if hueso not in mesh3d.BONES:                      # «pitch» y otros: no son un hueso
+            continue
         a, b = mesh3d.BONES[hueso]
         rest = math.degrees(mesh3d._down(modelo.joints[a], modelo.joints[b]))
         ang[hueso] = rest + d
@@ -282,7 +285,8 @@ def pose_relativa(modelo: Model, delta: dict) -> dict:
     rt = mesh3d._down(modelo.joints["pelvis"], modelo.joints["neck"])
     rh = mesh3d._down(modelo.joints["neck"], modelo.joints["head_top"])
     d_t, d_h = math.radians(delta.get("torso", 0.0)), math.radians(delta.get("head", 0.0))
-    return {"angles": {k: v for k, v in ang.items() if k not in ("torso", "head")}, "lean": math.degrees(math.pi - rt - d_t), "head": math.degrees(rt - rh - d_h)}
+    return {"angles": {k: v for k, v in ang.items() if k not in ("torso", "head")}, "lean": math.degrees(math.pi - rt - d_t), "head": math.degrees(rt - rh - d_h),
+            "pitch": {k: float(v) for k, v in (delta.get("pitch") or {}).items()}}
 
 
 def _mezclar(Ra, Rb, w):
@@ -409,7 +413,7 @@ def informe(modelo: Model, ex: dict) -> dict:
     out = {}
     for p in modelo.parts:
         for lado, tex in (("frente", p.front), ("espalda", p.back)):
-            a = tex[..., 3] > 0.5
+            a = tex[..., 3] > 0.05                                   # todo lo que la pieza pretende pintar (un alfa bajo es «sin pintar», no «no es de la pieza»)
             if not a.any():
                 out[(p.name, lado)] = {"texels": 0}
                 continue
@@ -417,3 +421,58 @@ def informe(modelo: Model, ex: dict) -> dict:
             blanco = float(((rgb > 0.985).all(1)).mean())
             out[(p.name, lado)] = {"texels": int(a.sum()), "blancos": blanco, "vacios": float((tex[..., 3][a] < 0.99).mean())}
     return {f"{k[0]}:{k[1]}": v for k, v in out.items()}
+
+
+# ------------------------------------------------------------------------------------------------------------------ cobertura
+def cobertura(modelo: Model, T: dict, ex: dict, tam=None) -> dict:
+    """Fracción del área proyectada (de frente) de cada hueso cubierto que queda BAJO su prenda, en la pose T. Una prenda despegada del hueso (que se queda quieta cuando el hueso se mueve) la baja:
+    `penetraciones` no la ve (no hay cuerpo que atraviese lo que ya no está), esta medida sí."""
+    import dataclasses
+
+    H, W = ex["_prof"].shape
+    tam = tam or (W, H)
+    res = {}
+    for nom, info in ex["piezas"].items():
+        if info.get("tipo") != "ropa" or not info.get("cubre"):
+            continue
+        huesos = [h for h in info["cubre"] if any(p.name == h for p in modelo.parts)]
+        if not huesos:
+            continue
+        cuerpo = dataclasses.replace(modelo, parts=[p for p in modelo.parts if p.name in huesos])
+        prenda = dataclasses.replace(modelo, parts=[p for p in modelo.parts if p.name == nom])
+        _, ab = mesh3d.render(cuerpo, T, size=tam, offset=(0, 0), yaw=0.0, mode="3d2d", supersample=1)
+        _, ap = mesh3d.render(prenda, T, size=tam, offset=(0, 0), yaw=0.0, mode="3d2d", supersample=1)
+        b = ab > 0.5
+        res[nom] = float((b & (ap > 0.5)).sum() / max(1, b.sum()))
+    return res
+
+
+def texturas_incompletas(rep: dict, vacios: float = 0.02) -> list:
+    """Caras de textura con texels vacíos (> `vacios`) o blancos fuera de la paleta: lo que `informe` tiene que poder atrapar."""
+    return [k for k, v in rep.items() if v["texels"] and (v["vacios"] > vacios or v["blancos"] > 0)]
+
+
+def origen_de_texturas(modelo: Model, ex: dict, umbral_copia: float = 0.05) -> dict:
+    """Qué tanto del pincel es OBSERVADO y qué tanto inferido: los texels de FRENTE salen de la imagen (réplica); los de la ESPALDA salen de `_back_texture` (continuidad/simetría) y, si son una copia
+    del frente (diferencia media < `umbral_copia` contra el frente, directo o espejado), quedan marcados «copia», no «pincelada». También cuenta el cuerpo tapado por la ropa que se completó."""
+    piezas = {}
+    f_tot = b_tot = b_copia = 0
+    for p in modelo.parts:
+        af, ab = p.front[..., 3] > 0.5, p.back[..., 3] > 0.5
+        nf, nb = int(af.sum()), int(ab.sum())
+        if not nb:
+            continue
+        deltas = []
+        for fr in (p.front, p.front[:, ::-1]):
+            m = (fr[..., 3] > 0.5) & ab
+            if m.any():
+                deltas.append(float(np.abs(fr[..., :3][m] - p.back[..., :3][m]).mean()))
+        d = min(deltas) if deltas else 1.0
+        copia = d < umbral_copia
+        piezas[p.name] = {"frente": nf, "espalda": nb, "delta_espalda_vs_frente": d, "espalda_es_copia": bool(copia)}
+        f_tot += nf
+        b_tot += nb
+        b_copia += nb if copia else 0
+    tot = max(1, f_tot + b_tot)
+    return {"piezas": piezas, "texels_frente": f_tot, "texels_espalda": b_tot, "pct_observado_de_la_imagen": 100.0 * f_tot / tot, "pct_espalda": 100.0 * b_tot / tot,
+            "pct_espalda_marcada_copia": 100.0 * b_copia / max(1, b_tot), "pct_cuerpo_inferido_bajo_la_ropa": 100.0 * ex["inferidas_bajo_ropa"] / max(1, ex["cuerpo_celdas"])}
