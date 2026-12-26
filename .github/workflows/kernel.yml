@@ -313,7 +313,7 @@ jobs:
     name: publicar las descargas (pre-release kernel-latest)
     runs-on: ubuntu-24.04
     needs: [tests, tests-windows, wheel, package, termux, android]         # tests-windows se espera solo para informar su resultado: no se exige que pase
-    if: ${{ always() && needs.tests.result == 'success' && needs.wheel.result == 'success' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/claude/sweet-knuth-32qz5u' || github.ref == 'refs/heads/main') }}
+    if: ${{ !cancelled() && needs.tests.result == 'success' && needs.wheel.result == 'success' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/claude/sweet-knuth-32qz5u' || github.ref == 'refs/heads/main') }}
     timeout-minutes: 20
     permissions:
       contents: write                                        # solo este trabajo puede escribir: crea/actualiza el pre-release y mueve su etiqueta

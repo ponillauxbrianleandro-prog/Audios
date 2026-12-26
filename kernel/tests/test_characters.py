@@ -601,3 +601,50 @@ def test_api_estilos_medidos_dicen_que_hace_icónico_a_cada_uno(api, kernel_home
     for e in g["estilos"]:
         assert e["tipo"] == "pixel" and "largo_de_rampa" in e["descriptores"] and len(e["iconico"]) == 4 and e["iconico"][0]["separacion"] >= e["iconico"][-1]["separacion"] > 0
     assert g["nota"] is None
+
+
+def _replica_con_investigador(api, nombre, investigador, monkeypatch, por_nombre=False):
+    from pathlib import Path
+    from kernel_ai.research import investigate
+    monkeypatch.setattr(investigate, "investigate", investigador)
+    ref = (Path(__file__).parent / "fixtures" / "refs_usuario" / "img1_pixel_vaquera.jpg").read_bytes()
+    st, _, c = api.post("/api/characters", {"name": nombre})
+    st, _, r = api.req("POST", f"/api/characters/{c['id']}/images", body=ref, headers={"X-Filename": "v.jpg"})
+    seq = r.get("seq", 1)
+    st, _, j = api.post("/api/jobs", {"kind": "replica", "params": {"character": c["id"], "seq": seq, "por_nombre": por_nombre}})
+    job = api.wait_job(j["id"], timeout=600)
+    st, _, info = api.get(f"/api/characters/{c['id']}/images/{seq}/replica")
+    return job, info
+
+
+def test_la_replica_investiga_y_lo_muestra(api, kernel_home, monkeypatch):
+    """(a) Con un investigador simulado, la corrida deja la sección «investigar» (fuentes, hallazgos, licencia y autoría) en las medidas y en el resumen; las consultas salen de lo medido, no del nombre."""
+    vistas = {}
+
+    def falso(home, queries, **kw):
+        vistas["q"] = [q["q"] for q in queries]
+        vistas["palette"] = kw.get("own_palette")
+        return {"status": "ok", "queries": queries, "sources": [{"source": "wikimedia", "label": "Wikimedia", "found": 1, "error": ""}], "n_findings": 1, "pixels_saved": False,
+                "findings": [{"title": "Hoja de modelo", "creator": "Alguien", "license": "CC0", "page_url": "https://commons.wikimedia.org/x"}], "lines": ["Wikimedia: 1 hallazgo (CC0, Alguien)"]}
+    job, info = _replica_con_investigador(api, "Vaquera Secreta", falso, monkeypatch)
+    assert job["status"] == "done" and job["result"]["research"] == "ok", job
+    assert info["investigar"]["n_findings"] == 1 and info["investigar"]["findings"][0]["license"] == "CC0" and info["investigar"]["por_nombre"] is False
+    assert "pixel art" in " ".join(vistas["q"]) and not any("secreta" in q.lower() for q in vistas["q"])      # el nombre no salió sin permiso
+
+
+def test_la_replica_termina_y_lo_dice_si_investigar_falla(api, kernel_home, monkeypatch):
+    """(b) Si el investigador lanza una excepción, la réplica igual termina con todas sus puertas y la sección dice que falló (y de qué tipo)."""
+    def roto(home, queries, **kw):
+        raise OSError("sin red")
+    job, info = _replica_con_investigador(api, "Vaquera", roto, monkeypatch)
+    assert job["status"] == "done" and job["result"]["all_gates"] is True and job["result"]["research"] == "error", (job.get("error"), job.get("message"))
+    assert info["investigar"]["status"] == "error" and "OSError" in info["investigar"]["lines"][0] and info["done"]
+
+
+def test_control_negativo_sin_research_en_el_resumen_la_prueba_falla(api, kernel_home, monkeypatch):
+    """(c) Control negativo: si la réplica no investigara (investigar devuelve nada), la comprobación del punto (a) tiene que fallar: una prueba que no puede fallar no prueba nada."""
+    from kernel_ai.character import replica_research
+    monkeypatch.setattr(replica_research, "investigar", lambda *a, **k: {"status": "omitida", "lines": [], "n_findings": 0})
+    job, info = _replica_con_investigador(api, "Vaquera", lambda *a, **k: {}, monkeypatch)
+    with pytest.raises(AssertionError):
+        assert job["result"]["research"] == "ok" and info["investigar"]["n_findings"] == 1

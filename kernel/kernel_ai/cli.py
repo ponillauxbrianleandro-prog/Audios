@@ -830,6 +830,16 @@ def cmd_replica(a) -> int:
         f = r["final"]
         say(f"Réplica pixel: {r['strokes']} polígonos · ΔE<5 contra la imagen {f['raw_de5_pct']} % · silueta {f.get('silhouette_iou')} · trazos de una celda {f['one_cell_ratio'] * 100:.1f} %")
         say("Puertas: " + ", ".join(f"{k} {'✓' if v else '✗'}" for k, v in r["gates"].items()))
+    from .character import replica_research
+    inv = replica_research.investigar(src, r, kind="painted" if a.sketch else "pixel", por_nombre=a.por_nombre)
+    try:
+        med = out / f"{a.name or src.stem}_medidas.json"
+        d = _json.loads(med.read_text(encoding="utf-8")); d["investigar"] = inv; med.write_text(_json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    except (OSError, ValueError):
+        pass
+    say("Investigar: " + (inv["lines"][0] if inv.get("lines") else inv["status"]))
+    for l in (inv.get("lines") or [])[1:6]:
+        say(f"  · {l}")
     say(f"Guardado en {out}")
     if a.json:
         say(dump({k: v for k, v in r.items() if k not in ("history", "historial")}))
@@ -916,6 +926,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("replica", cmd_replica, "réplica de una imagen (pixel art o pintada), repetida sin ver la imagen")
     p.add_argument("image"); p.add_argument("--sketch", help="boceto de silueta (JSON) para imágenes pintadas"); p.add_argument("--out"); p.add_argument("--name")
     p.add_argument("--no-verify", action="store_true"); p.add_argument("--json", action="store_true")
+    p.add_argument("--por-nombre", action="store_true", help="permitir buscar también por el nombre del archivo (por defecto solo con lo medido)")
     p = add("replica-extra", cmd_replica_extra, "con una réplica: personaje nuevo (nuevo), poses y animación (poses) o 3D en capas (solido)")
     p.add_argument("modo", choices=["nuevo", "poses", "solido"]); p.add_argument("image"); p.add_argument("--model", help="réplica (.replica.json[.gz]) para «poses»"); p.add_argument("--out")
     p.add_argument("--blender", action="store_true", help="en «solido»: también renderiza con Blender"); p.add_argument("--json", action="store_true")

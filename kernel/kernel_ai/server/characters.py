@@ -382,22 +382,44 @@ def run_replica(ctx, p: dict) -> dict:
             mask = np.asarray(m) > 127
         else:
             mask = mask > 0.5
+        from scipy import ndimage as _ndi
+        huecos, n_h = _ndi.label(~mask)                                                   # agujeros internos de < 25 px² de la máscara (no el fondo): son error del recorte, no del personaje
+        tam = _ndi.sum(~mask, huecos, index=range(1, n_h + 1)) if n_h else []
+        for i, t_ in enumerate(tam, 1):
+            borde = (huecos == i)
+            if t_ < 25 and not (borde[0].any() or borde[-1].any() or borde[:, 0].any() or borde[:, -1].any()):
+                mask = mask | borde
         regions = _regions(p.get("regions"), arr.shape[1], arr.shape[0])
         rep = report.replicate_painted(src, None, out, name="replica", mask=mask, regions=regions, progress=lambda m: ctx.progress(min(0.9, 0.1 + 0.8 * m["pinceladas"] / 200000), m["pasada"]))
         kind = "painted"
+    ctx.progress(0.95, "investigando referencias abiertas")
+    inv = _investigar_replica(ctx, meta, kind, rep, bool(p.get("por_nombre")))
+    try:
+        med = out / "replica_medidas.json"
+        data = json.loads(med.read_text(encoding="utf-8"))
+        data["investigar"] = inv
+        jsonio.write_json(med, data)
+    except (OSError, ValueError):
+        pass
     ctx.progress(0.97, "midiendo su estilo")
     try:
         _guardar_estilo(out, kind, rep, arr)
     except Exception as e:                                   # el estilo es un extra de la réplica: si no se pudo medir, la réplica igual vale
         jsonio.write_json(out / "estilo.json", {"tipo": kind, "descriptores": None, "motivo": str(e)[:200]})
     ctx.progress(0.98, "guardando")
-    summary = {"engine": "0.4", "character": cid, "name": meta["name"], "seq": seq, "kind": kind, "all_gates": bool(rep.get("all_gates", rep.get("todas"))), "strokes": rep.get("strokes", rep.get("pinceladas"))}
+    summary = {"engine": "0.4", "research": inv["status"], "character": cid, "name": meta["name"], "seq": seq, "kind": kind, "all_gates": bool(rep.get("all_gates", rep.get("todas"))), "strokes": rep.get("strokes", rep.get("pinceladas"))}
     jsonio.write_json(out / "resumen.json", summary)
     return summary
 
 
 REPLICA_FILES = ("replica_comparacion.png", "replica_etapas.png", "replica_replica.png", "replica_capa_escenario.png", "replica_capa_personaje.png", "replica_medidas.json",
                  "nuevo_comparacion.png", "nuevo_medidas.json", "replica_poses.png", "replica_poses.json", "solido_vistas.png", "solido_medidas.json", "solido.glb")
+
+
+def _investigar_replica(ctx, meta: dict, kind: str, rep: dict, por_nombre: bool) -> dict:
+    from ..character import replica_research
+
+    return replica_research.investigar(meta.get("name", ""), rep, kind=kind, por_nombre=por_nombre, check=ctx.check)
 
 
 def _guardar_estilo(out, kind: str, rep: dict, arr) -> None:

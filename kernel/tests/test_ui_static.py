@@ -122,6 +122,7 @@ def expected_dynamic() -> dict:
         "action.": set(gltf.ACTIONS),
         "proc.": {"steps", "strokes"},
         "desc.": set(descriptores.ESCALA),
+        "char.research_": {"ok", "error"},
     }
 
 

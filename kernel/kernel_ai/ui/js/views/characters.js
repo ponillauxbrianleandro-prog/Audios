@@ -274,6 +274,9 @@ function mountDetail(root, cid) {
       try { info = await get(`${base}/images/${img.seq}/replica`); } catch { /* sin réplica todavía */ }
       if (!info.done) continue;
       row.append(h("div", { class: "row" }, extraBtn("poses", "char.extra_poses"), extraBtn("nuevo", "char.extra_nuevo"), extraBtn("solido", "char.extra_solido")));
+      const inv = info.investigar;
+      if (inv) row.append(h("div", { class: "replica-research", id: `research-${img.seq}` }, h("strong", null, t("char.research")), h("span", { class: "hint" }, ` ${t("char.research_" + (inv.status === "error" ? "error" : "ok"), { n: inv.n_findings || 0 })}`),
+        h("ul", { class: "small" }, (inv.lines || []).slice(0, 6).map((l) => h("li", null, String(l))))));
       const f = info.final || {};
       const pers = f.personaje || null;
       const metas = info.gates || info.metas_cumplidas || {};
