@@ -206,9 +206,12 @@ await step("imágenes de ejemplo: el botón agrega las 4 (CC0) al conjunto vací
   ok(r.ok(), `no se pudo crear el conjunto de prueba: ${r.status()}`);
   await page.reload();
   await page.waitForSelector("#shell:not([hidden])", { timeout: 15000 });
+  // la vista pide los conjuntos al servidor DESPUÉS de mostrar el marco: preguntar «¿se ve?» sin esperar es una carrera (con la máquina cargada llega tarde)
+  await page.locator("#ds-insert").waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
   ok(await page.locator("#ds-insert").isVisible(), "con dos conjuntos el selector tiene que verse");
   await page.selectOption("#ds-insert", "nav");
   await page.waitForFunction(() => /no agregaste referencias/.test(document.querySelector("p.hint[role=status]")?.textContent || ""), null, { timeout: 10000 });
+  await page.locator("#examples-insert").waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
   ok(await page.locator("#examples-insert").isVisible(), "el botón de ejemplos tiene que verse con el conjunto vacío");
   await page.click("#examples-insert");
   await toast(/Se agregaron 4 imágenes de ejemplo/).waitFor({ timeout: 20000 });
