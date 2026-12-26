@@ -439,10 +439,16 @@ class Library:
     # ---------------------------------------------------------------- entrenamientos
     def new_run(self, cid: str) -> tuple[str, Path]:
         self.get(cid)
-        rid = "r_" + time.strftime("%Y%m%d_%H%M%S") + "_" + secrets.token_hex(2)
-        folder = self.dir(cid) / "runs" / rid
-        folder.mkdir(parents=True)
-        return rid, folder
+        base = "r_" + time.strftime("%Y%m%d_%H%M%S") + "_"
+        for _ in range(32):                                  # el sufijo son 16 bits al azar: dos corridas del mismo segundo chocan 1 de cada 65 536 veces
+            rid = base + secrets.token_hex(2)
+            folder = self.dir(cid) / "runs" / rid
+            try:
+                folder.mkdir(parents=True)
+            except FileExistsError:
+                continue
+            return rid, folder
+        raise CharacterError("no se pudo crear la carpeta del entrenamiento")
 
     def run_dir(self, cid: str, rid: str) -> Path:
         if not isinstance(rid, str) or not ID_RX.match(rid):
