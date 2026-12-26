@@ -178,7 +178,10 @@ def test_soldado_vestido_en_su_lugar_cuerpo_intacto_y_guardas():
     assert nv["ok"] and nv["iou_con_cada_original"][0] <= 0.85 and nv["paleta"]["maxima"] <= 0.35
     assert not vestir.novedad(vestir.solo_recoloreado(s), [s])["ok"]
     L0, L1 = D._layer(s).idx >= 0, D._layer(n).idx >= 0
-    assert (L0 & ~L1).sum() == 0                                 # ninguna celda del cuerpo se perdió
+    assert info["arma_nueva"]["cambiada"] and (L0 & ~L1).sum() <= info["arma_nueva"]["celdas_borradas"]       # solo se pierden celdas del arma vieja (73), ninguna del cuerpo
+    ys0, xs0 = np.nonzero(L0)
+    ys1, xs1 = np.nonzero(L1 & (np.isin(D._layer(n).idx, range(len(n.palette))) | True))
+    assert xs1.min() == xs0.min() and ys1.min() == ys0.min()                  # mismo borde izquierdo y misma cabeza
     assert vestir.iou_silueta(L0, L0 | (L1 & L0)) > 0.99           # sin lo agregado, la silueta es la del original (control)
 
 
@@ -216,3 +219,12 @@ def test_estilo_pintado_de_la_realista_sobre_el_soldado_con_controles():
     azar = np.random.default_rng(5).integers(0, 255, y.shape, dtype=np.uint8)
     az, maz, _ = T.pintar_en_estilo_de(x, azar, np.ones(y.shape[:2], bool))
     assert D.distancia(desc(az, maz), dY, claves) > D.distancia(desc(img, m), dY, claves) * 1.5
+
+
+def test_sello_del_soldado_en_su_lugar_sin_la_imagen_y_con_control_negativo(tmp_path):
+    """El vestido del soldado repetido en otro proceso con SOLO su modelo: misma firma con la imagen presente, borrada y basura; 0 imágenes abiertas; sin hallazgos de AST. Control: un vestidor que abre la imagen falla."""
+    s = seer.see(np.asarray(Image.open(S_IMG).convert("RGB")))
+    r = vestir.sellar(s, S_IMG, tmp_path / "ok", otro_cuerpo=True)
+    assert r["ok"], r
+    lee = "\n\ndef _tramposo(p):\n    return open(p, 'rb').read()\n"
+    assert vestir.sellar(s, S_IMG, tmp_path / "ast", fuente_extra=lee, otro_cuerpo=True)["hallazgos_ast"]

@@ -5,6 +5,7 @@ El cuerpo (cabeza, torso, brazos y piernas de A) no se mueve: por eso las propor
 from __future__ import annotations
 
 import copy
+import os
 import json
 
 import numpy as np
@@ -538,6 +539,7 @@ _SELLO = r"""
 import sys, json, os
 sys.path.insert(0, sys.argv[1])
 from kernel_ai.style import vestir          # todo lo que se importa se importa ANTES de armar el gancho
+from kernel_ai.style import resultado2
 _abiertos = []
 _IMG = (".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp", ".tif", ".tiff")
 def _h(ev, args):
@@ -545,12 +547,23 @@ def _h(ev, args):
         _abiertos.append(os.fsdecode(args[0]))
 sys.addaudithook(_h)
 d = json.loads(open(sys.argv[2]).read()) if False else json.loads(sys.stdin.read())
-b, _ = vestir.vestir(vestir.seen_de_dict(d))
+if os.environ.get("SELLO_OTRO_CUERPO") == "1":
+    b, _ = resultado2.vestir_otro_cuerpo(vestir.seen_de_dict(d), en_su_lugar=True)
+else:
+    b, _ = vestir.vestir(vestir.seen_de_dict(d))
 print(json.dumps({"firma": vestir.firma(b), "abiertos": [p for p in _abiertos if p.lower().endswith(_IMG) or "ref" in os.path.basename(p).lower()]}))
 """
 
 
-def sellar(a, ref_path, trabajo, *, fuente_extra: str | None = None) -> dict:
+def _fuentes_de_resultado2(pkg) -> str:
+    """Código de las funciones de `resultado2` que usa el vestido en otro cuerpo (no el generador de demostración, que sí abre imágenes)."""
+    import ast
+    texto = (pkg / "kernel_ai/style/resultado2.py").read_text()
+    usa = {"anclas", "_mapa", "vestir_otro_cuerpo", "_en_su_lugar"}
+    return "\n\n".join(ast.get_source_segment(texto, n) for n in ast.parse(texto).body if isinstance(n, ast.FunctionDef) and n.name in usa)
+
+
+def sellar(a, ref_path, trabajo, *, fuente_extra: str | None = None, otro_cuerpo: bool = False) -> dict:
     """Repite el vestido en otro proceso con SOLO el modelo de A (JSON por la entrada estándar), con la imagen presente / borrada / reemplazada por basura, y exige la misma firma en las tres y 0 archivos de imagen
     abiertos. `fuente_extra`: texto agregado a vestir.py para el CONTROL NEGATIVO (un vestidor tramposo que abre la imagen)."""
     import shutil
@@ -569,7 +582,7 @@ def sellar(a, ref_path, trabajo, *, fuente_extra: str | None = None) -> dict:
     if fuente_extra:
         texto += "\n" + fuente_extra
         (pkg / "kernel_ai/style/vestir.py").write_text(texto)
-    hallazgos = guard.scan_source(texto, "vestir.py")
+    hallazgos = guard.scan_source(texto, "vestir.py") + guard.scan_source(_fuentes_de_resultado2(pkg), "resultado2.py (solo lo que usa el vestido)")
     entrada = json.dumps(seen_a_dict(a))
     copia = trabajo / ("ref_" + Path(ref_path).name)
     res, abiertos = {}, []
@@ -580,7 +593,8 @@ def sellar(a, ref_path, trabajo, *, fuente_extra: str | None = None) -> dict:
             copia.write_bytes(b"\x00garbage" * 64)
         else:
             shutil.copy(ref_path, copia)
-        r = subprocess.run([sys.executable, "-I", "-c", _SELLO, str(pkg), "-"], input=entrada, capture_output=True, text=True, cwd=str(trabajo), timeout=600)
+        r = subprocess.run([sys.executable, "-I", "-c", _SELLO, str(pkg), "-"], input=entrada, capture_output=True, text=True, cwd=str(trabajo), timeout=600,
+                           env={**os.environ, "SELLO_OTRO_CUERPO": "1" if otro_cuerpo else "0"})
         if r.returncode != 0:
             res[modo] = "error: " + r.stderr[-300:]
             continue

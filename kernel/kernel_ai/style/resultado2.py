@@ -246,6 +246,48 @@ def _en_su_lugar(seen, d, bw, Lw, pw, inv_y, a):
             elif idx0[y, x] < 0 and pwv in fuera:
                 out[y, x] = cv
                 outp[y, x] = names.index(fuera[pwv])
+    out, outp, arma = _otra_arma(out, outp, parts0, names, pal)
     dn = dict(d, idx=out.tolist(), parts=outp.tolist(), palette=pal, part_names=names, size=list(seen.size))
     nuevo = V.seen_de_dict(dn)
-    return nuevo, {"anclas": a, "celdas_del_cuerpo_movidas": 0, "celdas_recoloreadas_con_equipo": cambiadas, "celdas_agregadas": int(((out >= 0) & (idx0 < 0)).sum()), "en_su_lugar": True}
+    return nuevo, {"arma_nueva": arma, "anclas": a, "celdas_del_cuerpo_movidas": 0, "celdas_recoloreadas_con_equipo": cambiadas, "celdas_agregadas": int(((out >= 0) & (idx0 < 0)).sum()), "en_su_lugar": True}
+
+
+def _otra_arma(out, outp, parts0, names, pal):
+    """Cambia la FORMA del arma que sostiene el personaje: lo que sobresale del torso por el lado del arma (brazo + arma) se borra y se redibuja como una escopeta de corredera (cañón fino, guardamano
+    y culata corta) con la misma extensión (mismas filas extremas y mismo borde izquierdo: el cuerpo mide igual). Lo que el arma vieja tapaba (el pecho) NO se inventa: son celdas del torso que ya tenían color.
+    -> (idx, partes, informe)."""
+    from . import vestir as V
+    from ..character.replica import seer as _seer
+    nm = lambda n: names.index(n) if n in names else -999                                      # noqa: E731
+    tor = parts0 == nm("torso")
+    ys_t, xs_t = np.nonzero(tor)
+    if not len(xs_t):
+        return out, outp, {"cambiada": False, "motivo": "no hay torso"}
+    brazo = np.isin(parts0, [nm("arm_l"), nm("hand_l")]) & (out >= 0)
+    x_t0 = int(xs_t.min())
+    afuera = brazo & (np.arange(out.shape[1])[None, :] < x_t0 + 2)
+    ys, xs = np.nonzero(afuera)
+    if len(xs) < 20:
+        return out, outp, {"cambiada": False, "motivo": "no hay arma que sobresalga"}
+    lab = _seer.to_lab100(np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in pal], np.uint8).reshape(-1, 1, 3))[:, 0, :]
+    usados = np.unique(out[afuera])
+    orden = usados[np.argsort(lab[usados, 0])]
+    oscuro, medio, claro = int(orden[0]), int(orden[len(orden) // 2]), int(orden[-1])
+    x0, x1 = int(xs.min()), int(xs.max())
+    yc = int(np.median(ys))
+    pid_arm, pid_hand = nm("arm_l"), nm("hand_l")
+    old = afuera.copy()
+    out[old] = -1
+    outp[old] = -1
+    def poner(y, xa, xb, c, pid):
+        for x in range(xa, xb + 1):
+            out[y, x] = c
+            outp[y, x] = pid
+    poner(yc - 1, x0, x1 - 6, medio, pid_hand)                  # cañón
+    poner(yc, x0, x1, oscuro, pid_hand)
+    poner(yc + 1, x0 + 1, x1 - 5, oscuro, pid_hand)
+    poner(yc + 1, x0 + (x1 - x0) // 3, x0 + (x1 - x0) // 3 + 3, claro, pid_arm)      # guardamano de corredera
+    poner(yc + 2, x0 + (x1 - x0) // 3, x0 + (x1 - x0) // 3 + 3, medio, pid_arm)
+    poner(yc - 1, x1 - 5, x1, oscuro, pid_arm)                  # caja de la recámara y culata corta
+    poner(yc + 2, x1 - 5, x1, medio, pid_arm)
+    return out, outp, {"cambiada": True, "celdas_borradas": int(old.sum()), "tipo": "escopeta de corredera", "extension_x": [x0, x1], "fila_central": yc}
