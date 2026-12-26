@@ -39,7 +39,7 @@ jobs:
   tests:
     name: pruebas (Python ${{ matrix.python }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 120                       # la suite rápida de Kernel 0.3 con Python 3.10 tarda entre 35 y 65 minutos (la de 0.2 ya tardaba 36 de un tope de 45)
     strategy:
       fail-fast: false
       matrix:
@@ -92,7 +92,7 @@ jobs:
   compat-apk:
     name: pruebas con lo que lleva la app de Android (Python 3.10, NumPy 1.23.3, SciPy 1.8.1)
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 120                       # igual que arriba: sin OpenCV ni scikit-image todo corre por los caminos de NumPy/SciPy, que son los lentos (37 minutos con las pruebas de 0.2)
     defaults:
       run:
         working-directory: kernel

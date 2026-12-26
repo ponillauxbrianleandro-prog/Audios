@@ -1135,8 +1135,22 @@ await step("app de Android: «Buscar actualización» ofrece la versión nueva c
   ok(/Hay una versión nueva: 9\.9\.10 \(75\.0 MB\)/.test(await card()), `falta la versión nueva: ${await card()}`);
   ok((await card()).includes("ab".repeat(32)), `falta la huella SHA-256: ${await card()}`);
   ok(/Si Android pregunta, es el navegador el que pide permiso, no Kernel/.test(await card()), "falta explicar quién pide el permiso");
-  ok(!/Actualizar ahora|Bajando|permiso para instalar/.test(await card()), `quedó texto del instalador interno: ${await card()}`);
+  // textos del instalador de antes («Actualizar ahora», «Bajando…», «Android pide un permiso para instalar…»); la frase nueva «ni pide permiso para instalar aplicaciones» es a propósito
+  ok(!/Actualizar ahora|Bajando|Android pide un permiso|Se abrió la pantalla/.test(await card()), `quedó texto del instalador interno: ${await card()}`);
+  ok(/Kernel no instala nada por su cuenta ni pide permiso para instalar aplicaciones/.test(await card()), "tiene que decir que Kernel no pide el permiso de instalar");
   ok((await dp.locator("#set-update-install").count()) === 0, "no tiene que haber un botón que instale");
+  // la huella son 64 caracteres sin espacios: en un celular de 412 px no puede ensanchar la página
+  const ov = await dp.evaluate(OVERFLOW);
+  ok(ov.sw <= ov.cw + 1, `la huella desborda la pantalla: contenido ${ov.sw} px en una pantalla de ${ov.cw} px`);
+  // control negativo: sin el corte de palabras largas esa misma pantalla sí desborda (si no desbordara, la medida no probaría nada)
+  const sin = await dp.evaluate(() => {
+    const ps = [...document.querySelectorAll("#set-update p")];
+    ps.forEach((p) => { p.style.overflowWrap = "normal"; });
+    const r = { sw: document.scrollingElement.scrollWidth, cw: document.scrollingElement.clientWidth };
+    ps.forEach((p) => { p.style.overflowWrap = ""; });
+    return r;
+  });
+  ok(sin.sw > sin.cw + 1, `control negativo: sin cortar palabras largas la huella tiene que desbordar (contenido ${sin.sw} px, pantalla ${sin.cw} px)`);
   await dp.locator("#set-update-download").click();
   const calls = await dp.evaluate(() => window.__droid);
   ok(calls.includes("check") && calls.includes("download") && !calls.includes("install"), `no llamó al puente como corresponde: ${calls}`);

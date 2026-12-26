@@ -119,6 +119,9 @@ def check_zip(apk: Path, abis: list[str], min_mb: float, show_list: bool) -> Non
     # Chaquopy puede compilar a bytecode de Python 3.10 (el de la app); lo que NO puede estar es bytecode de OTRA versión: sería un cache de la máquina que armó el APK
     ajenos = [n for n in todos if n.startswith("kernel_ai/") and re.search(r"\.cpython-\d+\.pyc$", n) and not n.endswith(".cpython-310.pyc")]
     check(not ajenos, "no lleva bytecode de otra versión de Python (caches de la máquina que lo armó)", f"sobran: {ajenos[:4]}")
+    # La carpeta de pruebas de Kernel (tests/, con las capturas de juegos de terceros de refs_usuario) es del repositorio: NUNCA va en lo que se descarga
+    de_pruebas = sorted({n for n in [*names, *todos] if re.search(r"refs_usuario|^(kernel/)?tests/|^kernel_ai/tests/", n)})
+    check(not de_pruebas, "no lleva la carpeta de pruebas ni las referencias de terceros (tests/, refs_usuario)", f"sobran: {de_pruebas[:4]}")
     check("assets/THIRD_PARTY_NOTICES.txt" in names, "lleva el archivo de avisos de licencias (assets/THIRD_PARTY_NOTICES.txt)")
 
 

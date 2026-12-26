@@ -34,7 +34,8 @@ def nativos(abi, sin=()):
     return {f"{base}.cpython-310-{t}.so": b"\x7fELF" for base, clave in todo.items() if clave not in sin}
 
 
-def make_apk(path: Path, *, abis=("arm64-v8a", "x86_64"), sin_lib=(), sin_nativos=None, sin_comun=(), notices=True, pycache="", extra_abi=None, imy_roto=False, cruzado=False) -> Path:
+def make_apk(path: Path, *, abis=("arm64-v8a", "x86_64"), sin_lib=(), sin_nativos=None, sin_comun=(), notices=True, pycache="", extra_abi=None, imy_roto=False, cruzado=False,
+             con_pruebas=None) -> Path:
     sin_nativos = sin_nativos or {}
     files = {"AndroidManifest.xml": b"x", "classes.dex": b"x", "resources.arsc": b"x"}
     for a in abis:
@@ -46,6 +47,8 @@ def make_apk(path: Path, *, abis=("arm64-v8a", "x86_64"), sin_lib=(), sin_nativo
     comun = {n: b"x" for n in COMUN if n not in sin_comun}
     if pycache:                                              # etiqueta de versión del bytecode: "310" es el de la app, cualquier otra es un cache ajeno
         comun[f"kernel_ai/__pycache__/app.cpython-{pycache}.pyc"] = b"x"
+    if con_pruebas:                                          # una carpeta de pruebas (o las capturas de terceros) que se coló en el código de la app
+        comun[con_pruebas] = b"x"
     files["assets/chaquopy/app.imy"] = b"esto no es un zip" if imy_roto else _zip(comun)
     for a in abis:
         n = nativos(a, sin_nativos.get(a, ()))
@@ -99,6 +102,9 @@ def test_el_bytecode_de_python_3_10_que_arma_chaquopy_no_es_un_cache_ajeno(tmp_p
     (dict(sin_comun=("kernel_ai/models/movenet_lightning.npz",)), "la red del esqueleto"),
     (dict(notices=False), "avisos de licencias"),
     (dict(pycache="313"), "no lleva bytecode de otra versión"),
+    (dict(con_pruebas="tests/fixtures/refs_usuario/img1_pixel_vaquera.jpg"), "no lleva la carpeta de pruebas ni las referencias de terceros"),
+    (dict(con_pruebas="kernel_ai/data/refs_usuario/img2_realista_revolver.jpg"), "no lleva la carpeta de pruebas ni las referencias de terceros"),
+    (dict(con_pruebas="tests/test_algo.py"), "no lleva la carpeta de pruebas ni las referencias de terceros"),
     (dict(extra_abi="armeabi-v7a"), "no sobran ABIs"),
     (dict(imy_roto=True), "se pueden abrir"),
 ])

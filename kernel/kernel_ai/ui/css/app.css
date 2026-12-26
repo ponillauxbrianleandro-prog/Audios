@@ -142,9 +142,9 @@ main { flex: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 22px 20
 .card > header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .card > header h2, .card > header h3 { flex: 1 1 auto; }
 .step-n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: .9rem; }
-.hint { color: var(--muted); font-size: .9rem; margin: 0 0 10px; }
+.hint { color: var(--muted); font-size: .9rem; margin: 0 0 10px; overflow-wrap: anywhere; }
 .empty { color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius-sm); padding: 18px; text-align: center; }
-.note { border-left: 3px solid var(--info); background: var(--info-soft); padding: 10px 12px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: .92rem; }
+.note { border-left: 3px solid var(--info); background: var(--info-soft); padding: 10px 12px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: .92rem; overflow-wrap: anywhere; }
 .note.warn { border-color: var(--warn); background: var(--warn-soft); }
 .note.bad { border-color: var(--danger); background: var(--danger-soft); }
 .note.ok { border-color: var(--ok); background: var(--ok-soft); }
