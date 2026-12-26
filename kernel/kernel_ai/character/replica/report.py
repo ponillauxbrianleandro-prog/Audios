@@ -85,7 +85,7 @@ def replicate_painted(ref_path, sketch_path, out_dir, *, name: str | None = None
         f.write(M.dumps(model))
     brush = [s for s in model["strokes"] if s["t"] == "brush"]
     rep = {"name": name, "ref": ref_path.name, "size": model["size"], "segundos_de_entrenamiento": round(secs), "silueta": {**sil_info, "iou_replica_vs_medida": round(iou, 5)},
-           "final": final, "metas": pintado.GOALS, "metas_cumplidas": goals, "todas": all(goals.values()), "pinceladas": len(brush), "visible": M.visible_stats(model),
+           "final": final, "metas": pintado.GOALS, "metas_cumplidas": goals, "todas": all(goals.values()), "pinceladas": len(brush), "visible": M.visible_stats(model), "estilo": __import__("kernel_ai.style.descriptores", fromlist=["x"]).pintado(model, img, mask),
            "pinceladas_por_etapa": {st: sum(1 for s in brush if s["st"] == st) for st in M.STAGES}, "toques_de_3px_o_menos": val["stats"]["tiny_brush_ratio"],
            "validacion": {k: val[k] for k in ("ok", "problems")}, "verify": None if ver is None else {k: ver[k] for k in ("ok", "scan", "runs", "same")},
            "historial": [{k: h[k] for k in ("pasada", "pinceladas", "nuevas")} | {"ssim_personaje": h["personaje"]["ssim"], "de_personaje": h["personaje"]["de_mean"], "textura_personaje": h["personaje"]["textura"],

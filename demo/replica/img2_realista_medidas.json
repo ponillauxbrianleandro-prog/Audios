@@ -285,5 +285,25 @@
   "ancho_lt3": 0.7519,
   "ancho_ge8": 0.2039,
   "ancho_mediano": 1.0
+ },
+ "estilo": {
+  "pincelada_ancho_fino": 1.0,
+  "pincelada_largo_fino": 3.0,
+  "dureza_de_borde": 80.58488443369296,
+  "luz_clave_relleno": 2.237987518310547,
+  "textura": 99.87673575366718,
+  "croma": 4.238452911376953,
+  "contraste": 52.75341033935547,
+  "grading_b": 3.619225263595581
+ },
+ "estilo_del_original": {
+  "pincelada_ancho_fino": 1.0,
+  "pincelada_largo_fino": 3.0,
+  "dureza_de_borde": 87.63178202552815,
+  "luz_clave_relleno": 2.2397704124450684,
+  "textura": 105.72414456109752,
+  "croma": 4.2420454025268555,
+  "contraste": 52.86505126953125,
+  "grading_b": 3.619108200073242
  }
 }

@@ -146,3 +146,12 @@ def test_visible_por_tamano_de_trazo_en_las_dos_referencias_y_el_control_del_dom
     assert M.validate(dom)["stats"]["one_cell_ratio"] < 0.2                          # la vieja cuenta de trazos de una celda apenas lo nota (solo los sueltos)…
     bad = M.visible_ok(M.visible_stats(dom))
     assert bad and any("le2" in b for b in bad)                                       # …pero la medida de lo visible lo descubre
+
+
+def test_la_orden_replica_de_la_linea_de_comandos_funciona_y_deja_las_pruebas(tmp_path, capsys):
+    from kernel_ai import cli
+    rc = cli.main(["replica", str(VAQUERA), "--out", str(tmp_path / "rep"), "--name", "vaq"])
+    out = capsys.readouterr().out
+    assert rc == 0 and "Réplica pixel" in out and "✗" not in out
+    assert (tmp_path / "rep" / "vaq.replica.json").is_file() and (tmp_path / "rep" / "vaq_comparacion.png").is_file()
+    assert cli.main(["replica", str(tmp_path / "no_existe.png")]) != 0

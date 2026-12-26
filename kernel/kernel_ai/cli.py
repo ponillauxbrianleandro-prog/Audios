@@ -774,6 +774,32 @@ def cmd_plan(a) -> int:
     return EXIT_OK
 
 
+def cmd_replica(a) -> int:
+    """Réplica de una imagen: pixel art (polígonos sobre la cuadrícula) o pintada (pinceladas), verificada sin la imagen."""
+    import json as _json
+    from pathlib import Path as _P
+    from .character.replica import report
+    src = _P(a.image)
+    if not src.is_file():
+        say(f"No encuentro {src}")
+        return EXIT_USAGE
+    out = _P(a.out or (src.parent / (src.stem + "_replica")))
+    if a.sketch:
+        r = report.replicate_painted(src, a.sketch, out, name=a.name or src.stem, do_verify=not a.no_verify)
+        say(f"Réplica pintada: {r['pinceladas']} pinceladas · personaje SSIM {r['final']['personaje']['ssim']} · ΔE {r['final']['personaje']['de_mean']} · textura {r['final']['personaje']['textura']}")
+        say("Metas: " + ", ".join(f"{k} {'✓' if v else '✗'}" for k, v in r["metas_cumplidas"].items()))
+        say(f"Pinceladas de < 3 px de ancho: {r['visible'].get('ancho_lt3', 0) * 100:.1f} % de lo visible del personaje")
+    else:
+        r = report.replicate(src, out, name=a.name or src.stem)
+        f = r["final"]
+        say(f"Réplica pixel: {r['strokes']} polígonos · ΔE<5 contra la imagen {f['raw_de5_pct']} % · silueta {f.get('silhouette_iou')} · trazos de una celda {f['one_cell_ratio'] * 100:.1f} %")
+        say("Puertas: " + ", ".join(f"{k} {'✓' if v else '✗'}" for k, v in r["gates"].items()))
+    say(f"Guardado en {out}")
+    if a.json:
+        say(dump({k: v for k, v in r.items() if k not in ("history", "historial")}))
+    return EXIT_OK
+
+
 def cmd_b0(a) -> int:
     from .evaluation import b0
     return b0.main(a.rest)
@@ -851,6 +877,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("plan", cmd_plan, "cuestionario de plataforma: qué hace Kernel y qué te toca a vos")
     p.add_argument("--platform", choices=["roblox", "steam", "play_store", "other"], required=True); p.add_argument("--dimension", choices=["2d", "3d", "hybrid"]); p.add_argument("--target", choices=["web", "desktop", "itch"])
     p.add_argument("--lang", choices=["es", "en"]); p.add_argument("--has-account", dest="has_account", choices=["yes", "no"]); p.add_argument("--json", action="store_true")
+    p = add("replica", cmd_replica, "réplica de una imagen (pixel art o pintada), repetida sin ver la imagen")
+    p.add_argument("image"); p.add_argument("--sketch", help="boceto de silueta (JSON) para imágenes pintadas"); p.add_argument("--out"); p.add_argument("--name")
+    p.add_argument("--no-verify", action="store_true"); p.add_argument("--json", action="store_true")
     p = add("b0", cmd_b0, "benchmark B0 (10 comprobaciones)"); p.add_argument("rest", nargs=argparse.REMAINDER)
     add("mcp", cmd_mcp, "servidor MCP por stdio (para que Claude se conecte)")
     return ap
