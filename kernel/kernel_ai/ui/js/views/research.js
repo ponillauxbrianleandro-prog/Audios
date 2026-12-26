@@ -98,6 +98,8 @@ export function mount(root) {
     for (const n of names) dsSel.append(h("option", { value: n, selected: n === "investigacion" }, n));
     dsSel.hidden = ![...names].some((n) => n !== "default" && n !== "investigacion");
   }
+  const prefill = mem.get("im_q_prefill", "");
+  if (prefill) { qIn.value = prefill; mem.set("im_q_prefill", ""); }                       // viene de «Buscar más vistas»: se ve y se edita antes de buscar; no se busca solo
   async function runImages() {
     if (activeIm) return;
     const query = qIn.value.trim();

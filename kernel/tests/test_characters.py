@@ -580,3 +580,24 @@ def test_personaje_nuevo_se_niega_con_un_cuerpo_que_el_armario_no_calza(tmp_path
     from kernel_ai.style import resultado2
     r = resultado2.vestir_imagen(Path(__file__).parent / "fixtures" / "refs_usuario" / "img3_pixel_soldado_logo.jpg", tmp_path / "o", tmp_path / "t")
     assert r["hecho"] is False and "proporciones" in r["motivo"] and not (tmp_path / "o" / "nuevo_comparacion.png").exists()
+
+
+def test_api_estilos_medidos_dicen_que_hace_icónico_a_cada_uno(api, kernel_home):
+    """Dos réplicas pixel de personajes distintos: la galería trae los descriptores de cada una y, contra la otra, los que más la separan; con una sola dice que no hay contra qué comparar."""
+    from pathlib import Path
+    refs = Path(__file__).parent / "fixtures" / "refs_usuario"
+    st, _, g = api.get("/api/styles/measured")
+    assert st == 200 and g["estilos"] == [] and g["nota"]
+    for nombre, f in (("Vaquera", "img1_pixel_vaquera.jpg"), ("Soldado", "img3_pixel_soldado_logo.jpg")):
+        st, _, c = api.post("/api/characters", {"name": nombre})
+        st, _, r = api.req("POST", f"/api/characters/{c['id']}/images", body=(refs / f).read_bytes(), headers={"X-Filename": f})
+        st, _, j = api.post("/api/jobs", {"kind": "replica", "params": {"character": c["id"], "seq": r.get("seq", 1)}})
+        assert api.wait_job(j["id"], timeout=600)["status"] == "done"
+        if nombre == "Vaquera":
+            st, _, g = api.get("/api/styles/measured")
+            assert len(g["estilos"]) == 1 and g["estilos"][0]["iconico"] == [] and g["nota"]
+    st, _, g = api.get("/api/styles/measured")
+    assert [e["name"] for e in g["estilos"]] == sorted(e["name"] for e in g["estilos"]) or len(g["estilos"]) == 2
+    for e in g["estilos"]:
+        assert e["tipo"] == "pixel" and "largo_de_rampa" in e["descriptores"] and len(e["iconico"]) == 4 and e["iconico"][0]["separacion"] >= e["iconico"][-1]["separacion"] > 0
+    assert g["nota"] is None

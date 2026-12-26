@@ -860,6 +860,16 @@ await step("mis personajes: la tarjeta «Réplica de una imagen» ofrece hacerla
   ok((await page.locator("#replica-card h2").innerText()).includes("Réplica de una imagen"), "falta el título de la réplica");
   ok((await page.locator("#replica-card .replica-go").count()) === 2, "un botón «Hacer la réplica» por imagen");
   ok((await page.locator("#replica-card").innerText()).includes("también los malos"), "la tarjeta dice que muestra los números malos");
+  ok((await page.locator("#replica-card #more-views").count()) === 1, "falta «Buscar más vistas»");
+  const urlPersonaje = page.url();
+  await page.locator("#replica-card #more-views").click();
+  await page.waitForFunction(() => location.hash === "#/research" && document.querySelector("#im-q") && document.querySelector("#im-q").value.includes("character design sheet"), null, { timeout: 10000 });
+  ok(true, "«Buscar más vistas» lleva a Investigación con la búsqueda armada (sin buscar sola)");
+  await page.goto(page.url().split("#")[0] + "#/train");
+  await page.locator("#styles-measured").waitFor({ state: "attached", timeout: 10000 });
+  ok((await page.locator("#styles-measured").innerText()).length > 10, "la galería de estilos medidos dice algo");
+  await page.goto(urlPersonaje);
+  await page.locator("#replica-card").waitFor({ state: "visible", timeout: 15000 });
 });
 
 await step("mis personajes: la ficha aparece ya armada (nada se corre debajo del dedo)", async () => {

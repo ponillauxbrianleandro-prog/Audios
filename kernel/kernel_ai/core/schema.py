@@ -46,6 +46,23 @@ def _runs_de_la_version_anterior(home):
             jsonio.write_json(ficha, meta)
 
 
+@migration(3)
+def _replicas_de_la_version_anterior(home):
+    """0.4: las réplicas hechas antes (Kernel 0.3: sin partes por celda, sin poses ni 3D) quedan marcadas `engine: "0.3"` en su `resumen.json`; las nuevas llevan `engine: "0.4"`.
+    Solo AGREGA ese campo: ningún archivo se borra ni se reescribe de otra forma."""
+    chars = home / "characters"
+    if not chars.is_dir():
+        return
+    for resumen in sorted(chars.glob("*/replica/*/resumen.json")):
+        try:
+            data = jsonio.read_json(resumen)
+        except Exception:                                   # un archivo roto no frena la migración ni se toca
+            continue
+        if isinstance(data, dict) and "engine" not in data:
+            data["engine"] = "0.3"
+            jsonio.write_json(resumen, data)
+
+
 def current() -> int:
     f = paths.home() / "schema.json"
     return int(jsonio.read_json(f).get("schema_version", 0)) if f.exists() else 0

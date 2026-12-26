@@ -235,6 +235,21 @@ export function mount(root) {
     gitBtn.disabled = false;
   }
 
+  // ───────────────────────── estilos medidos en tus réplicas (qué lo hace icónico)
+  const medidosEl = h("div", { class: "stack", id: "styles-measured" });
+  async function renderMedidos() {
+    let d = { estilos: [] };
+    try { d = await get("/api/styles/measured"); } catch { /* sin servidor: queda vacío */ }
+    clear(medidosEl);
+    if (!d.estilos.length) { medidosEl.append(h("p", { class: "empty" }, t("train.measured_none"))); return; }
+    for (const e of d.estilos) {
+      const top = e.iconico || [];
+      medidosEl.append(h("div", { class: "measured-style", "data-char": e.character },
+        h("strong", null, `${e.name} · ${t("char.image_n", { n: e.seq })}`), h("span", { class: "hint" }, ` ${e.tipo === "painted" ? t("train.measured_painted") : t("train.measured_pixel")}`),
+        top.length ? h("ul", { class: "replica-gates" }, top.map((x) => h("li", null, `${t("desc." + x.descriptor)}: ${x.este} ${t("train.measured_vs")} ${x.otro}`))) : h("p", { class: "hint" }, t("train.measured_alone"))));
+    }
+  }
+
   // ───────────────────────── página
   const card = (title, ...kids) => h("section", { class: "card" }, h("header", null, h("h2", null, title)), ...kids);
   root.append(
@@ -251,6 +266,7 @@ export function mount(root) {
           h("div", { class: "row", style: { marginBottom: "10px" } }, h("button", { class: "btn sm", type: "button", onClick: blend }, icon("mix", "sm"), t("train.blend")),
             h("a", { class: "btn sm", href: "#import", onClick: (e) => { e.preventDefault(); pasteIn.focus(); pasteIn.scrollIntoView({ block: "center" }); } }, icon("upload", "sm"), t("train.import"))),
           stylesEl),
+        card(t("train.measured_title"), h("p", { class: "hint" }, t("train.measured_hint")), medidosEl),
         card(t("train.import_title"), h("p", { class: "hint", id: "paste-hint" }, t("train.import_hint")), pasteIn,
           h("div", { class: "row", style: { marginTop: "10px" } }, h("label", { class: "btn sm", for: "style-file" }, icon("file", "sm"), t("train.import_file"), fileIn), h("button", { class: "btn sm primary", type: "button", onClick: importStyle }, icon("check", "sm"), t("train.import_do")))),
         card(t("train.git_title"), h("p", { class: "hint", id: "git-hint" }, t("train.git_hint")),
@@ -258,7 +274,7 @@ export function mount(root) {
           h("div", { class: "grid-2" }, h("label", { class: "field", for: "git-ref" }, t("train.git_ref"), gitRef), h("label", { class: "field", for: "git-path" }, t("train.git_path"), gitPath)),
           h("div", { class: "row", style: { marginTop: "10px" } }, gitBtn), gitJobEl, gitOut))));
 
-  renderStyles(); updateFit(); refs.refresh();
+  renderStyles(); updateFit(); refs.refresh(); renderMedidos();
   cleanup.push(bus.on("capsules", () => { renderStyles(); updateFit(); }), bus.on("items", updateFit));
   loadCapsules().then(() => { renderStyles(); updateFit(); }).catch((e) => toast(errText(e), "bad"));
   return { unmount() { cleanup.forEach((f) => f()); } };

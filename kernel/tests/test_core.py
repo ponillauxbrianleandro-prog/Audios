@@ -98,8 +98,8 @@ def _datos_de_la_version_02(home):
 def test_migracion_2_marca_las_corridas_de_0_2_sin_perder_nada_y_hace_copia(kernel_home):
     d = _datos_de_la_version_02(kernel_home)
     info = schema.ensure()
-    assert info["from"] == 1 and info["to"] == 2 and info["backup"], info
-    assert schema.current() == 2
+    assert info["from"] == 1 and info["to"] == SCHEMA_VERSION and info["backup"], info
+    assert schema.current() == SCHEMA_VERSION
     meta = jsonio.read_json(d / "character.json")
     assert [r["engine"] for r in meta["runs"]] == ["0.2", "0.2"]
     assert meta["runs"][0]["pct"] == 97.6 and meta["name"] == "Mi personaje"                   # nada más cambió
@@ -178,3 +178,23 @@ def test_simplify_and_resample():
     assert len(s) == 2                                   # una recta se reduce a sus extremos
     rs = geom.resample(line, 10.0)
     assert abs(np.linalg.norm(np.diff(rs, axis=0), axis=1).mean() - 10.0) < 0.5
+
+
+def test_migracion_3_marca_las_replicas_de_0_3_sin_tocar_nada_mas_y_hace_copia(kernel_home):
+    """De datos v2 (réplicas de 0.3, sin marca) a v3: la copia previa existe, el resumen suma `engine: 0.3`, la imagen y un resumen roto quedan igual, y una réplica ya marcada no se pisa."""
+    jsonio.write_json(kernel_home / "schema.json", {"schema_version": 2})
+    base = kernel_home / "characters" / "c_vieja"
+    for n, contenido in (("1", {"character": "c_vieja", "seq": 1, "kind": "pixel", "all_gates": True}), ("2", {"character": "c_vieja", "seq": 2, "engine": "0.4"})):
+        (base / "replica" / n).mkdir(parents=True)
+        jsonio.write_json(base / "replica" / n / "resumen.json", contenido)
+        (base / "replica" / n / "replica_replica.png").write_bytes(b"PNG-de-la-persona")
+    (base / "replica" / "3").mkdir()
+    (base / "replica" / "3" / "resumen.json").write_text("{esto no es json")
+    info = schema.ensure()
+    assert info["from"] == 2 and info["to"] == SCHEMA_VERSION and info["backup"]
+    assert jsonio.read_json(base / "replica" / "1" / "resumen.json") == {"character": "c_vieja", "seq": 1, "kind": "pixel", "all_gates": True, "engine": "0.3"}
+    assert jsonio.read_json(base / "replica" / "2" / "resumen.json")["engine"] == "0.4"
+    assert (base / "replica" / "3" / "resumen.json").read_text() == "{esto no es json"
+    assert (base / "replica" / "1" / "replica_replica.png").read_bytes() == b"PNG-de-la-persona"
+    assert any((kernel_home / "backups").rglob("resumen.json"))
+    assert schema.ensure()["backup"] is None

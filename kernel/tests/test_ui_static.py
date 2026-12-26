@@ -77,6 +77,7 @@ def expected_dynamic() -> dict:
     """Todos los valores que pueden llegar a cada prefijo dinámico, leídos del código Python que los produce (así, si se agrega uno allá, esta prueba obliga a traducirlo acá)."""
     from kernel_ai.artistic.capsule import MODES
     from kernel_ai.character import gltf
+    from kernel_ai.style import descriptores
     from kernel_ai.character.library import KINDS, TYPES, VIEWS
     from kernel_ai.game import design, godot_project
     from kernel_ai.semantic import lexicon, parser
@@ -120,6 +121,7 @@ def expected_dynamic() -> dict:
         "char.brush_": {"add", "remove"},
         "action.": set(gltf.ACTIONS),
         "proc.": {"steps", "strokes"},
+        "desc.": set(descriptores.ESCALA),
     }
 
 

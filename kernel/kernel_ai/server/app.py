@@ -492,6 +492,9 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         return FileResponse(path, media_type=ctype, headers={"Content-Disposition": f'{"attachment" if download else "inline"}; filename="{path.name}"',
                                                             "Cache-Control": "private, max-age=3600"})
 
+    async def styles_measured(request):
+        return _json(await run_in_threadpool(characters.styles_measured, ws))
+
     async def character_replica(request):
         return _json(await run_in_threadpool(characters.replica_info, ws, request.path_params["cid"], int(request.path_params["seq"])))
 
@@ -568,6 +571,7 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         Route("/api/characters/{cid}/images/{seq:int}", G(character_image_delete), methods=["DELETE"]),
         Route("/api/characters/{cid}/images/{seq:int}/analysis", G(character_analysis)),
         Route("/api/characters/{cid}/images/{seq:int}/mask", G(character_mask)),
+        Route("/api/styles/measured", G(styles_measured)),
         Route("/api/characters/{cid}/images/{seq:int}/replica", G(character_replica)),
         Route("/api/characters/{cid}/images/{seq:int}/replica/{name}", G(character_replica_file)),
         Route("/api/characters/{cid}/images/{seq:int}/corrections", G(character_corrections), methods=["PUT"]),

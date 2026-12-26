@@ -246,7 +246,10 @@ function mountDetail(root, cid) {
   // ── 4. réplica de una imagen (pixel o pintada), repetida sin ver la imagen
   const repBody = h("div", { class: "col", id: "replica-body" });
   const repCard = h("section", { class: "card", id: "replica-card" }, h("header", null, h("span", { class: "step-n" }, "4"), h("h2", null, t("char.replica"))),
-    h("p", { class: "hint" }, t("char.replica_hint")), repBody);
+    h("p", { class: "hint" }, t("char.replica_hint")), repBody,
+    h("div", { class: "row", style: { marginTop: "10px" } },
+      h("button", { class: "btn sm", type: "button", id: "more-views", onClick: () => { mem.set("im_q_prefill", `${detail?.name || ""} character design sheet`.trim()); location.hash = "#/research"; } }, icon("search", "sm"), t("char.more_views")),
+      h("span", { class: "hint" }, t("char.more_views_hint"))));
   function repJob(seq) {
     return jobs.list().find((j) => (j.kind === "replica" || j.kind === "replica_extra") && j.params?.character === cid && j.params?.seq === seq && (j.status === "running" || j.status === "queued"));
   }
