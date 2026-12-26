@@ -69,7 +69,15 @@ def solido(ref, salida, trabajo=None, *, blender: bool = False, progreso=None) -
     a = seer.see(np.asarray(Image.open(ref).convert("RGB")))
     if a.parts is None or any(n not in a.part_names for n in ("head", "torso", "arm_l", "arm_r", "leg_l", "leg_r")):
         return {"hecho": False, "motivo": "no pude separar las partes del cuerpo de esta imagen (cabeza, torso, brazos y piernas)"}
-    m, ex = capas.construir(a)
+    obs_prendas, obs_info = {}, {}
+    try:                                                                                                   # prendas OBSERVADAS en la imagen original (regiones de paleta + filas del cuerpo); si no se separa ninguna, queda el cuerpo solo
+        from ..solid import observadas
+        obs = observadas.observar(a)
+        obs_prendas = {k: v for k, v in obs["prendas"].items() if k in observadas.PRENDAS_3D and k in capas.ROPA}
+        obs_info = {"celdas": {k: int(v.sum()) for k, v in obs_prendas.items()}, "notas": obs["notas"], "contorno": obs["contorno"]}
+    except Exception as e:                                                                                 # noqa: BLE001  (se dice, no se esconde)
+        obs_info = {"error": f"{type(e).__name__}: {e}"}
+    m, ex = capas.construir(a, prendas=obs_prendas or None)
     L = next(l for l in a.layers if l.name == "personaje")
     ref_mask = L.idx >= 0
     H, W = ref_mask.shape
@@ -101,7 +109,7 @@ def solido(ref, salida, trabajo=None, *, blender: bool = False, progreso=None) -
     prendas = sorted({v["prenda"] for v in ex["piezas"].values() if v.get("tipo") == "ropa"})
     doc = {"hecho": True, "iou_frente_vs_2d": iou, "piezas": {k: {kk: vv for kk, vv in v.items() if kk != "cubre"} for k, v in ex["piezas"].items()}, "inferidas_bajo_ropa": ex["inferidas_bajo_ropa"], "choques": res,
            "texturas_incompletas": malas, "barrido_de_poses": {k: v for k, v in capas.barrido_de_poses(m, ex, 30).items() if k != "malas"}, "origen_de_texturas": {k: v for k, v in origen.items() if k != "piezas"}, "piezas_de_textura": origen["piezas"],
-           "prendas": prendas, "nota_prendas": None if prendas else "Esta imagen no deja separar prendas (no hay una silueta propia de ropa que Kernel pueda observar): solo hay cuerpo, no «cuerpo → ropa → pincel»", "glb": info, "glb_pbr": info_pbr, "blender": None}
+           "prendas": prendas, "prendas_observadas": obs_info, "nota_prendas": ("Prendas observadas por regiones de paleta y filas del cuerpo (solid/observadas.py); solo el soldado se midió contra una anotación a mano, ver las notas" if prendas else "Esta imagen no deja separar prendas (no hay una silueta propia de ropa que Kernel pueda observar): solo hay cuerpo, no «cuerpo → ropa → pincel»"), "glb": info, "glb_pbr": info_pbr, "blender": None}
     if blender:
         from ...pro3d import blender as B
         exe = B.find()

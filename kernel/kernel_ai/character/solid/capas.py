@@ -23,9 +23,10 @@ CUELGA = {"rodilleras": "shin_L", "casco": "head", "chaleco": "torso", "mochila"
 SUELTA = {"chaleco": {"thigh_L": "torso", "thigh_R": "torso", "shin_L": "torso", "shin_R": "torso", "forearm_L": "torso", "forearm_R": "torso"},
           "casco": {h: "head" for h in ("torso", "upperarm_L", "upperarm_R", "forearm_L", "forearm_R", "thigh_L", "thigh_R", "shin_L", "shin_R")}}      # el casco es rígido: se queda en la cabeza aunque la mano lo toque
 # prendas de otros armarios (style/armario_filas.py: sombrero, abrigo largo, pantalón, botas, guantes): mismas reglas que las de arriba. El sombrero es rígido como el casco; el abrigo, suelto como el chaleco.
-ROPA = ROPA + ("sombrero", "abrigo", "pantalon", "botas", "guantes")
-CUELGA.update({"sombrero": "head", "abrigo": "torso", "pantalon": "thigh_L", "botas": "shin_L", "guantes": "forearm_L"})
+ROPA = ROPA + ("sombrero", "abrigo", "pantalon", "botas", "guantes", "cinturon")
+CUELGA.update({"sombrero": "head", "abrigo": "torso", "pantalon": "thigh_L", "botas": "shin_L", "guantes": "forearm_L", "cinturon": "torso"})
 SUELTA["abrigo"] = SUELTA["chaleco"]
+SUELTA["cinturon"] = SUELTA["chaleco"]
 SUELTA["sombrero"] = SUELTA["casco"]
 RIGIDAS = ("casco", "sombrero")          # se quedan en la cabeza aunque la mano las toque: lo que roza de ellas no es «cubierto» por la prenda
 ESPACIO = 1.6          # px entre la superficie del cuerpo y la cara interior de la prenda
