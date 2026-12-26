@@ -489,7 +489,15 @@ public class KernelAppTest {
         PackageInfo info = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), PackageManager.GET_PERMISSIONS);
         List<String> pedidos = Arrays.asList(info.requestedPermissions == null ? new String[0] : info.requestedPermissions);
         assertFalse("Kernel no puede pedir instalar aplicaciones (es lo que marcan los escáneres de seguridad): " + pedidos, pedidos.contains("android.permission.REQUEST_INSTALL_PACKAGES"));
-        assertFalse("y no puede estar en condiciones de instalarlas", ctx.getPackageManager().canRequestPackageInstalls());
+        // Android 14 lo confirma por su cuenta: sin el permiso declarado, preguntar si puede instalar aplicaciones tira SecurityException
+        // («Need to declare android.permission.REQUEST_INSTALL_PACKAGES to call this api»). Si en otra versión contesta, la respuesta tiene que ser «no».
+        boolean puedeInstalar;
+        try {
+            puedeInstalar = ctx.getPackageManager().canRequestPackageInstalls();
+        } catch (SecurityException sinElPermiso) {
+            puedeInstalar = false;
+        }
+        assertFalse("y no puede estar en condiciones de instalarlas", puedeInstalar);
         File propia = new File(ctx.getPackageCodePath());
         String huella = TestSupport.sha256(propia);
         TestSupport.Picker navegador = TestSupport.answerPicker(new ArrayList<>());           // atrapa lo que se abre (no abre el navegador de verdad)
