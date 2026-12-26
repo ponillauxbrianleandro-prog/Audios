@@ -111,7 +111,11 @@ def vestir_imagen(ref, salida, trabajo) -> dict:
     a = seer.see(np.asarray(Image.open(ref).convert("RGB")))
     c = compatible(a)
     if not c["ok"]:
-        return {"hecho": False, "motivo": c["motivo"], "compatibilidad": c}
+        # el armario de la vaquera está dibujado para SU cuerpo: a otro se le prueba el armario por filas (hitos medidos de su propio cuerpo; `resultado2_filas`), con sus compuertas y su sello
+        from . import resultado2_filas as RF
+        r = RF.vestir_imagen_filas(ref, salida, trabajo, a=a, ruta="el armario de la vaquera no le calza (" + str(c["motivo"]) + "); se probó el armario por filas")
+        r["compatibilidad_con_el_armario_de_la_vaquera"] = c
+        return r
     b, info = vestir(a)
     nov = novedad(b, [a])
     ctrl = novedad(solo_recoloreado(a), [a])

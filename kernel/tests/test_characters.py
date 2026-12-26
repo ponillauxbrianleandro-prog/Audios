@@ -574,12 +574,19 @@ def test_api_replica_extra_poses_personaje_nuevo_y_3d(api, kernel_home):
     assert st in (400, 422) or api.wait_job(j["id"])["status"] == "failed"
 
 
-def test_personaje_nuevo_se_niega_con_un_cuerpo_que_el_armario_no_calza(tmp_path):
-    """El vestuario está dibujado para el cuerpo de la vaquera: con el soldado (otras proporciones) dice por qué no, en vez de dibujar mal."""
+def test_personaje_nuevo_con_un_cuerpo_que_el_armario_de_la_vaquera_no_calza(tmp_path, monkeypatch):
+    """El armario de la vaquera está dibujado para SU cuerpo: con el soldado (otras proporciones) la app ya no dibuja mal ni se rinde, prueba el armario por filas (hitos medidos de su cuerpo) con sus compuertas y su sello.
+    Si TAMPOCO se puede, dice por qué las dos veces (el de la vaquera y el de filas) y no deja una comparación a medias."""
     from pathlib import Path
-    from kernel_ai.style import resultado2
-    r = resultado2.vestir_imagen(Path(__file__).parent / "fixtures" / "refs_usuario" / "img3_pixel_soldado_logo.jpg", tmp_path / "o", tmp_path / "t")
-    assert r["hecho"] is False and "proporciones" in r["motivo"] and not (tmp_path / "o" / "nuevo_comparacion.png").exists()
+
+    from kernel_ai.style import resultado2, resultado2_filas
+    soldado = Path(__file__).parent / "fixtures" / "refs_usuario" / "img3_pixel_soldado_logo.jpg"
+    r = resultado2.vestir_imagen(soldado, tmp_path / "o", tmp_path / "t")
+    assert r["hecho"] is True and r["ok"] is True and r["armario"].startswith("por filas") and "proporciones" in r["ruta"] and "armario por filas" in r["ruta"]
+    assert (tmp_path / "o" / "nuevo_comparacion.png").read_bytes()[:4] == b"\x89PNG" and (tmp_path / "o" / "nuevo_medidas.json").is_file()
+    monkeypatch.setattr(resultado2_filas, "no_se_puede_vestir", lambda a: "motivo de prueba: no hay cuerpo que vestir")                 # control: si el de filas tampoco puede, se dice y no se dibuja
+    r2 = resultado2.vestir_imagen(soldado, tmp_path / "o2", tmp_path / "t2")
+    assert r2["hecho"] is False and "proporciones" in r2["motivo"] and "motivo de prueba" in r2["motivo"] and not (tmp_path / "o2" / "nuevo_comparacion.png").exists()
 
 
 def test_api_estilos_medidos_dicen_que_hace_icónico_a_cada_uno(api, kernel_home):

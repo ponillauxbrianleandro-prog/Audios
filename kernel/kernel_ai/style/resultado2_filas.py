@@ -179,6 +179,80 @@ def controles_del_sello(a, ref_path, trabajo) -> dict:
             "ok": bool(r1["hallazgos_ast"] and not r1["ok"] and r2["archivos_de_imagen_abiertos"] and not r2["ok"])}
 
 
+# ------------------------------------------------------------------------------------------------------------------ PRODUCTO: «personaje nuevo» de la app
+REQUERIDAS = ("head", "torso", "arm_l", "arm_r", "leg_l", "leg_r")
+
+
+def no_se_puede_vestir(a) -> str | None:
+    """Por qué el armario por filas NO puede vestir a este personaje (en palabras, para la interfaz), o None si se puede: necesita las partes del cuerpo (cabeza, torso, brazos y piernas) con celdas y un alto que se pueda medir."""
+    names = list(a.part_names)
+    falta = [n for n in REQUERIDAS if n not in names]
+    if falta:
+        return "al personaje le faltan partes del cuerpo (" + ", ".join(falta) + "): el armario por filas las necesita para medir hombros, cintura y piernas"
+    m = D._layer(a).idx >= 0
+    parts = np.asarray(a.parts)
+    chicas = [n for n in REQUERIDAS if int(((parts == names.index(n)) & m).sum()) < 6]
+    if chicas:
+        return "casi no se ven estas partes del cuerpo: " + ", ".join(chicas)
+    filas = np.nonzero(m.any(1))[0]
+    if len(filas) == 0 or int(filas.max() - filas.min() + 1) < 30:
+        return "el personaje es demasiado chico (menos de 30 filas): no alcanzan las celdas para vestirlo con sombrero, abrigo y botas"
+    return None
+
+
+def _comparacion(a, b, destino, alto_px: int = 720) -> None:
+    """Original | personaje nuevo, recortados a lo que se dibuja y ampliados (vecino más cercano: 1 celda = k píxeles)."""
+    from PIL import Image
+    ia, ib = V.render(a), V.render(b)
+    ys, xs = np.nonzero(D._layer(a).idx >= 0)
+    ys2, xs2 = np.nonzero(D._layer(b).idx >= 0)
+    y0, y1 = max(0, min(ys.min(), ys2.min()) - 6), min(ia.shape[0], max(ys.max(), ys2.max()) + 8)
+    x0, x1 = max(0, min(xs.min(), xs2.min()) - 6), min(ia.shape[1], max(xs.max(), xs2.max()) + 8)
+    k = int(max(2, min(8, alto_px // max(1, y1 - y0))))
+    rec = lambda im: np.kron(im[y0:y1, x0:x1], np.ones((k, k, 1), np.uint8))          # noqa: E731
+    sep = np.full((rec(ia).shape[0], 4, 3), 40, np.uint8)
+    Image.fromarray(np.concatenate([rec(ia), sep, rec(ib)], 1)).save(destino)
+
+
+def _escribir(salida, doc: dict) -> dict:
+    (salida / "nuevo_medidas.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    return doc
+
+
+def vestir_imagen_filas(ref, salida, trabajo, *, a=None, ruta: str | None = None) -> dict:
+    """PRODUCTO (el modo «nuevo» de la app, cuando el armario de la vaquera no le calza al personaje): re-viste a UN personaje pixel con el armario por filas, mide las compuertas del Resultado 2 con código propio y
+    sella el vestido («repetido sin la imagen»). Mismo contrato que `resultado2.vestir_imagen`: devuelve y escribe en `salida` `nuevo_medidas.json` ({hecho, ok, motivo, …}) y `nuevo_comparacion.png`.
+    Si no se puede (faltan partes, es muy chico, el vestidor falla) devuelve `hecho: False` con el motivo EN PALABRAS en vez de romper; si se pudo pero una compuerta no se cumple, `hecho: True, ok: False` y la lista."""
+    from PIL import Image
+
+    from ..character.replica import seer
+    from . import armario_filas as AF
+    salida = Path(salida)
+    salida.mkdir(parents=True, exist_ok=True)
+    if a is None:
+        with Image.open(ref) as im:
+            a = seer.see(np.asarray(im.convert("RGB")))
+    antes = (ruta + ": ") if ruta else ""
+    motivo = no_se_puede_vestir(a)
+    if motivo:
+        return _escribir(salida, {"hecho": False, "motivo": antes + motivo, "armario": "por filas", "ruta": ruta})
+    try:
+        b, info = AF.vestir_filas(a)
+        g = compuertas(a, b, info)
+    except Exception as e:                                                       # el vestidor no pudo con ESTE cuerpo: se dice cuál fue el error, no se esconde
+        return _escribir(salida, {"hecho": False, "motivo": antes + f"el armario por filas no pudo vestir a este personaje ({type(e).__name__}: {str(e)[:160]})", "armario": "por filas", "ruta": ruta})
+    try:
+        sello = sellar_filas(a, ref, trabajo)
+    except OSError as e:                                                         # sin intérprete para el subproceso (p. ej. en un entorno embebido): la compuerta del sello NO se da por cumplida
+        sello = {"ok": False, "igual_en_las_tres": False, "motivo": f"no se pudo correr el sello en este entorno ({type(e).__name__}: {str(e)[:120]})"}
+    _comparacion(a, b, salida / "nuevo_comparacion.png")
+    falla = [k for k, v in g.items() if isinstance(v, dict) and v.get("ok") is False] + ([] if sello.get("ok") else ["sello_sin_la_imagen"])
+    doc = {"hecho": True, "ok": bool(g["ok"] and sello.get("ok")), "motivo": None if not falla else "no cumple: " + ", ".join(falla), "armario": "por filas (explorador)", "ruta": ruta,
+           "proporciones_en_celdas": g["proporciones_en_celdas"], "cuerpo_intacto": g["cuerpo_intacto"], "novedad": g["novedad"], "compuertas": g, "sello_sin_la_imagen": sello,
+           "reglas_de_estilo_medidas_de_A": info["reglas"], "inferido": info["inferido"], "bitmaps": 0}
+    return _escribir(salida, doc)
+
+
 # ------------------------------------------------------------------------------------------------------------------ 3D: cuerpo (el de A) → ropa (las prendas del armario) → pincel
 POSES_3D = {"reposo": {}, "paso": {"thigh_L": 20, "shin_L": -15, "thigh_R": -20, "upperarm_L": 25, "forearm_L": 15}, "inclinado": {"torso": 12, "head": -8}}
 

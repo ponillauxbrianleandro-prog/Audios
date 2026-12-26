@@ -179,3 +179,51 @@ def test_sello_sin_la_imagen_y_atrapa_al_tramposo(trio, tmp_path):
     assert r["ok"] and r["igual_en_las_tres"] and not r["archivos_de_imagen_abiertos"] and not r["hallazgos_ast"], r
     c = RF.controles_del_sello(s, S_IMG, tmp_path / "ctl")
     assert c["ok"], c
+
+
+# ───────────────────────────────────────────── PRODUCTO: el modo «nuevo» de la app con el armario por filas
+def _seen_con(s, **cambios):
+    d = V.seen_a_dict(s)
+    d.update(cambios)
+    return V.seen_de_dict(d)
+
+
+def test_vestir_imagen_filas_viste_al_soldado_y_escribe_lo_que_lee_la_interfaz(tmp_path):
+    r = RF.vestir_imagen_filas(S_IMG, tmp_path / "o", tmp_path / "t", ruta="prueba")
+    assert r["hecho"] is True and r["ok"] is True and r["motivo"] is None and r["bitmaps"] == 0
+    leido = __import__("json").loads((tmp_path / "o" / "nuevo_medidas.json").read_text(encoding="utf-8"))
+    assert leido["hecho"] is True and leido["ok"] is True and leido["sello_sin_la_imagen"]["ok"] is True and set(leido["sello_sin_la_imagen"]["firmas"]) == {"presente", "borrada", "basura"}
+    assert all(x == 0 for x in leido["proporciones_en_celdas"]["diferencia_en_celdas"].values())
+    with Image.open(tmp_path / "o" / "nuevo_comparacion.png") as im:
+        assert im.size[0] > 1.2 * im.size[1] and im.size[1] >= 300                       # original | nuevo, ampliado
+
+
+def test_vestir_imagen_filas_dice_por_que_no_en_vez_de_romper(trio, tmp_path, monkeypatch):
+    s, v, _, _ = trio
+    assert RF.no_se_puede_vestir(s) is None and RF.no_se_puede_vestir(v) is None
+    # 1) le faltan partes del cuerpo
+    sin_brazo = _seen_con(s, part_names=["brazo" if n == "arm_l" else n for n in s.part_names])
+    r = RF.vestir_imagen_filas("x.png", tmp_path / "a", tmp_path / "ta", a=sin_brazo, ruta="el otro no calza")
+    assert r["hecho"] is False and "arm_l" in r["motivo"] and r["motivo"].startswith("el otro no calza: ") and not (tmp_path / "a" / "nuevo_comparacion.png").exists()
+    assert (tmp_path / "a" / "nuevo_medidas.json").is_file()                                   # y lo dice en el archivo que lee la interfaz
+    # 2) es demasiado chico: el mismo soldado a la mitad de las filas (todas las partes siguen ahí)
+    d = V.seen_a_dict(s)
+    chico = _seen_con(s, idx=np.array(d["idx"])[::2].tolist(), parts=np.array(d["parts"])[::2].tolist(), size=[d["size"][0], (d["size"][1] + 1) // 2])
+    assert "demasiado chico" in RF.no_se_puede_vestir(chico)
+    # 3) el vestidor revienta con ESTE cuerpo: se dice el error, no se esconde
+    monkeypatch.setattr(AF, "vestir_filas", lambda a, **k: (_ for _ in ()).throw(ValueError("boom")))
+    r = RF.vestir_imagen_filas(S_IMG, tmp_path / "b", tmp_path / "tb", a=s)
+    assert r["hecho"] is False and "ValueError" in r["motivo"] and "boom" in r["motivo"]
+    monkeypatch.undo()
+    # 4) el sello no puede correr (sin intérprete): la compuerta NO se da por cumplida
+    def sin_interprete(*a, **k):
+        raise FileNotFoundError("no hay python")
+    monkeypatch.setattr(RF, "sellar_filas", sin_interprete)
+    r = RF.vestir_imagen_filas(S_IMG, tmp_path / "c", tmp_path / "tc", a=s)
+    assert r["hecho"] is True and r["ok"] is False and "sello_sin_la_imagen" in r["motivo"] and "no se pudo correr el sello" in r["sello_sin_la_imagen"]["motivo"]
+    monkeypatch.undo()
+    # 5) una compuerta que no se cumple deja ok=False y la nombra (control de que el «ok» del archivo puede ser falso)
+    real = RF.compuertas
+    monkeypatch.setattr(RF, "compuertas", lambda *a, **k: {**real(*a, **k), "novedad": {"ok": False}, "ok": False})
+    r = RF.vestir_imagen_filas(S_IMG, tmp_path / "d", tmp_path / "td", a=s)
+    assert r["hecho"] is True and r["ok"] is False and "novedad" in r["motivo"]
