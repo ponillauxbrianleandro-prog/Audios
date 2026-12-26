@@ -303,6 +303,10 @@ def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara
             semi = 0.075 * alto
             dm = np.where(m, np.maximum(dm, semi * w), 0.0).astype(np.float32)
             zb = off + semi * w * 0.9 * np.ones(m.shape, np.float32)                              # el centro del pie va adelante: la punta sale, el talón queda en el cuerpo
+        if perfil == "antropometrico" and hueso == "torso":                         # pecho hacia adelante, glúteos hacia atrás (la columna es más recta que el contorno)
+            ys_t = np.nonzero(m.any(1))[0]
+            tt = np.clip((np.arange(m.shape[0], dtype=np.float32) - ys_t.min()) / max(1.0, float(ys_t.max() - ys_t.min())), 0, 1)
+            zb = off + np.interp(tt, [0.0, 0.5, 1.0], [0.03, 0.0, -0.04]).astype(np.float32)[:, None] * alto * np.ones(m.shape, np.float32)
         prof_cuerpo[m] = dm[m]
         z_centro[m] = zb if np.isscalar(zb) else zb[m]
         part, extra = _mesh(hueso, m, rgb_cuerpo, dm, zb if np.isscalar(zb) else zb * m, limite=cub)
