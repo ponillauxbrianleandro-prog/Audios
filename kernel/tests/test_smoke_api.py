@@ -50,6 +50,24 @@ def test_sin_servidor_la_prueba_falla_y_lo_dice(tmp_path):
     assert rc == 1 and res and "el servidor responde" in res["bad"][0], out
 
 
+@pytest.mark.parametrize("clave", ["-x_y-z", "--doble", "-h"])
+def test_una_clave_que_empieza_con_guion_no_se_confunde_con_una_opcion(clave, tmp_path):
+    """La clave de la app es base64 «url-safe» (`secrets.token_urlsafe`): 1 de cada 64 empieza con «-» y argparse la tomaba por una opción («argument --token: expected one
+    argument», código 2 y sin resumen): la prueba de humo, la de este archivo y CI se ponían rojos AL AZAR. Sin servidor, porque lo que se mide es que el script llegue a probar."""
+    rc, out, res = correr("http://127.0.0.1:1", clave, tmp_path, "--only", "auth", timeout=60)
+    assert rc == 1 and res and "el servidor responde" in res["bad"][0], out
+
+
+def test_el_argumento_de_la_clave_se_arma_con_igual_y_no_toca_lo_demas():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("smoke_api_bajo_prueba", SCRIPT)
+    smoke = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(smoke)
+    assert smoke._argv(["--url", "u", "--token", "-a", "--only", "auth"]) == ["--url", "u", "--token=-a", "--only", "auth"]
+    assert smoke._argv(["--token=-a", "--only", "auth"]) == ["--token=-a", "--only", "auth"]          # ya viene con «=»: no se toca
+    assert smoke._argv(["--url", "u", "--token"]) == ["--url", "u", "--token"]                          # sin valor: argparse dice lo de siempre
+
+
 @pytest.mark.slow
 def test_la_corrida_completa_pasa_contra_el_servidor_de_la_app(app_android, tmp_path):
     """Lo mismo que corre CI en el emulador: subir referencias, 6 estilos aprendidos y repintados, una pintura, los juegos de Godot 2D y de Roblox, el estilo exportado."""

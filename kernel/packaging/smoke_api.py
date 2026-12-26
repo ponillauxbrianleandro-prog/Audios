@@ -248,6 +248,22 @@ def step_trabajo(api: Api, out_dir: Path):
         check(st == 200 and head.startswith("-----BEGIN KERNEL STYLE v1-----") and "attachment" in hd.get("content-disposition", ""), "el estilo se exporta como texto (archivo .kernel-style.txt)", f"{st} {head!r}")
 
 
+def _argv(argv: list[str]) -> list[str]:
+    """`--token CLAVE` → `--token=CLAVE`. La clave de la app es base64 «url-safe» (`secrets.token_urlsafe`): 1 de cada 64 empieza con «-» y argparse la tomaba por una opción
+    («argument --token: expected one argument», código 2 y sin resumen), así que la prueba de humo, las pruebas de este repositorio y CI se ponían rojas AL AZAR. Con «=» el valor
+    se toma tal cual, sea cual sea; los demás argumentos no se tocan."""
+    out: list[str] = []
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--token" and i + 1 < len(argv):
+            out.append(f"--token={argv[i + 1]}")
+            i += 2
+        else:
+            out.append(argv[i])
+            i += 1
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--url", required=True, help="dirección del servidor, p. ej. http://127.0.0.1:8765")
@@ -256,7 +272,7 @@ def main() -> int:
     ap.add_argument("--expect-models", action="store_true", help="falla si no vienen las redes de visión (recorte y esqueleto)")
     ap.add_argument("--out-dir", type=Path, help="carpeta donde dejar los PNG que se produjeron (evidencia)")
     ap.add_argument("--json-out", type=Path, help="deja un resumen (cuántas comprobaciones, cuáles fallaron, en qué sistema) en este archivo")
-    a = ap.parse_args()
+    a = ap.parse_args(_argv(sys.argv[1:]))
     out_dir = a.out_dir or Path(".")
     out_dir.mkdir(parents=True, exist_ok=True)
     api = Api(a.url, a.token)
