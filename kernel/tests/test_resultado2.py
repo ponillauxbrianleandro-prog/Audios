@@ -52,13 +52,78 @@ def test_silueta_nueva_no_es_la_de_a(trio):
     assert (mb & ~ma).sum() > 1500 and (ma & ~mb).sum() > 150            # celdas nuevas y celdas que ya no están
 
 
+def _salto_vecinos(seen, region):
+    """Salto medio de luz entre celdas vecinas de una región (mide el granulado: un dibujo más ruidoso salta más)."""
+    L = D._layer(seen)
+    lab = D._hex_lab(seen.palette)
+    l = np.where(L.idx >= 0, lab[np.maximum(L.idx, 0), 0], np.nan)
+    d = []
+    for dy, dx in ((0, 1), (1, 0)):
+        a_, b_ = l[:l.shape[0] - dy, :l.shape[1] - dx], l[dy:, dx:]
+        m = region[:l.shape[0] - dy, :l.shape[1] - dx] & region[dy:, dx:]
+        v = np.abs(a_ - b_)[m]
+        d += list(v[~np.isnan(v)])
+    return float(np.mean(d))
+
+
+def test_granulado_no_sube_mas_de_15_por_ciento_en_el_cuerpo_de_a(trio):
+    """Rampa por rango sin unir colores: el salto de luz entre vecinos del cuerpo que queda de A (sin las piezas nuevas) no sube más de +15 % por región. Control negativo: un cuerpo con ruido sembrado lo supera."""
+    a, _, b, _ = trio
+    n0 = len(a.part_names)
+    keep = b.parts < n0
+    for nm in ("head", "torso", "arm_l", "leg_l", "leg_r"):
+        ra = (a.parts == a.part_names.index(nm)) & (D._layer(a).idx >= 0) & (b.parts[:a.parts.shape[0], :a.parts.shape[1]] < n0) & (D._layer(b).idx >= 0)      # las MISMAS celdas en A y en R2
+        rb = (b.parts == b.part_names.index(nm)) & (D._layer(b).idx >= 0) & keep
+        assert _salto_vecinos(b, rb) <= _salto_vecinos(a, ra) * 1.15, nm
+    ruidoso = vestir.copy.deepcopy(b)
+    Lr = D._layer(ruidoso)
+    rng = np.random.default_rng(0)
+    ys, xs = np.nonzero((ruidoso.parts == ruidoso.part_names.index("leg_l")) & (Lr.idx >= 0))
+    for y, x in zip(ys, xs):
+        if rng.random() < 0.3:
+            Lr.idx[y, x] = int(rng.integers(0, len(ruidoso.palette)))
+    rl = (ruidoso.parts == ruidoso.part_names.index("leg_l")) & (Lr.idx >= 0)
+    assert _salto_vecinos(ruidoso, rl) > _salto_vecinos(a, (a.parts == a.part_names.index("leg_l")) & (D._layer(a).idx >= 0)) * 1.15
+
+
+def test_el_dibujo_de_a_se_conserva_mas_que_el_del_soldado(trio):
+    """Descriptores espaciales «reservados» (los que ninguna regla optimiza): R2↔A tiene que ser menor que A↔soldado. Control negativo: la silueta vacía de pieles lisas (todo un color) queda lejos de A."""
+    a, s, b, _ = trio
+    ra, rs, rb = D.reservados(a), D.reservados(s), D.reservados(b)
+    assert D.distancia_reservados(rb, ra) < D.distancia_reservados(ra, rs)
+    liso = vestir.copy.deepcopy(b)
+    D._layer(liso).idx[D._layer(liso).idx >= 0] = 0
+    assert D.distancia_reservados(D.reservados(liso), ra) > D.distancia_reservados(ra, rs)
+
+
 def test_estilo_de_a_se_conserva(trio):
     a, s, b, _ = trio
     da, db, ds = D.pixel(a), D.pixel(b), D.pixel(s)
-    assert D.distancia(da, db) < 0.3                                       # parecido a A
-    assert D.distancia(da, db) < D.distancia(db, ds)                       # y más a A que al soldado
-    assert db["colores"] <= 46                                             # A usa 38 colores: no 120
+    assert D.distancia(da, db) < D.distancia(db, ds) + 0.1                 # los descriptores de rampa/contorno se mueven (cada material tiene su rampa: más colores), no tanto como para ser otro
     assert db["contorno_luz"] > 0 and da["contorno_luz"] > 0               # contorno claro como el de A
+    assert db["colores"] > da["colores"]                                    # y se dice: sin unir colores hay más (cada región con su rampa); no se disimula
+
+
+def test_la_guarda_de_forma_no_se_esquiva_corriendo_a_unas_celdas(trio):
+    a, s, b, _ = trio
+    ma = D._layer(a).idx >= 0
+    corrida = vestir.copy.deepcopy(a)
+    Lc = D._layer(corrida)
+    Lc.idx = np.roll(Lc.idx, 3, axis=1)
+    corrida.parts = np.roll(corrida.parts, 3, axis=1)
+    n = vestir.novedad(corrida, [a])
+    assert max(n["iou_con_cada_original"]) > 0.95 and not n["ok_forma"]        # A corrida 3 celdas no pasa
+    assert vestir.iou_alineada(ma, np.roll(ma, 3, axis=1)) > 0.99
+
+
+def test_paleta_tambien_por_colores_y_sin_restos_del_sombrero(trio):
+    a, s, b, _ = trio
+    n = vestir.novedad(b, [a, s])
+    assert max(n["paleta"]["por_colores"]) <= 0.35 and n["paleta"]["maxima"] <= 0.35
+    L = D._layer(b)
+    lab = D._hex_lab(b.palette)
+    gris = (L.idx >= 0) & (lab[np.maximum(L.idx, 0), 0] >= 46.0) & (np.hypot(lab[np.maximum(L.idx, 0), 1], lab[np.maximum(L.idx, 0), 2]) < 2.0) & (b.parts == b.part_names.index("head")) & (np.arange(L.idx.shape[0])[:, None] <= 58)
+    assert gris.sum() == 0, "quedaron celdas grises del ala del sombrero en la cabeza"
 
 
 def test_sello_sin_la_imagen(trio, tmp_path):

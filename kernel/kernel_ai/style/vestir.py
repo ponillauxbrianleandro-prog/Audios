@@ -103,6 +103,22 @@ def pintar_pieza(idx, mask, ids, *, forma="domo", nivel_base=None, luz_borde=Tru
     idx[mask] = np.array(ids)[lv[mask]]
 
 
+def textura_de_tela(idx, mask, ids, rng, tam=2.2, umbral=0.55):
+    """Trama de tela/camuflaje: manchas de ~`tam` celdas que suben o bajan un escalón de la rampa de la pieza (A también dibuja sus telas con manchas y celdas sueltas, no con superficies lisas)."""
+    campo = ndi.gaussian_filter(rng.standard_normal(mask.shape), tam)
+    campo = (campo - campo.mean()) / (campo.std() + 1e-9)
+    pos = {int(v): i for i, v in enumerate(ids)}
+    ys, xs = np.nonzero(mask & (idx >= 0))
+    for y, x in zip(ys, xs):
+        i = pos.get(int(idx[y, x]))
+        if i is None:
+            continue
+        if campo[y, x] > umbral:
+            idx[y, x] = ids[min(len(ids) - 1, i + 1)]
+        elif campo[y, x] < -umbral:
+            idx[y, x] = ids[max(0, i - 1)]
+
+
 def linea(idx, pts, ident, *, dentro=None):
     """Una línea de 1 celda (costura, panel, correa) que pasa por los puntos."""
     for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]):
@@ -113,7 +129,7 @@ def linea(idx, pts, ident, *, dentro=None):
                 idx[y, x] = ident
 
 
-def rematerial(idx, mask, pal_lab, P, base_hex, dL, dH):
+def rematerial(idx, mask, pal_lab, P, base_hex, dL, dH, peso_luz=0.1):
     """Cambia de MATERIAL una región sin tocar su dibujo de luz: la claridad mediana de la región pasa a la del material nuevo y cada color de A conserva su diferencia de luz con esa mediana;
     tono y croma son los del material nuevo, con el desvío de tono por escalón de luz del estilo. Un mismo color de A da siempre el mismo color nuevo. Lo casi negro (contorno) no se toca."""
     base = np.array([[int(base_hex[i:i + 2], 16) for i in (1, 3, 5)]], np.float32) / 255.0
@@ -126,8 +142,8 @@ def rematerial(idx, mask, pal_lab, P, base_hex, dL, dH):
     Lm = float(np.average(pal_lab[cols[ok], 0], weights=cnt[ok]))
     for c in cols[ok]:
         dl = float(pal_lab[c, 0] - Lm)
-        Ln = float(np.clip(Lb + dl, 8.0, 95.0))
-        t = float(np.clip(dl / max(1e-6, dL), -3, 3))
+        Ln = float(np.clip(Lm + peso_luz * (Lb - Lm) + dl, 8.0, 95.0))                     # casi la misma luz que A (el salto contra el contorno y los vecinos no cambia): el material nuevo cambia sobre todo de tono y croma
+        t = float(np.clip(dl / max(1e-6, dL), -1.5, 1.5))
         hh = np.radians(hb - t * dH)
         cc = Cb * float(np.clip(1.0 - 0.01 * abs(dl), 0.4, 1.0))
         new = P.id(_to_hex(np.array([[Ln, cc * np.cos(hh), cc * np.sin(hh)]], np.float32))[0])
@@ -155,7 +171,10 @@ CASCO = [(30, 46), (30, 36), (34, 28), (42, 22), (53, 20), (64, 23), (71, 29), (
 CASCO_BANDA = [(34, 44), (45, 45), (60, 45), (74, 44)]
 CHALECO = [(34, 78), (46, 76), (63, 76), (72, 79), (74, 92), (73, 112), (70, 130), (52, 133), (38, 130), (34, 112), (33, 92)]
 MOCHILA = [(74, 80), (86, 78), (96, 83), (101, 94), (100, 112), (96, 128), (88, 136), (76, 135), (73, 110)]
-FUSIL = [(0, 117), (9, 113), (14, 116), (16, 122), (16, 140), (11, 144), (10, 189), (5, 189), (5, 146), (1, 143), (0, 134)]
+CULATA = [(0, 116), (8, 113), (14, 117), (16, 124), (16, 134), (11, 138), (1, 137), (0, 128)]
+CUERPO_F = [(1, 134), (16, 133), (19, 142), (16, 152), (2, 150)]
+CANON = [(7, 150), (11, 150), (10, 190), (7, 190)]
+GUARDAMANO = [(4, 156), (13, 156), (13, 174), (4, 174)]
 CARGADOR = [(11, 128), (17, 128), (18, 150), (13, 150)]
 BOLSILLO = [(65, 108), (76, 106), (79, 114), (78, 124), (67, 126), (64, 118)]
 RODILLERA_I = [(27, 150), (36, 148), (38, 156), (33, 161), (26, 158)]
@@ -183,11 +202,40 @@ def vestir(a: "seer.Seen", *, semilla: int = 7) -> tuple:
     hat = (parts == pid("head")) & (np.arange(H)[:, None] <= 46) & (idx >= 0)
     # la mano levantada (hand_r, arm_r) no se toca: sigue apoyada en el borde del casco, como en A
     idx[hat] = -1
+    # restos del sombrero: el contorno oscuro de su ala queda suelto (sin cuerpo detrás) a la izquierda y arriba de la cara; se pela mientras no toque ninguna celda clara
+    for _ in range(4):
+        oscuro_ = (idx >= 0) & (pal_lab_all[np.maximum(idx, 0), 0] < 24.0) & (parts == pid("head")) & (np.arange(H)[:, None] <= 66)
+        claro_ = (idx >= 0) & ~oscuro_
+        toca = ndi.binary_dilation(claro_, structure=np.ones((3, 3), bool))
+        suelto = oscuro_ & ~toca
+        borde_v = oscuro_ & (ndi.convolve((idx < 0).astype(np.int32), np.ones((3, 3), np.int32), mode="constant", cval=1) >= 5) & ~ndi.binary_dilation(claro_ & (pal_lab_all[np.maximum(idx, 0), 0] > 40))
+        if not (suelto | borde_v).any():
+            break
+        idx[suelto | borde_v] = -1
+    # y las rayitas finas (1 celda de ancho) que dejó el borde del ala sobre el pelo: lo que no sobrevive a una apertura de 2×2 y es oscuro, arriba de la boca, se quita
+    cuerpo_ = idx >= 0
+    fino = cuerpo_ & ~ndi.binary_opening(cuerpo_, structure=np.ones((2, 2), bool))
+    rayita = fino & (parts == pid("head")) & (np.arange(H)[:, None] <= 60) & (pal_lab_all[np.maximum(idx, 0), 0] < 50.0)
+    idx[rayita] = -1
+    # trozos sueltos grises del ala (gris = sin croma): componentes chicos de celdas grises de la cabeza, arriba de la boca, que no son pelo ni piel
+    chroma_ = np.hypot(pal_lab_all[:, 1], pal_lab_all[:, 2])
+    gris_ = (idx >= 0) & (chroma_[np.maximum(idx, 0)] < 4.0) & (parts == pid("head")) & (np.arange(H)[:, None] <= 58)
+    lbl, nl = ndi.label(gris_, structure=np.ones((3, 3), bool))
+    for i in range(1, nl + 1):
+        comp = lbl == i
+        if comp.sum() <= 45:
+            idx[comp] = -1
+    claro_gris = (idx >= 0) & (chroma_[np.maximum(idx, 0)] < 2.0) & (pal_lab_all[np.maximum(idx, 0), 0] >= 46.0) & (parts == pid("head")) & (np.arange(H)[:, None] <= 58)
+    if claro_gris.any():                                                                                   # grises claros del ala que quedaron metidos entre el pelo: toman el pelo o la piel más cercana
+        _, (gy, gx) = ndi.distance_transform_edt(claro_gris | (idx < 0), return_indices=True)
+        idx[claro_gris] = idx[gy[claro_gris], gx[claro_gris]]
+    idx[(parts == pid("head")) & (np.arange(H)[:, None] <= 52) & (np.arange(W)[None, :] <= 25)] = -1      # el extremo izquierdo del ala (x 19–25, y 47–52), sin pelo detrás: es del sombrero
     piezas = {}
     piezas["casco"] = _mask((H, W), polys=[CASCO])
     piezas["chaleco"] = _mask((H, W), polys=[CHALECO]) & ((parts == pid("torso")) | (idx < 0) | (parts == pid("arm_l")) | (parts < 0))
     piezas["mochila"] = _mask((H, W), polys=[MOCHILA]) & (idx < 0)
-    piezas["fusil"] = _mask((H, W), polys=[FUSIL, CARGADOR])
+    piezas["fusil"] = _mask((H, W), polys=[CULATA, CUERPO_F, CANON, CARGADOR])
+    piezas["madera"] = _mask((H, W), polys=[CULATA, GUARDAMANO]) & piezas["fusil"]
     piezas["bolsillo"] = _mask((H, W), polys=[BOLSILLO])
     piezas["rodilleras"] = _mask((H, W), polys=[RODILLERA_I, RODILLERA_D])
     piezas["cuello"] = _mask((H, W), polys=[CUELLO]) & (idx >= 0)
@@ -198,7 +246,7 @@ def vestir(a: "seer.Seen", *, semilla: int = 7) -> tuple:
     for nm in ("mochila",):
         idx[piezas[nm]] = 0
     # ── 2. PARTES: color base de cada región nueva (otra paleta que la de A)
-    base = {"casco": "#5a6b3a", "chaleco": "#3c4a33", "mochila": "#7a6a45", "fusil": "#2f3136", "bolsillo": "#4b4a2e", "rodilleras": "#2a2c2b", "cuello": "#a8845b"}
+    base = {"casco": "#5a6b3a", "chaleco": "#3c4a33", "mochila": "#7a6a45", "fusil": "#2f3136", "madera": "#5a4630", "bolsillo": "#4b4a2e", "rodilleras": "#2a2c2b", "cuello": "#a8845b"}
     rampas = {k: P.ramp_ids(v, min(n, 5), dL * 1.3, dH) for k, v in base.items()}
     borde_a = (idx >= 0) & ~ndi.binary_erosion(idx >= 0)
     ids_b, cn_b = np.unique(idx[borde_a], return_counts=True)
@@ -210,11 +258,11 @@ def vestir(a: "seer.Seen", *, semilla: int = 7) -> tuple:
     ch = np.hypot(pal_lab[:, 1], pal_lab[:, 2])
     hue = np.degrees(np.arctan2(pal_lab[:, 2], pal_lab[:, 1])) % 360
     skin_ids = {i for i in range(len(a.palette)) if 25 <= hue[i] <= 80 and ch[i] > 4 and pal_lab[i, 0] > 55}
-    hair_ids = {i for i in range(len(a.palette)) if 80 < hue[i] <= 115 and ch[i] > 6}
-    hair_ids = {i for i in range(len(a.palette)) if 80 < hue[i] <= 115 and ch[i] > 6}
+    hair_ids = {i for i in range(len(a.palette)) if 88 < hue[i] <= 120 and ch[i] > 8}
+    hair_ids = {i for i in range(len(a.palette)) if 88 < hue[i] <= 120 and ch[i] > 8}
     is_skin = np.isin(idx, list(skin_ids)) & cuerpo
     # la piel se mira por zona: en la cara, el cuello, las manos y los brazos toda celda clara sin pelo es piel (A la dibuja con tonos poco saturados que el matiz solo no separa)
-    zona = np.isin(parts, [pid(n) for n in ("head", "arm_l", "arm_r", "hand_l", "hand_r")]) & (np.arange(H)[:, None] >= 47) & (pal_lab[np.maximum(idx, 0), 0] > 40) & ~np.isin(idx, list(hair_ids)) & cuerpo
+    zona = np.isin(parts, [pid(n) for n in ("head", "arm_l", "arm_r", "hand_l", "hand_r")]) & (np.arange(H)[:, None] >= 47) & (pal_lab[np.maximum(idx, 0), 0] > 28) & ~np.isin(idx, list(hair_ids)) & cuerpo
     voto = ndi.uniform_filter(is_skin.astype(np.float32), size=3) > 0.34                       # una celda es piel si lo es la mayoría de su vecindad (A sombrea la piel con tonos poco saturados)
     gris = zona & (ch[np.maximum(idx, 0)] < 3.0) & ~borde_a                                      # grises sueltos dentro de la piel (jaspeado de la imagen): toman la piel más cercana
     fuente = is_skin & ~gris
@@ -223,22 +271,33 @@ def vestir(a: "seer.Seen", *, semilla: int = 7) -> tuple:
         idx[gris] = idx[iy[gris], ix[gris]]
         is_skin = is_skin | gris
     manga = (parts == pid("arm_l")) & (np.arange(H)[:, None] < 97)                          # la manga corta de A llega hasta y=96: de ahí para abajo el brazo es piel
-    is_skin = zona & ~manga & (voto | (pal_lab[np.maximum(idx, 0), 1] > 2.0) | ~np.isin(parts, [pid("head")]))
+    is_skin = zona & ~manga                                                                  # toda la zona de cara, cuello, manos y brazos que no es pelo ni contorno es piel (A la sombrea con tonos que el matiz solo no separa)
     is_hair = np.isin(idx, list(hair_ids)) & cuerpo
     torso_cloth = (parts == pid("torso")) & cuerpo & ~is_skin & ~is_hair
     arm_cloth = ((parts == pid("arm_l")) | (parts == pid("arm_r"))) & cuerpo & ~is_skin & ~is_hair
     legs_cloth = ((parts == pid("leg_l")) | (parts == pid("leg_r"))) & cuerpo & ~is_skin & ~is_hair
     feet = ((parts == pid("foot_l")) | (parts == pid("foot_r"))) & cuerpo
-    for m, bh in ((is_skin, "#a06f4a"), (is_hair, "#3d2b1f"), (torso_cloth | arm_cloth, "#8a7b52"), (legs_cloth, "#5b5a3c"), (feet, "#2b2723")):
-        rematerial(idx, m & (idx >= 0) & ~borde_a, pal_lab, P, bh, dL, dH)
+    for m, bh, pl in ((is_skin, "#a06f4a", 0.1), (is_hair, "#4a3322", 0.55), (torso_cloth | arm_cloth, "#8a7b52", 0.1), (legs_cloth, "#5b5a3c", 0.1), (feet, "#2b2723", 0.1)):
+        rematerial(idx, m & (idx >= 0) & ~borde_a, pal_lab, P, bh, dL, dH, pl)
+    # la mano levantada de A rodea con los dedos algo que ya no está (el ala del sombrero): sus agujeros de fondo encerrados se cierran con piel y queda un saludo militar sobre el casco
+    mano = ndi.binary_dilation(parts == pid("hand_r"), iterations=2)
+    for_ = ndi.binary_fill_holes(idx >= 0) & (idx < 0) & mano
+    if for_.any():
+        piel_ids = idx[(parts == pid("hand_r")) & (idx >= 0) & ~borde_a]
+        if len(piel_ids):
+            idx[for_] = int(np.bincount(piel_ids).argmax())
     # ── 3. VOLUMEN: cada pieza nueva con la rampa de A (forma propia)
     pintar_pieza(idx, piezas["mochila"], rampas["mochila"], forma="domo")
-    pintar_pieza(idx, piezas["chaleco"], rampas["chaleco"], forma="plano")
+    pintar_pieza(idx, piezas["chaleco"], rampas["chaleco"], forma="cilindro")
     pintar_pieza(idx, piezas["cuello"], rampas["cuello"], forma="cilindro")
     pintar_pieza(idx, piezas["bolsillo"], rampas["bolsillo"], forma="plano")
     pintar_pieza(idx, piezas["rodilleras"] & (idx >= 0), rampas["rodilleras"], forma="domo")
     pintar_pieza(idx, piezas["casco"], rampas["casco"], forma="domo")
+    rng_t = np.random.default_rng(semilla + 1)
+    for k_ in ("chaleco", "mochila", "casco"):
+        textura_de_tela(idx, piezas[k_] & (idx >= 0), rampas[k_], rng_t, tam=1.6 if k_ == "casco" else 1.3, umbral=0.8 if k_ == "casco" else 0.45)
     pintar_pieza(idx, piezas["fusil"], rampas["fusil"], forma="cilindro")
+    pintar_pieza(idx, piezas["madera"], rampas["madera"], forma="cilindro")
     # ── 4. DETALLE: bandas, costuras, bolsillos de tela, correas, mira y cargador (líneas de 1 celda un escalón más oscuras; chispas de luz de 1 celda en el borde que mira a la luz)
     oscuro = lambda k, s=2: rampas[k][max(0, s)]                                              # noqa: E731
     linea(idx, CASCO_BANDA, rampas["casco"][1], dentro=piezas["casco"])
@@ -251,8 +310,10 @@ def vestir(a: "seer.Seen", *, semilla: int = 7) -> tuple:
     linea(idx, [(76, 92), (96, 92)], oscuro("mochila", 1), dentro=piezas["mochila"])                                    # solapa de la mochila
     linea(idx, [(80, 92), (80, 100), (92, 100), (92, 92)], oscuro("mochila", 0), dentro=piezas["mochila"])
     linea(idx, [(78, 110), (98, 110)], oscuro("mochila", 1), dentro=piezas["mochila"])
-    linea(idx, [(7, 140), (7, 160)], rampas["fusil"][-1], dentro=piezas["fusil"])                             # filo claro del cañón
-    linea(idx, [(5, 128), (11, 128), (11, 136), (5, 136), (5, 128)], rampas["fusil"][-2], dentro=piezas["fusil"])   # cargador
+    linea(idx, [(8, 152), (8, 188)], rampas["fusil"][-1], dentro=piezas["fusil"])                             # filo claro del cañón
+    linea(idx, [(14, 134), (17, 146)], rampas["fusil"][0], dentro=piezas["fusil"])                            # ventana de expulsión
+    linea(idx, [(8, 188), (9, 188)], rampas["fusil"][0], dentro=piezas["fusil"])                              # boca
+    linea(idx, [(5, 164), (12, 164)], rampas["madera"][0], dentro=piezas["madera"])                           # junta del guardamano
     linea(idx, [(66, 112), (77, 112)], oscuro("bolsillo", 1), dentro=piezas["bolsillo"])
     # chispas de 1 celda en el borde de luz (como las de A: se miden y se comparan abajo)
     rng = np.random.default_rng(semilla)
@@ -281,7 +342,17 @@ def vestir(a: "seer.Seen", *, semilla: int = 7) -> tuple:
         if k in anillos:
             new_parts[anillos[k]] = len(names) + i
     new_parts[(idx < 0)] = -1
-    unir_colores(idx, idx >= 0, P.pal, objetivo=44)
+    # los oscuros casi neutros (contornos, metal, suelas) se parecen entre dos dibujos cualesquiera: se les da otro matiz (oliva) con la misma luz; es una regla de material, igual para todo el personaje
+    usados = np.unique(idx[idx >= 0])
+    lab_p = seer.to_lab100(np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in P.pal], np.uint8).reshape(-1, 1, 3))[:, 0, :]
+    mapa = {}
+    for u in usados:
+        Lu, au, bu = lab_p[u]
+        if Lu < 46.0 and np.hypot(au, bu) < 4.0:
+            mapa[int(u)] = P.id(_to_hex(np.array([[Lu, au - 1.6, bu + 3.4]], np.float32))[0])
+    for u, v in mapa.items():
+        idx[idx == u] = v
+    # (sin unir_colores: la rampa de cada región tiene tantos escalones como la de A)
     L.idx = idx
     out.palette = P.pal
     out.parts, out.part_names = new_parts, new_names
@@ -374,9 +445,39 @@ def iou_silueta(m1, m2) -> float:
     return float((a & b).sum() / max(1, (a | b).sum()))
 
 
+def iou_alineada(m1, m2, rango: int = 6) -> float:
+    """IoU máximo sobre corrimientos de ±`rango` celdas (en x y en y) de las siluetas SIN llevarlas a la misma caja: la guarda no se esquiva corriendo A unas celdas."""
+    H = max(m1.shape[0], m2.shape[0]) + 2 * rango
+    W = max(m1.shape[1], m2.shape[1]) + 2 * rango
+    a = np.zeros((H, W), bool)
+    a[rango:rango + m1.shape[0], rango:rango + m1.shape[1]] = m1
+    mejor = 0.0
+    for dy in range(-rango, rango + 1):
+        for dx in range(-rango, rango + 1):
+            b = np.zeros((H, W), bool)
+            y0, x0 = rango + dy, rango + dx
+            if y0 < 0 or x0 < 0 or y0 + m2.shape[0] > H or x0 + m2.shape[1] > W:
+                continue
+            b[y0:y0 + m2.shape[0], x0:x0 + m2.shape[1]] = m2
+            mejor = max(mejor, float((a & b).sum() / max(1, (a | b).sum())))
+    return mejor
+
+
 def _lab_pal(palette):
     pal = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in palette], np.float32) / 255.0
     return color.rgb_to_oklab(pal) * 100.0
+
+
+def paleta_por_colores(seen_b, otros: list, de: float = 2.5) -> list:
+    """Fracción de los COLORES (no de las celdas) del personaje nuevo que están a menos de `de` de algún color de cada original."""
+    Lb = D._layer(seen_b)
+    lb = _lab_pal(seen_b.palette)[np.unique(Lb.idx[Lb.idx >= 0])]
+    out = []
+    for o in otros:
+        Lo = D._layer(o)
+        lo = _lab_pal(o.palette)[np.unique(Lo.idx[Lo.idx >= 0])]
+        out.append(float((np.linalg.norm(lb[:, None] - lo[None], axis=2).min(1) < de).mean()))
+    return out
 
 
 def paleta_compartida(seen_b, otros: list, de: float = 2.5) -> dict:
@@ -403,8 +504,10 @@ def conjunto_de_partes(seen) -> set:
 def novedad(seen_b, originales: list, *, iou_max=0.85, paleta_max=0.35, partes_jaccard_max=0.85) -> dict:
     """Guardas de novedad frente a CADA original: forma (IoU de silueta), paleta y conjunto de partes. Un personaje que es el mismo recoloreado NO las cumple."""
     mb = D._layer(seen_b).idx >= 0
-    ious = [iou_silueta(mb, D._layer(o).idx >= 0) for o in originales]
+    ious = [max(iou_silueta(mb, D._layer(o).idx >= 0), iou_alineada(mb, D._layer(o).idx >= 0)) for o in originales]      # el máximo entre «a la misma caja» y «alineada con corrimientos»: no se esquiva corriendo A
     pal = paleta_compartida(seen_b, originales)
+    pal["por_colores"] = paleta_por_colores(seen_b, originales)
+    pal["maxima"] = max(pal["maxima"], max(pal["por_colores"]))                                                             # el límite vale por celdas Y por colores
     pb = conjunto_de_partes(seen_b)
     jac = [len(pb & conjunto_de_partes(o)) / max(1, len(pb | conjunto_de_partes(o))) for o in originales]
     ok_iou, ok_pal, ok_par = max(ious) <= iou_max, pal["maxima"] <= paleta_max, max(jac) <= partes_jaccard_max

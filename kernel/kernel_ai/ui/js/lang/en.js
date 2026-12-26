@@ -228,7 +228,7 @@ export default {
   "char.extra_not_measured": "not measured",
   "char.extra_zero_ok": "zero pose identical ✓",
   "char.extra_zero_bad": "zero pose not identical ✗",
-  "char.extra_ok": "proportions, novelty and seal ✓",
+  "char.extra_ok": "proportions, novelty, seal and grain ✓",
   "char.extra_bad": "a guard failed ✗",
   "char.replica_cmp": "Original, replica and difference",
   "char.old_engine": "previous version",

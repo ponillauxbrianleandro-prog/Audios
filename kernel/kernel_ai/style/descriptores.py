@@ -119,3 +119,41 @@ def aprender(lista: list) -> dict:
     """Estilo de muchas imágenes: mediana por descriptor (robusta a una imagen rara) y su dispersión."""
     keys = lista[0].keys()
     return {"mediana": {k: float(np.median([d[k] for d in lista])) for k in keys}, "dispersion": {k: float(np.std([d[k] for d in lista])) for k in keys}, "imagenes": len(lista)}
+
+
+# ------------------------------------------------------------------------------------------------------------------ descriptores espaciales («reservados»)
+RES_ESCALA = {"borde_interno_x100": 20.0, "region_media": 3.0, "regiones_x100": 5.0, "aisladas_pct": 1.0, "tablero_pct": 0.5, "luz_arriba_menos_abajo": 3.0}
+
+
+def reservados(seen) -> dict:
+    """Cómo está DIBUJADO el personaje (no qué colores usa): bordes de color por celda, tamaño y cantidad de regiones de un color, celdas aisladas, tablero (dithering) y dónde está la luz (arriba − abajo).
+    Ninguna regla de transferencia los optimiza: miden si un resultado conserva el dibujo de A."""
+    L = _layer(seen)
+    idx = L.idx
+    m = idx >= 0
+    lab = _hex_lab(seen.palette)
+    cells = max(1, int(m.sum()))
+    pares = 0
+    for dy, dx in ((0, 1), (1, 0)):
+        a_, b_ = idx[:idx.shape[0] - dy, :idx.shape[1] - dx], idx[dy:, dx:]
+        pares += int(((a_ != b_) & (a_ >= 0) & (b_ >= 0)).sum())
+    tams = []
+    for c in np.unique(idx[m]):
+        lbl, n = ndi.label(idx == c)
+        if n:
+            tams += list(np.bincount(lbl.ravel())[1:])
+    pad = np.pad(idx, 1, constant_values=-1)
+    vec = np.stack([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]])
+    a_, b_, c_, d_ = idx[:-1, :-1], idx[:-1, 1:], idx[1:, :-1], idx[1:, 1:]
+    ok = (a_ >= 0) & (b_ >= 0) & (c_ >= 0) & (d_ >= 0)
+    ys, xs = np.nonzero(m)
+    Lm = lab[idx[m], 0]
+    mid = (ys.min() + ys.max()) / 2
+    return {"borde_interno_x100": pares / cells * 100, "region_media": float(np.mean(tams)), "regiones_x100": len(tams) / cells * 100,
+            "aisladas_pct": float((m & np.all(vec != idx, axis=0)).sum() / cells * 100), "tablero_pct": float((((a_ == d_) & (b_ == c_) & (a_ != b_)) & ok).sum() / cells * 100),
+            "luz_arriba_menos_abajo": float(Lm[ys < mid].mean() - Lm[ys >= mid].mean())}
+
+
+def distancia_reservados(a: dict, b: dict) -> float:
+    """Diferencia relativa media de dos juegos de `reservados` (0 = mismo dibujo), con la escala fija de cada uno."""
+    return float(np.mean([abs(a[k] - b[k]) / (max(abs(a[k]), abs(b[k])) + RES_ESCALA[k]) for k in RES_ESCALA]))

@@ -35,9 +35,34 @@ def generar(ref_a, ref_b, salida, trabajo) -> dict:
     doc = {"reglas_de_estilo_medidas_de_A": info["reglas"]["descriptores"], "piezas_nuevas_celdas": info["piezas"], "descriptores_resultado": db,
            "distancia_de_estilo_resultado_a_A": D.distancia(da, db), "distancia_de_estilo_resultado_a_soldado": D.distancia(d2, db), "distancia_de_estilo_A_a_soldado": D.distancia(da, d2),
            "proporciones": prop, "novedad": nov, "control_negativo_solo_recoloreado": {k: v for k, v in ctrl.items() if k.startswith("ok") or k == "iou_con_cada_original"},
+           "descriptores_espaciales_reservados": {"R2": D.reservados(b), "A": D.reservados(a), "soldado": D.reservados(o2), "R2_vs_A": D.distancia_reservados(D.reservados(b), D.reservados(a)),
+                                                  "A_vs_soldado": D.distancia_reservados(D.reservados(a), D.reservados(o2)), "R2_vs_soldado": D.distancia_reservados(D.reservados(b), D.reservados(o2))},
+           "salto_de_luz_entre_vecinos": granulado(a, b),
            "sello_sin_la_imagen": sello, "bitmaps": 0, "firma": firma(b)}
     (salida / "resultado2.json").write_text(json.dumps(doc, indent=1, default=float))
     return doc
+
+
+def granulado(a, b) -> dict:
+    """Salto medio de luz entre celdas vecinas, por región del cuerpo, en las MISMAS celdas de A que conserva R2 (sin las piezas nuevas): mide cuánto más ruidoso es el dibujo."""
+    La, Lb = D._layer(a), D._layer(b)
+    laa, lab_b = D._hex_lab(a.palette), D._hex_lab(b.palette)
+    n0 = len(a.part_names)
+    out = {}
+    for nm in ("head", "torso", "arm_l", "leg_l", "leg_r"):
+        reg = (a.parts == a.part_names.index(nm)) & (La.idx >= 0) & (b.parts < n0) & (Lb.idx >= 0)
+
+        def salto(L, lab):
+            l = np.where(L.idx >= 0, lab[np.maximum(L.idx, 0), 0], np.nan)
+            d = []
+            for dy, dx in ((0, 1), (1, 0)):
+                m = reg[:l.shape[0] - dy, :l.shape[1] - dx] & reg[dy:, dx:]
+                v = np.abs(l[:l.shape[0] - dy, :l.shape[1] - dx] - l[dy:, dx:])[m]
+                d += list(v[~np.isnan(v)])
+            return float(np.mean(d))
+        sa, sb = salto(La, laa), salto(Lb, lab_b)
+        out[nm] = {"A": sa, "R2": sb, "cambio_pct": (sb / sa - 1) * 100}
+    return out
 
 
 # ------------------------------------------------------------------------------------------------------------------ para la app: cualquier personaje pixel de frente
@@ -92,6 +117,8 @@ def vestir_imagen(ref, salida, trabajo) -> dict:
     ctrl = novedad(solo_recoloreado(a), [a])
     prop = proporciones(a, b)
     sello = sellar(a, ref, trabajo)
+    gran = granulado(a, b)
+    gran_ok = all(v["cambio_pct"] <= 15.0 for v in gran.values())
     k = 4
     ia, ib = render(a), render(b)
     ys, xs = np.nonzero(D._layer(b).idx >= 0)
@@ -100,6 +127,6 @@ def vestir_imagen(ref, salida, trabajo) -> dict:
     Image.fromarray(np.concatenate([big(ia), big(ib)], 1)).save(salida / "nuevo_comparacion.png")
     doc = {"hecho": True, "reglas_de_estilo_medidas": info["reglas"]["descriptores"], "piezas_celdas": info["piezas"], "proporciones": prop, "novedad": nov,
            "control_negativo_solo_recoloreado": {kk: v for kk, v in ctrl.items() if kk.startswith("ok")}, "sello_sin_la_imagen": sello, "bitmaps": 0, "compatibilidad": c,
-           "ok": bool(prop["ok"] and nov["ok"] and sello["ok"])}
+           "salto_de_luz_entre_vecinos": gran, "granulado_ok": gran_ok, "ok": bool(prop["ok"] and nov["ok"] and sello["ok"] and gran_ok)}
     (salida / "nuevo_medidas.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
     return doc
