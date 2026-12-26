@@ -1,0 +1,123 @@
+{
+ "reglas_de_estilo_medidas_de_A": {
+  "colores": 38.0,
+  "largo_de_rampa": 7.0,
+  "salto_de_luz": 7.101199626922607,
+  "desvio_de_tono": 5.539881229400635,
+  "contorno_oscuro": 0.010607521697203472,
+  "contorno_luz": 10.305034637451172,
+  "brillos_de_1px": 0.0,
+  "densidad_de_detalle": 0.0,
+  "croma": 2.4921422144392715,
+  "contraste": 68.01193237304688,
+  "armonia": 12.165594430655663
+ },
+ "piezas_nuevas_celdas": {
+  "casco": 1079,
+  "chaleco": 1958,
+  "mochila": 1299,
+  "fusil": 777,
+  "bolsillo": 240,
+  "rodilleras": 232,
+  "cuello": 81
+ },
+ "descriptores_resultado": {
+  "colores": 44.0,
+  "largo_de_rampa": 6.75,
+  "salto_de_luz": 6.577205657958984,
+  "desvio_de_tono": 6.428210735321045,
+  "contorno_oscuro": 0.03604531410916581,
+  "contorno_luz": 12.952964782714844,
+  "brillos_de_1px": 0.13718528082633957,
+  "densidad_de_detalle": 0.0,
+  "croma": 3.949711882915129,
+  "contraste": 38.62744140625,
+  "armonia": 25.293437393167434
+ },
+ "distancia_de_estilo_resultado_a_A": 0.18483838824713483,
+ "distancia_de_estilo_resultado_a_soldado": 0.39092144282489216,
+ "distancia_de_estilo_A_a_soldado": 0.42978749076699124,
+ "proporciones": {
+  "a": {
+   "ancho_sobre_alto": 0.5578947368421052,
+   "cabeza_sobre_alto": 0.3157894736842105,
+   "torso_sobre_alto": 0.3473684210526316,
+   "piernas_sobre_alto": 0.45263157894736844,
+   "hombros_sobre_alto": 0.24210526315789474
+  },
+  "b": {
+   "ancho_sobre_alto": 0.5473684210526316,
+   "cabeza_sobre_alto": 0.3157894736842105,
+   "torso_sobre_alto": 0.3473684210526316,
+   "piernas_sobre_alto": 0.45263157894736844,
+   "hombros_sobre_alto": 0.24210526315789474
+  },
+  "diferencia_relativa": {
+   "ancho_sobre_alto": 0.018867924528301747,
+   "cabeza_sobre_alto": 0.0,
+   "torso_sobre_alto": 0.0,
+   "piernas_sobre_alto": 0.0,
+   "hombros_sobre_alto": 0.0
+  },
+  "maxima": 0.018867924528301747,
+  "tolerancia": 0.04,
+  "ok": true
+ },
+ "novedad": {
+  "iou_con_cada_original": [
+   0.811623246492986,
+   0.5629745422063421
+  ],
+  "iou_max_permitido": 0.85,
+  "paleta": {
+   "por_original": [
+    0.3223047127178825,
+    0.22837314396384764
+   ],
+   "maxima": 0.3223047127178825,
+   "umbral_de": 2.5
+  },
+  "paleta_max_permitida": 0.35,
+  "partes_nuevas": [
+   "bolsillo",
+   "casco",
+   "chaleco",
+   "cuello_tela",
+   "fusil",
+   "mochila",
+   "rodilleras"
+  ],
+  "jaccard_partes": [
+   0.5294117647058824,
+   0.5294117647058824
+  ],
+  "jaccard_max_permitido": 0.85,
+  "ok_forma": true,
+  "ok_paleta": true,
+  "ok_partes": true,
+  "ok": true
+ },
+ "control_negativo_solo_recoloreado": {
+  "iou_con_cada_original": [
+   1.0,
+   0.4637216754406043
+  ],
+  "ok_forma": false,
+  "ok_paleta": false,
+  "ok_partes": false,
+  "ok": false
+ },
+ "sello_sin_la_imagen": {
+  "firmas": {
+   "presente": "f599e7bd7f876c649cd0bb363754eca01dd8971d466d6ac111c5b0366725356d",
+   "borrada": "f599e7bd7f876c649cd0bb363754eca01dd8971d466d6ac111c5b0366725356d",
+   "basura": "f599e7bd7f876c649cd0bb363754eca01dd8971d466d6ac111c5b0366725356d"
+  },
+  "igual_en_las_tres": true,
+  "archivos_de_imagen_abiertos": [],
+  "hallazgos_ast": [],
+  "ok": true
+ },
+ "bitmaps": 0,
+ "firma": "f599e7bd7f876c649cd0bb363754eca01dd8971d466d6ac111c5b0366725356d"
+}
