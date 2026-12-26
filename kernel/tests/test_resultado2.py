@@ -150,16 +150,33 @@ def test_ida_y_vuelta_del_modelo_de_a(trio):
     assert vestir.firma(b) == vestir.firma(b2)
 
 
-def test_otro_cuerpo_el_soldado_se_viste_pero_no_pasa_proporciones_y_se_dice():
-    """El armario se lleva a otro cuerpo (soldado, 31 % de la escala, torso 1,58× más ancho) y se trae de vuelta: mecánicamente funciona, la novedad pasa, pero las proporciones NO (torso +4,8 %, hombros +4,5 % > 4 %).
-    Esta prueba fija el hecho (no es un éxito): si alguien lo arregla, tiene que cambiar el número aquí."""
+def test_otro_cuerpo_resampleando_el_cuerpo_no_pasa_proporciones():
+    """Primera vía (el cuerpo se lleva al armario y se trae): torso +4,8 % y hombros +4,5 % = UNA celda cada uno de un cuerpo de 20–21 celdas: no pasa. Fija el hecho; la vía buena es `en_su_lugar`."""
     soldado = Path(__file__).parent / "fixtures" / "refs_usuario" / "img3_pixel_soldado_logo.jpg"
     if not soldado.exists():
         pytest.skip("falta la imagen")
     s = seer.see(np.asarray(Image.open(soldado).convert("RGB")))
     assert not R2m.compatible(s)["ok"]
     n, info = R2m.vestir_otro_cuerpo(s)
-    assert D._layer(n).idx.shape == D._layer(s).idx.shape and 0.25 < info["escala_alto"] < 0.4
+    assert 0.25 < info["escala_alto"] < 0.4
     p = vestir.proporciones(s, n)
     assert p["ok"] is False and 0.04 < max(p["diferencia_relativa"].values()) < 0.07
-    assert vestir.novedad(n, [s])["ok"]
+
+
+def test_soldado_vestido_en_su_lugar_cuerpo_intacto_y_guardas():
+    """El cuerpo del soldado no se mueve ni una celda: proporciones 0 en las 5 magnitudes, IoU de silueta ≤ 0,85, novedad (paleta por celdas y por colores ≤ 0,35, partes) ok, la parte que se agrega (mochila)
+    cuelga del torso. Controles negativos: «solo recoloreado» falla la novedad y la mochila quitada deja IoU ≈ 1."""
+    soldado = Path(__file__).parent / "fixtures" / "refs_usuario" / "img3_pixel_soldado_logo.jpg"
+    if not soldado.exists():
+        pytest.skip("falta la imagen")
+    s = seer.see(np.asarray(Image.open(soldado).convert("RGB")))
+    n, info = R2m.vestir_otro_cuerpo(s, en_su_lugar=True)
+    assert info["celdas_del_cuerpo_movidas"] == 0
+    p = vestir.proporciones(s, n)
+    assert p["ok"] and max(p["diferencia_relativa"].values()) == 0.0
+    nv = vestir.novedad(n, [s])
+    assert nv["ok"] and nv["iou_con_cada_original"][0] <= 0.85 and nv["paleta"]["maxima"] <= 0.35
+    assert not vestir.novedad(vestir.solo_recoloreado(s), [s])["ok"]
+    L0, L1 = D._layer(s).idx >= 0, D._layer(n).idx >= 0
+    assert (L0 & ~L1).sum() == 0                                 # ninguna celda del cuerpo se perdió
+    assert vestir.iou_silueta(L0, L0 | (L1 & L0)) > 0.99           # sin lo agregado, la silueta es la del original (control)

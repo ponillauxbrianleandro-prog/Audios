@@ -151,7 +151,7 @@ def _mapa(a_ref: dict, a_obj: dict):
     return y_o, x_o
 
 
-def vestir_otro_cuerpo(seen) -> tuple:
+def vestir_otro_cuerpo(seen, en_su_lugar: bool = False) -> tuple:
     """Viste a un personaje pixel de OTRO cuerpo con el mismo armario: el personaje se lleva (por tramos, vecino más cercano) a la retícula del armario, se viste ahí con `vestir` y el resultado se trae
     de vuelta a SU retícula. Lo fino del armario (diseñado a la escala de la vaquera) se pierde si el personaje es más chico: se mide en `perdida_de_detalle`. -> (Seen nuevo, informe)."""
     from . import vestir as V
@@ -189,7 +189,63 @@ def vestir_otro_cuerpo(seen) -> tuple:
             if 0 <= rx_ < Wr:
                 out[y, x] = Lw[ry_, rx_]
                 outp[y, x] = pw[ry_, rx_]
+    if en_su_lugar:
+        return _en_su_lugar(seen, d, bw, Lw, pw, inv_y, a)
     dn = dict(V.seen_a_dict(bw), idx=out.tolist(), parts=outp.tolist(), size=list(seen.size))
     nuevo = V.seen_de_dict(dn)
     nuevo.palette = list(bw.palette)
     return nuevo, {"anclas": a, "escala_alto": (a["ankle"] - a["top"]) / (REF_ANCLAS["ankle"] - REF_ANCLAS["top"]), "escala_ancho": k, "celdas_antes": int((idx0 >= 0).sum()), "celdas_despues": int((out >= 0).sum()), "vestir": info}
+
+
+def _en_su_lugar(seen, d, bw, Lw, pw, inv_y, a):
+    """El CUERPO del personaje no se mueve ni una celda: cada celda del cuerpo conserva su parte; si la celda correspondiente del armario es equipo (casco, chaleco, rodilleras, bolsillo, cuello) toma su color
+    (el mismo tono con otra luz), y lo que sobresale (mochila) se agrega afuera como piezas nuevas. Lo que el personaje ya trae (su arma) queda tal cual."""
+    from . import vestir as V
+    k = a["tw"] / REF_ANCLAS["tw"]
+    idx0, parts0 = np.array(d["idx"], np.int16), np.array(d["parts"], np.int8)
+    Ho, Wo = idx0.shape
+    nombres_w = list(bw.part_names)
+    gear_dentro = {nombres_w.index(g) for g in ("casco", "chaleco", "rodilleras", "bolsillo") if g in nombres_w}
+    names0 = list(d["part_names"])
+    propias = {names0.index(n) for n in ("arm_l", "arm_r", "hand_l", "hand_r") if n in names0}      # lo que sostiene su arma queda como estaba
+    fuera = {nombres_w.index(g): g for g in ("mochila",) if g in nombres_w}
+    names = list(d["part_names"])
+    for g in list(fuera.values()) + [nombres_w[i] for i in sorted(gear_dentro)]:
+        if g not in names:
+            names.append(g)
+    out, outp = idx0.copy(), parts0.copy()
+    pal = list(bw.palette)
+    pal_o = d["palette"]
+    # la paleta del soldado y la nueva conviven: se mapea cada color del original a la nueva paleta
+    mapa = {}
+    for i, h in enumerate(pal_o):
+        if h not in pal:
+            pal.append(h)
+        mapa[i] = pal.index(h)
+    out = np.where(out >= 0, np.vectorize(lambda v: mapa.get(int(v), -1))(out), -1).astype(np.int16)
+    # los oscuros casi neutros del original (el uniforme negro) toman el mismo tinte oliva que en `vestir`: misma luz, otro matiz
+    from ..character.replica import seer as _seer
+    lab = _seer.to_lab100(np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in pal], np.uint8).reshape(-1, 1, 3))[:, 0, :]
+    for i in sorted(set(mapa.values())):
+        if lab[i, 0] < 55 and np.hypot(lab[i, 1], lab[i, 2]) < 7.0:
+            pal[i] = V._to_hex(np.array([[lab[i, 0], lab[i, 1] - 1.6, lab[i, 2] + 3.4]]))[0]
+    cambiadas = 0
+    for y in range(Ho):
+        ry = int(inv_y[y + 20])
+        for x in range(Wo):
+            rx = int(round(REF_ANCLAS["cx"] + (x - a["cx"]) / k))
+            if not (0 <= rx < Lw.shape[1]):
+                continue
+            pwv, cv = int(pw[ry, rx]), int(Lw[ry, rx])
+            if cv < 0:
+                continue
+            if idx0[y, x] >= 0 and pwv in gear_dentro and int(parts0[y, x]) not in propias:
+                out[y, x] = cv
+                outp[y, x] = names.index(nombres_w[pwv])           # la celda es del equipo (casco, chaleco…) y se cuenta como cabeza/torso/pierna al medir proporciones
+                cambiadas += 1
+            elif idx0[y, x] < 0 and pwv in fuera:
+                out[y, x] = cv
+                outp[y, x] = names.index(fuera[pwv])
+    dn = dict(d, idx=out.tolist(), parts=outp.tolist(), palette=pal, part_names=names, size=list(seen.size))
+    nuevo = V.seen_de_dict(dn)
+    return nuevo, {"anclas": a, "celdas_del_cuerpo_movidas": 0, "celdas_recoloreadas_con_equipo": cambiadas, "celdas_agregadas": int(((out >= 0) & (idx0 < 0)).sum()), "en_su_lugar": True}
