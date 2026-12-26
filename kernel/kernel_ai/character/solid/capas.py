@@ -126,7 +126,7 @@ def _depth(mask, factor=0.95):
 # Profundidad ANTROPOMÉTRICA: cociente profundidad/ancho de cada segmento (valores de memoria de tablas tipo ANSUR/Drillis-Contini, SIN verificar contra la fuente: se dice en ESTADO) y sección
 # «superelipse» (el pecho y la pelvis son más cuadrados que un círculo; los miembros, casi redondos) en lugar del inflado circular de la silueta.
 RAZON = {"head": 1.10, "upperarm": 1.0, "forearm": 0.90, "thigh": 0.95, "shin": 1.0}
-RAZON_TORSO = ((0.0, 0.80), (0.35, 0.72), (0.70, 0.68), (1.0, 0.70))        # pecho → cintura → cadera (profundidad / ancho)
+RAZON_TORSO = ((0.0, 0.67), (0.35, 0.70), (0.70, 0.76), (1.0, 0.76))        # pecho → cintura → cadera (profundidad / ancho)
 EXPONENTE = {"torso": 2.6, "head": 2.15}                                      # el resto 2.2
 
 
@@ -295,9 +295,17 @@ def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara
             off = d_t * 0.12
         else:
             off = 0.0
+        zb = off
+        if perfil == "antropometrico" and hueso.startswith("shin"):                   # el pie mide ≈ 0,15 de la estatura de largo y de frente no se ve: se extiende hacia adelante desde el tobillo
+            ay = float(J["ankle_" + hueso[-1]][1])
+            filas = np.arange(m.shape[0], dtype=np.float32)[:, None]
+            w = np.clip((filas - ay) / max(3.0, 0.02 * alto), 0.0, 1.0)             # 0 sobre el tobillo → 1 en el pie
+            semi = 0.075 * alto
+            dm = np.where(m, np.maximum(dm, semi * w), 0.0).astype(np.float32)
+            zb = off + semi * w * 0.9 * np.ones(m.shape, np.float32)                              # el centro del pie va adelante: la punta sale, el talón queda en el cuerpo
         prof_cuerpo[m] = dm[m]
-        z_centro[m] = off
-        part, extra = _mesh(hueso, m, rgb_cuerpo, dm, off, limite=cub)
+        z_centro[m] = zb if np.isscalar(zb) else zb[m]
+        part, extra = _mesh(hueso, m, rgb_cuerpo, dm, zb if np.isscalar(zb) else zb * m, limite=cub)
         if part is not None:
             piezas.append(part)
             ajenos[hueso] = extra["ajeno"]

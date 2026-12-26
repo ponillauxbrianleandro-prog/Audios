@@ -241,9 +241,10 @@ def test_perfil_antropometrico_respeta_el_techo_de_estatura_y_el_inflado_no():
         return {p.name: float(np.ptp(p.verts[:, 2])) / H for p in m.parts if p.name in ex["huesos"]}
 
     ant, inf = frac("antropometrico"), frac("inflado")
-    for hueso, techo in (("head", 0.12), ("thigh_L", 0.095), ("upperarm_L", 0.06), ("shin_L", 0.075)):
+    for hueso, techo in (("head", 0.12), ("thigh_L", 0.095), ("upperarm_L", 0.06)):
         assert ant[hueso] <= techo * 1.05, (hueso, ant[hueso])
     assert inf["thigh_L"] > 0.095 * 1.05 and inf["upperarm_L"] > 0.06 * 1.05
+    assert ant["shin_L"] > 0.15 and inf["shin_L"] < 0.13                   # el pie sale hacia adelante (≈ 0,15 de la estatura de largo) y el inflado lo deja de papel
     with pytest.raises(ValueError):
         capas.construir(b, perfil="globo")
 
