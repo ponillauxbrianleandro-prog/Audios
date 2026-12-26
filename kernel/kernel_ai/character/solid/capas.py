@@ -278,7 +278,11 @@ def pose_relativa(modelo: Model, delta: dict) -> dict:
         a, b = mesh3d.BONES[hueso]
         rest = math.degrees(mesh3d._down(modelo.joints[a], modelo.joints[b]))
         ang[hueso] = rest + d
-    return {"angles": {k: v for k, v in ang.items() if k not in ("torso", "head")}, "lean": float(delta.get("torso", 0.0)), "head": float(delta.get("head", 0.0))}
+    # torso y cabeza: `mesh3d.matrices` los endereza a la vertical si no se le dice nada; el reposo de ESTE personaje es el de la imagen (la cabeza con sombrero ancho, el torso inclinado)
+    rt = mesh3d._down(modelo.joints["pelvis"], modelo.joints["neck"])
+    rh = mesh3d._down(modelo.joints["neck"], modelo.joints["head_top"])
+    d_t, d_h = math.radians(delta.get("torso", 0.0)), math.radians(delta.get("head", 0.0))
+    return {"angles": {k: v for k, v in ang.items() if k not in ("torso", "head")}, "lean": math.degrees(math.pi - rt - d_t), "head": math.degrees(rt - rh - d_h)}
 
 
 def _mezclar(Ra, Rb, w):

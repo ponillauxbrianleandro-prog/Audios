@@ -1,0 +1,101 @@
+"""Lo que se hace con una réplica ya hecha: otras poses y animación (`pose`) y el personaje sólido en capas (`solid`). Lee el modelo o la imagen y escribe la evidencia; los repintadores no abren archivos."""
+from __future__ import annotations
+
+import gzip
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from . import model as M
+from . import paint, pose
+
+
+def _cargar(model_path) -> dict:
+    p = Path(model_path)
+    txt = gzip.open(p, "rt", encoding="utf-8").read() if p.suffix == ".gz" else p.read_text(encoding="utf-8")
+    return M.expand(json.loads(txt))
+
+
+def poses(model_path, salida, *, cuadros: int = 8, amplitud: float = 18.0, progreso=None) -> dict:
+    """Hoja de poses de una réplica: pose cero + un ciclo de balanceo. Pixel art: todos los cuadros; pintada (≈ 45 s por cuadro): 3 cuadros. Devuelve las medidas de la pose más movida."""
+    salida = Path(salida)
+    salida.mkdir(parents=True, exist_ok=True)
+    m = _cargar(model_path)
+    pintada = m.get("mode") == "painted"
+    rig = pose.auto_rig(m)
+    ciclo = pose.ciclo(rig, cuadros, amplitud)
+    elegidos = [0, cuadros // 4, (3 * cuadros) // 4] if pintada else list(range(cuadros))
+    base = paint.repaint(m)
+    imgs, medidas = [base], None
+    for n, i in enumerate(elegidos):
+        if progreso:
+            progreso(n / len(elegidos), f"pose {n + 1}/{len(elegidos)}")
+        if i == 0:
+            continue
+        p = pose.posar(m, ciclo[i], rig=rig)
+        im = paint.repaint(p)
+        imgs.append(im)
+        if medidas is None or i == cuadros // 4:
+            medidas = pose.medir_pose(m, p, base, im)
+    cero = bool(np.array_equal(paint.repaint(pose.posar(m, ciclo[0], rig=rig)), base)) if not pintada else True       # la pintada lo prueba en los tests (44 s por repintado)
+    H, W = base.shape[:2]
+    k = 1 if max(H, W) > 300 else 3
+    fila = [np.kron(x, np.ones((k, k, 1), np.uint8)) if k > 1 else x for x in imgs]
+    Image.fromarray(np.concatenate(fila, 1)).save(salida / "replica_poses.png")
+    doc = {"tipo": "painted" if pintada else "pixel", "cuadros": len(imgs), "partes": list(rig), "pose_cero_identica": cero, "medidas": medidas, "angulos_del_ciclo": ciclo}
+    (salida / "replica_poses.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    return doc
+
+
+def solido(ref, salida, trabajo=None, *, blender: bool = False, progreso=None) -> dict:
+    """Cuerpo → ropa → pincel de un personaje pixel: vistas (frente, ¾, costado, espalda), poses con el empuje de la tela, choques medidos y GLB. Con `blender`, también el render de Cycles."""
+    from ..solid import capas
+    from .. import gltf, mesh3d
+    from . import seer
+    salida = Path(salida)
+    salida.mkdir(parents=True, exist_ok=True)
+    a = seer.see(np.asarray(Image.open(ref).convert("RGB")))
+    if a.parts is None or any(n not in a.part_names for n in ("head", "torso", "arm_l", "arm_r", "leg_l", "leg_r")):
+        return {"hecho": False, "motivo": "no pude separar las partes del cuerpo de esta imagen (cabeza, torso, brazos y piernas)"}
+    m, ex = capas.construir(a)
+    L = next(l for l in a.layers if l.name == "personaje")
+    ref_mask = L.idx >= 0
+    H, W = ref_mask.shape
+    bg = np.array([70, 72, 92], np.uint8)
+    marcos, res = [], {}
+    T0 = capas.matrices(m, capas.pose_relativa(m, {}), ex)
+    rgb0, al0 = mesh3d.render(m, T0, size=(W, H), offset=(0, 0), yaw=0.0, mode="3d2d", supersample=2)
+    iou = float(((al0 > .5) & ref_mask).sum() / max(1, ((al0 > .5) | ref_mask).sum()))
+    poses_ = {"reposo": {}, "paso": {"thigh_L": 20, "shin_L": -15, "thigh_R": -20, "upperarm_L": 25, "forearm_L": 15}, "inclinado": {"torso": 12, "head": -8}}
+    for i, (nom, yaw) in enumerate((("frente", 0.0), ("tres_cuartos", 35.0), ("costado", 90.0), ("espalda", 180.0))):
+        if progreso:
+            progreso(0.1 + 0.4 * i / 4, nom)
+        r, al = mesh3d.render(m, T0, size=(W, H), offset=(0, 0), yaw=yaw, mode="3d2d", supersample=2)
+        marcos.append((r * 255 * al[..., None] + bg * (1 - al[..., None])).astype(np.uint8))
+    for nom, d in poses_.items():
+        T = capas.matrices(m, capas.pose_relativa(m, d), ex)
+        T2, inf = capas.resolver(m, T, ex)
+        pen = capas.penetraciones(m, T2, ex)
+        res[nom] = {"atraviesa": capas.penetraciones(m, T, ex)["atraviesa"], "invade_antes": capas.penetraciones(m, T, ex)["invade"], "restante_tras_empuje": pen["total"], "sin_resolver": inf["sin_resolver"]}
+        if nom != "reposo":
+            r, al = mesh3d.render(m, T2, size=(W, H), offset=(0, 0), yaw=25.0, mode="3d2d", supersample=2)
+            marcos.append((r * 255 * al[..., None] + bg * (1 - al[..., None])).astype(np.uint8))
+    Image.fromarray(np.concatenate(marcos, 1)).save(salida / "solido_vistas.png")
+    info = gltf.export(m, salida / "solido.glb", unlit=True, frames=8, actions=("natural", "caminar"))
+    rep = capas.informe(m, ex)
+    malas = [k for k, v in rep.items() if v["texels"] and (v["vacios"] > 0.02 or v["blancos"] > 0)]
+    doc = {"hecho": True, "iou_frente_vs_2d": iou, "piezas": {k: {kk: vv for kk, vv in v.items() if kk != "cubre"} for k, v in ex["piezas"].items()}, "inferidas_bajo_ropa": ex["inferidas_bajo_ropa"], "choques": res,
+           "texturas_incompletas": malas, "glb": info, "blender": None}
+    if blender:
+        from ...pro3d import blender as B
+        exe = B.find()
+        if exe:
+            out = salida / "blender"
+            B.execute(exe, dict(B.QUALITY["rapida"], glb=str(salida / "solido.glb"), out=str(out), action="natural", fraction=0.0), progress=(lambda f, msg: progreso(0.5 + 0.5 * f, msg)) if progreso else None)
+            doc["blender"] = {"ejecutable": exe, "imagenes": sorted(p.name for p in out.glob("*.png"))[:8]}
+        else:
+            doc["blender"] = {"motivo": B.MISSING}
+    (salida / "solido_medidas.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    return doc

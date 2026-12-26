@@ -774,6 +774,42 @@ def cmd_plan(a) -> int:
     return EXIT_OK
 
 
+def cmd_replica_extra(a) -> int:
+    """Lo que se hace con una réplica: «nuevo» (mismo cuerpo, equipo y silueta nuevos), «poses» (ciclo de animación) o «solido» (cuerpo → ropa → pincel en 3D)."""
+    import tempfile
+    from pathlib import Path as _P
+    out = _P(a.out or (_P(a.image).parent / (_P(a.image).stem + "_" + a.modo)))
+    if not _P(a.image).is_file():
+        say(f"No encuentro {a.image}")
+        return EXIT_USAGE
+    with tempfile.TemporaryDirectory(prefix="kernel-extra-") as tmp:
+        if a.modo == "nuevo":
+            from .style import resultado2
+            r = resultado2.vestir_imagen(a.image, out, tmp)
+            if not r["hecho"]:
+                say("No se pudo vestir: " + r["motivo"])
+                return EXIT_USAGE
+            say(f"Personaje nuevo: proporciones ±{r['proporciones']['max_pct']} % · IoU con el original {r['novedad']['iou_max']} · sello sin la imagen {'✓' if r['sello_sin_la_imagen']['ok'] else '✗'}")
+        elif a.modo == "poses":
+            from .character.replica import extras
+            if not a.model:
+                say("Falta --model (el .replica.json o .replica.json.gz de la réplica)")
+                return EXIT_USAGE
+            r = extras.poses(a.model, out)
+            say(f"{r['cuadros']} cuadros {r['tipo']} · pose cero idéntica {'✓' if r['pose_cero_identica'] else '✗'}")
+        else:
+            from .character.replica import extras
+            r = extras.solido(a.image, out, tmp, blender=a.blender)
+            if not r["hecho"]:
+                say("No se pudo: " + r["motivo"])
+                return EXIT_USAGE
+            say(f"3D: IoU de frente contra la imagen {r['iou_frente_vs_2d']:.4f} · choques {({k: v['atraviesa'] for k, v in r['choques'].items()})}")
+    say(f"Guardado en {out}")
+    if a.json:
+        say(dump(r))
+    return EXIT_OK
+
+
 def cmd_replica(a) -> int:
     """Réplica de una imagen: pixel art (polígonos sobre la cuadrícula) o pintada (pinceladas), verificada sin la imagen."""
     import json as _json
@@ -880,6 +916,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("replica", cmd_replica, "réplica de una imagen (pixel art o pintada), repetida sin ver la imagen")
     p.add_argument("image"); p.add_argument("--sketch", help="boceto de silueta (JSON) para imágenes pintadas"); p.add_argument("--out"); p.add_argument("--name")
     p.add_argument("--no-verify", action="store_true"); p.add_argument("--json", action="store_true")
+    p = add("replica-extra", cmd_replica_extra, "con una réplica: personaje nuevo (nuevo), poses y animación (poses) o 3D en capas (solido)")
+    p.add_argument("modo", choices=["nuevo", "poses", "solido"]); p.add_argument("image"); p.add_argument("--model", help="réplica (.replica.json[.gz]) para «poses»"); p.add_argument("--out")
+    p.add_argument("--blender", action="store_true", help="en «solido»: también renderiza con Blender"); p.add_argument("--json", action="store_true")
     p = add("b0", cmd_b0, "benchmark B0 (10 comprobaciones)"); p.add_argument("rest", nargs=argparse.REMAINDER)
     add("mcp", cmd_mcp, "servidor MCP por stdio (para que Claude se conecte)")
     return ap

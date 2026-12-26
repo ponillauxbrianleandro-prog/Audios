@@ -248,7 +248,7 @@ function mountDetail(root, cid) {
   const repCard = h("section", { class: "card", id: "replica-card" }, h("header", null, h("span", { class: "step-n" }, "4"), h("h2", null, t("char.replica"))),
     h("p", { class: "hint" }, t("char.replica_hint")), repBody);
   function repJob(seq) {
-    return jobs.list().find((j) => j.kind === "replica" && j.params?.character === cid && j.params?.seq === seq && (j.status === "running" || j.status === "queued"));
+    return jobs.list().find((j) => (j.kind === "replica" || j.kind === "replica_extra") && j.params?.character === cid && j.params?.seq === seq && (j.status === "running" || j.status === "queued"));
   }
   async function renderReplica() {
     clear(repBody);
@@ -257,6 +257,10 @@ function mountDetail(root, cid) {
       const row = h("div", { class: "replica-row", "data-seq": String(img.seq) });
       repBody.append(row);
       const j = repJob(img.seq);
+      const extraBtn = (modo, key, extra) => h("button", { class: "btn sm replica-extra", type: "button", "data-modo": modo, disabled: !!j, onClick: async () => {
+        try { await submitJob("replica_extra", { character: cid, seq: img.seq, modo, ...extra }, t("char.replica_job", { name: detail.name })); } catch (e) { toast(errText(e), "bad"); }
+        renderReplica();
+      } }, t(key));
       const btn = h("button", { class: "btn sm primary replica-go", type: "button", disabled: !!j, onClick: async () => {
         try { btn.disabled = true; await submitJob("replica", { character: cid, seq: img.seq }, t("char.replica_job", { name: detail.name })); } catch (e) { toast(errText(e), "bad"); }
         renderReplica();
@@ -266,6 +270,7 @@ function mountDetail(root, cid) {
       let info = { done: false };
       try { info = await get(`${base}/images/${img.seq}/replica`); } catch { /* sin réplica todavía */ }
       if (!info.done) continue;
+      row.append(h("div", { class: "row" }, extraBtn("poses", "char.extra_poses"), extraBtn("nuevo", "char.extra_nuevo"), extraBtn("solido", "char.extra_solido")));
       const f = info.final || {};
       const pers = f.personaje || null;
       const metas = info.gates || info.metas_cumplidas || {};
@@ -277,6 +282,15 @@ function mountDetail(root, cid) {
         h("ul", { class: "replica-gates" }, Object.entries(metas).map(([k, v]) => h("li", { class: v ? "ok" : "bad" }, `${v ? "✓" : "✗"} ${k}`))),
         h("a", { href: `${base}/images/${img.seq}/replica/replica_comparacion.png`, target: "_blank", rel: "noopener" },
           h("img", { class: "replica-cmp", src: `${base}/images/${img.seq}/replica/replica_comparacion.png`, alt: t("char.replica_cmp"), loading: "lazy" })));
+      for (const [modo, png, key, resumen] of [["poses", "replica_poses.png", "char.extra_poses", (x) => `${x.cuadros} · ${x.pose_cero_identica ? t("char.extra_zero_ok") : t("char.extra_zero_bad")}`],
+                                               ["nuevo", "nuevo_comparacion.png", "char.extra_nuevo", (x) => (x.hecho === false ? x.motivo : (x.ok ? t("char.extra_ok") : t("char.extra_bad")))],
+                                               ["solido", "solido_vistas.png", "char.extra_solido", (x) => (x.hecho === false ? x.motivo : `IoU ${Number(x.iou_frente_vs_2d).toFixed(4)}`)]]) {
+        const x = info[modo];
+        if (!x) continue;
+        const files = info.files || [];
+        row.append(h("div", { class: "replica-extra-out", "data-modo": modo }, h("strong", null, t(key)), h("span", { class: "hint" }, " " + resumen(x)),
+          files.includes(png) ? h("a", { href: `${base}/images/${img.seq}/replica/${png}`, target: "_blank", rel: "noopener" }, h("img", { class: "replica-cmp", src: `${base}/images/${img.seq}/replica/${png}`, alt: t(key), loading: "lazy" })) : null));
+      }
     }
   }
 
@@ -371,7 +385,7 @@ function mountDetail(root, cid) {
     if (d.kind === "environment") await loadIntoOptions();
   }
 
-  offs.push(bus.on("jobs", (j) => { if (j.kind === "train_character" && j.params?.character === cid) paintProgress(); if (j.kind === "replica" && j.params?.character === cid) renderReplica(); }));
+  offs.push(bus.on("jobs", (j) => { if (j.kind === "train_character" && j.params?.character === cid) paintProgress(); if ((j.kind === "replica" || j.kind === "replica_extra") && j.params?.character === cid) renderReplica(); }));
   offs.push(bus.on("job-finished", async (j) => {
     if (j.kind !== "train_character" || j.params?.character !== cid) return;
     paintProgress();

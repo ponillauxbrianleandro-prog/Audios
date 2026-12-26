@@ -38,3 +38,68 @@ def generar(ref_a, ref_b, salida, trabajo) -> dict:
            "sello_sin_la_imagen": sello, "bitmaps": 0, "firma": firma(b)}
     (salida / "resultado2.json").write_text(json.dumps(doc, indent=1, default=float))
     return doc
+
+
+# ------------------------------------------------------------------------------------------------------------------ para la app: cualquier personaje pixel de frente
+REF_ANCLAS = {"top": 20, "neck": 79, "hip": 119, "ankle": 192, "cx": 53.7, "tw": 43}          # medidas en la vaquera, para la que está dibujado el armario
+
+
+def anclas(seen) -> dict:
+    """Alturas de cabeza/cuello/cadera/tobillo y ancho del torso de un personaje pixel con partes (celdas de su retícula)."""
+    L = D._layer(seen)
+    names = list(seen.part_names)
+    m = L.idx >= 0
+
+    def part(n):
+        return (seen.parts == names.index(n)) & m
+    h = part("head")
+    t = part("torso")
+    legs = part("leg_l") | part("leg_r")
+    feet = part("foot_l") | part("foot_r")
+    ty, tx = np.nonzero(t)
+    ly = np.nonzero(legs)[0]
+    fy = np.nonzero(feet)[0]
+    return {"top": int(np.nonzero(h)[0].min()), "neck": int(np.nonzero(h)[0].max()), "hip": int(ly.min()), "ankle": int(fy.min() if len(fy) else ly.max()), "cx": float(tx.mean()), "tw": int(np.ptp(tx) + 1)}
+
+
+def compatible(seen, tol: float = 0.12) -> dict:
+    """¿El armario (casco, chaleco, mochila, fusil…) está dibujado para un cuerpo como este? Mide cuánto se aparta de la figura de referencia (relaciones, no tamaños) y dice qué no calza."""
+    a = anclas(seen)
+    h_ref, h = REF_ANCLAS["ankle"] - REF_ANCLAS["top"], a["ankle"] - a["top"]
+    if h < 20:
+        return {"ok": False, "motivo": "el personaje es demasiado chico", "anclas": a}
+    esc = h / h_ref
+    rel = {"cuello": (a["neck"] - a["top"]) / h / ((REF_ANCLAS["neck"] - REF_ANCLAS["top"]) / h_ref), "cadera": (a["hip"] - a["top"]) / h / ((REF_ANCLAS["hip"] - REF_ANCLAS["top"]) / h_ref),
+           "ancho_torso": (a["tw"] / h) / (REF_ANCLAS["tw"] / h_ref)}
+    mal = {k: round(v, 3) for k, v in rel.items() if abs(v - 1.0) > tol}
+    return {"ok": bool(not mal and 0.97 <= esc <= 1.03), "motivo": None if (not mal and 0.97 <= esc <= 1.03) else ("proporciones distintas a las del armario: " + str(mal) if mal else f"el armario está dibujado a la escala de la vaquera (alto {h_ref} celdas); este personaje mide {h}"),
+            "relaciones": rel, "escala": esc, "anclas": a}
+
+
+def vestir_imagen(ref, salida, trabajo) -> dict:
+    """Re-viste a UN personaje pixel (la imagen `ref`): la silueta nueva, el cuerpo, las medidas y el sello. No necesita una segunda imagen."""
+    from pathlib import Path
+
+    from PIL import Image
+    salida = Path(salida)
+    salida.mkdir(parents=True, exist_ok=True)
+    a = seer.see(np.asarray(Image.open(ref).convert("RGB")))
+    c = compatible(a)
+    if not c["ok"]:
+        return {"hecho": False, "motivo": c["motivo"], "compatibilidad": c}
+    b, info = vestir(a)
+    nov = novedad(b, [a])
+    ctrl = novedad(solo_recoloreado(a), [a])
+    prop = proporciones(a, b)
+    sello = sellar(a, ref, trabajo)
+    k = 4
+    ia, ib = render(a), render(b)
+    ys, xs = np.nonzero(D._layer(b).idx >= 0)
+    y0, y1 = max(0, ys.min() - 6), min(ia.shape[0], ys.max() + 8)
+    big = lambda x: np.kron(x[y0:y1], np.ones((k, k, 1), np.uint8))                       # noqa: E731
+    Image.fromarray(np.concatenate([big(ia), big(ib)], 1)).save(salida / "nuevo_comparacion.png")
+    doc = {"hecho": True, "reglas_de_estilo_medidas": info["reglas"]["descriptores"], "piezas_celdas": info["piezas"], "proporciones": prop, "novedad": nov,
+           "control_negativo_solo_recoloreado": {kk: v for kk, v in ctrl.items() if kk.startswith("ok")}, "sello_sin_la_imagen": sello, "bitmaps": 0, "compatibilidad": c,
+           "ok": bool(prop["ok"] and nov["ok"] and sello["ok"])}
+    (salida / "nuevo_medidas.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    return doc

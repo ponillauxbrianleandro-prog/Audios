@@ -900,5 +900,10 @@ def run_replica(ctx, p):
     return characters.run_replica(ctx, p)
 
 
-RUNNERS = {"replica": run_replica, "blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
+def run_replica_extra(ctx, p):
+    from . import characters
+    return characters.run_replica_extra(ctx, p)
+
+
+RUNNERS = {"replica": run_replica, "replica_extra": run_replica_extra, "blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
            "research_images": run_research_images, "research_probe": run_research_probe, "produce": run_produce, "b0": run_b0}

@@ -547,3 +547,36 @@ def test_api_replica_de_una_imagen_de_pixel_art_con_su_verificacion(api, kernel_
     assert st in (400, 404)
     st, _, j = api.post("/api/jobs", {"kind": "replica", "params": {"character": cid}})
     assert st in (400, 422) or api.wait_job(j["id"])["status"] == "failed"
+
+
+def test_api_replica_extra_poses_personaje_nuevo_y_3d(api, kernel_home):
+    """Trabajo «replica_extra»: con la réplica de la vaquera, sus poses, el personaje nuevo (con sus guardas) y el 3D por capas; y se rechaza lo que no calza."""
+    from pathlib import Path
+    refs = Path(__file__).parent / "fixtures" / "refs_usuario"
+    st, _, c = api.post("/api/characters", {"name": "Vaquera"})
+    cid = c["id"]
+    st, _, r = api.req("POST", f"/api/characters/{cid}/images", body=(refs / "img1_pixel_vaquera.jpg").read_bytes(), headers={"X-Filename": "vaquera.jpg"})
+    seq = r.get("seq", 1)
+    st, _, j = api.post("/api/jobs", {"kind": "replica_extra", "params": {"character": cid, "seq": seq, "modo": "poses"}})      # sin réplica previa: tiene que fallar
+    assert api.wait_job(j["id"], timeout=120)["status"] == "failed"
+    st, _, j = api.post("/api/jobs", {"kind": "replica", "params": {"character": cid, "seq": seq}})
+    assert api.wait_job(j["id"], timeout=600)["status"] == "done"
+    for modo in ("poses", "nuevo", "solido"):
+        st, _, j = api.post("/api/jobs", {"kind": "replica_extra", "params": {"character": cid, "seq": seq, "modo": modo}})
+        job = api.wait_job(j["id"], timeout=900)
+        assert job["status"] == "done" and job["result"]["hecho"] is True, (modo, job)
+    st, _, info = api.get(f"/api/characters/{cid}/images/{seq}/replica")
+    assert info["poses"]["pose_cero_identica"] is True and info["nuevo"]["ok"] is True and info["solido"]["iou_frente_vs_2d"] > 0.98 and info["solido"]["texturas_incompletas"] == []
+    for f, mime in (("replica_poses.png", b"\x89PNG"), ("nuevo_comparacion.png", b"\x89PNG"), ("solido_vistas.png", b"\x89PNG"), ("solido.glb", b"glTF")):
+        st, _, body = api.get(f"/api/characters/{cid}/images/{seq}/replica/{f}", raw=True)
+        assert st == 200 and body[:4] == mime, f
+    st, _, j = api.post("/api/jobs", {"kind": "replica_extra", "params": {"character": cid, "seq": seq, "modo": "otro"}})
+    assert st in (400, 422) or api.wait_job(j["id"])["status"] == "failed"
+
+
+def test_personaje_nuevo_se_niega_con_un_cuerpo_que_el_armario_no_calza(tmp_path):
+    """El vestuario está dibujado para el cuerpo de la vaquera: con el soldado (otras proporciones) dice por qué no, en vez de dibujar mal."""
+    from pathlib import Path
+    from kernel_ai.style import resultado2
+    r = resultado2.vestir_imagen(Path(__file__).parent / "fixtures" / "refs_usuario" / "img3_pixel_soldado_logo.jpg", tmp_path / "o", tmp_path / "t")
+    assert r["hecho"] is False and "proporciones" in r["motivo"] and not (tmp_path / "o" / "nuevo_comparacion.png").exists()

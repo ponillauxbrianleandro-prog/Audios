@@ -390,7 +390,43 @@ def run_replica(ctx, p: dict) -> dict:
     return summary
 
 
-REPLICA_FILES = ("replica_comparacion.png", "replica_etapas.png", "replica_replica.png", "replica_capa_escenario.png", "replica_capa_personaje.png", "replica_medidas.json")
+REPLICA_FILES = ("replica_comparacion.png", "replica_etapas.png", "replica_replica.png", "replica_capa_escenario.png", "replica_capa_personaje.png", "replica_medidas.json",
+                 "nuevo_comparacion.png", "nuevo_medidas.json", "replica_poses.png", "replica_poses.json", "solido_vistas.png", "solido_medidas.json", "solido.glb")
+
+
+def run_replica_extra(ctx, p: dict) -> dict:
+    """Trabajo «replica_extra»: lo que se hace con la réplica de una imagen. `modo`: «nuevo» (el mismo cuerpo con equipo nuevo, silueta nueva pintada con SU estilo medido), «poses» (otras poses y un ciclo de
+    animación deformando los trazos del modelo) o «solido» (cuerpo → ropa → pincel en 3D, con choques medidos y GLB)."""
+    import tempfile
+
+    from ..character.replica import extras
+    from ..style import resultado2
+
+    p = _body(p)
+    cid = _str(p, "character", 40)
+    seq = p.get("seq")
+    modo = p.get("modo")
+    if not cid or isinstance(seq, bool) or not isinstance(seq, int) or modo not in ("nuevo", "poses", "solido"):
+        raise JobError("faltan el personaje, el número de imagen y el modo (nuevo, poses o solido)")
+    lib = library(ctx.ws)
+    meta = lib.get(cid)
+    src = lib.ref_path(cid, seq)
+    out = _replica_dir(lib, cid, seq)
+    ctx.progress(0.05, "preparando")
+    with tempfile.TemporaryDirectory(prefix="kernel-extra-") as tmp:
+        if modo == "nuevo":
+            res = resultado2.vestir_imagen(src, out, tmp)
+        elif modo == "poses":
+            modelo = next((out / n for n in ("replica.replica.json", "replica.replica.json.gz") if (out / n).is_file()), None)
+            if modelo is None:
+                raise JobError("primero hacé la réplica de esta imagen: las poses deforman sus trazos")
+            res = extras.poses(modelo, out, progreso=lambda f, m: ctx.progress(0.1 + 0.85 * f, m))
+        else:
+            res = extras.solido(src, out, tmp, blender=bool(p.get("blender")), progreso=lambda f, m: ctx.progress(0.1 + 0.85 * f, m))
+    ctx.progress(0.98, "guardando")
+    summary = {"character": cid, "name": meta["name"], "seq": seq, "modo": modo, "hecho": bool(res.get("hecho", True)), "motivo": res.get("motivo")}
+    jsonio.write_json(out / f"resumen_{modo}.json", summary)
+    return summary
 
 
 def replica_info(ws: Workspace, cid: str, seq: int) -> dict:
@@ -407,6 +443,13 @@ def replica_info(ws: Workspace, cid: str, seq: int) -> dict:
     data.pop("history", None)
     data["done"] = True
     data["files"] = [f for f in REPLICA_FILES if (d / f).is_file()]
+    for modo, f in (("nuevo", "nuevo_medidas.json"), ("poses", "replica_poses.json"), ("solido", "solido_medidas.json")):
+        if (d / f).is_file():
+            try:
+                x = _json.loads((d / f).read_text(encoding="utf-8"))
+                data[modo] = {k: v for k, v in x.items() if k in ("hecho", "ok", "motivo", "iou_frente_vs_2d", "pose_cero_identica", "cuadros", "inferidas_bajo_ropa", "texturas_incompletas")}
+            except ValueError:
+                pass
     return data
 
 
@@ -416,7 +459,7 @@ def replica_file(ws: Workspace, cid: str, seq: int, name: str):
     path = library(ws).dir(cid) / "replica" / str(int(seq)) / name
     if not path.is_file():
         raise CharacterError("archivo inexistente")
-    return path, ("application/json" if name.endswith(".json") else "image/png")
+    return path, ("application/json" if name.endswith(".json") else "model/gltf-binary" if name.endswith(".glb") else "image/png")
 
 
 def run_train(ctx, p: dict) -> dict:

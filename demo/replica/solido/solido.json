@@ -1,5 +1,5 @@
 {
- "iou_frente_vs_2d": 0.9946098149637973,
+ "iou_frente_vs_2d": 0.9978259119091715,
  "piezas": {
   "head": {
    "tipo": "cuerpo",
@@ -491,16 +491,16 @@
  "penetraciones": {
   "reposo": {
    "atraviesa": 0,
-   "invade": 16,
-   "total": 16,
+   "invade": 0,
+   "total": 0,
    "por_prenda": {
     "casco@head": {
      "atraviesa": 0,
-     "invade": 8
+     "invade": 0
     },
     "casco@forearm_R": {
      "atraviesa": 0,
-     "invade": 8
+     "invade": 0
     },
     "chaleco@torso": {
      "atraviesa": 0,
@@ -562,20 +562,20 @@
   },
   "paso": {
    "atraviesa": 0,
-   "invade": 34,
-   "total": 34,
+   "invade": 17,
+   "total": 17,
    "por_prenda": {
     "casco@head": {
      "atraviesa": 0,
-     "invade": 8
+     "invade": 0
     },
     "casco@forearm_R": {
      "atraviesa": 0,
-     "invade": 8
+     "invade": 0
     },
     "chaleco@torso": {
      "atraviesa": 0,
-     "invade": 2
+     "invade": 1
     },
     "chaleco@upperarm_L": {
      "atraviesa": 0,
@@ -633,16 +633,16 @@
   },
   "inclinado": {
    "atraviesa": 0,
-   "invade": 300,
-   "total": 300,
+   "invade": 15,
+   "total": 15,
    "por_prenda": {
     "casco@head": {
      "atraviesa": 0,
-     "invade": 299
+     "invade": 4
     },
     "casco@forearm_R": {
      "atraviesa": 0,
-     "invade": 1
+     "invade": 6
     },
     "chaleco@torso": {
      "atraviesa": 0,
@@ -682,7 +682,7 @@
     },
     "rodilleras@shin_L": {
      "atraviesa": 0,
-     "invade": 0
+     "invade": 5
     },
     "rodilleras@thigh_R": {
      "atraviesa": 0,

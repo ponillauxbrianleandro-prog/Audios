@@ -163,6 +163,11 @@ CAPS: tuple = (
                "teléfono y PC", "Comparación original | réplica | diferencia, etapas, capas (personaje y escenario aparte), SSIM, ΔE, textura, y el sello «repetida sin ver la imagen».", "Cuando tocás «Hacer la réplica» en un personaje.",
                needs=("core",),
                next="Bajar la parte de la imagen que se pinta con pinceladas de menos de 3 px (hoy el 75 % de lo visible en la imagen realista) y sumar otras poses y ángulos de la réplica."),
+    Capability("replica.extra", "dibujar", "Poses, personaje nuevo y 3D de una réplica", "A partir de la réplica: otras poses y un ciclo de animación deformando sus trazos, el mismo cuerpo con equipo y silueta nuevos (pintado con el estilo medido de tu imagen) y el personaje en 3D por capas (cuerpo, ropa, pincel).",
+               "Rig por partes con la pose cero idéntica a la réplica; vestuario nuevo con silueta primero y guardas de novedad (control negativo: el mismo personaje solo recoloreado tiene que fallar); 3D con cáscaras de ropa que el cuerpo no atraviesa y choques medidos.",
+               "PC (en el teléfono, solo pixel art; Blender solo en PC)", "Hoja de poses, comparación original | nuevo, vistas y poses en 3D, GLB, y las medidas con las malas.", "Cuando tocás Poses, Personaje nuevo o 3D en una imagen.",
+               needs=("core",),
+               next="Vestuario para cuerpos que no son el de la vaquera, tela con plegado real y pincelado repintado sobre las texturas."),
     # — buscar —
     Capability("research.investigate", "buscar", "Investigar en cada corrida", "Abre toda corrida buscando referencias abiertas del personaje y del estilo (otras vistas, hojas de modelo, paleta, materiales) y muestra qué encontró.",
                "Consultas armadas con lo medido (y, si lo permitís, el nombre del personaje) contra Wikimedia Commons, Openverse y museos; cada fuente con su estado; si una falla se prueba otra; análisis en memoria.",
