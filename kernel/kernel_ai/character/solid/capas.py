@@ -125,14 +125,15 @@ def _depth(mask, factor=0.95):
 
 # Profundidad ANTROPOMÉTRICA: cociente profundidad/ancho de cada segmento (valores de memoria de tablas tipo ANSUR/Drillis-Contini, SIN verificar contra la fuente: se dice en ESTADO) y sección
 # «superelipse» (el pecho y la pelvis son más cuadrados que un círculo; los miembros, casi redondos) en lugar del inflado circular de la silueta.
-RAZON = {"head": 1.10, "upperarm": 1.0, "forearm": 0.90, "thigh": 0.95, "shin": 1.0}
-RAZON_TORSO = ((0.0, 0.67), (0.35, 0.70), (0.70, 0.76), (1.0, 0.76))        # pecho → cintura → cadera (profundidad / ancho)
+RAZON = {"head": 1.30, "upperarm": 1.0, "forearm": 0.90, "thigh": 0.95, "shin": 1.0}
+RAZON_TORSO = ((0.0, 0.67), (0.35, 0.67), (0.60, 0.72), (0.85, 0.92), (1.0, 0.95))        # pecho → cintura → cadera (profundidad / ancho)
+OFF_PIERNA, OFF_CABEZA = 0.18, 0.33          # desplazamiento en z (× profundidad del torso) de las piernas (atrás) y la cabeza (adelante)
 EXPONENTE = {"torso": 2.6, "head": 2.15}                                      # el resto 2.2
 
 
 # profundidad total MÍNIMA de cada segmento como fracción de la estatura (valores de memoria, sin verificar): un personaje de torso angosto (estilizado) no es de papel visto de costado.
 PISO = {"torso": 0.125}
-TECHO = {"head": 0.12, "thigh": 0.095, "shin": 0.075, "upperarm": 0.06, "forearm": 0.055}          # profundidad total MÁXIMA (fracción de la estatura): un muslo de caricatura no es más grueso que uno real
+TECHO = {"head": 0.14, "thigh": 0.095, "shin": 0.075, "upperarm": 0.06, "forearm": 0.055}          # profundidad total MÁXIMA (fracción de la estatura): un muslo de caricatura no es más grueso que uno real
 
 
 def _depth_antro(mask: np.ndarray, hueso: str, alto: float = 0.0) -> np.ndarray:
@@ -290,9 +291,9 @@ def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara
         if "arm" in hueso:
             off = (d_t * 0.10 + float(dm.max()) * 0.1) if perfil == "antropometrico" else d_t * 0.55 + float(dm.max()) * 0.3          # antropométrico: el brazo cuelga al costado del torso, no adelante
         elif hueso.startswith(("thigh", "shin")):
-            off = -d_t * 0.18
+            off = -d_t * (OFF_PIERNA if perfil == "antropometrico" else 0.18)
         elif hueso == "head":
-            off = d_t * 0.12
+            off = d_t * (OFF_CABEZA if perfil == "antropometrico" else 0.12)
         else:
             off = 0.0
         zb = off
@@ -300,13 +301,13 @@ def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara
             ay = float(J["ankle_" + hueso[-1]][1])
             filas = np.arange(m.shape[0], dtype=np.float32)[:, None]
             w = np.clip((filas - ay) / max(3.0, 0.02 * alto), 0.0, 1.0)             # 0 sobre el tobillo → 1 en el pie
-            semi = 0.075 * alto
+            semi = 0.068 * alto
             dm = np.where(m, np.maximum(dm, semi * w), 0.0).astype(np.float32)
-            zb = off + semi * w * 0.9 * np.ones(m.shape, np.float32)                              # el centro del pie va adelante: la punta sale, el talón queda en el cuerpo
+            zb = off + semi * w * 0.55 * np.ones(m.shape, np.float32)                              # el centro del pie va adelante: la punta sale, el talón queda en el cuerpo
         if perfil == "antropometrico" and hueso == "torso":                         # pecho hacia adelante, glúteos hacia atrás (la columna es más recta que el contorno)
             ys_t = np.nonzero(m.any(1))[0]
             tt = np.clip((np.arange(m.shape[0], dtype=np.float32) - ys_t.min()) / max(1.0, float(ys_t.max() - ys_t.min())), 0, 1)
-            zb = off + np.interp(tt, [0.0, 0.5, 1.0], [0.03, 0.0, -0.04]).astype(np.float32)[:, None] * alto * np.ones(m.shape, np.float32)
+            zb = off + np.interp(tt, [0.0, 0.5, 1.0], [0.008, 0.0, -0.008]).astype(np.float32)[:, None] * alto * np.ones(m.shape, np.float32)
         prof_cuerpo[m] = dm[m]
         z_centro[m] = zb if np.isscalar(zb) else zb[m]
         part, extra = _mesh(hueso, m, rgb_cuerpo, dm, zb if np.isscalar(zb) else zb * m, limite=cub)
