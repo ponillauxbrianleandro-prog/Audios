@@ -1,0 +1,217 @@
+{
+ "mandos": {
+  "grano": 0.3,
+  "relieve": 0.9,
+  "luz_k": 0.6,
+  "forma": 0.8
+ },
+ "calibracion": {
+  "distancia_retenidos": null,
+  "grilla": 0,
+  "peor_de_la_grilla": null
+ },
+ "diseno": {
+  "cuerpo_px": 5254,
+  "cuerpo_px_cambiados": 0,
+  "cuerpo_de_medio": 0.0,
+  "cuerpo_de_p95": 0.0,
+  "silueta_iou_con_la_original": 0.8707,
+  "silueta_px": {
+   "original": 45474,
+   "nueva": 47343
+  },
+  "paleta_compartida_ropa": 0.312,
+  "retenidos": {
+   "distancia": 0.0606,
+   "vestido": {
+    "pendiente_espectral": -2.5598,
+    "grad_p50": 0.0099,
+    "grad_p90": 0.0266,
+    "grad_p99": 0.0495,
+    "coherencia": 0.4769,
+    "contraste_2": 0.0106,
+    "contraste_4": 0.0166,
+    "contraste_8": 0.0233,
+    "contraste_16": 0.0375
+   },
+   "abrigo": {
+    "pendiente_espectral": -2.3491,
+    "grad_p50": 0.0108,
+    "grad_p90": 0.0235,
+    "grad_p99": 0.0457,
+    "coherencia": 0.4575,
+    "contraste_2": 0.0082,
+    "contraste_4": 0.0149,
+    "contraste_8": 0.0217,
+    "contraste_16": 0.0346
+   }
+  },
+  "estructura_correlacion": 0.033,
+  "piezas": {
+   "abrigo": 1,
+   "boina": 1,
+   "linterna": 1
+  },
+  "flotantes": {
+   "abrigo": 0,
+   "boina": 0,
+   "linterna": 0
+  },
+  "ropa_nueva_px": 42089,
+  "ropa_vieja_px": 36850
+ },
+ "controles": {
+  "retenidos_vestido_contra_si_mismo": 0.0,
+  "retenidos_con_ruido_blanco_del_mismo_desvio": 0.1777,
+  "retenidos_con_el_abrigo_liso": 0.3624,
+  "retenidos_contra_otra_textura_de_la_imagen_pared": 0.2745,
+  "estructura_del_control_recoloreado": 0.999,
+  "paleta_del_control_recoloreado": 0.446,
+  "paleta_del_vestido_contra_si_mismo": 1.0,
+  "cuerpo_px_cambiados_con_el_cuerpo_corrido_1px": 5221
+ },
+ "anclas": {
+  "menton": 104,
+  "cintura": 284,
+  "cuello_x": [
+   410,
+   466
+  ],
+  "eje_falda_x": 467.0,
+  "linterna": [
+   [
+    353.7,
+    39.8
+   ],
+   [
+    399.3,
+    147.0
+   ]
+  ]
+ },
+ "pinceladas": {
+  "pinceladas": 190007,
+  "segundos": 285,
+  "final": {
+   "personaje": {
+    "ssim": 0.9852,
+    "ssim_erosionada_3px": 0.9858,
+    "ssim_borde_3px": 0.9787,
+    "de_mean": 0.435,
+    "de_p95": 1.404,
+    "textura": 0.901
+   },
+   "escenario": {
+    "ssim": 0.9935,
+    "de_mean": 0.184,
+    "de_p95": 0.761,
+    "textura": 0.965
+   },
+   "toda": {
+    "ssim": 0.9914,
+    "de_mean": 0.242
+   },
+   "regiones": {
+    "cara": {
+     "ssim": 0.9938,
+     "de_mean": 0.459
+    },
+    "boina": {
+     "ssim": 0.9915,
+     "de_mean": 0.454
+    },
+    "linterna": {
+     "ssim": 0.9841,
+     "de_mean": 0.461
+    },
+    "abrigo_pecho": {
+     "ssim": 0.9852,
+     "de_mean": 0.459
+    },
+    "falda": {
+     "ssim": 0.9796,
+     "de_mean": 0.479
+    }
+   }
+  },
+  "metas_cumplidas": {
+   "ssim_personaje": true,
+   "de_personaje": true,
+   "textura_personaje": true,
+   "region_cara": true,
+   "region_boina": true,
+   "region_linterna": true,
+   "region_abrigo_pecho": true,
+   "region_falda": true,
+   "silueta_distancia_media_px": false,
+   "silueta_pct_a_1_5px": false,
+   "silueta_sin_zonas_mal": false
+  },
+  "verify": {
+   "ok": true,
+   "scan": [],
+   "runs": {
+    "presente": "b25d0e89851b32e23dfd923cb7f13ac00e04821b87a3813928e299c2a76faf1e 408x734x3",
+    "borrada": "b25d0e89851b32e23dfd923cb7f13ac00e04821b87a3813928e299c2a76faf1e 408x734x3",
+    "basura": "b25d0e89851b32e23dfd923cb7f13ac00e04821b87a3813928e299c2a76faf1e 408x734x3"
+   },
+   "same": true,
+   "archivos_ajenos_abiertos": []
+  },
+  "cuerpo_tras_repintar": {
+   "de_medio": 0.496,
+   "de_p95": 1.805
+  },
+  "medidas_del_resultado_final": {
+   "cuerpo_px": 5254,
+   "cuerpo_px_cambiados": 3462,
+   "cuerpo_de_medio": 0.496,
+   "cuerpo_de_p95": 1.805,
+   "silueta_iou_con_la_original": 0.8707,
+   "silueta_px": {
+    "original": 45474,
+    "nueva": 47343
+   },
+   "paleta_compartida_ropa": 0.311,
+   "retenidos": {
+    "distancia": 0.0851,
+    "vestido": {
+     "pendiente_espectral": -2.5598,
+     "grad_p50": 0.0099,
+     "grad_p90": 0.0266,
+     "grad_p99": 0.0495,
+     "coherencia": 0.4769,
+     "contraste_2": 0.0106,
+     "contraste_4": 0.0166,
+     "contraste_8": 0.0233,
+     "contraste_16": 0.0375
+    },
+    "abrigo": {
+     "pendiente_espectral": -2.4481,
+     "grad_p50": 0.0091,
+     "grad_p90": 0.0221,
+     "grad_p99": 0.0445,
+     "coherencia": 0.5165,
+     "contraste_2": 0.0071,
+     "contraste_4": 0.0134,
+     "contraste_8": 0.0204,
+     "contraste_16": 0.0335
+    }
+   },
+   "estructura_correlacion": 0.041,
+   "piezas": {
+    "abrigo": 1,
+    "boina": 1,
+    "linterna": 1
+   },
+   "flotantes": {
+    "abrigo": 0,
+    "boina": 0,
+    "linterna": 0
+   },
+   "ropa_nueva_px": 42089,
+   "ropa_vieja_px": 36850
+  }
+ },
+ "segundos_totales": 620
+}
