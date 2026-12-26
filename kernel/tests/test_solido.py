@@ -227,3 +227,24 @@ def test_glb_pbr_lleva_mapa_de_normales_y_el_control_sin_relieve_no(solido, tmp_
     raw2 = (tmp_path / "b.glb").read_bytes()
     j2 = json.loads(raw2[20:20 + struct.unpack("<I", raw2[12:16])[0]])
     assert sum("normalTexture" in mt for mt in j2["materials"]) == len(j["materials"]) - 2
+
+
+def test_perfil_antropometrico_razones_por_segmento_y_control_del_inflado():
+    """`construir(perfil="antropometrico")`: la razón profundidad/ancho de cada hueso sale de la tabla (cabeza 1,10; antebrazo 0,90; pantorrilla 1,00; muslo 0,95), con sección superelíptica. Control: el perfil
+    `inflado` NO cumple la de la cabeza (0,95) ni la del antebrazo/pantorrilla; un perfil que no existe se rechaza. OJO: es una prueba de que implementa la tabla (de memoria, sin verificar); NO prueba que
+    se parezca más a un cuerpo real (no hay una vista lateral de referencia)."""
+    from scipy import ndimage as ndi
+    a = seer.see(np.asarray(Image.open(REF).convert("RGB")))
+    b, _ = vestir.vestir(a)
+
+    def razon(perfil, hueso):
+        m, ex = capas.construir(b, perfil=perfil)
+        p = next(q for q in m.parts if q.name == hueso)
+        return float(np.ptp(p.verts[:, 2]) / (2 * ndi.distance_transform_edt(np.pad(ex["_masks"][hueso], 1)).max()))
+
+    for hueso, ref in (("head", 1.10), ("forearm_L", 0.90), ("shin_L", 1.0), ("thigh_L", 0.95)):
+        assert abs(razon("antropometrico", hueso) - ref) < 0.04, hueso
+    assert abs(razon("inflado", "head") - 1.10) > 0.1
+    assert abs(razon("inflado", "shin_L") - 1.0) > 0.03
+    with pytest.raises(ValueError):
+        capas.construir(b, perfil="globo")

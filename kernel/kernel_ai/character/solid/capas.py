@@ -123,6 +123,43 @@ def _depth(mask, factor=0.95):
     return mesh3d._depth_field(mask, factor)
 
 
+# Profundidad ANTROPOMÉTRICA: cociente profundidad/ancho de cada segmento (valores de memoria de tablas tipo ANSUR/Drillis-Contini, SIN verificar contra la fuente: se dice en ESTADO) y sección
+# «superelipse» (el pecho y la pelvis son más cuadrados que un círculo; los miembros, casi redondos) en lugar del inflado circular de la silueta.
+RAZON = {"head": 1.10, "upperarm": 1.0, "forearm": 0.90, "thigh": 0.95, "shin": 1.0}
+RAZON_TORSO = ((0.0, 0.80), (0.35, 0.72), (0.70, 0.68), (1.0, 0.70))        # pecho → cintura → cadera (profundidad / ancho)
+EXPONENTE = {"torso": 2.6, "head": 2.15}                                      # el resto 2.2
+
+
+# profundidad total MÍNIMA de cada segmento como fracción de la estatura (valores de memoria, sin verificar): un personaje de torso angosto (estilizado) no es de papel visto de costado.
+PISO = {"torso": 0.085, "head": 0.105}
+
+
+def _depth_antro(mask: np.ndarray, hueso: str, alto: float = 0.0) -> np.ndarray:
+    """Media profundidad (celdas) de un hueso: sección superelíptica de semieje W (ancho local de la silueta) × razón anatómica del segmento."""
+    padded = np.pad(mask, 1)
+    d = ndi.distance_transform_edt(padded)[1:-1, 1:-1].astype(np.float32)
+    if not d.size or d.max() <= 0:
+        return np.zeros(mask.shape, np.float32)
+    rmax = float(d.max())
+    size = int(max(3, rmax * 1.6)) | 1
+    W = np.maximum(ndi.gaussian_filter(ndi.maximum_filter(d, size), max(1.0, rmax * 0.25)), d)
+    base = hueso.split("_")[0]
+    if hueso == "torso":
+        ys = np.nonzero(mask.any(1))[0]
+        t = np.clip((np.arange(mask.shape[0]) - ys.min()) / max(1.0, float(ys.max() - ys.min())), 0, 1)
+        r = np.interp(t, [a for a, _ in RAZON_TORSO], [b for _, b in RAZON_TORSO]).astype(np.float32)[:, None]
+    else:
+        r = RAZON.get(base, 0.95)
+    n = EXPONENTE.get(hueso if hueso == "torso" else base, 2.2)
+    frac = np.clip(d / np.maximum(W, 1e-6), 0.0, 1.0)
+    z = r * W * (1.0 - (1.0 - frac) ** n) ** (1.0 / n)
+    piso = PISO.get(hueso if hueso == "torso" else base, 0.0) * alto / 2.0          # semi-profundidad mínima
+    pico = float(np.max(r)) * rmax
+    if alto > 0 and pico > 0 and pico < piso:
+        z = z * (piso / pico)
+    return ndi.gaussian_filter(z, 1.0) * (d > 0)
+
+
 def _mesh(nombre, mask, rgb, z_delta, z_base, origin_pad=2, step=1, inferido=None, limite=None):
     """MeshPart de una pieza: rejilla sobre su silueta, textura de lo que pintó la réplica, profundidad = `z_delta` (mitad del grosor) alrededor de `z_base`."""
     mask0 = mask
@@ -172,7 +209,7 @@ def _mesh(nombre, mask, rgb, z_delta, z_base, origin_pad=2, step=1, inferido=Non
     return part, {"caja": (x0, y0, x1, y1), "mascara": m, "ajeno": np.concatenate([ajeno, ajeno])}
 
 
-def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara_del_cuerpo=None, prendas: dict | None = None, rgb=None, bloquear=()) -> tuple:
+def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara_del_cuerpo=None, prendas: dict | None = None, rgb=None, bloquear=(), perfil: str = "inflado") -> tuple:
     """-> (Model, info). `seen`: personaje con partes (cuerpo + ropa de `style/vestir.py`). Cada pieza de ropa de `ROPA` que esté en `seen.part_names` se arma como cáscara sobre el cuerpo.
     `prendas` {nombre de ROPA: máscara de celdas}: prendas con su propia silueta que se SUPERPONEN a las etiquetas del cuerpo (el abrigo que cubre el torso y los brazos sin borrarlos): el cuerpo queda
     entero adentro y la prenda lo envuelve. Se suman a las que ya vengan como etiqueta.
@@ -233,7 +270,11 @@ def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara
     piezas, info_p, ajenos = [], {}, {}
     ys, xs = np.nonzero(cuerpo_total)
     alto = float(ys.max() - ys.min() + 1)
-    pt = _depth(huesos["torso"], 0.72)
+    if perfil not in ("inflado", "antropometrico"):
+        raise ValueError(f"perfil: {perfil!r} no existe (inflado | antropometrico)")
+    alto_c = float(np.ptp(np.nonzero(cub)[0]) + 1)
+    prof = (lambda m_, h_: _depth_antro(m_, h_, alto_c)) if perfil == "antropometrico" else (lambda m_, h_: _depth(m_, {"torso": 0.72, "head": 0.95}.get(h_, 0.95)))
+    pt = prof(huesos["torso"], "torso")
     d_t = float(pt.max())
     prof_cuerpo = np.zeros(cub.shape, np.float32)                                # media profundidad (frente) del cuerpo en cada celda
     z_centro = np.zeros(cub.shape, np.float32)                                   # a qué profundidad está el centro de cada hueso
@@ -241,7 +282,7 @@ def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara
     for hueso, m in huesos.items():
         if not m.any():
             continue
-        dm = _depth(m, tipo.get(hueso, 0.95))
+        dm = prof(m, hueso)
         if "arm" in hueso:
             off = d_t * 0.55 + float(dm.max()) * 0.3
         elif hueso.startswith(("thigh", "shin")):
