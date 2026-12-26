@@ -41,6 +41,7 @@ class Model:
     body: float
     center: tuple                        # eje vertical para girar la cámara (x, z)
     notes: list = field(default_factory=list)
+    attach: dict = field(default_factory=dict)   # pieza (ropa, equipo) -> hueso del que cuelga; vacío = cada pieza es su propio hueso
 
 
 # ---------------------------------------------------------------------------------------------- construcción

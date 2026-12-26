@@ -84,7 +84,7 @@ def export(model: mesh3d.Model, path: Path, *, unlit: bool = False, actions=ACTI
     for part in model.parts:
         if check:
             check()
-        bone = "torso" if part.name == "back" else part.name
+        bone = model.attach.get(part.name) or ("torso" if part.name == "back" else part.name)
         pivot_px = np.array([model.joints[BONES[bone][0]][0], model.joints[BONES[bone][0]][1], 0.0])
         pivot = scale * (_F @ (pivot_px - origin))
         g = scale * ((part.verts.astype(np.float64) - origin) @ _F.T) - pivot
@@ -110,6 +110,9 @@ def export(model: mesh3d.Model, path: Path, *, unlit: bool = False, actions=ACTI
         pivots[part.name] = pivot
 
     def parent_of(part_name):
+        if part_name in model.attach:                       # la ropa cuelga del nodo de su hueso (o de lo que tenga ese hueso por arriba)
+            b = model.attach[part_name]
+            return b if b in part_node else (parent_of(b) if b in PARENT else None)
         if part_name == "back":
             return "torso" if "torso" in part_node else None
         p = PARENT.get(part_name)
@@ -137,7 +140,7 @@ def export(model: mesh3d.Model, path: Path, *, unlit: bool = False, actions=ACTI
             T = mesh3d.matrices(model, poses.action_pose(action, (i % frames) / frames))
             world = {}
             for pname in part_node:
-                R, t = T.get(pname, T["torso"])
+                R, t = T.get(model.attach.get(pname, pname), T["torso"])
                 Rg = _F @ R @ _F
                 tg = scale * (_F @ (R @ origin + t - origin))
                 world[pname] = (Rg, Rg @ pivots[pname] + tg)

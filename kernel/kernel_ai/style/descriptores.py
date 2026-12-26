@@ -8,7 +8,7 @@ from ..character.replica import paint, seer
 from ..vision import color
 
 PIXEL_KEYS = ("colores", "largo_de_rampa", "salto_de_luz", "desvio_de_tono", "contorno_oscuro", "contorno_luz", "brillos_de_1px", "densidad_de_detalle", "croma", "contraste", "armonia")
-PINTADO_KEYS = ("pincelada_ancho_fino", "pincelada_largo_fino", "dureza_de_borde", "luz_clave_relleno", "textura", "croma", "contraste", "grading_b")
+PINTADO_KEYS = ("pincelada_ancho", "pincelada_largo", "dureza_de_borde", "luz_clave_relleno", "textura", "croma", "contraste", "grading_b")
 
 
 def _hex_lab(palette):
@@ -71,7 +71,10 @@ def pixel(seen, strokes: int | None = None) -> dict:
 
 def pintado(model: dict, img: np.ndarray, mask: np.ndarray) -> dict:
     """Descriptores de pintura: ADN de pincelada (de las etapas finas), dureza de borde, luz, textura, croma, contraste y color de conjunto."""
-    br = [s for s in model["strokes"] if s["t"] == "brush" and s["l"] == "personaje" and s["st"] == "detalle"]
+    # ADN de pincelada: de las etapas GRUESAS (partes + volumen: unas miles de pinceladas que deciden cómo se construye el volumen); las ~200 mil del detalle fino son el costo de igualar el grano
+    # de la foto y se informan aparte (`pincelada_ancho_detalle`), no definen el estilo
+    br = [s for s in model["strokes"] if s["t"] == "brush" and s["l"] == "personaje" and s["st"] in ("partes", "volumen")]
+    fino = [s for s in model["strokes"] if s["t"] == "brush" and s["l"] == "personaje" and s["st"] == "detalle"]
     w = np.array([s["w"] / 10.0 for s in br]) if br else np.array([1.0])
     ln = np.array([s.get("a", 1) for s in br], float) if br else np.array([1.0])
     gray = img.astype(np.float64) @ np.array([0.299, 0.587, 0.114])
@@ -82,15 +85,16 @@ def pintado(model: dict, img: np.ndarray, mask: np.ndarray) -> dict:
     hp = gray - ndi.gaussian_filter(gray, 1.5)
     ch = np.hypot(lab[..., 1], lab[..., 2])[mask]
     return {
-        "pincelada_ancho_fino": float(np.median(w)), "pincelada_largo_fino": float(np.median(ln)), "dureza_de_borde": float(gm[ring].mean()),
+        "pincelada_ancho": float(np.median(w)), "pincelada_largo": float(np.median(ln)), "dureza_de_borde": float(gm[ring].mean()),
         "luz_clave_relleno": float(np.percentile(Lc, 95) / max(1e-3, np.percentile(Lc, 25))), "textura": float((hp[mask] ** 2).mean()), "croma": float(ch.mean()),
         "contraste": float(np.percentile(Lc, 95) - np.percentile(Lc, 5)), "grading_b": float(lab[..., 2][mask].mean()),
+        "pincelada_ancho_detalle": float(np.median([s["w"] / 10.0 for s in fino])) if fino else 0.0, "pinceladas_gruesas": float(len(br)), "pinceladas_finas": float(len(fino)),
     }
 
 
 # piso de escala de cada descriptor: una diferencia de 0,03 en algo que vale 0 no es una diferencia de estilo
 ESCALA = {"colores": 5.0, "largo_de_rampa": 1.0, "salto_de_luz": 2.0, "desvio_de_tono": 2.0, "contorno_oscuro": 0.2, "contorno_luz": 5.0, "brillos_de_1px": 0.3, "densidad_de_detalle": 10.0,
-          "croma": 0.5, "contraste": 8.0, "armonia": 5.0, "pincelada_ancho_fino": 0.5, "pincelada_largo_fino": 2.0, "dureza_de_borde": 10.0, "luz_clave_relleno": 0.3, "textura": 5.0, "grading_b": 0.5}
+          "croma": 0.5, "contraste": 8.0, "armonia": 5.0, "pincelada_ancho": 0.5, "pincelada_largo": 2.0, "dureza_de_borde": 10.0, "luz_clave_relleno": 0.3, "textura": 5.0, "grading_b": 0.5}
 
 
 def _rel(k, x, y):
@@ -99,7 +103,8 @@ def _rel(k, x, y):
 
 def distancia(a: dict, b: dict, keys=None) -> float:
     """Diferencia relativa media entre dos juegos de descriptores (0 = iguales)."""
-    keys = [k for k in (keys or a) if k in a and k in b]
+    info = ("pincelada_ancho_detalle", "pinceladas_gruesas", "pinceladas_finas")                 # se informan, no definen el estilo
+    keys = [k for k in (keys or a) if k in a and k in b and (keys is not None or k not in info)]
     return float(np.mean([_rel(k, a[k], b[k]) for k in keys])) if keys else 0.0
 
 
