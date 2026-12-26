@@ -157,3 +157,46 @@ def reservados(seen) -> dict:
 def distancia_reservados(a: dict, b: dict) -> float:
     """Diferencia relativa media de dos juegos de `reservados` (0 = mismo dibujo), con la escala fija de cada uno."""
     return float(np.mean([abs(a[k] - b[k]) / (max(abs(a[k]), abs(b[k])) + RES_ESCALA[k]) for k in RES_ESCALA]))
+
+
+# ------------------------------------------------------------------------------------------------------------------ descriptores RETENIDOS (lo que la transferencia de estadísticos no optimiza)
+RET_ESCALA = {"pendiente_espectral": 0.5, "grad_p50": 0.01, "grad_p90": 0.02, "grad_p99": 0.04, "coherencia": 0.05, "contraste_2": 0.01, "contraste_4": 0.01, "contraste_8": 0.01, "contraste_16": 0.01}
+
+
+def retenidos(img: np.ndarray, mask: np.ndarray) -> dict:
+    """Descriptores de lo PINTADO que una igualación de cuantiles/media/desvío/grano no fuerza: (a) pendiente del espectro radial de potencia de la luminancia (lo pintado cae ≈ 1/f; el grano blanco queda plano),
+    (b) magnitud del gradiente (percentiles 50/90/99: dureza de borde), (c) coherencia del tensor de estructura por celdas de 8 px (los trazos dan orientaciones coherentes; el grano no), (d) contraste local
+    (desvío de la luminancia en bloques de 2/4/8/16 px). Todo dentro de la máscara y sobre la luminancia en [0, 1]."""
+    g = (img.astype(np.float64) @ np.array([0.299, 0.587, 0.114])) / 255.0
+    ys, xs = np.nonzero(mask)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    gc, mc = g[y0:y1, x0:x1], mask[y0:y1, x0:x1]
+    f = np.where(mc, gc - gc[mc].mean(), 0.0)
+    P = np.abs(np.fft.fftshift(np.fft.fft2(f * np.hanning(f.shape[0])[:, None] * np.hanning(f.shape[1])[None, :]))) ** 2
+    fy, fx = np.indices(P.shape)
+    r = np.hypot((fy - P.shape[0] / 2) / P.shape[0], (fx - P.shape[1] / 2) / P.shape[1])
+    bins = np.logspace(np.log10(0.03), np.log10(0.35), 14)
+    pw, fr = [], []
+    for a, b in zip(bins[:-1], bins[1:]):
+        s = (r >= a) & (r < b)
+        if s.any():
+            pw.append(P[s].mean())
+            fr.append(np.sqrt(a * b))
+    pend = float(np.polyfit(np.log(fr), np.log(np.maximum(pw, 1e-30)), 1)[0])
+    gx, gy = ndi.sobel(g, 1) / 8.0, ndi.sobel(g, 0) / 8.0
+    mag = np.hypot(gx, gy)[mask]
+    out = {"pendiente_espectral": pend, "grad_p50": float(np.percentile(mag, 50)), "grad_p90": float(np.percentile(mag, 90)), "grad_p99": float(np.percentile(mag, 99))}
+    jxx, jyy, jxy = (ndi.uniform_filter(a, 8) for a in (gx * gx, gy * gy, gx * gy))
+    lam = np.sqrt(((jxx - jyy) / 2) ** 2 + jxy ** 2)
+    coh = lam / np.maximum((jxx + jyy) / 2, 1e-9)
+    fuerte = mask & ((jxx + jyy) > np.percentile((jxx + jyy)[mask], 50))
+    out["coherencia"] = float(coh[fuerte].mean())
+    for e in (2, 4, 8, 16):
+        m1 = ndi.uniform_filter(g, e)
+        v = ndi.uniform_filter(g * g, e) - m1 * m1
+        out[f"contraste_{e}"] = float(np.sqrt(np.maximum(v[mask], 0)).mean())
+    return out
+
+
+def distancia_retenidos(a: dict, b: dict) -> float:
+    return float(np.mean([abs(a[k] - b[k]) / (max(abs(a[k]), abs(b[k])) + RET_ESCALA[k]) for k in RET_ESCALA]))

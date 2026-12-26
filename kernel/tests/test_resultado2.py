@@ -228,3 +228,26 @@ def test_sello_del_soldado_en_su_lugar_sin_la_imagen_y_con_control_negativo(tmp_
     assert r["ok"], r
     lee = "\n\ndef _tramposo(p):\n    return open(p, 'rb').read()\n"
     assert vestir.sellar(s, S_IMG, tmp_path / "ast", fuente_extra=lee, otro_cuerpo=True)["hallazgos_ast"]
+
+
+def test_estilo_pintado_descriptores_retenidos_con_control_de_grano_blanco():
+    """Los descriptores RETENIDOS (espectro, gradiente, coherencia, contraste local) que la transferencia no optimiza: la distancia a la realista baja con el estilo (medido 0,54 → 0,20 en el soldado) pero la
+    COHERENCIA de orientación empeora (0,66 → 0,37; la realista 0,78): el grano no es pincelada. Control: grano blanco con los mismos valores de luz queda lejos (≈ 0,52)."""
+    from kernel_ai.style import transferir as T
+    real = REF / "img2_realista_revolver.jpg"
+    if not real.exists() or not S_IMG.exists():
+        pytest.skip("faltan imágenes")
+    y = np.asarray(Image.open(real).convert("RGB"))
+    ym = seer.see(y).char_mask
+    x = seer.see(np.asarray(Image.open(S_IMG).convert("RGB")))
+    img, m, _ = T.pintar_en_estilo_de(x, y, ym)
+    rY, rN = D.retenidos(y, ym), D.retenidos(img, m)
+    g = img.astype(np.float32).mean(-1)
+    vals = np.sort(g[m])
+    orden = np.argsort(np.argsort(np.random.default_rng(3).standard_normal(int(m.sum()))))
+    L = np.zeros(m.shape, np.float32)
+    L[m] = vals[orden]
+    blanco = np.where(m[..., None], np.clip(img * np.where(m, L / np.maximum(g, 1), 1)[..., None], 0, 255), img).astype(np.uint8)
+    rB = D.retenidos(blanco, m)
+    assert D.distancia_retenidos(rB, rY) > 1.5 * D.distancia_retenidos(rN, rY)
+    assert abs(rN["coherencia"] - rY["coherencia"]) > 0.2                 # lo que NO se logró: orientación coherente de pincelada
