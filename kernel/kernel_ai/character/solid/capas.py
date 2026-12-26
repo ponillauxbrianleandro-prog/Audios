@@ -132,6 +132,7 @@ EXPONENTE = {"torso": 2.6, "head": 2.15}                                      # 
 
 # profundidad total MÍNIMA de cada segmento como fracción de la estatura (valores de memoria, sin verificar): un personaje de torso angosto (estilizado) no es de papel visto de costado.
 PISO = {"torso": 0.125}
+TECHO = {"head": 0.12, "thigh": 0.095, "shin": 0.075, "upperarm": 0.06, "forearm": 0.055}          # profundidad total MÁXIMA (fracción de la estatura): un muslo de caricatura no es más grueso que uno real
 
 
 def _depth_antro(mask: np.ndarray, hueso: str, alto: float = 0.0) -> np.ndarray:
@@ -157,6 +158,9 @@ def _depth_antro(mask: np.ndarray, hueso: str, alto: float = 0.0) -> np.ndarray:
     pico = float(np.max(r)) * rmax
     if alto > 0 and pico > 0 and pico < piso:
         z = z * (piso / pico)
+    techo = TECHO.get(base, 0.0) * alto / 2.0
+    if alto > 0 and techo > 0 and float(z.max()) > techo:
+        z = z * (techo / float(z.max()))
     return ndi.gaussian_filter(z, 1.0) * (d > 0)
 
 
