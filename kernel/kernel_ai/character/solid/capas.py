@@ -128,6 +128,7 @@ def _depth(mask, factor=0.95):
 RAZON = {"head": 1.30, "upperarm": 1.0, "forearm": 0.90, "thigh": 0.95, "shin": 1.0}
 RAZON_TORSO = ((0.0, 0.67), (0.35, 0.67), (0.60, 0.72), (0.85, 0.92), (1.0, 0.95))        # pecho → cintura → cadera (profundidad / ancho)
 OFF_PIERNA, OFF_CABEZA = 0.18, 0.33          # desplazamiento en z (× profundidad del torso) de las piernas (atrás) y la cabeza (adelante)
+TECHO_PIEZA = {"head": 0.74}                    # profundidad total ÷ altura de la pieza, medida en 6 cuerpos reales (head 0,70–0,76)
 EXPONENTE = {"torso": 2.6, "head": 2.15}                                      # el resto 2.2
 
 
@@ -160,6 +161,9 @@ def _depth_antro(mask: np.ndarray, hueso: str, alto: float = 0.0) -> np.ndarray:
     if alto > 0 and pico > 0 and pico < piso:
         z = z * (piso / pico)
     techo = TECHO.get(base, 0.0) * alto / 2.0
+    if base in TECHO_PIEZA and mask.any():                                         # una cabeza grande de verdad (personaje chibi) no es una lente: el techo crece con la altura de la propia pieza
+        hp = float(np.ptp(np.nonzero(mask.any(1))[0]) + 1)
+        techo = max(techo, TECHO_PIEZA[base] * hp / 2.0)
     if alto > 0 and techo > 0 and float(z.max()) > techo:
         z = z * (techo / float(z.max()))
     return ndi.gaussian_filter(z, 1.0) * (d > 0)
@@ -300,10 +304,12 @@ def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara
         if perfil == "antropometrico" and hueso.startswith("shin"):                   # el pie mide ≈ 0,15 de la estatura de largo y de frente no se ve: se extiende hacia adelante desde el tobillo
             ay = float(J["ankle_" + hueso[-1]][1])
             filas = np.arange(m.shape[0], dtype=np.float32)[:, None]
-            w = np.clip((filas - ay) / max(3.0, 0.02 * alto), 0.0, 1.0)             # 0 sobre el tobillo → 1 en el pie
+            ymax = float(np.nonzero(m.any(1))[0].max())
+            h = (ymax - filas) / alto                                                 # altura sobre la suela (fracción de la estatura)
+            w = np.clip((filas - ay) / max(3.0, 0.02 * alto), 0.0, 1.0) * np.interp(h, [0.0, 0.02, 0.035, 0.05], [1.0, 0.85, 0.5, 0.25]).astype(np.float32)   # el pie mide su largo en la suela y se afina hacia el empeine
             semi = 0.068 * alto
             dm = np.where(m, np.maximum(dm, semi * w), 0.0).astype(np.float32)
-            zb = off + semi * w * 0.55 * np.ones(m.shape, np.float32)                              # el centro del pie va adelante: la punta sale, el talón queda en el cuerpo
+            zb = off + semi * w * 0.55 * np.ones(m.shape, np.float32)                  # el centro del pie va adelante: la punta sale, el talón queda en el cuerpo
         if perfil == "antropometrico" and hueso == "torso":                         # pecho hacia adelante, glúteos hacia atrás (la columna es más recta que el contorno)
             ys_t = np.nonzero(m.any(1))[0]
             tt = np.clip((np.arange(m.shape[0], dtype=np.float32) - ys_t.min()) / max(1.0, float(ys_t.max() - ys_t.min())), 0, 1)

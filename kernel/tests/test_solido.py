@@ -241,8 +241,9 @@ def test_perfil_antropometrico_respeta_el_techo_de_estatura_y_el_inflado_no():
         return {p.name: float(np.ptp(p.verts[:, 2])) / H for p in m.parts if p.name in ex["huesos"]}
 
     ant, inf = frac("antropometrico"), frac("inflado")
-    for hueso, techo in (("head", 0.14), ("thigh_L", 0.095), ("upperarm_L", 0.06)):
+    for hueso, techo in (("thigh_L", 0.095), ("upperarm_L", 0.06)):
         assert ant[hueso] <= techo * 1.05, (hueso, ant[hueso])
+    assert ant["head"] <= max(0.14, 0.74 * 0.40) * 1.05                      # la cabeza: techo de la estatura, o 0,74 de su propia altura si es grande (aquí ≤ 0,40 de la estatura)
     assert inf["thigh_L"] > 0.095 * 1.05 and inf["upperarm_L"] > 0.06 * 1.05
     assert ant["shin_L"] > 0.15 and inf["shin_L"] < 0.13                   # el pie sale hacia adelante (≈ 0,15 de la estatura de largo) y el inflado lo deja de papel
     with pytest.raises(ValueError):
@@ -275,3 +276,16 @@ def test_perfil_antropometrico_sube_el_iou_de_vista_no_usada_contra_la_malla_rea
     for a in (30, 45, 60, 90):
         assert r["antropometrico"][a] > r["inflado"][a] + 0.01, (a, r)
     assert r["antropometrico"][45] > 0.75 and r["antropometrico"][60] > 0.75
+
+
+def test_perfil_antropometrico_cabeza_grande_no_se_vuelve_una_lente():
+    """Control del padre (`verdad.cabezona`: la MISMA malla real con la cabeza ×2,4, un cuerpo de dibujo del que sí se conoce el costado): con un techo de la cabeza fijo en la estatura (0,14) la cabeza se
+    aplanaba (IoU a 90° 0,699 y grosor modelo/real 0,60); con el techo que crece con la altura de la propia pieza (profundidad ≤ 0,74 de su altura) el IoU a 90° y a 60° se queda en ≈ 0,80 y el grosor de la
+    cabeza en ≈ 0,96 del real. El perfil inflado no pasa de ≈ 0,70 / 0,70."""
+    from kernel_ai.character.solid import verdad as VD
+    r = {}
+    for pf in ("inflado", "antropometrico"):
+        g = VD.evaluar(lambda s, pf=pf: capas.construir(s, perfil=pf), cuerpo="hombre_robusto", deformar=lambda m: VD.cabezona(m, 2.4))
+        r[pf] = (g["vistas"][90]["iou_traslacion_0"], g["grosor_de_costado"]["cabeza"]["modelo_sobre_real"])
+    assert r["antropometrico"][0] > r["inflado"][0] + 0.05, r
+    assert r["antropometrico"][1] > 0.85 and r["inflado"][1] < 0.85, r
