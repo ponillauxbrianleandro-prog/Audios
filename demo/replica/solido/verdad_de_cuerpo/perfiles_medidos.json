@@ -1,9 +1,35 @@
 {
- "commit_medido": "3d42286",
- "que_es": "Medida con `verdad.medir_un_perfil` de cuatro constructores de 3D contra seis cuerpos humanos (MakeHuman, CC0) y sobre los dos dibujos pixel de las referencias. No se conoce el costado real de los dibujos: ahí solo se mide plausibilidad.",
+ "commit_medido": "9e75d1d",
+ "solido_con_cambios_sin_confirmar": false,
+ "que_es": "Medida con `verdad.medir_un_perfil` de los constructores de 3D de cuerpo contra mallas humanas reales (MakeHuman, CC0): IoU de la silueta de costado a ángulos que el 3D no usó, grosor de costado por estación y por altura, control de cabeza grande y guarda de plausibilidad sobre los dibujos de las referencias. NO dice si un dibujo se parece a su costado real (no se conoce). Se regenera con `python tools/perfiles_3d.py SALIDA` (ver el encabezado del script).",
+ "fuente_de_la_malla": {
+  "repositorio": "https://github.com/makehumancommunity/makehuman",
+  "commit": "a8bc2d5",
+  "licencia_de_los_datos": "CC0 1.0 (LICENSE.md §C, LICENSE.ASSETS.md)",
+  "archivos": [
+   "makehuman/data/3dobjs/base.obj",
+   "makehuman/data/targets/macrodetails/{african,asian,caucasian}-{female,male}-young.target",
+   "makehuman/data/rigs/default_weights.mhw"
+  ],
+  "construccion": "base + Σ_razas (1/3) · peso_género · target(raza, género, young) [+ peso_género · target universal de peso mínimo/máximo, músculo medio]; unidades: 1 = 1 dm; vértices en float16"
+ },
+ "cuerpos": [
+  "hombre",
+  "mujer",
+  "hombre_flaco",
+  "hombre_robusto",
+  "mujer_flaca",
+  "mujer_robusta"
+ ],
+ "no_vistos": [
+  "hombre_flaco",
+  "hombre_robusto",
+  "mujer_flaca",
+  "mujer_robusta"
+ ],
  "constructores": {
-  "inflado (el de a597ab7)": {
-   "etiqueta": "inflado (el de a597ab7)",
+  "inflado": {
+   "etiqueta": "inflado",
    "cuerpos": [
     "hombre",
     "mujer",
@@ -375,6 +401,14 @@
       "thigh_R": 0.451,
       "shin_R": 0.4
      },
+     "profundidad_sobre_estatura": {
+      "head": 0.152,
+      "torso": 0.096,
+      "thigh_L": 0.14,
+      "shin_L": 0.11,
+      "thigh_R": 0.116,
+      "shin_R": 0.107
+     },
      "aspecto": {
       "head": 0.94,
       "torso": 0.45,
@@ -402,6 +436,14 @@
       "thigh_R": 0.614,
       "shin_R": 0.464
      },
+     "profundidad_sobre_estatura": {
+      "head": 0.299,
+      "torso": 0.203,
+      "thigh_L": 0.135,
+      "shin_L": 0.138,
+      "thigh_R": 0.129,
+      "shin_R": 0.114
+     },
      "aspecto": {
       "head": 0.91,
       "torso": 0.79,
@@ -413,8 +455,8 @@
     }
    }
   },
-  "antropometrico (del hijo, 3d42286)": {
-   "etiqueta": "antropometrico (del hijo, 3d42286)",
+  "antropometrico": {
+   "etiqueta": "antropometrico",
    "cuerpos": [
     "hombre",
     "mujer",
@@ -431,59 +473,59 @@
    ],
    "iou_por_cuerpo": {
     "hombre": {
-     "90": 0.7673,
-     "60": 0.7796,
-     "45": 0.7776,
-     "30": 0.8185
+     "90": 0.7693,
+     "60": 0.7859,
+     "45": 0.7854,
+     "30": 0.8246
     },
     "mujer": {
-     "90": 0.7061,
-     "60": 0.7513,
-     "45": 0.7595,
-     "30": 0.8094
+     "90": 0.7202,
+     "60": 0.765,
+     "45": 0.7727,
+     "30": 0.8194
     },
     "hombre_flaco": {
-     "90": 0.7666,
-     "60": 0.7773,
-     "45": 0.7735,
-     "30": 0.8168
+     "90": 0.7675,
+     "60": 0.7848,
+     "45": 0.7811,
+     "30": 0.8232
     },
     "hombre_robusto": {
-     "90": 0.7734,
-     "60": 0.7863,
-     "45": 0.785,
-     "30": 0.8197
+     "90": 0.7741,
+     "60": 0.7923,
+     "45": 0.792,
+     "30": 0.8253
     },
     "mujer_flaca": {
-     "90": 0.707,
-     "60": 0.7404,
-     "45": 0.7451,
-     "30": 0.7975
+     "90": 0.7212,
+     "60": 0.754,
+     "45": 0.7587,
+     "30": 0.8081
     },
     "mujer_robusta": {
-     "90": 0.7064,
-     "60": 0.7562,
-     "45": 0.771,
-     "30": 0.8194
+     "90": 0.7204,
+     "60": 0.7698,
+     "45": 0.7837,
+     "30": 0.829
     }
    },
    "iou_media_en_no_vistos": {
-    "90": 0.7383,
-    "60": 0.7651,
-    "45": 0.7686,
-    "30": 0.8133
+    "90": 0.7458,
+    "60": 0.7752,
+    "45": 0.7789,
+    "30": 0.8214
    },
    "iou_media_en_no_vistos_sin_brazos": {
-    "90": 0.7262,
-    "60": 0.8137,
-    "45": 0.8273,
-    "30": 0.8679
+    "90": 0.7338,
+    "60": 0.8264,
+    "45": 0.8408,
+    "30": 0.8785
    },
    "grosor_por_estacion_modelo_sobre_real": {
     "pie": {
-     "media": 1.166,
-     "min": 1.051,
-     "max": 1.276
+     "media": 0.99,
+     "min": 0.898,
+     "max": 1.092
     },
     "pantorrilla": {
      "media": 0.968,
@@ -710,25 +752,21 @@
     {
      "altura": 0.062,
      "real": 0.0495,
-     "modelo_sobre_real": 0.978
+     "modelo_sobre_real": 0.767
     },
     {
      "altura": 0.038,
      "real": 0.0725,
-     "modelo_sobre_real": 1.813
+     "modelo_sobre_real": 0.915
     },
     {
      "altura": 0.013,
      "real": 0.1263,
-     "modelo_sobre_real": 1.082
+     "modelo_sobre_real": 0.992
     }
    ],
-   "error_medio_por_altura": 0.111,
+   "error_medio_por_altura": 0.096,
    "peores_tramos": [
-    {
-     "altura": 0.038,
-     "modelo_sobre_real": 1.813
-    },
     {
      "altura": 0.288,
      "modelo_sobre_real": 0.652
@@ -742,6 +780,10 @@
      "modelo_sobre_real": 0.763
     },
     {
+     "altura": 0.062,
+     "modelo_sobre_real": 0.767
+    },
+    {
      "altura": 0.438,
      "modelo_sobre_real": 0.83
     },
@@ -752,19 +794,19 @@
    ],
    "cabeza_grande_en_hombre_robusto": {
     "1.0": {
-     "iou_90": 0.7734,
-     "iou_60": 0.7863,
+     "iou_90": 0.7741,
+     "iou_60": 0.7923,
      "cabeza_modelo_sobre_real": 0.982
     },
     "1.8": {
-     "iou_90": 0.7554,
-     "iou_60": 0.7795,
-     "cabeza_modelo_sobre_real": 0.732
+     "iou_90": 0.7919,
+     "iou_60": 0.8033,
+     "cabeza_modelo_sobre_real": 0.944
     },
     "2.4": {
-     "iou_90": 0.6988,
-     "iou_60": 0.7466,
-     "cabeza_modelo_sobre_real": 0.602
+     "iou_90": 0.7985,
+     "iou_60": 0.8034,
+     "cabeza_modelo_sobre_real": 0.965
     }
    },
    "dibujos": {
@@ -779,12 +821,20 @@
       "shin_R": false
      },
      "profundidad_sobre_altura": {
-      "head": 0.443,
+      "head": 0.661,
       "torso": 0.289,
       "thigh_L": 0.384,
       "shin_L": 0.517,
       "thigh_R": 0.368,
       "shin_R": 0.507
+     },
+     "profundidad_sobre_estatura": {
+      "head": 0.209,
+      "torso": 0.103,
+      "thigh_L": 0.095,
+      "shin_L": 0.136,
+      "thigh_R": 0.095,
+      "shin_R": 0.136
      },
      "aspecto": {
       "head": 0.94,
@@ -806,12 +856,20 @@
       "shin_R": false
      },
      "profundidad_sobre_altura": {
-      "head": 0.419,
+      "head": 0.699,
       "torso": 0.531,
       "thigh_L": 0.445,
       "shin_L": 0.433,
       "thigh_R": 0.441,
       "shin_R": 0.385
+     },
+     "profundidad_sobre_estatura": {
+      "head": 0.233,
+      "torso": 0.205,
+      "thigh_L": 0.093,
+      "shin_L": 0.106,
+      "thigh_R": 0.093,
+      "shin_R": 0.094
      },
      "aspecto": {
       "head": 0.91,
@@ -824,8 +882,8 @@
     }
    }
   },
-  "relativo del padre, sin franja ni cotas": {
-   "etiqueta": "relativo del padre, sin franja ni cotas",
+  "relativo_sin_franja_ni_cotas": {
+   "etiqueta": "relativo_sin_franja_ni_cotas",
    "cuerpos": [
     "hombre",
     "mujer",
@@ -1205,6 +1263,14 @@
       "thigh_R": 0.564,
       "shin_R": 2.486
      },
+     "profundidad_sobre_estatura": {
+      "head": 0.539,
+      "torso": 0.184,
+      "thigh_L": 0.164,
+      "shin_L": 0.854,
+      "thigh_R": 0.146,
+      "shin_R": 0.667
+     },
      "aspecto": {
       "head": 0.94,
       "torso": 0.45,
@@ -1242,6 +1308,14 @@
       "thigh_R": 1.23,
       "shin_R": 1.755
      },
+     "profundidad_sobre_estatura": {
+      "head": 0.497,
+      "torso": 0.387,
+      "thigh_L": 0.316,
+      "shin_L": 0.586,
+      "thigh_R": 0.259,
+      "shin_R": 0.431
+     },
      "aspecto": {
       "head": 0.91,
       "torso": 0.79,
@@ -1253,8 +1327,8 @@
     }
    }
   },
-  "relativo del padre, con franja humana y cotas": {
-   "etiqueta": "relativo del padre, con franja humana y cotas",
+  "relativo_con_franja_y_cotas": {
+   "etiqueta": "relativo_con_franja_y_cotas",
    "cuerpos": [
     "hombre",
     "mujer",
@@ -1626,6 +1700,14 @@
       "thigh_R": 0.451,
       "shin_R": 0.4
      },
+     "profundidad_sobre_estatura": {
+      "head": 0.152,
+      "torso": 0.184,
+      "thigh_L": 0.14,
+      "shin_L": 0.11,
+      "thigh_R": 0.116,
+      "shin_R": 0.107
+     },
      "aspecto": {
       "head": 0.94,
       "torso": 0.45,
@@ -1652,6 +1734,14 @@
       "shin_L": 0.563,
       "thigh_R": 0.614,
       "shin_R": 0.464
+     },
+     "profundidad_sobre_estatura": {
+      "head": 0.299,
+      "torso": 0.203,
+      "thigh_L": 0.135,
+      "shin_L": 0.138,
+      "thigh_R": 0.129,
+      "shin_R": 0.114
      },
      "aspecto": {
       "head": 0.91,

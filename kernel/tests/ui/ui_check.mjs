@@ -865,9 +865,20 @@ await step("mis personajes: la tarjeta «Réplica de una imagen» ofrece hacerla
   await page.locator("#replica-card #more-views").click();
   await page.waitForFunction(() => location.hash === "#/research" && document.querySelector("#im-q") && document.querySelector("#im-q").value.includes("character design sheet"), null, { timeout: 10000 });
   ok(true, "«Buscar más vistas» lleva a Investigación con la búsqueda armada (sin buscar sola)");
-  await page.goto(page.url().split("#")[0] + "#/train");
-  await page.locator("#styles-measured").waitFor({ state: "attached", timeout: 10000 });
-  ok((await page.locator("#styles-measured").innerText()).length > 10, "la galería de estilos medidos dice algo");
+  // la galería se llena DESPUÉS de pedir /api/styles/measured: el contenedor existe vacío desde el primer cuadro. Leer el texto apenas existe era una carrera real (con la máquina cargada
+  // perdió a los 139 ms y los 7 pasos que siguen fallaron en cascada). Ahora la respuesta se demora A PROPÓSITO (como en el paso de la ficha) y se espera a que llegue: la prueba falla siempre
+  // si alguien vuelve a leer antes de tiempo, y pasa siempre si espera.
+  const medidos = /\/api\/styles\/measured/;
+  await page.route(medidos, async (route) => { await new Promise((r) => setTimeout(r, 700)); try { await route.continue(); } catch { /* la página ya siguió de largo (un paso que falló): no hay nada que continuar */ } });
+  try {
+    await page.goto(page.url().split("#")[0] + "#/train");
+    await page.locator("#styles-measured").waitFor({ state: "attached", timeout: 10000 });
+    ok((await page.locator("#styles-measured").innerText()).length <= 10, "con la respuesta demorada la galería todavía está vacía (si no, la demora no se aplicó y esta prueba no prueba nada)");
+    await page.waitForFunction(() => !!document.querySelector("#styles-measured .measured-style, #styles-measured p.empty"), null, { timeout: 15000 });
+    ok((await page.locator("#styles-measured").innerText()).length > 10, "la galería de estilos medidos dice algo");
+  } finally {
+    await page.unroute(medidos);
+  }
   await page.goto(urlPersonaje);
   await page.locator("#replica-card").waitFor({ state: "visible", timeout: 15000 });
 });
