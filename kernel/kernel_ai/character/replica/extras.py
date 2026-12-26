@@ -29,12 +29,13 @@ def poses(model_path, salida, *, cuadros: int = 8, amplitud: float = 18.0, progr
     elegidos = [0, cuadros // 4, (3 * cuadros) // 4] if pintada else list(range(cuadros))
     base = paint.repaint(m)
     imgs, medidas = [base], None
+    fondo = pose.fondo_pintada(m) if pintada else None          # lo tapado se completa una vez por modelo (≈ 15 s)
     for n, i in enumerate(elegidos):
         if progreso:
             progreso(n / len(elegidos), f"pose {n + 1}/{len(elegidos)}")
         if i == 0:
             continue
-        p = pose.posar(m, ciclo[i], rig=rig)
+        p = pose.posar(m, ciclo[i], rig=rig, fondo=fondo)
         im = paint.repaint(p)
         imgs.append(im)
         if medidas is None or i == cuadros // 4:
@@ -45,7 +46,8 @@ def poses(model_path, salida, *, cuadros: int = 8, amplitud: float = 18.0, progr
     k = 1 if max(H, W) > 300 else 3
     fila = [np.kron(x, np.ones((k, k, 1), np.uint8)) if k > 1 else x for x in imgs]
     Image.fromarray(np.concatenate(fila, 1)).save(salida / "replica_poses.png")
-    doc = {"tipo": "painted" if pintada else "pixel", "cuadros": len(imgs), "partes": list(rig), "pose_cero_identica": cero, "medidas": medidas, "angulos_del_ciclo": ciclo}
+    doc = {"tipo": "painted" if pintada else "pixel", "cuadros": len(imgs), "partes": list(rig), "pose_cero_identica": cero, "medidas": medidas, "angulos_del_ciclo": ciclo,
+           "completa_lo_tapado": bool(pintada), "nota": ("Pintada: lo tapado se completa continuando el color/textura de la capa de abajo (inventado, no observado); con brazos que cruzan el cuerpo quedan salpicaduras y fantasmas: a 18° ≈ 565 px fuera de las partes que se mueven (img2_realista)." if pintada else "")}
     (salida / "replica_poses.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
     return doc
 
@@ -90,7 +92,7 @@ def solido(ref, salida, trabajo=None, *, blender: bool = False, progreso=None) -
     origen = capas.origen_de_texturas(m, ex)
     prendas = sorted({v["prenda"] for v in ex["piezas"].values() if v.get("tipo") == "ropa"})
     doc = {"hecho": True, "iou_frente_vs_2d": iou, "piezas": {k: {kk: vv for kk, vv in v.items() if kk != "cubre"} for k, v in ex["piezas"].items()}, "inferidas_bajo_ropa": ex["inferidas_bajo_ropa"], "choques": res,
-           "texturas_incompletas": malas, "origen_de_texturas": {k: v for k, v in origen.items() if k != "piezas"}, "piezas_de_textura": origen["piezas"],
+           "texturas_incompletas": malas, "barrido_de_poses": {k: v for k, v in capas.barrido_de_poses(m, ex, 30).items() if k != "malas"}, "origen_de_texturas": {k: v for k, v in origen.items() if k != "piezas"}, "piezas_de_textura": origen["piezas"],
            "prendas": prendas, "nota_prendas": None if prendas else "Esta imagen no deja separar prendas (no hay una silueta propia de ropa que Kernel pueda observar): solo hay cuerpo, no «cuerpo → ropa → pincel»", "glb": info, "blender": None}
     if blender:
         from ...pro3d import blender as B

@@ -133,7 +133,64 @@ def partes_de_trazos(model: dict, layer: str = "personaje") -> list:
     return out
 
 
-def posar(model: dict, angulos: dict, mover: dict | None = None, *, layer: str = "personaje", rig: dict | None = None, rellenar: bool = True) -> dict:
+def fondo_pintada(model: dict, layer: str = "personaje") -> dict:
+    """COMPLETA lo tapado de una réplica pintada: para cada parte, el color con que seguir la capa de abajo bajo ella (el de la celda pintada más cercana FUERA de la parte). Una parte que se mueve deja al
+    descubierto lo que tapaba y ahí no hay pinceladas (solo el color liso de la silueta): estos son los trazos «fondo» que `posar` pone debajo de todo. Cuesta un repintado: se calcula una vez por modelo.
+    -> {parte: (ys, xs, rgb uint8 (n,3))} en píxeles."""
+    from . import paint
+    W, H = model["size"]
+    rgb, _ = paint.paint_layers_painted(model, only_layers=[layer])[layer]
+    own, strokes = paint.visible_owners(model, layer)
+    es_pincel = np.array([s["t"] == "brush" for s in strokes] + [False])
+    pintado = (own >= 0) & es_pincel[own]
+    nombres_t = partes_de_trazos(model, layer)
+    por_id = {id(t): n for t, n in zip(model["strokes"], nombres_t)}
+    lista = sorted({n for n in por_id.values() if n and n != "silueta"})
+    clase = np.array([lista.index(por_id.get(id(st))) if por_id.get(id(st)) in lista else -1 for st in strokes] + [-1], np.int16)
+    out = {"_pintado": pintado, "_visible_de": (np.where(own >= 0, clase[own], -1), lista)}
+    # pinceladas de «partes»/«volumen» que casi no se ven en la imagen (las tapan otras): si viajan con su parte aparecen como manchas lisas donde nunca estuvieron
+    vis = np.bincount(own[own >= 0], minlength=len(strokes))
+    ocultas = set()
+    for i, st in enumerate(strokes):
+        if st["t"] == "brush" and st["st"] in ("partes", "volumen"):
+            area = paint.stroke_length(st["p"]) * st["w"] / 10.0 + 3.14159 * (st["w"] / 20.0) ** 2
+            if vis[i] < 0.6 * area:
+                ocultas.add((st["l"], st["st"], st.get("z", 0), st.get("o", 0)))
+    out["_ocultas"] = ocultas
+    for nom, mk in mascaras(model, layer).items():
+        fuera = pintado & ~mk
+        if not fuera.any() or not (mk & pintado).any():
+            continue
+        _, (iy, ix) = ndi.distance_transform_edt(~fuera, return_indices=True)
+        ys, xs = np.nonzero(mk)
+        # el vecino más cercano solo hace cuñas lisas: se suaviza (la luz baja de la capa de abajo continúa) y se le pone la TEXTURA de la zona (muestras vecinas con corrimiento, sin su parte lisa)
+        vor = rgb[iy, ix]
+        suave = np.stack([ndi.gaussian_filter(vor[..., c], 5.0) for c in range(3)], -1)
+        rng = np.random.default_rng(len(nom) * 7919 + 17)
+        dy, dx = rng.integers(-6, 7, (2, H, W))
+        yy, xx = np.clip(iy + dy, 0, H - 1), np.clip(ix + dx, 0, W - 1)
+        okm = fuera[yy, xx]
+        mues = np.where(okm[..., None], rgb[yy, xx], vor)
+        textura = mues - np.stack([ndi.gaussian_filter(mues[..., c], 3.0) for c in range(3)], -1)
+        col = suave + textura
+        out[nom] = (ys, xs, np.clip(np.rint(col[ys, xs]), 0, 255).astype(np.uint8))
+    return out
+
+
+def planos_pintada(model: dict, layer: str = "personaje") -> dict:
+    """Cuánto de la silueta de una réplica pintada QUEDÓ LISO (se ve la base de «partes» o el color de la silueta, sin pincelada de detalle): lo que una pose deja descubierto sin completar. -> {planos_px, silueta_px, pct}."""
+    from . import paint
+    own, strokes = paint.visible_owners(model, layer)
+    sil = np.zeros(own.shape, bool)
+    for t in model["strokes"]:
+        if t["l"] == layer and t["st"] == "silueta" and t["t"] == "poly":
+            sil |= vector.fill_rings(t["r"], own.shape[1], own.shape[0])
+    plano = np.array([not (st["t"] == "brush" and st["st"] == "detalle") and st.get("p") != "fondo" for st in strokes] + [True])
+    n = int((sil & plano[own]).sum())
+    return {"planos_px": n, "silueta_px": int(sil.sum()), "pct": 100.0 * n / max(1, int(sil.sum()))}
+
+
+def posar(model: dict, angulos: dict, mover: dict | None = None, *, layer: str = "personaje", rig: dict | None = None, rellenar: bool = True, fondo: dict | None = None) -> dict:
     """Modelo nuevo con la pose dada (`angulos` en grados por parte, `mover` en celdas). No toca `model`. Con todos los ángulos en 0 devuelve un modelo IGUAL (mismos trazos, mismos bytes al repintar)."""
     rig = rig or model.get("rig") or auto_rig(model, layer)
     T = transformaciones(rig, angulos, mover)
@@ -144,6 +201,8 @@ def posar(model: dict, angulos: dict, mover: dict | None = None, *, layer: str =
     if all(_es_identidad(M) for M in T.values()):
         return out
     nuevos = []
+    if out.get("mode") == "painted" and fondo is None and any(not np.allclose(M, np.eye(3), atol=1e-4) for M in T.values()):
+        fondo = fondo_pintada(model, layer)
     for s, nom in zip(out["strokes"], nombres):
         if s["l"] == layer and s["st"] == "silueta" and s["t"] == "poly" and out.get("mode") == "painted":
             sil_c = s["c"]
@@ -157,6 +216,8 @@ def posar(model: dict, angulos: dict, mover: dict | None = None, *, layer: str =
         M = T[nom]
         if _es_identidad(M):
             nuevos.append(s)
+            continue
+        if out.get("mode") == "painted" and s["t"] == "brush" and fondo is not None and not np.allclose(M, np.eye(3), atol=1e-4) and (s["l"], s["st"], s.get("z", 0), s.get("o", 0)) in fondo.get("_ocultas", ()):
             continue
         if s["t"] == "poly":
             if s["st"] == "silueta":                      # el croquis de silueta se rehace con las partes ya giradas: aquí no vale
@@ -182,18 +243,23 @@ def posar(model: dict, angulos: dict, mover: dict | None = None, *, layer: str =
         sil = np.zeros((gh, gw), bool)
         for t in orig:
             sil |= vector.fill_rings([[[x - gx0, y - gy0] for x, y in r] for r in t["r"]], gw, gh)
+        mov = [n for n in T if not np.allclose(T[n], np.eye(3), atol=1e-4)]      # menos de ≈ 0,1 px de corrimiento no deja nada al descubierto
+        if mov and fondo is None:
+            fondo = fondo_pintada(model, layer)
         regs = mascaras(model, layer)
         dueno = np.full((gh, gw), -1, np.int32)
         nombres_r = [n for n in regs if n in T]
+        if fondo is not None and "_visible_de" in fondo:      # dueño de cada celda = la parte cuya pincelada se VE ahí (no la región más cercana): la silueta de una parte que se mueve lleva solo lo que ella pinta
+            vd, lista = fondo["_visible_de"]
+            for j, n in enumerate(nombres_r):
+                if n in lista:
+                    dueno[(vd == lista.index(n)) & (dueno < 0)] = j
         for j, n in enumerate(nombres_r):
             dueno[regs[n] & (dueno < 0)] = j
         if nombres_r and (dueno >= 0).any():
             _, (iy, ix) = ndi.distance_transform_edt(dueno < 0, return_indices=True)
             dueno = np.where(dueno < 0, dueno[iy, ix], dueno)
-        for j, nom in enumerate(nombres_r):
-            trozo = sil & (dueno == j)
-            if not trozo.any():
-                continue
+        def corridas(trozo):
             anillos = []
             for y in range(trozo.shape[0]):
                 fila = trozo[y]
@@ -202,7 +268,49 @@ def posar(model: dict, angulos: dict, mover: dict | None = None, *, layer: str =
                 d = np.diff(np.concatenate([[0], fila.view(np.int8), [0]]))
                 for x0, x1 in zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]):
                     anillos.append([[float(x0 + gx0), float(y + gy0)], [float(x1 + gx0), float(y + gy0)], [float(x1 + gx0), float(y + gy0 + 1)], [float(x0 + gx0), float(y + gy0 + 1)]])
+            return anillos
+        estatico = sil.copy() if mov else np.zeros_like(sil)      # la silueta ORIGINAL queda como base (lo que la parte dejó libre lo completa el fondo): sin agujeros por donde se vea la escena
+        if mov:
+            nuevos.append({"t": "poly", "l": layer, "st": "silueta", "c": sil_c, "r": corridas(estatico), "z": sil_z, "o": sil_o, "p": "silueta"})
+            estatico = np.zeros_like(sil)
+        for j, nom in enumerate(nombres_r):
+            trozo = sil & (dueno == j)
+            if nom in mov and fondo is not None:               # lo que la parte «posee» pero no tiene pinceladas (el vestido bajo la manga) no viaja con ella: se queda quieto y el fondo lo completa
+                estatico |= trozo & ~fondo["_pintado"]
+                trozo = trozo & fondo["_pintado"]
+            if not trozo.any():
+                continue
+            anillos = corridas(trozo)
             nuevos.append({"t": "poly", "l": layer, "st": "silueta", "c": sil_c, "r": [[[round(float(x), 3), round(float(y), 3)] for x, y in _pasar(T[nom], ring)] for ring in anillos], "z": sil_z, "o": sil_o, "p": "silueta"})
+        # lo tapado se completa ANTES de mover: bajo cada parte que se mueve, trazos «fondo» (no se mueven) con el color de la capa de abajo
+        if mov:
+            fz = min([t.get("z", 0) for t in model["strokes"] if t["l"] == layer] or [0])
+            pal = out["palette"]
+            idx = {h: i for i, h in enumerate(pal)}
+            for nom in mov:
+                if nom not in fondo:
+                    continue
+                ys, xs, cs = fondo[nom]
+                q = (cs.astype(np.int32) >> 2 << 2) + 2                     # 6 bits por canal (la textura necesita matices)
+                for y in np.unique(ys):
+                    f = ys == y
+                    x_f, q_f = xs[f], q[f]
+                    o_ = np.argsort(x_f)
+                    x_f, q_f = x_f[o_], q_f[o_]
+                    i0 = 0
+                    while i0 < len(x_f):
+                        i1 = i0 + 1
+                        while i1 < len(x_f) and x_f[i1] == x_f[i1 - 1] + 1 and (q_f[i1] == q_f[i0]).all():
+                            i1 += 1
+                        h = "#%02x%02x%02x" % tuple(int(v) for v in q_f[i0])
+                        if h not in idx:
+                            idx[h] = len(pal)
+                            pal.append(h)
+                        X0, X1, Y = int(x_f[i0]), int(x_f[i1 - 1]) + 1, int(y)
+                        nuevos.append({"t": "poly", "l": layer, "st": "volumen", "c": idx[h], "r": [[[X0, Y], [X1, Y], [X1, Y + 1], [X0, Y + 1]]], "z": fz, "o": -1, "p": "fondo"})
+                        i0 = i1
+        if estatico.any():
+            nuevos.append({"t": "poly", "l": layer, "st": "silueta", "c": sil_c, "r": corridas(estatico), "z": sil_z, "o": sil_o, "p": "silueta"})
         for p in out.get("parts", []):
             nom = p["name"]
             if p.get("region") and nom in T:

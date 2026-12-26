@@ -172,3 +172,29 @@ def test_informe_atrapa_una_textura_blanca_o_vacia(solido):
         assert "mochila:frente" in capas.texturas_incompletas(capas.informe(m, ex))
     finally:
         pieza.front = original
+
+
+def test_espalda_por_procedencia_no_por_umbral(solido):
+    """La espalda sale de `_back_texture` sin vista trasera: ≈ 87 % derivada del frente, el resto relleno de pelo, 0 % observada; no depende de un umbral de color."""
+    _, m, ex = solido
+    o = capas.origen_de_texturas(m, ex)
+    assert o["pct_espalda_observada_de_una_vista_trasera"] == 0.0
+    assert abs(o["pct_espalda_derivada_del_frente"] + o["pct_espalda_relleno_de_pelo"] - 100.0) < 1e-6
+    assert o["pct_espalda_derivada_del_frente"] > 80
+
+
+def test_pose_del_padre_con_pitch_se_resuelve_con_otra_mezcla(solido):
+    """{pitch: thigh_R 40, shin_R −30, upperarm_L 40, forearm_L 20}: con la mezcla 0,5 el chaleco queda atravesado (73 en chaleco@thigh_R); `poner` prueba 0,75 y la deja en 0. Control negativo: sin probar mezclas queda con choques."""
+    _, m, ex = solido
+    d = {"pitch": {"thigh_R": 40, "shin_R": -30, "upperarm_L": 40, "forearm_L": 20}}
+    T, inf = capas.poner(m, d, ex)
+    assert inf["restante"] == 0 and inf["mezcla"] > 0.5
+    _, solo = capas.poner(m, d, ex, mezclas=(0.5,))
+    assert solo["restante"] > 0
+
+
+def test_barrido_de_poses_dice_cuantas_quedan_limpias(solido):
+    """El «0 choques» no vale solo en las poses que se prueban: 30 poses sembradas (con y sin pitch, hasta ±40°) → tasa de limpias medida (≥ 0,7; medido 23/30), y las malas quedan listadas."""
+    _, m, ex = solido
+    r = capas.barrido_de_poses(m, ex, 30)
+    assert r["n"] == 30 and r["tasa"] >= 0.7 and len(r["malas"]) == r["n"] - r["limpias"]

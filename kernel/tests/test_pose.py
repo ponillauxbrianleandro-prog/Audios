@@ -149,3 +149,15 @@ def test_pintada_pose_cero_forzada_repinta_0_px_distintos():
     rig = pose.auto_rig(m)
     base = paint.repaint(m)
     assert int((paint.repaint(pose.posar(m, {k: 1e-6 for k in rig}, rig=rig)) != base).any(-1).sum()) == 0
+
+
+def test_planos_pintada_cuenta_lo_liso_y_un_modelo_sin_detalle_falla():
+    """`planos_pintada` mide cuánto de la silueta quedó liso (sin pincelada de detalle). Control negativo: el mismo modelo sin sus pinceladas de detalle es casi todo liso."""
+    import gzip
+    if not REALISTA.exists():
+        pytest.skip("falta demo/replica/img2_realista")
+    m = M.expand(json.loads(gzip.open(REALISTA, "rt", encoding="utf-8").read()))
+    assert pose.planos_pintada(m)["pct"] < 1.0
+    sin = dict(m)
+    sin["strokes"] = [s for s in m["strokes"] if s["st"] != "detalle"]
+    assert pose.planos_pintada(sin)["pct"] > 50.0

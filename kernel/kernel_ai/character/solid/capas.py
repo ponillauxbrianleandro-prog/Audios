@@ -456,7 +456,7 @@ def origen_de_texturas(modelo: Model, ex: dict, umbral_copia: float = 0.05) -> d
     """Qué tanto del pincel es OBSERVADO y qué tanto inferido: los texels de FRENTE salen de la imagen (réplica); los de la ESPALDA salen de `_back_texture` (continuidad/simetría) y, si son una copia
     del frente (diferencia media < `umbral_copia` contra el frente, directo o espejado), quedan marcados «copia», no «pincelada». También cuenta el cuerpo tapado por la ropa que se completó."""
     piezas = {}
-    f_tot = b_tot = b_copia = 0
+    f_tot = b_tot = b_copia = b_deriv = b_pelo = 0
     for p in modelo.parts:
         af, ab = p.front[..., 3] > 0.5, p.back[..., 3] > 0.5
         nf, nb = int(af.sum()), int(ab.sum())
@@ -469,10 +469,50 @@ def origen_de_texturas(modelo: Model, ex: dict, umbral_copia: float = 0.05) -> d
                 deltas.append(float(np.abs(fr[..., :3][m] - p.back[..., :3][m]).mean()))
         d = min(deltas) if deltas else 1.0
         copia = d < umbral_copia
-        piezas[p.name] = {"frente": nf, "espalda": nb, "delta_espalda_vs_frente": d, "espalda_es_copia": bool(copia)}
+        proc = "relleno_de_pelo" if p.name == "head" else "derivada_del_frente"      # `construir` llama a `_back_texture` SIN vista trasera: nada de la espalda es observado
+        piezas[p.name] = {"frente": nf, "espalda": nb, "delta_espalda_vs_frente": d, "espalda_es_copia": bool(copia), "procedencia_espalda": proc}
         f_tot += nf
         b_tot += nb
         b_copia += nb if copia else 0
+        b_deriv += nb if proc == "derivada_del_frente" else 0
+        b_pelo += nb if proc == "relleno_de_pelo" else 0
     tot = max(1, f_tot + b_tot)
     return {"piezas": piezas, "texels_frente": f_tot, "texels_espalda": b_tot, "pct_observado_de_la_imagen": 100.0 * f_tot / tot, "pct_espalda": 100.0 * b_tot / tot,
-            "pct_espalda_marcada_copia": 100.0 * b_copia / max(1, b_tot), "pct_cuerpo_inferido_bajo_la_ropa": 100.0 * ex["inferidas_bajo_ropa"] / max(1, ex["cuerpo_celdas"])}
+            "pct_espalda_marcada_copia": 100.0 * b_copia / max(1, b_tot),
+            "pct_espalda_derivada_del_frente": 100.0 * b_deriv / max(1, b_tot), "pct_espalda_relleno_de_pelo": 100.0 * b_pelo / max(1, b_tot), "pct_espalda_observada_de_una_vista_trasera": 0.0,
+            "pct_de_todos_los_texels_inferidos": 100.0 * b_tot / tot, "pct_cuerpo_inferido_bajo_la_ropa": 100.0 * ex["inferidas_bajo_ropa"] / max(1, ex["cuerpo_celdas"])}
+
+
+def poner(modelo: Model, delta: dict, ex: dict, mezclas=(0.5, 0.75, 1.0)) -> tuple:
+    """Pose completa de la ropa: reparte lo suelto entre el torso y el hueso que cubre (`mezcla`; con el muslo muy adelantado 0,5 no alcanza y el dobladillo lo atraviesa), empuja con `resolver`
+    y se queda con la mezcla que deja menos choques. -> (T, {"mezcla", "restante", "sin_resolver", "desplazamientos"})."""
+    mejor = None
+    for mz in mezclas:
+        T = matrices(modelo, pose_relativa(modelo, delta), ex, mezcla=mz)
+        T2, inf = resolver(modelo, T, ex)
+        inf = {**inf, "mezcla": mz}
+        if mejor is None or inf["restante"] < mejor[1]["restante"]:
+            mejor = (T2, inf)
+        if inf["restante"] == 0:
+            break
+    return mejor
+
+
+def barrido_de_poses(modelo: Model, ex: dict, n: int = 30, semilla: int = 7, ang: float = 40.0) -> dict:
+    """`n` poses sembradas (planas y con `pitch`, ángulos de hasta ±`ang`°): cuántas quedan sin choques tras `poner`. -> {"n", "limpias", "tasa", "malas": [pose, restante]}."""
+    rng = np.random.default_rng(semilla)
+    huesos = [h for h in mesh3d.BONES if h not in ("torso", "head", "pelvis")]
+    malas, limpias = [], 0
+    for _ in range(n):
+        d = {"pitch": {}}
+        for h in rng.choice(huesos, size=int(rng.integers(2, 6)), replace=False):
+            if rng.random() < 0.5:
+                d[str(h)] = float(rng.uniform(-ang, ang))
+            else:
+                d["pitch"][str(h)] = float(rng.uniform(-ang, ang))
+        _, inf = poner(modelo, d, ex)
+        if inf["restante"] == 0:
+            limpias += 1
+        else:
+            malas.append([d, inf["restante"]])
+    return {"n": n, "limpias": limpias, "tasa": limpias / n, "malas": malas}
