@@ -161,3 +161,22 @@ def test_planos_pintada_cuenta_lo_liso_y_un_modelo_sin_detalle_falla():
     sin = dict(m)
     sin["strokes"] = [s for s in m["strokes"] if s["st"] != "detalle"]
     assert pose.planos_pintada(sin)["pct"] > 50.0
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not REALISTA.exists(), reason="falta demo/replica/img2_realista")
+def test_pintada_medidas_que_pueden_fallar_con_control_negativo():
+    """Por cuadro: px de la silueta sin pincelada de detalle y fantasmas (px cambiados sin dueño). Pose cero: 0 fantasmas y lo liso de la imagen original; manga 25° SIN completar lo tapado deja más lo liso
+    que completando (medido 3,8 % contra 1,55 %); con 25° los fantasmas (450 px) pasan el umbral de 0,1 % de la imagen: no hay ✓."""
+    import gzip
+    m = M.expand(json.loads(gzip.open(REALISTA, "rt", encoding="utf-8").read()))
+    rig = pose.auto_rig(m)
+    fd = pose.fondo_pintada(m)
+    base = paint.repaint(m)
+    sin = {k: v for k, v in fd.items() if k.startswith("_")}
+    p0 = pose.posar(m, {k: 1e-6 for k in rig}, rig=rig, fondo=fd)
+    assert pose.fantasmas_pintada(m, p0, base, paint.repaint(p0)) == 0
+    con = pose.posar(m, {"manga_derecha": 25}, rig=rig, fondo=fd)
+    nada = pose.posar(m, {"manga_derecha": 25}, rig=rig, fondo=sin)
+    assert pose.planos_pintada(nada)["pct"] > pose.planos_pintada(con)["pct"] + 1.0
+    assert pose.fantasmas_pintada(m, con, base, paint.repaint(con)) > 0.001 * base.shape[0] * base.shape[1]

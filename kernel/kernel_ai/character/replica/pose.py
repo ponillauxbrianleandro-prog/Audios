@@ -190,6 +190,28 @@ def planos_pintada(model: dict, layer: str = "personaje") -> dict:
     return {"planos_px": n, "silueta_px": int(sil.sum()), "pct": 100.0 * n / max(1, int(sil.sum()))}
 
 
+def fantasmas_pintada(model0: dict, model1: dict, base: np.ndarray, im: np.ndarray, layer: str = "personaje") -> int:
+    """Píxeles que CAMBIARON respecto de la pose cero fuera de donde las partes que se mueven estaban o quedaron (con ellas, sus manos y objetos): lo que no tiene dueño es un fantasma."""
+    mo, mp = mascaras(model0, layer), mascaras(model1, layer)
+    mueven = {n for n, a in (model1.get("_pose") or {}).get("angulos", {}).items() if abs(a) > 1e-3}
+    hijos = {n for n in mo if _ancestro_en(model1, n, mueven)}
+    union = np.zeros(base.shape[:2], bool)
+    for n in mueven | hijos:
+        for mk in (mo.get(n), mp.get(n)):
+            if mk is not None and mk.shape == union.shape:
+                union |= mk
+    return int(((im != base).any(-1) & ~union).sum())
+
+
+def _ancestro_en(model: dict, nombre: str, conjunto: set) -> bool:
+    rig = model.get("rig") or {}
+    while nombre:
+        if nombre in conjunto:
+            return True
+        nombre = (rig.get(nombre) or {}).get("parent")
+    return False
+
+
 def posar(model: dict, angulos: dict, mover: dict | None = None, *, layer: str = "personaje", rig: dict | None = None, rellenar: bool = True, fondo: dict | None = None) -> dict:
     """Modelo nuevo con la pose dada (`angulos` en grados por parte, `mover` en celdas). No toca `model`. Con todos los ángulos en 0 devuelve un modelo IGUAL (mismos trazos, mismos bytes al repintar)."""
     rig = rig or model.get("rig") or auto_rig(model, layer)

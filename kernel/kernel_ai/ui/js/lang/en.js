@@ -225,6 +225,8 @@ export default {
   "char.extra_poses": "Poses and animation",
   "char.extra_nuevo": "New character",
   "char.extra_solido": "Layered 3D",
+  "char.extra_pose_planos": "flat (no brush)",
+  "char.extra_pose_fantasmas": "ghosts",
   "char.extra_not_measured": "not measured",
   "char.extra_zero_ok": "zero pose identical ✓",
   "char.extra_zero_bad": "zero pose not identical ✗",
