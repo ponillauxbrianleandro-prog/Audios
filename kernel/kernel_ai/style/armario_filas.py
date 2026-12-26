@@ -516,3 +516,38 @@ def vestir_filas(a, *, atuendo: dict | None = None, semilla: int = 7) -> tuple:
             "ajuste_de_estilo": ajuste, "inferido": {"cara_bajo_el_casco_y_la_careta": int(g["cara"].sum() + g["pelo"].sum() + g["panuelo"].sum()), "mano_y_antebrazo_bajo_el_fusil": int(g["mano_arma"].sum() if "mano_arma" in g else 0)},
             "mascaras_de_prendas": prendas}
     return nuevo, info
+
+
+# ------------------------------------------------------------------------------------------------------------------ para el 3D por capas (solid/capas.py)
+GRUPOS_3D = {"sombrero": ("copa", "cinta_de_sombrero", "ala"), "abrigo": ("tronco", "manga_de_atras", "manga_del_frente", "faldon", "solapa", "camisa", "cinturon", "hebilla", "bandolera"),
+             "pantalon": ("pantalon",), "botas": ("botas", "puno_de_bota"), "guantes": ("guante",),
+             "fusil": ("cañon", "tubo", "guardamano", "recamara", "culata", "mano_del_arma", "martillo_y_palanca"), "bolsillo": ("funda", "culata_de_pistola")}
+
+
+def para_3d(a, b, info: dict) -> tuple:
+    """(Seen, prendas) para `solid.capas.construir(seen, prendas=prendas)`: CUERPO → ROPA con las prendas que pintó el armario.
+    * El CUERPO es el de A: solo las celdas que ya eran de A conservan su etiqueta de cuerpo (cabeza, torso, brazos, piernas); lo que el armario agregó (ala, vuelo del abrigo, puños, carabina, mochila) no es cuerpo.
+    * Cada PRENDA conserva su propia silueta (máscaras del armario agrupadas: sombrero, abrigo, pantalón, botas, guantes, fusil, bolsillo) y se superpone al cuerpo, que queda entero adentro. El pañuelo y la mochila
+      ya son etiquetas de prenda.
+    No cambia `b`: devuelve una copia."""
+    import copy
+    b3 = copy.deepcopy(b)
+    ma = D._layer(a).idx >= 0
+    mb = D._layer(b3).idx >= 0
+    names = list(b3.part_names)
+    parts = np.asarray(b3.parts).copy()
+    parts[(parts == names.index("casco")) & ma] = names.index("head")                      # el sombrero cubre la cabeza de A: abajo está su cabeza
+    prenda_por_etiqueta = [names.index(n) for n in ("casco", "cuello_tela", "mochila") if n in names]
+    parts[(mb & ~ma) & ~np.isin(parts, prenda_por_etiqueta)] = -1                           # lo agregado no es cuerpo
+    parts[(parts == names.index("casco"))] = -1                                             # (el ala que sobresale de la silueta de A)
+    b3.parts = parts.astype(np.int8)
+    masks = info["mascaras_de_prendas"]
+    prendas = {}
+    for prenda, nombres in GRUPOS_3D.items():
+        m = np.zeros(mb.shape, bool)
+        for nm in nombres:
+            if nm in masks:
+                m |= masks[nm]
+        if m.any():
+            prendas[prenda] = m & mb
+    return b3, prendas

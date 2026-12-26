@@ -1,6 +1,72 @@
 {
  "personaje": "img3_pixel_soldado_logo.jpg",
  "armario": "explorador (por filas)",
+ "solido_3d": {
+  "prendas_3d": [
+   "abrigo",
+   "bolsillo",
+   "botas",
+   "cuello_tela",
+   "fusil",
+   "guantes",
+   "mochila",
+   "pantalon",
+   "sombrero"
+  ],
+  "iou_frente_vs_2d": 0.9878511769172361,
+  "cuerpo_celdas": 1007,
+  "celdas_del_cuerpo_de_A": 1138,
+  "inferidas_bajo_ropa": 1,
+  "choques": {
+   "reposo": {
+    "atraviesa": 0,
+    "invade_antes": 0,
+    "restante_tras_empuje": 0,
+    "sin_resolver": []
+   },
+   "paso": {
+    "atraviesa": 0,
+    "invade_antes": 64,
+    "restante_tras_empuje": 64,
+    "sin_resolver": [
+     "pantalon@shin_L",
+     "pantalon@shin_R",
+     "botas@shin_L",
+     "botas@shin_R"
+    ]
+   },
+   "inclinado": {
+    "atraviesa": 0,
+    "invade_antes": 0,
+    "restante_tras_empuje": 0,
+    "sin_resolver": []
+   }
+  },
+  "control_abrigo_hundido_6px": {
+   "atraviesa_en_su_lugar": 0,
+   "atraviesa_hundido": 245,
+   "ok": true
+  },
+  "texturas_incompletas": [],
+  "barrido_de_poses": {
+   "n": 30,
+   "limpias": 21,
+   "tasa": 0.7
+  },
+  "origen_de_texturas": {
+   "texels_frente": 5259,
+   "texels_espalda": 5259,
+   "pct_observado_de_la_imagen": 50.0,
+   "pct_espalda": 50.0,
+   "pct_espalda_marcada_copia": 68.18786841604867,
+   "pct_espalda_derivada_del_frente": 92.98345693097546,
+   "pct_espalda_relleno_de_pelo": 7.01654306902453,
+   "pct_espalda_observada_de_una_vista_trasera": 0.0,
+   "pct_de_todos_los_texels_inferidos": 50.0,
+   "pct_cuerpo_inferido_bajo_la_ropa": 0.09930486593843098
+  },
+  "ok": true
+ },
  "hitos": {
   "corona": 2,
   "suelo": 58,

@@ -22,6 +22,12 @@ ROPA = ("casco", "chaleco", "mochila", "fusil", "bolsillo", "rodilleras", "cuell
 CUELGA = {"rodilleras": "shin_L", "casco": "head", "chaleco": "torso", "mochila": "torso", "fusil": "forearm_L", "bolsillo": "thigh_R", "cuello_tela": "head"}
 SUELTA = {"chaleco": {"thigh_L": "torso", "thigh_R": "torso", "shin_L": "torso", "shin_R": "torso", "forearm_L": "torso", "forearm_R": "torso"},
           "casco": {h: "head" for h in ("torso", "upperarm_L", "upperarm_R", "forearm_L", "forearm_R", "thigh_L", "thigh_R", "shin_L", "shin_R")}}      # el casco es rígido: se queda en la cabeza aunque la mano lo toque
+# prendas de otros armarios (style/armario_filas.py: sombrero, abrigo largo, pantalón, botas, guantes): mismas reglas que las de arriba. El sombrero es rígido como el casco; el abrigo, suelto como el chaleco.
+ROPA = ROPA + ("sombrero", "abrigo", "pantalon", "botas", "guantes")
+CUELGA.update({"sombrero": "head", "abrigo": "torso", "pantalon": "thigh_L", "botas": "shin_L", "guantes": "forearm_L"})
+SUELTA["abrigo"] = SUELTA["chaleco"]
+SUELTA["sombrero"] = SUELTA["casco"]
+RIGIDAS = ("casco", "sombrero")          # se quedan en la cabeza aunque la mano las toque: lo que roza de ellas no es «cubierto» por la prenda
 ESPACIO = 1.6          # px entre la superficie del cuerpo y la cara interior de la prenda
 GROSOR = 1.4           # px de grosor de tela
 
@@ -158,8 +164,10 @@ def _mesh(nombre, mask, rgb, z_delta, z_base, origin_pad=2, step=1, inferido=Non
     return part, {"caja": (x0, y0, x1, y1), "mascara": m, "ajeno": np.concatenate([ajeno, ajeno])}
 
 
-def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara_del_cuerpo=None) -> tuple:
-    """-> (Model, info). `seen`: personaje con partes (cuerpo + ropa de `style/vestir.py`). Cada pieza de ropa de `ROPA` que esté en `seen.part_names` se arma como cáscara sobre el cuerpo."""
+def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara_del_cuerpo=None, prendas: dict | None = None) -> tuple:
+    """-> (Model, info). `seen`: personaje con partes (cuerpo + ropa de `style/vestir.py`). Cada pieza de ropa de `ROPA` que esté en `seen.part_names` se arma como cáscara sobre el cuerpo.
+    `prendas` {nombre de ROPA: máscara de celdas}: prendas con su propia silueta que se SUPERPONEN a las etiquetas del cuerpo (el abrigo que cubre el torso y los brazos sin borrarlos): el cuerpo queda
+    entero adentro y la prenda lo envuelve. Se suman a las que ya vengan como etiqueta."""
     L = next(l for l in seen.layers if l.name == "personaje")
     idx = L.idx
     cub = idx >= 0
@@ -169,6 +177,11 @@ def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara
     cuerpo_n = ("head", "torso", "arm_l", "arm_r", "hand_l", "hand_r", "leg_l", "leg_r", "foot_l", "foot_r")
     masks = {n: (parts == names.index(n)) & cub for n in cuerpo_n}
     ropa = {n: (parts == names.index(n)) & cub for n in ROPA if n in names}
+    for n, m in (prendas or {}).items():
+        if n not in ROPA:
+            raise ValueError(f"prenda desconocida: {n!r} (las de ROPA: {', '.join(ROPA)})")
+        ropa[n] = (ropa[n] | (m & cub)) if n in ropa else (m & cub)
+    ropa = {n: m for n, m in ropa.items() if m.any()}                              # una etiqueta de prenda sin celdas (el sombrero que pasó a ser overlay) no arma nada
     # cuerpo debajo de la ropa: INFERIDO = la prenda achicada 2 celdas (sale del hueso más cercano); el cuerpo ya visible no cambia
     bajo = np.zeros_like(cub)
     for n, m in ropa.items():
@@ -261,7 +274,7 @@ def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara
             piezas.append(part)
             ajenos[nombre] = extra["ajeno"]
             attach[nombre] = SUELTA.get(n, {}).get(h, h)
-            cubre = [h] if sobre.any() and n not in ("mochila", "fusil") and attach[nombre] == h or (sobre.any() and n not in ("mochila", "fusil", "casco")) else []   # el casco es rígido: lo que la mano roza de él no es «cubierto» por el casco
+            cubre = [h] if sobre.any() and n not in ("mochila", "fusil") and attach[nombre] == h or (sobre.any() and n not in ("mochila", "fusil") + RIGIDAS) else []   # el casco es rígido: lo que la mano roza de él no es «cubierto» por el casco
             info_p[nombre] = {"tipo": "ropa", "prenda": n, "celdas": int(tm.sum()), "sobre_el_cuerpo": int((tm & sobre).sum()), "cuelga_de": attach[nombre], "cubre": cubre, "inferidas": 0}
     body_h = mesh3d.body_height({k: v for k, v in J.items()})
     modelo = Model(piezas, J, int(cub.shape[1]), int(cub.shape[0]), body_h, ((J["pelvis"][0] + J["neck"][0]) / 2, 0.0), ["Cuerpo → ropa → pincel: la ropa envuelve al cuerpo; la espalda y lo tapado son «inferidos»"], attach)

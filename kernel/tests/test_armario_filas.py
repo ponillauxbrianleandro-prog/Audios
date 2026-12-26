@@ -133,6 +133,45 @@ def test_limite_medido_la_vaquera_no_pasa_y_las_compuertas_lo_dicen(trio):
     assert g["una_pieza"]["ok"] and g["novedad"]["paleta_maxima"] <= 0.35             # lo que sí se cumple: una pieza y paleta nueva
 
 
+def test_para_3d_el_cuerpo_es_el_de_a_y_cada_prenda_tiene_su_silueta(trio):
+    s, _, b, info = trio
+    b3, prendas = AF.para_3d(s, b, info)
+    ma, mb = D._layer(s).idx >= 0, D._layer(b3).idx >= 0
+    names, lab = list(b3.part_names), np.asarray(b3.parts)
+    cuerpo = np.isin(lab, [names.index(n) for n in ("head", "torso", "arm_l", "arm_r", "hand_l", "hand_r", "leg_l", "leg_r", "foot_l", "foot_r")])
+    assert not (cuerpo & ~ma).any()                                              # ninguna celda de cuerpo fuera de la silueta de A: lo agregado no es cuerpo
+    cubiertas = cuerpo | np.isin(lab, [names.index(n) for n in ("cuello_tela", "mochila")]) | np.any(list(prendas.values()), axis=0)
+    assert not (mb & ~cubiertas).any()                                           # y no queda una celda pintada sin cuerpo ni prenda
+    assert set(prendas) == {"sombrero", "abrigo", "pantalon", "botas", "guantes", "fusil", "bolsillo"}
+    assert all(m.sum() >= 12 for m in prendas.values())
+    assert (prendas["sombrero"] & ~ma).sum() > 0 and (prendas["abrigo"] & ~ma).sum() > 0         # el ala y el vuelo del abrigo salen de la silueta del cuerpo
+
+
+def test_capas_acepta_prendas_superpuestas_y_no_cambia_lo_de_antes(trio):
+    from kernel_ai.character.solid import capas
+    s, _, b, info = trio
+    m0, ex0 = capas.construir(s)                                                  # el original, sin prendas: igual que antes (solo cuerpo)
+    assert all(v["tipo"] == "cuerpo" for v in ex0["piezas"].values()) and len(m0.parts) == 10
+    b3, prendas = AF.para_3d(s, b, info)
+    m, ex = capas.construir(b3, prendas=prendas)
+    ropa = {v["prenda"] for v in ex["piezas"].values() if v["tipo"] == "ropa"}
+    assert {"sombrero", "abrigo", "pantalon", "botas", "guantes", "fusil", "bolsillo", "cuello_tela", "mochila"} <= ropa
+    with pytest.raises(ValueError):
+        capas.construir(b3, prendas={"capa_magica": prendas["abrigo"]})            # solo prendas conocidas (ROPA)
+
+
+def test_solido_filas_choques_y_control_negativo(trio):
+    s, _, b, info = trio
+    d = RF.solido_filas(s, b, info)
+    assert d["ok"], d
+    assert d["iou_frente_vs_2d"] >= 0.97
+    assert d["choques"]["reposo"]["atraviesa"] == 0 and d["choques"]["inclinado"]["restante_tras_empuje"] == 0
+    assert d["control_abrigo_hundido_6px"]["atraviesa_hundido"] > 50 and d["control_abrigo_hundido_6px"]["atraviesa_en_su_lugar"] == 0       # la medida PUEDE fallar
+    assert d["barrido_de_poses"]["n"] == 30 and 0.5 <= d["barrido_de_poses"]["tasa"] <= 1.0                  # medido 0,70: sin ocultar la mala (las piernas cruzadas en el paso)
+    assert not d["texturas_incompletas"]
+    assert d["origen_de_texturas"]["pct_espalda_derivada_del_frente"] > 80                                  # la espalda sale del frente: ninguna imagen la muestra (se dice)
+
+
 @pytest.mark.slow
 def test_sello_sin_la_imagen_y_atrapa_al_tramposo(trio, tmp_path):
     s, _, _, _ = trio

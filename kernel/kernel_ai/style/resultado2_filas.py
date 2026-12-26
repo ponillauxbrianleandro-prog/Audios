@@ -179,6 +179,68 @@ def controles_del_sello(a, ref_path, trabajo) -> dict:
             "ok": bool(r1["hallazgos_ast"] and not r1["ok"] and r2["archivos_de_imagen_abiertos"] and not r2["ok"])}
 
 
+# ------------------------------------------------------------------------------------------------------------------ 3D: cuerpo (el de A) → ropa (las prendas del armario) → pincel
+POSES_3D = {"reposo": {}, "paso": {"thigh_L": 20, "shin_L": -15, "thigh_R": -20, "upperarm_L": 25, "forearm_L": 15}, "inclinado": {"torso": 12, "head": -8}}
+
+
+def solido_filas(a, b, info: dict, salida=None, *, zoom: int = 4, n_barrido: int = 30) -> dict:
+    """El personaje nuevo en 3D por capas (`solid/capas.py`): el cuerpo es el de A, cada prenda del armario tiene su propia silueta y su cáscara sobre el cuerpo, la textura es lo que se pintó. Mide:
+    el frente 3D contra la grilla 2D (IoU), los choques entre cuerpo y ropa en reposo y en poses (antes y después del empuje de la tela), un barrido de poses al azar, texturas vacías y, de CONTROL NEGATIVO,
+    la misma medida con el abrigo hundido 6 px (tiene que dar choques de sobra). Con `salida`, escribe la hoja de vistas (frente, ¾, costado, espalda, dos poses) y el JSON."""
+    from ..character import mesh3d
+    from ..character.solid import capas
+    from . import armario_filas as AF
+    b3, prendas = AF.para_3d(a, b, info)
+    m, ex = capas.construir(b3, prendas=prendas)
+    L = D._layer(b3)
+    mb = L.idx >= 0
+    H, W = mb.shape
+    ma = D._layer(a).idx >= 0
+    T0 = capas.matrices(m, capas.pose_relativa(m, {}), ex)
+    rgb0, al0 = mesh3d.render(m, T0, size=(W, H), offset=(0, 0), yaw=0.0, mode="3d2d", supersample=2)
+    iou = float(((al0 > .5) & mb).sum() / max(1, ((al0 > .5) | mb).sum()))
+    res, marcos = {}, []
+    bg = np.array([70, 72, 92], np.uint8)
+
+    def foto(T, yaw):
+        r, al = mesh3d.render(m, T, size=(W * zoom, H * zoom), offset=(0, 0), yaw=yaw, mode="3d2d", supersample=2, zoom=float(zoom))
+        return (r * 255 * al[..., None] + bg * (1 - al[..., None])).astype(np.uint8)
+
+    if salida is not None:
+        for yaw in (0.0, 35.0, 90.0, 180.0):
+            marcos.append(foto(T0, yaw))
+    for nom, d in POSES_3D.items():
+        T = capas.matrices(m, capas.pose_relativa(m, d), ex)
+        T2, inf = capas.resolver(m, T, ex)
+        antes, despues = capas.penetraciones(m, T, ex), capas.penetraciones(m, T2, ex)
+        res[nom] = {"atraviesa": antes["atraviesa"], "invade_antes": antes["invade"], "restante_tras_empuje": despues["total"], "sin_resolver": inf["sin_resolver"]}
+        if salida is not None and nom != "reposo":
+            marcos.append(foto(T2, 25.0))
+    # control negativo: el abrigo hundido 6 px hacia atrás atraviesa al cuerpo que cubre
+    pieza = next(p for p in m.parts if p.name.startswith("abrigo@torso"))
+    a_ok, _ = capas._choques(m, pieza, pieza.name, T0, ex, 1.0)
+    a_mal, _ = capas._choques(m, pieza, pieza.name, T0, ex, 1.0, extra=(0, 0, -6.0))
+    rep = capas.informe(m, ex)
+    barrido = capas.barrido_de_poses(m, ex, n_barrido)
+    origen = capas.origen_de_texturas(m, ex)
+    prendas_3d = sorted({v["prenda"] for v in ex["piezas"].values() if v.get("tipo") == "ropa"})
+    cuerpo_a = int(ma.sum())
+    doc = {"prendas_3d": prendas_3d, "piezas": {k: {kk: vv for kk, vv in v.items() if kk != "cubre"} for k, v in ex["piezas"].items()}, "iou_frente_vs_2d": iou,
+           "cuerpo_celdas": ex["cuerpo_celdas"], "celdas_del_cuerpo_de_A": cuerpo_a, "inferidas_bajo_ropa": ex["inferidas_bajo_ropa"], "choques": res,
+           "control_abrigo_hundido_6px": {"atraviesa_en_su_lugar": a_ok, "atraviesa_hundido": a_mal, "ok": bool(a_ok == 0 and a_mal > 50)},
+           "texturas_incompletas": capas.texturas_incompletas(rep), "barrido_de_poses": {k: v for k, v in barrido.items() if k != "malas"},
+           "origen_de_texturas": {k: v for k, v in origen.items() if k != "piezas"}}
+    doc["ok"] = bool(len(prendas_3d) >= 5 and iou >= 0.97 and res["reposo"]["atraviesa"] == 0 and res["reposo"]["restante_tras_empuje"] == 0 and doc["control_abrigo_hundido_6px"]["ok"]
+                     and not doc["texturas_incompletas"])
+    if salida is not None:
+        salida = Path(salida)
+        salida.mkdir(parents=True, exist_ok=True)
+        from PIL import Image
+        Image.fromarray(np.concatenate(marcos, 1)).save(salida / "soldado_nuevo_3d_vistas.png")
+        (salida / "soldado_nuevo_3d_medidas.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    return doc
+
+
 # ------------------------------------------------------------------------------------------------------------------ demostración (esta parte SÍ abre las imágenes de referencia; el vestido, no)
 GRUPOS = {"sombrero": ("copa", "cinta_de_sombrero", "ala"), "cara y pelo": ("cara", "pelo"), "pañuelo": ("panuelo",), "abrigo": ("tronco", "manga_de_atras", "manga_del_frente", "faldon", "solapa", "camisa"),
           "cinturón y bandolera": ("cinturon", "hebilla", "bandolera"), "guante y funda": ("guante", "culata_de_pistola", "funda"), "pantalón": ("pantalon",), "botas": ("botas", "puno_de_bota"),
@@ -228,7 +290,8 @@ def demo(refs_dir, salida, *, nombre_a: str = "img3_pixel_soldado_logo.jpg", otr
     hoja.paste(Image.fromarray(big), (0, 0))
     hoja.paste(leyenda, (big.shape[1], 0))
     hoja.save(salida / f"{base}_armario_por_filas_prendas.png")
-    doc = {"personaje": nombre_a, "armario": "explorador (por filas)", "hitos": info["hitos"], "reglas_de_estilo_medidas_de_A": info["reglas"], "ajuste_de_estilo": info["ajuste_de_estilo"], "prendas_celdas": info["prendas"],
+    s3d = solido_filas(a, b, info, salida)
+    doc = {"personaje": nombre_a, "armario": "explorador (por filas)", "solido_3d": {k: v for k, v in s3d.items() if k not in ("piezas",)}, "hitos": info["hitos"], "reglas_de_estilo_medidas_de_A": info["reglas"], "ajuste_de_estilo": info["ajuste_de_estilo"], "prendas_celdas": info["prendas"],
            "inferido": info["inferido"], "compuertas": g, "sello": sello, "sello_controles_negativos": ctl, "sello_ok": bool(sello["ok"] and ctl["ok"])}
     (salida / f"{base}_armario_por_filas.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
     return doc

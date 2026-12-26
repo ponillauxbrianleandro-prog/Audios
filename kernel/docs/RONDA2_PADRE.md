@@ -13,7 +13,8 @@ La auditoría del Resultado 2 del soldado de `427fba5` («en su lugar») midió:
 | `kernel_ai/style/cuerpo_filas.py` | `medir(mask, parts, names)` → **hitos del cuerpo por fila**: corona, mentón, hombros, cintura, entrepierna, rodilla, tobillo, suelo; eje del cuerpo y hacia dónde mira. Sin coordenadas fijas: se calcula del cuerpo que llega. |
 | `kernel_ai/style/armario_filas.py` | `vestir_filas(a)` → `(Seen nuevo, info)`. Función pura del **modelo** de A (no abre ninguna imagen): saca lo propio de A que no es cuerpo (casco, careta, fusil), completa lo tapado (cara bajo el casco: 136 celdas; mano bajo el arma: 8; marcadas «inferido») y viste con el atuendo «explorador», **calculando cada prenda desde las filas del cuerpo**. |
 | `kernel_ai/style/resultado2_filas.py` | Las **compuertas** (con código propio de medida), el **sello** «repetido sin la imagen» (con sus controles negativos) y la demostración que escribe la evidencia. |
-| `tests/test_armario_filas.py` | 11 pruebas, con controles negativos de cada compuerta (una de ellas lenta: el sello). |
+| `armario_filas.para_3d` + `resultado2_filas.solido_filas` | El personaje nuevo en **3D por capas** (`solid/capas.py`): el cuerpo es el de A y cada prenda del armario (sombrero, abrigo, pantalón, botas, guantes, carabina, funda; más el pañuelo y la mochila) es una cáscara con su propia silueta sobre el cuerpo. Mide choques en reposo y en poses, barrido de poses y un control negativo; escribe la hoja de vistas. |
+| `tests/test_armario_filas.py` | 14 pruebas, con controles negativos de cada compuerta (una de ellas lenta: el sello). |
 
 Procedimiento (silueta primero): 1) hitos por fila del cuerpo de A; 2) **silueta** nueva = las celdas del cuerpo de A + ala del sombrero, vuelo del abrigo, puños de las botas, carabina y mochila − casco/careta/fusil de A (formas geométricas solo para este boceto); 3) las piezas se pintan de atrás para adelante con el pincel de piezas de `vestir` (domo/plano/cilindro), textura de tela y líneas de separación, contorno de 1 celda del color más usado como borde en A y brillos de 1 celda; 4) los colores base están elegidos de familias de tono que A casi no usa (oliva, verde azulado, vino, arena; A pinta con neutros oscuros, marrones de baja croma, amarillo, rojo y azul) y la paleta se ajusta a lo MEDIDO en A (contraste ×1,3, croma ×1,5, ≤ 1,5 veces sus colores) con una red de seguridad que aleja de A cualquier color a ΔE < 3,2.
 
@@ -39,6 +40,24 @@ Todas las compuertas ✓ con medidas que **pueden fallar** (cada una tiene su co
 
 Auditoría independiente (`scratchpad/audit/audit_b_final.py`, desde los PNG, sin pasar por el generador): IoU de siluetas 0,753 (antes de acotar la mochila; ahora 0,773), 1 componente, alto 57 y ancho 38 sin la mochila (0,6667 = el de A), colores de B a ΔE < 2,5 de alguno de A: 1 de 24; **0 de 1064 celdas comunes conservan el color de A** (en `427fba5`: 95,6 % solo recoloreadas).
 
+### 3.b El mismo personaje en 3D: cuerpo → ropa → pincel (`soldado_nuevo_3d_vistas.png`, `soldado_nuevo_3d_medidas.json`)
+
+El cuerpo es el de A (1007 celdas: 1006 visibles + 1 inferida bajo el pañuelo; de las 1138 de A, 74 eran casco, careta y fusil y 58 quedan bajo el pañuelo) y cada prenda tiene su **propia silueta y su cáscara**: sombrero (154 celdas), abrigo (480, partido por hueso: torso, brazos y vuelo sobre los muslos), pantalón (88), botas (113), guantes (28), carabina (92, cuelga afuera del cuerpo), funda (12), pañuelo y mochila. Hoja: frente, ¾, costado, espalda y dos poses con el empuje de la tela.
+
+| medida (con control negativo) | resultado |
+|---|---|
+| IoU del frente 3D contra la grilla 2D | **0,988** |
+| choques cuerpo↔ropa en reposo (`atraviesa` / `invade`) | **0 / 0**; inclinado: 0 |
+| control: el abrigo hundido 6 px | **245** vértices atraviesan (en su lugar: 0) → la medida puede fallar |
+| texturas vacías o blancas fuera de la paleta | ninguna |
+| **pose «paso» (piernas abiertas)** | **64 vértices invaden y el empuje de la tela NO los resuelve** (pantalón y botas de las dos piernas) |
+| **barrido de 30 poses al azar** | **21 limpias = 70 %** (el sólido de la réplica vestida por el chat «Réplica» da 83 %) |
+| textura de la espalda | **93 % derivada del frente** (ninguna imagen muestra la espalda; está marcado «inferido») |
+
+Lo malo, dicho: las dos piernas comparten la misma profundidad y, al abrirse, un muslo entra en la cáscara del pantalón de la otra; `capas.resolver` solo corre piezas en z y no alcanza. Y el 3D sale de una silueta de **perfil** tomada como si fuera de frente (el soldado mira a la izquierda): de espalda la mochila aparece al costado y de costado el torso son elipses apiladas. La falta de volumen real es del modelo 3D («globo» inflado de la silueta), no de las prendas.
+
+Cambio en `solid/capas.py` (único archivo del chat «Réplica» tocado en esta ronda, y solo **agregando**): `ROPA` suma sombrero, abrigo, pantalón, botas y guantes (sombrero rígido como el casco, abrigo suelto como el chaleco), `construir(..., prendas={nombre: máscara})` acepta prendas que se **superponen** a las etiquetas del cuerpo (el abrigo cubre el torso sin borrarlo) y una prenda sin celdas ya no rompe. Sin `prendas`, todo da lo mismo que antes (lo fija una prueba con el soldado original: 10 piezas, todas de cuerpo).
+
 ## 4. Lo que NO está bien (se dice, no se esconde)
 
 - **Solo anda con el soldado.** Los hitos salen de las etiquetas de parte de `seer`. En la **vaquera** (brazo levantado hasta el sombrero, «cabeza» de 60 filas) el mentón cae en la fila 79, el resultado queda mal a ojo y las compuertas lo marcan (hombros: 7 celdas de diferencia; 56 celdas con otra parte): lo fija `test_limite_medido_la_vaquera_no_pasa_y_las_compuertas_lo_dicen`. Para la vaquera sigue valiendo el Resultado 2 del chat «Réplica». Mejora pendiente: hitos que no dependan de las etiquetas (silueta + color) y una cobertura de cabeza sin ala.
@@ -60,10 +79,11 @@ g = RF.compuertas(a, b, info, otros=[vaquera])   # g["ok"] + una entrada por com
 s = RF.sellar_filas(a, "ruta/a/la/imagen.jpg", carpeta_de_trabajo)   # ok = misma firma ×3 y 0 imágenes abiertas
 ```
 
-## 6. Cambio fuera de los módulos nuevos
+## 6. Cambios fuera de los módulos nuevos
 
-`packaging/termux/install-termux.sh`: `pkg update` y `pkg install` se reintentan 4 veces con espera creciente. Motivo medido: en el CI de `427fba5` el trabajo «Android (Termux en un contenedor x86_64)» cayó a los 40 s con `429 Too Many Requests` de un espejo de Termux (`mirror.textcord.xyz`); Termux elige un espejo al azar en cada `pkg` y cada intento vuelve a elegir. Es un error externo y pasajero, no del código; el mismo reintento sirve a quien instala en un teléfono. Probado la lógica del reintento en local (falla dos veces y anda a la tercera; agota 4 y devuelve error); **el efecto real solo lo muestra el CI**.
+1. `kernel_ai/character/solid/capas.py`: aditivo (ver §3.b).
+2. `packaging/termux/install-termux.sh`: `pkg update` y `pkg install` se reintentan 4 veces con espera creciente. Motivo medido: en el CI de `427fba5` el trabajo «Android (Termux en un contenedor x86_64)» cayó a los 40 s con `429 Too Many Requests` de un espejo de Termux (`mirror.textcord.xyz`); Termux elige un espejo al azar en cada `pkg` y cada intento vuelve a elegir. Es un error externo y pasajero, no del código; el mismo reintento sirve a quien instala en un teléfono. Probado la lógica del reintento en local (falla dos veces y anda a la tercera; agota 4 y devuelve error); **el efecto real solo lo muestra el CI**.
 
 ## 7. Qué sigue (paquetes del padre)
 
-C: prendas observadas (G6(a)) por regiones de paleta; D: GLB con PBR + capturas de Godot (Forward+ y Mobile) + hoja 3D; E: auditar cada empuje del hijo, reescribir el cuerpo del PR #5 con TODAS las métricas malas, higiene final y APK una sola vez al final.
+C: prendas observadas (G6(a)) de los ORIGINALES (hoy `solido()` dice «no deja separar prendas» para el soldado y la vaquera) por regiones de paleta y filas del cuerpo; D: GLB con PBR + capturas de Godot (Forward+ y Mobile) + hoja 3D; E: auditar cada empuje del hijo, reescribir el cuerpo del PR #5 con TODAS las métricas malas, higiene final y APK una sola vez al final.
