@@ -28,27 +28,50 @@
   "pantalon": 2513,
   "chaleco": 916
  },
- "iou_frente_vs_2d": 0.9935940338464481,
- "cuerpo_celdas": 10394,
+ "iou_frente_vs_2d": 0.993689041881813,
+ "cuerpo_celdas": 9987,
  "inferidas_bajo_ropa": 0,
  "choques": {
   "reposo": {
    "atraviesa": 0,
    "invade_antes": 0,
    "restante_tras_empuje": 0,
-   "sin_resolver": []
+   "sin_resolver": [],
+   "quien_choca": {}
   },
   "paso": {
    "atraviesa": 0,
-   "invade_antes": 1331,
-   "restante_tras_empuje": 1331,
+   "invade_antes": 1274,
+   "restante_tras_empuje": 1274,
    "sin_resolver": [
     "bolsillo@thigh_L",
     "pantalon@thigh_L",
     "pantalon@shin_L",
     "pantalon@thigh_R",
     "pantalon@shin_R"
-   ]
+   ],
+   "quien_choca": {
+    "bolsillo@thigh_L": {
+     "upperarm_L": 10,
+     "forearm_L": 162
+    },
+    "pantalon@thigh_L": {
+     "upperarm_L": 25,
+     "forearm_L": 41,
+     "thigh_R": 472
+    },
+    "pantalon@shin_L": {
+     "thigh_R": 18,
+     "shin_R": 98
+    },
+    "pantalon@thigh_R": {
+     "thigh_L": 354,
+     "shin_L": 4
+    },
+    "pantalon@shin_R": {
+     "shin_L": 90
+    }
+   }
   },
   "inclinado": {
    "atraviesa": 0,
@@ -57,7 +80,15 @@
    "sin_resolver": [
     "pantalon@thigh_L",
     "pantalon@thigh_R"
-   ]
+   ],
+   "quien_choca": {
+    "pantalon@thigh_L": {
+     "thigh_R": 24
+    },
+    "pantalon@thigh_R": {
+     "thigh_L": 20
+    }
+   }
   }
  },
  "control_pieza_hundida_6px": {

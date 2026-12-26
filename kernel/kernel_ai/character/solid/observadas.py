@@ -376,8 +376,9 @@ def solido_observado(seen, salida=None, *, nombre: str = "personaje", usar=None,
     for nom, d in POSES_3D.items():
         T = capas.matrices(m, capas.pose_relativa(m, d), ex)
         T2, inf = capas.resolver(m, T, ex)
-        antes, despues = capas.penetraciones(m, T, ex), capas.penetraciones(m, T2, ex)
-        res[nom] = {"atraviesa": antes["atraviesa"], "invade_antes": antes["invade"], "restante_tras_empuje": despues["total"], "sin_resolver": inf["sin_resolver"]}
+        antes, despues = capas.penetraciones(m, T, ex, desglose=True), capas.penetraciones(m, T2, ex)
+        res[nom] = {"atraviesa": antes["atraviesa"], "invade_antes": antes["invade"], "restante_tras_empuje": despues["total"], "sin_resolver": inf["sin_resolver"],
+                    "quien_choca": {k: v["por_parte"] for k, v in antes["por_prenda"].items() if v.get("por_parte")}}
         if salida is not None and nom != "reposo":
             marcos.append(foto(T2, 25.0))
     ropa = [p for p in m.parts if ex["piezas"].get(p.name, {}).get("tipo") == "ropa"]

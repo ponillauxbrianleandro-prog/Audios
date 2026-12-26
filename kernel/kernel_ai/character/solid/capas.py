@@ -28,6 +28,9 @@ CUELGA.update({"sombrero": "head", "abrigo": "torso", "pantalon": "thigh_L", "bo
 SUELTA["abrigo"] = SUELTA["chaleco"]
 SUELTA["cinturon"] = SUELTA["chaleco"]
 SUELTA["sombrero"] = SUELTA["casco"]
+# las mangas de un vestido (imágenes pintadas, `solid/pintadas.py`): cada trozo sigue a SU hueso (el antebrazo lleva su manga); no es «suelta» como el chaleco
+ROPA = ROPA + ("manga",)
+CUELGA["manga"] = "upperarm_L"
 RIGIDAS = ("casco", "sombrero")          # se quedan en la cabeza aunque la mano las toque: lo que roza de ellas no es «cubierto» por la prenda
 ESPACIO = 1.6          # px entre la superficie del cuerpo y la cara interior de la prenda
 GROSOR = 1.4           # px de grosor de tela
@@ -169,16 +172,25 @@ def _mesh(nombre, mask, rgb, z_delta, z_base, origin_pad=2, step=1, inferido=Non
     return part, {"caja": (x0, y0, x1, y1), "mascara": m, "ajeno": np.concatenate([ajeno, ajeno])}
 
 
-def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara_del_cuerpo=None, prendas: dict | None = None) -> tuple:
+def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara_del_cuerpo=None, prendas: dict | None = None, rgb=None, bloquear=()) -> tuple:
     """-> (Model, info). `seen`: personaje con partes (cuerpo + ropa de `style/vestir.py`). Cada pieza de ropa de `ROPA` que esté en `seen.part_names` se arma como cáscara sobre el cuerpo.
     `prendas` {nombre de ROPA: máscara de celdas}: prendas con su propia silueta que se SUPERPONEN a las etiquetas del cuerpo (el abrigo que cubre el torso y los brazos sin borrarlos): el cuerpo queda
-    entero adentro y la prenda lo envuelve. Se suman a las que ya vengan como etiqueta."""
+    entero adentro y la prenda lo envuelve. Se suman a las que ya vengan como etiqueta.
+    `rgb` (H×W×3, uint8 o float 0–1): los colores REALES de cada celda en lugar de los de la paleta (una imagen pintada, cuya paleta de ≤ 64 colores la volvería un afiche); solo con retícula de 1 px y
+    la forma de la capa del personaje. `bloquear` (nombres de hueso, p. ej. las piernas bajo un vestido largo): huesos que NO se ven en la imagen; sus piezas siguen al torso como un bloque (la falda) y
+    `matrices` no les da pose: así la cáscara del vestido y el cuerpo que tiene adentro no se despegan."""
     L = next(l for l in seen.layers if l.name == "personaje")
     idx = L.idx
     cub = idx >= 0
     names = list(seen.part_names)
     parts = seen.parts
-    rgb = _imagen(seen)
+    if rgb is None:
+        rgb = _imagen(seen)
+    else:
+        rgb = np.asarray(rgb)
+        if rgb.shape != idx.shape + (3,):
+            raise ValueError(f"rgb tiene que ser {idx.shape + (3,)} (la capa del personaje), no {rgb.shape}")
+        rgb = (rgb.astype(np.float32) / 255.0) if rgb.dtype == np.uint8 else rgb.astype(np.float32)
     cuerpo_n = ("head", "torso", "arm_l", "arm_r", "hand_l", "hand_r", "leg_l", "leg_r", "foot_l", "foot_r")
     masks = {n: (parts == names.index(n)) & cub for n in cuerpo_n}
     ropa = {n: (parts == names.index(n)) & cub for n in ROPA if n in names}
@@ -187,6 +199,13 @@ def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara
             raise ValueError(f"prenda desconocida: {n!r} (las de ROPA: {', '.join(ROPA)})")
         ropa[n] = (ropa[n] | (m & cub)) if n in ropa else (m & cub)
     ropa = {n: m for n, m in ropa.items() if m.any()}                              # una etiqueta de prenda sin celdas (el sombrero que pasó a ser overlay) no arma nada
+    # lo que cuelga AFUERA del cuerpo (fusil, mochila) y está lejos del resto del personaje no tiene cuerpo detrás: el caño del revólver que `seer` etiquetó «cabeza» no es cabeza (se veía el caño dos veces)
+    for n in ("fusil", "mochila"):
+        if n in ropa:
+            lejos = ropa[n] & (ndi.distance_transform_edt(~(cub & ~ropa[n])) > 3.0)
+            if lejos.any():
+                for m_ in masks.values():
+                    m_ &= ~lejos
     # cuerpo debajo de la ropa: INFERIDO = la prenda achicada 2 celdas (sale del hueso más cercano); el cuerpo ya visible no cambia
     bajo = np.zeros_like(cub)
     for n, m in ropa.items():
@@ -285,6 +304,7 @@ def construir(seen, *, espacio: float = ESPACIO, grosor: float = GROSOR, mascara
     modelo = Model(piezas, J, int(cub.shape[1]), int(cub.shape[0]), body_h, ((J["pelvis"][0] + J["neck"][0]) / 2, 0.0), ["Cuerpo → ropa → pincel: la ropa envuelve al cuerpo; la espalda y lo tapado son «inferidos»"], attach)
     # rodilleras y bolsillos: cada celda cuelga del hueso del muslo/pantorrilla que cubre (se reparte por lado)
     ex = {"torso_depth": d_t, "cuerpo_celdas": int(cuerpo_total.sum()), "inferidas_bajo_ropa": int(nuevos.sum()), "piezas": info_p, "huesos": {k: int(v.sum()) for k, v in huesos.items()},
+          "bloqueados": [h for h in bloquear if h in huesos],
           "_masks": {**huesos, **ropa}, "_prof": prof_cuerpo, "_zc": z_centro, "_visibles": visibles, "_ajenos": ajenos}
     return modelo, ex
 
@@ -318,6 +338,9 @@ def matrices(modelo: Model, pose: dict, ex: dict | None = None, *, mezcla: float
     """`mesh3d.matrices` + la ropa. Cada pieza sigue al hueso del que cuelga; una prenda SUELTA que cubre otro hueso (el borde del chaleco sobre el muslo) sigue a medio camino entre los dos
     (`mezcla`), con la articulación compartida quieta: así el borde se mueve con la pierna sin quedar rígido contra el torso."""
     T = mesh3d.matrices(modelo, pose)
+    for h in (ex or {}).get("bloqueados", ()):                       # huesos que la imagen no muestra (las piernas bajo un vestido largo): se mueven con el torso, como un bloque
+        if h in T and "torso" in T:
+            T[h] = T["torso"]
     for pieza, hueso in modelo.attach.items():
         T[pieza] = T[hueso]
         info = (ex or {}).get("piezas", {}).get(pieza)
@@ -331,8 +354,9 @@ def matrices(modelo: Model, pose: dict, ex: dict | None = None, *, mezcla: float
     return T
 
 
-def _choques(modelo, pr, nom, T, ex, tolerancia, extra=None):
-    """(atraviesa, invade) de UNA pieza de ropa en la pose T; `extra` = desplazamiento (dx, dy, dz) en el sistema de reposo de la pieza (lo usa el resolvedor)."""
+def _choques(modelo, pr, nom, T, ex, tolerancia, extra=None, desglose=None):
+    """(atraviesa, invade) de UNA pieza de ropa en la pose T; `extra` = desplazamiento (dx, dy, dz) en el sistema de reposo de la pieza (lo usa el resolvedor). `desglose` (dict, opcional): se llena con
+    {parte del cuerpo: vértices} de cada choque (la clave dice «(atraviesa)» para el cuerpo que la prenda cubre): quién choca con la prenda, sin cambiar lo que se cuenta."""
     cuerpo = [p for p in modelo.parts if p.name not in modelo.attach]
     Rg, tg = T[nom]
     if extra is not None:
@@ -371,23 +395,33 @@ def _choques(modelo, pr, nom, T, ex, tolerancia, extra=None):
         if aj is not None and len(aj) == len(dentro):
             dentro &= ~aj
         if pc.name in cubre:
-            a_n += int((dentro & ((Q[:, 2] > H + tolerancia) | (Q[:, 2] < Lw - tolerancia))).sum())
+            n_ = int((dentro & ((Q[:, 2] > H + tolerancia) | (Q[:, 2] < Lw - tolerancia))).sum())
+            a_n += n_
+            if desglose is not None and n_:
+                desglose[pc.name + " (atraviesa)"] = n_
         elif pc.name not in vecinos:
-            i_n += int((dentro & (Q[:, 2] < H - tol_i) & (Q[:, 2] > Lw + tol_i)).sum())
+            n_ = int((dentro & (Q[:, 2] < H - tol_i) & (Q[:, 2] > Lw + tol_i)).sum())
+            i_n += n_
+            if desglose is not None and n_:
+                desglose[pc.name] = n_
     return a_n, i_n
 
 
-def penetraciones(modelo: Model, T: dict, ex: dict, *, tolerancia: float = 1.0) -> dict:
+def penetraciones(modelo: Model, T: dict, ex: dict, *, tolerancia: float = 1.0, desglose: bool = False) -> dict:
     """Choques entre el cuerpo y la ropa en la pose T (se mide en el sistema de reposo de cada prenda). Dos clases, las dos tienen que dar 0:
     * `atraviesa`: un vértice del cuerpo que la prenda CUBRE asoma por fuera de su cáscara (dentro de su silueta, más allá de su cara de adelante o de atrás);
     * `invade`: un vértice de una parte que la prenda NO cubre (un brazo cruzado sobre el pecho, por ejemplo) queda dentro del volumen de la prenda.
-    `tolerancia` (px de la retícula) absorbe el redondeo de comparar mallas sobre una rejilla de celdas; el control negativo (prenda hundida 3 px) da miles aun con esa tolerancia."""
+    `tolerancia` (px de la retícula) absorbe el redondeo de comparar mallas sobre una rejilla de celdas; el control negativo (prenda hundida 3 px) da miles aun con esa tolerancia.
+    Con `desglose`, cada prenda con choques trae `por_parte`: qué parte del cuerpo los causa (muchas veces el cuerpo ya se pisa a sí mismo en esa pose: dos muslos rígidos que se cruzan)."""
     por, at, inv = {}, 0, 0
     for pr in modelo.parts:
         if pr.name not in modelo.attach:
             continue
-        a_n, i_n = _choques(modelo, pr, pr.name, T, ex, tolerancia)
+        d_ = {} if desglose else None
+        a_n, i_n = _choques(modelo, pr, pr.name, T, ex, tolerancia, desglose=d_)
         por[pr.name] = {"atraviesa": a_n, "invade": i_n}
+        if d_:
+            por[pr.name]["por_parte"] = d_
         at += a_n
         inv += i_n
     return {"atraviesa": at, "invade": inv, "total": at + inv, "por_prenda": por}
@@ -516,14 +550,15 @@ def poner(modelo: Model, delta: dict, ex: dict, mezclas=(0.5, 0.75, 1.0)) -> tup
     return mejor
 
 
-def barrido_de_poses(modelo: Model, ex: dict, n: int = 30, semilla: int = 7, ang: float = 40.0) -> dict:
-    """`n` poses sembradas (planas y con `pitch`, ángulos de hasta ±`ang`°): cuántas quedan sin choques tras `poner`. -> {"n", "limpias", "tasa", "malas": [pose, restante]}."""
+def barrido_de_poses(modelo: Model, ex: dict, n: int = 30, semilla: int = 7, ang: float = 40.0, excluir=()) -> dict:
+    """`n` poses sembradas (planas y con `pitch`, ángulos de hasta ±`ang`°): cuántas quedan sin choques tras `poner`. -> {"n", "limpias", "tasa", "malas": [pose, restante]}.
+    `excluir`: huesos a los que no se les pide pose (los que la imagen no muestra, ver `construir(bloquear=)`)."""
     rng = np.random.default_rng(semilla)
-    huesos = [h for h in mesh3d.BONES if h not in ("torso", "head", "pelvis")]
+    huesos = [h for h in mesh3d.BONES if h not in ("torso", "head", "pelvis") and h not in excluir]
     malas, limpias = [], 0
     for _ in range(n):
         d = {"pitch": {}}
-        for h in rng.choice(huesos, size=int(rng.integers(2, 6)), replace=False):
+        for h in rng.choice(huesos, size=min(len(huesos), int(rng.integers(2, 6))), replace=False):
             if rng.random() < 0.5:
                 d[str(h)] = float(rng.uniform(-ang, ang))
             else:

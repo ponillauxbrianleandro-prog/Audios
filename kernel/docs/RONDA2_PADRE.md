@@ -73,8 +73,11 @@ Sólido en capas con esas prendas (`soldado_3d_observadas_*`, `vaquera_3d_observ
 grande hundida 6 px) da 272 y 1352 celdas que atraviesan (en su lugar: 0).
 
 **Lo que NO está bien**
-- **Las poses de la ropa de la vaquera original son malas:** pose «paso» deja **1331** celdas invadidas sin resolver (`pantalon@thigh/shin` y la funda), «inclinado» 44, y solo **12 de 30 poses al azar quedan limpias (40 %)**
+- **Las poses de la ropa de la vaquera original son malas:** pose «paso» deja **1274** celdas invadidas sin resolver (`pantalon@thigh/shin` y la funda; eran 1331 antes de sacar del cuerpo lo que sobresale, §3.d), «inclinado» 44, y solo **12 de 30 poses al azar quedan limpias (40 %)**
   (soldado: 25 de 30 = 83 %; en «paso» quedan 10 por las rodilleras). El JSON lo dice con `ok_en_poses: false` en los dos. El pantalón observado es una sola pieza ancha que se parte por hueso y se pisa en la entrepierna.
+- **De dónde salen esas celdas (medido con `penetraciones(desglose=True)`):** en «paso» el pantalón de cada pierna recibe sobre todo a **la otra pierna** (muslo derecho dentro del pantalón del izquierdo 472, el inverso 354, pantorrillas 98 y 90; cifras de `capas.penetraciones(desglose=True)`) y el antebrazo izquierdo
+  dentro de la funda (162) y del pantalón (41) (el JSON de cada pose trae `quien_choca`: pieza → parte del cuerpo → vértices). O sea que **el cuerpo ya se pisa a sí mismo**: con los muslos girados en el plano alrededor de las caderas, los dos muslos rígidos —a la misma profundidad— se cruzan junto a la entrepierna (173 vértices del muslo izquierdo dentro del derecho, 70 en las pantorrillas), y el brazo
+  de la pose se mete en la cadera. Es un problema de la POSE y del esqueleto rígido (sin piel que se funda en la entrepierna), no de dónde está la ropa; la medida de choques de la ropa lo cuenta igual porque lo que mide es «cuerpo dentro del volumen de la prenda». No se arregló.
 - **La regla de las rodilleras la cambié DESPUÉS de ver la anotación:** la primera versión (manchas más claras que la tela) daba IoU 0,48 porque agregaba la correa marrón de abajo; la regla de ahora pide «gris» y da 0,941.
   No es una verificación independiente (el soldado es el único con anotación y se usó para afinar). La correa también podría ser parte de la rodillera: es una decisión de lectura, no un hecho.
 - **Telas oscuras del color del contorno** (chaleco, pantalón, pasamontañas, guantes, botas del soldado) no se distinguen del contorno por color: **no se separan ni se inventan** (la nota lo dice). El soldado queda con 4 prendas, no con 9.
@@ -83,6 +86,38 @@ grande hundida 6 px) da 272 y 1352 celdas que atraviesan (en su lugar: 0).
 - Las etiquetas de parte de `seer` son flojas en la vaquera (el brazo levantado es «cabeza»): el chaleco queda sin las mangas y el arma arrastra un poco de puño y de contorno del antebrazo.
 - Dos celdas de color de fondo entre las piernas del soldado (`#296b8b`, `#327e9e`, 10 celdas) entran como personaje (error de `seer`): se ven como un arco azul entre las botas en el 3D. No se tocó.
 - El 3D sigue siendo el «globo» inflado de la silueta: las prendas observadas se ven bien de frente, pero de costado son láminas anchas.
+
+### 3.d 3D de imágenes PINTADAS: la realista (`character/solid/pintadas.py`, `demo/replica/solido_pintada/`)
+
+**Lo que estaba roto (medido en `92a47a9`):** el modo «3D» de la app sobre la imagen del render (la mujer del vestido verde) corría `seer.see(imagen)`, que recorta con el supuesto del pixel art (un fondo liso que se resta). En un render con baño y azulejos
+eso no separa nada: el «personaje» incluía la pared de azulejos, faltaba el vestido y las partes del cuerpo no eran un cuerpo (**torso 1,3 % de la silueta, brazo derecho 0,0 %, una pierna 46 %**). Igual salía `hecho: True` con un **IoU de 0,98**,
+que se compara contra esa misma silueta equivocada (por construcción: no prueba nada). Imagen del antes: `antes_sin_silueta_vistas.png` (una lámina de azulejos en vez de una persona).
+
+**Qué hay ahora**
+1. **Compuerta que puede fallar** (`pintadas.creible`): cada parte tiene que ocupar una fracción razonable de la silueta (mínimos 4 % cabeza, 8 % torso, 1 % brazos, 3 % piernas; ninguna más del 40 %). Sin silueta, `solido` rechaza el render **con las cifras**
+   («el torso es el 1,3 % de la silueta (mínimo 8 %); el brazo derecho es el 0,0 %…») y no arma ni escribe nada. Los dos sprites pasan (brazo más chico 2,1 %). Control negativo en las pruebas: borrar el torso de las partes la hace fallar.
+   **Honestidad:** los umbrales salen de 3 imágenes (2 sprites que pasan y 1 render que no); sirve para no declarar «hecho» una basura, no es una prueba general de que algo sea un cuerpo.
+2. **Silueta de la réplica pintada** (`extras.solido(mask=)`): `seer.see(imagen, character_mask=silueta, grid_hint={"cell": 1})` reparte el cuerpo (cabeza 20,7 %, torso 31,3 %, brazos 6,8 y 2,0 %, piernas 11,2 y 16,6 %). El servidor se la pasa cuando la réplica de esa imagen es
+   «painted» (`_mascara_si_pintada`; la silueta es la misma que usa el trabajo `replica`, factorizada en `_silueta_pintada` y probada).
+3. **Colores reales** (`capas.construir(rgb=imagen)`): cada pieza se pinta con los colores de la imagen y no con una paleta de ≤ 64 colores (que la vuelve un afiche). Error de color del frente 3D contra la imagen, dentro de la silueta (44 781 px):
+   **4,79 de 255 por canal (p95 15,9) con los colores reales; 6,73 (p95 20,5) con la paleta de 64** (control). No es exacto al píxel: el frente se re-muestrea al renderizar.
+4. **Prendas del boceto de partes** (`ropa_de_boceto`): el boceto de la réplica ya separa el vestido (22 540 celdas → `abrigo`), las mangas (12 064 → `manga`, prenda nueva en `capas.ROPA`: cada trozo sigue a SU hueso), el cuello con broche (2 063 → `cuello_tela`) y el revólver
+   (1 157 → `fusil`); cara, pelo, manos y cuello quedan como cuerpo. **Sin boceto no hay prendas** (en la app no hay boceto de partes de una imagen nueva): queda el cuerpo solo, con los colores reales, y la nota lo dice.
+5. **Las piernas bajo un vestido largo no se ven** (el boceto tiene un vestido): `construir(bloquear=)` las hace seguir al torso como un bloque y no se les piden poses (`huesos_bloqueados` en el JSON; el barrido de poses las excluye).
+6. **El caño que sobresale no es cabeza** (`construir`): lo que cuelga afuera (fusil, mochila) y está a más de 3 celdas del resto del personaje no tiene cuerpo detrás. El revólver salía **dos veces** en el ¾ (el caño que `seer` etiquetó «cabeza» y la prenda); ahora una.
+7. **Tiempo:** el barrido de 30 poses sobre 44 781 celdas tardaba **290 s** (en un teléfono sería mucho peor); ahora 10 poses con más de 20 000 celdas: **65 s** aquí (no medido en un teléfono).
+
+**Medidas del 3D de la realista** (reposo, silueta y boceto): IoU del frente 0,9994 (**por construcción**, dicho en el JSON como `nota_iou`), 0 choques en reposo, ninguna textura vacía. Poses: «paso» de brazos 0 choques; «inclinado» (torso +12°, cabeza −8°) **257 celdas** sin resolver
+(`cuello_tela@head`, `cuello_tela@forearm_R`, `manga@forearm_R`, `abrigo@head`); barrido de 10 poses de brazos: **1 limpia (10 %)**.
+
+**Lo que NO está bien**
+- Las poses de esta imagen no andan: 1 de 10 poses de brazos limpia, y con la cabeza o el torso girados la ropa choca. Causa medida: las etiquetas de parte de `seer` en el render son flojas (la manga levantada y parte del revólver quedan etiquetadas «cabeza»;
+  el vestido es «piernas»), así que pedazos de manga giran con la cabeza.
+- El frente se parece (cara, ojos, broche, textura del vestido, revólver) pero **el 3D es un busto inflado de la silueta**: de costado es una lámina ancha; la **espalda es derivada del frente** (la nuca es un relleno de pelo con un fantasma de la cara); la parte inferior del vestido es una falda rígida.
+- En la vista de ¾ quedan **fragmentos sueltos** junto al revólver y en el borde izquierdo (celdas de mano/manga cuyo hueso no las cubre).
+- Las prendas dependen del boceto de partes (límites «a ojo» del boceto, no de la imagen). Para una imagen pintada nueva, Kernel arma solo el cuerpo con los colores reales.
+- `solido.glb` y `solido_pbr.glb` de esta imagen pesan **10,7 MB cada uno** (no se suben al repo; la hoja y las medidas sí). En un teléfono con poca memoria pueden ser pesados.
+- No se probó en Godot ni en una GPU real; las capturas de Godot (Forward+ / Mobile) son las de la vaquera del otro chat.
 
 ## 4. Lo que NO está bien (se dice, no se esconde)
 
@@ -108,9 +143,11 @@ s = RF.sellar_filas(a, "ruta/a/la/imagen.jpg", carpeta_de_trabajo)   # ok = mism
 ## 6. Cambios fuera de los módulos nuevos
 
 1. `kernel_ai/character/solid/capas.py`: aditivo (ver §3.b; `cinturon` se agregó a `ROPA/CUELGA/SUELTA` para las prendas observadas de la vaquera).
-3. `kernel_ai/character/replica/extras.py::solido`: para las imágenes originales llama a `observadas.observar` y le pasa las prendas a `capas.construir(prendas=)` (10 líneas; si falla lo dice en `prendas_observadas.error` y sigue con el cuerpo solo). El JSON suma `prendas_observadas` y la `nota_prendas` cambia.
 2. `packaging/termux/install-termux.sh`: `pkg update` y `pkg install` se reintentan 4 veces con espera creciente. Motivo medido: en el CI de `427fba5` el trabajo «Android (Termux en un contenedor x86_64)» cayó a los 40 s con `429 Too Many Requests` de un espejo de Termux (`mirror.textcord.xyz`); Termux elige un espejo al azar en cada `pkg` y cada intento vuelve a elegir. Es un error externo y pasajero, no del código; el mismo reintento sirve a quien instala en un teléfono. Probado la lógica del reintento en local (falla dos veces y anda a la tercera; agota 4 y devuelve error); **el efecto real solo lo muestra el CI**.
+3. `kernel_ai/character/replica/extras.py::solido`: para las imágenes originales llama a `observadas.observar` y le pasa las prendas a `capas.construir(prendas=)` (10 líneas; si falla lo dice en `prendas_observadas.error` y sigue con el cuerpo solo). El JSON suma `prendas_observadas` y la `nota_prendas` cambia. En la ronda 3 `solido(mask=, sketch=)` también arma imágenes pintadas (§3.d) y rechaza con las cifras un recorte que no es un cuerpo.
+4. `capas.py` (ronda 3): `construir(rgb=, bloquear=)`, prenda `manga`, el caño que sobresale sale del cuerpo, `matrices` da a los huesos bloqueados la pose del torso y `barrido_de_poses(excluir=)` (el muestreo se acota a los huesos que quedan); sin esos parámetros todo es como antes.
+5. `kernel_ai/server/characters.py`: la silueta del personaje pintado se factorizó en `_silueta_pintada` (la usa el trabajo `replica`, mismo código) y `replica_extra` «solido» le pasa a `extras.solido` la silueta si la réplica es «painted» (`_mascara_si_pintada`).
 
 ## 7. Qué sigue (paquetes del padre)
 
-~~C~~ hecho en esta ronda (§3.c, con lo que falta: ropa de la vaquera en poses, más personajes anotados, telas oscuras). D (GLB con PBR + capturas de Godot) lo tomó el chat «Réplica»; queda abierto el 3D de la realista (partes pintadas como prendas sobre un cuerpo inferido). E: auditar cada empuje, reescribir el cuerpo del PR #5 con todas las métricas malas, higiene final y entrega.
+~~C~~ hecho en esta ronda (§3.c, con lo que falta: ropa de la vaquera en poses, más personajes anotados, telas oscuras). D (GLB con PBR + capturas de Godot) lo tomó el chat «Réplica»; el 3D de la realista quedó hecho en §3.d (con sus límites: poses malas, espalda derivada, fragmentos sueltos). E: auditar cada empuje, reescribir el cuerpo del PR #5 con todas las métricas malas, higiene final y entrega.
