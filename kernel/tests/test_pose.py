@@ -88,3 +88,19 @@ def test_ciclo_de_animacion_cierra_el_lazo_y_el_cuadro_cero_es_el_original(model
     a, b = paint.repaint(pose.posar(modelo, c[2])), paint.repaint(pose.posar(modelo, c[6]))
     assert (a != b).any()                                               # los cuadros opuestos son poses distintas
     assert (paint.repaint(pose.posar(modelo, c[2])) != paint.repaint(modelo)).any()
+
+
+def test_pose_cero_forzada_por_todo_el_camino_no_cambia_ni_un_pixel(modelo):
+    """Con 1e-6° en CADA parte las matrices no son identidad (se recorre todo: puntos→polígonos, croquis fuera, juntas, rellenar) y geométricamente nada se mueve: 0 px de diferencia.
+    Control negativo: un `rellenar` que no respeta los huecos de la pose cero (el fondo entre las piernas) pinta cientos de celdas y esta misma prueba lo ve."""
+    if modelo.get("mode") == "painted":
+        pytest.skip("la pintada tarda ≈ 45 s por repintado")
+    rig = pose.auto_rig(modelo)
+    base = paint.repaint(modelo)
+    forzada = {k: 1e-6 for k in rig}
+    posado = pose.posar(modelo, forzada, rig=rig)
+    assert len(posado["strokes"]) != len(modelo["strokes"]) or posado["strokes"] != modelo["strokes"]            # de verdad pasó por el camino largo
+    assert int((paint.repaint(posado) != base).any(-1).sum()) == 0
+    mal = pose.posar(modelo, forzada, rig=rig, rellenar=False)
+    pose._rellenar(mal, "personaje", base=None)                                                                      # el rellenado viejo, sin mirar la pose cero
+    assert int((paint.repaint(mal) != base).any(-1).sum()) > 300

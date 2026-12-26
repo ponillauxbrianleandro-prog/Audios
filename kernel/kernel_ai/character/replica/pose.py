@@ -182,11 +182,11 @@ def posar(model: dict, angulos: dict, mover: dict | None = None, *, layer: str =
                 nuevos.append({"t": "poly", "l": layer, "st": "silueta", "c": sil_c, "r": p["region"], "z": sil_z, "o": sil_o, "p": "silueta"})
     out["strokes"] = nuevos
     if rellenar and out.get("mode") != "painted":
-        _rellenar(out, layer)
+        _rellenar(out, layer, base=model)
     return out
 
 
-def _rellenar(model: dict, layer: str):
+def _rellenar(model: dict, layer: str, base: dict | None = None):
     """Juntas sin costuras: las celdas encerradas dentro de la silueta que ningún trazo cubrió (el giro de una parte deja rendijas en la junta) se pintan con el color de la celda pintada más cercana. Es un trazo del
     modelo («dot» con parte «articulacion»), no un mapa de bits: el repintador lo pinta igual que a los demás."""
     from . import paint
@@ -195,6 +195,9 @@ def _rellenar(model: dict, layer: str):
     lienzo = paint.paint_layers(model, only_layers=[layer])[layer]
     cub = lienzo >= 0
     huecos = ndi.binary_fill_holes(ndi.binary_closing(cub, iterations=2)) & ~cub
+    if base is not None:                                  # los huecos que YA eran huecos en la pose cero (el fondo entre las piernas, encerrado por la sombra del suelo) son fondo de verdad: no se rellenan
+        c0 = paint.paint_layers(base, only_layers=[layer])[layer] >= 0
+        huecos &= ~(ndi.binary_fill_holes(ndi.binary_closing(c0, iterations=2)) & ~c0)
     if not huecos.any():
         return
     _, (iy, ix) = ndi.distance_transform_edt(~cub, return_indices=True)
@@ -288,7 +291,9 @@ def medir_pose(base: dict, posado: dict, img_base: np.ndarray, img_pose: np.ndar
         huecos, a0, a1 = None, None, None
     else:
         cub1 = L1 >= 0
-        huecos = int((ndi.binary_fill_holes(ndi.binary_closing(cub1, iterations=1)) & ~cub1).sum())
+        cub0 = L0 >= 0
+        h0 = ndi.binary_fill_holes(ndi.binary_closing(cub0, iterations=1)) & ~cub0                  # los huecos de la pose cero son fondo de verdad (entre las piernas): no se cuentan
+        huecos = int(((ndi.binary_fill_holes(ndi.binary_closing(cub1, iterations=1)) & ~cub1) & ~h0).sum())
         a0, a1 = int((L0 >= 0).sum()), int(cub1.sum())
     return {"paleta_conservada_por_parte": pal, "paleta_min": float(min(pal.values())) if pal else 1.0, "largos": largos,
             "largo_max_desvio_pct": float(max([abs(v["despues"] - v["antes"]) / max(1e-9, v["antes"]) * 100 for v in largos.values()] + [0.0])), "huecos_en_la_silueta_celdas": huecos,
