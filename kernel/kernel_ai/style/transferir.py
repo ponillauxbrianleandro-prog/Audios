@@ -99,3 +99,53 @@ def restilar(a, b, *, fuerza: float = 1.0, contorno: bool = True):
         info["contorno"] = "se deja como está (A y B ya coinciden)"
     LA.idx = idx
     return out, info
+
+
+# ------------------------------------------------------------------------------------------------------------------ estilo pintado de OTRA imagen sobre un personaje pixel
+CLAVES_RASTER = ("dureza_de_borde", "luz_clave_relleno", "textura", "croma", "contraste", "grading_b")      # lo que se mide en la imagen, sin trazos
+
+
+def _cuantiles(x, y, n=256):
+    q = np.linspace(0, 100, n)
+    return np.interp(x, np.percentile(x, q), np.percentile(y, q))
+
+
+def pintar_en_estilo_de(x_seen, y_img: np.ndarray, y_mask: np.ndarray, *, k: int = 8, semilla: int = 1):
+    """El personaje pixel X (silueta, partes y proporciones SIN tocar) pintado con el estilo de la imagen pintada Y: se agranda k veces con los bordes suavizados (la silueta es la misma), la luz toma la
+    distribución de luz de Y (cuantiles en OKLab), el color la media y el desvío de Y, y se le pone el grano de Y (la energía de alta frecuencia de Y, con ruido filtrado a la escala de su pincelada).
+    No usa píxeles de Y salvo para medirle esas estadísticas. -> (imagen uint8, máscara bool, informe). Es un estilo a nivel de imagen (raster): el modelo de trazos de una réplica pintada aparte."""
+    L = D._layer(x_seen)
+    idx = L.idx
+    pal = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in x_seen.palette], np.uint8)
+    H, W = idx.shape
+    rgb = np.zeros((H, W, 3), np.uint8)
+    m0 = idx >= 0
+    rgb[m0] = pal[idx[m0]]
+    up = np.kron(rgb, np.ones((k, k, 1), np.uint8)).astype(np.float32) / 255.0
+    mask = np.kron(m0, np.ones((k, k), bool))
+    # bordes suaves entre celdas (no entre silueta y fondo): se suaviza el color dentro de la máscara
+    num = np.stack([ndi.gaussian_filter(up[..., c] * mask, k / 2.5) for c in range(3)], -1)
+    den = ndi.gaussian_filter(mask.astype(np.float32), k / 2.5)[..., None]
+    up = np.where(mask[..., None], num / np.maximum(den, 1e-3), up)
+    labx = color.rgb_to_oklab(up) * 100.0
+    laby = color.rgb_to_oklab(y_img.astype(np.float32) / 255.0) * 100.0
+    out = labx.copy()
+    out[..., 0][mask] = _cuantiles(labx[..., 0][mask], laby[..., 0][y_mask])
+    for c in (1, 2):
+        mx, sx = labx[..., c][mask].mean(), labx[..., c][mask].std() + 1e-3
+        my, sy = laby[..., c][y_mask].mean(), laby[..., c][y_mask].std() + 1e-3
+        out[..., c][mask] = (labx[..., c][mask] - mx) * (sy / sx) + my
+    gy = laby[..., 0]
+    hp_y = gy - ndi.gaussian_filter(gy, 1.5)
+    energia_y = float((hp_y[y_mask] ** 2).mean())
+    rng = np.random.default_rng(semilla)
+    ruido = ndi.gaussian_filter(rng.standard_normal(mask.shape).astype(np.float32), 1.0)
+    ruido = ruido - ndi.gaussian_filter(ruido, 1.5)
+    hp_x = out[..., 0] - ndi.gaussian_filter(out[..., 0], 1.5)
+    ex = float((hp_x[mask] ** 2).mean())
+    falta = max(0.0, energia_y - ex)
+    ruido *= np.sqrt(falta / max(1e-9, float((ruido[mask] ** 2).mean())))
+    out[..., 0] = np.where(mask, out[..., 0] + ruido, out[..., 0])
+    res = np.clip(color.oklab_to_rgb(out / 100.0, clip=True), 0, 1)
+    img = np.where(mask[..., None], np.rint(res * 255), np.rint(up * 255)).astype(np.uint8)
+    return img, mask, {"k": k, "energia_de_Y": energia_y, "energia_de_X_antes": ex}

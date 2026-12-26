@@ -180,3 +180,39 @@ def test_soldado_vestido_en_su_lugar_cuerpo_intacto_y_guardas():
     L0, L1 = D._layer(s).idx >= 0, D._layer(n).idx >= 0
     assert (L0 & ~L1).sum() == 0                                 # ninguna celda del cuerpo se perdió
     assert vestir.iou_silueta(L0, L0 | (L1 & L0)) > 0.99           # sin lo agregado, la silueta es la del original (control)
+
+
+def test_estilo_pintado_de_la_realista_sobre_el_soldado_con_controles():
+    """Estilo ≠ personaje en una pintada: el soldado (silueta y partes sin tocar, solo se agranda) con la luz, el color y el grano de la realista. Su descriptor raster queda más cerca de la realista que el
+    soldado agrandado sin estilo (medido 0,485 → 0,112); control A→A (estilo del propio soldado) no cambia nada; control «estilo al azar» no se acerca a la realista."""
+    from kernel_ai.style import transferir as T
+    real = REF / "img2_realista_revolver.jpg"
+    if not real.exists() or not S_IMG.exists():
+        pytest.skip("faltan imágenes")
+    y = np.asarray(Image.open(real).convert("RGB"))
+    ym = seer.see(y).char_mask
+    x = seer.see(np.asarray(Image.open(S_IMG).convert("RGB")))
+    claves = list(T.CLAVES_RASTER)
+
+    def desc(img, m):
+        d = D.pintado({"strokes": []}, img, m)
+        return {k: d[k] for k in claves}
+
+    def plano(seen):
+        L = D._layer(seen)
+        pal = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in seen.palette], np.uint8)
+        r = np.zeros(L.idx.shape + (3,), np.uint8)
+        r[L.idx >= 0] = pal[L.idx[L.idx >= 0]]
+        return np.kron(r, np.ones((8, 8, 1), np.uint8)), np.kron(L.idx >= 0, np.ones((8, 8), bool))
+    up, mup = plano(x)
+    dY, dX = desc(y, ym), desc(up, mup)
+    img, m, _ = T.pintar_en_estilo_de(x, y, ym)
+    assert (m == mup).all()                                                        # la silueta es la misma
+    assert D.distancia(desc(img, m), dY, claves) < 0.5 * D.distancia(dX, dY, claves)
+    # A→A
+    aa, maa, _ = T.pintar_en_estilo_de(x, up, mup)
+    assert D.distancia(desc(aa, maa), dX, claves) < 0.5 * D.distancia(dX, dY, claves)
+    # estilo al azar
+    azar = np.random.default_rng(5).integers(0, 255, y.shape, dtype=np.uint8)
+    az, maz, _ = T.pintar_en_estilo_de(x, azar, np.ones(y.shape[:2], bool))
+    assert D.distancia(desc(az, maz), dY, claves) > D.distancia(desc(img, m), dY, claves) * 1.5
