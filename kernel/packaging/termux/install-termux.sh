@@ -19,8 +19,20 @@ REPO="${KERNEL_REPO:-ponillauxbrianleandro-prog/Audios}"
 TAG="${KERNEL_RELEASE_TAG:-kernel-latest}"
 BASE="https://github.com/${REPO}/releases/download/${TAG}"
 
-pkg update -y
-pkg install -y python python-numpy python-scipy python-pillow libjpeg-turbo libpng freetype curl
+# Termux elige un espejo AL AZAR en cada `pkg` (si no elegiste uno con termux-change-repo) y alguno puede contestar 429/5xx un rato: la prueba del flujo de CI cayó una vez por un
+# «429 Too Many Requests» de un espejo. Se reintenta (con espera creciente) y cada intento vuelve a elegir espejo; si los cuatro fallan, se corta con el mismo error de siempre.
+reintentar() {
+  local n=1
+  until "$@"; do
+    if [ "$n" -ge 4 ]; then return 1; fi
+    echo "Falló «$*» (intento $n de 4; puede ser un espejo de Termux saturado). Espero $((n * 15)) s y reintento." >&2
+    sleep $((n * 15))
+    n=$((n + 1))
+  done
+}
+
+reintentar pkg update -y
+reintentar pkg install -y python python-numpy python-scipy python-pillow libjpeg-turbo libpng freetype curl
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT

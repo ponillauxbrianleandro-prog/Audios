@@ -1,0 +1,239 @@
+"""Resultado 2 por filas: las COMPUERTAS (medidas con código propio, no con el del generador), el sello «repetido sin la imagen» y la demostración con el soldado.
+
+Compuertas del personaje nuevo `b` frente al original `a` (todas tienen su control negativo en `tests/test_armario_filas.py`):
+  1. proporciones EN CELDAS: alto, ancho, filas de cabeza, de tronco, de piernas y ancho de hombros —los mismos que el medidor de A, contados acá a mano— iguales (0 celdas de diferencia);
+  2. el cuerpo no se movió: cada celda de A que sigue está en su lugar y con su parte (salvo las que pasan a ser sombrero o pañuelo, que cuentan como cabeza);
+  3. silueta nueva (IoU ≤ 0,85, sin y con alineación) y paleta nueva (≤ 0,35 por celdas y por colores) frente a A y frente a cada personaje que se pase en `otros`;
+  4. una sola pieza (sin trozos flotantes) y ≥ 5 prendas con silueta propia (aportan celdas fuera de la silueta de A);
+  5. «solo recoloreado» FALLA estas mismas compuertas (control negativo);
+  6. estilo: la distancia de descriptores de pixel art entre A y b es menor que la de A a un control de otro estilo.
+`sellar_filas` repite el vestido en otro proceso con solo el MODELO de A (sin la imagen presente / borrada / reemplazada por basura): misma firma las tres veces y 0 imágenes abiertas."""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import unicodedata
+from pathlib import Path
+
+import numpy as np
+from scipy import ndimage as ndi
+
+from . import descriptores as D
+from . import vestir as V
+
+CABEZA = ("head", "casco", "cuello_tela")                     # lo que el medidor cuenta como cabeza
+SALIENTE = ("mochila", "fusil")                               # equipo que sobresale: no cuenta como cuerpo
+RELEVANTES = {"casco", "cuello_tela"}                         # partes nuevas que reemplazan a celdas de cabeza de A
+
+
+def proporciones_en_celdas(seen) -> dict:
+    """Seis enteros que definen las proporciones del cuerpo (sin la mochila ni el fusil), medidos desde las etiquetas de parte."""
+    L = D._layer(seen)
+    m = L.idx >= 0
+    parts, names = np.asarray(seen.parts), list(seen.part_names)
+    for n in SALIENTE:
+        if n in names:
+            m = m & (parts != names.index(n))
+    ys, xs = np.nonzero(m)
+    alto, ancho = int(ys.max() - ys.min() + 1), int(xs.max() - xs.min() + 1)
+
+    def filas(nombres):
+        sel = np.isin(parts, [names.index(n) for n in nombres if n in names]) & m
+        r = np.nonzero(sel.any(1))[0]
+        return int(r.max() - r.min() + 1) if len(r) else 0
+
+    cab = filas(CABEZA)
+    y_h = int(ys.min()) + cab + max(1, int(0.03 * alto))
+    fila = np.nonzero(m[min(m.shape[0] - 1, y_h)])[0]
+    return {"alto": alto, "ancho": ancho, "cabeza_filas": cab, "torso_filas": filas(("torso",)), "piernas_filas": max(filas(("leg_l",)), filas(("leg_r",))),
+            "hombros_ancho": int(fila.max() - fila.min() + 1) if len(fila) else 0}
+
+
+def _iou(m1, m2) -> float:
+    return float((m1 & m2).sum() / max(1, (m1 | m2).sum()))
+
+
+def _control_de_otro_estilo(b):
+    """Control negativo de estilo: el mismo personaje con la paleta girada 150° de tono, con el triple de croma y 1,6 veces la luz (otro dibujo con las mismas formas)."""
+    import copy
+    out = copy.deepcopy(b)
+    lab = D._hex_lab(out.palette)
+    ang = np.radians(150.0)
+    a2 = lab[:, 1] * np.cos(ang) - lab[:, 2] * np.sin(ang)
+    b2 = lab[:, 1] * np.sin(ang) + lab[:, 2] * np.cos(ang)
+    lab2 = np.stack([np.clip(lab[:, 0] * 1.6, 3, 97), a2 * 3.0, b2 * 3.0], 1)
+    out.palette = V._to_hex(lab2.astype(np.float32))
+    return out
+
+
+def compuertas(a, b, info: dict, *, otros: list | None = None, control_estilo=None, min_prendas: int = 5, min_celdas_propias: int = 8) -> dict:
+    """Todas las compuertas del Resultado 2 por filas. `otros`: otros personajes frente a los que `b` también tiene que ser nuevo (el otro original, el R2 anterior)."""
+    La, Lb = D._layer(a), D._layer(b)
+    ma, mb = La.idx >= 0, Lb.idx >= 0
+    pa, pb = proporciones_en_celdas(a), proporciones_en_celdas(b)
+    dif = {k: abs(pa[k] - pb[k]) for k in pa}
+    g = {"proporciones_en_celdas": {"a": pa, "b": pb, "diferencia_en_celdas": dif, "ok": all(v == 0 for v in dif.values())}}
+    ph = V.proporciones(a, b)
+    g["proporciones_medidor_de_A"] = {"maxima": float(ph["maxima"]), "ok": bool(ph["ok"])}
+    # el cuerpo no se movió
+    pa_, pb_ = np.asarray(a.parts), np.asarray(b.parts)
+    na, nb = list(a.part_names), list(b.part_names)
+    ambas = ma & mb
+    ok_parte = np.zeros(ma.shape, bool)
+    for i, nom in enumerate(na):
+        ok_parte |= (pa_ == i) & (pb_ == nb.index(nom) if nom in nb else False)
+    nuevas = [nb.index(n) for n in RELEVANTES if n in nb]
+    ok_parte |= (pa_ == na.index("head")) & np.isin(pb_, nuevas)
+    cambiadas = ambas & ~ok_parte
+    g["cuerpo_intacto"] = {"celdas_de_A": int(ma.sum()), "conservadas": int(ambas.sum()), "quitadas": int((ma & ~mb).sum()), "agregadas": int((mb & ~ma).sum()), "celdas_con_otra_parte": int(cambiadas.sum()),
+                           "ok": bool(cambiadas.sum() == 0)}
+    # novedad (silueta + paleta + partes) frente a A y a los demás
+    ref = [a] + list(otros or [])
+    nov = V.novedad(b, ref)
+    g["novedad"] = {"iou_con_cada_uno": [float(x) for x in nov["iou_con_cada_original"]], "iou_max_permitido": nov["iou_max_permitido"], "paleta_maxima": float(nov["paleta"]["maxima"]),
+                    "paleta_por_celdas": [float(x) for x in nov["paleta"]["por_original"]], "paleta_por_colores": [float(x) for x in nov["paleta"]["por_colores"]], "jaccard_partes": [float(x) for x in nov["jaccard_partes"]],
+                    "ok": bool(nov["ok"])}
+    lbl, n = ndi.label(mb, structure=np.ones((3, 3), bool))
+    g["una_pieza"] = {"componentes": int(n), "ok": bool(n == 1)}
+    propias = {k: int((v & ~ma).sum()) for k, v in info["mascaras_de_prendas"].items() if (v & ~ma).sum() >= min_celdas_propias}
+    g["prendas_con_silueta_propia"] = {"prendas": propias, "cantidad": len(propias), "minimo": min_prendas, "celdas_minimas_por_prenda": min_celdas_propias, "ok": bool(len(propias) >= min_prendas)}
+    rec = V.novedad(V.solo_recoloreado(a), ref)
+    g["control_solo_recoloreado"] = {"novedad_ok": bool(rec["ok"]), "iou": float(max(rec["iou_con_cada_original"])), "ok": bool(not rec["ok"])}          # tiene que FALLAR
+    da, db = D.pixel(a), D.pixel(b)
+    ctrl = D.pixel(control_estilo) if control_estilo is not None else D.pixel(_control_de_otro_estilo(b))
+    d_b, d_c = D.distancia(da, db), D.distancia(da, ctrl)
+    g["estilo"] = {"distancia_a_b": float(d_b), "distancia_a_control": float(d_c), "control": "otro personaje de otro estilo" if control_estilo is not None else "el mismo personaje con la paleta girada y recargada",
+                   "descriptores": {k: {"a": float(da[k]), "b": float(db[k])} for k in D.PIXEL_KEYS if k in da}, "ok": bool(d_b < d_c)}
+    g["ok"] = bool(all(v["ok"] for k, v in g.items() if isinstance(v, dict) and "ok" in v and k != "proporciones_medidor_de_A") and g["proporciones_medidor_de_A"]["ok"])
+    return g
+
+
+# ------------------------------------------------------------------------------------------------------------------ sello «repetido sin la imagen»
+_SELLO = r"""
+import sys, json, os
+sys.path.insert(0, sys.argv[1])
+from kernel_ai.style import vestir, armario_filas          # todo lo que se importa se importa ANTES de armar el gancho
+_abiertos = []
+_IMG = (".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp", ".tif", ".tiff")
+def _h(ev, args):
+    if ev == "open" and isinstance(args[0], (str, bytes)):
+        _abiertos.append(os.fsdecode(args[0]))
+sys.addaudithook(_h)
+d = json.loads(sys.stdin.read())
+b, _ = armario_filas.vestir_filas(vestir.seen_de_dict(d))
+print(json.dumps({"firma": vestir.firma(b), "abiertos": [p for p in _abiertos if p.lower().endswith(_IMG) or "ref" in os.path.basename(p).lower()]}))
+"""
+
+
+def sellar_filas(a, ref_path, trabajo, *, fuente_extra: str | None = None) -> dict:
+    """Repite el vestido por filas en otro proceso con SOLO el modelo de A (JSON por la entrada estándar): con la imagen de A presente, borrada y reemplazada por basura. Exige la misma firma las tres veces,
+    0 archivos de imagen abiertos y que el código del vestidor no importe ni llame nada que lea imágenes (revisión del árbol de sintaxis). `fuente_extra`: texto que se agrega a `armario_filas.py`
+    en la copia, para el CONTROL NEGATIVO (un vestidor tramposo que abre la imagen tiene que ser marcado)."""
+    from ..character.mannequin import guard
+    trabajo, ref_path = Path(trabajo).resolve(), Path(ref_path).resolve()                      # absolutas: el subproceso corre en otra carpeta
+    trabajo.mkdir(parents=True, exist_ok=True)
+    pkg = trabajo / "pkg"
+    if pkg.exists():
+        shutil.rmtree(pkg)
+    src_pkg = Path(__file__).resolve().parents[1]
+    shutil.copytree(src_pkg, pkg / "kernel_ai", ignore=shutil.ignore_patterns("__pycache__", "ui", "android", "*.png", "*.gz"))
+    destino = pkg / "kernel_ai/style/armario_filas.py"
+    texto = destino.read_text(encoding="utf-8")
+    if fuente_extra:
+        texto += "\n" + fuente_extra
+        destino.write_text(texto, encoding="utf-8")
+    hallazgos = guard.scan_source(texto, "armario_filas.py") + guard.scan_source((pkg / "kernel_ai/style/cuerpo_filas.py").read_text(encoding="utf-8"), "cuerpo_filas.py")
+    entrada = json.dumps(V.seen_a_dict(a))
+    copia = trabajo / ("ref_" + Path(ref_path).name)
+    res, abiertos = {}, []
+    for modo in ("presente", "borrada", "basura"):
+        if modo == "borrada":
+            copia.unlink(missing_ok=True)
+        elif modo == "basura":
+            copia.write_bytes(b"\x00garbage" * 64)
+        else:
+            shutil.copy(ref_path, copia)
+        r = subprocess.run([sys.executable, "-I", "-c", _SELLO, str(pkg), "-"], input=entrada, capture_output=True, text=True, cwd=str(trabajo), timeout=600)
+        if r.returncode != 0:
+            res[modo] = "error: " + r.stderr[-300:]
+            continue
+        o = json.loads(r.stdout.strip().splitlines()[-1])
+        res[modo] = o["firma"]
+        abiertos += o["abiertos"]
+    copia.unlink(missing_ok=True)
+    igual = len(set(res.values())) == 1 and not any(v.startswith("error") for v in res.values())
+    return {"firmas": res, "igual_en_las_tres": bool(igual), "archivos_de_imagen_abiertos": abiertos, "hallazgos_ast": hallazgos, "ok": bool(igual and not abiertos and not hallazgos)}
+
+
+def controles_del_sello(a, ref_path, trabajo) -> dict:
+    """CONTROLES NEGATIVOS del sello: un vestidor que abre un archivo (lo ve el árbol de sintaxis) y otro que lee la imagen de referencia en tiempo de ejecución (lo ve el gancho de auditoría). Los dos TIENEN que ser marcados."""
+    abre = "\n\ndef _tramposo():\n    return open('ref_x.jpg', 'rb').read()\n"
+    lee = ("\n\n_o = vestir_filas\ndef vestir_filas(a, *, atuendo=None, semilla=7):\n    import numpy as _n\n    try:\n        _n.loadtxt('ref_" + Path(ref_path).name + "', max_rows=1)\n    except Exception:\n        pass\n"
+           "    return _o(a, atuendo=atuendo, semilla=semilla)\n")
+    r1 = sellar_filas(a, ref_path, Path(trabajo).resolve() / "ast", fuente_extra=abre)
+    r2 = sellar_filas(a, ref_path, Path(trabajo).resolve() / "hook", fuente_extra=lee)
+    return {"abre_un_archivo": {"marcado_por_el_arbol": bool(r1["hallazgos_ast"]), "ok_del_sello": r1["ok"]}, "lee_la_imagen_al_ejecutar": {"imagenes_abiertas": r2["archivos_de_imagen_abiertos"], "ok_del_sello": r2["ok"]},
+            "ok": bool(r1["hallazgos_ast"] and not r1["ok"] and r2["archivos_de_imagen_abiertos"] and not r2["ok"])}
+
+
+# ------------------------------------------------------------------------------------------------------------------ demostración (esta parte SÍ abre las imágenes de referencia; el vestido, no)
+GRUPOS = {"sombrero": ("copa", "cinta_de_sombrero", "ala"), "cara y pelo": ("cara", "pelo"), "pañuelo": ("panuelo",), "abrigo": ("tronco", "manga_de_atras", "manga_del_frente", "faldon", "solapa", "camisa"),
+          "cinturón y bandolera": ("cinturon", "hebilla", "bandolera"), "guante y funda": ("guante", "culata_de_pistola", "funda"), "pantalón": ("pantalon",), "botas": ("botas", "puno_de_bota"),
+          "carabina": ("cañon", "tubo", "guardamano", "recamara", "culata", "mano_del_arma", "martillo_y_palanca"), "mochila y manta": ("mochila", "manta", "cantimplora")}
+COLORES_GRUPO = [(230, 80, 80), (240, 170, 70), (240, 230, 90), (110, 200, 100), (70, 200, 200), (80, 130, 230), (150, 100, 230), (230, 100, 200), (200, 200, 200), (160, 120, 80)]
+
+
+def demo(refs_dir, salida, *, nombre_a: str = "img3_pixel_soldado_logo.jpg", otros_imgs=("img1_pixel_vaquera.jpg",), previo=None) -> dict:
+    """Genera el Resultado 2 por filas del personaje `nombre_a`, mide las compuertas, sella y escribe la evidencia (PNG ×8, mapa de prendas, JSON) en `salida`."""
+    from PIL import Image, ImageDraw
+
+    from ..character.replica import seer
+    from . import armario_filas as AF
+    refs, salida = Path(refs_dir), Path(salida)
+    salida.mkdir(parents=True, exist_ok=True)
+    a = seer.see(np.asarray(Image.open(refs / nombre_a).convert("RGB")))
+    otros = [seer.see(np.asarray(Image.open(refs / n).convert("RGB"))) for n in otros_imgs]
+    b, info = AF.vestir_filas(a)
+    g = compuertas(a, b, info, otros=otros + ([previo] if previo is not None else []), control_estilo=otros[0] if otros else None)
+    sello = sellar_filas(a, refs / nombre_a, salida / "_sello")
+    ctl = controles_del_sello(a, refs / nombre_a, salida / "_sello")
+    shutil.rmtree(salida / "_sello", ignore_errors=True)
+    base = Path(nombre_a).stem.split("_")[2] if "_" in nombre_a else Path(nombre_a).stem
+    img_a, img_b = V.render(a), V.render(b)
+    H, W = max(img_a.shape[0], img_b.shape[0]), img_a.shape[1] + img_b.shape[1] + 4
+    lienzo = np.full((H, W, 3), 40, np.uint8)
+    lienzo[:img_a.shape[0], :img_a.shape[1]] = img_a
+    lienzo[:img_b.shape[0], img_a.shape[1] + 4:] = img_b
+    Image.fromarray(np.kron(lienzo, np.ones((8, 8, 1), np.uint8))).save(salida / f"{base}_armario_por_filas.png")
+    Image.fromarray(img_b).save(salida / f"{base}_nuevo_1x.png")                                     # el personaje nuevo, celda por celda (1 píxel = 1 celda)
+    # mapa de prendas: cada grupo con un color (sobre la imagen atenuada), con leyenda
+    mapa = (img_b.astype(np.float32) * 0.35).astype(np.uint8)
+    masks = info["mascaras_de_prendas"]
+    for (gr, nombres), col in zip(GRUPOS.items(), COLORES_GRUPO):
+        for nm in nombres:
+            if nm in masks:
+                mapa[masks[nm]] = col
+    big = np.kron(mapa, np.ones((8, 8, 1), np.uint8))
+    leyenda = Image.new("RGB", (330, big.shape[0]), (24, 24, 24))
+    dr = ImageDraw.Draw(leyenda)
+    for i, ((gr, nombres), col) in enumerate(zip(GRUPOS.items(), COLORES_GRUPO)):
+        n_cel = sum(int(masks[n].sum()) for n in nombres if n in masks)
+        dr.rectangle([10, 12 + i * 26, 28, 28 + i * 26], fill=col)
+        sin_tildes = "".join(ch for ch in unicodedata.normalize("NFKD", gr) if not unicodedata.combining(ch))          # la tipografía por defecto de PIL no trae tildes ni ñ
+        dr.text((38, 14 + i * 26), f"{sin_tildes}: {n_cel} celdas", fill=(230, 230, 230))
+    hoja = Image.new("RGB", (big.shape[1] + 330, big.shape[0]), (24, 24, 24))
+    hoja.paste(Image.fromarray(big), (0, 0))
+    hoja.paste(leyenda, (big.shape[1], 0))
+    hoja.save(salida / f"{base}_armario_por_filas_prendas.png")
+    doc = {"personaje": nombre_a, "armario": "explorador (por filas)", "hitos": info["hitos"], "reglas_de_estilo_medidas_de_A": info["reglas"], "ajuste_de_estilo": info["ajuste_de_estilo"], "prendas_celdas": info["prendas"],
+           "inferido": info["inferido"], "compuertas": g, "sello": sello, "sello_controles_negativos": ctl, "sello_ok": bool(sello["ok"] and ctl["ok"])}
+    (salida / f"{base}_armario_por_filas.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    return doc
+
+
+if __name__ == "__main__":                                      # python -m kernel_ai.style.resultado2_filas REFS SALIDA
+    r = demo(sys.argv[1], sys.argv[2])
+    print(json.dumps({"ok": r["compuertas"]["ok"], "sello_ok": r["sello_ok"]}, ensure_ascii=False))
