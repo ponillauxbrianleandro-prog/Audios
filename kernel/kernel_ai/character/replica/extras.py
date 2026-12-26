@@ -39,7 +39,8 @@ def poses(model_path, salida, *, cuadros: int = 8, amplitud: float = 18.0, progr
         imgs.append(im)
         if medidas is None or i == cuadros // 4:
             medidas = pose.medir_pose(m, p, base, im)
-    cero = bool(np.array_equal(paint.repaint(pose.posar(m, ciclo[0], rig=rig)), base)) if not pintada else True       # la pintada lo prueba en los tests (44 s por repintado)
+    forzada = pose.posar(m, {k: 1e-6 for k in rig}, rig=rig)                          # pose cero FORZADA: recorre todo el camino (1e-6° en cada parte); con ángulos 0 `posar` devuelve el modelo sin tocarlo y eso no mide nada
+    cero = bool(np.array_equal(paint.repaint(forzada), base))
     H, W = base.shape[:2]
     k = 1 if max(H, W) > 300 else 3
     fila = [np.kron(x, np.ones((k, k, 1), np.uint8)) if k > 1 else x for x in imgs]

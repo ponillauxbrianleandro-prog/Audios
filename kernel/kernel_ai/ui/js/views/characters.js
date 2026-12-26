@@ -285,7 +285,7 @@ function mountDetail(root, cid) {
         h("ul", { class: "replica-gates" }, Object.entries(metas).map(([k, v]) => h("li", { class: v ? "ok" : "bad" }, `${v ? "✓" : "✗"} ${k}`))),
         h("a", { href: `${base}/images/${img.seq}/replica/replica_comparacion.png`, target: "_blank", rel: "noopener" },
           h("img", { class: "replica-cmp", src: `${base}/images/${img.seq}/replica/replica_comparacion.png`, alt: t("char.replica_cmp"), loading: "lazy" })));
-      for (const [modo, png, key, resumen] of [["poses", "replica_poses.png", "char.extra_poses", (x) => `${x.cuadros} · ${x.pose_cero_identica ? t("char.extra_zero_ok") : t("char.extra_zero_bad")}`],
+      for (const [modo, png, key, resumen] of [["poses", "replica_poses.png", "char.extra_poses", (x) => `${x.cuadros} · ${x.pose_cero_identica === true ? t("char.extra_zero_ok") : x.pose_cero_identica === false ? t("char.extra_zero_bad") : t("char.extra_not_measured")}`],
                                                ["nuevo", "nuevo_comparacion.png", "char.extra_nuevo", (x) => (x.hecho === false ? x.motivo : (x.ok ? t("char.extra_ok") : t("char.extra_bad")))],
                                                ["solido", "solido_vistas.png", "char.extra_solido", (x) => (x.hecho === false ? x.motivo : `IoU ${Number(x.iou_frente_vs_2d).toFixed(4)}`)]]) {
         const x = info[modo];

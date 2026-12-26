@@ -222,6 +222,7 @@ export default {
   "char.extra_poses": "Poses y animación",
   "char.extra_nuevo": "Personaje nuevo",
   "char.extra_solido": "3D por capas",
+  "char.extra_not_measured": "no medido",
   "char.extra_zero_ok": "pose cero idéntica ✓",
   "char.extra_zero_bad": "la pose cero no es idéntica ✗",
   "char.extra_ok": "proporciones, novedad y sello ✓",
