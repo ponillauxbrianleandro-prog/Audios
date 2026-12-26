@@ -1,11 +1,16 @@
 """Verdad de cuerpo (`character/solid/verdad.py`): una malla humana real (CC0) como referencia para medir el 3D por capas con una vista que `capas.construir` no usó.
 Cada comprobación tiene su control negativo: un 3D sin grosor, un ángulo equivocado, un perfil de otro hueso, y un cuerpo de cabeza grande que el perfil absoluto no puede seguir."""
+import copy
+import dataclasses
 import hashlib
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from kernel_ai.character.solid import verdad as VD
+
+REFS = Path(__file__).parent / "fixtures" / "refs_usuario"
 
 pytestmark = pytest.mark.skipif(not VD.RUTA_DATOS.exists(), reason="falta tests/fixtures/cuerpo_cc0/humano_cc0.npz")
 
@@ -15,6 +20,25 @@ NO_VISTOS = ("hombre_flaco", "mujer_robusta")
 @pytest.fixture(scope="module")
 def perfil():
     return VD.perfil_relativo(("hombre", "mujer"))
+
+
+def _cuerpo(nombre, malla=None):
+    """El 3D inflado (el de la app) de un cuerpo real armado SOLO con su silueta de frente y sus partes."""
+    malla = malla or VD.cargar(nombre)
+    img, partes = VD.vista(malla, 0.0)[:2]
+    return VD.inflado(VD.seen_de_frente(img, partes))[0]
+
+
+@pytest.fixture(scope="module")
+def dibujos():
+    """Los personajes pixel de las referencias del usuario, armados como los arma la app (3D inflado)."""
+    from PIL import Image
+
+    from kernel_ai.character.replica import seer
+    out = {}
+    for n, f in (("vaquera", "img1_pixel_vaquera.jpg"), ("soldado", "img3_pixel_soldado_logo.jpg")):
+        out[n] = VD.inflado(seer.see(np.asarray(Image.open(REFS / f).convert("RGB"))))[0]
+    return out
 
 
 @pytest.fixture(scope="module")
@@ -121,6 +145,123 @@ def test_la_linea_de_base_pide_el_perfil_inflado_si_existe(monkeypatch):
     llamadas.clear()
     monkeypatch.setattr(capas, "construir", lambda seen: llamadas.append("sin opcion") or ("m", "ex"))
     assert VD.inflado(object()) == ("m", "ex") and llamadas == ["sin opcion"]
+
+
+def test_grosor_por_altura_dice_donde_se_separa_el_3d(perfil):
+    r = VD.evaluar(VD.inflado, cuerpo="hombre_robusto", yaws=(90,), por_altura=True)
+    g = r["grosor_por_altura"]
+    assert len(g) == 40 and g[0]["altura"] > 0.97 and g[-1]["altura"] < 0.03
+    assert "grosor_por_altura" not in VD.evaluar(VD.inflado, cuerpo="hombre_robusto", yaws=(90,))
+    pie = [x["modelo_sobre_real"] for x in g if x["altura"] < 0.05]
+    assert pie and max(pie) < 0.5                                                        # el inflado: el pie casi no tiene largo (≈ 0,3 del real)
+    mejor = VD.evaluar(VD.con_perfil(perfil), cuerpo="hombre_robusto", yaws=(90,), por_altura=True)["grosor_por_altura"]
+    pie2 = [x["modelo_sobre_real"] for x in mejor if x["altura"] < 0.05]
+    assert min(pie2) > 0.8                                                               # con el perfil medido, el pie llega al largo real
+    # coherencia con la tabla de estaciones: en la altura de la cabeza el promedio de los tramos vecinos coincide con la estación
+    est = r["grosor_de_costado"]["cabeza"]["modelo_sobre_real"]
+    cerca = [x["modelo_sobre_real"] for x in g if abs(x["altura"] - 0.93) < 0.02]
+    assert abs(float(np.mean(cerca)) - est) < 0.08, (cerca, est)
+
+
+def test_las_cotas_y_la_franja_humana_salen_de_los_seis_cuerpos_reales(perfil):
+    prof, desp, asp = {}, [], {}
+    for c in VD.CUERPOS:
+        m0 = _cuerpo(c)
+        for p in m0.parts:
+            if p.name.startswith(VD._PIEZAS_DE_CUERPO):
+                asp.setdefault(VD._tipo_de_pieza(p.name), []).append(VD.aspecto(p))
+        for nombre, r in VD.plausibilidad(VD.aplicar_perfil(m0, perfil))["piezas"].items():
+            prof.setdefault(VD._tipo_de_pieza(nombre), []).append(r["profundidad_sobre_altura"])
+            desp.append(r["desplazamiento_sobre_estatura"])
+    for t, cota in VD.COTAS.items():
+        assert 1.2 <= cota / max(prof[t]) <= 1.45, (t, cota, max(prof[t]))                # cota = máximo medido con el perfil × ≈ 1,25 (si cambia el corte de piezas de capas.py: volver a medir)
+    assert 1.2 <= VD.COTA_DESPLAZAMIENTO / max(desp) <= 1.45
+    for t, (lo, hi) in VD.ASPECTO_HUMANO.items():
+        assert lo == pytest.approx(0.7 * min(asp[t]), abs=0.02) and hi == pytest.approx(1.3 * max(asp[t]), abs=0.02), (t, min(asp[t]), max(asp[t]))
+
+
+def test_la_guarda_deja_pasar_a_los_seis_cuerpos_con_inflado_y_con_perfil(perfil):
+    for c in VD.CUERPOS:
+        m0 = _cuerpo(c)
+        assert all(VD.piezas_humanas(m0).values()), c
+        for m in (m0, VD.aplicar_perfil(m0, perfil)):
+            assert VD.plausibilidad(m)["violaciones"] == [], c
+    grande = _cuerpo(None, VD.cabezona(VD.cargar("hombre_robusto"), 2.4))                  # una cabeza grande sigue siendo una cabeza: la franja mira proporciones, no un tamaño
+    assert VD.piezas_humanas(grande)["head"]
+
+
+def test_acotar_no_cambia_el_resultado_en_un_cuerpo_real(perfil):
+    a = VD.evaluar(VD.con_perfil(perfil, acotar=False), cuerpo="mujer_robusta", yaws=(90, 45))
+    b = VD.evaluar(VD.con_perfil(perfil, acotar=True), cuerpo="mujer_robusta", yaws=(90, 45))
+    for y in (90, 45):
+        assert b["vistas"][y]["iou_traslacion_0"] == pytest.approx(a["vistas"][y]["iou_traslacion_0"], abs=1e-9)
+
+
+def test_un_perfil_exagerado_se_acota_y_la_guarda_lo_detecta(perfil):
+    ex = copy.deepcopy(perfil)
+    ex["head"]["profundidad_sobre_ancho"] = [3 * x for x in ex["head"]["profundidad_sobre_ancho"]]
+    ex["head"]["centro_sobre_ancho"] = [4 * x for x in ex["head"]["centro_sobre_ancho"]]
+    m0 = _cuerpo("hombre")
+    sin = VD.plausibilidad(VD.aplicar_perfil(m0, ex, acotar=False))["violaciones"]
+    assert any(v.startswith("head: profundidad") for v in sin) and any(v.startswith("head: centro corrido") for v in sin)          # control: sin acotar la guarda salta
+    con = VD.plausibilidad(VD.aplicar_perfil(m0, ex))
+    assert con["violaciones"] == []
+    assert con["piezas"]["head"]["profundidad_sobre_altura"] > 0.9 * VD.COTAS["head"]      # el tope se usa: la cabeza se achica hasta la cota, no desaparece
+    assert con["piezas"]["head"]["desplazamiento_sobre_estatura"] > 0.9 * VD.COTA_DESPLAZAMIENTO
+
+
+def test_la_guarda_puede_fallar_una_pieza_corrida_o_muy_gruesa_la_delata():
+    m = _cuerpo("hombre")
+    est = float(np.ptp(np.concatenate([p.verts[:, 1] for p in m.parts if p.name.startswith(VD._PIEZAS_DE_CUERPO)])))
+    movida = dataclasses.replace(m, parts=[dataclasses.replace(p, verts=p.verts + np.array([0.0, 0.0, 0.2 * est])) if p.name == "torso" else p for p in m.parts])
+    gorda = dataclasses.replace(m, parts=[dataclasses.replace(p, verts=p.verts * np.array([1.0, 1.0, 3.0])) if p.name == "head" else p for p in m.parts])
+    assert VD.plausibilidad(m)["violaciones"] == []
+    assert any(v.startswith("torso: centro corrido") for v in VD.plausibilidad(movida)["violaciones"])
+    assert any(v.startswith("head: profundidad") for v in VD.plausibilidad(gorda)["violaciones"])
+    assert VD.plausibilidad(gorda, omitir=("head",))["violaciones"] == []                  # `omitir` saca la pieza de la cuenta (las «piernas» de un vestido)
+
+
+def test_el_perfil_no_se_aplica_a_piezas_sin_proporciones_humanas(perfil, dibujos):
+    soldado, vaquera = dibujos["soldado"], dibujos["vaquera"]
+    assert not any(VD.piezas_humanas(soldado).values())                                    # ninguna pieza del soldado tiene proporciones de cuerpo humano
+    hv = VD.piezas_humanas(vaquera)
+    assert hv["torso"] and not hv["head"] and not hv["shin_L"] and not hv["thigh_L"]       # la cabeza lleva sombrero y melena; las piernas, botas y la sombra del piso
+    for m0 in (soldado, vaquera):
+        m1 = VD.aplicar_perfil(m0, perfil)
+        humanas = VD.piezas_humanas(m0)
+        for p0, p1 in zip(m0.parts, m1.parts):
+            if humanas.get(p0.name) is False:
+                assert np.array_equal(p0.verts, p1.verts), p0.name                         # lo que no parece humano queda como el inflado de su silueta
+    t0 = next(p for p in vaquera.parts if p.name == "torso")
+    t1 = next(p for p in VD.aplicar_perfil(vaquera, perfil).parts if p.name == "torso")
+    assert not np.array_equal(t0.verts, t1.verts)                                          # y lo que sí parece humano se mueve
+    for m0 in (soldado, vaquera):
+        assert VD.plausibilidad(m0)["violaciones"] == []                                   # el inflado que hoy va en la app no tiene excesos
+        assert VD.plausibilidad(VD.aplicar_perfil(m0, perfil))["violaciones"] == []
+    sin = VD.plausibilidad(VD.aplicar_perfil(vaquera, perfil, acotar=False))["violaciones"]
+    assert len(sin) >= 5 and any(v.startswith("head: profundidad") for v in sin)           # CONTROL: el mismo perfil sin franja ni cotas deforma a la vaquera (seta: 1,7 veces la altura de la cabeza)
+
+
+def test_medir_un_perfil_junta_todo_y_coincide_con_evaluar(perfil):
+    from PIL import Image
+
+    from kernel_ai.character.replica import seer
+    seen = seer.see(np.asarray(Image.open(REFS / "img1_pixel_vaquera.jpg").convert("RGB")))
+    f = VD.con_perfil(perfil)
+    r = VD.medir_un_perfil(f, etiqueta="relativo", cuerpos=("hombre_robusto", "mujer_robusta"), no_vistos=("mujer_robusta",), cabezas=(2.4,), dibujos={"vaquera": seen})
+    ev = VD.evaluar(f, cuerpo="mujer_robusta", por_altura=True)
+    assert r["no_vistos"] == ["mujer_robusta"] and r["etiqueta"] == "relativo"
+    for y in (90, 60, 45, 30):
+        assert r["iou_media_en_no_vistos"][str(y)] == pytest.approx(ev["vistas"][y]["iou_traslacion_0"], abs=1e-4)           # con un solo cuerpo no visto la media ES su IoU
+    assert set(r["grosor_por_estacion_modelo_sobre_real"]) == set(VD.ESTACIONES)
+    assert len(r["grosor_por_altura"]) == 40 and len(r["peores_tramos"]) == 6
+    peor = [abs(t["modelo_sobre_real"] - 1.0) for t in r["peores_tramos"]]
+    assert peor == sorted(peor, reverse=True) and peor[0] == max(abs(t["modelo_sobre_real"] - 1.0) for t in r["grosor_por_altura"])        # los peores tramos vienen ordenados y son los peores
+    assert r["error_medio_por_altura"] == pytest.approx(float(np.mean([abs(t["modelo_sobre_real"] - 1.0) for t in r["grosor_por_altura"]])), abs=1e-3)
+    assert set(r["cabeza_grande_en_hombre_robusto"]) == {"1.0", "2.4"} and r["cabeza_grande_en_hombre_robusto"]["2.4"]["iou_90"] > 0.7
+    d = r["dibujos"]["vaquera"]
+    assert d["violaciones"] == [] and d["piezas_humanas"]["torso"] and not d["piezas_humanas"]["head"]
+    assert "dibujos" not in VD.medir_un_perfil(VD.inflado, etiqueta="x", cuerpos=("hombre_robusto",), no_vistos=("hombre_robusto",), cabezas=())          # sin dibujos no hay sección de dibujos
 
 
 def test_la_hoja_de_superposicion_se_escribe(tmp_path):

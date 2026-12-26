@@ -238,6 +238,20 @@ def comparar_grosor(real: np.ndarray, pred: np.ndarray, *, margen: int, estatura
     return out
 
 
+def grosor_por_altura(real: np.ndarray, pred: np.ndarray, *, margen: int, estatura_px: float, tramos: int = 40) -> list:
+    """Grosor de costado (fracción de la estatura) del cuerpo real y del 3D por tramos de altura, de la coronilla (altura 1,0) al piso (0,0): [{altura, real, modelo, modelo_sobre_real}]. Es la versión fina de
+    `comparar_grosor`: dice DÓNDE se separa el 3D del cuerpo real."""
+    gr, gm = grosor_por_fila(real), grosor_por_fila(pred)
+    out = []
+    for k in range(tramos):
+        h1, h0 = 1.0 - k / tramos, 1.0 - (k + 1) / tramos
+        a = max(0, int(round(margen + (1.0 - h1) * estatura_px)))
+        b = min(len(gr), max(a + 1, int(round(margen + (1.0 - h0) * estatura_px))))
+        r, m = float(gr[a:b].mean()) / estatura_px, float(gm[a:b].mean()) / estatura_px
+        out.append({"altura": round((h0 + h1) / 2.0, 3), "real": round(r, 4), "modelo": round(m, 4), "modelo_sobre_real": round(m / r, 3) if r > 0 else None})
+    return out
+
+
 def _sin_brazos(modelo):
     return dataclasses.replace(modelo, parts=[p for p in modelo.parts if not p.name.startswith(("upperarm", "forearm"))])
 
@@ -274,10 +288,10 @@ def cabezona(malla: dict, k: float) -> dict:
     return {**malla, "V": V}
 
 
-def evaluar(construir=None, *, cuerpo: str = "hombre", alto_px: int = 283, yaws=(30, 45, 60, 90), margen: int = 6, ruta=None, devolver_imagenes: bool = False, deformar=None) -> dict:
+def evaluar(construir=None, *, cuerpo: str = "hombre", alto_px: int = 283, yaws=(30, 45, 60, 90), margen: int = 6, ruta=None, devolver_imagenes: bool = False, deformar=None, por_altura: bool = False) -> dict:
     """Silueta de FRENTE de la malla -> 3D por capas -> IoU contra la silueta real a otros ángulos.
     `construir(seen) -> (Model, ex)` (por defecto `capas.construir` tal como esté; la línea de base fija es `inflado`; un perfil distinto se pasa como `lambda s: capas.construir(s, perfil=...)`). `deformar(malla) -> malla`: cambia el cuerpo de referencia
-    antes de medir (p. ej. `lambda m: cabezona(m, 1.8)`).
+    antes de medir (p. ej. `lambda m: cabezona(m, 1.8)`). `por_altura=True` suma `grosor_por_altura` (40 tramos de altura, sin brazos, a `max(yaws)`).
     -> {'vistas': {yaw: {'iou_mejor_traslacion', 'iou_traslacion_0', 'dx_px', 'razon_de_area', 'sin_brazos': {...}}}, 'grosor_de_costado': {...}, 'controles': {...}}"""
     from .. import mesh3d
     from . import capas
@@ -310,6 +324,8 @@ def evaluar(construir=None, *, cuerpo: str = "hombre", alto_px: int = 283, yaws=
                                    "sin_brazos": {"iou_mejor_traslacion": round(jb, 4), "iou_traslacion_0": round(j0, 4), "dx_px": int(jdx)}}
         if yaw == max(yaws):
             res["grosor_de_costado"] = comparar_grosor(real_sb, trasladar(pred_sb, jdx), margen=margen, estatura_px=estatura_px)
+            if por_altura:
+                res["grosor_por_altura"] = grosor_por_altura(real_sb, trasladar(pred_sb, jdx), margen=margen, estatura_px=estatura_px)
             p_plano = render(plano, yaw)
             res["controles"]["plano_sin_grosor"] = {"yaw": int(yaw), "iou_mejor_traslacion": round(iou_con_traslacion(real, p_plano, pmax)[1], 4)}
             res["controles"]["otro_angulo"] = {"comparado_con_yaw": 0, "iou_mejor_traslacion": round(iou_con_traslacion(vista(malla, 0.0, alto_px=alto_px, margen=margen, escala=info["escala_px_por_dm"],
@@ -494,9 +510,75 @@ def _filas(p):
     return v, n, fila, z0
 
 
-def aplicar_perfil(modelo, perfil: dict):
+# COTAS DE PLAUSIBILIDAD. El perfil se midió en cuerpos humanos, donde el ancho de una fila es un ancho humano. En un dibujo no: el «head» de la vaquera incluye el ala del sombrero y la melena, su «shin» incluye
+# las botas y la sombra del piso. Con «profundidad = razón × ancho de la fila» esas piezas salían con 0,54 y 0,85 de la estatura de profundidad (una seta). Las cotas son relativas a la ALTURA DE LA PROPIA PIEZA
+# (así un personaje de cabeza grande, cuya cabeza es alta, sigue pudiendo tenerla profunda) y valen 1,25 × el máximo que dieron los seis cuerpos reales con el perfil (head 0,76 · shin 0,57 · thigh 0,51 · torso 0,51);
+# el desplazamiento adelante/atrás del centro de una pieza, 1,25 × el máximo medido (0,043 de la estatura) y redondeado.
+COTAS = {"head": 0.95, "torso": 0.64, "thigh": 0.64, "shin": 0.72}
+COTA_DESPLAZAMIENTO = 0.055
+
+
+# ASPECTO HUMANO: ancho mediano de las filas ÷ altura de la pieza, medido en los seis cuerpos (head 0,40–0,45 · torso 0,33–0,42 · thigh 0,24–0,34 · shin 0,16–0,18) y abierto ×0,7 / ×1,3. Una pieza fuera de la franja
+# no tiene proporciones de cuerpo humano (la vaquera: head 0,94, shin 0,44; el soldado: torso 0,79) y el perfil medido, que es un a priori de cuerpos humanos, NO se le aplica: queda el inflado de su silueta.
+ASPECTO_HUMANO = {"head": (0.28, 0.585), "torso": (0.23, 0.55), "thigh": (0.17, 0.44), "shin": (0.11, 0.23)}
+
+
+def aspecto(pieza) -> float:
+    """Ancho mediano de las filas de una pieza ÷ su altura."""
+    v, n, fila, _ = _filas(pieza)
+    anchos = [max(float(np.ptp(v[:n, 0][fila == r])), 1.0) for r in np.unique(fila)]
+    return float(np.median(anchos)) / max(float(np.ptp(v[:, 1])), 1e-6)
+
+
+def piezas_humanas_de(pieza) -> bool:
+    lo, hi = ASPECTO_HUMANO[_tipo_de_pieza(pieza.name)]
+    return lo <= aspecto(pieza) <= hi
+
+
+def piezas_humanas(modelo) -> dict:
+    """{nombre de pieza del cuerpo: ¿su aspecto cae en la franja de los cuerpos reales?}"""
+    out = {}
+    for p in modelo.parts:
+        if p.name.startswith(_PIEZAS_DE_CUERPO):
+            lo, hi = ASPECTO_HUMANO[_tipo_de_pieza(p.name)]
+            out[p.name] = lo <= aspecto(p) <= hi
+    return out
+
+
+def _tipo_de_pieza(nombre: str) -> str:
+    return "head" if nombre == "head" else ("torso" if nombre == "torso" else nombre.split("_")[0])
+
+
+def plausibilidad(modelo, omitir=()) -> dict:
+    """Mira un `Model` (el cuerpo: head, torso, thigh_*, shin_*) contra las `COTAS`: profundidad ÷ altura de cada pieza y desplazamiento del centro ÷ estatura. -> {"piezas": {nombre: {...}}, "violaciones": [texto]}.
+    No dice si el cuerpo se PARECE al real (eso lo dice `evaluar`): dice si alguna pieza salió con un grosor o una posición que ningún cuerpo humano medido tiene. Solo mira EXCESOS (no detecta una pieza aplanada).
+    `omitir`: piezas que no son lo que dice su nombre (las «piernas» de un personaje con vestido, que `pintadas.huesos_tapados` bloquea): no se evalúan."""
+    cuerpo = [p for p in modelo.parts if p.name.startswith(_PIEZAS_DE_CUERPO)]
+    est = float(np.ptp(np.concatenate([p.verts[:, 1] for p in cuerpo])))
+    piezas, malas = {}, []
+    for p in cuerpo:
+        if p.name in omitir:
+            continue
+        v = p.verts
+        n = len(v) // 2
+        prof = float(np.abs(v[:n, 2] - v[n:, 2]).max())
+        desp = float(np.abs((v[:n, 2] + v[n:, 2]) / 2.0).max())
+        alto = max(float(np.ptp(v[:, 1])), 1e-6)
+        t = _tipo_de_pieza(p.name)
+        r = {"profundidad_sobre_altura": round(prof / alto, 3), "cota": COTAS[t], "profundidad_sobre_estatura": round(prof / est, 3), "desplazamiento_sobre_estatura": round(desp / est, 3)}
+        piezas[p.name] = r
+        if r["profundidad_sobre_altura"] > COTAS[t]:
+            malas.append(f"{p.name}: profundidad {r['profundidad_sobre_altura']:.2f} de su altura (cota {COTAS[t]:.2f})")
+        if r["desplazamiento_sobre_estatura"] > COTA_DESPLAZAMIENTO:
+            malas.append(f"{p.name}: centro corrido {r['desplazamiento_sobre_estatura']:.3f} de la estatura (cota {COTA_DESPLAZAMIENTO})")
+    return {"piezas": piezas, "violaciones": malas}
+
+
+def aplicar_perfil(modelo, perfil: dict, *, acotar: bool = True):
     """Devuelve el `Model` con las piezas del CUERPO (las que se llaman head, torso, thigh_*, shin_*) llevadas al perfil medido (`perfil_relativo` o `perfil_absoluto`): en cada fila la profundidad y la posición
-    adelante/atrás salen del perfil y la forma de la sección (qué tan redonda es a lo ancho) sigue siendo la del inflado. Brazos y ropa no se tocan. OJO: la ropa se arma sobre el grosor del cuerpo, así que en un
+    adelante/atrás salen del perfil y la forma de la sección (qué tan redonda es a lo ancho) sigue siendo la del inflado. Brazos y ropa no se tocan. `acotar=True` (lo normal) limita la profundidad y el desplazamiento de cada pieza a las `COTAS`
+    (sin eso, en un dibujo con sombrero, melena o sombra de piso el perfil se desbarata: ver `plausibilidad`) y deja el inflado en las piezas que no tienen proporciones de cuerpo humano (`piezas_humanas`). En los seis cuerpos
+    reales nada de eso pesa (mismo resultado); en un dibujo, la pieza que pasa la franja pero igual se excede se achica entera (sin recortarla fila por fila). OJO: la ropa se arma sobre el grosor del cuerpo, así que en un
     personaje vestido esto tiene que pasar ADENTRO de `capas.construir`, antes de las prendas; acá sirve para medir cuánto sube el IoU del cuerpo desnudo."""
     absoluto = perfil.get("tipo") == "absoluto"
     cuerpo = [p for p in modelo.parts if p.name.startswith(_PIEZAS_DE_CUERPO)]
@@ -504,7 +586,7 @@ def aplicar_perfil(modelo, perfil: dict):
     suelo, est = float(ys.max()), float(ys.max() - ys.min())
     nuevas = []
     for p in modelo.parts:
-        if not p.name.startswith(_PIEZAS_DE_CUERPO):
+        if not p.name.startswith(_PIEZAS_DE_CUERPO) or (acotar and not piezas_humanas_de(p)):
             nuevas.append(p)
             continue
         v, n, fila, z0 = _filas(p)
@@ -526,25 +608,65 @@ def aplicar_perfil(modelo, perfil: dict):
             pos = np.clip(u * nt - 0.5, 0, nt - 1)                        # interpolación lineal entre centros de tramo (sin escalones)
             c = np.interp(pos, np.arange(nt), perfil[hueso]["centro_sobre_ancho"]) * w
             mitad = np.interp(pos, np.arange(nt), perfil[hueso]["profundidad_sobre_ancho"]) * w / 2.0
+        if acotar:                                                           # se ACHICA toda la pieza por igual (no se recorta fila por fila): así conserva el afinado de la coronilla y de la punta del pie en vez de volverse una caja
+            tope = COTAS[_tipo_de_pieza(p.name)] * float(np.ptp(v[:, 1]))
+            mitad = mitad * min(1.0, tope / max(2.0 * float(mitad.max()), 1e-9))
+            c = c * min(1.0, COTA_DESPLAZAMIENTO * est / max(float(np.abs(c).max()), 1e-9))
         v[:n, 2] = c + mitad * forma
         v[n:, 2] = c - mitad * forma
         nuevas.append(dataclasses.replace(p, verts=v))
     return dataclasses.replace(modelo, parts=nuevas)
 
 
-def con_perfil(perfil: dict, construir=None):
+def con_perfil(perfil: dict, construir=None, *, acotar: bool = True):
     """`construir` (por defecto `inflado`) seguido de `aplicar_perfil`: para pasarlo a `evaluar`."""
     base = construir or inflado
 
     def f(seen):
         m, ex = base(seen)
-        return aplicar_perfil(m, perfil), ex
+        return aplicar_perfil(m, perfil, acotar=acotar), ex
     return f
 
 
 def informe(construir=None, *, alto_px: int = 283, yaws=(30, 45, 60, 90), ruta=None, cuerpos=CUERPOS) -> dict:
     """Todas las mallas con todas las medidas; `construir` como en `evaluar`."""
     return {c: evaluar(construir, cuerpo=c, alto_px=alto_px, yaws=yaws, ruta=ruta) for c in cuerpos}
+
+
+def medir_un_perfil(construir, *, etiqueta: str, cuerpos=CUERPOS, no_vistos=("hombre_flaco", "hombre_robusto", "mujer_flaca", "mujer_robusta"), dibujos: dict | None = None, cabezas=(1.8, 2.4), alto_px: int = 283) -> dict:
+    """Todo lo que este arnés le mide a un `construir(seen) -> (Model, info)`, en un solo diccionario para pasárselo a otro chat o al PR: IoU de costado (90, 60, 45 y 30°) por cuerpo y su media en `no_vistos`; grosor de
+    costado por estación y por altura (media de los no vistos y sus peores tramos); el control de cabeza grande (`cabezas`, sobre el hombre robusto); y, si se pasan `dibujos` ({nombre: Seen}), la guarda de plausibilidad y la
+    franja humana sobre esos personajes con ESTE constructor. Es la medida de un 3D de cuerpo desnudo contra mallas humanas: no dice si el dibujo se parece a su costado real (no se conoce)."""
+    inf = {c: evaluar(construir, cuerpo=c, por_altura=True, alto_px=alto_px) for c in cuerpos}
+    nv = [c for c in no_vistos if c in inf]
+    yaws = (90, 60, 45, 30)
+    out = {"etiqueta": etiqueta, "cuerpos": list(cuerpos), "no_vistos": nv,
+           "iou_por_cuerpo": {c: {str(y): inf[c]["vistas"][y]["iou_traslacion_0"] for y in yaws} for c in cuerpos},
+           "iou_media_en_no_vistos": {str(y): _media(inf, nv, y) for y in yaws},
+           "iou_media_en_no_vistos_sin_brazos": {str(y): _media({c: {"vistas": {yy: v["sin_brazos"] for yy, v in inf[c]["vistas"].items()}} for c in nv}, nv, y) for y in yaws},
+           "grosor_por_estacion_modelo_sobre_real": {e: {"media": round(float(np.mean([inf[c]["grosor_de_costado"][e]["modelo_sobre_real"] for c in nv])), 3),
+                                                         "min": round(min(inf[c]["grosor_de_costado"][e]["modelo_sobre_real"] for c in nv), 3), "max": round(max(inf[c]["grosor_de_costado"][e]["modelo_sobre_real"] for c in nv), 3)} for e in ESTACIONES}}
+    tramos = []
+    for k in range(len(inf[nv[0]]["grosor_por_altura"])):
+        t = [inf[c]["grosor_por_altura"][k] for c in nv]
+        tramos.append({"altura": t[0]["altura"], "real": round(float(np.mean([x["real"] for x in t])), 4), "modelo_sobre_real": round(float(np.mean([x["modelo_sobre_real"] for x in t])), 3)})
+    out["grosor_por_altura"] = tramos
+    out["error_medio_por_altura"] = round(float(np.mean([abs(t["modelo_sobre_real"] - 1.0) for t in tramos])), 3)
+    out["peores_tramos"] = [{"altura": t["altura"], "modelo_sobre_real": t["modelo_sobre_real"]} for t in sorted(tramos, key=lambda t: -abs(t["modelo_sobre_real"] - 1.0))[:6]]
+    if "hombre_robusto" in cuerpos:
+        out["cabeza_grande_en_hombre_robusto"] = {}
+        for k in (1.0,) + tuple(cabezas):
+            r = evaluar(construir, cuerpo="hombre_robusto", yaws=(90, 60), alto_px=alto_px, deformar=(lambda m, _k=k: cabezona(m, _k)))
+            out["cabeza_grande_en_hombre_robusto"][str(k)] = {"iou_90": r["vistas"][90]["iou_traslacion_0"], "iou_60": r["vistas"][60]["iou_traslacion_0"], "cabeza_modelo_sobre_real": r["grosor_de_costado"]["cabeza"]["modelo_sobre_real"]}
+    if dibujos:
+        out["dibujos"] = {}
+        for nombre, seen in dibujos.items():
+            m = construir(seen)[0]
+            pl = plausibilidad(m)
+            out["dibujos"][nombre] = {"violaciones": pl["violaciones"], "piezas_humanas": piezas_humanas(m), "profundidad_sobre_altura": {k: v["profundidad_sobre_altura"] for k, v in pl["piezas"].items()},
+                                      "profundidad_sobre_estatura": {k: v["profundidad_sobre_estatura"] for k, v in pl["piezas"].items()},
+                                      "aspecto": {p.name: round(aspecto(p), 2) for p in m.parts if p.name.startswith(_PIEZAS_DE_CUERPO)}}
+    return out
 
 
 def _media(rep: dict, nombres, yaw: int, clave: str = "iou_traslacion_0") -> float:
