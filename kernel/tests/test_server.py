@@ -31,7 +31,10 @@ class Client:
     def __init__(self, port, token=None):
         self.port, self.token = port, token
 
-    def req(self, method, path, *, json_body=None, body=None, headers=None, csrf=True, host=None, timeout=120, raw=False):
+    # El tiempo de espera por pedido solo existe para detectar un servidor COLGADO, no para medir velocidad: hay pedidos que miran la imagen de verdad (p. ej. la corrección
+    # «esto sí es del personaje» corre `seeing.see` completo: ≈ 52 s con Python 3.10 y NumPy 1.23 en una PC de desarrollo) y en el corredor de CI más lento que se midió
+    # (la suite de Python 3.10 tardó 73 min en vez de 28) ese pedido pasó los 120 s de antes y la prueba cayó con «TimeoutError: timed out» sin que nada estuviera mal.
+    def req(self, method, path, *, json_body=None, body=None, headers=None, csrf=True, host=None, timeout=600, raw=False):
         h = dict(headers or {})
         if csrf and method not in ("GET", "HEAD"):
             h.setdefault("X-Kernel", "1")
