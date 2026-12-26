@@ -45,7 +45,7 @@ def replicate(ref_path, out_dir, *, name: str | None = None, character_mask=None
     return rep
 
 
-def replicate_painted(ref_path, sketch_path, out_dir, *, name: str | None = None, fit_kwargs=None, do_verify: bool = True) -> dict:
+def replicate_painted(ref_path, sketch_path, out_dir, *, name: str | None = None, fit_kwargs=None, do_verify: bool = True, mask=None, regions=None, progress=None) -> dict:
     """Réplica pintada de punta a punta. `sketch_path`: boceto geométrico de la silueta (+ recuadros de medición). Deja el modelo (gz), las imágenes y las medidas."""
     import gzip
     import time
@@ -55,13 +55,18 @@ def replicate_painted(ref_path, sketch_path, out_dir, *, name: str | None = None
     out_dir.mkdir(parents=True, exist_ok=True)
     name = name or ref_path.stem
     u8 = np.asarray(Image.open(ref_path).convert("RGB"))
-    sketch = json.loads(Path(sketch_path).read_text(encoding="utf-8"))
-    mask, sil_info = silueta.refine(u8, sketch)
+    sketch = json.loads(Path(sketch_path).read_text(encoding="utf-8")) if sketch_path else {}
+    if mask is None:
+        mask, sil_info = silueta.refine(u8, sketch)
+    else:
+        mask = np.asarray(mask, bool)
+        sil_info = {"area": int(mask.sum()), "fuente": "máscara del personaje (la de la persona si la corrigió)"}
+    regions = regions or sketch.get("regiones")
     t0 = time.time()
-    model, history = pintado.fit(u8, mask, regions=sketch.get("regiones"), **(fit_kwargs or {}))
+    model, history = pintado.fit(u8, mask, regions=regions, progress=progress, **(fit_kwargs or {}))
     secs = time.time() - t0
     img = paint.repaint(model)
-    final = pintado.measure(img, u8, mask, sketch.get("regiones"))
+    final = pintado.measure(img, u8, mask, regions)
     goals = pintado.goals_met(final)
     sil = paint.paint_layers_painted(model, stages=("silueta",), only_layers={"personaje"})["personaje"][1] > 0.5
     iou = float((sil & mask).sum() / max(1, (sil | mask).sum()))

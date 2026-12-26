@@ -325,6 +325,84 @@ def run_blender(ctx, p: dict) -> dict:
     return {"character": cid, "name": meta["name"], "run": rid, "seconds": section["seconds"], "device": section["device"]}
 
 
+def _replica_dir(lib, cid: str, seq: int):
+    d = lib.dir(cid) / "replica" / str(int(seq))
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def run_replica(ctx, p: dict) -> dict:
+    """Trabajo «replica»: réplica de una imagen del personaje. Pixel art → polígonos sobre la cuadrícula; pintado → pinceladas (con la silueta que dejó la persona o la que midió Kernel).
+    Verifica el repintado SIN la imagen y deja la comparación, las etapas, las capas y las medidas (también las malas)."""
+    import numpy as np
+
+    from ..character.replica import report
+    from ..vision import pixelgrid
+
+    p = _body(p)
+    cid = _str(p, "character", 40)
+    seq = p.get("seq")
+    if not cid or isinstance(seq, bool) or not isinstance(seq, int):
+        raise JobError("faltan el personaje y el número de imagen")
+    lib = library(ctx.ws)
+    meta = lib.get(cid)
+    src = lib.ref_path(cid, seq)
+    out = _replica_dir(lib, cid, seq)
+    with Image.open(src) as im:
+        arr = np.asarray(im.convert("RGB"), np.float32) / 255.0
+    ctx.progress(0.05, "mirando la imagen")
+    det = pixelgrid.detect(arr)
+    if det.get("is_pixel_art") and not p.get("painted"):
+        ctx.progress(0.15, "arte de píxeles: polígonos sobre la cuadrícula")
+        rep = report.replicate(src, out, name="replica")
+        kind = "pixel"
+    else:
+        ctx.progress(0.1, "imagen pintada: pinceladas de lo grande a lo fino")
+        a = lib.analysis(cid, seq, 1024)
+        mask = a.mask
+        if mask.shape != arr.shape[:2]:
+            m = Image.fromarray((mask * 255).astype("uint8")).resize((arr.shape[1], arr.shape[0]), Image.BILINEAR)
+            mask = np.asarray(m) > 127
+        else:
+            mask = mask > 0.5
+        regions = p.get("regions") if isinstance(p.get("regions"), dict) else None
+        rep = report.replicate_painted(src, None, out, name="replica", mask=mask, regions=regions, progress=lambda m: ctx.progress(min(0.9, 0.1 + 0.8 * m["pinceladas"] / 200000), m["pasada"]))
+        kind = "painted"
+    ctx.progress(0.98, "guardando")
+    summary = {"character": cid, "name": meta["name"], "seq": seq, "kind": kind, "all_gates": bool(rep.get("all_gates", rep.get("todas"))), "strokes": rep.get("strokes", rep.get("pinceladas"))}
+    jsonio.write_json(out / "resumen.json", summary)
+    return summary
+
+
+REPLICA_FILES = ("replica_comparacion.png", "replica_etapas.png", "replica_replica.png", "replica_capa_escenario.png", "replica_capa_personaje.png", "replica_medidas.json")
+
+
+def replica_info(ws: Workspace, cid: str, seq: int) -> dict:
+    """Lo último que se hizo de réplica con esa imagen (o {"done": False})."""
+    import json as _json
+
+    lib = library(ws)
+    lib.get(cid)
+    d = lib.dir(cid) / "replica" / str(int(seq))
+    med = d / "replica_medidas.json"
+    if not med.is_file():
+        return {"done": False}
+    data = _json.loads(med.read_text(encoding="utf-8"))
+    data.pop("history", None)
+    data["done"] = True
+    data["files"] = [f for f in REPLICA_FILES if (d / f).is_file()]
+    return data
+
+
+def replica_file(ws: Workspace, cid: str, seq: int, name: str):
+    if name not in REPLICA_FILES:
+        raise CharacterError("archivo inexistente")
+    path = library(ws).dir(cid) / "replica" / str(int(seq)) / name
+    if not path.is_file():
+        raise CharacterError("archivo inexistente")
+    return path, ("application/json" if name.endswith(".json") else "image/png")
+
+
 def run_train(ctx, p: dict) -> dict:
     """Trabajo «train_character»: entrena (modo «estudio») o hace una obra nueva (modo «obra»), informa el avance y devuelve qué quedó."""
     p = _body(p)

@@ -519,3 +519,31 @@ def test_el_respaldo_incluye_los_personajes_aunque_la_base_este_abierta(kernel_h
     finally:
         con.close()
     lib.close()
+
+
+def test_api_replica_de_una_imagen_de_pixel_art_con_su_verificacion(api, kernel_home):
+    """Trabajo «replica»: la vaquera (arte de píxeles) → polígonos, comparación, etapas y medidas; se pueden pedir por la API."""
+    from pathlib import Path
+    ref = (Path(__file__).parent / "fixtures" / "refs_usuario" / "img1_pixel_vaquera.jpg").read_bytes()
+    st, _, c = api.post("/api/characters", {"name": "Vaquera"})
+    cid = c["id"]
+    st, _, r = api.req("POST", f"/api/characters/{cid}/images", body=ref, headers={"X-Filename": "vaquera.jpg"})
+    assert st == 201, r
+    seq = r["seq"] if "seq" in r else 1
+    st, _, info = api.get(f"/api/characters/{cid}/images/{seq}/replica")
+    assert st == 200 and info == {"done": False}
+    st, _, j = api.post("/api/jobs", {"kind": "replica", "params": {"character": cid, "seq": seq}})
+    assert st in (200, 201, 202), j
+    job = api.wait_job(j["id"], timeout=600)
+    assert job["status"] == "done", job
+    assert job["result"]["kind"] == "pixel" and job["result"]["all_gates"] is True
+    st, _, info = api.get(f"/api/characters/{cid}/images/{seq}/replica")
+    assert info["done"] and info["all_gates"] and "replica_comparacion.png" in info["files"] and info["verify"]["ok"]
+    st, h, png = api.get(f"/api/characters/{cid}/images/{seq}/replica/replica_comparacion.png", raw=True)
+    assert st == 200 and png[:4] == b"\x89PNG"
+    st, _, e = api.get(f"/api/characters/{cid}/images/{seq}/replica/../../../etc/passwd")
+    assert st in (400, 404)
+    st, _, e = api.get(f"/api/characters/{cid}/images/{seq}/replica/otra_cosa.png")
+    assert st in (400, 404)
+    st, _, j = api.post("/api/jobs", {"kind": "replica", "params": {"character": cid}})
+    assert st in (400, 422) or api.wait_job(j["id"])["status"] == "failed"

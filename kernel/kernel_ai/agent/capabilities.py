@@ -158,6 +158,11 @@ CAPS: tuple = (
                "Lo que entendió y lo que no entendió.", "Cuando el pedido nombra rasgos.", needs=("core",)),
     Capability("invent.new", "inventar", "Otro personaje del mismo estilo", "Diseña un personaje nuevo (silueta, paleta y atributos distintos) con las proporciones y el trazo del estilo.",
                "Generador de fichas con guardas de novedad.", "teléfono y PC", "Prendas distintas, distancia de color, cara distinta, y si pasó o no la guarda.", "Cuando pedís «otro personaje».", needs=("core",)),
+    Capability("replica.make", "dibujar", "Réplica de una imagen", "Rehace una imagen de cero: polígonos sobre la cuadrícula en pixel art, pinceladas con ancho, color y textura en una pintada; después la repite sin ver tu imagen para probarlo.",
+               "Silueta primero (boceto geométrico → contorno medido con los colores de la imagen), después partes, volumen y detalle; entrena contra la referencia y verifica con la imagen borrada y con basura.",
+               "teléfono y PC", "Comparación original | réplica | diferencia, etapas, capas (personaje y escenario aparte), SSIM, ΔE, textura, y el sello «repetida sin ver la imagen».", "Cuando tocás «Hacer la réplica» en un personaje.",
+               needs=("core",),
+               next="Bajar la parte de la imagen que se pinta con pinceladas de menos de 3 px (hoy el 75 % de lo visible en la imagen realista) y sumar otras poses y ángulos de la réplica."),
     # — buscar —
     Capability("research.investigate", "buscar", "Investigar en cada corrida", "Abre toda corrida buscando referencias abiertas del personaje y del estilo (otras vistas, hojas de modelo, paleta, materiales) y muestra qué encontró.",
                "Consultas armadas con lo medido (y, si lo permitís, el nombre del personaje) contra Wikimedia Commons, Openverse y museos; cada fuente con su estado; si una falla se prueba otra; análisis en memoria.",

@@ -851,6 +851,14 @@ await step("mis personajes: crear, subir dos imágenes y quedan guardadas al rec
   ok((await page.locator("main").innerText()).includes("2 imágenes"), "falta la cuenta de imágenes");
 });
 
+await step("mis personajes: la tarjeta «Réplica de una imagen» ofrece hacerla por cada imagen", async () => {
+  await page.locator("#replica-card").waitFor({ state: "visible", timeout: 15000 });
+  await page.waitForFunction(() => document.querySelectorAll("#replica-card .replica-row").length === 2, null, { timeout: 15000 });
+  ok((await page.locator("#replica-card h2").innerText()).includes("Réplica de una imagen"), "falta el título de la réplica");
+  ok((await page.locator("#replica-card .replica-go").count()) === 2, "un botón «Hacer la réplica» por imagen");
+  ok((await page.locator("#replica-card").innerText()).includes("también los malos"), "la tarjeta dice que muestra los números malos");
+});
+
 await step("mis personajes: la ficha aparece ya armada (nada se corre debajo del dedo)", async () => {
   // con la respuesta demorada: un botón dibujado antes que los datos se corre cuando llegan, y el toque cae en otro lado
   const ficha = /\/api\/characters\/c_[0-9a-z]+$/;

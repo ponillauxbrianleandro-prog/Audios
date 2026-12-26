@@ -243,6 +243,43 @@ function mountDetail(root, cid) {
     }
   }
 
+  // ── 4. réplica de una imagen (pixel o pintada), repetida sin ver la imagen
+  const repBody = h("div", { class: "col", id: "replica-body" });
+  const repCard = h("section", { class: "card", id: "replica-card" }, h("header", null, h("span", { class: "step-n" }, "4"), h("h2", null, t("char.replica"))),
+    h("p", { class: "hint" }, t("char.replica_hint")), repBody);
+  function repJob(seq) {
+    return jobs.list().find((j) => j.kind === "replica" && j.params?.character === cid && j.params?.seq === seq && (j.status === "running" || j.status === "queued"));
+  }
+  async function renderReplica() {
+    clear(repBody);
+    if (!detail || !detail.images.length) { repBody.append(h("p", { class: "empty" }, t("char.replica_none"))); return; }
+    for (const img of detail.images) {
+      const row = h("div", { class: "replica-row", "data-seq": String(img.seq) });
+      repBody.append(row);
+      const j = repJob(img.seq);
+      const btn = h("button", { class: "btn sm primary replica-go", type: "button", disabled: !!j, onClick: async () => {
+        try { btn.disabled = true; await submitJob("replica", { character: cid, seq: img.seq }, t("char.replica_job", { name: detail.name })); } catch (e) { toast(errText(e), "bad"); }
+        renderReplica();
+      } }, icon("play", "sm"), t("char.replica_make"));
+      row.append(h("strong", null, t("char.image_n", { n: img.seq })), btn);
+      if (j) { row.append(bar(j.progress, { indeterminate: !(j.progress > 0), label: t("char.replica_working") }), h("p", { class: "hint", role: "status" }, j.message || t("jobs.starting"))); continue; }
+      let info = { done: false };
+      try { info = await get(`${base}/images/${img.seq}/replica`); } catch { /* sin réplica todavía */ }
+      if (!info.done) continue;
+      const f = info.final || {};
+      const pers = f.personaje || null;
+      const metas = info.gates || info.metas_cumplidas || {};
+      const facts = pers
+        ? [`SSIM ${pers.ssim}`, `ΔE ${pers.de_mean}`, `${t("char.replica_texture")} ${pers.textura}`, `${info.pinceladas} ${t("char.replica_strokes")}`]
+        : [`ΔE<5: ${f.raw_de5_pct} %`, `IoU ${f.silhouette_iou}`, `${info.strokes} ${t("char.replica_polys")}`, `${t("char.replica_one_cell")} ${(f.one_cell_ratio * 100).toFixed(1)} %`];
+      const ver = info.verify?.ok ? t("char.replica_verified") : t("char.replica_not_verified");
+      row.append(h("p", { class: "replica-facts" }, [...facts, ver].join(" · ")),
+        h("ul", { class: "replica-gates" }, Object.entries(metas).map(([k, v]) => h("li", { class: v ? "ok" : "bad" }, `${v ? "✓" : "✗"} ${k}`))),
+        h("a", { href: `${base}/images/${img.seq}/replica/replica_comparacion.png`, target: "_blank", rel: "noopener" },
+          h("img", { class: "replica-cmp", src: `${base}/images/${img.seq}/replica/replica_comparacion.png`, alt: t("char.replica_cmp"), loading: "lazy" })));
+    }
+  }
+
   async function options() {
     if (!detail) return;
     const name = h("input", { type: "text", maxlength: 60, value: detail.name });
@@ -311,6 +348,7 @@ function mountDetail(root, cid) {
     if (!n) trainBtn.title = t("char.need_images");
     intoRow.hidden = !env;
     renderRuns();
+    renderReplica();
     paintProgress();
     parsePreview();
   }
@@ -329,11 +367,11 @@ function mountDetail(root, cid) {
     detail = d;
     render();
     // recién con los datos: dibujada antes, la pantalla «saltaba» al llegar y un toque sobre «Agregar imágenes» caía en otro lado
-    if (!imagesCard.isConnected) stack.append(imagesCard, trainCard, runsCard);
+    if (!imagesCard.isConnected) stack.append(imagesCard, trainCard, runsCard, repCard);
     if (d.kind === "environment") await loadIntoOptions();
   }
 
-  offs.push(bus.on("jobs", (j) => { if (j.kind === "train_character" && j.params?.character === cid) paintProgress(); }));
+  offs.push(bus.on("jobs", (j) => { if (j.kind === "train_character" && j.params?.character === cid) paintProgress(); if (j.kind === "replica" && j.params?.character === cid) renderReplica(); }));
   offs.push(bus.on("job-finished", async (j) => {
     if (j.kind !== "train_character" || j.params?.character !== cid) return;
     paintProgress();
