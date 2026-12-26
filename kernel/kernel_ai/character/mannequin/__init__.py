@@ -48,7 +48,7 @@ def build_scene(card: dict, pose: dict | None = None, yaw: float = 0.0, pitch: f
 
 
 def render(card: dict, pose: dict | None = None, yaw: float = 0.0, pitch: float = 0.0, px: int = 640, lod: int = 2, light: dict | None = None,
-           ground_shadow: bool = True, faces: bool = True, width: int | None = None, cam: dict | None = None) -> dict:
+           ground_shadow: bool = True, faces: bool = True, width: int | None = None, cam: dict | None = None, texture: bool = False) -> dict:
     """Dibuja el personaje: devuelve un dict con `albedo`, `light`, `rgb`, `mask`, `part` (ids), `roles`, `parts`, `depth`, `normal`, `cam`, `rig`."""
     card = normalize(card)
     sc, rig, info = build_scene(card, pose, yaw, pitch, lod)
@@ -57,6 +57,8 @@ def render(card: dict, pose: dict | None = None, yaw: float = 0.0, pitch: float 
     buf = sdf3.rasterize(sc, cam)
     sh = sdf3.shade(buf, cardmod.role_colors(card), cardmod.gloss_roles(card), light)
     found = face.draw_face(sh, buf, rig, card, lod) if faces else {}
+    if texture and lod >= 2:
+        face.hair_strands(sh, buf, rig, card)
     sh["rgb"] = np.clip(sh["albedo"] * sh["light"][..., None] + sh["spec"][..., None] * 0.85, 0, 1).astype(F) * sh["mask"][..., None]
     sh.update(part=buf.part, role=buf.role, roles=buf.roles, parts=buf.parts, depth=buf.depth, normal=buf.normal, cam=cam, rig=rig, held=info, face=found,
               seconds=buf.seconds, card=card)

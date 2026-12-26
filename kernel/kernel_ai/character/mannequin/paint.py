@@ -280,11 +280,24 @@ def kuwahara(img: np.ndarray, r: int = 2) -> np.ndarray:
     return out.astype(F)
 
 
-def painterly(rgb: np.ndarray, mask: np.ndarray, *, radius: int | None = None, grain: float = 0.045, seed: int = 3) -> np.ndarray:
-    """El mismo «pintado» para todos los cuadros: óleo + mancha de color con una textura de lienzo FIJA (no parpadea entre cuadros). Solo adentro de la máscara."""
+def skin_keep(r: dict) -> np.ndarray:
+    """Píxeles de piel (cara, manos, piernas), con borde suave: ahí NO se aplica el filtro de óleo, que borra las cejas, los ojos y los dedos."""
+    roles = list(r.get("roles") or [])
+    if "skin" not in roles:
+        return np.zeros(r["mask"].shape, F)
+    k = ((r["role"] == roles.index("skin")) & (r["mask"] > 0.5)).astype(F)
+    return np.clip(ndi.gaussian_filter(k, 0.8) * 1.15 - 0.075, 0, 1).astype(F)
+
+
+def painterly(rgb: np.ndarray, mask: np.ndarray, *, radius: int | None = None, grain: float = 0.045, seed: int = 3, keep: np.ndarray | None = None) -> np.ndarray:
+    """El mismo «pintado» para todos los cuadros: óleo + mancha de color con una textura de lienzo FIJA (no parpadea entre cuadros). Solo adentro de la máscara.
+    `keep` (HxW, 0..1): donde vale 1 queda el dibujo fino (sin óleo) y solo recibe el grano del lienzo."""
     H = rgb.shape[0]
     r = radius if radius is not None else max(1, int(round(H / 260)))
     sm = kuwahara(rgb, r)
+    if keep is not None:
+        kp = np.asarray(keep, F)[..., None]
+        sm = sm * (1.0 - kp) + np.asarray(rgb, F) * kp
     rng = np.random.default_rng(seed)
     n = ndi.gaussian_filter(rng.standard_normal(rgb.shape[:2]).astype(F), max(1.0, H / 220.0))
     n = n / (np.abs(n).max() + 1e-6)

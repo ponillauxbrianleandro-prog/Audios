@@ -31,7 +31,7 @@ from .mannequin import audit, card as C, invent, paint as P, style as ST
 F = np.float32
 ATELIER_VERSION = 1
 SIDE = {"rapida": 640, "normal": 768, "exhaustiva": 896}              # tamaño con el que se mira la imagen
-PAINT_H = {"rapida": 560, "normal": 720, "exhaustiva": 920}           # alto del cuadro pintado (px)
+PAINT_H = {"rapida": 640, "normal": 880, "exhaustiva": 1120}          # alto del cuadro pintado (px): la cara necesita ~100 px de alto para tener ojos, cejas y boca
 PAINT_CAP = {"rapida": 150.0, "normal": 420.0, "exhaustiva": 1200.0}   # segundos: TOPE de seguridad del repintado (no una meta). Con el tope tan por encima de lo que tarda, el resultado
 #                                                                         no depende de la velocidad del aparato (mismo dibujo en la PC y en el teléfono); si alguna vez se alcanza, el informe lo dice
 N_FRAMES = {"rapida": {"pixel": 12, "painted": 12}, "normal": {"pixel": 16, "painted": 16}, "exhaustiva": {"pixel": 24, "painted": 24}}   # cuadros por ciclo
@@ -130,7 +130,7 @@ class Look:
     def render(self, card: dict, pose: dict, yaw: float):
         k = self.ssaa
         cam = {"ppu": self.ppu * k, **self.cam}
-        return M.render(card, pose, yaw=yaw, px=self.H * k, width=self.W * k, cam=cam)
+        return M.render(card, pose, yaw=yaw, px=self.H * k, width=self.W * k, cam=cam, texture=self.kind == "painted")
 
     def make_ramps(self, card: dict, yaw: float):
         """Las rampas de color de este personaje se arman UNA vez (de vistas de cuerpo entero) y se comparten entre cuadros: la paleta no parpadea y
@@ -164,7 +164,7 @@ class Look:
             return {"rgb": _over(rgb, a, self.bg), "alpha": a, "art": art, "r": r}
         rgb, m = P.smooth_render(r)
         if painted_filter:
-            rgb = P.painterly(rgb, m)
+            rgb = P.painterly(rgb, m, keep=P.skin_keep(r))
         return {"rgb": _over(rgb, m, self.bg), "alpha": m, "art": None, "r": r}
 
     def show(self, im: np.ndarray) -> Image.Image:
@@ -180,8 +180,8 @@ def yaw_for(pose_name: str, seen_yaw: float) -> float:
     s = -1.0 if seen_yaw <= 0 else 1.0
     if pose_name in ("walk", "run"):
         return s * 72.0
-    if pose_name in ("aim", "shoot"):
-        return s * max(28.0, min(50.0, abs(seen_yaw) if abs(seen_yaw) > 15 else 35.0))
+    if pose_name in ("aim", "shoot", "ready"):                                         # con un arma de fuego se la ve de tres cuartos casi de perfil: el caño, las dos manos en la empuñadura y el fogonazo se leen
+        return s * max(45.0, min(60.0, abs(seen_yaw) + 15.0 if abs(seen_yaw) > 15 else 50.0))
     if abs(seen_yaw) < 12:
         return s * 25.0                                  # un leve tres cuartos se lee mejor que de frente
     return float(np.clip(seen_yaw, -40, 40))
@@ -222,7 +222,8 @@ def choose_pose(card: dict, seen, *, exclude=()) -> tuple[str, float, int, dict]
         far = min(1.0, d / 45.0) - 0.25 * max(0.0, (d - 90.0) / 60.0)           # más distinta es mejor hasta ~45°; pasada de 90° ya es una pose extrema
         # quien lleva un arma de fuego se dibuja listo para usarla: agacharse con el arma a un costado casi nunca se lee bien (la mano y el arma se esconden)
         armed = any(k in planner.RANGED for k in planner.held_kinds(card))
-        prior = {"ready": 0.06, "aim": 0.05, "shoot": 0.04, "crouch": -0.06}.get(name, 0.0) if armed else 0.0
+        prior = ({"ready": 0.06, "aim": 0.05, "shoot": 0.04} if armed else
+                 {"wave": 0.06, "idle": 0.05, "walk": 0.03, "crouch": -0.12, "sit": -0.12, "punch": -0.06}).get(name, 0.0)       # una hoja de personaje no se hace agachado ni sentado
         table[name] = {"deg": round(float(d), 1), "n": n, "read": rd["score"], "notes": rd["notes"], "score": round(float(0.6 * rd["score"] + 0.4 * far + prior), 3)}
     if not table:                                                                  # todo excluido: la menos mala de las que había
         return choose_pose(card, seen, exclude=())
@@ -399,8 +400,16 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
     third = "turn" if (not pl["action"] and quality != "rapida") else None
     third_poses = M.poses.clip(third, nf, card0) if third else None
     still_pose = pose_at(card0, pose_name)
+    # el personaje nuevo (o con cambios) elige SU pose: sin arma no se queda «apuntando» con las manos vacías, y con una escopeta nueva no queda «quieto»
+    new_pose_name, new_pose_why = pose_name, ""
+    if pl["mode"] != "mismo" and not pl["clip"]:
+        armed0, armed1 = (any(k in planner.RANGED for k in planner.held_kinds(c)) for c in (card0, working))
+        if armed0 != armed1 or pose_name not in planner.candidate_poses(working):
+            new_pose_name = choose_pose(working, main)[0]
+            new_pose_why = (f"El personaje {'nuevo ' if pl['mode'] == 'otro' else ''}{'no lleva' if armed0 and not armed1 else 'lleva'} un arma de fuego: "
+                            f"su pose es «{M.poses.label(new_pose_name)}», no la del original.")
     # la cámara del cuadro quieto se ajusta a SU pose (para que el personaje se vea grande); cada animación tiene su cámara, ajustada a todos sus cuadros
-    extra = ((working, pose_at(working, pose_name)),) if pl["mode"] != "mismo" else ()
+    extra = ((working, pose_at(working, new_pose_name)),) if pl["mode"] != "mismo" else ()
     look.fit_camera(card0, [still_pose], yaw, extra=extra)
     if info["kind"] == "pixel":
         look.make_ramps(card0, yaw)
@@ -539,25 +548,26 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
         led.use("invent.variants", f"{len(vs)} variantes")
     elif pl["mode"] == "cambios":
         im_old, _ = sprite_of(card0, base_still)
-        im_new, f2 = sprite_of(working, pose_at(working, pose_name))
+        im_new, f2 = sprite_of(working, pose_at(working, new_pose_name))
         T._save(im_new, folder, "edit.png")
         T._save(_sheet([_label(im_old, "antes"), _label(im_new, "después")], cols=2), folder, "edit_compare.png")
         nov = invent.novelty(card0, working)
         sections.append({"key": "edit", "title": "Con tus cambios", "image": "edit.png", "sheet": "edit_compare.png",
                          "steps": [{"title": "Cambios aplicados a la ficha", "detail": "; ".join(pl["understood"]) + (". " if pl["understood"] else "") +
-                                    ("La cara, la piel y el cuerpo no cambian: no los pediste." if invent.identity_intact(card0, working) else "Cambió la identidad porque lo pediste."),
+                                    ("La cara, la piel y el cuerpo no cambian: no los pediste." if invent.identity_intact(card0, working) else "Cambió la identidad porque lo pediste.") +
+                                    (" " + new_pose_why if new_pose_why else ""),
                                     "image": "edit_compare.png", "strokes": 0}], "novelty": nov})
         extra_info["edit"] = nov
         led.use("invent.words", text[:120])
     else:  # otro personaje
         tick(0.78, "Pintando el personaje nuevo…")
         nov_ok, nov = invent.is_novel(card0, working)
-        w_pose = pose_at(working, pose_name)
+        w_pose = pose_at(working, new_pose_name)
         im_new, f2 = sprite_of(working, w_pose)
         im_old, _ = sprite_of(card0, base_still)
         T._save(im_new, folder, "new.png")
         T._save(_sheet([_label(im_old, "original (rehecho desde la ficha)"), _label(im_new, "personaje nuevo, mismo estilo")], cols=2), folder, "new_vs_original.png")
-        nsteps = [{"title": "Decisiones de diseño", "detail": " ".join(new_decisions), "image": T._save(card_image(working), folder, "steps/new_card.png"), "strokes": 0},
+        nsteps = [{"title": "Decisiones de diseño", "detail": " ".join(new_decisions + ([new_pose_why] if new_pose_why else [])), "image": T._save(card_image(working), folder, "steps/new_card.png"), "strokes": 0},
                   {"title": "Comparación con el original", "detail": f"Guarda de novedad: {nov['n_attrs']} prendas/equipo distintos, color medio {nov['color_delta_mean']} de distancia, cara {nov['face_delta']}, cuerpo {nov['body_delta']} → "
                    + ("pasa" if nov_ok else "NO pasa"), "image": "new_vs_original.png", "strokes": 0}]
         sections.append({"key": "new", "title": f"Personaje nuevo: {working['name']}", "image": "new.png", "sheet": "new_vs_original.png", "steps": nsteps, "novelty": nov, "novel": nov_ok,

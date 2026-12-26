@@ -649,7 +649,12 @@ def fit_card(rgb: np.ndarray, iso, parts: np.ndarray, *, name: str = "Personaje"
         else:
             kind = "cowboy" if r >= 1.25 else "cap"
         put("hat.kind", kind, "medido", 0.6, f"cubre la parte alta de la cabeza; ancho respecto de la cara ×{r:.2f}")
-        put("hat.color", _hex(hat["color"]), "medido", 0.7, "color del sombrero/casco")
+        hat_col, hat_why = hat["color"], "color del sombrero/casco"
+        cw_h = head.get("crown")
+        if hat["C"] < 0.05 and hat["L"] > 0.5 and cw_h is not None and cw_h["n"] >= 40 and not head.get("glow"):
+            hat_col = cw_h["flat"] if flat else cw_h["lit"]                          # sobre la coronilla solo hay sombrero: un sombrero blanco con sombras grises no es gris
+            hat_why = "color del sombrero (la parte alta, que no trae las sombras del ala ni del pelo)"
+        put("hat.color", _hex(hat_col), "medido", 0.7, hat_why)
         lab = color.rgb_to_oklab(hat["color"]); lab2 = lab.copy(); lab2[0] = max(0.08, lab2[0] - 0.25)
         put("hat.band", _hex(color.oklab_to_rgb(lab2)), "inferido", 0.4, "cinta: tono más oscuro del sombrero")
         put("hat.brim", float(np.clip(0.7 + 0.5 * (r - 1.0), 0.5, 1.6)), "medido", 0.4, "ancho del ala")

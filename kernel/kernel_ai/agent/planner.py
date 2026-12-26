@@ -49,14 +49,22 @@ def held_kinds(card: dict) -> list:
     return [g["kind"] for g in card.get("gear", [])]
 
 
+def long_skirt(card: dict) -> bool:
+    """Vestido/falda que baja de la cadera: la tela del maniquí no se dobla con las rodillas, así que agacharse o sentarse la atraviesa."""
+    t, b = card.get("top") or {}, card.get("bottom") or {}
+    return (t.get("kind") == "dress" and t.get("hem") not in ("waist", "hip")) or b.get("kind") == "skirt"
+
+
 def candidate_poses(card: dict) -> list:
-    """Poses razonables para ESTE personaje (con un arma de fuego no se baila ni se saluda con la mano ocupada)."""
+    """Poses razonables para la FOTO FIJA de ESTE personaje. Con un arma de fuego se lo dibuja listo para usarla (ni «quieto» con el arma colgando ni agachado: ahí la
+    mano y el arma se esconden); con vestido o falda larga no se agacha ni se sienta (la tela del maniquí no se dobla y la rodilla la atraviesa)."""
     g = held_kinds(card)
     if any(k in RANGED for k in g):
-        return ["aim", "shoot", "ready", "crouch", "walk", "run", "idle"]
+        return ["aim", "ready", "shoot"]
+    skirt = long_skirt(card)
     if any(k in MELEE for k in g):
-        return ["ready", "punch", "walk", "run", "jump", "crouch", "idle"]
-    return ["wave", "celebrate", "dance", "walk", "run", "jump", "crouch", "sit", "punch", "idle"]
+        return ["ready", "punch", "walk", "run", "jump", "idle"] + ([] if skirt else ["crouch"])
+    return ["wave", "celebrate", "dance", "walk", "run", "jump", "idle"] + ([] if skirt else ["crouch", "sit", "punch"])
 
 
 def plan(text: str, card: dict, *, n_images: int = 1, style_kind: str = "pixel") -> dict:

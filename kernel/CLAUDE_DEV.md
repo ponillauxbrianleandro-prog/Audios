@@ -67,18 +67,19 @@ cd kernel
 | `core/` | rutas de datos, migraciones (`schema.py`), JSON atómico, `UserError`, geometría y RNG deterministas |
 | `vision/` | paleta OKLab, segmentación clásica, luz, composición, líneas, textura, grilla de píxel-art, multivista |
 | `semantic/` | parser es/en (`parser.parse`) → `AssetSpec`; «imagen 3», «la segunda»; constructores de personajes/objetos/entornos. `orders.py`: pedidos sobre un personaje en palabras (tipo, materiales y estados por parte, acción, hora, clima, «render de Blender», errores de tipeo) |
-| `character/` | «Mis personajes» (ver 3.2): recorte, esqueleto, reconstrucción trazo por trazo, títere 2D, cuerpo y malla 3D, GLB, escenarios; `trainer.py` orquesta y `library.py` guarda |
+| `character/` | «Mis personajes». **Obra nueva (0.3, por defecto; ver 3.3):** `atelier.py` orquesta; `seeing.py`/`parsing.py`/`fit.py` miden la imagen y arman la ficha; `mannequin/` dibuja desde la ficha. **Estudio (ver 3.2):** recorte, esqueleto, reconstrucción trazo por trazo, títere 2D, cuerpo y malla 3D, GLB, escenarios; `trainer.py` orquesta y `library.py` guarda |
+| `agent/` | autopiloto (0.3): `capabilities.py` = registro de lo que Kernel sabe hacer con sondas reales + bitácora por corrida (`Ledger`); `planner.py` = qué hacer con o sin pedido y qué poses son posibles |
 | `nn/` | ejecutor ONNX propio en NumPy (`onnxlite.py`) y las dos redes de visión (U²-Netp: protagonista; MoveNet: puntos del cuerpo; Apache-2.0). Solo **miden**. Pesos en `models/` (no van al repo: `tools/fetch_models.py`, huella fijada) |
 | `pro3d/` | render realista con Blender (solo PC, el Blender que esté instalado): `blender.py` lo lanza y compone; `blender_scene.bpy` corre dentro de Blender |
 | `dataset/` | `Store`: referencias numeradas por llegada, pHash anti-duplicados, procedencia/licencia, splits sin fuga |
 | `artistic/` | pinceles, pintor de trazos, línea, NPR, pixel-art (`pixelize` para escenas, `pixelize_image` para repintar una referencia), refinamiento, **cápsula de estilo** (`StyleCapsule`: fit/blend/to_text/from_text) |
-| `render/` | SDF + constructores paramétricos (humanoides, criaturas, props) para escenas sin referencia |
+| `render/` | SDF + constructores paramétricos (humanoides, criaturas, props) para escenas sin referencia. Los humanoides de `builders.py` son muñecos de cápsulas (se ven «Playmobil»); el arte de juegos (`game/art.py`) todavía los usa: **pendiente** pasarlo al maniquí |
 | `learning/` | StyleNet (torch → pesos `.npz`, inferencia NumPy), datos sintéticos, tracker de corridas |
 | `evaluation/` | métricas (SSIM, PSNR, ΔE, bordes…) y el **benchmark B0** (10 comprobaciones) |
 | `game/` | `GameSpec`, juego Roblox «coleccionista» (plantilla Luau en `templates/`), exportador Rojo + `rojo.verify`. **Godot**: `godot_project.py` (entrada: `export_project` → 2D `platformer2d` o 3D/híbrido `explore3d`; `verify` = importar + pruebas unitarias + robot + calibración de color; `export`; `selftest_build` corre el ejecutable exportado), `godot3d.py` + `world3d.py` (isla, física y oráculo del 3D), `art.py` (sprites/tiles/fondos pintados con la cápsula), `levels.py` (2D), `synth.py` en `core/` (sonido procedural); plantillas GDScript en `templates/godot_game` (común + `p2d/`) y `templates/godot_game_3d` (`p3d/` + sombreadores) |
-| `research/` | investigación en línea **sin descargar** (cliente cortés: robots.txt, 1 s entre pedidos, UA genérico) |
+| `research/` | investigación en línea (cliente cortés `http.py::Polite`: robots.txt, 1 s entre pedidos, un reintento por `Retry-After` ≤ 5 s, UA honesto `KernelResearch/0.3 (…)` sin datos de nadie; **si no puede leer el robots.txt asume «no permitido»**). `health.py` guarda la salud de cada fuente (`ok`/`blocked`/`limited`/`never`), `video.py` saca cuadros de videos y animaciones que la persona comparte (GIF/WebP con Pillow; MP4/MOV con ffmpeg si hay). No se hace pasar por un navegador ni trae descargadores |
 | `server/` | `workspace` (datos), `jobs` (cola SQLite + latido), `ops` (operaciones compartidas), `characters` (API de personajes), `platforms` (cuestionario), `app` (HTTP+SSE), `importer` (traer estilos de una carpeta o de una rama de git), `updates` (Buscar actualización: compara con `kernel-latest.json`) |
-| `cli.py` · `mcp/server.py` · `service.py` | línea de comandos · MCP por stdio · arranque automático (systemd/launchd/Tareas/Termux:Boot) |
+| `cli.py` · `mcp/server.py` · `service.py` · `report.py` | línea de comandos (incluye `kernel capabilities` y `kernel research-probe`) · MCP por stdio · arranque automático (systemd/launchd/Tareas/Termux:Boot) · «Enviar informe» (zip chico para diagnosticar, sin tus imágenes ni la clave) |
 
 **Una sola implementación de cada operación** (`server/ops.py`): la interfaz web, la CLI y el MCP llaman a lo mismo. Si agregás una operación, agregala ahí y exponela en las tres.
 
@@ -100,7 +101,10 @@ cd kernel
 - Pruebas: rápidas en `tests/test_godot_game.py` y `tests/test_godot_3d.py`; con el motor real (`-m slow`): importar/robot/probe/controles negativos, exportar y correr el ejecutable (con control negativo: paquete sin un nivel → falla),
   el trabajo completo por la API (`tests/test_server.py -k godot`) y el recorrido de la interfaz (`tests/test_ui.py -m slow`).
 
-### 3.2 Mis personajes: entrenar, poses, 3D y escenarios
+### 3.2 «Estudio» (el modo anterior de Mis personajes): entrenar, poses, 3D y escenarios
+
+**Desde 0.3 esto es el modo «Estudio»: se elige a propósito, y *copia* la imagen mirándola (por eso su nota es un «% de parecido»).** Lo que la aplicación hace por defecto es «Obra nueva» (3.3), que no mira la imagen para dibujar.
+Las corridas de 0.2 se siguen viendo, marcadas «versión anterior».
 
 - **Recorrido** (`character/trainer.py`): analiza cada imagen (recorte `cutout.py`, esqueleto `rig.py`; todo corregible a mano) → **reconstruye desde cero** la principal con pinceladas anotadas (`reconstruct.py`, % de parecido medido) → arma el cuerpo (títere 2D `puppet.py`, o malla 3D `body3d.py`/`mesh3d.py` + GLB) →
   otra pose y expresión → animación; escenarios en `environment.py` (capas, cámara, hora y clima, meter un personaje). Cada sección guarda sus pasos (y sus trazos) para «Procedimiento».
@@ -108,6 +112,25 @@ cd kernel
 - **Límites que hay que decir:** repinta mirando la imagen (no la dibuja de memoria); las poses mueven partes de la imagen y lo tapado se estima (anda mejor con cuerpo entero y fondo limpio); el 3D sale de la silueta (con solo el frente, los costados quedan estimados); no entiende páginas web ni usa IA externa.
 - **Blender (PC):** trabajo `blender_render` (`server/characters.py::run_blender`), botón en el resultado 3D, o «render» en el pedido. Calidades `rapida`/`normal`/`alta`; en 4 núcleos de CPU «normal» ≈ 3–4 min.
 - **Pruebas:** `tests/test_characters.py`, `test_orders.py`, `test_pro3d.py` (con un «Blender» de mentira; el render de verdad es `-m slow`), recorrido de interfaz en `tests/ui/ui_check.mjs`. **Mirar las imágenes**: varios fallos (torso agujereado en fondos complejos, sombras dobles) solo se vieron mirando.
+
+### 3.3 «Obra nueva» (0.3): maniquí, taller y la garantía de no copiar
+
+Lo pidió la persona después de ver que 0.2 «desde cero» era una copia al 97 % con piezas recortadas: el resultado tiene que ser un dibujo **nuevo**, hecho pincelada por pincelada, que conserve el personaje y no cambie la cara salvo pedido.
+
+- **Flujo** (`character/atelier.py::make(lib, cid, settings, progress=, check=)`; deja `runs/<id>/` con `schema: 2`, `engine: "0.3"`, `type: "obra"`, los pasos de «Procedimiento» y `report.json`):
+  1. **Ver** — `seeing.py` (con `parsing.py`) aísla al personaje y deja afuera logos, números, íconos y fondo (se muestran como «no es del personaje»); lo parte en cuerpo, ropa, pelo y objeto.
+  2. **Medir** — `fit.py` arma la **ficha de diseño** (`mannequin/card.py`: JSON cerrado ≤ 8 KB, solo números, palabras de listas y colores; `card.normalize` descarta todo lo demás). Es lo único que sale de la imagen.
+  3. **Estilo y plan** — la cápsula se aprende de las imágenes; `agent/planner.py` decide qué hacer con o sin pedido (`candidate_poses` excluye poses imposibles: sin arma no apunta, con falda larga no se agacha) y `agent/capabilities.py::recommend` dice qué capacidades corresponden.
+  4. **Obra** — `mannequin.render(ficha, pose, vista)`: esqueleto 3D con IK (`skeleton.py`, `poses.py`), cuerpo/ropa/armas como primitivas SDF (`sdf3.py`, `body.py`, `wardrobe.py`, `props.py`), cara (`face.py`), estilizado a **pixel art** (`style.py`: bandas por luz cruda, una rampa por pieza) o **pintado** (`paint.py`: suavizado + «painterly» que respeta la piel, y las pinceladas las traza `reconstruct.py` mirando el *render del maniquí*, nunca la imagen).
+  5. **Animación** — ciclos con IK (caminar, correr, saltar, agacharse, apuntar, disparar, saludar, festejar, bailar, golpear, vuelta completa), `secondary.py` (pelo con resortes, parpadeo, fogonazo) y `audit.py` (largo de huesos, deslizamiento del pie, piezas sueltas, legibilidad).
+  6. **Variantes / personaje nuevo** — `mannequin/invent.py`: pedidos en palabras = cambios de la ficha (`semantic/orders.py`), variantes del mismo personaje, personaje nuevo en el mismo estilo con **guardas de novedad**.
+  7. **Informe** — decisiones, medidas, capacidades usadas y las planeadas que no se usaron (con el motivo), «No pude representar: …». Lo malo se informa igual que lo bueno.
+- **La garantía de no copiar es por construcción** (`mannequin/guard.py`, usada por `tests/test_mannequin.py`, `tests/test_atelier.py`, el informe de cada corrida y `tools/acceptance.py`): (1) análisis del código (AST): el generador —el paquete `mannequin/` salvo `guard.py`, más `agent/`— no importa `seeing/fit/parsing/cutout/library/rig/puppet/reconstruct/trainer…` ni llama a `Image.open`/`open`/`np.load`…; (2) «imagen envenenada»: si se cambia la imagen original entre corridas, la salida es idéntica byte a byte; (3) instrumentación: los argumentos con los que se llama al generador son solo ficha, pose y vista.
+  Cada una tiene su control negativo (un generador tramposo **tiene que** ser marcado). `atelier.py` es el orquestador y por eso SÍ importa `seeing` y `reconstruct`: no entra en el análisis del generador. **No pongas un «% de parecido» como garantía**: se probó y no sirve (un recorte movido puntúa menos que una pintura independiente).
+- **Qué ve la persona:** modo «Obra nueva» / «Estudio» en Mis personajes (`ui/js/views/characters.js`, `server/characters.py::MODES`); pantalla «Qué sabe hacer Kernel» (`ui/js/views/know.js`, `GET /api/capabilities`, botón «Probar el buscador» = trabajo `research_probe`); en cada corrida, «Procedimiento» con todas las pasadas, el informe y el chip «versión anterior» si `engine != "0.3"`.
+- **Datos y migración:** `SCHEMA_VERSION = 2` (`@migration(2)` en `core/schema.py` marca las corridas de 0.2 con copia previa); nada se borra.
+- **Mirar siempre las imágenes** (`runs/<id>/obra_vs_original.png`, `anim_*_strip.*`, `variants.png`, `new_vs_original.png`): las auditorías numéricas no juzgan si algo quedó lindo, y los errores de este trabajo (manos separadas, cara de muñeco, pose igual a la original) los vio una persona mirando. `tools/acceptance.py IMG… --out CARPETA` corre las dos corridas (A: sin pedido; B: «otro personaje») y deja `RESUMEN.md` con lo que salió mal.
+- **Límites que hay que decir:** el realismo es el de una ilustración 3D estilizada (no «Resident Evil» en un teléfono); cámara solo 2.5D (no inventa vistas traseras); las poses no doblan la falda con las rodillas (vestido largo ⇒ no se elige agacharse); **no** hay «movimiento desde un video» (figura como «todavía no» en las capacidades); en Android no hay ffmpeg (MP4/MOV no se leen; GIF/WebP animados sí); el código nuevo tiene que andar con Python 3.10 + NumPy 1.23 + SciPy 1.8 + Pillow 11 (el APK) y usar solo NumPy/SciPy/Pillow.
 
 ## 4. Cómo me conecto a Kernel (Claude)
 
@@ -118,6 +141,7 @@ claude mcp add kernel -- /opt/kernel-engine/venv/bin/python -m kernel_ai.mcp.ser
 Herramientas `kernel_*`: `status`, `doctor`, `add_reference`, `list_references`, `fit_style`, `list_styles`, `get_style`, `export_style`, `import_style` (texto pegado, archivo, **carpeta** o **rama de git**), `blend_styles`,
 `parse_request`, `paint`, `repaint`, `decompose`, `create_project`, `list_projects`, `get_project`, `platform_plan`, `generate_roblox_game`, `generate_godot_game`, `produce`,
 `research_roblox`, `research_images`, `characters`, `character`, `character_create`, `character_add_image`, `character_train`, `character_render` (Blender), `parse_order`,
+`capabilities` (qué sabe hacer Kernel en esta máquina, con la salud de cada fuente de búsqueda), `research_probe` (probar el buscador de verdad y anotar la salud de cada fuente),
 `job`, `list_jobs`, `cancel_job`, `backup`, `migrate`, `benchmark_b0`.
 Lo lento corre en la cola de trabajos (compartida con la aplicación, que puede estar abierta a la vez: los trabajos «laten» y un proceso no da por muerto el trabajo del otro).
 `kernel_paint`/`kernel_repaint` devuelven la imagen para **mirarla** — mirala siempre antes de decir que quedó bien.
@@ -140,7 +164,8 @@ stdout del MCP es solo protocolo; todo lo demás va a stderr.
 
 ## 6. Pruebas y evidencia
 
-- `pytest -m "not slow"` es la suite diaria. `-m slow` agrega el ajuste real con refinamiento y la verificación con las herramientas reales de Roblox.
+- `pytest -m "not slow"` es la suite diaria (≈ 900 pruebas en 0.3; las del taller, el maniquí y el movimiento —`test_atelier`, `test_mannequin`, `test_motion`, `test_characters`— tardan ≈ 15 min juntas en 4 núcleos: correrlas en segundo plano y **no editar `kernel_ai/` mientras corren**). `-m slow` agrega el ajuste real con refinamiento y la verificación con las herramientas reales de Roblox.
+- **Aceptación de «Obra nueva»** (`tools/acceptance.py`): `python kernel/tools/acceptance.py IMAGEN… --out CARPETA [--quality rapida|normal|exhaustiva]` hace por imagen la corrida A (sin pedido) y la B («otro personaje») en una biblioteca temporal y deja la evidencia (`evidence.json`, hoja de cuadros, ficha, informe) y un `RESUMEN.md` que lista **lo que salió mal** junto con lo bueno. En el repo solo van fixtures propios; las imágenes de una persona no se copian (solo su SHA-256).
 - **Interfaz en un navegador real**: `tests/test_ui.py` levanta el servidor de verdad (con red simulada para la investigación) y corre `tests/ui/ui_check.mjs` (Playwright, Node): ≈ 47 pasos en escritorio, celular (Pixel 7), pantalla sin conexión y pantalla de clave;
   falla ante cualquier error de consola, violación de CSP, página rota o pedido HTTP ≥ 400 que no se haya provocado a propósito, y mide accesibilidad (nombres, `alt`, ids únicos, puntos de referencia, objetivos táctiles ≥ 24 px).
   Se omite sola si no hay `node`/`playwright`. `KERNEL_UI_SHOTS=carpeta` conserva las capturas para mirarlas (hay que **mirarlas**: la prueba no juzga si algo quedó lindo).
@@ -165,4 +190,7 @@ stdout del MCP es solo protocolo; todo lo demás va a stderr.
 - Juegos de Godot: el robot prueba que los niveles se **pueden terminar** con la física real; no mide diversión, equilibrio con personas ni rendimiento en teléfonos o placas de video reales. El color y la luz del 3D se calibraron con dibujo por software (el diseño del renderizador de compatibilidad no depende del hardware, pero no se vio en una GPU).
 - Traer estilos de una rama: solo repositorios públicos por https (no ssh ni repositorios privados: para esos, bajar el archivo y usar «Importar archivo»), hace falta `git` instalado, y detrás de un proxy de empresa que
   resuelve los nombres por su cuenta la comprobación de direcciones privadas la hace el proxy. Probado con repositorios locales reales en la suite y **una vez contra GitHub de verdad** (`engine/QA/evidence/kernel-import-git/`).
-- Pinterest: sus condiciones y su `robots.txt` no permiten análisis automático; Kernel usa fuentes abiertas (Cleveland, Art Institute of Chicago, Openverse, Wikimedia) o imágenes que la persona le da.
+- Pinterest, YouTube y Google: sus condiciones y su `robots.txt` no permiten análisis automático; Kernel usa fuentes abiertas (Cleveland, Art Institute of Chicago, Openverse, Wikimedia) o imágenes y videos que la persona le da. **No se hace pasar por un navegador ni por un teléfono, y no trae descargadores de videos: se pidió y se decidió que no** (esquivar controles anti-robot viola sus términos).
+  La salud real de cada fuente se mide (`kernel research-probe`) y no se supone: en la corrida de 0.3 desde un contenedor, Cleveland y Art Institute respondían, Openverse quedó bloqueada por su propio `robots.txt` (se respeta) y Wikimedia limitaba los pedidos (HTTP 429). Son museos y archivos abiertos: sirven para vestuario, retratos y figuras, **no** para personajes de videojuegos ni poses de acción.
+- **APK**: no declara `REQUEST_INSTALL_PACKAGES` (lo marcan los escáneres de los teléfonos) ni instala nada por su cuenta; «Buscar actualización» abre la página de descargas. Va firmado con la llave de depuración **pública** del repositorio (huella SHA-256 `d37036ae…fa70`, no cambiarla: las actualizaciones se instalan encima); eso significa que solo hay que instalar APKs de la página oficial del proyecto y comprobar esa huella. Nada se probó en un teléfono real.
+- No hay «movimiento desde un video» ni se leen MP4/MOV en el teléfono (sin ffmpeg); el realismo tipo juego de última generación no se alcanza con pinceladas y primitivas.

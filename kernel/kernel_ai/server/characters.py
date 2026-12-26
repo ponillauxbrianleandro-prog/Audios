@@ -83,6 +83,26 @@ def _cached_analysis(lib: Library, cid: str, seq: int) -> dict | None:
         return None
 
 
+def _view_of(facing: str | None, override=None) -> str:
+    """La vista que muestra la interfaz (de frente / de perfil / de espaldas) a partir de hacia dónde mira lo medido; lo que eligió la persona manda."""
+    if override in ("front", "side", "back"):
+        return override
+    return "front" if facing in (None, "front") else "side"
+
+
+def _cached_seen(lib: Library, cid: str, seq: int) -> dict | None:
+    """Lo último que «Obra nueva» vio en esa imagen (si ya la miró): vista, si es personaje y los avisos."""
+    f = lib.dir(cid) / "cache" / str(int(seq)) / "see" / "see.json"
+    if not f.exists():
+        return None
+    try:
+        d = jsonio.read_json(f)
+        o = lib.get(cid)["refs"].get(str(int(seq)), {})
+        return {"view": _view_of(d.get("facing"), o.get("view")), "looks": d.get("kind"), "warnings": d.get("warnings", [])}
+    except (ValueError, OSError, KeyError):
+        return None
+
+
 def detail(ws: Workspace, cid: str) -> dict:
     lib = library(ws)
     meta = lib.get(cid)
@@ -93,9 +113,9 @@ def detail(ws: Workspace, cid: str) -> dict:
         if not item.has_pixels:
             continue
         entry = {"seq": item.seq, "width": item.width, "height": item.height, "name": item.note, "trained": item.seq in trained}
-        a = _cached_analysis(lib, cid, item.seq)
+        a = _cached_seen(lib, cid, item.seq) or _cached_analysis(lib, cid, item.seq)
         if a:
-            entry.update(view=a.get("view"), looks=a.get("cut", {}).get("kind"), warnings=a.get("cut", {}).get("warnings", []))
+            entry.update(view=a.get("view"), looks=a.get("looks", a.get("cut", {}).get("kind")), warnings=a.get("warnings", a.get("cut", {}).get("warnings", [])))
         images.append(entry)
     runs = []
     for r in reversed(meta.get("runs", [])):
@@ -157,18 +177,32 @@ def thumbnail(ws: Workspace, cid: str, seq: int, side: int = 256) -> bytes:
 def analysis(ws: Workspace, cid: str, seq: int) -> dict:
     """Lo que Kernel ve en una imagen (si hace falta, la mira ahora): puntos del esqueleto en fracciones, vista y avisos."""
     lib = library(ws)
-    a = lib.analysis(cid, seq, trainer.WORK_SIDE["normal"])
-    h, w = a.mask.shape
-    return {"seq": a.seq, "width": w, "height": h, "view": a.view, "looks": a.cut.get("kind"), "method": a.cut.get("method"),
-            "joints": {n: [round(x / w, 5), round(y / h, 5)] for n, (x, y) in a.joints.items()}, "source": a.joints_source,
-            "warnings": a.warnings, "score": a.score}
+    if lib.get(cid).get("kind") == "environment":                      # los escenarios siguen con el análisis de siempre
+        a = lib.analysis(cid, seq, trainer.WORK_SIDE["normal"])
+        h, w = a.mask.shape
+        return {"seq": a.seq, "width": w, "height": h, "view": a.view, "looks": a.cut.get("kind"), "method": a.cut.get("method"),
+                "joints": {n: [round(x / w, 5), round(y / h, 5)] for n, (x, y) in a.joints.items()}, "source": a.joints_source,
+                "warnings": a.warnings, "score": a.score}
+    from ..character import atelier, seeing
+
+    sn = seeing.see(lib, cid, seq, atelier.SIDE["normal"])             # lo MISMO que mira «Obra nueva»: el personaje sin logos, números, íconos ni fondo
+    h, w = sn.mask.shape
+    o = lib.get(cid)["refs"].get(str(int(seq)), {})
+    return {"seq": sn.seq, "width": w, "height": h, "view": _view_of(sn.facing, o.get("view")), "looks": sn.kind, "method": "personaje aislado",
+            "joints": {n: [round(x / w, 5), round(y / h, 5)] for n, (x, y) in sn.joints.items()}, "source": sn.joints_source,
+            "warnings": sn.warnings, "excluded": [{"id": e["id"], "name": e["name"], "reason": e["reason"]} for e in sn.excluded], "score": None}
 
 
 def mask_png(ws: Workspace, cid: str, seq: int) -> bytes:
     lib = library(ws)
-    a = lib.analysis(cid, seq, trainer.WORK_SIDE["normal"])
+    if lib.get(cid).get("kind") == "environment":
+        mask = lib.analysis(cid, seq, trainer.WORK_SIDE["normal"]).mask
+    else:
+        from ..character import atelier, seeing
+
+        mask = seeing.see(lib, cid, seq, atelier.SIDE["normal"]).mask
     buf = io.BytesIO()
-    Image.fromarray((a.mask.clip(0, 1) * 255 + 0.5).astype("uint8")).save(buf, "PNG")
+    Image.fromarray((mask.clip(0, 1) * 255 + 0.5).astype("uint8")).save(buf, "PNG")
     return buf.getvalue()
 
 
