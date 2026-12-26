@@ -375,20 +375,7 @@ def run_replica(ctx, p: dict) -> dict:
         kind = "pixel"
     else:
         ctx.progress(0.1, "imagen pintada: pinceladas de lo grande a lo fino")
-        a = lib.analysis(cid, seq, 1024)
-        mask = a.mask
-        if mask.shape != arr.shape[:2]:
-            m = Image.fromarray((mask * 255).astype("uint8")).resize((arr.shape[1], arr.shape[0]), Image.BILINEAR)
-            mask = np.asarray(m) > 127
-        else:
-            mask = mask > 0.5
-        from scipy import ndimage as _ndi
-        huecos, n_h = _ndi.label(~mask)                                                   # agujeros internos de < 25 px² de la máscara (no el fondo): son error del recorte, no del personaje
-        tam = _ndi.sum(~mask, huecos, index=range(1, n_h + 1)) if n_h else []
-        for i, t_ in enumerate(tam, 1):
-            borde = (huecos == i)
-            if t_ < 25 and not (borde[0].any() or borde[-1].any() or borde[:, 0].any() or borde[:, -1].any()):
-                mask = mask | borde
+        mask = _silueta_pintada(lib, cid, seq, arr.shape[:2])
         regions = _regions(p.get("regions"), arr.shape[1], arr.shape[0])
         rep = report.replicate_painted(src, None, out, name="replica", mask=mask, regions=regions, progress=lambda m: ctx.progress(min(0.9, 0.1 + 0.8 * m["pinceladas"] / 200000), m["pasada"]))
         kind = "painted"
@@ -410,6 +397,39 @@ def run_replica(ctx, p: dict) -> dict:
     summary = {"engine": "0.4", "research": inv["status"], "character": cid, "name": meta["name"], "seq": seq, "kind": kind, "all_gates": bool(rep.get("all_gates", rep.get("todas"))), "strokes": rep.get("strokes", rep.get("pinceladas"))}
     jsonio.write_json(out / "resumen.json", summary)
     return summary
+
+
+def _silueta_pintada(lib, cid: str, seq: int, shape) -> "np.ndarray":
+    """Silueta (bool H×W) del personaje de una imagen PINTADA: la que midió Kernel al analizarla, al tamaño de la imagen y sin agujeros internos de < 25 px² (error del recorte, no del personaje)."""
+    import numpy as np
+    from scipy import ndimage as _ndi
+
+    mask = lib.analysis(cid, seq, 1024).mask
+    if mask.shape != tuple(shape):
+        m = Image.fromarray((mask * 255).astype("uint8")).resize((shape[1], shape[0]), Image.BILINEAR)
+        mask = np.asarray(m) > 127
+    else:
+        mask = mask > 0.5
+    huecos, n_h = _ndi.label(~mask)
+    tam = _ndi.sum(~mask, huecos, index=range(1, n_h + 1)) if n_h else []
+    for i, t_ in enumerate(tam, 1):
+        borde = (huecos == i)
+        if t_ < 25 and not (borde[0].any() or borde[-1].any() or borde[:, 0].any() or borde[:, -1].any()):
+            mask = mask | borde
+    return mask
+
+
+def _mascara_si_pintada(lib, cid: str, seq: int, out, src):
+    """La silueta del personaje si la réplica de esta imagen es PINTADA (`resumen.json` dice «painted»); None si es pixel art o todavía no hay réplica (el 3D por capas mide al personaje con `seer`)."""
+    try:
+        kind = json.loads((out / "resumen.json").read_text(encoding="utf-8")).get("kind")
+    except (OSError, ValueError):
+        return None
+    if kind != "painted":
+        return None
+    with Image.open(src) as im:
+        w, h = im.size
+    return _silueta_pintada(lib, cid, seq, (h, w))
 
 
 REPLICA_FILES = ("replica_comparacion.png", "replica_etapas.png", "replica_replica.png", "replica_capa_escenario.png", "replica_capa_personaje.png", "replica_medidas.json",
@@ -489,7 +509,7 @@ def run_replica_extra(ctx, p: dict) -> dict:
                 raise JobError("primero hacé la réplica de esta imagen: las poses deforman sus trazos")
             res = extras.poses(modelo, out, progreso=lambda f, m: ctx.progress(0.1 + 0.85 * f, m))
         else:
-            res = extras.solido(src, out, tmp, blender=bool(p.get("blender")), progreso=lambda f, m: ctx.progress(0.1 + 0.85 * f, m))
+            res = extras.solido(src, out, tmp, blender=bool(p.get("blender")), progreso=lambda f, m: ctx.progress(0.1 + 0.85 * f, m), mask=_mascara_si_pintada(lib, cid, seq, out, src))
     ctx.progress(0.98, "guardando")
     summary = {"engine": "0.4", "character": cid, "name": meta["name"], "seq": seq, "modo": modo, "hecho": bool(res.get("hecho", True)), "motivo": res.get("motivo")}
     jsonio.write_json(out / f"resumen_{modo}.json", summary)

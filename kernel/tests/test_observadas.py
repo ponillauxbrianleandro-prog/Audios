@@ -186,3 +186,22 @@ def test_solido_de_la_vaquera_con_siete_prendas_observadas(vaquera):
     assert d["hecho"] and len(d["prendas_3d"]) >= 6
     assert d["iou_frente_vs_2d"] >= 0.95 and d["choques"]["reposo"]["atraviesa"] == 0
     assert d["control_pieza_hundida_6px"]["ok"]
+
+
+def test_el_desglose_de_choques_no_cambia_lo_que_se_cuenta_y_suma_lo_mismo(soldado):
+    """`penetraciones(desglose=True)` dice QUÉ parte del cuerpo choca con cada prenda sin tocar los totales (soldado, pose «paso»: las rodilleras invaden por la pantorrilla)."""
+    from kernel_ai.style.resultado2_filas import POSES_3D
+    seen, obs = soldado
+    m, ex = capas.construir(seen, prendas={k: v for k, v in obs["prendas"].items() if k in O.PRENDAS_3D and k in capas.ROPA})
+    T = capas.matrices(m, capas.pose_relativa(m, POSES_3D["paso"]), ex)
+    a, b = capas.penetraciones(m, T, ex), capas.penetraciones(m, T, ex, desglose=True)
+    assert (a["atraviesa"], a["invade"]) == (b["atraviesa"], b["invade"]) and b["total"] > 0, "el control: la pose «paso» del soldado SÍ tiene choques que explicar"
+    dichos = 0
+    for nom, v in b["por_prenda"].items():
+        assert v["atraviesa"] == a["por_prenda"][nom]["atraviesa"] and v["invade"] == a["por_prenda"][nom]["invade"]
+        if v["atraviesa"] + v["invade"]:
+            assert sum(v["por_parte"].values()) == v["atraviesa"] + v["invade"], (nom, v)
+            dichos += 1
+        else:
+            assert "por_parte" not in v
+    assert dichos >= 1

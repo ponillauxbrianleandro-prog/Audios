@@ -20,14 +20,15 @@
   "rodilleras": 38
  },
  "iou_frente_vs_2d": 0.9869791666666666,
- "cuerpo_celdas": 1138,
+ "cuerpo_celdas": 1074,
  "inferidas_bajo_ropa": 0,
  "choques": {
   "reposo": {
    "atraviesa": 0,
    "invade_antes": 0,
    "restante_tras_empuje": 0,
-   "sin_resolver": []
+   "sin_resolver": [],
+   "quien_choca": {}
   },
   "paso": {
    "atraviesa": 0,
@@ -36,13 +37,26 @@
    "sin_resolver": [
     "rodilleras@shin_L",
     "rodilleras@shin_R"
-   ]
+   ],
+   "quien_choca": {
+    "rodilleras@shin_L": {
+     "shin_R": 6
+    },
+    "rodilleras@shin_R": {
+     "shin_L": 4
+    }
+   }
   },
   "inclinado": {
    "atraviesa": 0,
-   "invade_antes": 0,
+   "invade_antes": 5,
    "restante_tras_empuje": 0,
-   "sin_resolver": []
+   "sin_resolver": [],
+   "quien_choca": {
+    "bolsillo": {
+     "thigh_R": 5
+    }
+   }
   }
  },
  "control_pieza_hundida_6px": {
