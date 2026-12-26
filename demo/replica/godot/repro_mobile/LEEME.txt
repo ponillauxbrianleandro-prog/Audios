@@ -1,0 +1,5 @@
+Repro de «Mobile oscuro» (Godot 4.8, lavapipe). GLB = vaquera vestida (vestir.vestir + capas.construir + gltf.export unlit=False, con mapa de normales).
+  LUZ=con_sombra engine/bin/engine godot import <esta carpeta>
+  LUZ=con_sombra engine/bin/engine godot shot <esta carpeta> out.png --size 640x800 --render --driver mobile   (y --driver vulkan para Forward+)
+Métrica: brillo medio de out.png[300:600, 250:420]. Resultado del ejecutor: mobile 23,9 / forward+ 46,8-58 (la luz está en -35,-40,0; sin sombras da igual).
+OJO: --driver pisa renderer/rendering_method del proyecto (verificado: proyecto «mobile» con --driver vulkan sale idéntico a Forward+).
