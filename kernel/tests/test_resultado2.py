@@ -251,3 +251,37 @@ def test_estilo_pintado_descriptores_retenidos_con_control_de_grano_blanco():
     rB = D.retenidos(blanco, m)
     assert D.distancia_retenidos(rB, rY) > 1.5 * D.distancia_retenidos(rN, rY)
     assert abs(rN["coherencia"] - rY["coherencia"]) > 0.2                 # lo que NO se logró: orientación coherente de pincelada
+
+
+def test_estilo_por_trazos_a_igual_escala_vaquera_y_se_repinta_igual_desde_los_trazos():
+    """Estilo de la realista POR TRAZOS orientados, a IGUAL ESCALA (el personaje agrandado a la altura del de la realista: los descriptores de pintura dependen de la escala). Vaquera: ≈ 94 mil pinceladas con
+    el mismo `paint.stamp`; distancia retenida a la realista 0,194 (pixel agrandado) → 0,129, coherencia 0,58 → 0,64 (realista 0,78); volver a estampar solo los trazos da exactamente el mismo lienzo. NO se logra
+    (ver ESTADO): bordes y espectro como los de la realista; y con el soldado la coherencia BAJA (0,63 → 0,57)."""
+    from kernel_ai.character.replica import paint
+    from kernel_ai.style import transferir as T
+    from kernel_ai.style import trazos as Z
+    real = REF / "img2_realista_revolver.jpg"
+    if not real.exists() or not A_IMG.exists():
+        pytest.skip("faltan imágenes")
+    y = np.asarray(Image.open(real).convert("RGB"))
+    ym = seer.see(y).char_mask
+    x = seer.see(np.asarray(Image.open(A_IMG).convert("RGB")))
+    k = T.escala_para(x, ym)
+    L = D._layer(x)
+    pal = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in x.palette], np.uint8)
+    r = np.zeros(L.idx.shape + (3,), np.uint8)
+    r[L.idx >= 0] = pal[L.idx[L.idx >= 0]]
+    up, mu = np.kron(r, np.ones((k, k, 1), np.uint8)), np.kron(L.idx >= 0, np.ones((k, k), bool))
+    img, m, _ = T.pintar_en_estilo_de(x, y, ym, k=k, suavizado=k / 5)
+    out, tr = Z.pintar_por_trazos(img, m, tamanos=(6, 3, 2, 1, 1))
+    rY, rX, rT = D.retenidos(y, ym), D.retenidos(up, mu), D.retenidos(out, m)
+    assert len(tr) > 50_000
+    assert D.distancia_retenidos(rT, rY) < 0.8 * D.distancia_retenidos(rX, rY)
+    assert rT["coherencia"] > rX["coherencia"] + 0.03
+    base = img[m].astype(np.float32).mean(0)
+    lienzo = np.empty(img.shape, np.float32)
+    lienzo[:] = base
+    for st in tr:
+        paint.stamp(lienzo, st)
+    again = np.where(m[..., None], np.clip(np.rint(lienzo), 0, 255), np.rint(base)).astype(np.uint8)
+    assert np.array_equal(again, out)

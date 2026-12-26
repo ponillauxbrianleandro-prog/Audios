@@ -30,6 +30,7 @@ class MeshPart:
     back: np.ndarray
     soft: float = 0.0
     metal: float = 0.0                   # brillo de la superficie (materiales rígidos)
+    relieve: np.ndarray | None = None    # float32 HxWx3 (mapa de normales RGB en [0,1], mismo UV que `front`); None = sin mapa
 
 
 @dataclass

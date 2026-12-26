@@ -99,6 +99,11 @@ def export(model: mesh3d.Model, path: Path, *, unlit: bool = False, actions=ACTI
             mat = {"name": f"{part.name}_{side}", "alphaMode": "MASK", "alphaCutoff": 0.5, "doubleSided": True,
                    "pbrMetallicRoughness": {"baseColorTexture": {"index": len(textures) - 1},
                                             "metallicFactor": 0.85 if part.metal else 0.0, "roughnessFactor": 0.35 if part.metal else 0.85}}
+            if getattr(part, "relieve", None) is not None:                 # mapa de normales de la profundidad (frente y espalda comparten UV)
+                rel = np.dstack([part.relieve, np.ones(part.relieve.shape[:2], np.float32)])
+                images.append({"bufferView": b.view(_png(rel)), "mimeType": "image/png", "name": f"{part.name}_{side}_normal"})
+                textures.append({"source": len(images) - 1, "sampler": 0})
+                mat["normalTexture"] = {"index": len(textures) - 1, "scale": 1.0}
             if unlit and not part.metal:
                 mat["extensions"] = {"KHR_materials_unlit": {}}
             materials.append(mat)
