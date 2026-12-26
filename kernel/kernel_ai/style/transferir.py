@@ -110,7 +110,7 @@ def _cuantiles(x, y, n=256):
     return np.interp(x, np.percentile(x, q), np.percentile(y, q))
 
 
-def pintar_en_estilo_de(x_seen, y_img: np.ndarray, y_mask: np.ndarray, *, k: int = 8, semilla: int = 1):
+def pintar_en_estilo_de(x_seen, y_img: np.ndarray, y_mask: np.ndarray, *, k: int = 8, semilla: int = 1, suavizado: float | None = None):
     """El personaje pixel X (silueta, partes y proporciones SIN tocar) pintado con el estilo de la imagen pintada Y: se agranda k veces con los bordes suavizados (la silueta es la misma), la luz toma la
     distribución de luz de Y (cuantiles en OKLab), el color la media y el desvío de Y, y se le pone el grano de Y (la energía de alta frecuencia de Y, con ruido filtrado a la escala de su pincelada).
     No usa píxeles de Y salvo para medirle esas estadísticas. -> (imagen uint8, máscara bool, informe). Es un estilo a nivel de imagen (raster): el modelo de trazos de una réplica pintada aparte."""
@@ -124,8 +124,8 @@ def pintar_en_estilo_de(x_seen, y_img: np.ndarray, y_mask: np.ndarray, *, k: int
     up = np.kron(rgb, np.ones((k, k, 1), np.uint8)).astype(np.float32) / 255.0
     mask = np.kron(m0, np.ones((k, k), bool))
     # bordes suaves entre celdas (no entre silueta y fondo): se suaviza el color dentro de la máscara
-    num = np.stack([ndi.gaussian_filter(up[..., c] * mask, k / 2.5) for c in range(3)], -1)
-    den = ndi.gaussian_filter(mask.astype(np.float32), k / 2.5)[..., None]
+    num = np.stack([ndi.gaussian_filter(up[..., c] * mask, suavizado if suavizado is not None else k / 2.5) for c in range(3)], -1)
+    den = ndi.gaussian_filter(mask.astype(np.float32), suavizado if suavizado is not None else k / 2.5)[..., None]
     up = np.where(mask[..., None], num / np.maximum(den, 1e-3), up)
     labx = color.rgb_to_oklab(up) * 100.0
     laby = color.rgb_to_oklab(y_img.astype(np.float32) / 255.0) * 100.0

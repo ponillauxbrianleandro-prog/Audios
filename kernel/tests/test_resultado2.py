@@ -251,3 +251,31 @@ def test_estilo_pintado_descriptores_retenidos_con_control_de_grano_blanco():
     rB = D.retenidos(blanco, m)
     assert D.distancia_retenidos(rB, rY) > 1.5 * D.distancia_retenidos(rN, rY)
     assert abs(rN["coherencia"] - rY["coherencia"]) > 0.2                 # lo que NO se logró: orientación coherente de pincelada
+
+
+def test_estilo_por_trazos_sube_la_coherencia_y_se_repinta_igual_desde_los_trazos():
+    """Pintar el soldado con el estilo de la realista POR TRAZOS orientados (`trazos.pintar_por_trazos`): ≈ 160 mil pinceladas con el mismo `paint.stamp` de las réplicas; la COHERENCIA de orientación sube
+    (0,41 → 0,56 con la realista en 0,78) y la distancia retenida no empeora (0,189 → 0,178); volver a estampar solo los trazos da exactamente el mismo lienzo (no hay nada fuera del modelo). Lo que NO
+    se logra: bordes tan duros como los de la realista (grad_p90 0,12 contra 0,20)."""
+    from kernel_ai.character.replica import paint
+    from kernel_ai.style import transferir as T
+    from kernel_ai.style import trazos as Z
+    real = REF / "img2_realista_revolver.jpg"
+    if not real.exists() or not S_IMG.exists():
+        pytest.skip("faltan imágenes")
+    y = np.asarray(Image.open(real).convert("RGB"))
+    ym = seer.see(y).char_mask
+    x = seer.see(np.asarray(Image.open(S_IMG).convert("RGB")))
+    img, m, _ = T.pintar_en_estilo_de(x, y, ym, suavizado=1.5)
+    out, tr = Z.pintar_por_trazos(img, m)
+    rY, rP, rT = D.retenidos(y, ym), D.retenidos(img, m), D.retenidos(out, m)
+    assert len(tr) > 100_000
+    assert rT["coherencia"] > rP["coherencia"] + 0.1
+    assert D.distancia_retenidos(rT, rY) <= D.distancia_retenidos(rP, rY) + 0.01
+    base = img[m].astype(np.float32).mean(0)
+    lienzo = np.empty(img.shape, np.float32)
+    lienzo[:] = base
+    for st in tr:
+        paint.stamp(lienzo, st)
+    again = np.where(m[..., None], np.clip(np.rint(lienzo), 0, 255), np.rint(base)).astype(np.uint8)
+    assert np.array_equal(again, out)
