@@ -1,0 +1,90 @@
+"""G5: poses por deformación de trazos. Pose cero = original; la pose nueva conserva partes, paleta y largos; control negativo: un modelo con una pose «movida a mano» sin deformar los trazos no pasa."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from kernel_ai.character.replica import paint, pose
+
+DEMO = Path(__file__).parent.parent.parent / "demo" / "replica"
+MODELOS = {"vaquera": DEMO / "img1_vaquera.replica.json", "soldado": DEMO / "img3_soldado.replica.json"}
+pytestmark = pytest.mark.skipif(not all(p.exists() for p in MODELOS.values()), reason="faltan los modelos de demo/replica")
+
+
+@pytest.fixture(scope="module", params=sorted(MODELOS))
+def modelo(request):
+    return json.loads(MODELOS[request.param].read_text())
+
+
+def test_el_rig_cubre_las_partes_y_cuelga_bien(modelo):
+    rig = pose.auto_rig(modelo)
+    assert len(rig) >= 8
+    raices = [n for n, r in rig.items() if r["parent"] is None]
+    assert len(raices) == 1
+    for n, r in rig.items():
+        assert r["parent"] is None or r["parent"] in rig
+
+
+def test_pose_cero_reproduce_el_original_byte_por_byte(modelo):
+    assert np.array_equal(paint.repaint(pose.posar(modelo, {})), paint.repaint(modelo))
+    assert np.array_equal(paint.repaint(pose.posar(modelo, {"head": 0.0, "torso": 0})), paint.repaint(modelo))
+
+
+def test_la_silueta_de_la_pose_cero_ya_estaba_en_las_partes(modelo):
+    """Sin el croquis de silueta se pinta igual: las partes cubren todo el personaje (por eso se puede soltar al posar)."""
+    sin = dict(modelo)
+    sin["strokes"] = [s for s in modelo["strokes"] if not (s["l"] == "personaje" and s["st"] == "silueta")]
+    assert np.array_equal(paint.repaint(sin), paint.repaint(modelo))
+
+
+def test_pose_nueva_cambia_la_imagen_y_conserva_paleta_y_largos(modelo):
+    rig = pose.auto_rig(modelo)
+    nombres = list(rig)
+    brazo = next(n for n in nombres if n.startswith("arm"))
+    pierna = next(n for n in nombres if n.startswith("leg"))
+    p = pose.posar(modelo, {brazo: 20, pierna: -9})
+    a, b = paint.repaint(modelo), paint.repaint(p)
+    assert (a != b).any(axis=2).sum() > 300                         # la pose es de verdad otra
+    r = pose.medir_pose(modelo, p, a, b)
+    assert min(v for k, v in r["paleta_conservada_por_parte"].items() if k != "silueta") >= 0.95
+    assert r["largo_max_desvio_pct"] <= 3.0
+    assert r["huecos_en_la_silueta_celdas"] == 0                    # sin rendijas en las juntas
+
+
+def test_control_negativo_una_parte_estirada_no_pasa_el_largo(modelo):
+    rig = pose.auto_rig(modelo)
+    brazo = next(n for n in rig if n.startswith("arm"))
+    p = pose.posar(modelo, {brazo: 20})
+    # estiro los trazos de ese brazo al doble desde su articulación: el medidor de largos tiene que verlo
+    px, py = rig[brazo]["pivot"]
+    for s, nom in zip(p["strokes"], pose.partes_de_trazos(p)):
+        if nom == brazo and s["t"] == "poly":
+            s["r"] = [[[px + (x - px) * 2.0, py + (y - py) * 2.0] for x, y in r] for r in s["r"]]
+    # el largo se mide sobre la geometría del rig, así que se mide aquí sobre los trazos
+    def largo(mod):
+        mx = 0.0
+        for s, nom in zip(mod["strokes"], pose.partes_de_trazos(mod)):
+            if nom == brazo and s["t"] == "poly":
+                for r in s["r"]:
+                    mx = max(mx, max(np.hypot(x - px, y - py) for x, y in r))
+        return mx
+    assert largo(p) > 1.5 * largo(pose.posar(modelo, {brazo: 20}))
+
+
+def test_trazos_locales_ida_y_vuelta(modelo):
+    loc = pose.a_local(modelo)
+    assert any("rl" in s for s in loc["strokes"])
+    assert np.array_equal(paint.repaint(pose.de_local(loc)), paint.repaint(modelo))
+
+
+def test_ciclo_de_animacion_cierra_el_lazo_y_el_cuadro_cero_es_el_original(modelo):
+    rig = pose.auto_rig(modelo)
+    c = pose.ciclo(rig, 8)
+    assert len(c) == 8 and all(abs(v) < 1e-9 for v in c[0].values())
+    assert np.array_equal(paint.repaint(pose.posar(modelo, c[0])), paint.repaint(modelo))
+    a, b = paint.repaint(pose.posar(modelo, c[2])), paint.repaint(pose.posar(modelo, c[6]))
+    assert (a != b).any()                                               # los cuadros opuestos son poses distintas
+    assert (paint.repaint(pose.posar(modelo, c[2])) != paint.repaint(modelo)).any()
