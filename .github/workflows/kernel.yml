@@ -53,11 +53,13 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install -e ".[server,test]"
+      - run: python -m pip install -e ".[server,test]" pytest-xdist
       - name: traer las redes de visión (con huella verificada)
         run: bash packaging/fetch_models.sh python
       # La suite diaria: sin Godot, Blender ni GPU (lo que necesita el motor se omite y lo dice). Las pruebas lentas con el motor real corren en la máquina de desarrollo.
-      - run: python -m pytest -q -m "not slow" -ra -p no:cacheprovider --durations=10 -o junit_logging=all --junitxml=pruebas.xml
+      # En paralelo (-n auto = los 4 núcleos del corredor): en serie tardaba entre 28 y 76 minutos según el corredor y la mitad del tiempo estaba en 7 pruebas de 933;
+      # medido en la máquina de desarrollo (4 núcleos) con el entorno de la app (Python 3.10, NumPy 1.23.3) pasan las 933 y tarda 20 minutos. Cada prueba tiene que ser independiente de las demás (carpetas propias, puertos libres).
+      - run: python -m pytest -q -m "not slow" -n auto -ra -p no:cacheprovider --durations=10 -o junit_logging=all --junitxml=pruebas.xml
       - if: failure()
         run: python packaging/junit_annotate.py pruebas.xml
 
@@ -104,11 +106,12 @@ jobs:
       - run: python -m pip install --upgrade pip
       # EXACTAMENTE las versiones que se empaquetan en el APK (android/requirements-android.txt): NumPy 1.23.3, SciPy 1.8.1, Pillow 11.0.0 y el servidor.
       # Sin OpenCV, scikit-image, trimesh ni PyTorch (la app no los lleva). Si Kernel usa algo de una biblioteca más nueva, esta prueba lo atrapa antes de que llegue al teléfono.
-      - run: python -m pip install -r android/requirements-android.txt pytest
+      - run: python -m pip install -r android/requirements-android.txt pytest pytest-xdist       # pytest-xdist es solo del banco de pruebas: no se empaqueta en el APK
       - run: python -c "import sys, numpy, scipy, PIL; print(sys.version.split()[0], numpy.__version__, scipy.__version__, PIL.__version__)"
       - name: traer las redes de visión (con huella verificada)
         run: bash packaging/fetch_models.sh python
-      - run: python -m pytest -m "not slow" -ra -p no:cacheprovider --durations=10 -o junit_logging=all --junitxml=pruebas-compat-apk.xml
+      # En paralelo, como arriba: en serie esta suite tardó 76–80 minutos en el corredor lento (27 en el rápido; tope de 120).
+      - run: python -m pytest -m "not slow" -n auto -ra -p no:cacheprovider --durations=10 -o junit_logging=all --junitxml=pruebas-compat-apk.xml
       - if: failure()
         run: python packaging/junit_annotate.py pruebas-compat-apk.xml
       - uses: actions/upload-artifact@v4
