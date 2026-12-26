@@ -6,8 +6,9 @@ import json
 
 VERSION = 1
 STAGES = ("silueta", "partes", "volumen", "detalle")           # orden de pintor
-STROKE_TYPES = ("poly", "dot")                                  # polígono con huecos (relleno par-impar) y celda suelta; pintado (G3) suma curvas y toques con pincel
+STROKE_TYPES = ("poly", "dot", "brush")                                  # polígono con huecos (relleno par-impar) y celda suelta; pintado (G3) suma curvas y toques con pincel
 MAX_PALETTE = 256
+TINY_LEN = 3                                                   # una pincelada de 3 px de largo o menos es «un toque» (se informa su proporción)
 ONE_CELL_MAX_PIXEL_ART = 0.08                                   # trazos de una sola celda: a lo sumo el 8 % en pixel art
 
 
@@ -20,8 +21,47 @@ def stroke_cells(s: dict) -> int:
     return int(s.get("a", 0))
 
 
+def compact(model: dict) -> dict:
+    """Forma de guardado de una réplica pintada: las pinceladas como filas de enteros agrupadas por capa y etapa (el orden de la lista es el orden de pintura).
+    Sigue siendo texto plano de números (nada de bitmaps); `expand` la devuelve a la forma de trabajo."""
+    if model.get("mode") != "painted" or "brush_rows" in model:
+        return model
+    out = {k: v for k, v in model.items() if k != "strokes"}
+    out["strokes"] = [s for s in model["strokes"] if s["t"] != "brush"]
+    rows = {}
+    for s in model["strokes"]:
+        if s["t"] == "brush":
+            rows.setdefault(s["l"], {}).setdefault(s["st"], []).append([s["k"], s.get("k2", -1), s["w"], s.get("al", 100), s.get("tx", 0)] + list(s["p"]))
+    out["brush_rows"] = rows
+    return out
+
+
+def expand(model: dict) -> dict:
+    if "brush_rows" not in model:
+        return model
+    out = {k: v for k, v in model.items() if k != "brush_rows"}
+    strokes = list(model["strokes"])
+    o = 0
+    for layer, stages in model["brush_rows"].items():
+        for st, rows in stages.items():
+            for r in rows:
+                d = {"t": "brush", "l": layer, "st": st, "k": r[0], "w": r[2], "al": r[3], "tx": r[4], "p": list(r[5:11]), "o": o, "z": 0}
+                if r[1] >= 0:
+                    d["k2"] = r[1]
+                n = (((r[5] - r[7]) ** 2 + (r[6] - r[8]) ** 2) ** 0.5 + ((r[9] - r[7]) ** 2 + (r[10] - r[8]) ** 2) ** 0.5) / 4.0
+                d["a"] = int(round(n))
+                strokes.append(d)
+                o += 1
+    out["strokes"] = strokes
+    return out
+
+
 def dumps(model: dict) -> str:
-    return json.dumps(model, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    return json.dumps(compact(model), ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+
+
+def loads(text: str) -> dict:
+    return expand(json.loads(text))
 
 
 def digest(model: dict) -> str:
@@ -38,6 +78,7 @@ def validate(model: dict, *, pixel_art: bool = True) -> dict:
         problems.append("paleta inválida")
     strokes = model.get("strokes", [])
     n_one = 0
+    n_tiny = 0
     n_cells = 0
     for i, s in enumerate(strokes):
         if s.get("t") not in STROKE_TYPES:
@@ -56,6 +97,18 @@ def validate(model: dict, *, pixel_art: bool = True) -> dict:
             if not (isinstance(s.get("x"), int) and isinstance(s.get("y"), int)):
                 problems.append(f"trazo {i}: celda inválida")
                 break
+        if s["t"] == "brush":
+            p = s.get("p")
+            if not (isinstance(p, list) and len(p) == 6 and all(isinstance(v, int) for v in p)) or not isinstance(s.get("w"), int) or s["w"] <= 0 \
+                    or not isinstance(s.get("k"), int) or not (0 <= s["k"] < (1 << 24)) or not (0 <= s.get("k2", 0) < (1 << 24)):
+                problems.append(f"trazo {i}: pincelada inválida")
+                break
+            n_cells += int(s.get("a", 0))
+            n_tiny += 1 if s.get("a", 0) <= TINY_LEN else 0
+            if s.get("st") not in STAGES:
+                problems.append(f"trazo {i}: etapa {s.get('st')!r} desconocida")
+                break
+            continue
         if not isinstance(s.get("c"), int) or not (0 <= s["c"] < max(1, len(pal))):
             problems.append(f"trazo {i}: color fuera de la paleta")
             break
@@ -73,4 +126,4 @@ def validate(model: dict, *, pixel_art: bool = True) -> dict:
     ratio = n_one / max(1, len(strokes))
     if pixel_art and ratio > ONE_CELL_MAX_PIXEL_ART:
         problems.append(f"{ratio * 100:.1f} % de los trazos son de una sola celda (máximo {ONE_CELL_MAX_PIXEL_ART * 100:.0f} %): es un bitmap disfrazado")
-    return {"ok": not problems, "problems": problems, "stats": {"strokes": len(strokes), "one_cell": n_one, "one_cell_ratio": round(ratio, 4), "cells": n_cells, "json_bytes": len(blob.encode("utf-8"))}}
+    return {"ok": not problems, "problems": problems, "stats": {"strokes": len(strokes), "one_cell": n_one, "one_cell_ratio": round(ratio, 4), "tiny_brush_ratio": round(n_tiny / max(1, len(strokes)), 4), "cells": n_cells, "json_bytes": len(blob.encode("utf-8"))}}

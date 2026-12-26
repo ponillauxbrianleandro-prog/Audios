@@ -1,0 +1,283 @@
+{
+ "name": "img2_realista",
+ "ref": "img2_realista_revolver.jpg",
+ "size": [
+  734,
+  408
+ ],
+ "segundos_de_entrenamiento": 378,
+ "silueta": {
+  "area": 46576,
+  "iou_con_boceto": 0.9108,
+  "iou_replica_vs_medida": 1.0
+ },
+ "final": {
+  "personaje": {
+   "ssim": 0.9814,
+   "de_mean": 0.44,
+   "de_p95": 1.504,
+   "textura": 0.915
+  },
+  "escenario": {
+   "ssim": 0.9884,
+   "de_mean": 0.256,
+   "de_p95": 1.012,
+   "textura": 0.952
+  },
+  "toda": {
+   "ssim": 0.9844,
+   "de_mean": 0.328
+  },
+  "regiones": {
+   "ojos": {
+    "ssim": 0.9836,
+    "de_mean": 0.568
+   },
+   "labios": {
+    "ssim": 0.9903,
+    "de_mean": 0.567
+   },
+   "manos": {
+    "ssim": 0.9668,
+    "de_mean": 0.924
+   },
+   "revolver": {
+    "ssim": 0.9673,
+    "de_mean": 0.816
+   }
+  }
+ },
+ "metas": {
+  "ssim_personaje": 0.98,
+  "de_personaje": 1.5,
+  "textura_personaje": 0.8,
+  "region_ssim": 0.95,
+  "silueta_iou": 0.995
+ },
+ "metas_cumplidas": {
+  "ssim_personaje": true,
+  "de_personaje": true,
+  "textura_personaje": true,
+  "region_ojos": true,
+  "region_labios": true,
+  "region_manos": true,
+  "region_revolver": true,
+  "silueta_iou": true
+ },
+ "todas": true,
+ "pinceladas": 199256,
+ "pinceladas_por_etapa": {
+  "silueta": 0,
+  "partes": 418,
+  "volumen": 1593,
+  "detalle": 197245
+ },
+ "toques_de_3px_o_menos": 0.2204,
+ "validacion": {
+  "ok": true,
+  "problems": []
+ },
+ "verify": {
+  "ok": true,
+  "scan": [],
+  "runs": {
+   "presente": "ce20f7494cd960b8e4505bb083d6f948267caf57f56a77922483395aa133057b 408x734x3",
+   "borrada": "ce20f7494cd960b8e4505bb083d6f948267caf57f56a77922483395aa133057b 408x734x3",
+   "basura": "ce20f7494cd960b8e4505bb083d6f948267caf57f56a77922483395aa133057b 408x734x3"
+  },
+  "same": true
+ },
+ "historial": [
+  {
+   "pasada": "base",
+   "pinceladas": 0,
+   "nuevas": 0,
+   "ssim_personaje": 0.5106,
+   "de_personaje": 12.633,
+   "textura_personaje": 0.0,
+   "ssim_escenario": 0.6079
+  },
+  {
+   "pasada": "partes R=20.0",
+   "pinceladas": 339,
+   "nuevas": 339,
+   "ssim_personaje": 0.5187,
+   "de_personaje": 8.023,
+   "textura_personaje": 0.107,
+   "ssim_escenario": 0.736
+  },
+  {
+   "pasada": "partes R=12.0",
+   "pinceladas": 418,
+   "nuevas": 79,
+   "ssim_personaje": 0.5496,
+   "de_personaje": 6.182,
+   "textura_personaje": 0.127,
+   "ssim_escenario": 0.7441
+  },
+  {
+   "pasada": "volumen R=7.0",
+   "pinceladas": 872,
+   "nuevas": 454,
+   "ssim_personaje": 0.5794,
+   "de_personaje": 4.798,
+   "textura_personaje": 0.18,
+   "ssim_escenario": 0.7617
+  },
+  {
+   "pasada": "volumen R=4.5",
+   "pinceladas": 2011,
+   "nuevas": 1139,
+   "ssim_personaje": 0.6467,
+   "de_personaje": 3.635,
+   "textura_personaje": 0.229,
+   "ssim_escenario": 0.7859
+  },
+  {
+   "pasada": "detalle R=2.6",
+   "pinceladas": 5205,
+   "nuevas": 3194,
+   "ssim_personaje": 0.735,
+   "de_personaje": 2.714,
+   "textura_personaje": 0.311,
+   "ssim_escenario": 0.8356
+  },
+  {
+   "pasada": "detalle R=1.6",
+   "pinceladas": 17367,
+   "nuevas": 12162,
+   "ssim_personaje": 0.8351,
+   "de_personaje": 1.872,
+   "textura_personaje": 0.716,
+   "ssim_escenario": 0.9086
+  },
+  {
+   "pasada": "detalle R=1.0",
+   "pinceladas": 54530,
+   "nuevas": 37163,
+   "ssim_personaje": 0.9162,
+   "de_personaje": 1.156,
+   "textura_personaje": 0.812,
+   "ssim_escenario": 0.9596
+  },
+  {
+   "pasada": "detalle repetida 1 R=0.5 T=2.4",
+   "pinceladas": 67112,
+   "nuevas": 12582,
+   "ssim_personaje": 0.9517,
+   "de_personaje": 0.826,
+   "textura_personaje": 0.875,
+   "ssim_escenario": 0.9699
+  },
+  {
+   "pasada": "detalle repetida 2 R=0.5 T=1.6",
+   "pinceladas": 78697,
+   "nuevas": 11585,
+   "ssim_personaje": 0.9645,
+   "de_personaje": 0.683,
+   "textura_personaje": 0.895,
+   "ssim_escenario": 0.9747
+  },
+  {
+   "pasada": "detalle repetida 3 R=0.5 T=1.1",
+   "pinceladas": 93272,
+   "nuevas": 14575,
+   "ssim_personaje": 0.9717,
+   "de_personaje": 0.592,
+   "textura_personaje": 0.906,
+   "ssim_escenario": 0.9786
+  },
+  {
+   "pasada": "detalle repetida 4 R=0.5 T=0.8",
+   "pinceladas": 114170,
+   "nuevas": 20898,
+   "ssim_personaje": 0.9751,
+   "de_personaje": 0.542,
+   "textura_personaje": 0.906,
+   "ssim_escenario": 0.9822
+  },
+  {
+   "pasada": "detalle repetida 5 R=0.7 T=0.8",
+   "pinceladas": 116891,
+   "nuevas": 2721,
+   "ssim_personaje": 0.9754,
+   "de_personaje": 0.538,
+   "textura_personaje": 0.907,
+   "ssim_escenario": 0.9826
+  },
+  {
+   "pasada": "detalle repetida 6 R=0.5 T=0.6",
+   "pinceladas": 134254,
+   "nuevas": 17363,
+   "ssim_personaje": 0.9776,
+   "de_personaje": 0.503,
+   "textura_personaje": 0.907,
+   "ssim_escenario": 0.9844
+  },
+  {
+   "pasada": "detalle repetida 7 R=0.7 T=0.6",
+   "pinceladas": 136236,
+   "nuevas": 1982,
+   "ssim_personaje": 0.9778,
+   "de_personaje": 0.5,
+   "textura_personaje": 0.908,
+   "ssim_escenario": 0.9845
+  },
+  {
+   "pasada": "detalle repetida 8 R=0.5 T=0.45",
+   "pinceladas": 147408,
+   "nuevas": 11172,
+   "ssim_personaje": 0.9787,
+   "de_personaje": 0.485,
+   "textura_personaje": 0.91,
+   "ssim_escenario": 0.9852
+  },
+  {
+   "pasada": "detalle repetida 9 R=0.6 T=0.35",
+   "pinceladas": 166049,
+   "nuevas": 18641,
+   "ssim_personaje": 0.9798,
+   "de_personaje": 0.471,
+   "textura_personaje": 0.913,
+   "ssim_escenario": 0.9868
+  },
+  {
+   "pasada": "detalle repetida 10 R=0.5 T=0.3",
+   "pinceladas": 184947,
+   "nuevas": 18898,
+   "ssim_personaje": 0.9808,
+   "de_personaje": 0.452,
+   "textura_personaje": 0.914,
+   "ssim_escenario": 0.9879
+  },
+  {
+   "pasada": "detalle repetida 11 R=0.6 T=0.25",
+   "pinceladas": 190134,
+   "nuevas": 5187,
+   "ssim_personaje": 0.981,
+   "de_personaje": 0.448,
+   "textura_personaje": 0.915,
+   "ssim_escenario": 0.9882
+  },
+  {
+   "pasada": "detalle repetida 12 R=0.5 T=0.2",
+   "pinceladas": 198128,
+   "nuevas": 7994,
+   "ssim_personaje": 0.9814,
+   "de_personaje": 0.441,
+   "textura_personaje": 0.915,
+   "ssim_escenario": 0.9884
+  },
+  {
+   "pasada": "detalle repetida 13 R=0.7 T=0.2",
+   "pinceladas": 199256,
+   "nuevas": 1128,
+   "ssim_personaje": 0.9814,
+   "de_personaje": 0.44,
+   "textura_personaje": 0.915,
+   "ssim_escenario": 0.9884
+  }
+ ],
+ "model_sha256": "a387088575f200a7fd81fd95f2b44f69cfb032487d3f27e20629c5aab98954a4",
+ "model_bytes_gz": 3781124
+}

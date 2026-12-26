@@ -1,0 +1,153 @@
+{
+ "nota": "Boceto geométrico (solo para la silueta; medido a ojo sobre la imagen de 734×408). El contorno final sale de los colores de la imagen.",
+ "ellipses": [
+  [
+   437,
+   58,
+   38,
+   47
+  ],
+  [
+   392,
+   128,
+   27,
+   27
+  ]
+ ],
+ "capsules": [
+  [
+   441,
+   90,
+   443,
+   120,
+   14
+  ],
+  [
+   412,
+   126,
+   378,
+   225,
+   18
+  ],
+  [
+   378,
+   225,
+   392,
+   150,
+   14
+  ]
+ ],
+ "polygons": [
+  [
+   [
+    410,
+    118
+   ],
+   [
+    470,
+    116
+   ],
+   [
+    500,
+    128
+   ],
+   [
+    506,
+    170
+   ],
+   [
+    500,
+    235
+   ],
+   [
+    514,
+    300
+   ],
+   [
+    531,
+    360
+   ],
+   [
+    538,
+    408
+   ],
+   [
+    394,
+    408
+   ],
+   [
+    399,
+    330
+   ],
+   [
+    384,
+    290
+   ],
+   [
+    368,
+    240
+   ],
+   [
+    372,
+    190
+   ],
+   [
+    380,
+    150
+   ]
+  ]
+ ],
+ "regiones": {
+  "ojos": [
+   405,
+   48,
+   470,
+   70
+  ],
+  "labios": [
+   425,
+   72,
+   455,
+   92
+  ],
+  "manos": [
+   360,
+   100,
+   418,
+   162
+  ],
+  "revolver": [
+   342,
+   38,
+   392,
+   160
+  ]
+ },
+ "nota_regiones": "Recuadros de medición (no los usa el pintor): sirven para puntuar ojos, labios, manos y revólver por separado.",
+ "seguro": {
+  "capsules": [
+   [
+    351,
+    45,
+    377,
+    87,
+    4.5
+   ],
+   [
+    377,
+    87,
+    383,
+    118,
+    11
+   ],
+   [
+    379,
+    118,
+    381,
+    150,
+    9
+   ]
+  ]
+ },
+ "nota_seguro": "Partes finas y oscuras (el revólver) que el color solo no separa del fondo: se miden a ojo sobre la imagen y quedan siempre adentro."
+}

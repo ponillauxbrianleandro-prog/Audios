@@ -83,4 +83,131 @@ def to_pixels(model: dict, layers: dict, bg=None) -> np.ndarray:
 
 def repaint(model: dict, upto: int | None = None, stages=None, only_layers=None) -> np.ndarray:
     """El repintado completo: modelo → imagen uint8. No hay otra entrada."""
+    if model.get("mode") == "painted":
+        return repaint_painted(model, upto, stages, only_layers)
     return to_pixels(model, paint_layers(model, upto, stages, only_layers))
+
+
+# ------------------------------------------------------------------------------------------------------------------ pintado (pinceladas con ancho, color y textura)
+def _hash01(x, y, seed):
+    h = (x.astype(np.uint64) * np.uint64(374761393) + y.astype(np.uint64) * np.uint64(668265263) + np.uint64(seed & 0xFFFFFF) * np.uint64(2246822519)) & np.uint64(0xFFFFFFFF)
+    h = ((h ^ (h >> np.uint64(13))) * np.uint64(1274126177)) & np.uint64(0xFFFFFFFF)
+    h = h ^ (h >> np.uint64(16))
+    return (h & np.uint64(0xFFFF)).astype(np.float32) / 65536.0
+
+
+def bezier_points(p, n):
+    """3 puntos de control (x0,y0,x1,y1,x2,y2 en cuartos de píxel) → n puntos de la curva (en píxeles)."""
+    P = np.asarray(p, np.float32).reshape(3, 2) / 4.0
+    t = np.linspace(0.0, 1.0, n, dtype=np.float32)[:, None]
+    return (1 - t) ** 2 * P[0] + 2 * (1 - t) * t * P[1] + t ** 2 * P[2]
+
+
+def stroke_length(p) -> float:
+    P = np.asarray(p, np.float32).reshape(3, 2) / 4.0
+    return float(np.linalg.norm(P[1] - P[0]) + np.linalg.norm(P[2] - P[1]))
+
+
+def stroke_box(st: dict, W: int, H: int):
+    """Rectángulo (y0, y1, x0, x1) que toca una pincelada, o None si queda afuera."""
+    r = st["w"] / 20.0
+    pts = bezier_points(st["p"], max(2, int(np.ceil(stroke_length(st["p"]) / 0.75)) + 1))
+    x0 = int(max(0, np.floor(pts[:, 0].min() - r - 1)))
+    x1 = int(min(W, np.ceil(pts[:, 0].max() + r + 2)))
+    y0 = int(max(0, np.floor(pts[:, 1].min() - r - 1)))
+    y1 = int(min(H, np.ceil(pts[:, 1].max() + r + 2)))
+    return None if (x1 <= x0 or y1 <= y0) else (y0, y1, x0, x1)
+
+
+def stamp(rgb: np.ndarray, st: dict) -> None:
+    """Una pincelada sobre el lienzo float32 (H, W, 3), en el lugar. Misma función para pintar y para entrenar: lo que se mide es lo que se pinta."""
+    H, W = rgb.shape[:2]
+    w = st["w"] / 10.0
+    r = w / 2.0
+    n = max(2, int(np.ceil(stroke_length(st["p"]) / 0.75)) + 1)
+    pts = bezier_points(st["p"], n)
+    x0 = int(max(0, np.floor(pts[:, 0].min() - r - 1)))
+    x1 = int(min(W, np.ceil(pts[:, 0].max() + r + 2)))
+    y0 = int(max(0, np.floor(pts[:, 1].min() - r - 1)))
+    y1 = int(min(H, np.ceil(pts[:, 1].max() + r + 2)))
+    if x1 <= x0 or y1 <= y0:
+        return None
+    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+    d2 = np.full(xx.shape, 1e9, np.float32)
+    uu = np.zeros(xx.shape, np.float32)
+    nseg = len(pts) - 1
+    for i in range(nseg):
+        ax, ay = pts[i]
+        vx, vy = pts[i + 1] - pts[i]
+        L2 = max(float(vx * vx + vy * vy), 1e-9)
+        t = np.clip(((xx - ax) * vx + (yy - ay) * vy) / L2, 0.0, 1.0)
+        dd = (xx - (ax + t * vx)) ** 2 + (yy - (ay + t * vy)) ** 2
+        better = dd < d2
+        d2 = np.where(better, dd, d2)
+        uu = np.where(better, (i + t) / nseg, uu)
+    cov = np.clip(r + 0.5 - np.sqrt(d2), 0.0, 1.0) * (st.get("al", 100) / 100.0)
+    tx = st.get("tx", 0)
+    if tx:
+        cov = cov * (1.0 - (tx / 100.0) * _hash01(xx.astype(np.int64), yy.astype(np.int64), (int(st["p"][0]) * 73856093) ^ (int(st["p"][1]) * 19349663)))
+    c = st["k"]
+    col = np.array([(c >> 16) & 255, (c >> 8) & 255, c & 255], np.float32)
+    reg = rgb[y0:y1, x0:x1]
+    if "k2" in st:                                                  # el color va de un extremo al otro (sombreado dentro de una sola pincelada)
+        c2 = st["k2"]
+        col2 = np.array([(c2 >> 16) & 255, (c2 >> 8) & 255, c2 & 255], np.float32)
+        col = col + (col2 - col) * uu[..., None]
+    reg += (col - reg) * cov[..., None]
+    return (y0, y1, x0, x1)
+
+
+def paint_layers_painted(model: dict, upto=None, stages=None, only_layers=None) -> dict:
+    """-> {capa: (rgb float32 H×W×3, alfa float32 H×W)}. La silueta de la capa (polígono de la etapa «silueta») es su recorte."""
+    W, H = model["size"]
+    pal = [_hex(h) for h in model["palette"]]
+    out = {}
+    cover = {}
+    for L in model["layers"]:
+        if only_layers is not None and L["name"] not in only_layers:
+            continue
+        out[L["name"]] = np.zeros((H, W, 3), np.float32)
+        cover[L["name"]] = np.zeros((H, W), bool)
+    strokes = [s for s in model["strokes"] if (stages is None or s["st"] in stages) and s["l"] in out]
+    strokes.sort(key=lambda s: (s.get("z", 0), ORDER[s["st"]], s.get("o", 0)))
+    if upto is not None:
+        strokes = strokes[:upto]
+    for s in strokes:
+        cv = out[s["l"]]
+        if s["t"] == "poly":
+            m = vector.fill_rings(s["r"], W, H)
+            cv[m] = pal[int(s["c"])]
+            if s["st"] == "silueta":
+                cover[s["l"]] |= m
+        elif s["t"] == "brush":
+            stamp(cv, s)
+        else:
+            raise ValueError("tipo de trazo no permitido en una réplica pintada")
+    res = {}
+    for L in model["layers"]:
+        if L["name"] not in out:
+            continue
+        if L.get("clip"):
+            a = cover[L["name"]].astype(np.float32)
+            for _ in range(int(L.get("feather", 0))):
+                p = np.pad(a, 1, mode="edge")
+                a = sum(p[i:i + H, j:j + W] for i in range(3) for j in range(3)) / 9.0
+        else:
+            a = np.ones((H, W), np.float32)
+        res[L["name"]] = (out[L["name"]], a)
+    return res
+
+
+def repaint_painted(model: dict, upto=None, stages=None, only_layers=None) -> np.ndarray:
+    W, H = model["size"]
+    img = np.empty((H, W, 3), np.float32)
+    img[:] = _hex(model.get("bg", "#000000"))
+    layers = paint_layers_painted(model, upto, stages, only_layers)
+    for L in sorted(model["layers"], key=lambda l: l.get("z", 0)):
+        if L["name"] in layers:
+            rgb, a = layers[L["name"]]
+            img += (rgb - img) * a[..., None]
+    return np.clip(np.rint(img), 0, 255).astype(np.uint8)
