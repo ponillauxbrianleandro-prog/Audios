@@ -173,13 +173,41 @@ def posar(model: dict, angulos: dict, mover: dict | None = None, *, layer: str =
             s["p"] = [int(round(v * 4.0)) for v in Q.ravel()]
         nuevos.append(s)
     if out.get("mode") == "painted":
-        # la silueta de una réplica pintada es el RECORTE de la capa: se rehace con las regiones de las partes ya giradas (cada una es su propio polígono de silueta)
+        # la silueta de una réplica pintada es el RECORTE de la capa. Se REPARTE la silueta original entre las partes (cada celda va a la parte que la contiene o, si ninguna, a la más cercana): la unión
+        # en pose cero es la silueta original EXACTA; cada trozo gira con su parte. (Antes se usaba la región de cada parte, que no coincide con la silueta: 356 px de diferencia en pose cero.)
+        from . import paint
+        Lc = next(l for l in model["layers"] if l["name"] == layer)
+        gx0, gy0, gw, gh, *_ = paint.lattice(Lc, model["size"])
+        orig = [t for t in model["strokes"] if t["l"] == layer and t["st"] == "silueta" and t["t"] == "poly"]
+        sil = np.zeros((gh, gw), bool)
+        for t in orig:
+            sil |= vector.fill_rings([[[x - gx0, y - gy0] for x, y in r] for r in t["r"]], gw, gh)
+        regs = mascaras(model, layer)
+        dueno = np.full((gh, gw), -1, np.int32)
+        nombres_r = [n for n in regs if n in T]
+        for j, n in enumerate(nombres_r):
+            dueno[regs[n] & (dueno < 0)] = j
+        if nombres_r and (dueno >= 0).any():
+            _, (iy, ix) = ndi.distance_transform_edt(dueno < 0, return_indices=True)
+            dueno = np.where(dueno < 0, dueno[iy, ix], dueno)
+        for j, nom in enumerate(nombres_r):
+            trozo = sil & (dueno == j)
+            if not trozo.any():
+                continue
+            anillos = []
+            for y in range(trozo.shape[0]):
+                fila = trozo[y]
+                if not fila.any():
+                    continue
+                d = np.diff(np.concatenate([[0], fila.view(np.int8), [0]]))
+                for x0, x1 in zip(np.nonzero(d == 1)[0], np.nonzero(d == -1)[0]):
+                    anillos.append([[float(x0 + gx0), float(y + gy0)], [float(x1 + gx0), float(y + gy0)], [float(x1 + gx0), float(y + gy0 + 1)], [float(x0 + gx0), float(y + gy0 + 1)]])
+            nuevos.append({"t": "poly", "l": layer, "st": "silueta", "c": sil_c, "r": [[[round(float(x), 3), round(float(y), 3)] for x, y in _pasar(T[nom], ring)] for ring in anillos], "z": sil_z, "o": sil_o, "p": "silueta"})
         for p in out.get("parts", []):
             nom = p["name"]
             if p.get("region") and nom in T:
                 p["region"] = [[[round(float(x), 3), round(float(y), 3)] for x, y in _pasar(T[nom], r)] for r in p["region"]]
                 p["pivot"] = [round(float(v), 3) for v in (T[nom] @ np.array([p["pivot"][0], p["pivot"][1], 1.0]))[:2]] if p.get("pivot") else p.get("pivot")
-                nuevos.append({"t": "poly", "l": layer, "st": "silueta", "c": sil_c, "r": p["region"], "z": sil_z, "o": sil_o, "p": "silueta"})
     out["strokes"] = nuevos
     if rellenar and out.get("mode") != "painted":
         _rellenar(out, layer, base=model)

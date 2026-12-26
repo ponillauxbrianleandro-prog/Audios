@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from kernel_ai.character.replica import model as M
 from kernel_ai.character.replica import paint, pose
 
 DEMO = Path(__file__).parent.parent.parent / "demo" / "replica"
@@ -104,3 +105,47 @@ def test_pose_cero_forzada_por_todo_el_camino_no_cambia_ni_un_pixel(modelo):
     mal = pose.posar(modelo, forzada, rig=rig, rellenar=False)
     pose._rellenar(mal, "personaje", base=None)                                                                      # el rellenado viejo, sin mirar la pose cero
     assert int((paint.repaint(mal) != base).any(-1).sum()) > 300
+
+
+REALISTA = DEMO / "img2_realista.replica.json.gz"
+
+
+def _silueta_mascara(m):
+    """Unión (relleno) de los polígonos de silueta de la capa del personaje de un modelo pintado."""
+    from kernel_ai.character.replica import vector
+    L = next(l for l in m["layers"] if l["name"] == "personaje")
+    gx0, gy0, gw, gh, *_ = paint.lattice(L, m["size"])
+    out = np.zeros((gh, gw), bool)
+    for s in m["strokes"]:
+        if s["l"] == "personaje" and s["st"] == "silueta" and s["t"] == "poly":
+            out |= vector.fill_rings([[[x - gx0, y - gy0] for x, y in r] for r in s["r"]], gw, gh)
+    return out
+
+
+@pytest.mark.skipif(not REALISTA.exists(), reason="falta demo/replica/img2_realista")
+def test_pintada_pose_cero_forzada_deja_la_silueta_original_exacta():
+    """La silueta original se REPARTE entre las partes: con 1e-6° en cada parte la unión es la silueta original (0 celdas de diferencia). Control negativo: usar la región de cada parte como silueta
+    (lo que se hacía: 356 px de diferencia en el repintado) no coincide."""
+    import gzip
+    m = M.expand(json.loads(gzip.open(REALISTA, "rt", encoding="utf-8").read())) if hasattr(M, "expand") else None
+    rig = pose.auto_rig(m)
+    original = _silueta_mascara(m)
+    posado = pose.posar(m, {k: 1e-6 for k in rig}, rig=rig)
+    assert int((_silueta_mascara(posado) != original).sum()) == 0
+    viejo = dict(posado)
+    viejo["strokes"] = [s for s in posado["strokes"] if not (s["l"] == "personaje" and s["st"] == "silueta")]
+    for p in m["parts"]:
+        if p.get("region"):
+            viejo["strokes"].append({"t": "poly", "l": "personaje", "st": "silueta", "c": 0, "r": p["region"], "z": 0, "o": 0, "p": "silueta"})
+    assert int((_silueta_mascara(viejo) != original).sum()) > 300
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not REALISTA.exists(), reason="falta demo/replica/img2_realista")
+def test_pintada_pose_cero_forzada_repinta_0_px_distintos():
+    """El repintado completo (≈ 45 s por pasada, por eso `slow`): pose cero forzada en la imagen realista = 0 px de diferencia (antes 356, todos en el contorno)."""
+    import gzip
+    m = M.expand(json.loads(gzip.open(REALISTA, "rt", encoding="utf-8").read()))
+    rig = pose.auto_rig(m)
+    base = paint.repaint(m)
+    assert int((paint.repaint(pose.posar(m, {k: 1e-6 for k in rig}, rig=rig)) != base).any(-1).sum()) == 0
