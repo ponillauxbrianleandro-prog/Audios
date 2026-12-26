@@ -331,6 +331,22 @@ def _replica_dir(lib, cid: str, seq: int):
     return d
 
 
+def _regions(value, w: int, h: int):
+    """Recuadros de medición opcionales {nombre: [x0, y0, x1, y1]}: ≤ 8, nombre ≤ 40 caracteres, 4 enteros dentro de la imagen; si no, JobError."""
+    if value is None:
+        return None
+    if not isinstance(value, dict) or len(value) > 8:
+        raise JobError("regions: hasta 8 recuadros {nombre: [x0, y0, x1, y1]}")
+    out = {}
+    for k, v in value.items():
+        ok = (isinstance(k, str) and 0 < len(k) <= 40 and isinstance(v, (list, tuple)) and len(v) == 4
+              and all(isinstance(n, int) and not isinstance(n, bool) for n in v))
+        if not ok or not (0 <= v[0] < v[2] <= w and 0 <= v[1] < v[3] <= h):
+            raise JobError(f"regions: el recuadro «{str(k)[:40]}» tiene que ser 4 enteros dentro de la imagen ({w}×{h})")
+        out[k] = [int(n) for n in v]
+    return out
+
+
 def run_replica(ctx, p: dict) -> dict:
     """Trabajo «replica»: réplica de una imagen del personaje. Pixel art → polígonos sobre la cuadrícula; pintado → pinceladas (con la silueta que dejó la persona o la que midió Kernel).
     Verifica el repintado SIN la imagen y deja la comparación, las etapas, las capas y las medidas (también las malas)."""
@@ -365,7 +381,7 @@ def run_replica(ctx, p: dict) -> dict:
             mask = np.asarray(m) > 127
         else:
             mask = mask > 0.5
-        regions = p.get("regions") if isinstance(p.get("regions"), dict) else None
+        regions = _regions(p.get("regions"), arr.shape[1], arr.shape[0])
         rep = report.replicate_painted(src, None, out, name="replica", mask=mask, regions=regions, progress=lambda m: ctx.progress(min(0.9, 0.1 + 0.8 * m["pinceladas"] / 200000), m["pasada"]))
         kind = "painted"
     ctx.progress(0.98, "guardando")

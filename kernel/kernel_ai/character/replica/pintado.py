@@ -21,6 +21,7 @@ PASSES = (
 )
 FINAL_REPEATS = ((0.5, 2.4), (0.5, 1.6), (0.5, 1.1), (0.5, 0.8), (0.7, 0.8), (0.5, 0.6), (0.7, 0.6), (0.5, 0.45), (0.6, 0.35), (0.5, 0.3), (0.6, 0.25), (0.5, 0.2), (0.7, 0.2))              # toques finos (se informa su proporción) tras el pincel fino
 MAX_STROKES = 900_000
+EDGE_REPEATS = ()   # pasadas finas SOLO en la banda de 3 px del borde del personaje (ahí se pierde el SSIM)
 
 
 def _rgb24(c):
@@ -43,6 +44,16 @@ def inpaint_background(u8, char_mask):
     out = out.astype(np.float32)
     out[fg] = soft[fg]
     return np.clip(np.rint(out), 0, 255).astype(np.uint8)
+
+
+def with_fringe(ref_u8, mask, de_min: float = 6.0):
+    """Los píxeles del borde que el antialias del original mezcló con el personaje: del anillo de 1 px pegado a la silueta, los que se apartan del escenario extendido por más de `de_min`
+    (ΔE) son del personaje (si se dejan afuera, el escenario los pinta con el color puro del fondo y en un borde recto el SSIM cae). -> máscara bool (la medida + ese borde)."""
+    mask = np.asarray(mask, bool)
+    ring = ndi.binary_dilation(mask) & ~mask
+    bg = inpaint_background(ref_u8, mask)
+    de = np.linalg.norm(seer.to_lab100(ref_u8) - seer.to_lab100(bg), axis=2)
+    return mask | (ring & (de > de_min))
 
 
 def _de(canvas_u8, target_lab):
@@ -196,12 +207,20 @@ def _texture(gray, mask):
 def measure(img, ref, char_mask, regions=None) -> dict:
     """Las medidas de la réplica pintada: silueta, SSIM y ΔE en el personaje y en el escenario, energía de textura y puntaje de cada región."""
     inner = ndi.binary_erosion(char_mask, iterations=3)
+    rim = char_mask & ~inner
     bgm = ~ndi.binary_dilation(char_mask, iterations=6)
     de = np.linalg.norm(seer.to_lab100(img) - seer.to_lab100(ref), axis=2)
     ga, gb = _gray(img), _gray(ref)
+    f = lambda x: ndi.gaussian_filter(x, 1.5, truncate=3.5)  # noqa: E731
+    mu_a, mu_b = f(ga), f(gb)
+    saa, sbb, sab = f(ga * ga) - mu_a ** 2, f(gb * gb) - mu_b ** 2, f(ga * gb) - mu_a * mu_b
+    c1, c2 = (0.01 * 255) ** 2, (0.03 * 255) ** 2
+    smap = ((2 * mu_a * mu_b + c1) * (2 * sab + c2)) / ((mu_a ** 2 + mu_b ** 2 + c1) * (saa + sbb + c2))
     out = {
-        "personaje": {"ssim": round(_ssim(ga, gb, inner), 4), "de_mean": round(float(de[inner].mean()), 3), "de_p95": round(float(np.percentile(de[inner], 95)), 3),
-                      "textura": round(_texture(ga, inner) / max(1e-9, _texture(gb, inner)), 3)},
+        # `ssim` es SIEMPRE sobre la silueta ENTERA (la meta); la erosionada y la del borde de 3 px van aparte para que no se esconda el borde
+        "personaje": {"ssim": round(float(smap[char_mask].mean()), 4), "ssim_erosionada_3px": round(float(smap[inner].mean()), 4), "ssim_borde_3px": round(float(smap[rim].mean()), 4),
+                      "de_mean": round(float(de[char_mask].mean()), 3), "de_p95": round(float(np.percentile(de[char_mask], 95)), 3),
+                      "textura": round(_texture(ga, char_mask) / max(1e-9, _texture(gb, char_mask)), 3)},
         "escenario": {"ssim": round(_ssim(ga, gb, bgm), 4), "de_mean": round(float(de[bgm].mean()), 3), "de_p95": round(float(np.percentile(de[bgm], 95)), 3),
                       "textura": round(_texture(ga, bgm) / max(1e-9, _texture(gb, bgm)), 3)},
         "toda": {"ssim": round(_ssim(ga, gb, np.ones_like(char_mask)), 4), "de_mean": round(float(de.mean()), 3)},
@@ -215,7 +234,9 @@ def measure(img, ref, char_mask, regions=None) -> dict:
     return out
 
 
-GOALS = {"ssim_personaje": 0.98, "de_personaje": 1.5, "textura_personaje": 0.80, "region_ssim": 0.95, "silueta_iou": 0.995}
+GOALS = {"ssim_personaje": 0.98, "de_personaje": 1.5, "textura_personaje": 0.80, "region_ssim": 0.95,
+         # silueta (cambio de meta, con motivo: un IoU ≥ 0,995 pide un error medio de borde ≤ 0,16 px, que no se puede medir contra un borde con antialias y JPEG, y que «se cumplía» por circularidad)
+         "silueta_distancia_media_px": 0.75, "silueta_pct_a_1_5px": 95.0, "silueta_zonas_mal_px2": 25}
 
 
 def goals_met(m) -> dict:
@@ -226,17 +247,24 @@ def goals_met(m) -> dict:
     return g
 
 
-def fit(ref_u8: np.ndarray, char_mask: np.ndarray, *, regions=None, passes=PASSES, final_repeats=FINAL_REPEATS, seed=0, progress=None) -> tuple:
+def fit(ref_u8: np.ndarray, char_mask: np.ndarray, *, regions=None, passes=PASSES, final_repeats=FINAL_REPEATS, seed=0, progress=None, parts=None, feather=0, edge_repeats=EDGE_REPEATS) -> tuple:
     """-> (modelo, historial). Cada pasada se mide contra la referencia; el historial es la curva de aprendizaje."""
     H, W = ref_u8.shape[:2]
-    char_mask = np.asarray(char_mask, bool)
+    char_mask = with_fringe(ref_u8, char_mask)
     scen_t = inpaint_background(ref_u8, char_mask)
     full = np.ones((H, W), bool)
-    fits = {"escenario": _Fitter(scen_t, full, "escenario", seed), "personaje": _Fitter(ref_u8, char_mask, "personaje", seed + 1)}
+    # el borde del original está suavizado (antialias + JPEG): la capa del personaje se funde con el escenario con un borde de `feather` px, igual que en el repintador,
+    # y sus pinceladas llegan `feather` px más allá de la silueta para que ese borde tenga color propio
+    reach = ndi.binary_dilation(char_mask, iterations=feather) if feather else char_mask
+    alpha = char_mask.astype(np.float32)
+    for _ in range(feather):
+        pa = np.pad(alpha, 1, mode="edge")
+        alpha = sum(pa[i:i + H, j:j + W] for i in range(3) for j in range(3)) / 9.0
+    fits = {"escenario": _Fitter(scen_t, full, "escenario", seed), "personaje": _Fitter(ref_u8, reach, "personaje", seed + 1)}
     pal = ["#%02x%02x%02x" % tuple(int(v) for v in np.rint(scen_t.reshape(-1, 3).mean(0))), "#%02x%02x%02x" % tuple(int(v) for v in np.rint(ref_u8[char_mask].mean(0)))]
     fits["escenario"].base(np.array(M_hex(pal[0]), np.float32))
     fits["personaje"].base(np.array(M_hex(pal[1]), np.float32))
-    layers = [{"name": "escenario", "z": 0, "cell": 1, "offset": [0, 0], "kind": "painted"}, {"name": "personaje", "z": 1, "cell": 1, "offset": [0, 0], "kind": "painted", "clip": True, "feather": 0}]
+    layers = [{"name": "escenario", "z": 0, "cell": 1, "offset": [0, 0], "kind": "painted"}, {"name": "personaje", "z": 1, "cell": 1, "offset": [0, 0], "kind": "painted", "clip": True, "feather": int(feather)}]
     base_strokes = [
         {"t": "poly", "l": "escenario", "st": "silueta", "c": 0, "r": [[[0, 0], [W, 0], [W, H], [0, H]]], "a": W * H, "p": "silueta", "z": 0, "o": 0},
         {"t": "poly", "l": "personaje", "st": "silueta", "c": 1, "r": vector.rings_of(char_mask), "a": int(char_mask.sum()), "p": "silueta", "z": 0, "o": 0},
@@ -246,12 +274,14 @@ def fit(ref_u8: np.ndarray, char_mask: np.ndarray, *, regions=None, passes=PASSE
     def snapshot(label):
         strokes = base_strokes + fits["escenario"].strokes + fits["personaje"].strokes
         model = {"version": M.VERSION, "mode": "painted", "size": [W, H], "bg": "#000000", "palette": pal, "layers": layers, "strokes": strokes}
+        if parts:
+            from . import partes
+            model["parts"] = partes.block(parts, ref_u8)
         return model
 
     def composite():
         img = np.zeros((H, W, 3), np.float32)
-        a = char_mask.astype(np.float32)
-        img = fits["escenario"].canvas + (fits["personaje"].canvas - fits["escenario"].canvas) * a[..., None]
+        img = fits["escenario"].canvas + (fits["personaje"].canvas - fits["escenario"].canvas) * alpha[..., None]
         return np.clip(np.rint(img), 0, 255).astype(np.uint8)
 
     def log(label, n):
@@ -272,6 +302,13 @@ def fit(ref_u8: np.ndarray, char_mask: np.ndarray, *, regions=None, passes=PASSE
         for name in ("escenario", "personaje"):
             n += fits[name].run_pass(stage, R, T, a, tex, ml)
         log(label, n)
+    if edge_repeats:
+        full_region = fits["personaje"].region
+        fits["personaje"].region = full_region & ~ndi.binary_erosion(char_mask, iterations=3)
+        for k, (R, T) in enumerate(edge_repeats):
+            n = fits["personaje"].run_pass("detalle", R, T, 100, 0, 5.0)
+            log(f"borde {k + 1} R={R} T={T}", n)
+        fits["personaje"].region = full_region
     return snapshot("final"), history
 
 

@@ -5,45 +5,228 @@
   734,
   408
  ],
- "segundos_de_entrenamiento": 378,
+ "segundos_de_entrenamiento": 359,
  "silueta": {
-  "area": 46576,
-  "iou_con_boceto": 0.9108,
-  "iou_replica_vs_medida": 1.0
+  "area": 44781,
+  "iou_con_boceto": 0.9689,
+  "px_de_borde_mezclado_sumados": 356,
+  "iou_replica_vs_medida_circular": 1.0,
+  "segunda_estimacion": {
+   "disponible": true,
+   "metodo": "GrabCut (OpenCV) desde el boceto geométrico y las zonas «seguro»",
+   "sin_revisar": {
+    "media_px": 3.703,
+    "p95_px": 23.569,
+    "pct_a_1_5px": 71.55,
+    "media_a_hacia_b": 5.225,
+    "media_b_hacia_a": 1.991,
+    "iou": 0.925
+   },
+   "revisada": {
+    "media_px": 0.269,
+    "p95_px": 1.0,
+    "pct_a_1_5px": 97.88,
+    "media_a_hacia_b": 0.272,
+    "media_b_hacia_a": 0.267,
+    "iou": 0.9919
+   },
+   "desacuerdos_grandes": 14,
+   "resueltos_mirando": [
+    {
+     "caja": [
+      376,
+      230,
+      423,
+      320
+     ],
+     "px": 2219,
+     "solo_en": "b",
+     "motivo": "es la pared visible entre la manga y el torso (a ×6 se ve el fondo oscuro); GrabCut la toma como personaje"
+    },
+    {
+     "caja": [
+      385,
+      80,
+      416,
+      115
+     ],
+     "px": 454,
+     "solo_en": "b",
+     "motivo": "es fondo oscuro entre el cañón y la mejilla; GrabCut lo toma como personaje"
+    },
+    {
+     "caja": [
+      525,
+      304,
+      532,
+      328
+     ],
+     "px": 61,
+     "solo_en": "a",
+     "motivo": "borde del vestido (≤ 2 px) con antialias: empate"
+    },
+    {
+     "caja": [
+      452,
+      84,
+      469,
+      106
+     ],
+     "px": 59,
+     "solo_en": "a",
+     "motivo": "borde del pelo y la mejilla (≤ 3 px) con antialias: empate"
+    },
+    {
+     "caja": [
+      396,
+      333,
+      402,
+      372
+     ],
+     "px": 57,
+     "solo_en": "b",
+     "motivo": "borde del torso contra la ventana (≤ 2 px): empate"
+    },
+    {
+     "caja": [
+      365,
+      104,
+      371,
+      122
+     ],
+     "px": 54,
+     "solo_en": "a",
+     "motivo": "el pulgar es del personaje; GrabCut lo corta"
+    },
+    {
+     "caja": [
+      370,
+      182,
+      376,
+      197
+     ],
+     "px": 52,
+     "solo_en": "a",
+     "motivo": "borde blando de la manga (≤ 3 px): no se decide mirando; se cuenta aparte como empate"
+    },
+    {
+     "caja": [
+      507,
+      154,
+      510,
+      182
+     ],
+     "px": 49,
+     "solo_en": "a",
+     "motivo": "borde del hombro (≤ 3 px): empate"
+    },
+    {
+     "caja": [
+      363,
+      141,
+      369,
+      151
+     ],
+     "px": 46,
+     "solo_en": "b",
+     "motivo": "borde de los dedos (≤ 2 px) con antialias: empate"
+    },
+    {
+     "caja": [
+      369,
+      164,
+      375,
+      180
+     ],
+     "px": 37,
+     "solo_en": "a",
+     "motivo": "borde de la empuñadura (≤ 3 px): empate"
+    },
+    {
+     "caja": [
+      473,
+      120,
+      485,
+      126
+     ],
+     "px": 36,
+     "solo_en": "b",
+     "motivo": "borde del cuello de la camisa (≤ 3 px): empate"
+    },
+    {
+     "caja": [
+      399,
+      48,
+      403,
+      62
+     ],
+     "px": 34,
+     "solo_en": "a",
+     "motivo": "borde del pelo a la izquierda (≤ 3 px): empate"
+    },
+    {
+     "caja": [
+      366,
+      214,
+      370,
+      232
+     ],
+     "px": 34,
+     "solo_en": "b",
+     "motivo": "borde blando de la manga (≤ 3 px): empate"
+    },
+    {
+     "caja": [
+      403,
+      32,
+      410,
+      42
+     ],
+     "px": 26,
+     "solo_en": "a",
+     "motivo": "borde del pelo a la izquierda (≤ 2 px): empate"
+    }
+   ],
+   "px_resueltos_mirando": 3225,
+   "defectos_de_la_mascara": [],
+   "sin_revisar_lista": []
+  }
  },
  "final": {
   "personaje": {
-   "ssim": 0.9814,
-   "de_mean": 0.44,
-   "de_p95": 1.504,
-   "textura": 0.915
+   "ssim": 0.9804,
+   "ssim_erosionada_3px": 0.9817,
+   "ssim_borde_3px": 0.9671,
+   "de_mean": 0.465,
+   "de_p95": 1.625,
+   "textura": 0.946
   },
   "escenario": {
-   "ssim": 0.9884,
-   "de_mean": 0.256,
-   "de_p95": 1.012,
-   "textura": 0.952
+   "ssim": 0.9883,
+   "de_mean": 0.255,
+   "de_p95": 1.011,
+   "textura": 0.949
   },
   "toda": {
-   "ssim": 0.9844,
-   "de_mean": 0.328
+   "ssim": 0.9862,
+   "de_mean": 0.312
   },
   "regiones": {
    "ojos": {
-    "ssim": 0.9836,
-    "de_mean": 0.568
+    "ssim": 0.9906,
+    "de_mean": 0.513
    },
    "labios": {
-    "ssim": 0.9903,
-    "de_mean": 0.567
+    "ssim": 0.99,
+    "de_mean": 0.551
    },
    "manos": {
-    "ssim": 0.9668,
-    "de_mean": 0.924
+    "ssim": 0.9797,
+    "de_mean": 0.835
    },
    "revolver": {
-    "ssim": 0.9673,
-    "de_mean": 0.816
+    "ssim": 0.978,
+    "de_mean": 0.743
    }
   }
  },
@@ -52,7 +235,9 @@
   "de_personaje": 1.5,
   "textura_personaje": 0.8,
   "region_ssim": 0.95,
-  "silueta_iou": 0.995
+  "silueta_distancia_media_px": 0.75,
+  "silueta_pct_a_1_5px": 95.0,
+  "silueta_zonas_mal_px2": 25
  },
  "metas_cumplidas": {
   "ssim_personaje": true,
@@ -62,17 +247,137 @@
   "region_labios": true,
   "region_manos": true,
   "region_revolver": true,
-  "silueta_iou": true
+  "silueta_distancia_media_px": true,
+  "silueta_pct_a_1_5px": true,
+  "silueta_sin_zonas_mal": true
  },
  "todas": true,
- "pinceladas": 199256,
+ "pinceladas": 199036,
+ "visible": {
+  "visible": 60346,
+  "ancho_le1": 0.5046,
+  "ancho_le2_5": 0.7294,
+  "ancho_lt3": 0.7294,
+  "ancho_ge8": 0.2311,
+  "ancho_mediano": 1.0
+ },
+ "estilo": {
+  "pincelada_ancho_fino": 1.0,
+  "pincelada_largo_fino": 3.0,
+  "dureza_de_borde": 149.13385464826646,
+  "luz_clave_relleno": 2.3399956226348877,
+  "textura": 126.6110883327831,
+  "croma": 4.540011405944824,
+  "contraste": 60.01105880737305,
+  "grading_b": 3.8629512786865234
+ },
+ "partes": [
+  {
+   "parte": "manos",
+   "pixeles": 1752,
+   "pinceladas": {
+    "partes": 4,
+    "volumen": 25,
+    "detalle": 1495
+   },
+   "ssim": 0.9907,
+   "de_mean": 0.682
+  },
+  {
+   "parte": "revolver",
+   "pixeles": 1157,
+   "pinceladas": {
+    "partes": 6,
+    "volumen": 24,
+    "detalle": 1071
+   },
+   "ssim": 0.9826,
+   "de_mean": 1.438
+  },
+  {
+   "parte": "cuello_y_broche",
+   "pixeles": 2063,
+   "pinceladas": {
+    "partes": 4,
+    "volumen": 28,
+    "detalle": 1613
+   },
+   "ssim": 0.9849,
+   "de_mean": 0.63
+  },
+  {
+   "parte": "cara",
+   "pixeles": 2714,
+   "pinceladas": {
+    "partes": 2,
+    "volumen": 37,
+    "detalle": 2138
+   },
+   "ssim": 0.991,
+   "de_mean": 0.5
+  },
+  {
+   "parte": "pelo_y_orejas",
+   "pixeles": 2189,
+   "pinceladas": {
+    "partes": 4,
+    "volumen": 32,
+    "detalle": 1758
+   },
+   "ssim": 0.9848,
+   "de_mean": 0.543
+  },
+  {
+   "parte": "cuello",
+   "pixeles": 302,
+   "pinceladas": {
+    "volumen": 3,
+    "detalle": 255
+   },
+   "ssim": 0.9917,
+   "de_mean": 0.562
+  },
+  {
+   "parte": "manga_izquierda",
+   "pixeles": 3607,
+   "pinceladas": {
+    "partes": 8,
+    "volumen": 36,
+    "detalle": 2363
+   },
+   "ssim": 0.9889,
+   "de_mean": 0.34
+  },
+  {
+   "parte": "manga_derecha",
+   "pixeles": 8457,
+   "pinceladas": {
+    "partes": 6,
+    "volumen": 78,
+    "detalle": 5957
+   },
+   "ssim": 0.9833,
+   "de_mean": 0.429
+  },
+  {
+   "parte": "vestido",
+   "pixeles": 22540,
+   "pinceladas": {
+    "partes": 32,
+    "volumen": 144,
+    "detalle": 15896
+   },
+   "ssim": 0.9758,
+   "de_mean": 0.4
+  }
+ ],
  "pinceladas_por_etapa": {
   "silueta": 0,
-  "partes": 418,
-  "volumen": 1593,
-  "detalle": 197245
+  "partes": 425,
+  "volumen": 1616,
+  "detalle": 196995
  },
- "toques_de_3px_o_menos": 0.2204,
+ "toques_de_3px_o_menos": 0.2208,
  "validacion": {
   "ok": true,
   "problems": []
@@ -81,229 +386,216 @@
   "ok": true,
   "scan": [],
   "runs": {
-   "presente": "ce20f7494cd960b8e4505bb083d6f948267caf57f56a77922483395aa133057b 408x734x3",
-   "borrada": "ce20f7494cd960b8e4505bb083d6f948267caf57f56a77922483395aa133057b 408x734x3",
-   "basura": "ce20f7494cd960b8e4505bb083d6f948267caf57f56a77922483395aa133057b 408x734x3"
+   "presente": "daadc293a735b6ff1188676dc0f8e8e980bc0f7259da3e0b61e3b885de78a83d 408x734x3",
+   "borrada": "daadc293a735b6ff1188676dc0f8e8e980bc0f7259da3e0b61e3b885de78a83d 408x734x3",
+   "basura": "daadc293a735b6ff1188676dc0f8e8e980bc0f7259da3e0b61e3b885de78a83d 408x734x3"
   },
-  "same": true
+  "same": true,
+  "archivos_ajenos_abiertos": []
  },
  "historial": [
   {
    "pasada": "base",
    "pinceladas": 0,
    "nuevas": 0,
-   "ssim_personaje": 0.5106,
-   "de_personaje": 12.633,
-   "textura_personaje": 0.0,
-   "ssim_escenario": 0.6079
+   "ssim_personaje": 0.4666,
+   "de_personaje": 14.687,
+   "textura_personaje": 0.019,
+   "ssim_escenario": 0.6274
   },
   {
    "pasada": "partes R=20.0",
-   "pinceladas": 339,
-   "nuevas": 339,
-   "ssim_personaje": 0.5187,
-   "de_personaje": 8.023,
-   "textura_personaje": 0.107,
-   "ssim_escenario": 0.736
+   "pinceladas": 311,
+   "nuevas": 311,
+   "ssim_personaje": 0.4985,
+   "de_personaje": 8.374,
+   "textura_personaje": 0.148,
+   "ssim_escenario": 0.7391
   },
   {
    "pasada": "partes R=12.0",
-   "pinceladas": 418,
-   "nuevas": 79,
-   "ssim_personaje": 0.5496,
-   "de_personaje": 6.182,
-   "textura_personaje": 0.127,
-   "ssim_escenario": 0.7441
+   "pinceladas": 425,
+   "nuevas": 114,
+   "ssim_personaje": 0.5244,
+   "de_personaje": 7.018,
+   "textura_personaje": 0.189,
+   "ssim_escenario": 0.7492
   },
   {
    "pasada": "volumen R=7.0",
-   "pinceladas": 872,
-   "nuevas": 454,
-   "ssim_personaje": 0.5794,
-   "de_personaje": 4.798,
-   "textura_personaje": 0.18,
-   "ssim_escenario": 0.7617
+   "pinceladas": 875,
+   "nuevas": 450,
+   "ssim_personaje": 0.5558,
+   "de_personaje": 5.404,
+   "textura_personaje": 0.246,
+   "ssim_escenario": 0.7622
   },
   {
    "pasada": "volumen R=4.5",
-   "pinceladas": 2011,
-   "nuevas": 1139,
-   "ssim_personaje": 0.6467,
-   "de_personaje": 3.635,
-   "textura_personaje": 0.229,
-   "ssim_escenario": 0.7859
+   "pinceladas": 2041,
+   "nuevas": 1166,
+   "ssim_personaje": 0.6246,
+   "de_personaje": 4.211,
+   "textura_personaje": 0.274,
+   "ssim_escenario": 0.7882
   },
   {
    "pasada": "detalle R=2.6",
-   "pinceladas": 5205,
-   "nuevas": 3194,
-   "ssim_personaje": 0.735,
-   "de_personaje": 2.714,
-   "textura_personaje": 0.311,
-   "ssim_escenario": 0.8356
+   "pinceladas": 5337,
+   "nuevas": 3296,
+   "ssim_personaje": 0.7208,
+   "de_personaje": 3.081,
+   "textura_personaje": 0.331,
+   "ssim_escenario": 0.8348
   },
   {
    "pasada": "detalle R=1.6",
-   "pinceladas": 17367,
-   "nuevas": 12162,
-   "ssim_personaje": 0.8351,
-   "de_personaje": 1.872,
-   "textura_personaje": 0.716,
-   "ssim_escenario": 0.9086
+   "pinceladas": 17602,
+   "nuevas": 12265,
+   "ssim_personaje": 0.8238,
+   "de_personaje": 2.182,
+   "textura_personaje": 0.721,
+   "ssim_escenario": 0.9092
   },
   {
    "pasada": "detalle R=1.0",
-   "pinceladas": 54530,
-   "nuevas": 37163,
-   "ssim_personaje": 0.9162,
-   "de_personaje": 1.156,
-   "textura_personaje": 0.812,
-   "ssim_escenario": 0.9596
+   "pinceladas": 54346,
+   "nuevas": 36744,
+   "ssim_personaje": 0.9116,
+   "de_personaje": 1.3,
+   "textura_personaje": 0.817,
+   "ssim_escenario": 0.9597
   },
   {
    "pasada": "detalle repetida 1 R=0.5 T=2.4",
-   "pinceladas": 67112,
-   "nuevas": 12582,
-   "ssim_personaje": 0.9517,
-   "de_personaje": 0.826,
-   "textura_personaje": 0.875,
+   "pinceladas": 66783,
+   "nuevas": 12437,
+   "ssim_personaje": 0.9524,
+   "de_personaje": 0.862,
+   "textura_personaje": 0.916,
    "ssim_escenario": 0.9699
   },
   {
    "pasada": "detalle repetida 2 R=0.5 T=1.6",
-   "pinceladas": 78697,
-   "nuevas": 11585,
-   "ssim_personaje": 0.9645,
-   "de_personaje": 0.683,
-   "textura_personaje": 0.895,
+   "pinceladas": 77999,
+   "nuevas": 11216,
+   "ssim_personaje": 0.965,
+   "de_personaje": 0.704,
+   "textura_personaje": 0.929,
    "ssim_escenario": 0.9747
   },
   {
    "pasada": "detalle repetida 3 R=0.5 T=1.1",
-   "pinceladas": 93272,
-   "nuevas": 14575,
-   "ssim_personaje": 0.9717,
-   "de_personaje": 0.592,
-   "textura_personaje": 0.906,
-   "ssim_escenario": 0.9786
+   "pinceladas": 92278,
+   "nuevas": 14279,
+   "ssim_personaje": 0.9711,
+   "de_personaje": 0.619,
+   "textura_personaje": 0.935,
+   "ssim_escenario": 0.9785
   },
   {
    "pasada": "detalle repetida 4 R=0.5 T=0.8",
-   "pinceladas": 114170,
-   "nuevas": 20898,
-   "ssim_personaje": 0.9751,
-   "de_personaje": 0.542,
-   "textura_personaje": 0.906,
-   "ssim_escenario": 0.9822
+   "pinceladas": 112574,
+   "nuevas": 20296,
+   "ssim_personaje": 0.9744,
+   "de_personaje": 0.565,
+   "textura_personaje": 0.938,
+   "ssim_escenario": 0.9821
   },
   {
    "pasada": "detalle repetida 5 R=0.7 T=0.8",
-   "pinceladas": 116891,
-   "nuevas": 2721,
-   "ssim_personaje": 0.9754,
-   "de_personaje": 0.538,
-   "textura_personaje": 0.907,
-   "ssim_escenario": 0.9826
+   "pinceladas": 115275,
+   "nuevas": 2701,
+   "ssim_personaje": 0.9747,
+   "de_personaje": 0.561,
+   "textura_personaje": 0.939,
+   "ssim_escenario": 0.9824
   },
   {
    "pasada": "detalle repetida 6 R=0.5 T=0.6",
-   "pinceladas": 134254,
-   "nuevas": 17363,
-   "ssim_personaje": 0.9776,
-   "de_personaje": 0.503,
-   "textura_personaje": 0.907,
-   "ssim_escenario": 0.9844
+   "pinceladas": 133077,
+   "nuevas": 17802,
+   "ssim_personaje": 0.9767,
+   "de_personaje": 0.528,
+   "textura_personaje": 0.94,
+   "ssim_escenario": 0.9843
   },
   {
    "pasada": "detalle repetida 7 R=0.7 T=0.6",
-   "pinceladas": 136236,
-   "nuevas": 1982,
-   "ssim_personaje": 0.9778,
-   "de_personaje": 0.5,
-   "textura_personaje": 0.908,
+   "pinceladas": 135187,
+   "nuevas": 2110,
+   "ssim_personaje": 0.977,
+   "de_personaje": 0.525,
+   "textura_personaje": 0.94,
    "ssim_escenario": 0.9845
   },
   {
    "pasada": "detalle repetida 8 R=0.5 T=0.45",
-   "pinceladas": 147408,
-   "nuevas": 11172,
-   "ssim_personaje": 0.9787,
-   "de_personaje": 0.485,
-   "textura_personaje": 0.91,
-   "ssim_escenario": 0.9852
+   "pinceladas": 145851,
+   "nuevas": 10664,
+   "ssim_personaje": 0.9778,
+   "de_personaje": 0.51,
+   "textura_personaje": 0.941,
+   "ssim_escenario": 0.985
   },
   {
    "pasada": "detalle repetida 9 R=0.6 T=0.35",
-   "pinceladas": 166049,
-   "nuevas": 18641,
-   "ssim_personaje": 0.9798,
-   "de_personaje": 0.471,
-   "textura_personaje": 0.913,
+   "pinceladas": 165820,
+   "nuevas": 19969,
+   "ssim_personaje": 0.9787,
+   "de_personaje": 0.497,
+   "textura_personaje": 0.943,
    "ssim_escenario": 0.9868
   },
   {
    "pasada": "detalle repetida 10 R=0.5 T=0.3",
-   "pinceladas": 184947,
-   "nuevas": 18898,
-   "ssim_personaje": 0.9808,
-   "de_personaje": 0.452,
-   "textura_personaje": 0.914,
-   "ssim_escenario": 0.9879
+   "pinceladas": 184783,
+   "nuevas": 18963,
+   "ssim_personaje": 0.9798,
+   "de_personaje": 0.477,
+   "textura_personaje": 0.945,
+   "ssim_escenario": 0.9878
   },
   {
    "pasada": "detalle repetida 11 R=0.6 T=0.25",
-   "pinceladas": 190134,
-   "nuevas": 5187,
-   "ssim_personaje": 0.981,
-   "de_personaje": 0.448,
-   "textura_personaje": 0.915,
-   "ssim_escenario": 0.9882
+   "pinceladas": 189686,
+   "nuevas": 4903,
+   "ssim_personaje": 0.9801,
+   "de_personaje": 0.473,
+   "textura_personaje": 0.945,
+   "ssim_escenario": 0.9881
   },
   {
    "pasada": "detalle repetida 12 R=0.5 T=0.2",
-   "pinceladas": 198128,
-   "nuevas": 7994,
-   "ssim_personaje": 0.9814,
-   "de_personaje": 0.441,
-   "textura_personaje": 0.915,
-   "ssim_escenario": 0.9884
+   "pinceladas": 197840,
+   "nuevas": 8154,
+   "ssim_personaje": 0.9804,
+   "de_personaje": 0.465,
+   "textura_personaje": 0.946,
+   "ssim_escenario": 0.9883
   },
   {
    "pasada": "detalle repetida 13 R=0.7 T=0.2",
-   "pinceladas": 199256,
-   "nuevas": 1128,
-   "ssim_personaje": 0.9814,
-   "de_personaje": 0.44,
-   "textura_personaje": 0.915,
-   "ssim_escenario": 0.9884
+   "pinceladas": 199036,
+   "nuevas": 1196,
+   "ssim_personaje": 0.9804,
+   "de_personaje": 0.465,
+   "textura_personaje": 0.946,
+   "ssim_escenario": 0.9883
   }
  ],
- "model_sha256": "a387088575f200a7fd81fd95f2b44f69cfb032487d3f27e20629c5aab98954a4",
- "model_bytes_gz": 3781124,
- "visible": {
-  "visible": 60391,
-  "ancho_lt3": 0.7519,
-  "ancho_ge8": 0.2039,
-  "ancho_mediano": 1.0
- },
- "estilo": {
-  "pincelada_ancho_fino": 1.0,
-  "pincelada_largo_fino": 3.0,
-  "dureza_de_borde": 80.58488443369296,
-  "luz_clave_relleno": 2.237987518310547,
-  "textura": 99.87673575366718,
-  "croma": 4.238452911376953,
-  "contraste": 52.75341033935547,
-  "grading_b": 3.619225263595581
- },
- "estilo_del_original": {
-  "pincelada_ancho_fino": 1.0,
-  "pincelada_largo_fino": 3.0,
-  "dureza_de_borde": 87.63178202552815,
-  "luz_clave_relleno": 2.2397704124450684,
-  "textura": 105.72414456109752,
-  "croma": 4.2420454025268555,
-  "contraste": 52.86505126953125,
-  "grading_b": 3.619108200073242
+ "model_sha256": "205a266e46452d1a32c17993145c78b21b867a4f45cf45d80d6bed6b6d0acfed",
+ "model_bytes_gz": 3777250,
+ "codificacion": {
+  "aviso": "Es una codificación DENSA de la imagen, no un dibujo corto: más trazos que píxeles útiles; la prueba es que se repinta sin la imagen, no que sea compacta.",
+  "pinceladas_por_pixel_del_personaje": 4.41,
+  "enteros_del_modelo": 1990360,
+  "pixeles_del_original": 898416,
+  "bytes_modelo_gz": 3777250,
+  "bytes_original": 36369,
+  "veces_el_original": 103.9,
+  "pct_pinceladas_ancho_le1px": 57.2,
+  "pct_pixeles_visibles_ancho_le1px": 50.5,
+  "pct_pixeles_visibles_ancho_le2_5px": 72.9
  }
 }

@@ -147,7 +147,8 @@ def visible_stats(model: dict, layer: str = "personaje") -> dict:
     if model.get("mode") == "painted":
         w = np.array([strokes[i].get("w", 0) / 10.0 if strokes[i]["t"] == "brush" else 99.0 for i in ids])
         tot = cnt.sum()
-        return {"visible": int(tot), "ancho_lt3": round(float(cnt[w < 3].sum() / tot), 4), "ancho_ge8": round(float(cnt[w >= 8].sum() / tot), 4),
+        return {"visible": int(tot), "ancho_le1": round(float(cnt[w <= 1.0].sum() / tot), 4), "ancho_le2_5": round(float(cnt[w <= 2.5].sum() / tot), 4),
+                "ancho_lt3": round(float(cnt[w < 3].sum() / tot), 4), "ancho_ge8": round(float(cnt[w >= 8].sum() / tot), 4),
                 "ancho_mediano": round(float(np.median(np.repeat(w, cnt)[:2_000_000])), 2)}
     area = np.array([max(1, int(strokes[i].get("a", 1))) for i in ids])
     tot = cnt.sum()
