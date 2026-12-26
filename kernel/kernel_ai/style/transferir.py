@@ -149,3 +149,13 @@ def pintar_en_estilo_de(x_seen, y_img: np.ndarray, y_mask: np.ndarray, *, k: int
     res = np.clip(color.oklab_to_rgb(out / 100.0, clip=True), 0, 1)
     img = np.where(mask[..., None], np.rint(res * 255), np.rint(up * 255)).astype(np.uint8)
     return img, mask, {"k": k, "energia_de_Y": energia_y, "energia_de_X_antes": ex}
+
+
+def escala_para(x_seen, y_mask: np.ndarray) -> int:
+    """Entero k tal que el personaje X agrandado k veces mida lo mismo de alto que el de Y: los descriptores de pintura (gradiente, espectro, contraste a 2/4/8/16 px) dependen de la escala, así que se comparan
+    a igual tamaño."""
+    L = D._layer(x_seen)
+    ys = np.nonzero((L.idx >= 0).any(1))[0]
+    alto_x = int(ys.max() - ys.min() + 1)
+    yy = np.nonzero(y_mask.any(1))[0]
+    return max(1, int(round((yy.max() - yy.min() + 1) / alto_x)))
