@@ -198,3 +198,14 @@ def test_barrido_de_poses_dice_cuantas_quedan_limpias(solido):
     _, m, ex = solido
     r = capas.barrido_de_poses(m, ex, 30)
     assert r["n"] == 30 and r["tasa"] >= 0.7 and len(r["malas"]) == r["n"] - r["limpias"]
+
+
+def test_resolver_deja_sin_choques_tambien_en_inclinado(solido):
+    """`invade` subió con el casco rígido (inclinado: ≈ 111 antes de empujar); `poner`/`resolver` lo deja en 0, y el control (sin resolver) tiene choques."""
+    _, m, ex = solido
+    d = POSES["inclinado"]
+    T0 = capas.matrices(m, capas.pose_relativa(m, d), ex)
+    antes = capas.penetraciones(m, T0, ex)
+    assert antes["atraviesa"] + antes["invade"] > 0
+    _, inf = capas.poner(m, d, ex)
+    assert inf["restante"] == 0
