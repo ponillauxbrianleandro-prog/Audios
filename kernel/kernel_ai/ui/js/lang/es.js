@@ -227,6 +227,7 @@ export default {
   "char.extra_solido": "3D por capas",
   "char.extra_pose_planos": "liso (sin pincelada)",
   "char.extra_pose_fantasmas": "fantasmas",
+  "char.extra_pose_residuo": "queda en su lugar",
   "char.extra_not_measured": "no medido",
   "char.extra_zero_ok": "pose cero idéntica ✓",
   "char.extra_zero_bad": "la pose cero no es idéntica ✗",

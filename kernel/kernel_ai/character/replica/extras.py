@@ -44,8 +44,9 @@ def poses(model_path, salida, *, cuadros: int = 8, amplitud: float = 18.0, progr
             pl = pose.planos_pintada(p)
             fan = pose.fantasmas_pintada(m, p, base, im)
             area = base.shape[0] * base.shape[1]
-            ok_c = bool(pl["pct"] <= 1.0 and fan <= 0.001 * area)
-            por_cuadro.append({"cuadro": i, "planos_px": pl["planos_px"], "planos_pct_de_la_silueta": pl["pct"], "fantasmas_px": fan, "ok": ok_c})
+            res = pose.residuo_pintada(m, p, base, im)
+            ok_c = bool(pl["pct"] <= 1.0 and fan <= 0.001 * area and res["pct"] <= 10.0)
+            por_cuadro.append({"cuadro": i, "planos_px": pl["planos_px"], "planos_pct_de_la_silueta": pl["pct"], "fantasmas_px": fan, "residuo_en_el_lugar_original_px": res["residuo_px"], "residuo_pct_de_lo_desocupado": res["pct"], "ok": ok_c})
     forzada = pose.posar(m, {k: 1e-6 for k in rig}, rig=rig)                          # pose cero FORZADA: recorre todo el camino (1e-6° en cada parte); con ángulos 0 `posar` devuelve el modelo sin tocarlo y eso no mide nada
     cero = bool(np.array_equal(paint.repaint(forzada), base))
     H, W = base.shape[:2]
@@ -53,7 +54,7 @@ def poses(model_path, salida, *, cuadros: int = 8, amplitud: float = 18.0, progr
     fila = [np.kron(x, np.ones((k, k, 1), np.uint8)) if k > 1 else x for x in imgs]
     Image.fromarray(np.concatenate(fila, 1)).save(salida / "replica_poses.png")
     doc = {"tipo": "painted" if pintada else "pixel", "cuadros": len(imgs), "partes": list(rig), "pose_cero_identica": cero, "medidas": medidas, "angulos_del_ciclo": ciclo,
-           "completa_lo_tapado": bool(pintada), "cuadros_medidos": por_cuadro, "umbrales": {"planos_pct_de_la_silueta": 1.0, "fantasmas_pct_de_la_imagen": 0.1}, "pose_ok": bool(por_cuadro and all(c["ok"] for c in por_cuadro)) if pintada else None, "nota": ("Pintada: lo tapado se completa continuando el color/textura de la capa de abajo (inventado, no observado); con brazos que cruzan el cuerpo quedan salpicaduras y fantasmas: a 18° ≈ 565 px fuera de las partes que se mueven (img2_realista)." if pintada else "")}
+           "completa_lo_tapado": bool(pintada), "cuadros_medidos": por_cuadro, "umbrales": {"planos_pct_de_la_silueta": 1.0, "fantasmas_pct_de_la_imagen": 0.1, "residuo_pct_de_lo_desocupado": 10.0}, "pose_ok": bool(por_cuadro and all(c["ok"] for c in por_cuadro)) if pintada else None, "nota": ("Pintada: lo tapado se completa continuando el color/textura de la capa de abajo (inventado, no observado); con brazos que cruzan el cuerpo quedan salpicaduras y fantasmas: a 18° ≈ 565 px fuera de las partes que se mueven (img2_realista)." if pintada else "")}
     (salida / "replica_poses.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
     return doc
 

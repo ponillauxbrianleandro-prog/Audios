@@ -203,6 +203,23 @@ def fantasmas_pintada(model0: dict, model1: dict, base: np.ndarray, im: np.ndarr
     return int(((im != base).any(-1) & ~union).sum())
 
 
+def residuo_pintada(model0: dict, model1: dict, base: np.ndarray, im: np.ndarray, layer: str = "personaje") -> dict:
+    """Lo que una parte (y sus hijas: manos, revólver) dejó ATRÁS en su lugar original: de los píxeles que la parte desocupó, cuántos siguen a menos de 60 (suma de canales) de su color original. Un revólver
+    punteado que queda donde estaba cuenta aquí. -> {vacado_px, residuo_px, pct}."""
+    mo, mp = mascaras(model0, layer), mascaras(model1, layer)
+    mueven = {n for n, a in (model1.get("_pose") or {}).get("angulos", {}).items() if abs(a) > 1e-3}
+    vac = np.zeros(base.shape[:2], bool)
+    for n in mo:
+        if _ancestro_en(model1, n, mueven) and n in mp and mo[n].shape == vac.shape:
+            vac |= mo[n] & ~mp[n]
+    for n in mo:                                                  # lo que otra parte (cara, pelo) cubre sigue siendo de ella
+        if n not in mueven and not _ancestro_en(model1, n, mueven) and mo[n].shape == vac.shape:
+            vac &= ~mo[n]
+    d = np.abs(im.astype(np.int32) - base.astype(np.int32)).sum(-1)
+    r = int((vac & (d < 60)).sum())
+    return {"vacado_px": int(vac.sum()), "residuo_px": r, "pct": 100.0 * r / max(1, int(vac.sum()))}
+
+
 def _ancestro_en(model: dict, nombre: str, conjunto: set) -> bool:
     rig = model.get("rig") or {}
     while nombre:
