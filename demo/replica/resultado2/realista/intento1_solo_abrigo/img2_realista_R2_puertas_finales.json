@@ -1,0 +1,216 @@
+{
+ "equipo_nuevo": false,
+ "mandos": {
+  "grano": 0.3,
+  "relieve": 0.9,
+  "luz_k": 0.6,
+  "forma": 0.8
+ },
+ "diseno_objetivo": {
+  "cuerpo_px": 5254,
+  "cuerpo_px_cambiados": 0,
+  "cuerpo_de_medio": 0.0,
+  "cuerpo_de_p95": 0.0,
+  "silueta_iou_con_la_original": 0.8707,
+  "silueta_px": {
+   "original": 45474,
+   "nueva": 47343
+  },
+  "silueta_iou_sin_bolso_ni_correa": 0.8707,
+  "silueta_iou_solo_prendas_y_equipo": 0.8203,
+  "paleta_compartida_ropa": 0.312,
+  "retenidos": {
+   "distancia": 0.0606,
+   "vestido": {
+    "pendiente_espectral": -2.5598,
+    "grad_p50": 0.0099,
+    "grad_p90": 0.0266,
+    "grad_p99": 0.0495,
+    "coherencia": 0.4769,
+    "contraste_2": 0.0106,
+    "contraste_4": 0.0166,
+    "contraste_8": 0.0233,
+    "contraste_16": 0.0375
+   },
+   "abrigo": {
+    "pendiente_espectral": -2.3491,
+    "grad_p50": 0.0108,
+    "grad_p90": 0.0235,
+    "grad_p99": 0.0457,
+    "coherencia": 0.4575,
+    "contraste_2": 0.0082,
+    "contraste_4": 0.0149,
+    "contraste_8": 0.0217,
+    "contraste_16": 0.0346
+   }
+  },
+  "estructura_correlacion": 0.033,
+  "piezas": {
+   "abrigo": 1,
+   "boina": 1,
+   "linterna": 1,
+   "bolso": 0,
+   "correa": 0
+  },
+  "flotantes": {
+   "abrigo": 0,
+   "boina": 0,
+   "linterna": 0,
+   "bolso": 0,
+   "correa": 0
+  },
+  "ropa_nueva_px": 42089,
+  "equipo_nuevo_px": 0,
+  "ropa_vieja_px": 36850
+ },
+ "resultado_final_por_pinceladas": {
+  "cuerpo_px": 5254,
+  "cuerpo_px_cambiados": 3462,
+  "cuerpo_de_medio": 0.496,
+  "cuerpo_de_p95": 1.805,
+  "silueta_iou_con_la_original": 0.8707,
+  "silueta_px": {
+   "original": 45474,
+   "nueva": 47343
+  },
+  "silueta_iou_sin_bolso_ni_correa": 0.8707,
+  "silueta_iou_solo_prendas_y_equipo": 0.8203,
+  "paleta_compartida_ropa": 0.311,
+  "estructura_correlacion": 0.041,
+  "piezas": {
+   "abrigo": 1,
+   "boina": 1,
+   "linterna": 1,
+   "bolso": 0,
+   "correa": 0
+  },
+  "flotantes": {
+   "abrigo": 0,
+   "boina": 0,
+   "linterna": 0,
+   "bolso": 0,
+   "correa": 0
+  },
+  "ropa_nueva_px": 42089,
+  "equipo_nuevo_px": 0,
+  "ropa_vieja_px": 36850,
+  "retenidos_distancia": 0.0851
+ },
+ "controles": {
+  "retenidos_vestido_contra_si_mismo": 0.0,
+  "retenidos_con_ruido_blanco_del_mismo_desvio": 0.1777,
+  "retenidos_con_el_abrigo_liso": 0.3624,
+  "retenidos_contra_otra_textura_de_la_imagen_pared": 0.2745,
+  "estructura_del_control_recoloreado": 0.999,
+  "paleta_del_control_recoloreado": 0.446,
+  "paleta_del_vestido_contra_si_mismo": 1.0,
+  "cuerpo_px_cambiados_con_el_cuerpo_corrido_1px": 5221
+ },
+ "ajuste": {
+  "segundos": 285,
+  "pinceladas": 190007,
+  "final": {
+   "personaje": {
+    "ssim": 0.9852,
+    "ssim_erosionada_3px": 0.9858,
+    "ssim_borde_3px": 0.9787,
+    "de_mean": 0.435,
+    "de_p95": 1.404,
+    "textura": 0.901
+   },
+   "escenario": {
+    "ssim": 0.9935,
+    "de_mean": 0.184,
+    "de_p95": 0.761,
+    "textura": 0.965
+   },
+   "toda": {
+    "ssim": 0.9914,
+    "de_mean": 0.242
+   },
+   "regiones": {
+    "cara": {
+     "ssim": 0.9938,
+     "de_mean": 0.459
+    },
+    "boina": {
+     "ssim": 0.9915,
+     "de_mean": 0.454
+    },
+    "linterna": {
+     "ssim": 0.9841,
+     "de_mean": 0.461
+    },
+    "abrigo_pecho": {
+     "ssim": 0.9852,
+     "de_mean": 0.459
+    },
+    "falda": {
+     "ssim": 0.9796,
+     "de_mean": 0.479
+    }
+   }
+  },
+  "metas_cumplidas": {
+   "ssim_personaje": true,
+   "de_personaje": true,
+   "textura_personaje": true,
+   "region_cara": true,
+   "region_boina": true,
+   "region_linterna": true,
+   "region_abrigo_pecho": true,
+   "region_falda": true,
+   "silueta_distancia_media_px": false,
+   "silueta_pct_a_1_5px": false,
+   "silueta_sin_zonas_mal": false
+  },
+  "todas": false,
+  "verify": {
+   "ok": true,
+   "scan": [],
+   "runs": {
+    "presente": "b25d0e89851b32e23dfd923cb7f13ac00e04821b87a3813928e299c2a76faf1e 408x734x3",
+    "borrada": "b25d0e89851b32e23dfd923cb7f13ac00e04821b87a3813928e299c2a76faf1e 408x734x3",
+    "basura": "b25d0e89851b32e23dfd923cb7f13ac00e04821b87a3813928e299c2a76faf1e 408x734x3"
+   },
+   "same": true,
+   "archivos_ajenos_abiertos": []
+  },
+  "model_sha256": "5be8deaeb740461b8230679aa725c16620182af18823ac30cc005518379de055",
+  "model_bytes_gz": 3591841
+ },
+ "descriptores_de_pintura_R1_contra_R2": {
+  "distancia": 0.146,
+  "R1": {
+   "pincelada_ancho": 9.0,
+   "pincelada_largo": 24.0,
+   "dureza_de_borde": 149.134,
+   "luz_clave_relleno": 2.34,
+   "textura": 126.611,
+   "croma": 4.54,
+   "contraste": 60.011,
+   "grading_b": 3.863,
+   "pincelada_ancho_detalle": 1.0,
+   "pinceladas_gruesas": 473.0,
+   "pinceladas_finas": 32546.0
+  },
+  "R2": {
+   "pincelada_ancho": 9.0,
+   "pincelada_largo": 24.0,
+   "dureza_de_borde": 113.662,
+   "luz_clave_relleno": 2.325,
+   "textura": 100.193,
+   "croma": 5.655,
+   "contraste": 41.869,
+   "grading_b": 2.595,
+   "pincelada_ancho_detalle": 1.0,
+   "pinceladas_gruesas": 611.0,
+   "pinceladas_finas": 32376.0
+  }
+ },
+ "cuerpo_tras_repintar_por_pinceladas": {
+  "de_medio": 0.496,
+  "de_p95": 1.805,
+  "px": 5254
+ }
+}
