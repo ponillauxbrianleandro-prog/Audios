@@ -517,6 +517,9 @@ public class KernelAppTest {
 
             // sin versión nueva: solo avisa que está al día (control negativo: no ofrece descargar)
             sitio.publish(UpdateCheck.installedVersionCode(ctx), huella, propia.length());
+            // la tarjeta guarda su estado mientras la app sigue abierta y «hay una versión nueva» no ofrece volver a buscar: se la deja como al abrir la app,
+            // por el mismo camino por el que el lado Java le avisa su estado (no se toca nada más de la pantalla)
+            TestSupport.js(a, "window.__kernelUpdate({ state: 'idle' }); 0");
             TestSupport.js(a, "location.hash = '#/settings'; 0");
             TestSupport.waitUntil("Ajustes muestre el botón para buscar", 60_000, () -> TestSupport.jsTrue(activity(), "!!document.getElementById('set-update-check')"));
             TestSupport.tap(a, "document.getElementById('set-update-check')");
