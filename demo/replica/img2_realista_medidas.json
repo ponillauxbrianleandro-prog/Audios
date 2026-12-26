@@ -279,5 +279,11 @@
   }
  ],
  "model_sha256": "a387088575f200a7fd81fd95f2b44f69cfb032487d3f27e20629c5aab98954a4",
- "model_bytes_gz": 3781124
+ "model_bytes_gz": 3781124,
+ "visible": {
+  "visible": 60391,
+  "ancho_lt3": 0.7519,
+  "ancho_ge8": 0.2039,
+  "ancho_mediano": 1.0
+ }
 }

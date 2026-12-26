@@ -124,9 +124,18 @@
   "silhouette_iou": true,
   "one_cell_ratio": true,
   "cells_equal_pct": true,
-  "verify_sin_imagen": true
+  "verify_sin_imagen": true,
+  "visible_por_tamano_de_trazo": true
  },
  "all_gates": true,
+ "visible": {
+  "visible": 10394,
+  "le2": 0.1065,
+  "le4": 0.2509,
+  "le8": 0.4135,
+  "mediana_celdas_del_trazo": 12
+ },
+ "visible_problemas": [],
  "model_sha256": "594acc252701b820a79aba68b0c845071b8ca2f45a292686b6d2d931e1a4a65e",
  "strokes": 1748,
  "model_bytes": 302558

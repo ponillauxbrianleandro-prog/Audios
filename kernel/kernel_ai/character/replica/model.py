@@ -4,6 +4,8 @@ from __future__ import annotations
 import hashlib
 import json
 
+import numpy as np
+
 VERSION = 1
 STAGES = ("silueta", "partes", "volumen", "detalle")           # orden de pintor
 STROKE_TYPES = ("poly", "dot", "brush")                                  # polígono con huecos (relleno par-impar) y celda suelta; pintado (G3) suma curvas y toques con pincel
@@ -127,3 +129,31 @@ def validate(model: dict, *, pixel_art: bool = True) -> dict:
     if pixel_art and ratio > ONE_CELL_MAX_PIXEL_ART:
         problems.append(f"{ratio * 100:.1f} % de los trazos son de una sola celda (máximo {ONE_CELL_MAX_PIXEL_ART * 100:.0f} %): es un bitmap disfrazado")
     return {"ok": not problems, "problems": problems, "stats": {"strokes": len(strokes), "one_cell": n_one, "one_cell_ratio": round(ratio, 4), "tiny_brush_ratio": round(n_tiny / max(1, len(strokes)), 4), "cells": n_cells, "json_bytes": len(blob.encode("utf-8"))}}
+
+
+VISIBLE_MAX_PIXEL = {"le2": 0.15, "le4": 0.30}                    # pixel art: a lo sumo el 15 % de lo VISIBLE del personaje lo pone un trazo de ≤ 2 celdas y el 30 % uno de ≤ 4
+
+
+def visible_stats(model: dict, layer: str = "personaje") -> dict:
+    """Con qué trazos está hecho lo que se VE de una capa (tras pintar todo, quién es dueño de cada celda). Pixel art: fracciones de celdas visibles puestas por trazos de
+    ≤ 2, ≤ 4 y ≤ 8 celdas y mediana del trazo visible; un «dominó» (regiones troceadas en trazos de 2 celdas) sale mal acá aunque pase la cuenta de trazos de una celda.
+    Pintado: fracción de píxeles visibles puestos por pincelada de menos de 3 px de ancho y por una de 8 px o más."""
+    from . import paint
+    own, strokes = paint.visible_owners(model, layer)
+    vis = own[own >= 0]
+    if not vis.size:
+        return {"visible": 0}
+    ids, cnt = np.unique(vis, return_counts=True)
+    if model.get("mode") == "painted":
+        w = np.array([strokes[i].get("w", 0) / 10.0 if strokes[i]["t"] == "brush" else 99.0 for i in ids])
+        tot = cnt.sum()
+        return {"visible": int(tot), "ancho_lt3": round(float(cnt[w < 3].sum() / tot), 4), "ancho_ge8": round(float(cnt[w >= 8].sum() / tot), 4),
+                "ancho_mediano": round(float(np.median(np.repeat(w, cnt)[:2_000_000])), 2)}
+    area = np.array([max(1, int(strokes[i].get("a", 1))) for i in ids])
+    tot = cnt.sum()
+    return {"visible": int(tot), "le2": round(float(cnt[area <= 2].sum() / tot), 4), "le4": round(float(cnt[area <= 4].sum() / tot), 4), "le8": round(float(cnt[area <= 8].sum() / tot), 4),
+            "mediana_celdas_del_trazo": int(np.median(np.repeat(area, cnt)))}
+
+
+def visible_ok(stats: dict) -> list:
+    return [f"{k}: {stats[k] * 100:.1f} % de lo visible (máximo {v * 100:.0f} %)" for k, v in VISIBLE_MAX_PIXEL.items() if stats.get(k, 0) > v]

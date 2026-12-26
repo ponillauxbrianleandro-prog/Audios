@@ -119,7 +119,7 @@ def stroke_box(st: dict, W: int, H: int):
     return None if (x1 <= x0 or y1 <= y0) else (y0, y1, x0, x1)
 
 
-def stamp(rgb: np.ndarray, st: dict) -> None:
+def stamp(rgb: np.ndarray, st: dict, owner: np.ndarray | None = None, sid: int = 0):
     """Una pincelada sobre el lienzo float32 (H, W, 3), en el lugar. Misma función para pintar y para entrenar: lo que se mide es lo que se pinta."""
     H, W = rgb.shape[:2]
     w = st["w"] / 10.0
@@ -157,6 +157,9 @@ def stamp(rgb: np.ndarray, st: dict) -> None:
         col2 = np.array([(c2 >> 16) & 255, (c2 >> 8) & 255, c2 & 255], np.float32)
         col = col + (col2 - col) * uu[..., None]
     reg += (col - reg) * cov[..., None]
+    if owner is not None:
+        o = owner[y0:y1, x0:x1]
+        o[cov > 0.5] = sid
     return (y0, y1, x0, x1)
 
 
@@ -211,3 +214,38 @@ def repaint_painted(model: dict, upto=None, stages=None, only_layers=None) -> np
             rgb, a = layers[L["name"]]
             img += (rgb - img) * a[..., None]
     return np.clip(np.rint(img), 0, 255).astype(np.uint8)
+
+
+# ------------------------------------------------------------------------------------------------------------------ dueño visible de cada celda / píxel
+def _sorted_strokes(model, layer):
+    strokes = [s for s in model["strokes"] if s["l"] == layer]
+    strokes.sort(key=lambda s: (s.get("z", 0), ORDER[s["st"]], s.get("o", 0)))
+    return strokes
+
+
+def visible_owners(model: dict, layer: str) -> tuple:
+    """-> (dueños int32 (alto, ancho) con el índice del trazo que deja visible cada celda o píxel de la capa, −1 donde no hay nada; lista de trazos en orden de pintor).
+    Sirve para medir con qué trazos está realmente hecha la imagen que se ve (no los que quedaron tapados)."""
+    W, H = model["size"]
+    strokes = _sorted_strokes(model, layer)
+    if model.get("mode") == "painted":
+        own = np.full((H, W), -1, np.int32)
+        scratch = np.zeros((H, W, 3), np.float32)
+        for i, s in enumerate(strokes):
+            if s["t"] == "poly":
+                own[vector.fill_rings(s["r"], W, H)] = i
+            else:
+                stamp(scratch, s, own, i)
+        return own, strokes
+    L = next(l for l in model["layers"] if l["name"] == layer)
+    gx0, gy0, gw, gh, *_ = lattice(L, model["size"])
+    own = np.full((gh, gw), -1, np.int32)
+    for i, s in enumerate(strokes):
+        if s["t"] == "dot":
+            x, y = s["x"] - gx0, s["y"] - gy0
+            if 0 <= x < gw and 0 <= y < gh:
+                own[y, x] = i
+        else:
+            rings = [[[p[0] - gx0, p[1] - gy0] for p in r] for r in s["r"]]
+            own[vector.fill_rings(rings, gw, gh)] = i
+    return own, strokes

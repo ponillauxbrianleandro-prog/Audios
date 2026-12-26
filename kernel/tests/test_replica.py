@@ -93,3 +93,56 @@ def test_el_repintado_es_determinista_y_solo_usa_numpy():
     assert verify.scan_painter() == []
     src = (Path(paint.__file__)).read_text(encoding="utf-8")
     assert "PIL" not in src and "scipy" not in src and "open(" not in src
+
+
+def _domino(model):
+    """El mismo resultado de píxeles, pero cada región troceada en trazos de 2 celdas (un bitmap disfrazado que pasa la cuenta de trazos de una celda)."""
+    from kernel_ai.character.replica import vector
+    lays = paint.paint_layers(model)
+    strokes = []
+    o = 0
+    for L in model["layers"]:
+        idx = lays[L["name"]]
+        gx0, gy0, gw, gh, *_ = paint.lattice(L, model["size"])
+        for y in range(idx.shape[0]):
+            x = 0
+            while x < idx.shape[1]:
+                if idx[y, x] < 0:
+                    x += 1
+                    continue
+                e = x
+                while e + 1 < idx.shape[1] and idx[y, e + 1] == idx[y, x]:
+                    e += 1
+                n = e - x + 1
+                pieces = [2] * (n // 2)
+                if n % 2:
+                    if pieces:
+                        pieces[-1] = 3
+                    else:
+                        pieces = [1]
+                px = x
+                for ln in pieces:
+                    m = np.zeros(idx.shape, bool)
+                    m[y, px:px + ln] = True
+                    rings = [[[int(qx) + gx0, int(qy) + gy0] for qx, qy in r] for r in vector.rings_of(m)]
+                    strokes.append({"t": "poly", "l": L["name"], "st": "detalle", "c": int(idx[y, x]), "r": rings, "a": ln, "p": "x", "z": 0, "o": o})
+                    o += 1
+                    px += ln
+                x = e + 1
+    return dict(model, strokes=strokes)
+
+
+def test_visible_por_tamano_de_trazo_en_las_dos_referencias_y_el_control_del_domino(vaquera):
+    """Auditoría: lo que se VE no puede estar hecho de trazos chicos. Las dos réplicas pasan; el «dominó» (mismos píxeles, trazos de 2 celdas) tiene que fallar."""
+    img = np.asarray(Image.open(VAQUERA).convert("RGB"))
+    seen = seer.see(img)
+    from kernel_ai.character.replica import build, train
+    mdl, _, _ = train.fit(img, seen)
+    vis = M.visible_stats(mdl)
+    assert not M.visible_ok(vis), vis
+    assert vis["le2"] <= 0.15 and vis["le4"] <= 0.30
+    dom = _domino(mdl)
+    assert np.array_equal(paint.repaint(dom), paint.repaint(mdl))                    # igual de píxel a píxel
+    assert M.validate(dom)["stats"]["one_cell_ratio"] < 0.2                          # la vieja cuenta de trazos de una celda apenas lo nota (solo los sueltos)…
+    bad = M.visible_ok(M.visible_stats(dom))
+    assert bad and any("le2" in b for b in bad)                                       # …pero la medida de lo visible lo descubre

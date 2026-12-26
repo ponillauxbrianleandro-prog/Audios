@@ -23,6 +23,8 @@ def replicate(ref_path, out_dir, *, name: str | None = None, character_mask=None
     seen = seer.see(u8, character_mask=character_mask)
     model, history, fixed = train.fit(u8, seen)
     ver = verify.verify(model, ref_path)
+    vis = M.visible_stats(model)
+    vis_bad = M.visible_ok(vis)
     img = paint.repaint(model)
     k = max(1, 480 // max(u8.shape[:2]))
     d = np.linalg.norm(seer.to_lab100(img) - seer.to_lab100(u8), axis=2)
@@ -35,10 +37,10 @@ def replicate(ref_path, out_dir, *, name: str | None = None, character_mask=None
     (out_dir / f"{name}.replica.json").write_text(M.dumps(model), encoding="utf-8")
     last = history[-1]
     gates = {"raw_de5_pct": last["raw_de5_pct"] >= train.GATES["raw_de5_pct"], "silhouette_iou": last.get("silhouette_iou", 1.0) >= train.GATES["silhouette_iou"],
-             "one_cell_ratio": last["one_cell_ratio"] <= train.GATES["one_cell_ratio"], "cells_equal_pct": last["cells_equal_pct"] >= train.GATES["cells_equal_pct"], "verify_sin_imagen": ver["ok"]}
+             "one_cell_ratio": last["one_cell_ratio"] <= train.GATES["one_cell_ratio"], "cells_equal_pct": last["cells_equal_pct"] >= train.GATES["cells_equal_pct"], "verify_sin_imagen": ver["ok"], "visible_por_tamano_de_trazo": not vis_bad}
     rep = {"name": name, "ref": ref_path.name, "size": model["size"], "grid": seen.grid, "palette": len(model["palette"]), "cleaning": seen.cleaning, "notes": seen.notes,
            "history": history, "final": last, "verify": {k: ver[k] for k in ("ok", "scan", "runs", "same")}, "gates": gates, "all_gates": all(gates.values()),
-           "model_sha256": M.digest(model), "strokes": last["strokes"], "model_bytes": len(M.dumps(model).encode("utf-8"))}
+           "visible": vis, "visible_problemas": vis_bad, "model_sha256": M.digest(model), "strokes": last["strokes"], "model_bytes": len(M.dumps(model).encode("utf-8"))}
     (out_dir / f"{name}_medidas.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     return rep
 
@@ -83,7 +85,7 @@ def replicate_painted(ref_path, sketch_path, out_dir, *, name: str | None = None
         f.write(M.dumps(model))
     brush = [s for s in model["strokes"] if s["t"] == "brush"]
     rep = {"name": name, "ref": ref_path.name, "size": model["size"], "segundos_de_entrenamiento": round(secs), "silueta": {**sil_info, "iou_replica_vs_medida": round(iou, 5)},
-           "final": final, "metas": pintado.GOALS, "metas_cumplidas": goals, "todas": all(goals.values()), "pinceladas": len(brush),
+           "final": final, "metas": pintado.GOALS, "metas_cumplidas": goals, "todas": all(goals.values()), "pinceladas": len(brush), "visible": M.visible_stats(model),
            "pinceladas_por_etapa": {st: sum(1 for s in brush if s["st"] == st) for st in M.STAGES}, "toques_de_3px_o_menos": val["stats"]["tiny_brush_ratio"],
            "validacion": {k: val[k] for k in ("ok", "problems")}, "verify": None if ver is None else {k: ver[k] for k in ("ok", "scan", "runs", "same")},
            "historial": [{k: h[k] for k in ("pasada", "pinceladas", "nuevas")} | {"ssim_personaje": h["personaje"]["ssim"], "de_personaje": h["personaje"]["de_mean"], "textura_personaje": h["personaje"]["textura"],
