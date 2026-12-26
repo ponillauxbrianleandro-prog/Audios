@@ -17,6 +17,8 @@ La auditoría del Resultado 2 del soldado de `427fba5` («en su lugar») midió:
 | `tests/test_armario_filas.py` | 14 pruebas, con controles negativos de cada compuerta (una de ellas lenta: el sello). |
 | `kernel_ai/style/ropa_pintada.py` | **R2 de una imagen PINTADA** (la realista): `disenar(A, mk)` deja el cuerpo (cara, pelo, cuello, piel de las manos) con los píxeles intactos y pinta ropa y equipo nuevos por capas (abrigo, boina, linterna, bolso y bandolera); `ajustar_estilo` fija los mandos midiendo el vestido original; `medir` y `_controles` son las compuertas con sus controles negativos; `demo(modelo, salida)` lo repite todo (calibra sola y lo ajusta a pinceladas con el pintor de siempre). Ver §3.e. |
 | `tests/test_ropa_pintada.py` | 13 pruebas rápidas con un personaje sintético (cuerpo intacto, una pieza por prenda, la linterna toma el eje del revólver, no queda vestido viejo, no es solo recoloreado, grano reproducible, partes que faltan, calibración con su borde de grilla, culata y ala del cuello —con control de piel—, islas sueltas, regiones del informe, antialias a subpíxel, bolso y bandolera con su interruptor) y una lenta con la realista de verdad. Los mutantes del módulo (lista en §3.e) las hacen fallar una por una. |
+| `kernel_ai/character/solid/verdad.py` + `tests/fixtures/cuerpo_cc0/` | **Verdad de cuerpo** (§3.g): una malla humana real CC0 (MakeHuman) para medir el costado del 3D por capas con una vista que no usó: `evaluar` (IoU a 30/45/60/90° con controles), `secciones` (profundidad ÷ estatura medida), `perfil_relativo`/`aplicar_perfil` (propuesta medida) y `evidencia`. |
+| `tests/test_verdad_cuerpo.py` | 10 pruebas con controles negativos (3D plano, ángulo equivocado, perfil de otro hueso, cabeza grande); 11 de 12 mutantes muertos. |
 
 Procedimiento (silueta primero): 1) hitos por fila del cuerpo de A; 2) **silueta** nueva = las celdas del cuerpo de A + ala del sombrero, vuelo del abrigo, puños de las botas, carabina y mochila − casco/careta/fusil de A (formas geométricas solo para este boceto); 3) las piezas se pintan de atrás para adelante con el pincel de piezas de `vestir` (domo/plano/cilindro), textura de tela y líneas de separación, contorno de 1 celda del color más usado como borde en A y brillos de 1 celda; 4) los colores base están elegidos de familias de tono que A casi no usa (oliva, verde azulado, vino, arena; A pinta con neutros oscuros, marrones de baja croma, amarillo, rojo y azul) y la paleta se ajusta a lo MEDIDO en A (contraste ×1,3, croma ×1,5, ≤ 1,5 veces sus colores) con una red de seguridad que aleja de A cualquier color a ΔE < 3,2.
 
@@ -184,6 +186,56 @@ Pruebas: `tests/test_ropa_pintada.py` (13 rápidas + 1 lenta con la realista de 
 
 Con su proyecto, su GLB (`solido_pbr.glb`) y su script, copiados al scratchpad (para no dejar `.godot/` en el repo): `engine godot import` y `engine godot shot --render --size 640x800` con `--driver mobile` (el registro de Godot dice «Vulkan 1.4.318 - Forward Mobile … llvmpipe») y con `--driver vulkan` (Forward+). Brillo medio de la región [300:600, 250:420]: **55,7 (Mobile) contra 56,8 (Forward+)**, y las dos capturas se ven iguales a ojo. El chat «Réplica» midió 23,9 contra 46,8–58. **No lo reproduzco**, ni con este repro ni antes con mi propio arnés (GLB de la realista), así que queda «no confirmado» (su ESTADO ya lo dice). Para cerrarlo: que quien lo vio repita estas dos líneas en su contenedor y compare la huella del GLB; puede ser que el GLB medido no sea el que quedó en la carpeta. Mientras tanto no se toca nada de los materiales del GLB por esto. Lo que sí vale para celulares: Mobile renderiza este GLB con luz y sombra sin diferencia medible con Forward+ **en este entorno (lavapipe)**; no hay medida en un teléfono real.
 
+
+### 3.g Verdad de cuerpo: el costado del 3D medido contra una malla humana real (`character/solid/verdad.py`, `demo/replica/solido/verdad_de_cuerpo/`)
+
+**Por qué.** El chat «Réplica» no tenía una vista de costado real: de un dibujo solo se ve el frente, su tabla antropométrica era «de memoria» y «más parecido a un cuerpo real» era una opinión. Pidió una vista real o un cuerpo con licencia. La fuente de antropometría que busqué primero (ANSUR II, informe técnico de DTIC) dio **HTTP 403** y no la reintenté ni busqué otra ruta; usé la malla base de **MakeHuman**, cuyos *datos* (malla, targets, pesos de huesos) son **CC0 1.0** (`LICENSE.md` §C y `LICENSE.ASSETS.md`, revisado en el commit `a8bc2d5`; el *código* de MakeHuman es AGPL y no se usa). Se guardan solo vértices, triángulos y la parte de cada vértice: `tests/fixtures/cuerpo_cc0/humano_cc0.npz` (0,5 MB, con su `README.md`: fuente, licencia, receta, `verdad.regenerar`).
+
+**Procedimiento.** Seis cuerpos (hombre y mujer neutros, adultos jóvenes, razas mezcladas en partes iguales; y las variantes de peso mínimo y máximo, que mueven cintura y cadera ±10–14 %). De cada uno se saca **solo la silueta de frente con las partes** (cabeza, torso, brazos, manos, piernas, pies: lo que `seer` le da a `capas.construir` de un dibujo), se construye el 3D como si fuera un personaje cualquiera y se compara la silueta de ese 3D a 90°, 60°, 45° y 30° con la silueta **real** de la malla a esos ángulos (IoU; convención «traslación 0», con el eje de giro por el medio del torso en los dos). El grosor por fila y las secciones salen de la malla, no de una tabla de memoria.
+
+**Controles (los que pueden fallar).** De frente el 3D reproduce la silueta (IoU 0,977–0,981 en los seis cuerpos, razón de áreas 0,977–0,982; sin brazos 0,954–0,960). El **mismo 3D sin grosor** de costado da IoU **0,000** a 90° (inflado) y ≤ 0,003 (con perfil). El 3D a 90° contra el cuerpo real **de frente** (ángulo equivocado) da **0,298–0,327** (inflado) y 0,31–0,35 (con perfil). 14 mutantes del módulo (torso sin centrar, perfil ignorado, «sin brazos» que dibuja los brazos, control plano que no aplana, perfil sin dividir por el ancho o sin el centro adelante/atrás, vista girada al revés, z invertido, cabeza que no se agranda, huella ignorada, línea de base que no pide el perfil inflado…): **13 los matan las 11 pruebas** (`tests/test_verdad_cuerpo.py`, 8 s, también con Python 3.10 + NumPy 1.23); el que sobrevive es **equivalente**: excluir los brazos al medir el perfil no cambia ni un dígito porque en A-pose ningún brazo cae dentro de la huella de frente de una pieza del cuerpo (la exclusión queda por si la pose cambia; no se puede probar con esta malla).
+
+**Lo medido con el 3D actual (`capas.construir` de `a597ab7`, «inflado»).** IoU de costado: **0,683–0,706 a 90°** según el cuerpo; media de los cuatro no vistos: 0,697 a 90°, 0,690 a 60°, 0,716 a 45° y 0,792 a 30°. Grosor de costado, modelo ÷ real, en un cuerpo que el perfil no usó (hombre robusto): **pie 0,29 (0,036 de la estatura contra 0,126 real), cadera 0,66, cabeza 0,72 (0,083 contra 0,117), rodilla 0,74**, pantorrilla 0,99, muslo 0,93, pecho 0,94, cintura 1,04. A ojo (`hoja_inflado_*.png`, verde coincide, azul solo el cuerpo real, rojo solo el 3D): el 3D es una columna fina; le faltan la parte de atrás del cráneo y la cara, el pecho y la panza, la cola, y el largo del pie; los brazos quedan en otro z.
+
+**Secciones medidas en 3D sobre la malla** (profundidad ÷ estatura; hombre 17,3 dm, mujer 15,9 dm; `verdad_de_cuerpo.json`, `secciones`):
+
+| parte | ancho ÷ estatura | profundidad ÷ estatura | prof ÷ ancho |
+|---|---|---|---|
+| cabeza (mandíbula a coronilla) | 0,095–0,102 | **0,113–0,119** | 1,1–1,4 |
+| pecho (altura 0,73–0,76) | 0,197–0,199 | 0,131–0,134 | 0,66–0,68 |
+| cintura (0,61–0,64) | 0,157–0,161 | 0,104–0,112 | 0,65–0,71 |
+| cadera / pelvis (0,53–0,55) | 0,172–0,183 | **0,131–0,139** | 0,76–0,77 |
+| muslo (0,35–0,46) | 0,08–0,11 | 0,08–0,125 | 1,0–1,15 |
+| pantorrilla (0,17–0,25) | 0,064–0,071 | 0,059–0,073 | 0,93–1,05 |
+| pie (largo) | 0,05–0,055 | **0,114–0,148** | 2,4–2,7 |
+| brazo (A-pose, 38–39° de la vertical, largo 0,26–0,27) | 0,03–0,08 | 0,045–0,095 | 1,1–1,6 |
+
+El factor de redondez del torso del hijo (0,72) coincide con lo medido (0,66–0,71 de prof ÷ ancho en pecho y cintura). Su tabla local da a la cabeza 0,139 de la estatura: la malla da 0,113–0,119 (0,1165 a la altura de la cabeza en la silueta del hombre robusto), así que 0,139 es ≈ 1,2 veces lo medido, y el inflado (0,083) 0,72 veces. El pie (0,114–0,148 de largo, centro 0,037–0,040 **adelante** del eje de la pierna) es lo que más falta: el 3D tiene 0,03–0,04.
+
+**Propuesta medida: perfil de grosor** (`perfil_relativo`, `aplicar_perfil`, `con_perfil`). Profundidad ÷ ancho local y centro adelante/atrás ÷ ancho local, por pieza (cabeza, torso, muslo, pantorrilla con pie) y por tramo (24 por pieza), **medidos sobre la huella de cada pieza del propio 3D** (lo que la pieza tiene que cubrir, no una etiqueta de la malla), con hombre y mujer de peso medio, y aplicados a los **cuatro cuerpos que no se usaron** (flaco y robusto de cada uno). Un primer intento por etiquetas de hueso se pasaba (pantorrilla ×1,37 y cadera ×1,22 en el robusto) porque el muslo de `capas` arranca en la cadera y la etiqueta «pierna» de la malla no; por huella quedan las 8 estaciones entre 0,80 y 1,22 en los 4 cuerpos (la variante en fracción de estatura: 0,82–1,20; el inflado: 0,29–1,17). Variante en fracción de estatura (`perfil_absoluto`: dónde está la cara de adelante y la de atrás a cada altura).
+
+| IoU de costado, media de los 4 cuerpos no vistos | 90° | 60° | 45° | 30° |
+|---|---|---|---|---|
+| 3D inflado (el actual) | 0,697 | 0,690 | 0,716 | 0,792 |
+| perfil relativo (**propuesta**) | **0,812** | **0,766** | **0,764** | 0,815 |
+| perfil en fracción de estatura (variante) | 0,833 | 0,769 | 0,768 | 0,817 |
+| *sin brazos*: inflado → relativo → estatura | 0,687 → 0,808 → 0,833 | 0,778 → 0,864 → 0,868 | 0,812 → 0,870 → 0,875 | 0,871 → 0,902 → 0,904 |
+
+Grosor de costado, modelo ÷ real, hombre robusto (no visto): inflado pie 0,29 · pantorrilla 0,99 · rodilla 0,74 · muslo 0,93 · cadera 0,66 · cintura 1,04 · pecho 0,94 · cabeza 0,72; **relativo** 1,04 · 0,94 · 1,10 · 0,94 · 1,09 · 0,97 · 1,07 · 0,97.
+
+**Por qué la propuesta es la relativa y no la de estatura (control con proporciones de dibujo).** Los personajes del usuario tienen la cabeza grande. Con la **misma malla y la cabeza agrandada ×1,8 y ×2,4** (se conoce su costado) el perfil en fracción de estatura deja la cabeza fina (grosor de cabeza ÷ real 0,63 y 0,53; IoU 90° 0,708 y **0,638**: peor que el inflado, 0,704 y 0,702); el relativo la sigue (0,93 y 0,94; IoU **0,818 y 0,794**). Hoja: `hoja_cabeza_grande_90.png`. Con proporciones de persona la de estatura gana por 0,02 de IoU a 90°; con las de un dibujo, el relativo gana por 0,16.
+
+**Lo que esto NO prueba (dicho claro).**
+- Los seis cuerpos salen de **una sola malla de MakeHuman** (el peso solo cambia cintura y cadera): «no visto» quiere decir variante de peso, no otra persona. La independencia es débil y no hay personas medidas (ANSUR II inaccesible). Los números dicen que el costado del 3D se acerca a un cuerpo real *de esta malla*; no que sirva para cualquier dibujo.
+- Los **brazos** son el error grande que queda a 45° y 60° (IoU 0,764 con brazos contra 0,870 sin brazos a 45°): en A-pose salen hacia adelante y de frente no se ve cuánto; el perfil no los toca.
+- A 30° casi no mejora (0,792 → 0,815): ahí el frente domina.
+- El perfil vale para el cuerpo **desnudo**. La ropa se arma sobre el grosor del cuerpo, así que tiene que aplicarse **adentro** de `capas.construir`, antes de las prendas, y hay que repetir la medida de choques ropa-cuerpo. `aplicar_perfil` pegado después de construir un personaje vestido no mueve las prendas.
+- Se midió sobre las piezas de `capas.construir` de hoy: si cambia el reparto de piezas, `perfil_relativo(construir=...)` se vuelve a medir (0,3 s).
+- Quedan a ojo: cara (nariz, mentón), cola, talón y dedos, transiciones cuello–hombro, pantorrilla ×0,85 en el flaco y rodilla ×1,22 en la mujer robusta (`hoja_perfil_relativo_mujer_robusta.png`).
+- IoU alto es **necesario, no suficiente**: no dice nada de textura, ropa ni pose.
+
+**Qué le sirve al hijo.** (1) Un arnés para medir cualquier `construir` con una vista que no usó: `VD.evaluar(lambda s: capas.construir(s, perfil=...), cuerpo="hombre_robusto")`. (2) Las medidas de arriba en lugar de las de memoria: largo de pie 0,11–0,15 de la estatura con centro adelante, cabeza 0,113–0,119 (no 0,139), profundidad de pelvis 0,13–0,14, rodilla, z-centro de cabeza +0,015–0,027 y de pie +0,037. (3) El perfil relativo como candidato (+0,115 de IoU a 90°, +0,076 a 60° y +0,048 a 45° en cuerpos no vistos; las 8 estaciones entre 0,80 y 1,22 contra 0,29–1,17 del inflado). Cabeza y pie con el perfil, hombre robusto: 0,113 contra 0,117 real y 0,132 contra 0,126.
+
 ## 4. Lo que NO está bien (se dice, no se esconde)
 
 - **Solo anda con el soldado.** Los hitos salen de las etiquetas de parte de `seer`. En la **vaquera** (brazo levantado hasta el sombrero, «cabeza» de 60 filas) el mentón cae en la fila 79, el resultado queda mal a ojo y las compuertas lo marcan (hombros: 7 celdas de diferencia; 56 celdas con otra parte): lo fija `test_limite_medido_la_vaquera_no_pasa_y_las_compuertas_lo_dicen`. Para la vaquera sigue valiendo el Resultado 2 del chat «Réplica». Mejora pendiente: hitos que no dependan de las etiquetas (silueta + color) y una cobertura de cabeza sin ala.
@@ -192,6 +244,7 @@ Con su proyecto, su GLB (`solido_pbr.glb`) y su script, copiados al scratchpad (
 - A ojo (×8): se lee como un explorador y no como el soldado, pero la falda del abrigo tiene manchas claras grandes (textura), las botas son chicas, la funda de la mano de atrás casi no se distingue y el pelo de atrás es una mancha. El borde de la imagen limita la mochila (50 columnas de grilla).
 - La silueta es la de A **más** accesorios: con las proporciones idénticas el IoU no puede bajar mucho más sin cambiar el volumen del cuerpo (capa, poncho, hombreras grandes); no se probó.
 - **R2 de la realista (§3.e):** el primer intento (solo ropa) NO cumplió la guarda de silueta (IoU 0,87); la cumple el segundo, que agrega bolso y bandolera (equipo). La calibración del grano usa la misma medida que la puerta (por eso los controles), la cara y el pelo son los mismos, el volumen de la tela es una cúpula inflada y no un cuerpo 3D, y el cuerpo del resultado final por pinceladas no es píxel a píxel el de R1 (ΔE 0,5).
+- **Verdad de cuerpo (§3.g):** los seis cuerpos salen de UNA malla de MakeHuman (el peso solo cambia cintura y cadera), no hay personas medidas (ANSUR II inaccesible: HTTP 403); los brazos (A-pose) quedan como el error grande a 45°/60° (IoU 0,76 con brazos contra 0,87 sin ellos); el perfil vale para el cuerpo desnudo y hay que aplicarlo dentro de `construir`, antes de la ropa; a 30° casi no mejora; un mutante es equivalente. Es una medida necesaria, no suficiente.
 
 ## 5. Cómo se usa
 
@@ -213,6 +266,15 @@ from kernel_ai.style import ropa_pintada as RP
 r = RP.disenar(A, mk, grano=0.3, relieve=0.9, luz_k=0.6, forma=0.8)    # A: la réplica repintada; mk: RP.rasterizar(modelo)[0]; equipo_nuevo=False = el intento 1
 med = RP.medir(A, r["img"], r["capas"], mk)                             # cuerpo, silueta (con y sin el equipo), paleta, estructura, retenidos, piezas, flotantes
 ```
+```
+python -m kernel_ai.character.solid.verdad ../demo/replica/solido/verdad_de_cuerpo     # cifras (JSON) + hojas de superposición, ≈ 1 min
+```
+```python
+from kernel_ai.character.solid import verdad as VD, capas
+r = VD.evaluar(cuerpo="hombre_robusto", yaws=(90, 60))                       # el 3D actual contra la silueta real a otros ángulos, con controles y grosor por estación
+p = VD.perfil_relativo(); r2 = VD.evaluar(VD.con_perfil(p), cuerpo="mujer_robusta")   # el perfil medido (cuerpos que no usó)
+r3 = VD.evaluar(lambda s: capas.construir(s, perfil=...), cuerpo="hombre")  # cualquier otra variante de `construir`
+```
 
 ## 6. Cambios fuera de los módulos nuevos
 
@@ -224,4 +286,4 @@ med = RP.medir(A, r["img"], r["capas"], mk)                             # cuerpo
 
 ## 7. Qué sigue (paquetes del padre)
 
-~~C~~ hecho en esta ronda (§3.c, con lo que falta: ropa de la vaquera en poses, más personajes anotados, telas oscuras). D (GLB con PBR + capturas de Godot) lo tomó el chat «Réplica»; el 3D de la realista quedó hecho en §3.d (con sus límites: poses malas, espalda derivada, fragmentos sueltos). E: auditar cada empuje, reescribir el cuerpo del PR #5 con todas las métricas malas, higiene final y entrega. Ronda 4 (candidatos, medidos antes de prometer): otro peinado o color de pelo (hoy la cara y el pelo son los mismos), forma de codo en la manga que baja, y el cuerpo con profundidad en el 3D.
+~~C~~ hecho en esta ronda (§3.c, con lo que falta: ropa de la vaquera en poses, más personajes anotados, telas oscuras). D (GLB con PBR + capturas de Godot) lo tomó el chat «Réplica»; el 3D de la realista quedó hecho en §3.d (con sus límites: poses malas, espalda derivada, fragmentos sueltos). E: auditar cada empuje, reescribir el cuerpo del PR #5 con todas las métricas malas, higiene final y entrega. Ronda 4 (candidatos, medidos antes de prometer): otro peinado o color de pelo (hoy la cara y el pelo son los mismos), forma de codo en la manga que baja, y el cuerpo con profundidad en el 3D. Verdad de cuerpo (§3.g): ver con el hijo si adopta el perfil medido dentro de `construir` (antes de la ropa) y repetir la medida con su variante.

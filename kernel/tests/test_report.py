@@ -128,6 +128,17 @@ def test_solo_las_ultimas_corridas_viajan(datos, tmp_path):
     assert len(corridas) == report.MAX_RUNS, corridas
 
 
+def test_una_corrida_nueva_reintenta_si_el_id_choca(datos, monkeypatch):
+    """El id lleva 16 bits al azar: dos corridas en el mismo segundo chocan 1 de cada 65 536 veces (ya rompió `test_solo_las_ultimas_corridas_viajan` en una corrida limpia). La segunda tiene que pedir otro."""
+    lib = Library()
+    sufijos = iter(["abcd", "abcd", "abcd", "ef01"])
+    monkeypatch.setattr("kernel_ai.character.library.time.strftime", lambda f, *a: "20260101_000000")
+    monkeypatch.setattr("kernel_ai.character.library.secrets.token_hex", lambda n: next(sufijos))
+    r1, f1 = lib.new_run(datos["cid"])
+    r2, f2 = lib.new_run(datos["cid"])
+    assert (r1, r2) == ("r_20260101_000000_abcd", "r_20260101_000000_ef01") and f1 != f2 and f1.is_dir() and f2.is_dir()
+
+
 def test_el_puente_de_android_arma_el_zip_o_devuelve_el_motivo(datos, tmp_path):
     destino = tmp_path / "cache" / "informe.zip"
     assert android.report_zip(str(destino), "Redmi · Android 14") == ""
