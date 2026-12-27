@@ -16,7 +16,19 @@ def cargar(ruta=None) -> dict:
         a = {k: z[k] for k in z.files}
     a["bones"] = [str(b) for b in a["bones"]]
     a["index"] = {b: i for i, b in enumerate(a["bones"])}
+    _escala_de_cabeza(a)
     return a
+
+
+def _escala_de_cabeza(a: dict) -> None:
+    """Rasgo «cabeza_escala»: agranda o achica la cabeza ENTERA (sin deformarla) alrededor de su articulación; en el cuello se desvanece. 1,0 = 30 %."""
+    cab = np.array([not b.startswith(("root", "spine", "neck", "clavicle", "shoulder", "upperarm", "lowerarm", "wrist", "finger", "metacarpal", "breast",
+                                       "pelvis", "upperleg", "lowerleg", "foot", "toe")) for b in a["bones"]])
+    peso = (a["bw"] * cab[a["bi"]]).sum(1)
+    ids = np.nonzero(peso > 1e-3)[0]
+    d = 0.3 * (a["V"][ids] - a["head"][a["index"]["head"]]) * peso[ids, None]
+    for signo, s in (("mas", 1.0), ("menos", -1.0)):
+        a[f"morph_cabeza_escala_{signo}_i"], a[f"morph_cabeza_escala_{signo}_d"] = ids.astype(np.int32), (s * d).astype(np.float32)
 
 
 def morfar(a: dict, pesos: dict) -> dict:
@@ -169,3 +181,141 @@ def ajustar(a: dict, puntos: dict, cam: dict, *, yaw0: float, inicial: dict | No
     err = {n: round(float(np.linalg.norm(proj[i] - obs[i])), 2) for i, n in enumerate(names)}
     return {"pose": {b: [float(v) for v in pose[b]] for b in bones}, "root": [float(v) for v in root], "root_t": [float(v) for v in rt],
             "error_px": err, "rms_px": round(float(np.sqrt(np.mean([e * e for e in err.values()]))), 3)}
+
+
+# ---- cara: puntos observados -> rasgos, gesto y giro de cabeza
+def puntos_de_la_cara(a: dict) -> dict:
+    """{nombre: índice de vértice}: comisuras, labios, nariz, mentón, ojos, cejas y orejas, elegidos en la anatomía en reposo. «_L»/«_R» son del PERSONAJE (+x es su izquierda)."""
+    body = np.unique(a["f_body"])
+    V = a["V"].astype(float)
+    ojo = {s: a["head"][a["index"]["eye." + s]].astype(float) for s in ("L", "R")}
+    ey = (ojo["L"][1] + ojo["R"][1]) / 2
+    nariz = puntos_de_referencia(a)["nariz"][1]
+    menton = puntos_de_referencia(a)["menton"][1]
+
+    def cerca(objetivo, peso=(1.0, 1.0, 1.0)):
+        d = (((V[body] - objetivo) * peso) ** 2).sum(1)
+        return int(body[np.argmin(d)])
+
+    def adelante(x, y, r=0.05):
+        sub = body[(np.abs(V[body, 0] - x) < r) & (np.abs(V[body, 1] - y) < r)]
+        return int(sub[np.argmax(V[sub, 2])])
+
+    zf = V[nariz, 2]
+    boca_y = (V[nariz, 1] + V[menton, 1]) / 2 + 0.02
+    punta_menton = body[(np.abs(V[body, 0]) < 0.05) & (V[body, 1] > V[menton, 1] - 0.45) & (V[body, 1] < V[menton, 1] + 0.1) & (V[body, 2] > V[menton, 2] - 0.3)]
+    out = {"nariz": nariz, "menton": int(punta_menton[np.argmax(V[punta_menton, 2] - 2.0 * V[punta_menton, 1])])}
+    for s, sg in (("L", 1.0), ("R", -1.0)):
+        o = ojo[s]
+        parpado = body[(np.hypot(V[body, 0] - o[0], V[body, 1] - o[1]) < 0.2) & (V[body, 2] > o[2] + 0.1) & (np.abs(V[body, 1] - o[1]) < 0.035)]
+        out["ojo_int_" + s] = int(parpado[np.argmin(sg * V[parpado, 0])])
+        out["ojo_ext_" + s] = int(parpado[np.argmax(sg * V[parpado, 0])])
+        mueve = np.zeros(len(V))                                                    # el borde del párpado es lo que más se mueve al abrir el ojo
+        mueve[a["morph_ojo_abierto_mas_i"]] = np.linalg.norm(a["morph_ojo_abierto_mas_d"], axis=1)
+        for nombre, sg_y in (("parpado_sup_", 1.0), ("parpado_inf_", -1.0)):
+            q = body[(np.abs(V[body, 0] - o[0]) < 0.05) & (sg_y * (V[body, 1] - o[1]) > 0.0) & (np.abs(V[body, 1] - o[1]) < 0.22) & (V[body, 2] > o[2] + 0.08)]
+            out[nombre + s] = int(q[np.argmax(mueve[q] + 0.02 * V[q, 2])])
+        out["ceja_" + s] = adelante(o[0], o[1] + 0.22)
+        out["aleta_" + s] = adelante(sg * 0.13, V[nariz, 1] - 0.05, 0.04)
+        out["comisura_" + s] = cerca(np.array([sg * 0.23, boca_y, zf - 0.33]), (1.0, 2.0, 0.5))
+        lado = body[(sg * V[body, 0] > 0.55) & (np.abs(V[body, 1] - (ey - 0.25)) < 0.06) & (V[body, 2] < o[2] - 0.6) & (V[body, 2] > o[2] - 1.5)]
+        out["oreja_" + s] = int(lado[np.argmax(sg * V[lado, 0])])
+    out["labio_sup"] = adelante(0.0, boca_y + 0.09, 0.035)
+    out["labio_inf"] = adelante(0.0, boca_y - 0.11, 0.035)
+    return out
+
+
+# cuánto se puede mover cada cosa del gesto y la cabeza (rad)
+GESTO = {"jaw": (0, 0.05, 0.3), "orbicularis03.L": (0, -0.15, -0.08), "orbicularis03.R": (0, -0.15, -0.08)}       # los ojos se ven bien abiertos
+# la forma global de la cabeza NO se ajusta con puntos de una sola vista (se confunde con la distancia y el giro: deforma cráneo, párpados y pelo)
+FUERA_DEL_AJUSTE = ("cabeza_ancha", "cabeza_alta", "cara_redonda", "cara_ovalada", "cara_triangulo", "cara_llena")
+TOPE = 0.45                                             # más que esto ya no es un rasgo: es una deformación
+
+
+def ajustar_cara(a: dict, puntos: dict, cam: dict, pose: dict, root, root_t, *, sigma_px: float = 1.5, previo: float = 0.25, base_rasgos: dict | None = None) -> dict:
+    """-> {rasgos, expresion (incluye el giro extra de cuello y cabeza), error_px, rms_px, rms_inicial_px}."""
+    refs = puntos_de_la_cara(a)
+    base_rasgos = base_rasgos if base_rasgos is not None else {"cara_joven": 0.4, "cara_redonda": 0.3}     # niña/joven de cara redonda: lo que se ve
+    a = morfar(a, base_rasgos)
+    names = [n for n in puntos if n in refs]
+    ids = np.array([refs[n] for n in names])
+    obs = np.array([puntos[n][:2] for n in names], float)
+    w = np.array([puntos[n][2] for n in names], float)[:, None]
+    rasgos = sorted({k[6:].rsplit("_", 2)[0] for k in a if k.startswith("morph_") and k.endswith("_i")} - set(FUERA_DEL_AJUSTE) - set(base_rasgos))
+    pos = {int(v): i for i, v in enumerate(ids)}
+    base = a["V"][ids].astype(float)
+    deltas = np.zeros((len(rasgos), 2, len(ids), 3))
+    hay_menos = np.zeros(len(rasgos), bool)
+    for r, nombre in enumerate(rasgos):
+        for s, signo in enumerate(("mas", "menos")):
+            clave = f"morph_{nombre}_{signo}"
+            if clave + "_i" not in a:
+                continue
+            hay_menos[r] |= signo == "menos"
+            for i, d in zip(a[clave + "_i"], a[clave + "_d"]):
+                if int(i) in pos:
+                    deltas[r, s, pos[int(i)]] = d
+    nr = len(rasgos)
+    gestos = list(GESTO)
+    giros = ("neck01", "neck03", "head")
+    chico = dict(a, V=base, bi=a["bi"][ids], bw=a["bw"][ids])
+
+    def unpack(x):
+        m, g, h = x[:nr], x[nr:nr + len(gestos)], x[nr + len(gestos):].reshape(len(giros), 3)
+        return m, g, h
+
+    def puntos_px(x):
+        m, g, h = unpack(x)
+        V = base + (np.clip(m, 0, None)[:, None, None] * deltas[:, 0]).sum(0) + (np.clip(-m, 0, None)[:, None, None] * deltas[:, 1]).sum(0)
+        p = {k: list(v) for k, v in pose.items()}
+        for i, b in enumerate(giros):
+            p[b] = (np.asarray(p.get(b, (0, 0, 0)), float) + h[i]).tolist()
+        for i, b in enumerate(gestos):
+            eje = np.zeros(3)
+            eje[GESTO[b][0]] = g[i]
+            p[b] = eje
+        M = matrices(a, p, root, root_t)
+        return proyectar(deformar(dict(chico, V=V), M), cam)
+
+    lo = np.concatenate([np.where(hay_menos, -TOPE, 0.0), [GESTO[b][1] for b in gestos], [-0.35] * 9])
+    hi = np.concatenate([np.full(nr, TOPE), [GESTO[b][2] for b in gestos], [0.35] * 9])
+    sd = np.concatenate([np.full(nr, previo), np.full(len(gestos), 0.25), np.full(9, 0.18)])
+
+    def res(x):
+        return np.concatenate([((puntos_px(x) - obs) * w / sigma_px).ravel(), x / sd])
+
+    x0 = np.clip(np.zeros(len(lo)), lo, hi)
+    sol = least_squares(res, x0, bounds=(lo, hi), method="trf", loss="soft_l1", max_nfev=150)
+    m, g, h = unpack(sol.x)
+    err = np.linalg.norm(puntos_px(sol.x) - obs, axis=1)
+    expresion = {b: [float(v) for v in h[i]] for i, b in enumerate(giros)}
+    for i, b in enumerate(gestos):
+        e = [0.0, 0.0, 0.0]
+        e[GESTO[b][0]] = float(g[i])
+        expresion[b] = e
+    return {"rasgos": {**{n: round(float(v), 4) for n, v in zip(rasgos, m) if abs(v) > 0.01}, **base_rasgos}, "expresion": expresion,
+            "error_px": {n: round(float(e), 2) for n, e in zip(names, err)}, "rms_px": round(float(np.sqrt((err ** 2).mean())), 3),
+            "rms_inicial_px": round(float(np.sqrt((np.linalg.norm(puntos_px(x0) - obs, axis=1) ** 2).mean())), 3)}
+
+
+def bordes_de_parpado(a: dict, tramos: int = 7) -> dict:
+    """{'sup_L': [índices], 'inf_L': …}: el borde de cada párpado, de adentro hacia afuera (los vértices que más se mueven al abrir el ojo)."""
+    body = np.unique(a["f_body"])
+    V = a["V"].astype(float)
+    mueve = np.zeros(len(V))
+    mueve[a["morph_ojo_abierto_mas_i"]] = np.linalg.norm(a["morph_ojo_abierto_mas_d"], axis=1)
+    refs = puntos_de_la_cara(a)
+    out = {}
+    for s, sg in (("L", 1.0), ("R", -1.0)):
+        oy, oz = a["head"][a["index"]["eye." + s]][1:]
+        x0, x1 = sg * V[refs["ojo_int_" + s], 0], sg * V[refs["ojo_ext_" + s], 0]
+        cortes = np.linspace(x0, x1, tramos + 1)
+        for nombre, lado in (("sup_", 1.0), ("inf_", -1.0)):
+            ids = [refs["ojo_int_" + s]]
+            for lo, hi in zip(cortes[:-1], cortes[1:]):
+                q = body[(sg * V[body, 0] >= lo) & (sg * V[body, 0] < hi) & (lado * (V[body, 1] - oy) > -0.01) & (np.abs(V[body, 1] - oy) < 0.2) & (V[body, 2] > oz + 0.08)]
+                if len(q):
+                    ids.append(int(q[np.argmax(mueve[q] + 0.02 * V[q, 2])]))
+            ids.append(refs["ojo_ext_" + s])
+            out[nombre + s] = ids
+    return out

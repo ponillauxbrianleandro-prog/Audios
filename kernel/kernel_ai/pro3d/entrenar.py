@@ -15,6 +15,7 @@ LUCES = {"principal": (500, 0, 8000), "contra": (350, 0, 6000), "relleno": (150,
 
 
 MARGEN = 28
+POSICIONES = {"principal_pos": (-13.0, 4.0, 9.0), "contra_pos": (10.0, 1.0, -3.5), "relleno_pos": (2.0, -3.0, 16.0)}
 
 
 def perillas(escena: dict) -> list:
@@ -24,7 +25,9 @@ def perillas(escena: dict) -> list:
         for c in range(3):
             v = int(base[1 + 2 * c:3 + 2 * c], 16)
             out.append(D.Perilla(f"material.{k}#{c}", p * 0.6, max(0, v - MARGEN), min(255, v + MARGEN)))
-    out += [D.Perilla(f"luz.{k}#{c}", 18, 0, 255) for k in ("principal_color", "relleno_color", "fondo_color", "haz_color") for c in range(3)]
+    # las luces son de tonos creíbles (ningún canal casi apagado) y el entrenamiento también las MUEVE
+    out += [D.Perilla(f"luz.{k}#{c}", 16, 110, 255) for k in ("principal_color", "relleno_color", "contra_color", "fondo_color", "haz_color") for c in range(3)]
+    out += [D.Perilla(f"luz.{k}.{i}", 3.0, -22.0, 22.0, v) for k, pos in POSICIONES.items() for i, v in enumerate(pos)]
     for k in ("desde", "hasta"):
         out += [D.Perilla(f"luz.haz.{k}.{i}", 18, -200, 700) for i in (0, 1)]
     out += [D.Perilla("luz.haz.ancho", 0.35, 0.2, 5), D.Perilla("luz.haz.alto", 1.0, 0.5, 14), D.Perilla("luz.haz.giro", 9, -90, 180),

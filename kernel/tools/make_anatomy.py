@@ -18,6 +18,9 @@ MORPHS = {"ojo_grande": ("eyes/{s}-eye-scale-incr", "eyes/{s}-eye-scale-decr"), 
           "menton_salido": ("chin/chin-prominent-incr", "chin/chin-prominent-decr"),
           "nariz_punta": ("nose/nose-base-up", "nose/nose-base-down"), "nariz_curva": ("nose/nose-curve-concave", "nose/nose-curve-convex"),
           "boca_ancha": ("mouth/mouth-scale-horiz-incr", "mouth/mouth-scale-horiz-decr"), "labio_sup": ("mouth/mouth-upperlip-volume-incr", "mouth/mouth-upperlip-volume-decr"),
+          "ojo_separado": ("eyes/{s}-eye-trans-out", "eyes/{s}-eye-trans-in"), "ojo_alto": ("eyes/{s}-eye-trans-up", "eyes/{s}-eye-trans-down"),
+          "nariz_larga": ("nose/nose-scale-vert-incr", "nose/nose-scale-vert-decr"), "nariz_ancha": ("nose/nose-scale-horiz-incr", "nose/nose-scale-horiz-decr"),
+          "cabeza_ancha": ("head/head-scale-horiz-incr", "head/head-scale-horiz-decr"), "cabeza_alta": ("head/head-scale-vert-incr", "head/head-scale-vert-decr"),
           "labio_inf": ("mouth/mouth-lowerlip-volume-incr", "mouth/mouth-lowerlip-volume-decr"), "boca_alta": ("mouth/mouth-trans-up", "mouth/mouth-trans-down")}
 TARGETS = (("macrodetails/caucasian-female-young.target", 1.0), ("macrodetails/universal-female-young-averagemuscle-minweight.target", 0.45))
 

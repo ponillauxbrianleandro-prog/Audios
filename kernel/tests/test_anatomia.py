@@ -65,3 +65,30 @@ def test_el_render_3d_sale_sin_la_imagen(tmp_path):
     out = realista.renderizar(datos, s, tmp_path / "r.png")
     im = np.asarray(Image.open(out).convert("RGB"), float)
     assert im.shape[:2] == (204, 367) and im.std() > 20
+
+
+def test_la_cara_se_ajusta_a_puntos_observados_y_un_control_cruzado_no():
+    """Puntos generados con rasgos conocidos: el ajuste los recupera. Control negativo: con los puntos permutados el error queda mucho más alto."""
+    import json
+    from pathlib import Path
+
+    import numpy as np
+
+    from kernel_ai.pro3d import anatomia as A
+    from kernel_ai.pro3d import realista as R
+
+    escena = json.loads((Path(R.__file__).parent / "escenas" / "bano_realista.json").read_text(encoding="utf-8"))
+    a = A.cargar()
+    cam = R.camara(a, escena)
+    aj = A.ajustar(a, escena["puntos"], cam, yaw0=escena["giro_inicial_rad"], inicial=escena["pose_inicial"], manos_juntas=True)
+    b = A.morfar(a, {"cara_joven": 0.4, "cara_redonda": 0.3, "boca_ancha": 0.3, "nariz_larga": -0.3})
+    refs = A.puntos_de_la_cara(a)
+    P = A.proyectar(A.deformar(b, A.matrices(b, aj["pose"], aj["root"], aj["root_t"])), cam)
+    puntos = {n: [float(P[i][0]), float(P[i][1]), 1.0] for n, i in refs.items()}
+    r = A.ajustar_cara(a, puntos, cam, aj["pose"], aj["root"], aj["root_t"])
+    assert r["rms_px"] < 1.0 and r["rms_px"] < r["rms_inicial_px"]
+    nombres = list(puntos)
+    permutados = dict(zip(nombres, [puntos[n] for n in np.random.default_rng(1).permutation(nombres)]))
+    mal = A.ajustar_cara(a, permutados, cam, aj["pose"], aj["root"], aj["root_t"])
+    assert mal["rms_px"] > 4 * r["rms_px"]
+    assert len(A.bordes_de_parpado(a)["sup_L"]) >= 4

@@ -77,6 +77,7 @@ def preparar(escena: dict, *, ajuste: dict | None = None, pose_extra: dict | Non
     cam = camara(a, escena)
     if ajuste is None:
         ajuste = A.ajustar(a, escena["puntos"], cam, yaw0=escena["giro_inicial_rad"], inicial=escena["pose_inicial"], manos_juntas=bool(escena.get("manos_juntas")))
+    parpados = A.bordes_de_parpado(a)                        # se eligen en la anatomía sin graduar: los índices no cambian
     a = A.morfar(a, escena.get("rasgos"))
     pose = cerrar_manos(a, ajuste["pose"])
     for k, v in {**(escena.get("expresion") or {}), **(pose_extra or {})}.items():
@@ -103,6 +104,8 @@ def preparar(escena: dict, *, ajuste: dict | None = None, pose_extra: dict | Non
              "pecho_z": np.float64(p("spine01")[2]), "mano_z": np.float64((p("finger3-1.L")[2] + p("finger3-1.R")[2]) / 2)}
     for lado, l in (("L", "l"), ("R", "r")):
         datos[f"muneca_{l}"], datos[f"codo_{l}"] = p(f"wrist.{lado}"), p(f"lowerarm01.{lado}")
+    for k, ids in parpados.items():
+        datos["parpado_" + k] = V[ids]
     datos["cuello_y"] = np.float64(a["head"][a["index"]["neck01"]][1])
     for k in ("body", "eye_l", "eye_r", "lash_l", "lash_r", "teeth_up", "teeth_lo"):
         datos["f_" + k] = a["f_" + k]

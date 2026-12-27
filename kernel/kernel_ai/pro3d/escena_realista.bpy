@@ -171,7 +171,7 @@ colors = np.concatenate([col, np.ones((len(col), 1))], 1)
 parte = D["parte"]                        # 0 torso/piernas · 1 brazos · 2 manos · 3 cabeza y cuello
 ver = body[(parte[body] >= 2).sum(1) >= 2]
 v, f, ids = compactar(V, ver)
-objeto("piel", v, f, material("piel", MAT["piel"], rough=0.47, sss=0.55, bump=0.035, bump_scale=55.0, vcol=True, spec=0.4), colors=colors[ids], subsurf=2)
+objeto("piel", v, f, material("piel", MAT["piel"], rough=0.58, sss=0.55, bump=0.035, bump_scale=55.0, vcol=True, spec=0.28), colors=colors[ids], subsurf=2)
 
 # ------------------------------------------------------------------------------------------------- ojos, pestañas, dientes
 blanco = material("esclera", MAT["esclera"], rough=0.25, spec=0.5)
@@ -183,7 +183,7 @@ brillo.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_va
 mira = Vector(S["mirada"]) if "mirada" in S else (B((CAM["x"], CAM["y"], CAM["dist"])) - B(D["eye_l_pos"])).normalized()
 for lado in ("l", "r"):
     c, radio = B(D[f"eye_{lado}_pos"]), float(D["eye_radio"])
-    for nombre, mat, ang, r in (("bola", blanco, math.pi, radio), ("iris", iris, 0.50, radio * 1.012), ("pup", pupila, 0.21, radio * 1.022)):
+    for nombre, mat, ang, r in (("bola", blanco, math.pi, radio), ("iris", iris, 0.54, radio * 1.012), ("pup", pupila, 0.22, radio * 1.022)):
         bm = bmesh.new()
         bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=32, radius=r)
         if ang < math.pi:
@@ -209,17 +209,18 @@ for lado in ("l", "r"):
     ob.data.materials.append(brillo)
     ob.location = c + mira * radio * 1.04 + Vector((-0.028, 0, 0.032))
 pest = material("pestanas", MAT["pestana"], rough=0.6)
-for lado in ("l", "r"):
-    c, radio = np.array(D[f"eye_{lado}_pos"], float), float(D["eye_radio"])
-    ids = np.unique(D["f_lash_" + lado])
-    pts = V[ids]
-    xs = pts[:, 0]
-    for k_, (sel, grosor) in enumerate(((pts[:, 1] >= np.median(pts[:, 1]), 0.014), (pts[:, 1] < np.median(pts[:, 1]), 0.006))):
-        q = pts[sel]
-        orden = np.argsort(q[:, 0])
-        bins = np.array_split(orden, 8)
-        linea_ = [q[b][np.argmin(np.linalg.norm(q[b] - c, axis=1))] for b in bins if len(b)]        # el borde pegado al globo
-        curva("pest", linea_, grosor, pest)
+for lado in ("L", "R"):                                     # línea de pestañas sobre el borde de cada párpado: arriba gruesa, abajo fina
+    for nombre, grosor in (("sup_", 0.010), ("inf_", 0.0022)):
+        pts = D["parpado_" + nombre + lado]
+        ojo_c = D["eye_l_pos" if lado == "L" else "eye_r_pos"]
+        e0, e1 = pts[0], pts[-1]                             # arco suave: esquina, centro del párpado (el punto medio del borde) y esquina
+        eje_ = e1 - e0
+        t_ = np.clip((pts - e0) @ eje_ / (eje_ @ eje_), 0, 1)
+        medio = pts[np.argmin(np.abs(t_ - 0.5))]
+        control = 2 * medio - (e0 + e1) / 2
+        arco = [(1 - t) ** 2 * e0 + 2 * (1 - t) * t * control + t * t * e1 for t in np.linspace(0, 1, 18)]
+        fuera_ = [p + (p - ojo_c) / np.linalg.norm(p - ojo_c) * 0.02 for p in arco]
+        curva("pest", fuera_, grosor, pest)
 dient = material("dientes", "#b7a894", rough=0.3)
 for k in ("teeth_up", "teeth_lo"):
     v, f, _ = compactar(V, D["f_" + k])
@@ -268,6 +269,12 @@ casco = [fc for fc in body if all(parte[i] == 3 and es_pelo(R[i]) and R[i][1] > 
 casco = np.array(casco)
 v, f, ids = compactar(V, casco)
 pelo = material("pelo", MAT["pelo"], rough=0.38, mottle=0.3, mottle_scale=9.0, bump=0.3, bump_scale=14.0, spec=0.5)
+OBS = S.get("pelo_obs")                                    # pelo OBSERVADO: grupos de líneas de peinado [[x, y], …] en píxeles; la primera es el contorno
+if OBS:                                                    # el casquete queda solo para lo que la cámara no ve: lo visible sale de lo observado
+    cara_c = V[casco].mean(1)
+    n_c = N[casco].mean(1)
+    mira = np.array([CAM["x"], CAM["y"], CAM["dist"]]) - cara_c
+    f = f[(n_c * mira).sum(1) / np.linalg.norm(mira, axis=1) / np.linalg.norm(n_c, axis=1) < -0.4]
 objeto("casquete", v + N[ids] * 0.085, f, pelo, subsurf=2)
 tonos = [material(f"mecha{i}", c, rough=0.34, spec=0.55) for i, c in enumerate((MAT["pelo"], MAT["pelo_luz"], MAT["pelo_sombra"]))]
 rodete = np.array([0.0, ojo[1] + 0.48, ojo[2] - 1.72])
@@ -278,7 +285,7 @@ vol = float(S.get("volumen_pelo", 0.10))
 corto = S.get("peinado") == "corto"
 densidad = float(S.get("densidad_pelo", 1.0))              # menos mechones y más gruesos: perfil liviano
 grueso = 1.0 / math.sqrt(max(0.05, densidad))
-for n_m, i in enumerate((raices * 9)[:int(len(raices) * 9 * densidad)]):
+for n_m, i in enumerate((raices * 9)[:0 if OBS else int(len(raices) * 9 * densidad)]):
     p0 = R[i] + np.array([random.uniform(-0.07, 0.07) for _ in range(3)])
     lado = -1.0 if p0[0] < raya else 1.0
     arriba = max(0.0, min(1.0, (p0[1] - ojo[1] - 0.3) / 0.8))
@@ -296,20 +303,80 @@ for k in range(0 if corto else 150):
     eje = Matrix.Rotation(random.uniform(-0.7, 0.7), 3, "X") @ Matrix.Rotation(random.uniform(-0.7, 0.7), 3, "Z")
     pts = [H(rodete + np.array(eje @ Vector((ph * math.cos(fase + a), 0.55 * ph * math.sin(a * 0.5), ph * math.sin(fase + a))))) for a in np.linspace(0, 4.2, 12)]
     curva("r", pts, 0.011, tonos[k % 3])
-for k in range(260):                                          # flequillo: del remolino (arriba, a un lado) cruza la frente y baja por el otro costado
+for k in range(0 if OBS else 260):                            # flequillo: del remolino (arriba, a un lado) cruza la frente y baja por el otro costado
     s = random.random()
     a0 = np.array([0.24 + random.uniform(-0.12, 0.12), ojo[1] + 1.08 + random.uniform(-0.05, 0.05), ojo[2] - 0.08])
     a1 = np.array([-0.34 - 0.34 * s, ojo[1] + 0.95 - 0.34 * s, ojo[2] + 0.44 - 0.14 * s])
     a2 = np.array([-0.80 - 0.05 * s, ojo[1] + 0.16 - 0.55 * s, ojo[2] - 0.38 - 0.3 * s])
     pts = [H(fuera((1 - t) ** 2 * a0 + 2 * (1 - t) * t * a1 + t * t * a2, 0.09 + 0.07 * s)) for t in np.linspace(0, 1, 14)]
     curva("fl", pts, random.uniform(0.008, 0.015), tonos[k % 3], taper=True)
-for k in range(0 if corto else 110):                          # el otro lado: desde la raya hacia atrás de la oreja
+for k in range(0 if corto or OBS else 110):                          # el otro lado: desde la raya hacia atrás de la oreja
     s = random.random()
     a0 = np.array([0.30 + random.uniform(-0.06, 0.1), ojo[1] + 1.05, ojo[2] - 0.12])
     a1 = np.array([0.80 + 0.1 * s, ojo[1] + 0.72 - 0.3 * s, ojo[2] + 0.02 - 0.3 * s])
     a2 = np.array([0.80, ojo[1] + 0.18 - 0.3 * s, ojo[2] - 1.0 - 0.3 * s])
     pts = [H(fuera((1 - t) ** 2 * a0 + 2 * (1 - t) * t * a1 + t * t * a2, 0.09 + 0.06 * s)) for t in np.linspace(0, 1, 14)]
     curva("fl2", pts, random.uniform(0.008, 0.015), tonos[k % 3], taper=True)
+
+if OBS:
+    from mathutils.bvhtree import BVHTree
+
+    _cara = body[(parte[body] == 3).all(1)]
+    _piel = BVHTree.FromPolygons([Vector(p) for p in V], [list(map(int, fc)) for fc in _cara])
+    _centro = Vector(H(centro_c))
+    _ojo_cam = Vector((CAM["x"], CAM["y"], CAM["dist"]))
+    _radio = float(np.percentile(_rad, 90))
+
+    def sobre_cabeza(px, py, sep):
+        """El punto 3D que la cámara ve en (px, py), apoyado sobre la cabeza: la silueta en pantalla queda la observada."""
+        d = (Vector(atras(px, py, 0.0)) - _ojo_cam).normalized()
+        tc = (_centro - _ojo_cam).dot(d)
+        b2 = (_ojo_cam + d * tc - _centro).length_squared
+        t = tc - math.sqrt(max((_radio + sep) ** 2 - b2, 0.0))
+        golpe = _piel.ray_cast(_ojo_cam, d)
+        if golpe[0] is not None:
+            t = min(t, golpe[3] - sep)
+        return _ojo_cam + d * t
+
+    def remuestrear(linea_, n):
+        p = np.asarray(linea_, float)
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+        fino = np.linspace(0, s[-1], 200)
+        q = np.stack([np.interp(fino, s, p[:, 0]), np.interp(fino, s, p[:, 1])], 1)
+        for _ in range(60):                                   # redondea los quiebres sin mover las puntas
+            q[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4
+        return q[np.linspace(0, 199, n).round().astype(int)]
+
+    for g_i, grupo in enumerate(OBS["grupos"]):
+        guias = [remuestrear(g, 26) for g in grupo]
+        verts, caras_ = [], []
+        for a_, b_ in zip(guias[:-1], guias[1:]):
+            base_i = len(verts)
+            for j in range(9):                                # la masa del pelo: superficie continua entre dos guías
+                fr = j / 8
+                q = a_ * (1 - fr) + b_ * fr
+                verts += [tuple(sobre_cabeza(x, y, 0.085 + 0.03 * math.sin(math.pi * fr))) for x, y in q]
+            for j in range(8):
+                for k in range(25):
+                    i0 = base_i + j * 26 + k
+                    caras_.append([i0, i0 + 1, i0 + 27, i0 + 26])
+            for n_m in range(int(95 * densidad)):             # mechones finos que siguen las líneas observadas
+                fr = random.random()
+                q = a_ * (1 - fr) + b_ * fr + np.array([random.gauss(0, 0.35), random.gauss(0, 0.35)])
+                sep = 0.11 + random.random() * 0.03 + 0.03 * math.sin(math.pi * fr)
+                ini, fin = random.randint(0, 3), random.randint(20, 25)
+                pts = [np.array(sobre_cabeza(x, y, sep)) for x, y in q[ini:fin + 1]]
+                curva("po", pts, random.uniform(0.0035, 0.008) * grueso, tonos[(0, 0, 1, 0, 2, 0, 1, 0)[n_m % 8]], taper=True)
+        objeto(f"melena{g_i}", np.array(verts), caras_, pelo)
+    cejas = material("cejas", MAT["pelo_sombra"], rough=0.6, spec=0.2)
+    for linea_ in OBS.get("cejas", []):                        # cejas: la línea observada, con pelitos cortos a lo largo
+        q = remuestrear(linea_, 12)
+        for k in range(int(46 * densidad)):
+            u = random.random() * 10
+            i = int(u)
+            a_ = q[i] + (q[i + 1] - q[i]) * (u - i) + [random.gauss(0, 0.25), random.gauss(0, 0.45)]
+            b_ = a_ + (q[min(11, i + 2)] - q[i]) * 0.8 + [0, random.gauss(0, 0.3)]
+            curva("cj", [np.array(sobre_cabeza(x, y, 0.012)) for x, y in (a_, (a_ + b_) / 2, b_)], 0.0035 * grueso, cejas, taper=True)
 
 # ------------------------------------------------------------------------------------------------- vestido
 tela = material("tela", MAT["vestido"], rough=0.86, bump=0.55, bump_scale=26.0, mottle=0.16, mottle_scale=7.0, spec=0.18)
@@ -434,10 +501,48 @@ cuerpo_y_piel = [corp, mangas, bpy.data.objects["piel"]]
 
 # cuello de la camisa: la banda del cuello anatómico, separada de la piel, con el borde abierto adelante
 cy0 = float(D["cuello_y"])
-cuello = np.array([fc for fc in body if all(parte[i] != 1 and parte[i] != 2 and cy0 - 0.12 < R[i][1] < cy0 + 0.34 and abs(R[i][0]) < 0.95 for i in fc)])
-v, f, ids = compactar(V, cuello)
-alto = np.clip((R[ids][:, 1] - cy0 + 0.12) / 0.46, 0, 1)[:, None]
-ob = objeto("cuello", v + N[ids] * (0.17 - 0.06 * alto), f, cuello_m, solidify=0.035, subsurf=2)
+
+
+def recortar(V_, N_, R_, faces, campos):
+    """Recorta la malla por los campos escalares (se conserva donde todos son >= 0): el borde sale liso, no dentado."""
+    tris = [(t[0], t[i], t[i + 1]) for t in ([int(x) for x in fc] for fc in faces) for i in range(1, len(t) - 1)]
+    pts = [np.r_[V_[i], N_[i], R_[i]] for i in range(len(V_))]
+    cortes = {}
+    for campo in campos:
+        val = {}
+
+        def f_(i):
+            if i not in val:
+                val[i] = campo(pts[i][6:])
+            return val[i]
+
+        nuevos = []
+        for t in tris:
+            poli = []
+            for a_, b_ in zip(t, t[1:] + t[:1]):
+                fa, fb = f_(a_), f_(b_)
+                if fa >= 0:
+                    poli.append(a_)
+                if (fa >= 0) != (fb >= 0):
+                    clave = (min(a_, b_), max(a_, b_), id(campo))
+                    if clave not in cortes:
+                        u = fa / (fa - fb)
+                        cortes[clave] = len(pts)
+                        pts.append(pts[a_] * (1 - u) + pts[b_] * u)
+                    poli.append(cortes[clave])
+            nuevos += [(poli[0], poli[k], poli[k + 1]) for k in range(1, len(poli) - 1)]
+        tris = nuevos
+    P_ = np.array(pts)
+    ids_ = np.unique(np.array(tris))
+    remap = -np.ones(len(P_), int)
+    remap[ids_] = np.arange(len(ids_))
+    return P_[ids_, :3], P_[ids_, 3:6], P_[ids_, 6:9], remap[np.array(tris)]
+
+
+zona = np.array([fc for fc in body if all(parte[i] != 1 and parte[i] != 2 and cy0 - 0.45 < R[i][1] < cy0 + 0.7 and abs(R[i][0]) < 1.1 for i in fc)])
+v, n_, r_, f = recortar(V, N, R, zona, [lambda q: q[1] - (cy0 - 0.12), lambda q: (cy0 + 0.34) - q[1], lambda q: 0.95 - abs(q[0])])
+alto = np.clip((r_[:, 1] - cy0 + 0.12) / 0.46, 0, 1)[:, None]
+ob = objeto("cuello", v + n_ * (0.17 - 0.06 * alto), f, cuello_m, solidify=0.035)
 # puños: un aro alrededor de cada muñeca, sobre el eje del antebrazo
 for l in ("l", "r"):
     w_, e_ = D[f"muneca_{l}"], D[f"codo_{l}"]
@@ -470,11 +575,25 @@ if br:
         ob.scale = (rx * k, 0.07, ry * k)
 
 # ------------------------------------------------------------------------------------------------- revólver (piezas propias, ubicado por sus puntos observados)
-acero = material("acero", MAT["acero"], rough=0.27, metal=0.95, mottle=0.35, mottle_scale=6.0, bump=0.1, bump_scale=30.0)
+acero = material("acero", MAT["acero"], rough=0.3, metal=0.92, mottle=0.12, mottle_scale=3.0)
 acero2 = material("acero_oscuro", MAT["acero_oscuro"], rough=0.38, metal=0.9, mottle=0.3, mottle_scale=8.0)
 cacha = material("cacha", MAT["cacha"], rough=0.5, mottle=0.35, mottle_scale=10.0)
 rv = S.get("revolver")
-if rv:
+if rv and rv.get("piezas"):                                 # objeto OBSERVADO pieza por pieza: contornos con espesor y tubos, cada uno de su material
+    zr = float(D["mano_z"]) + 0.15
+    K = (CAM["dist"] - zr) / CAM["f"]
+    mats = {"acero": acero, "acero_oscuro": acero2, "cacha": cacha}
+    for i, pz in enumerate(rv["piezas"]):
+        z_ = zr + float(pz.get("z", 0.0))
+        if "linea" in pz:
+            curva(f"pieza{i}", [atras(x, y, z_) for x, y in pz["linea"]], float(pz["radio"]) * K, mats[pz["material"]])
+            continue
+        n = len(pz["poligono"])
+        g = float(pz.get("grosor", 6.0)) * K / 2
+        vv = [atras(x, y, z_ + s_) for s_ in (g, -g) for x, y in pz["poligono"]]
+        ff = [list(range(n)), list(range(2 * n - 1, n - 1, -1))] + [[j, j + n, (j + 1) % n + n, (j + 1) % n] for j in range(n)]
+        objeto(f"pieza{i}", vv, ff, mats[pz["material"]], smooth=False, bevel=float(pz.get("bisel", 1.6)) * K)
+elif rv:
     zr = float(D["mano_z"]) + 0.15
     K = (CAM["dist"] - zr) / CAM["f"]
 
@@ -614,9 +733,9 @@ def area(nombre, pos, hacia, energia, color, tam, *, spread=180.0):
 
 
 cara = D["eye_l_pos"]
-area("principal", cara + np.array([-13.0, 4.0, 9.0]), cara + np.array([0.0, -2.0, 0.0]), LUZ["principal"], LUZ["principal_color"], 4.0)
-area("contra", cara + np.array([10.0, 1.0, -3.5]), cara + np.array([0.0, -4.0, 0.0]), LUZ["contra"], LUZ["contra_color"], 3.0)
-area("relleno", cara + np.array([2.0, -3.0, 16.0]), cara + np.array([0.0, -5.0, 0.0]), LUZ["relleno"], LUZ["relleno_color"], 9.0)
+area("principal", cara + np.array(LUZ.get("principal_pos", [-13.0, 4.0, 9.0]), float), cara + np.array([0.0, -2.0, 0.0]), LUZ["principal"], LUZ["principal_color"], 4.0)
+area("contra", cara + np.array(LUZ.get("contra_pos", [10.0, 1.0, -3.5]), float), cara + np.array([0.0, -4.0, 0.0]), LUZ["contra"], LUZ["contra_color"], 3.0)
+area("relleno", cara + np.array(LUZ.get("relleno_pos", [2.0, -3.0, 16.0]), float), cara + np.array([0.0, -5.0, 0.0]), LUZ["relleno"], LUZ["relleno_color"], 9.0)
 area("fondo", atras(760, 30, zw + 7.0), atras(640, 180, zw), LUZ["fondo"], LUZ["fondo_color"], 5.0)
 haz = LUZ["haz"]                                            # el haz diagonal que cae sobre los azulejos
 ha = atras(haz["desde"][0], haz["desde"][1], zw + haz["z"])
