@@ -187,6 +187,11 @@ def test_indice_se_genera_y_check_pasa(tmp_path):
     assert "kernel/docs/GRANDE.md" in texto and "CHICO.md" not in texto            # solo los de 12 KB o más
     assert "| 3–164 |" in texto and "| 165–331 |" in texto and "↳ Dos punto uno" in texto          # rangos de línea exactos (Uno, Dos y su subsección)
     assert "no es encabezado" not in texto                                                         # ignora los `#` de los bloques de código
+    doc = tmp_path / "kernel" / "docs" / "GRANDE.md"
+    nb, nl = len(doc.read_bytes()), doc.read_text(encoding="utf-8").count("\n")
+    cabecera = [l for l in texto.splitlines() if l.startswith("## `kernel/docs/GRANDE.md`")][0]
+    tokens = f"≈{nb / 2.15 / 1000:.1f}k".replace(".", ",")                                          # 2,15 bytes por token: lo medido el 27/12
+    assert f", {nl} líneas, {tokens} tokens" in cabecera, cabecera
     cp = _indice(tmp_path, "--check")
     assert cp.returncode == 0 and "al día" in cp.stdout
 
@@ -246,3 +251,17 @@ def test_control_negativo_pr_cuerpo_rechaza_marcas_que_faltan_o_se_repiten():
         m.marcar_bloque(CUERPO, "ci", "no existe", "- Las cifras")                   # ancla que no está
     with pytest.raises(ValueError):
         m.marcar_bloque(CUERPO, "ci", "- Las cifras", "- **CI viejo**")              # fin antes que inicio
+
+
+def test_control_negativo_pr_cuerpo_rechaza_un_ancla_repetida():
+    m = _pr_cuerpo()
+    with pytest.raises(ValueError):
+        m.marcar_bloque("uno\n- **CI**\ndos\n- **CI**\n- Las cifras\n", "ci", "- **CI**", "- Las cifras")        # el inicio aparece dos veces: ¿cuál?
+    with pytest.raises(ValueError):
+        m.marcar_bloque("a\n- **CI**\n- Las cifras\nx\n- Las cifras\n", "ci", "- **CI**", "- Las cifras")        # el fin aparece dos veces
+
+
+def test_control_negativo_pr_cuerpo_rechaza_la_marca_de_fin_antes_que_la_de_inicio():
+    m = _pr_cuerpo()
+    with pytest.raises(ValueError):
+        m.reemplazar_bloque("a\n<!-- /bloque:ci -->\nb\n<!-- bloque:ci -->\nc\n", "ci", "x")

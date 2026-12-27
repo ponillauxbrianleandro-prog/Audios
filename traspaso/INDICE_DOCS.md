@@ -139,7 +139,7 @@ Mutantes de las pruebas: qué se rompió a propósito y qué prueba lo mató. So
 | 134–136 | ≈120 | Equivalente declarada |
 | 137–142 | ≈270 | Lo que NO cubre |
 
-## `traspaso/PROCEDIMIENTOS.md` — 13 686 B, 46 líneas, ≈6,4k tokens
+## `traspaso/PROCEDIMIENTOS.md` — 14 117 B, 46 líneas, ≈6,6k tokens
 
 (sin descripción: agregala en `DESCRIPCION` de indice_docs.py)
 
@@ -147,7 +147,7 @@ Mutantes de las pruebas: qué se rompió a propósito y qué prueba lo mató. So
 |---|---|---|
 | 5–13 | ≈1,5k | 1. CI y empujes |
 | 14–21 | ≈1,2k | 2. Pruebas locales |
-| 22–28 | ≈690 | 3. Medir y auditar |
+| 22–28 | ≈890 | 3. Medir y auditar |
 | 29–33 | ≈650 | 4. Android |
 | 34–36 | ≈260 | 5. El PR y el cuerpo |
 | 37–43 | ≈1,5k | 6. Trabajar de a dos chats sin llenar el contexto |
