@@ -602,60 +602,60 @@
  ],
  "material": {
   "piel": "#e5b193",
-  "labio": "#9a5752",
+  "labio": "#b6736e",
   "ceja": "#6e4f33",
   "rubor": "#c07866",
   "esclera": "#948c7e",
   "iris": "#5c5a34",
   "pestana": "#2b1c12",
-  "pelo": "#b89661",
-  "pelo_luz": "#c0ac84",
+  "pelo": "#b6965f",
+  "pelo_luz": "#d8c084",
   "pelo_sombra": "#6b5030",
-  "vestido": "#748f78",
+  "vestido": "#768d78",
   "costura": "#2f3428",
-  "cuello": "#92a188",
+  "cuello": "#92a497",
   "oro": "#8a6a38",
   "piedra": "#7e2018",
-  "acero": "#a5b9b2",
+  "acero": "#a9b9b2",
   "acero_oscuro": "#3c3d3a",
   "cacha": "#3a2a20",
   "pared": "#303d39",
   "junta": "#282a22",
-  "azulejo": "#8f9594",
+  "azulejo": "#8a9083",
   "moldura": "#20221c",
   "marco": "#71746c",
   "espejo": "#3c443c",
-  "loza": "#8d8f82",
+  "loza": "#8da495",
   "canilla": "#7a6a48"
  },
  "luz": {
-  "ambiente": 0.9342,
+  "ambiente": 1.1856,
   "ambiente_color": "#5a6456",
-  "principal": 2244.25,
-  "principal_color": "#f8e8b8",
-  "contra": 2005.125,
-  "contra_color": "#f2ffff",
+  "principal": 2119.25,
+  "principal_color": "#eef8c8",
+  "contra": 2953.625,
+  "contra_color": "#edffff",
   "relleno": 347.7188,
-  "relleno_color": "#e76e72",
-  "fondo": 601.5625,
-  "fondo_color": "#c2e2fe",
+  "relleno_color": "#e76e6e",
+  "fondo": 62.5625,
+  "fondo_color": "#b9bad6",
   "haz": {
    "desde": [
-    66.9498,
-    288.1855
+    136.2498,
+    338.4343
    ],
    "hasta": [
-    499.7465,
-    295.3443
+    577.6865,
+    272.8443
    ],
    "z": 5,
-   "ancho": 0.6702,
-   "alto": 8.4156,
-   "giro": -55.457
+   "ancho": 0.2,
+   "alto": 7.5406,
+   "giro": -63.557
   },
-  "haz_energia": 189.817,
-  "haz_color": "#d2c098",
-  "exposicion": 0.0937,
+  "haz_energia": 234.817,
+  "haz_color": "#c8f4f6",
+  "exposicion": 0.1312,
   "principal_pos": [
    13.25,
    2.62,
@@ -663,17 +663,17 @@
   ],
   "contra_pos": [
    11.925,
-   -1.9601,
+   -2.7101,
    -8.4101
   ],
   "relleno_pos": [
-   -10.5,
-   -4.205,
-   4.0
+   -12.3,
+   -5.705,
+   3.892
   ],
-  "mancha_fuerza": 0.994,
+  "mancha_fuerza": 1.044,
   "mancha_color": "#fff0c0",
-  "principal_tam": 10.0
+  "principal_tam": 5.0
  },
  "manos_juntas": true,
  "rasgos": {
@@ -727,23 +727,23 @@
   "ganancia": [
    1.0337,
    1.0305,
-   1.0276
+   0.9976
   ],
   "gamma": [
    1.03,
    0.9831,
-   1.045
+   1.0284
   ],
   "negro": [
-   0.0141,
-   0.003,
-   -0.0154
+   0.0171,
+   0.0017,
+   -0.0072
   ],
-  "vineta": 0.2
+  "vineta": 0.14
  },
- "linea_del_pelo": 0.5845,
- "volumen_pelo": 0.038,
- "raya_x": 0.534,
+ "linea_del_pelo": 0.6399,
+ "volumen_pelo": 0.0272,
+ "raya_x": 0.6,
  "puntos_cara": {
   "nariz": [
    437.5,

@@ -1,6 +1,6 @@
 {
- "nota": "Explorador, mismo estilo",
- "imagen": "",
+ "nota": "OBSERVADO a mano sobre img2_realista_revolver.jpg (734×408). Lo que el dibujo no muestra no está acá: se infiere de la anatomía.",
+ "imagen": "img2_realista_revolver.jpg",
  "size": [
   734,
   408
@@ -138,56 +138,74 @@
   ]
  },
  "luz": {
-  "ambiente": 1.0842,
+  "ambiente": 1.1856,
   "ambiente_color": "#5a6456",
-  "principal": 146.625,
-  "principal_color": "#ff3288",
-  "contra": 3162.5,
-  "contra_color": "#cfe8c0",
-  "relleno": 2209.7,
-  "relleno_color": "#ccc4c5",
-  "fondo": 1225.0,
-  "fondo_color": "#dbe1ff",
+  "principal": 2119.25,
+  "principal_color": "#eef8c8",
+  "contra": 2953.625,
+  "contra_color": "#edffff",
+  "relleno": 347.7188,
+  "relleno_color": "#e76e6e",
+  "fondo": 62.5625,
+  "fondo_color": "#b9bad6",
   "haz": {
    "desde": [
-    -64.4502,
-    297.748
+    136.2498,
+    338.4343
    ],
    "hasta": [
-    349.8245,
-    350.8
+    577.6865,
+    272.8443
    ],
    "z": 5,
-   "ancho": 0.4835,
-   "alto": 8.75,
-   "giro": -49.832
+   "ancho": 0.2,
+   "alto": 7.5406,
+   "giro": -63.557
   },
-  "haz_energia": 610.0,
-  "haz_color": "#cec3a2",
-  "exposicion": -0.475
+  "haz_energia": 234.817,
+  "haz_color": "#c8f4f6",
+  "exposicion": 0.1312,
+  "principal_pos": [
+   13.25,
+   2.62,
+   4.38
+  ],
+  "contra_pos": [
+   11.925,
+   -2.7101,
+   -8.4101
+  ],
+  "relleno_pos": [
+   -12.3,
+   -5.705,
+   3.892
+  ],
+  "mancha_fuerza": 1.044,
+  "mancha_color": "#fff0c0",
+  "principal_tam": 5.0
  },
  "grado": {
   "ganancia": [
-   1.0125,
-   0.9668,
-   0.8978
+   1.0337,
+   1.0305,
+   0.9976
   ],
   "gamma": [
-   0.964,
-   1.036,
-   1.075
+   1.03,
+   0.9831,
+   1.0284
   ],
   "negro": [
-   0.0254,
-   -0.0036,
-   -0.018
+   0.0171,
+   0.0017,
+   -0.0072
   ],
-  "vineta": 0.05
+  "vineta": 0.14
  },
  "pared_z": -7.0,
  "azulejos": {
   "y0": 303,
-  "x0": 3,
+  "x0": -1.3,
   "paso_x": 33.6,
   "paso_y": 33.2
  },
@@ -211,13 +229,13 @@
   349
  ],
  "material": {
-  "pared": "#343d38",
+  "pared": "#303d39",
   "junta": "#282a22",
-  "azulejo": "#8a9a94",
+  "azulejo": "#8a9083",
   "moldura": "#20221c",
   "marco": "#71746c",
   "espejo": "#3c443c",
-  "loza": "#8da8a6",
+  "loza": "#8da495",
   "canilla": "#7a6a48",
   "piel": "#9a6a50",
   "labio": "#7a4038",
@@ -238,6 +256,208 @@
   "acero_oscuro": "#2c2e2c",
   "cacha": "#2a2420"
  },
+ "pintura_pared": [
+  {
+   "luz": 1.0,
+   "suave": 5,
+   "poligonos": [
+    [
+     [
+      -30,
+      383
+     ],
+     [
+      60,
+      361
+     ],
+     [
+      130,
+      340
+     ],
+     [
+      220,
+      314
+     ],
+     [
+      300,
+      311
+     ],
+     [
+      345,
+      310
+     ],
+     [
+      430,
+      290
+     ],
+     [
+      430,
+      352
+     ],
+     [
+      335,
+      385
+     ],
+     [
+      267,
+      415
+     ],
+     [
+      -30,
+      430
+     ]
+    ]
+   ]
+  },
+  {
+   "tinte": "#d8b860",
+   "fuerza": 0.75,
+   "suave": 2,
+   "poligonos": [
+    [
+     [
+      148,
+      318
+     ],
+     [
+      156,
+      318
+     ],
+     [
+      157,
+      372
+     ],
+     [
+      152,
+      378
+     ]
+    ],
+    [
+     [
+      163,
+      318
+     ],
+     [
+      170,
+      318
+     ],
+     [
+      168,
+      345
+     ],
+     [
+      164,
+      348
+     ]
+    ],
+    [
+     [
+      176,
+      318
+     ],
+     [
+      181,
+      318
+     ],
+     [
+      180,
+      362
+     ],
+     [
+      177,
+      366
+     ]
+    ],
+    [
+     [
+      200,
+      318
+     ],
+     [
+      206,
+      318
+     ],
+     [
+      207,
+      395
+     ],
+     [
+      202,
+      400
+     ]
+    ],
+    [
+     [
+      212,
+      318
+     ],
+     [
+      219,
+      318
+     ],
+     [
+      216,
+      370
+     ],
+     [
+      213,
+      375
+     ]
+    ]
+   ]
+  },
+  {
+   "tinte": "#7a6a50",
+   "fuerza": 0.8,
+   "suave": 3,
+   "poligonos": [
+    [
+     [
+      0,
+      305
+     ],
+     [
+      210,
+      307
+     ],
+     [
+      170,
+      314
+     ],
+     [
+      120,
+      313
+     ],
+     [
+      60,
+      318
+     ],
+     [
+      0,
+      316
+     ]
+    ],
+    [
+     [
+      150,
+      308
+     ],
+     [
+      168,
+      307
+     ],
+     [
+      163,
+      322
+     ],
+     [
+      158,
+      319
+     ]
+    ]
+   ]
+  }
+ ],
  "peinado": "corto",
  "linea_del_pelo": 0.66,
  "volumen_pelo": 0.06,

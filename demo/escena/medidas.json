@@ -1,9 +1,13 @@
 {
- "jurado_inicial": 35.8069,
- "jurado_final": 23.7586,
- "consultas": 638,
- "diferencia_media_0_255": 23.66,
- "pixeles_a_8_o_menos_pct": 22.9,
- "pixeles_iguales_pct": 0.036,
- "puerta_100": false
+ "diferencia_media_0_255": 17.7,
+ "pixeles_a_8_o_menos_pct": 30.27,
+ "pixeles_iguales_pct": 0.159,
+ "puerta_100": false,
+ "jurado_final": 17.4149,
+ "jurado_antes": 23.7586,
+ "antes": {
+  "diferencia_media_0_255": 23.66,
+  "pixeles_a_8_o_menos_pct": 22.9,
+  "pixeles_iguales_pct": 0.036
+ }
 }
