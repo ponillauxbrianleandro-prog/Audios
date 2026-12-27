@@ -1,0 +1,56 @@
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from kernel_ai.pro3d import anatomia as A
+from kernel_ai.pro3d import blender, realista
+
+ESCENA = Path(__file__).parent / "fixtures" / "refs_usuario" / "img2_realista.escena.json"
+
+
+def _escena() -> dict:
+    return json.loads(ESCENA.read_text(encoding="utf-8"))
+
+
+def test_los_datos_cc0_traen_cuerpo_esqueleto_y_pesos():
+    a = A.cargar()
+    assert len(a["bones"]) == 163 and a["V"].shape[1] == 3
+    assert np.allclose(a["bw"].sum(1), 1.0, atol=1e-5)
+    reposo = A.deformar(a, A.matrices(a, {}))
+    assert np.abs(reposo - a["V"]).max() < 1e-4                       # sin pose no se mueve nada
+
+
+def test_el_ajuste_recupera_una_pose_conocida_y_falla_con_puntos_falsos():
+    a = A.cargar()
+    s = _escena()
+    cam = realista.camara(a, s)
+    pose = {"upperarm01.L": [0.0, 0.0, 0.5], "lowerarm01.L": [0.4, 0.0, 0.0], "head": [0.0, 0.3, 0.0]}
+    M = A.matrices(a, pose, (0.0, -0.4, 0.0))
+    refs = A.puntos_de_referencia(a)
+    xy = A.proyectar(np.array([A.mundo(a, M, refs[n]) for n in refs]), cam)
+    puntos = {n: (float(x), float(y), 1.0) for n, (x, y) in zip(refs, xy)}
+    bien = A.ajustar(a, puntos, cam, yaw0=-0.6)
+    assert bien["rms_px"] < 3.0
+    azar = np.random.default_rng(1).uniform((0, 0), s["size"], (len(refs), 2))
+    mal = A.ajustar(a, {n: (float(x), float(y), 1.0) for n, (x, y) in zip(refs, azar)}, cam, yaw0=-0.6)
+    assert mal["rms_px"] > 10 * bien["rms_px"]                        # control negativo: puntos sin cuerpo no ajustan
+
+
+def test_la_pose_observada_de_la_referencia_realista():
+    a = A.cargar()
+    s = _escena()
+    r = A.ajustar(a, s["puntos"], realista.camara(a, s), yaw0=s["giro_inicial_rad"], inicial=s["pose_inicial"], manos_juntas=s["manos_juntas"])
+    assert r["rms_px"] < 9.0                                          # medido 7,16 px; el peor es el hombro tapado
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not blender.find(), reason="sin Blender")
+def test_el_render_3d_sale_sin_la_imagen(tmp_path):
+    from PIL import Image
+    datos, s, _ = realista.preparar(_escena())
+    s["muestras"], s["escala"] = 4, 0.5
+    out = realista.renderizar(datos, s, tmp_path / "r.png")
+    im = np.asarray(Image.open(out).convert("RGB"), float)
+    assert im.shape[:2] == (204, 367) and im.std() > 20

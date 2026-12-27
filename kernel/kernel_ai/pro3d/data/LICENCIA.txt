@@ -1,0 +1,3 @@
+anatomia_cc0.npz: derivado de los DATOS de MakeHuman (malla base, targets, esqueleto y pesos), licencia CC0 1.0
+(LICENSE.ASSETS.md de github.com/makehumancommunity/makehuman, commit a8bc2d5). No incluye ni usa código de MakeHuman (AGPL).
+Se regenera con: python tools/make_anatomy.py /ruta/al/clon
