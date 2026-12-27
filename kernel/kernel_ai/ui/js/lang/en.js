@@ -221,6 +221,8 @@ export default {
   "char.more_views": "Find more views",
   "char.more_views_hint": "Opens Research with a search built from the character's name: you see and edit it before searching, and it is analysed in memory.",
   "char.research": "Research for this replica",
+  "char.research_reject": "Not this",
+  "char.research_rejected": "Rejected: it will not come back",
   "char.research_ok": "{n} finding(s) in open sources, with licence and credit",
   "char.research_error": "research could not run (offline or failed); the replica went on",
   "char.extra_poses": "Poses and animation",

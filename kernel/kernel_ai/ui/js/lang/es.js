@@ -221,6 +221,8 @@ export default {
   "char.more_views": "Buscar más vistas",
   "char.more_views_hint": "Abre Investigación con la búsqueda armada con el nombre del personaje: la ves y la editás antes de buscar, y se analiza en memoria.",
   "char.research": "Investigación de esta réplica",
+  "char.research_reject": "No es esto",
+  "char.research_rejected": "Rechazado: no vuelve",
   "char.research_ok": "{n} hallazgo(s) en fuentes abiertas, con licencia y autoría",
   "char.research_error": "no se pudo investigar (sin red o falló); la réplica siguió",
   "char.extra_poses": "Poses y animación",

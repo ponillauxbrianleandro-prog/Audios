@@ -250,6 +250,16 @@ function mountDetail(root, cid) {
     h("div", { class: "row", style: { marginTop: "10px" } },
       h("button", { class: "btn sm", type: "button", id: "more-views", onClick: () => { mem.set("im_q_prefill", `${detail?.name || ""} character design sheet`.trim()); location.hash = "#/research"; } }, icon("search", "sm"), t("char.more_views")),
       h("span", { class: "hint" }, t("char.more_views_hint"))));
+  // cada hallazgo con su enlace, idioma y licencia; «no es esto» lo saca de las próximas búsquedas
+  function findingsList(findings) {
+    return h("ul", { class: "small research-findings" }, findings.map((f) => {
+      const no = h("button", { class: "btn sm research-reject", type: "button", onClick: async () => {
+        try { await post("/api/research/reject", { page_url: f.page_url }); no.disabled = true; no.textContent = t("char.research_rejected"); } catch (e) { toast(errText(e), "bad"); }
+      } }, t("char.research_reject"));
+      return h("li", null, h("a", { href: f.page_url, target: "_blank", rel: "noopener noreferrer" }, f.title || f.page_url),
+        ` · ${f.source} · ${f.license}${f.query_lang ? ` · ${f.query_lang}` : ""} `, no);
+    }));
+  }
   function repJob(seq) {
     return jobs.list().find((j) => (j.kind === "replica" || j.kind === "replica_extra") && j.params?.character === cid && j.params?.seq === seq && (j.status === "running" || j.status === "queued"));
   }
@@ -276,7 +286,7 @@ function mountDetail(root, cid) {
       row.append(h("div", { class: "row" }, extraBtn("poses", "char.extra_poses"), extraBtn("nuevo", "char.extra_nuevo"), extraBtn("solido", "char.extra_solido")));
       const inv = info.investigar;
       if (inv) row.append(h("div", { class: "replica-research", id: `research-${img.seq}` }, h("strong", null, t("char.research")), h("span", { class: "hint" }, ` ${t("char.research_" + (inv.status === "error" ? "error" : "ok"), { n: inv.n_findings || 0 })}`),
-        h("ul", { class: "small" }, (inv.lines || []).slice(0, 6).map((l) => h("li", null, String(l))))));
+        h("ul", { class: "small" }, (inv.lines || []).map((l) => h("li", null, String(l)))), findingsList(inv.findings || [])));
       const f = info.final || {};
       const pers = f.personaje || null;
       const metas = info.gates || info.metas_cumplidas || {};

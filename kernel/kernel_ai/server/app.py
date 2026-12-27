@@ -512,6 +512,14 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
             return _json({"brief": None})
         return _json({"brief": design.brief(rep)})
 
+    async def research_reject(request):
+        from ..research import investigate as INV
+        body = await _body_json(request)
+        url = str(body.get("page_url") or "")[:2000]
+        if not url.startswith("https://"):
+            return _json({"error": "Falta el enlace (https) del resultado a rechazar."}, 400)
+        return _json({"rechazados": len(await run_in_threadpool(INV.rechazar, ws.home, url))})
+
     # ------------------------------------------------------------------ interfaz estática
     async def index(request):
         return FileResponse(UI_DIR / "index.html", media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-cache"})
@@ -580,6 +588,7 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         Route("/api/jobs", G(jobs_list), methods=["GET"]), Route("/api/jobs", G(jobs_submit), methods=["POST"]),
         Route("/api/jobs/{jid}", G(job_get), methods=["GET"]), Route("/api/jobs/{jid}/cancel", G(job_cancel), methods=["POST"]),
         Route("/api/events", events), Route("/api/research/roblox", G(research_cached)),
+        Route("/api/research/reject", G(research_reject), methods=["POST"]),
     ]
 
     @asynccontextmanager

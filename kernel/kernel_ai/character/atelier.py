@@ -389,7 +389,7 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
     from ..core import paths as _paths
     from ..research import investigate as INV
     try:
-        inv = INV.investigate(_paths.home(), INV.queries_for(kind=info["kind"], card=card0, name=meta.get("name", ""), text=text, by_name=bool(s.get("research_by_name", True))),
+        inv = INV.investigate(_paths.home(), INV.queries_for(kind=info["kind"], card=card0, name=meta.get("name", ""), text=text, by_name=bool(s.get("research_by_name", True)), lang=str(s.get("lang") or "es")),
                               own_palette=[c for c in (info.get("palette") or []) if isinstance(c, str) and c.startswith("#")][:8], check=check)
     except Exception as e:   # noqa: BLE001 — investigar nunca tira la corrida: queda dicho qué pasó
         inv = {"status": "error", "queries": [], "sources": [], "findings": [], "n_findings": 0, "lines": [f"La investigación falló ({type(e).__name__}); la anoto y sigo con lo que ya sé."], "pixels_saved": False}
