@@ -1,0 +1,23 @@
+{
+ "missing_tools": [],
+ "build": {
+  "ok": true,
+  "bytes": 66938,
+  "log": ""
+ },
+ "tests": {
+  "ok": true,
+  "passed": 84,
+  "failed": 0,
+  "failures": []
+ },
+ "format": {
+  "ok": true,
+  "log": ""
+ },
+ "lint": {
+  "ok": true,
+  "log": ""
+ },
+ "ok": true
+}

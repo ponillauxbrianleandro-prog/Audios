@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "note": "Versiones, URLs y SHA-256 con los que se construyó y verificó el motor. bootstrap.sh solo instala lo que figura aquí.",
+  "prefix_default": "/opt/kernel-engine",
+  "apt": [
+    "xvfb",
+    "libegl1",
+    "libegl-mesa0",
+    "libopengl0",
+    "libxkbcommon0",
+    "libsm6",
+    "libice6",
+    "libxxf86vm1",
+    "libxfixes3",
+    "libxi6",
+    "libxrender1",
+    "mesa-vulkan-drivers",
+    "libvulkan1",
+    "vulkan-tools",
+    "apksigner",
+    "zipalign",
+    "adb"
+  ],
+  "godot": {
+    "version": "4.8-stable",
+    "dir": "4.8-stable",
+    "binary": "Godot_v4.8-stable_linux.x86_64",
+    "url": "https://downloads.godotengine.org/?version=4.8&flavor=stable&slug=linux.x86_64.zip&platform=linux.64",
+    "file": "Godot_v4.8-stable_linux.x86_64.zip",
+    "sha256": "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893",
+    "sha256_origin": "TOFU (confianza en el primer uso): el archivo SHA512-SUMS oficial respondió AccessDenied desde esta red, así que no hubo contraste independiente; se fija el hash observado."
+  },
+  "export_templates": {
+    "url": "https://downloads.godotengine.org/?version=4.8&flavor=stable&slug=export_templates.tpz&platform=templates",
+    "file": "Godot_v4.8-stable_export_templates.tpz",
+    "sha256": "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78",
+    "sha256_origin": "TOFU (igual que Godot)",
+    "extract": [
+      "android_debug.apk",
+      "android_release.apk",
+      "android_source.zip",
+      "icudt_godot.dat",
+      "linux_debug.x86_64",
+      "linux_release.x86_64",
+      "macos.zip",
+      "version.txt",
+      "web_debug.zip",
+      "web_nothreads_debug.zip",
+      "web_nothreads_release.zip",
+      "web_release.zip",
+      "windows_debug_x86_64.exe",
+      "windows_debug_x86_64_console.exe",
+      "windows_release_x86_64.exe",
+      "windows_release_x86_64_console.exe"
+    ],
+    "target_dir": "xdg/data/godot/export_templates/4.8.stable"
+  },
+  "blender": {
+    "version": "4.5.18",
+    "file": "blender-4.5.18-linux-x64.tar.xz",
+    "url": "https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz",
+    "sha256": "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad",
+    "sha256_origin": "oficial (https://download.blender.org/release/Blender4.5/blender-4.5.18.sha256)",
+    "dir": "blender-4.5.18-linux-x64"
+  },
+  "ucupaint": {
+    "version": "3.0.2",
+    "file": "ucupaint-3.0.2.zip",
+    "url": "https://extensions.blender.org/download/sha256:0f3d42b857c364a9d5559b9a3a9dc7b371cb11db9ef141ba3fabf957d9c68eb2/add-on-ucupaint-v3.0.2.zip",
+    "sha256": "0f3d42b857c364a9d5559b9a3a9dc7b371cb11db9ef141ba3fabf957d9c68eb2",
+    "sha256_origin": "el propio enlace de extensions.blender.org es direccionable por contenido (sha256:…)"
+  },
+  "python": {
+    "interpreter": "/usr/local/bin/python3.13",
+    "requirements": "engine/requirements.lock.txt",
+    "requirements_sha256": "2313e0cba200e22e6d1aa13168ecdf5682c592b98f52822e3497ba6d36ae8058",
+    "torch": {
+      "note": "PyTorch CPU (Kernel: entrenar StyleNet y pruebas lentas). Opcional: sin él todo lo demás anda.",
+      "index": "https://download.pytorch.org/whl/cpu",
+      "requirements": "engine/requirements.torch.txt",
+      "requirements_sha256": "563d9695ea95d1c58c25b5e0029a3693296f2d14367551afaebc3772c4573b72",
+      "wheel_url": "https://download.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp313-cp313-manylinux_2_28_x86_64.whl",
+      "wheel_sha256": "fc57e4c0ab24a187090e631e778c9519cdd3ed2ebf8950444e3daa8648ee2595",
+      "wheel_note": "Se baja la rueda directo de download.pytorch.org y se verifica el SHA-256 (coincide con el que anuncia el índice). No se usa el índice para resolverla: ese índice entrega las ruedas desde download-r2.pytorch.org, un host que una red restringida puede no dejar pasar (así falló el primer arranque en frío)."
+    }
+  },
+  "cargo": [
+    {
+      "crate": "rojo",
+      "version": "7.8.1"
+    },
+    {
+      "crate": "lune",
+      "version": "0.11.2"
+    },
+    {
+      "crate": "stylua",
+      "version": "2.7.0",
+      "features": "luau"
+    },
+    {
+      "crate": "selene",
+      "version": "0.33.0"
+    }
+  ],
+  "roblox_tools": {
+    "note": "Rojo, Lune, StyLua y selene YA COMPILADOS (cargo install --locked, las versiones de «cargo» de arriba): engine/vendor/roblox-tools. El paso `roblox` de bootstrap.sh verifica este SHA-256 antes de extraer; si no cuadra o no arranca, cae a compilar (paso `cargo`).",
+    "archive": "engine/vendor/roblox-tools/roblox-tools-linux-x86_64.tar.xz",
+    "sha256": "5ded3ff2061ae96ce966e56b320f6bdde162da7d0416d9ed94a3ac7dcfc7799d",
+    "platform": "Linux-x86_64",
+    "min_glibc": "2.39"
+  },
+  "godot_mcp": {
+    "vendor_dir": "engine/vendor/godot-mcp",
+    "version": "2.0.2",
+    "license": "MIT"
+  },
+  "material_maker": {
+    "repo": "https://github.com/rodzill4/material-maker",
+    "commit": "8ab66fa760e241a125cfcacf54a204778d349f51",
+    "optional": true,
+    "note": "El clon de repos ajenos exige que la sesión tenga el repo adjunto (add_repo); si falla, el paso se omite y el check material-maker queda 'omitido'."
+  },
+  "whisper": {
+    "model": "small",
+    "repo": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "dir": "models/whisper-small",
+    "files": {
+      "config.json": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+      "model.bin": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+      "tokenizer.json": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+      "vocabulary.txt": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+    },
+    "license": "MIT",
+    "note": "Se baja con curl a revisión fija y se verifica por SHA-256 (sin huggingface_hub): en la fase del script de instalación de la nube Python no resolvía nombres (httpx ConnectError «Name or service not known») aunque curl, git, uv y npm sí."
+  },
+  "android": {
+    "build_tools": [
+      "34.0.0",
+      "36.1.0"
+    ],
+    "platforms": [
+      "android-34",
+      "android-36"
+    ],
+    "note": "Capa mínima con apksigner/zipalign/adb de apt; el SDK oficial requiere aceptar su licencia (decisión del usuario)."
+  }
+}

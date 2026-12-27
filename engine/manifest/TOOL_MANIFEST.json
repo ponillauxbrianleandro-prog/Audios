@@ -1,0 +1,719 @@
+{
+  "schema_version": 1,
+  "generated_by": "engine/bin/engine",
+  "updated_at": "2026-12-23T00:13:27Z",
+  "status_legend": [
+    "rejected",
+    "deferred",
+    "blocked",
+    "selected",
+    "installed",
+    "integrated",
+    "tested",
+    "verified"
+  ],
+  "rule": "Nada pasa a 'verified' sin salida real inspeccionada y evidencia en engine/QA/evidence/.",
+  "tools": {
+    "godot": {
+      "role": "Motor principal (juego, render, Movie Maker, export)",
+      "decision": "adopt",
+      "status": "verified",
+      "version": "4.8-stable",
+      "license": "MIT",
+      "license_verified": false,
+      "source": "https://downloads.godotengine.org/?version=4.8&flavor=stable&slug=linux.x86_64.zip&platform=linux.64",
+      "sha256": "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893",
+      "notes": "Sin SHA oficial accesible (SUMS 403): pin por primera descarga HTTPS oficial (TOFU). Render por software: xvfb + opengl3 (llvmpipe).",
+      "checked_at": "2026-12-22T23:49:40Z",
+      "evidence": [
+        "engine/QA/evidence/godot/smoke_movie.capture.json",
+        "engine/QA/evidence/godot/smoke_movie_sheet.jpg",
+        "engine/QA/evidence/godot/smoke_shot.png",
+        "engine/QA/evidence/godot/xvfb_huerfanos.json"
+      ]
+    },
+    "godot-export-templates": {
+      "role": "Plantillas de exportación 4.8",
+      "decision": "adopt",
+      "status": "verified",
+      "notes": "Subconjunto extraído: Linux/Windows x86_64, Web, Android (apk+source), macOS. Linux se ejecuta; Web corre en Chromium; Windows (PE) y Android (APK firmado) verificados SIN ejecutarse. iOS/visionOS no incluidos. SHA-256 de la descarga registrado (TOFU: godotengine.org no publica un SHA512-SUMS alcanzable).",
+      "evidence": [
+        "engine/QA/evidence/godot-export-templates/linux_export_run.png",
+        "engine/QA/evidence/godot-export-templates/web_export_run.png"
+      ],
+      "checked_at": "2026-12-22T23:50:47Z",
+      "version": "4.8.stable",
+      "sha256": "b8469c093e25fab3b78c8e3e12474cd962550116ba363eac7bb83adc9c730c78",
+      "license": "MIT"
+    },
+    "godot-mcp-fulviuus": {
+      "role": "MCP de Godot (principal elegido)",
+      "decision": "adopt-optional",
+      "status": "verified",
+      "license": "MIT",
+      "license_verified": true,
+      "source": "https://github.com/Fulviuus/godot-mcp",
+      "version": "2.0.2",
+      "notes": "MIT + NOTICE (código vendored de tugcantopaloglu/godot-mcp, MIT, que extiende Coding-Solo/godot-mcp, MIT). Apunta a Godot 4.7: probar con 4.8. GODOT_MCP_ADVANCED=0 deja 28 herramientas.",
+      "evidence": [
+        "engine/QA/evidence/godot-mcp-fulviuus/mcp_godot_transcript.json",
+        "engine/QA/evidence/godot-mcp-fulviuus/mcp_screenshot.png"
+      ],
+      "checked_at": "2026-12-22T23:50:09Z"
+    },
+    "godot-mcp-orebron": {
+      "role": "MCP de Godot (candidato inicial)",
+      "decision": "reject",
+      "status": "rejected",
+      "license": "NONE",
+      "license_verified": true,
+      "notes": "El módulo (commit ff65bf18f128, 2026-12-10) no trae LICENSE ni la menciona en el README: todos los derechos reservados. No se integra ni redistribuye."
+    },
+    "godot-mcp-sods2": {
+      "role": "MCP de Godot (alternativa)",
+      "decision": "compare-only",
+      "status": "deferred",
+      "license": "MIT",
+      "license_verified": true,
+      "notes": "84 herramientas, Node, integración con editor en vivo. Comparado por README."
+    },
+    "godot-mcp-slangwald": {
+      "role": "MCP de Godot (alternativa)",
+      "decision": "compare-only",
+      "status": "deferred",
+      "license": "MIT",
+      "license_verified": true,
+      "notes": "Python, apunta a Godot 4.6, editor+juego por TCP. Comparado por README."
+    },
+    "gdunit4": {
+      "role": "Pruebas automatizadas de Godot",
+      "decision": "adopt",
+      "status": "verified",
+      "version": "7.0.0",
+      "license": "MIT",
+      "license_verified": true,
+      "source": "https://github.com/godot-gdunit-labs/gdUnit4",
+      "notes": "v7.0.0 (master) declara Godot 4.7, 4.7.1 y 4.8.dev7; probar con 4.8-stable.",
+      "evidence": [
+        "engine/QA/evidence/gdunit4/results_negative_control.xml",
+        "engine/QA/evidence/gdunit4/results_ok.xml"
+      ],
+      "checked_at": "2026-12-22T23:49:54Z"
+    },
+    "blender": {
+      "role": "Producción 3D headless",
+      "decision": "adopt",
+      "status": "verified",
+      "version": "4.5.18 LTS",
+      "license": "GPL-2.0-or-later (herramienta, proceso aparte)",
+      "license_verified": false,
+      "source": "https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz",
+      "sha256": "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad",
+      "notes": "SHA-256 verificado contra blender.org.",
+      "checked_at": "2026-12-22T23:50:53Z",
+      "evidence": [
+        "engine/QA/evidence/blender/glb_report.json",
+        "engine/QA/evidence/blender/hero.glb",
+        "engine/QA/evidence/blender/views_sheet.jpg"
+      ]
+    },
+    "blender-mcp-tamerkarakan": {
+      "role": "MCP de Blender (candidato)",
+      "decision": "reject",
+      "status": "rejected",
+      "license": "NONE",
+      "license_verified": true,
+      "notes": "README: 'No formal release license has been selected yet.' Experimental, v0.1.0. No se integra ni redistribuye; la capa Python headless propia es la vía principal."
+    },
+    "blender-mcp-ahujasid": {
+      "role": "MCP de Blender (alternativa)",
+      "decision": "optional-user",
+      "status": "deferred",
+      "license": "GPL (archivo LICENSE de 674 líneas)",
+      "license_verified": true,
+      "notes": "Copyleft: solo como herramienta aparte; no se vendoriza."
+    },
+    "ucupaint": {
+      "role": "Pintura por capas en Blender",
+      "decision": "adopt",
+      "status": "verified",
+      "version": "3.0.2",
+      "license": "GPL-3.0-or-later",
+      "license_verified": true,
+      "source": "https://extensions.blender.org/add-ons/ucupaint/",
+      "notes": "Blender >= 4.2.0, sin máximo. Se usa como proceso/add-on aparte.",
+      "evidence": [
+        "engine/QA/evidence/ucupaint/bake_sheet.jpg"
+      ],
+      "checked_at": "2026-12-22T23:51:01Z"
+    },
+    "material-maker": {
+      "role": "Texturas procedurales (CLI headless)",
+      "decision": "adopt",
+      "status": "verified",
+      "notes": "Usa shaders de cómputo: NO corre con GL Compatibility; necesita Vulkan (aquí lavapipe por software, ~3 s por material de 256 px). Copia fija en /opt/kernel-engine/material-maker (commit 8ab66fa7). Requiere el parche local engine/patches/material-maker/0001-wait-rendering-device.patch (carrera upstream: el RenderingDevice se crea en un hilo y la exportación CLI arranca antes; sin el parche 5 de 6 corridas daban normales planas). Con el parche: 8/8 corridas idénticas y 3 repeticiones byte a byte en el check.",
+      "evidence": [
+        "engine/QA/evidence/material-maker/rock_maps.jpg"
+      ],
+      "checked_at": "2026-12-22T23:51:30Z",
+      "version": "1.8-dev @8ab66fa760e2",
+      "license": "MIT",
+      "license_verified": true,
+      "source": "https://github.com/RodZill4/material-maker",
+      "patches": [
+        "engine/patches/material-maker/0001-wait-rendering-device.patch"
+      ]
+    },
+    "trimesh": {
+      "role": "Validación de mallas",
+      "decision": "adopt",
+      "status": "verified",
+      "license": "MIT",
+      "evidence": [],
+      "checked_at": "2026-12-22T23:51:01Z",
+      "version": "5.2.5",
+      "notes": "OJO: Trimesh.split() rellena agujeros (da falsos positivos de estanqueidad); el motor usa su propio análisis de aristas dirigidas (blender.shell_stats)."
+    },
+    "retopo": {
+      "role": "Retopología (Instant Meshes vs Quadriflow)",
+      "decision": "Quadriflow (integrado en Blender)",
+      "status": "verified",
+      "notes": "Instant Meshes diferido: exige compilar con GUI/OpenGL y no aporta frente a Quadriflow para este flujo.",
+      "evidence": [],
+      "checked_at": "2026-12-22T23:51:03Z",
+      "license": "GPL (parte de Blender, proceso aparte)"
+    },
+    "cad": {
+      "role": "CAD paramétrico (build123d o CadQuery)",
+      "decision": "build123d 0.15.0",
+      "status": "verified",
+      "notes": "Elegido sobre CadQuery (menos dependencias: sin VTK). Verificado con volumen analítico exacto.",
+      "evidence": [],
+      "checked_at": "2026-12-22T23:51:03Z",
+      "license": "Apache-2.0"
+    },
+    "openscad": {
+      "role": "CSG por script",
+      "decision": "optional",
+      "status": "deferred"
+    },
+    "sverchok": {
+      "role": "Nodos procedurales en Blender",
+      "decision": "defer",
+      "status": "deferred",
+      "notes": "Sin valor en headless."
+    },
+    "tripo-sr": {
+      "role": "Imagen a 3D",
+      "decision": "reject",
+      "status": "rejected",
+      "notes": "Generativo y sin GPU; contradice la regla de arte sin IA generativa."
+    },
+    "hunyuan3d-2.1": {
+      "role": "Imagen a 3D",
+      "decision": "reject",
+      "status": "rejected",
+      "notes": "Generativo, requiere GPU; licencia Tencent Community con restricciones territoriales."
+    },
+    "stable-fast-3d": {
+      "role": "Imagen a 3D",
+      "decision": "reject",
+      "status": "rejected",
+      "notes": "Generativo; pesos con licencia comunitaria de Stability."
+    },
+    "crm": {
+      "role": "Imagen a 3D",
+      "decision": "reject",
+      "status": "rejected"
+    },
+    "zero123plus": {
+      "role": "Multivista generativa",
+      "decision": "reject",
+      "status": "rejected"
+    },
+    "limboai": {
+      "role": "Árboles de comportamiento / máquinas de estado",
+      "decision": "evaluate",
+      "status": "deferred",
+      "notes": "Decisión de diseño sin instalar ni probar: extensión nativa (MIT) con binarios por plataforma: las versiones compiladas viven en releases de GitHub (403 desde aquí) y compilarla es costoso. Las plantillas del motor usan máquinas de estados en GDScript.",
+      "checked_at": "2026-12-21T11:18:48Z"
+    },
+    "dialogue-manager": {
+      "role": "Diálogo ramificado",
+      "decision": "evaluate",
+      "status": "deferred",
+      "notes": "Decisión de diseño sin instalar ni probar: complemento GDScript (MIT) para diálogos; ninguna de las pruebas T1–T3 lo necesita. Se integrará (con prueba GdUnit4) cuando un juego generado requiera diálogos ramificados.",
+      "checked_at": "2026-12-21T11:18:48Z"
+    },
+    "ldtk": {
+      "role": "Niveles (LDtk)",
+      "decision": "evaluate",
+      "status": "deferred",
+      "notes": "Decisión de diseño sin instalar ni probar: editor de niveles con interfaz gráfica; Kernel genera sus propios niveles en JSON/escenas. Se evaluará solo si un juego necesita importar niveles externos.",
+      "checked_at": "2026-12-21T11:18:48Z"
+    },
+    "tiled": {
+      "role": "Niveles (Tiled)",
+      "decision": "evaluate",
+      "status": "deferred",
+      "notes": "Decisión de diseño sin instalar ni probar: editor de mapas con interfaz gráfica; Godot ya importa TileMap por código. Sin necesidad en T1–T3.",
+      "checked_at": "2026-12-21T11:18:48Z"
+    },
+    "pixelorama": {
+      "role": "Editor de pixel-art (Godot)",
+      "decision": "evaluate",
+      "status": "deferred",
+      "notes": "Decisión de diseño sin instalar ni probar: aplicación de pixel art con interfaz gráfica sin API de automatización fiable; Kernel usa su propio motor de pinceles de píxel.",
+      "checked_at": "2026-12-21T11:18:48Z"
+    },
+    "libresprite": {
+      "role": "Editor de pixel-art",
+      "decision": "evaluate",
+      "status": "rejected",
+      "notes": "Decisión de diseño sin instalar ni probar: editor gráfico GPL sin API para generar arte por programa; no encaja con la automatización. El pintor de píxeles de Kernel lo reemplaza.",
+      "checked_at": "2026-12-21T11:18:48Z"
+    },
+    "aseprite": {
+      "role": "Editor de pixel-art",
+      "decision": "reject",
+      "status": "rejected",
+      "notes": "EULA: binarios no redistribuibles; se usa Pixelorama/LibreSprite o el pintor propio de Kernel."
+    },
+    "krita": {
+      "role": "Ilustración",
+      "decision": "defer",
+      "status": "deferred",
+      "notes": "Sin API de trazos automatizable; el motor de pinceles propio de Kernel cubre el caso."
+    },
+    "elevenlabs": {
+      "role": "Voces originales (proveedor elegido)",
+      "decision": "adopt",
+      "status": "tested",
+      "notes": "Cliente y perfiles listos; probado SOLO contra un servidor local simulado. La API real queda sin verificar hasta recibir ELEVENLABS_API_KEY y voice_id.",
+      "evidence": [],
+      "checked_at": "2026-12-22T23:53:17Z",
+      "skipped": [
+        "API real de ElevenLabs (requiere ELEVENLABS_API_KEY y voice_id)"
+      ],
+      "license": "Servicio comercial de terceros: términos del proveedor; el cliente es código propio (requests, Apache-2.0)",
+      "license_verified": false,
+      "license_source": "sin clave ni cuenta: términos no evaluados"
+    },
+    "edge-tts": {
+      "role": "Voz de respaldo (ya usada en el repo)",
+      "decision": "adopt-fallback",
+      "status": "verified",
+      "notes": "El nombre del contexto SSL cambió (SSL_CTX en 7.4.2; el script del episodio 002 usa _SSL_CTX y fallaría con esta versión: aviso aparte).",
+      "checked_at": "2026-12-22T23:53:17Z",
+      "evidence": [
+        "engine/QA/evidence/edge-tts/narrador_meta.json",
+        "engine/QA/evidence/edge-tts/narrador_spectrogram.png"
+      ],
+      "version": "7.4.2",
+      "license": "LGPL-3.0-only AND MIT (metadatos del paquete); se usa como biblioteca instalada por pip, sin modificarla",
+      "license_verified": true,
+      "license_source": "metadatos del paquete instalado"
+    },
+    "audio-qa": {
+      "role": "AUDIO_QA_ENGINE",
+      "decision": "build",
+      "status": "verified",
+      "notes": "Análisis numérico real; sin escucha perceptiva.",
+      "checked_at": "2026-12-22T23:51:31Z",
+      "evidence": [
+        "engine/QA/evidence/audio-qa/spectrogram_1khz.png"
+      ]
+    },
+    "ace-step-1.5": {
+      "role": "Música original",
+      "decision": "audited-needs-gpu",
+      "status": "deferred",
+      "notes": "Ver engine/docs/AUDIO_MODELS_AUDIT.md: ≈10 GB, sin GPU no se probó.",
+      "license": "MIT (tarjeta del modelo)",
+      "checked_at": "2026-12-21T10:53:12Z"
+    },
+    "stable-audio-open-small": {
+      "role": "SFX/ambiente",
+      "decision": "audited-gated",
+      "status": "blocked",
+      "notes": "Con puerta en Hugging Face: requiere token y aceptación de licencia del usuario. Ver AUDIO_MODELS_AUDIT.md.",
+      "license": "Stability AI Community License",
+      "checked_at": "2026-12-21T10:53:12Z"
+    },
+    "rojo": {
+      "role": "Construye proyectos Roblox (.rbxl/.rbxlx) desde archivos .luau",
+      "decision": "adopt",
+      "status": "verified",
+      "version": "7.8.1",
+      "license": "MPL-2.0",
+      "license_verified": true,
+      "notes": "Probado: build binario y XML de la plantilla, error con $path inexistente. No sincroniza con Studio (no hay Studio en Linux). Vienen YA COMPILADOS en la rama (engine/vendor/roblox-tools, cargo install --locked en Linux x86_64): el paso `roblox` de bootstrap.sh los instala en ≈1 s con SHA-256 verificado; si no se puede (otra plataforma, glibc < 2.39), compila con cargo.",
+      "checked_at": "2026-12-22T21:37:38Z",
+      "verified_by": "check rojo-lune (QA_REPORT.md)",
+      "license_evidence": "texto de la licencia leído (LICENSE.txt, sha256 86cf9656479f…) en paquete crates.io rojo 7.8.1: engine/vendor/roblox-tools/LICENSE-EVIDENCE.json"
+    },
+    "lune": {
+      "role": "Runtime Luau independiente: lee lugares .rbxl y ejecuta pruebas de scripts con simulación",
+      "decision": "adopt",
+      "status": "verified",
+      "notes": "roblox.deserializePlace lee el binario construido por Rojo; luau.load con environment simulado prueba scripts de servidor fuera de Roblox. Es una simulación, no Roblox. Vienen YA COMPILADOS en la rama (engine/vendor/roblox-tools, cargo install --locked en Linux x86_64): el paso `roblox` de bootstrap.sh los instala en ≈1 s con SHA-256 verificado; si no se puede (otra plataforma, glibc < 2.39), compila con cargo.",
+      "license": "MPL-2.0",
+      "version": "0.11.2",
+      "checked_at": "2026-12-22T21:37:38Z",
+      "verified_by": "check rojo-lune (QA_REPORT.md)",
+      "license_verified": true,
+      "license_evidence": "texto de la licencia leído (LICENSE.txt, sha256 3f3d9e0024b1…) en repositorio lune-org/lune, etiqueta v0.11.2 (commit 1608bcd453faa49090f3fc41a7b0b4121f5fc948); el paquete de crates.io no trae el archivo: engine/vendor/roblox-tools/LICENSE-EVIDENCE.json"
+    },
+    "pytorch": {
+      "role": "Entrenamiento CPU",
+      "decision": "adopt-optional",
+      "status": "verified",
+      "version": "2.16.0+cpu",
+      "license": "BSD-3-Clause (PyTorch). La rueda agrega componentes de terceros: License-Expression del paquete = Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib",
+      "evidence": [
+        "engine/QA/evidence/pytorch/torch_check.json"
+      ],
+      "checked_at": "2026-12-22T23:56:20Z",
+      "notes": "Solo para ENTRENAR la red de estilo de Kernel (StyleNet) y sus pruebas lentas: pintar, ajustar estilos y armar juegos funcionan sin él (el paquete ejecutable de Kernel no lo lleva). La rueda +cpu sale del índice de PyTorch (en PyPI hay la de CUDA, varios GB). El paso `torch` de bootstrap.sh la baja DIRECTO de download.pytorch.org con el SHA-256 de versions.lock.json (el índice la entrega desde download-r2.pytorch.org, un host que el entorno restringido de la nube no dejaba pasar: así falló el primer arranque en frío) y el resto de engine/requirements.torch.txt sale de PyPI.",
+      "license_verified": true,
+      "license_check": "2026-12-22: leída de METADATA de la rueda torch-2.16.0+cpu (SHA-256 fc57e4c0…2595)"
+    },
+    "opencv": {
+      "role": "Visión clásica",
+      "decision": "adopt",
+      "status": "installed",
+      "notes": "opencv-python-headless en el venv del motor. Kernel lo usa de forma opcional (contornos en pixel art, segmentación y forma) y sus pruebas lo ejercitan cuando está; no tiene comprobación propia en `engine verify`.",
+      "checked_at": "2026-12-22T08:21:44Z",
+      "license": "Apache-2.0 (rueda opencv-python-headless 5.1.0.95; la rueda incluye FFmpeg bajo LGPL)",
+      "license_verified": true,
+      "license_source": "metadatos del paquete instalado"
+    },
+    "scikit-image": {
+      "role": "Imagen",
+      "decision": "adopt",
+      "status": "tested",
+      "notes": "Usado y verificado de hecho por visual-inspect (SSIM, bordes, CIELAB).",
+      "checked_at": "2026-12-21T11:22:32Z",
+      "license": "BSD-3-Clause (texto de LICENSE del paquete)",
+      "license_verified": true,
+      "license_source": "metadatos del paquete instalado"
+    },
+    "scipy": {
+      "role": "Ciencia numérica",
+      "decision": "adopt",
+      "status": "tested",
+      "notes": "Usado y verificado de hecho por AUDIO_QA, SFX, música, métricas visuales.",
+      "checked_at": "2026-12-21T11:22:32Z",
+      "license": "BSD-3-Clause (texto de LICENSE del paquete)",
+      "license_verified": true,
+      "license_source": "metadatos del paquete instalado"
+    },
+    "lightning": {
+      "role": "Bucles de entrenamiento",
+      "decision": "reject",
+      "status": "rejected",
+      "notes": "Entrenador propio: menos dependencias, portable a Android."
+    },
+    "accelerate": {
+      "role": "Entrenamiento distribuido",
+      "decision": "reject",
+      "status": "rejected",
+      "notes": "Innecesario en CPU; entrenador propio."
+    },
+    "mlflow": {
+      "role": "Seguimiento de experimentos",
+      "decision": "optional-export",
+      "status": "deferred",
+      "notes": "Tracker propio liviano (JSONL+SQLite) con exportador MLflow."
+    },
+    "aim": {
+      "role": "Seguimiento visual",
+      "decision": "defer",
+      "status": "deferred"
+    },
+    "dvc": {
+      "role": "Versionado de datos",
+      "decision": "defer",
+      "status": "deferred",
+      "notes": "Manifiestos hash propios."
+    },
+    "fiftyone": {
+      "role": "Inspección de datasets",
+      "decision": "defer",
+      "status": "deferred"
+    },
+    "cvat": {
+      "role": "Anotación",
+      "decision": "defer",
+      "status": "deferred",
+      "notes": "Requiere daemon de Docker (no disponible)."
+    },
+    "nerfstudio": {
+      "role": "Reconstrucción neuronal",
+      "decision": "defer",
+      "status": "deferred",
+      "notes": "CUDA."
+    },
+    "colmap": {
+      "role": "SfM/MVS",
+      "decision": "defer",
+      "status": "deferred",
+      "notes": "Denso requiere CUDA."
+    },
+    "open3d": {
+      "role": "Geometría 3D",
+      "decision": "defer",
+      "status": "deferred"
+    },
+    "paddleocr": {
+      "role": "OCR",
+      "decision": "defer",
+      "status": "deferred"
+    },
+    "dinov2": {
+      "role": "Profesor visual opcional",
+      "decision": "optional",
+      "status": "deferred",
+      "notes": "Descarga bajo demanda tras verificar licencia de pesos."
+    },
+    "open-clip": {
+      "role": "Imagen-texto opcional",
+      "decision": "optional",
+      "status": "deferred"
+    },
+    "sam2": {
+      "role": "Segmentación opcional",
+      "decision": "optional",
+      "status": "deferred"
+    },
+    "grounding-dino": {
+      "role": "Detección por texto",
+      "decision": "defer",
+      "status": "deferred"
+    },
+    "florence-2": {
+      "role": "Visión-lenguaje",
+      "decision": "defer",
+      "status": "deferred"
+    },
+    "llama-cpp": {
+      "role": "LLM local opcional",
+      "decision": "optional",
+      "status": "deferred",
+      "notes": "Sin modelo por defecto."
+    },
+    "ffmpeg": {
+      "role": "Video/audio",
+      "decision": "adopt",
+      "status": "installed",
+      "version": "6.1.1",
+      "notes": "Del sistema.",
+      "license": "GPL (la compilación de Ubuntu usa --enable-gpl); se invoca solo como proceso externo, sin enlazar ni redistribuir",
+      "license_verified": true,
+      "license_source": "ffmpeg -version (flags de compilación)",
+      "checked_at": "2026-12-21T11:22:32Z"
+    },
+    "xvfb-mesa": {
+      "role": "Pantalla virtual + OpenGL por software",
+      "decision": "adopt",
+      "status": "tested",
+      "notes": "Requiere en apt: libegl1 libegl-mesa0 libopengl0 (Blender aborta sin libEGL), mesa-vulkan-drivers libvulkan1 (Forward+).",
+      "checked_at": "2026-12-21T11:22:32Z",
+      "license": "X11/MIT (Xvfb) y MIT (Mesa); paquetes de apt, uso como procesos del sistema",
+      "license_verified": true,
+      "license_source": "/usr/share/doc/xvfb/copyright"
+    },
+    "sfx-procedural": {
+      "checked_at": "2026-12-22T23:51:31Z",
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/sfx-procedural/catalog_report.json",
+        "engine/QA/evidence/sfx-procedural/catalog_spectrograms.jpg"
+      ],
+      "role": "SFX y ambientes procedurales",
+      "decision": "build",
+      "license": "propia"
+    },
+    "voice-profiles": {
+      "status": "verified",
+      "evidence": [],
+      "checked_at": "2026-12-22T23:52:59Z",
+      "role": "Perfiles de voz persistentes (JSON + esquema)",
+      "decision": "build",
+      "license": "propia"
+    },
+    "godot-audio": {
+      "checked_at": "2026-12-22T23:53:27Z",
+      "status": "verified",
+      "evidence": [],
+      "role": "Plantilla de buses de audio + ducking por sidechain + gestor",
+      "decision": "build",
+      "license": "propia"
+    },
+    "lavapipe": {
+      "role": "Vulkan por software (mesa-vulkan-drivers) para Forward+ y Material Maker",
+      "decision": "adopt",
+      "status": "tested",
+      "license": "MIT (Mesa)",
+      "version": "Mesa 25.2.8 / Vulkan 1.4.318",
+      "notes": "apt: mesa-vulkan-drivers libvulkan1 vulkan-tools. Godot Forward+ por software ~11 s para 6 cuadros de 800x600 (frente a 0,8 s en GL Compatibility).",
+      "checked_at": "2026-12-21T10:53:12Z"
+    },
+    "android-sdk-minimal": {
+      "role": "Firma/alineado de APK sin el SDK oficial",
+      "decision": "adopt-limited",
+      "status": "tested",
+      "license": "Apache-2.0 (paquetes de Ubuntu)",
+      "notes": "apksigner y zipalign de Ubuntu + estructura mínima de SDK falsa + keystore de depuración local. Suficiente para APK de depuración. NO sirve para AAB/Play Store (requiere Gradle + SDK oficial: aceptar la licencia del SDK de Android es decisión del usuario).",
+      "checked_at": "2026-12-21T10:53:12Z"
+    },
+    "faster-whisper": {
+      "role": "ASR local para ida y vuelta de inteligibilidad (QA)",
+      "decision": "adopt-qa-only",
+      "status": "tested",
+      "license": "MIT (código y modelo Systran/faster-whisper-small)",
+      "version": "1.2.1",
+      "notes": "Solo como medición objetiva (WER); no evalúa naturalidad. Decodificación propia: se evita PyAV (versión incompatible).",
+      "checked_at": "2026-12-21T10:53:12Z"
+    },
+    "music-procedural": {
+      "checked_at": "2026-12-22T23:52:59Z",
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/music-procedural/music_report.json",
+        "engine/QA/evidence/music-procedural/music_spectrograms.jpg"
+      ],
+      "role": "Música de juego en bucle (línea base procedural, sin modelos)",
+      "decision": "adopt",
+      "license": "código propio (sin muestras ni modelos de terceros)",
+      "notes": "5 estilos (adventure, calm, tension, battle, chiptune): progresión de acordes, bajo, arpegio, melodía y batería sintetizadas; determinista por semilla; bucle sin costura (cola plegada sobre el inicio: error −62.8 dB vs −22.4 dB sin plegar). Verificado con AUDIO_QA (perfil music), pertenencia a la escala, periodicidad en el tempo y controles negativos. NO se evaluó la escucha: la calidad musical percibida la juzga una persona."
+    },
+    "visual-inspect": {
+      "checked_at": "2026-12-22T23:51:12Z",
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/visual-inspect/diff_example.jpg",
+        "engine/QA/evidence/visual-inspect/multiview_clay.jpg",
+        "engine/QA/evidence/visual-inspect/multiview_normals.jpg",
+        "engine/QA/evidence/visual-inspect/multiview_silhouette_ortho.jpg"
+      ],
+      "role": "Inspección visual: vistas múltiples (belleza/arcilla/silueta/normales), IoU, SSIM, bordes, ΔE",
+      "decision": "adopt",
+      "license": "código propio sobre Godot (MIT), NumPy/SciPy/scikit-image (BSD)",
+      "notes": "Cámara ortogonal: izquierda = espejo exacto de derecha (IoU 0.989 en el personaje demo); frente≠lado (0.50) como control. Métricas validadas con señales conocidas (idéntica, desplazada, teñida). Una métrica no sustituye mirar la hoja de vistas; foreground_mask espera fondo uniforme."
+    },
+    "performance-engine": {
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/performance-engine/profiles.json"
+      ],
+      "checked_at": "2026-12-22T23:54:54Z",
+      "role": "Rendimiento: ms/cuadro, draw calls, primitivas, memoria por perfil LOW/MEDIUM/HIGH/CINEMATIC; presupuestos",
+      "decision": "adopt",
+      "license": "código propio sobre Godot (MIT)",
+      "notes": "Monitor inyectado por override.cfg temporal (no modifica el proyecto). Cifras de ESTA VM con render por software (llvmpipe): línea base comparativa, no requisitos de hardware. CINEMATIC/LOW ≈ 6.6x con 10 copias; 1→36 copias: primitivas ×51, draw calls ×41. Presupuestos de diseño orientativos (no medidos en hardware real)."
+    },
+    "rojo-lune": {
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/rojo-lune/place_tree.json",
+        "engine/QA/evidence/rojo-lune/verify_report.json"
+      ],
+      "checked_at": "2026-12-22T23:54:54Z",
+      "role": "Comprobaciones de extremo a extremo de Rojo y Lune: construir el lugar, leerlo y correr pruebas Luau",
+      "decision": "adopt"
+    },
+    "stylua": {
+      "role": "Formateador Luau",
+      "decision": "adopt",
+      "license": "MPL-2.0",
+      "version": "2.7.0",
+      "notes": "Formato Luau (se compiló con --features luau). Control negativo: detecta código mal formateado. Vienen YA COMPILADOS en la rama (engine/vendor/roblox-tools, cargo install --locked en Linux x86_64): el paso `roblox` de bootstrap.sh los instala en ≈1 s con SHA-256 verificado; si no se puede (otra plataforma, glibc < 2.39), compila con cargo.",
+      "checked_at": "2026-12-22T21:37:38Z",
+      "status": "verified",
+      "verified_by": "check rojo-lune (QA_REPORT.md)",
+      "license_verified": true,
+      "license_evidence": "texto de la licencia leído (LICENSE.md, sha256 4b89d4518bd1…) en paquete crates.io stylua 2.7.0: engine/vendor/roblox-tools/LICENSE-EVIDENCE.json"
+    },
+    "selene": {
+      "role": "Linter Luau/Lua",
+      "decision": "adopt",
+      "license": "MPL-2.0",
+      "version": "0.33.0",
+      "notes": "`selene generate-roblox-std` falla aquí (su cliente TLS no usa la CA del proxy, y no se desactiva la verificación): se usa un estándar mínimo propio roblox_min.yml (base luau + globales de Roblox como 'any'). Detecta variables sin usar y globales inexistentes (control negativo). Vienen YA COMPILADOS en la rama (engine/vendor/roblox-tools, cargo install --locked en Linux x86_64): el paso `roblox` de bootstrap.sh los instala en ≈1 s con SHA-256 verificado; si no se puede (otra plataforma, glibc < 2.39), compila con cargo.",
+      "checked_at": "2026-12-22T21:37:38Z",
+      "status": "verified",
+      "verified_by": "check rojo-lune (QA_REPORT.md)",
+      "license_verified": true,
+      "license_evidence": "texto de la licencia leído (LICENSE.md, sha256 ef79ed2bcecc…) en repositorio Kampfkarren/selene, etiqueta 0.33.0 (commit 37118d0bc7abc21d4842f41bbaa436aa34171907); el paquete de crates.io no trae el archivo: engine/vendor/roblox-tools/LICENSE-EVIDENCE.json"
+    },
+    "numpy": {
+      "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "license_verified": true,
+      "license_source": "metadatos del paquete instalado",
+      "status": "tested",
+      "checked_at": "2026-12-21T11:22:32Z"
+    },
+    "timestop-cinematic": {
+      "role": "Cinemática estilizada (Blender→GLB→Godot): personajes con rig, escena «tiempo detenido», cámara, FX, clip y pista sonora procedural",
+      "decision": "build",
+      "license": "propia (código); sin modelos ni muestras de terceros",
+      "notes": "Render por software (lavapipe): números de esta VM, no requisitos. Las pruebas miden estructura/tiempo/determinismo; la calidad artística se juzga mirando evidencia (engine/QA/evidence/engine-t1/).",
+      "checked_at": "2026-12-22T23:56:16Z",
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/timestop-cinematic/clip_frame_k6.png",
+        "engine/QA/evidence/timestop-cinematic/pipeline_frame_ejemplo.png",
+        "engine/QA/evidence/timestop-cinematic/soundtrack_qa.json",
+        "engine/QA/evidence/timestop-cinematic/soundtrack_spectrogram.png",
+        "engine/QA/evidence/timestop-cinematic/still_vs_sin_personajes.jpg",
+        "engine/QA/evidence/timestop-cinematic/timeline_snapshots.json"
+      ]
+    },
+    "kernel": {
+      "role": "IA local de estilos (pinceles, píxeles, 3D) + aplicación: servidor, interfaz web, CLI, MCP + exportadores de juegos (Roblox/Rojo y Godot 2D/3D/híbrido)",
+      "decision": "adopt",
+      "status": "verified",
+      "version": "0.1.0",
+      "license": "código propio (todos los derechos reservados hasta que la persona dueña decida otra); usa NumPy, SciPy y Pillow (BSD-3-Clause), Starlette y Uvicorn (BSD-3-Clause)",
+      "license_verified": true,
+      "notes": "Vive en kernel/ (guía para actualizarlo sin perder datos: kernel/CLAUDE_DEV.md; empaquetado: kernel/packaging/README.md). La batería de `engine verify --only kernel` es larga (≈15 min): suite rápida, rueda en un entorno limpio y un juego de Godot 2D con el motor real. NO verificado acá: Windows, macOS, Android/Termux, GPU real.",
+      "checked_at": "2026-12-23T00:11:21Z",
+      "evidence": [
+        "engine/QA/evidence/kernel/godot-2d-menu.png",
+        "engine/QA/evidence/kernel/godot-2d-nivel1.png",
+        "engine/QA/evidence/kernel/godot-2d-web_despues.png",
+        "engine/QA/evidence/kernel/godot_2d_quick.json",
+        "engine/QA/evidence/kernel/pytest_fast.txt",
+        "engine/QA/evidence/kernel/wheel_smoke.txt"
+      ]
+    },
+    "engine-bootstrap": {
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/engine-bootstrap/install_lib.json",
+        "engine/QA/evidence/engine-bootstrap/mutants.json",
+        "engine/QA/evidence/engine-bootstrap/scheduler.json"
+      ],
+      "checked_at": "2026-12-23T00:12:54Z",
+      "role": "Instalación reproducible en dos fases: núcleo en paralelo (entra en el caché del entorno de la nube) + pasos diferidos (cargo, whisper) en segundo plano o al usarlos",
+      "decision": "build",
+      "license": "propia",
+      "notes": "Planificador con dependencias y --jobs; perfiles núcleo / --all; installed.json con `pending`; engine status/ensure/verify al tanto; install.ensure_step para quien necesita un paso diferido. Probado con pasos de mentira (dependencias, solapamiento, perfiles, fallos, repetición) y 8 mutantes del script, todos detectados. La medición real en la nube (tiempo del script de instalación y reutilización del caché) está en SYSTEM_ARCHITECTURE.md → Persistencia."
+    },
+    "roblox-vendor": {
+      "status": "verified",
+      "evidence": [
+        "engine/QA/evidence/roblox-vendor/mutants.json",
+        "engine/QA/evidence/roblox-vendor/report.json"
+      ],
+      "checked_at": "2026-12-23T00:13:27Z",
+      "role": "Binarios ya compilados de Rojo, Lune, StyLua y selene DENTRO de la rama: se extraen con SHA-256 verificado en ≈1 s en vez de compilarlos (8–17 min en cada chat)",
+      "decision": "adopt",
+      "license": "MPL-2.0 (código ajeno redistribuido sin cambios; 692 crates con licencia permisiva o MPL-2.0)",
+      "license_verified": true,
+      "license_evidence": "engine/vendor/roblox-tools/LICENSE-EVIDENCE.json + NOTICE + THIRD-PARTY-LICENSES.txt",
+      "notes": "Excepción pedida por el usuario a «no commitear binarios»: solo esta carpeta (12,4 MiB, reproducible con pack.py). Controles: SHA-256 del archivo contra versions.lock.json, que cada programa arranque y diga la versión fijada, archivo adulterado / programa que miente / otra plataforma / archivo ausente son rechazados sin dejar binarios, y 5 mutantes del paso `roblox` son detectados. Si algo falla, queda el respaldo que compila (paso `cargo`)."
+    }
+  }
+}

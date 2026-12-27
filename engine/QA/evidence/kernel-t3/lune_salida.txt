@@ -1,0 +1,105 @@
+PASS Util.isFinite y sane rechazan NaN, infinito, texto y nil
+PASS Util.rng es determinista, está en [0,1) y es razonablemente uniforme; otra semilla da otra secuencia
+PASS Format.number: abrevia con 3 cifras y no produce «1000K»
+PASS RateLimit: ráfaga, recarga, aislamiento por clave y reloj hacia atrás
+PASS Profile.default es JSON válido (claves de texto) y sobrevive ida y vuelta
+PASS Profile.migrate: nil → perfil nuevo; versión futura → rechazo sin tocar; datos corruptos → rechazo
+PASS Profile.sanitize corrige NaN, negativos, desbordes, referencias inválidas y exceso de casillas
+PASS Economy: costos, multiplicadores y valor de una mota se componen como se espera
+PASS Economy.offline respeta el tope de tiempo y la eficiencia; sin compañeros no hay ganancia
+PASS Collection: alta, límites de inventario y de casillas, y autoequipar
+PASS Collection.fuse: 3 iguales → 1 de nivel superior; prefiere gastar los no equipados; errores claros
+PASS Gacha: la distribución medida coincide con la teórica (χ²) y el control con otra distribución NO
+PASS Gacha: la suerte desplaza probabilidad hacia lo raro y nunca elimina lo común
+PASS Gacha: piedad — tras pityAt tiradas sin rareza alta, la siguiente la garantiza y reinicia la cuenta
+PASS Gacha.hatch: validaciones, cobro atómico y uso de boleto gratis
+PASS Rebirth: requisito creciente, reinicio selectivo y permanencia de lo importante
+PASS Zones.buy: orden de validaciones y cobro
+PASS Quests: las del día son las mismas para todos, cambian con el día y se reclaman una sola vez
+PASS Daily: racha por días UTC consecutivos, reinicio al faltar y ciclo de 7
+PASS Codes: normalización, canje único, vencimiento, desconocidos y refuerzos acumulables
+PASS Events: ventana periódica exacta y baliza comunitaria
+PASS Remotes.validate: solo pasa lo declarado, con tipos exactos; todo lo demás se rechaza
+PASS Layout: determinista, motas separadas y dentro de su isla, islas sin solaparse
+PASS Persistence: perfil nuevo → nil; guardar y cargar devuelve lo mismo (JSON)
+PASS Persistence: el bloqueo de sesión impide que dos servidores escriban y vence con el tiempo
+PASS Persistence: reintenta con espera creciente; si el almacén sigue caído devuelve el motivo sin lanzar errores
+PASS Game: unirse crea la sesión, aplica velocidad/imán y envía el estado completo
+PASS Game: pedidos antes de unirse, después de salir o con basura no rompen nada
+PASS Game: demasiados pedidos seguidos se frenan (límite de frecuencia) y luego se recupera
+PASS Game: recolectar → bolsa → vender cerca del centro; lejos no se puede
+PASS Game: la bolsa llena frena la recolección y avisa; zona bloqueada no se recolecta
+PASS Game: comprar mejoras valida costo y tope, y aplica velocidad/imán
+PASS Game: huevos, equipar automático, fusionar y renacer de punta a punta
+PASS Game: producción pasiva por segundo, evento y guardado automático cada 60 s
+PASS Game: ganancias sin conexión al volver (con tope) y salir guarda con liberación
+PASS Game: si el jugador se fue mientras cargaba, no queda sesión y se libera el bloqueo
+PASS Game: perfil de una versión futura o servidor ocupado → no entra (y no se sobrescribe)
+PASS Game: la baliza comunitaria suma lo recogido por todos, se completa y da suerte al servidor
+PASS Game: el estado enviado al cliente es JSON válido
+PASS Contenido: identidad, jugador, motas, evento, renacer, fusión y ganancias sin conexión
+PASS Contenido: todo es serializable (sin NaN, infinitos, funciones ni ciclos) y Content/Theme/Strings viajan como JSON
+PASS Contenido: zonas, mejoras y rarezas — ids únicos, orden, referencias y costos finitos
+PASS Contenido: compañeros y huevos — referencias, pesos, garantía alcanzable y todo es obtenible
+PASS Contenido: misiones, regalo diario y códigos
+PASS Contenido: la economía no se desborda en el máximo (mejoras al tope, 50 renacimientos y todo equipado al nivel máximo)
+PASS Tema: colores válidos, zonas del tema = zonas del contenido, iluminación completa y texto legible sobre cada fondo
+PASS Textos: español e inglés tienen las mismas claves, tipos y marcadores de formato
+PASS Textos: cada código de error que puede devolver el servidor tiene mensaje, y cada texto que usa el cliente existe
+PASS Mundo: el trazado es determinista, cabe lo pedido, las zonas no se pisan y los puentes llegan de la isla central a cada zona
+PASS Main.server: arranca sin errores, crea los remotos y aplica la iluminación del tema
+  (mundo: 580 partes, 10 prompts, 136 motas)
+PASS World: estructura, avisos y presupuesto de partes (isla central, huevos, zonas, puentes, motas)
+PASS World: lo que brilla usa el color de cristal de su zona y los pinos son pisos redondeados que se afinan
+PASS World: las piedras son del color de su suelo, del mismo brillo o un poco menos (no agujeros negros)
+PASS Main.server: un jugador entra, recibe su estado y el remoto responde a pedidos válidos e inválidos
+PASS Main.server: si el DataStore está caído reintenta y expulsa con el mensaje, sin tocar nada guardado
+PASS Main.server: si otro servidor tiene el perfil, espera y reintenta; si sigue ocupado, expulsa
+PASS Main.server: al salir guarda y libera el bloqueo; BindToClose guarda a todos los que quedan
+PASS Main.server: la recolección la decide el servidor por posición (cerca recoge, lejos no) y la mota reaparece
+PASS Main.server: el prompt del farol vende cerca del centro, avisa y vacía la bolsa
+PASS Main.server: los prompts de huevo y zona abren el panel o compran, y no rompen sin plata
+PASS Main.server: reloj del servidor — guardado automático a los 60 s, puntaje en la tabla de líderes y Top 10 a los clientes
+PASS Main.server: en Studio avisa, usa memoria y no toca los DataStores
+PASS Main.server: un jugador que se va a mitad de la carga no deja sesión ni errores
+PASS Cliente: la interfaz se arma, muestra el estado inicial y abre cada ventana sin textos rotos
+PASS Cliente: comprar una mejora descuenta monedas en el servidor y sin plata el botón está apagado y no hace nada
+PASS Cliente: abrir huevos muestra la animación, entrega el compañero, cobra y se cierra al tocar; el huevo de gemas cobra gemas
+PASS Cliente: compañeros — mejores, quitar, equipar y fusionar todo (con frenos de frecuencia del servidor)
+PASS Cliente: misiones y premio diario
+PASS Cliente: códigos — canje válido, repetido e inválido
+PASS Cliente: amanecer y zonas — comprar una zona y renacer desde la ventana
+PASS Cliente: zonas — el botón de compra está apagado sin plata y sin renacimientos, y pulsarlo no compra nada
+PASS Cliente: las actualizaciones livianas de cada segundo no pisan el estado (renacer conserva contador, requisito y multiplicador)
+PASS Cliente: avisos del servidor — ganancias sin conexión, bolsa llena, zona bloqueada y venta
+PASS Ambience: las motas flotan y los compañeros equipados siguen al dueño (y desaparecen al quitarlos)
+  (sesión al azar: 302 pulsaciones, 131 activas)
+PASS Cliente: sesión al azar (400 pulsaciones sobre lo que haya en pantalla) sin errores, con la misma semilla siempre
+  [planner] 1.ª venta 25s · 1.ª mejora 25s · huevo gratis 0s · 1.er huevo pagado 262s · mayor espera entre compras (25 min) 145s
+  [eager] 1.ª venta 26s · 1.ª mejora 26s · huevo gratis 0s · 1.er huevo pagado 202s · mayor espera entre compras (25 min) 67s
+  [saver] 1.ª venta 26s · 1.ª mejora 26s · huevo gratis 0s · 1.er huevo pagado 770s · mayor espera entre compras (25 min) 468s
+PASS Equilibrio (modelo): los primeros minutos — primera venta, primera mejora, boleto de bienvenida, primer huevo pagado y sin tiempos muertos
+  [planner] partidas: 24.2 min · 38.0 min · 47.7 min
+  [eager] partidas: 22.8 min · 23.8 min · 22.2 min · 25.4 min · 32.8 min
+  [saver] partidas: 38.6 min · 28.2 min · 30.1 min · 42.6 min
+PASS Equilibrio (modelo): ritmo de renacimientos — cada partida dura lo esperado, sin colapso ni muro
+  [planner] zonas: zone_caves_r0=7.5 min · zone_caves_r1=26.2 min · zone_peaks_r1=30.9 min · zone_caves_r2=62.7 min · zone_peaks_r2=63.8 min · zone_isles_r2=65.3 min
+  [eager] zonas: zone_caves_r0=15.8 min · zone_caves_r1=28.6 min · zone_peaks_r1=34.9 min · zone_caves_r2=46.8 min · zone_peaks_r2=49.1 min · zone_isles_r2=51.2 min
+  [saver] zonas: zone_caves_r0=8.2 min · zone_caves_r1=41.0 min · zone_peaks_r1=48.6 min · zone_caves_r2=67.0 min · zone_peaks_r2=68.7 min · zone_isles_r2=70.4 min
+PASS Equilibrio (modelo): las zonas se abren cuando corresponde (2.ª en la 1.ª partida, 3.ª en la 2.ª, 4.ª antes de la 4.ª)
+  [planner] multiplicador de compañeros al renacer: ×4.8 · ×30.7 · ×82.7 · huevos abiertos 596 · fusiones 238
+  [eager] multiplicador de compañeros al renacer: ×6.8 · ×49.7 · ×132.7 · ×132.7 · ×132.7 · huevos abiertos 594 · fusiones 237
+  [saver] multiplicador de compañeros al renacer: ×2.7 · ×42.5 · ×150.8 · ×150.8 · huevos abiertos 698 · fusiones 289
+PASS Equilibrio (modelo): los compañeros importan (se notan en el primer renacimiento) y no se disparan
+  [eager, reloj +300s] 1.ª partida 23.0 min (101 % de la base)
+  [eager, reloj +700s] 1.ª partida 22.6 min (99 % de la base)
+  [eager, reloj +1100s] 1.ª partida 22.9 min (101 % de la base)
+PASS Equilibrio (modelo): sensibilidad — arrancar la partida en otro punto del ciclo de eventos no cambia el ritmo más de un tercio
+  [eager, 0 boletos] 1.ª partida 25.1 min
+  [eager, 3 boletos] 1.ª partida 20.9 min
+PASS Equilibrio (modelo): variantes — con otro boleto inicial y sin boleto el ritmo es de la misma magnitud
+  (control) con 500 M de regalo: la partida 1 dura 7.5 min (esperado entre 15 y 50 min)
+PASS Equilibrio (control negativo): un jugador parado no progresa y una economía regalada o rota sí es detectada por las mismas comprobaciones
+PASS Volcado del mundo: piezas finitas con giro ortonormal, colores 0–255, luces y una galería con todos los compañeros
+PASS Compañeros: la cara asoma del cuerpo en todos los tamaños y el modelo crece parejo
+RESULT passed=84 failed=0

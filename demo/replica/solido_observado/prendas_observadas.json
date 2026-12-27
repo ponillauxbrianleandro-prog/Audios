@@ -1,0 +1,244 @@
+{
+ "soldado": {
+  "archivo": "img3_pixel_soldado_logo.jpg",
+  "prendas": {
+   "casco": 192,
+   "fusil": 189,
+   "bolsillo": 49,
+   "rodilleras": 38
+  },
+  "notas": [
+   "casco: lo que toca la coronilla (fila 2), recortado en la frente (fila 12); ancho 19 contra 17 de cara; 128 celdas",
+   "fusil: región alargada de 22×9 que sobresale 3 celdas del torso hacia donde mira, con el caño; 131 celdas",
+   "bolsillo: 1 región(es) chica(s) de color vivo (croma ≥ 9) fuera de la cabeza; 23 celdas",
+   "rodilleras: dos manchas grises (8 y 8), con un centro ≥ 9 más claro que la tela (mediana L 38), a los dos lados del eje, filas 44–52; 16 celdas",
+   "el contorno pegado a cada prenda se le asigna a la que más celdas toca",
+   "telas del color del contorno (chaleco, pantalón, pasamontañas…): no se distinguen del contorno por color; no se separan ni se inventan"
+  ],
+  "contorno": {
+   "color_idx": 22,
+   "parte_del_borde": 0.655,
+   "celdas": 624,
+   "modo": "contorno"
+  },
+  "regiones": 20,
+  "iou_contra_anotacion_a_mano": {
+   "casco": 0.9124,
+   "bolsillo": 1.0,
+   "rodilleras": 0.9412,
+   "fusil": 1.0
+  },
+  "solido_3d": {
+   "hecho": true,
+   "nombre": "soldado",
+   "prendas_observadas": [
+    "bolsillo",
+    "casco",
+    "fusil",
+    "rodilleras"
+   ],
+   "prendas_3d": [
+    "bolsillo",
+    "casco",
+    "fusil",
+    "rodilleras"
+   ],
+   "celdas_por_prenda": {
+    "casco": 192,
+    "fusil": 189,
+    "bolsillo": 49,
+    "rodilleras": 38
+   },
+   "iou_frente_vs_2d": 0.9869791666666666,
+   "cuerpo_celdas": 1074,
+   "inferidas_bajo_ropa": 0,
+   "choques": {
+    "reposo": {
+     "atraviesa": 0,
+     "invade_antes": 0,
+     "restante_tras_empuje": 0,
+     "sin_resolver": [],
+     "quien_choca": {}
+    },
+    "paso": {
+     "atraviesa": 0,
+     "invade_antes": 10,
+     "restante_tras_empuje": 10,
+     "sin_resolver": [
+      "rodilleras@shin_L",
+      "rodilleras@shin_R"
+     ],
+     "quien_choca": {
+      "rodilleras@shin_L": {
+       "shin_R": 6
+      },
+      "rodilleras@shin_R": {
+       "shin_L": 4
+      }
+     }
+    },
+    "inclinado": {
+     "atraviesa": 0,
+     "invade_antes": 5,
+     "restante_tras_empuje": 0,
+     "sin_resolver": [],
+     "quien_choca": {
+      "bolsillo": {
+       "thigh_R": 5
+      }
+     }
+    }
+   },
+   "control_pieza_hundida_6px": {
+    "pieza": "casco",
+    "atraviesa_en_su_lugar": 0,
+    "atraviesa_hundida": 272,
+    "ok": true
+   },
+   "texturas_incompletas": [],
+   "barrido_de_poses": {
+    "n": 30,
+    "limpias": 25,
+    "tasa": 0.8333333333333334
+   },
+   "ok": true,
+   "ok_en_poses": false
+  }
+ },
+ "vaquera": {
+  "archivo": "img1_pixel_vaquera.jpg",
+  "prendas": {
+   "sombrero": 1150,
+   "fusil": 483,
+   "botas": 751,
+   "cinturon": 291,
+   "bolsillo": 255,
+   "pantalon": 2513,
+   "chaleco": 916
+  },
+  "notas": [
+   "sombrero: lo que toca la coronilla (fila 20), recortado en la frente (fila 55); ancho 64 contra 30 de cara; 1150 celdas",
+   "fusil: lo que sobresale ≥ 11 celdas del torso hacia donde mira, sin piel (arma o lo que sostiene); 483 celdas",
+   "botas: marrón en las piernas desde la fila 177 (primera con ≥ 50 % marrón bajo la rodilla, fila 156); 751 celdas",
+   "cinturon: franja de la cintura (filas 112–119), oscura o con color vivo (hebilla), sin piel; 291 celdas",
+   "bolsillo: mayor mancha marrón entre el cinturón y la rodilla (funda o bolsillo grande); 255 celdas",
+   "pantalon: piernas entre el cinturón y la fila 177, sin piel; 2513 celdas",
+   "chaleco: torso entre el hombro (fila 80) y la cintura (−2), sin piel; 916 celdas"
+  ],
+  "contorno": {
+   "color": null,
+   "parte_del_borde": 0.252,
+   "modo": "familias"
+  },
+  "regiones": 619,
+  "iou_contra_anotacion_a_mano": null,
+  "solido_3d": {
+   "hecho": true,
+   "nombre": "vaquera",
+   "prendas_observadas": [
+    "bolsillo",
+    "botas",
+    "chaleco",
+    "cinturon",
+    "fusil",
+    "pantalon",
+    "sombrero"
+   ],
+   "prendas_3d": [
+    "bolsillo",
+    "botas",
+    "chaleco",
+    "cinturon",
+    "fusil",
+    "pantalon",
+    "sombrero"
+   ],
+   "celdas_por_prenda": {
+    "sombrero": 1150,
+    "fusil": 483,
+    "botas": 751,
+    "cinturon": 291,
+    "bolsillo": 255,
+    "pantalon": 2513,
+    "chaleco": 916
+   },
+   "iou_frente_vs_2d": 0.993689041881813,
+   "cuerpo_celdas": 9987,
+   "inferidas_bajo_ropa": 0,
+   "choques": {
+    "reposo": {
+     "atraviesa": 0,
+     "invade_antes": 0,
+     "restante_tras_empuje": 0,
+     "sin_resolver": [],
+     "quien_choca": {}
+    },
+    "paso": {
+     "atraviesa": 0,
+     "invade_antes": 1274,
+     "restante_tras_empuje": 1274,
+     "sin_resolver": [
+      "bolsillo@thigh_L",
+      "pantalon@thigh_L",
+      "pantalon@shin_L",
+      "pantalon@thigh_R",
+      "pantalon@shin_R"
+     ],
+     "quien_choca": {
+      "bolsillo@thigh_L": {
+       "upperarm_L": 10,
+       "forearm_L": 162
+      },
+      "pantalon@thigh_L": {
+       "upperarm_L": 25,
+       "forearm_L": 41,
+       "thigh_R": 472
+      },
+      "pantalon@shin_L": {
+       "thigh_R": 18,
+       "shin_R": 98
+      },
+      "pantalon@thigh_R": {
+       "thigh_L": 354,
+       "shin_L": 4
+      },
+      "pantalon@shin_R": {
+       "shin_L": 90
+      }
+     }
+    },
+    "inclinado": {
+     "atraviesa": 0,
+     "invade_antes": 44,
+     "restante_tras_empuje": 44,
+     "sin_resolver": [
+      "pantalon@thigh_L",
+      "pantalon@thigh_R"
+     ],
+     "quien_choca": {
+      "pantalon@thigh_L": {
+       "thigh_R": 24
+      },
+      "pantalon@thigh_R": {
+       "thigh_L": 20
+      }
+     }
+    }
+   },
+   "control_pieza_hundida_6px": {
+    "pieza": "sombrero",
+    "atraviesa_en_su_lugar": 0,
+    "atraviesa_hundida": 1352,
+    "ok": true
+   },
+   "texturas_incompletas": [],
+   "barrido_de_poses": {
+    "n": 30,
+    "limpias": 12,
+    "tasa": 0.4
+   },
+   "ok": true,
+   "ok_en_poses": false
+  }
+ }
+}

@@ -1,0 +1,30 @@
+Rojo, Lune, StyLua and selene - compiled binaries redistributed by this repository
+===================================================================================
+
+This folder redistributes four command-line tools, compiled for Linux x86_64 from the
+UNMODIFIED source code that their authors published on crates.io:
+
+  tool     version   license    source code (the exact package that was compiled)         upstream repository
+  rojo     7.8.1     MPL-2.0    https://crates.io/crates/rojo/7.8.1                        https://github.com/rojo-rbx/rojo
+  lune     0.11.2    MPL-2.0    https://crates.io/crates/lune/0.11.2                       https://github.com/lune-org/lune
+  stylua   2.7.0     MPL-2.0    https://crates.io/crates/stylua/2.7.0   (--features luau)  https://github.com/johnnymorganz/stylua
+  selene   0.33.0    MPL-2.0    https://crates.io/crates/selene/0.33.0                     https://github.com/Kampfkarren/selene
+
+Each tool is licensed under the Mozilla Public License, version 2.0. The full text is in
+LICENSE-MPL-2.0.txt (it is the LICENSE file that ships inside the rojo package). The Source Code Form of
+each tool is available, free of charge, at the crates.io address above (download the .crate package;
+PROVENANCE.json records the SHA-256 of the package that was compiled) and at the upstream
+repository. No source file was changed: the binaries come from `cargo install --locked --version <v> <crate>`
+(see README.md for the exact recipe and PROVENANCE.json for the compiler that was used).
+
+The binaries statically contain other open-source Rust crates (692 distinct crate versions across the four
+tools). THIRD-PARTY-LICENSES.txt lists every one of them with its declared license (MIT, Apache-2.0, BSD,
+ISC, Zlib, Unicode, MPL-2.0 ...) and the text of each license file that its package ships. 25 of them are
+also MPL-2.0 (their source is on crates.io as well).
+
+"Roblox" is a trademark of Roblox Corporation. This repository is not affiliated with or endorsed by Roblox.
+The tools are provided "AS IS", without warranty of any kind (see section 6 of the MPL-2.0).
+
+This notice only covers the files in this folder. Godot, Blender and the other tools that
+engine/bootstrap.sh downloads are not part of it (each keeps its own license, listed in
+engine/manifest/LICENSE_MANIFEST.json).

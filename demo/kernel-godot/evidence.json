@@ -1,0 +1,298 @@
+{
+ "generated_by": "kernel/tools/godot_evidence.py",
+ "date": "2026-12-22",
+ "machine": {
+  "os": "Linux-6.18.44-fc-v4990-x86_64-with-glibc2.39",
+  "cpus": 4,
+  "gpu": "ninguna: todo se dibuja por software (Mesa llvmpipe / Vulkan lavapipe)"
+ },
+ "godot": "4.8.stable.official.6b1d9928d",
+ "samples": {
+  "cma-2d": {
+   "style": {
+    "mode": "painterly",
+    "fuente": "cma_1983.155.jpg",
+    "licencia": "CC0"
+   },
+   "dimension": "2d",
+   "mode": "platformer2d",
+   "quick": false,
+   "levels": 4,
+   "files": 67,
+   "seconds_build": 85.5,
+   "verify": {
+    "ok": true,
+    "godot": "4.8.stable.official.6b1d9928d",
+    "steps": {
+     "import": {
+      "status": "pasó",
+      "seconds": 3.8
+     },
+     "unittest": {
+      "status": "pasó",
+      "seconds": 0.3,
+      "checks": 20,
+      "failed": 0
+     },
+     "selftest": {
+      "status": "pasó",
+      "seconds": 5.9,
+      "controls_ok": true,
+      "levels": 4,
+      "levels_won": 4,
+      "ui_ok": true,
+      "controls": {
+       "idle": {
+        "won": false
+       },
+       "no_jump": {
+        "won": false
+       }
+      }
+     }
+    }
+   },
+   "builds": {
+    "linux": {
+     "status": "pasó",
+     "seconds": 3.2,
+     "bytes": 78322984,
+     "run": {
+      "status": "pasó",
+      "seconds": 1.0,
+      "levels_won": 1
+     }
+    },
+    "windows": {
+     "status": "pasó",
+     "seconds": 4.2,
+     "bytes": 107039784
+    },
+    "web": {
+     "status": "pasó",
+     "seconds": 4.7,
+     "bytes": 34982807,
+     "browser": {
+      "ready_ms": 1409,
+      "level_ms": 2527,
+      "canvas": true,
+      "errors": [],
+      "warnings": 5,
+      "rc": 0,
+      "status": "pasó"
+     }
+    }
+   },
+   "screenshots": {
+    "menu": "cma-2d_menu.png",
+    "nivel1": "cma-2d_nivel1.png"
+   },
+   "seconds_total": 122.2
+  },
+  "cma-3d": {
+   "style": {
+    "mode": "painterly",
+    "fuente": "cma_1983.155.jpg",
+    "licencia": "CC0"
+   },
+   "dimension": "3d",
+   "mode": "explore3d",
+   "quick": false,
+   "levels": 4,
+   "files": 62,
+   "seconds_build": 25.8,
+   "verify": {
+    "ok": true,
+    "godot": "4.8.stable.official.6b1d9928d",
+    "steps": {
+     "import": {
+      "status": "pasó",
+      "seconds": 3.5
+     },
+     "unittest": {
+      "status": "pasó",
+      "seconds": 0.3,
+      "checks": 22,
+      "failed": 0
+     },
+     "selftest": {
+      "status": "pasó",
+      "seconds": 13.5,
+      "controls_ok": true,
+      "levels": 4,
+      "levels_won": 4,
+      "ui_ok": true,
+      "controls": {
+       "chase": {
+        "won": false
+       },
+       "gate": {
+        "won": null
+       },
+       "idle": {
+        "won": false
+       },
+       "no_jump": {
+        "won": true
+       },
+       "stomp": {
+        "won": null
+       },
+       "straight": {
+        "won": false
+       }
+      }
+     },
+     "probe": {
+      "status": "pasó",
+      "seconds": 1.5,
+      "checks": 6,
+      "checks_ok": 6
+     }
+    }
+   },
+   "builds": {
+    "linux": {
+     "status": "pasó",
+     "seconds": 4.3,
+     "bytes": 77952608,
+     "run": {
+      "status": "pasó",
+      "seconds": 4.7,
+      "levels_won": 1
+     }
+    },
+    "windows": {
+     "status": "pasó",
+     "seconds": 3.4,
+     "bytes": 106669408
+    },
+    "web": {
+     "status": "pasó",
+     "seconds": 4.7,
+     "bytes": 34612431,
+     "browser": {
+      "ready_ms": 1400,
+      "level_ms": 4902,
+      "canvas": true,
+      "errors": [],
+      "warnings": 5,
+      "rc": 0,
+      "status": "pasó"
+     }
+    }
+   },
+   "screenshots": {
+    "menu": "cma-3d_menu.png",
+    "nivel1": "cma-3d_nivel1.png"
+   },
+   "seconds_total": 88.4
+  },
+  "kenney-hybrid": {
+   "style": {
+    "mode": "pixel",
+    "fuente": "kenney_tiny_dungeon.png",
+    "licencia": "CC0"
+   },
+   "dimension": "hybrid",
+   "mode": "explore3d",
+   "quick": false,
+   "levels": 4,
+   "files": 76,
+   "seconds_build": 415.7,
+   "verify": {
+    "ok": true,
+    "godot": "4.8.stable.official.6b1d9928d",
+    "steps": {
+     "import": {
+      "status": "pasó",
+      "seconds": 3.4
+     },
+     "unittest": {
+      "status": "pasó",
+      "seconds": 0.3,
+      "checks": 22,
+      "failed": 0
+     },
+     "selftest": {
+      "status": "pasó",
+      "seconds": 13.8,
+      "controls_ok": true,
+      "levels": 4,
+      "levels_won": 4,
+      "ui_ok": true,
+      "controls": {
+       "chase": {
+        "won": false
+       },
+       "gate": {
+        "won": null
+       },
+       "idle": {
+        "won": false
+       },
+       "no_jump": {
+        "won": true
+       },
+       "stomp": {
+        "won": null
+       },
+       "straight": {
+        "won": false
+       }
+      }
+     },
+     "probe": {
+      "status": "pasó",
+      "seconds": 1.4,
+      "checks": 6,
+      "checks_ok": 6
+     }
+    }
+   },
+   "builds": {
+    "linux": {
+     "status": "pasó",
+     "seconds": 3.8,
+     "bytes": 77166096,
+     "run": {
+      "status": "pasó",
+      "seconds": 4.6,
+      "levels_won": 1
+     }
+    },
+    "windows": {
+     "status": "pasó",
+     "seconds": 4.0,
+     "bytes": 105882896
+    },
+    "web": {
+     "status": "pasó",
+     "seconds": 4.2,
+     "bytes": 33677622,
+     "browser": {
+      "ready_ms": 1306,
+      "level_ms": 4483,
+      "canvas": true,
+      "errors": [],
+      "warnings": 5,
+      "rc": 0,
+      "status": "pasó"
+     }
+    }
+   },
+   "screenshots": {
+    "menu": "kenney-hybrid_menu.png",
+    "nivel1": "kenney-hybrid_nivel1.png"
+   },
+   "seconds_total": 473.6
+  }
+ },
+ "limits": [
+  "El robot prueba que los niveles se pueden terminar con la física real; no mide diversión, equilibrio con personas ni rendimiento en una placa de video.",
+  "Color y luz calibrados y medidos con dibujo por software; nunca se vieron en una GPU real.",
+  "Se corre el ejecutable de Linux y la compilación web en Chromium; Windows se exporta sin ejecutarse; macOS y Android quedan como presets (hace falta el SDK, licencias y la llave de firma de la persona).",
+  "Los tiempos son una línea base de esta máquina (4 CPU, sin GPU), no requisitos.",
+  "En 3D e híbrido los niveles se pueden terminar sin saltar (el salto solo ayuda a juntar gemas opcionales y a esquivar): por eso en esos modos «no_jump: won=true» es lo esperado y el control que prueba que el robot no regala la victoria es la velocidad reducida (tests/test_godot_3d.py). En 2D saltar es obligatorio y «no_jump» pierde."
+ ]
+}

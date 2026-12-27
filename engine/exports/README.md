@@ -1,0 +1,2 @@
+# exports — exportación
+`engine godot export PROYECTO PRESET DESTINO` (`core/kengine/godot.py`). Verificado: Linux (se ejecuta), Web (Chromium), Windows (solo cabecera PE), Android (APK de depuración firmado, `apksigner verify`; no se ejecuta). AAB/Play Store requiere el SDK oficial de Android y que el usuario acepte su licencia. Roblox: `engine roblox verify` (Rojo + Lune). Ver `docs/KNOWN_ISSUES.md`.

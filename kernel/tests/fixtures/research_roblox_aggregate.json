@@ -1,0 +1,242 @@
+{
+ "aggregate": {
+  "min_strength": 2,
+  "n_games": 12,
+  "patterns": {
+   "economy": [
+    {
+     "share": 0.178,
+     "tag": "codes"
+    },
+    {
+     "share": 0.16,
+     "tag": "limited_events"
+    },
+    {
+     "share": 0.084,
+     "tag": "gems_premium"
+    },
+    {
+     "share": 0.08,
+     "tag": "boosts_luck"
+    }
+   ],
+   "genre": [
+    {
+     "share": 0.498,
+     "tag": "simulator"
+    },
+    {
+     "share": 0.341,
+     "tag": "pets_collect"
+    },
+    {
+     "share": 0.246,
+     "tag": "survival"
+    },
+    {
+     "share": 0.176,
+     "tag": "fighting_pvp"
+    },
+    {
+     "share": 0.176,
+     "tag": "rpg_adventure"
+    },
+    {
+     "share": 0.169,
+     "tag": "roleplay"
+    },
+    {
+     "share": 0.087,
+     "tag": "music_dance"
+    },
+    {
+     "share": 0.082,
+     "tag": "building_sandbox"
+    },
+    {
+     "share": 0.08,
+     "tag": "shooter"
+    },
+    {
+     "share": 0.08,
+     "tag": "horror"
+    }
+   ],
+   "loop": [
+    {
+     "share": 0.343,
+     "tag": "hatch_open"
+    },
+    {
+     "share": 0.341,
+     "tag": "trade"
+    },
+    {
+     "share": 0.256,
+     "tag": "farm_idle"
+    },
+    {
+     "share": 0.087,
+     "tag": "upgrade"
+    },
+    {
+     "share": 0.082,
+     "tag": "build_decorate"
+    },
+    {
+     "share": 0.08,
+     "tag": "unlock"
+    },
+    {
+     "share": 0.08,
+     "tag": "craft"
+    }
+   ],
+   "session": [
+    {
+     "share": 0.172,
+     "tag": "offline_progress"
+    },
+    {
+     "share": 0.08,
+     "tag": "daily_rewards"
+    }
+   ],
+   "social": [
+    {
+     "share": 0.341,
+     "tag": "trading_market"
+    },
+    {
+     "share": 0.179,
+     "tag": "friends_coop"
+    },
+    {
+     "share": 0.169,
+     "tag": "roleplay_chat"
+    },
+    {
+     "share": 0.092,
+     "tag": "clans_groups"
+    }
+   ]
+  },
+  "top_combos": [
+   {
+    "share": 0.341,
+    "tags": [
+     "loop:trade",
+     "social:trading_market"
+    ]
+   },
+   {
+    "share": 0.259,
+    "tags": [
+     "genre:pets_collect",
+     "loop:hatch_open"
+    ]
+   },
+   {
+    "share": 0.255,
+    "tags": [
+     "genre:pets_collect",
+     "loop:trade"
+    ]
+   },
+   {
+    "share": 0.255,
+    "tags": [
+     "genre:pets_collect",
+     "social:trading_market"
+    ]
+   },
+   {
+    "share": 0.249,
+    "tags": [
+     "genre:simulator",
+     "genre:pets_collect"
+    ]
+   },
+   {
+    "share": 0.178,
+    "tags": [
+     "loop:trade",
+     "economy:codes"
+    ]
+   },
+   {
+    "share": 0.178,
+    "tags": [
+     "economy:codes",
+     "social:trading_market"
+    ]
+   },
+   {
+    "share": 0.176,
+    "tags": [
+     "genre:fighting_pvp",
+     "genre:rpg_adventure"
+    ]
+   },
+   {
+    "share": 0.176,
+    "tags": [
+     "genre:fighting_pvp",
+     "loop:hatch_open"
+    ]
+   },
+   {
+    "share": 0.176,
+    "tags": [
+     "genre:fighting_pvp",
+     "loop:farm_idle"
+    ]
+   },
+   {
+    "share": 0.176,
+    "tags": [
+     "genre:rpg_adventure",
+     "loop:hatch_open"
+    ]
+   },
+   {
+    "share": 0.176,
+    "tags": [
+     "genre:rpg_adventure",
+     "loop:farm_idle"
+    ]
+   },
+   {
+    "share": 0.176,
+    "tags": [
+     "loop:hatch_open",
+     "loop:farm_idle"
+    ]
+   },
+   {
+    "share": 0.172,
+    "tags": [
+     "genre:pets_collect",
+     "session:offline_progress"
+    ]
+   },
+   {
+    "share": 0.172,
+    "tags": [
+     "loop:hatch_open",
+     "loop:trade"
+    ]
+   }
+  ]
+ },
+ "kind": "estimated",
+ "limits": [
+  "Las etiquetas salen de nombre, descripción y género públicos con un léxico: es una estimación, no el código ni el diseño real del juego.",
+  "La popularidad es un instante (jugadores al momento de consultar)."
+ ],
+ "n": 12,
+ "queried_at_utc": "2026-12-21T23:06:37Z",
+ "source": "apis públicas de Roblox (explore-api, games, thumbnails)",
+ "games": []
+}

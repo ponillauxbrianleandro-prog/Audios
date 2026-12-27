@@ -1,0 +1,75 @@
+{
+ "deliverable": "demo/timestop/timestop_clip.mp4",
+ "sha256": "4fb665620778c7c8b4fbf4a321626c38fbf47b50b7de856f597aef804f888ec6",
+ "size_bytes": 11179814,
+ "capture": {
+  "tool": "Godot 4.8 Movie Maker (engine/project-templates/timestop/record_clip.py)",
+  "godot": "4.8.stable.official.6b1d9928d",
+  "driver": "vulkan",
+  "renderer": "Forward+ sobre lavapipe (software, sin GPU)",
+  "resolution": "1920x1080",
+  "fps": 30,
+  "frames": 259,
+  "seconds": 8.6,
+  "warm_frames_discarded": 3,
+  "capture_seconds": 362.16,
+  "machine": "4 vCPU, sin GPU"
+ },
+ "encode": {
+  "tool": "ffmpeg (x264)",
+  "preset": "slow",
+  "crf": 18,
+  "profile": "high@4.1",
+  "pix_fmt": "yuv420p",
+  "color": "BT.709 (matriz, primarias, transferencia) rango tv; conversión con scale=out_color_matrix=bt709",
+  "input": "image2 con -framerate 30 (NO concat: el demuxer concat+fps duplicaba un cuadro cada 6)",
+  "audio": "AAC 192 kb/s, pista procedural de make_soundtrack.py (semilla 7), rellenada con silencio para no recortar el último cuadro negro"
+ },
+ "ffprobe": [
+  {
+   "codec_name": "h264",
+   "profile": "High",
+   "codec_type": "video",
+   "width": 1920,
+   "height": 1080,
+   "level": 41,
+   "color_range": "tv",
+   "color_space": "bt709",
+   "color_transfer": "bt709",
+   "color_primaries": "bt709",
+   "r_frame_rate": "30/1",
+   "duration": "8.633333",
+   "bit_rate": "10155890",
+   "nb_read_frames": "259"
+  },
+  {
+   "codec_name": "aac",
+   "profile": "LC",
+   "codec_type": "audio",
+   "sample_rate": "44100",
+   "channels": 2,
+   "r_frame_rate": "0/0",
+   "duration": "8.613991",
+   "bit_rate": "193679",
+   "nb_read_frames": "371"
+  }
+ ],
+ "nota": "El maestro sin pérdida (262 PNG) y el 4K de la imagen fija viven solo en el espacio temporal de la sesión; no se versionan.",
+ "actualizado": {
+  "fecha": "2026-12-22",
+  "motivo": "el hash y el tamaño que figuraban eran de una unión anterior del mismo video con el audio rellenado de otra forma; ahora son los del archivo entregado en demo/timestop/timestop_clip.mp4",
+  "valores_anteriores": {
+   "sha256": "f9dff8908bb4186fece6736d7e5ec770fe1e181215eb415b35d84c70c7c887c6",
+   "size_bytes": 11179699,
+   "audio_nb_read_frames": "371",
+   "audio_bit_rate": "193572"
+  },
+  "campos_de_ffprobe_que_cambiaron": {
+   "stream1.bit_rate": [
+    "193572",
+    "193679"
+   ]
+  },
+  "video_igual": "la pista de video (bit_rate, cuadros, duración, etiquetas BT.709) no cambió"
+ }
+}

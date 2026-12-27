@@ -1,0 +1,88 @@
+{
+ "schema": 1,
+ "archive": {
+  "name": "roblox-tools-linux-x86_64.tar.xz",
+  "sha256": "5ded3ff2061ae96ce966e56b320f6bdde162da7d0416d9ed94a3ac7dcfc7799d",
+  "bytes": 12971040,
+  "tar_bytes": 73891840,
+  "platform": "Linux-x86_64",
+  "min_glibc": "2.39",
+  "contents": [
+   "bin/rojo",
+   "bin/lune",
+   "bin/stylua",
+   "bin/selene",
+   "share/doc/roblox-tools/NOTICE",
+   "share/doc/roblox-tools/THIRD-PARTY-LICENSES.txt",
+   "share/doc/roblox-tools/LICENSE-MPL-2.0.txt"
+  ]
+ },
+ "built": {
+  "date": "2026-12-21",
+  "os": "Linux-6.18.44-fc-v4990-x86_64-with-glibc2.39",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+  "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+  "target": "x86_64-unknown-linux-gnu",
+  "recipe": "engine/bootstrap.sh --only cargo  (cargo install --locked; ver README.md)",
+  "packed_with": "pack.py (tarfile GNU + lzma/xz, preset 9e, CRC64)"
+ },
+ "tools": {
+  "rojo": {
+   "version": "7.8.1",
+   "reports": "Rojo 7.8.1",
+   "license": "MPL-2.0",
+   "features": "",
+   "repository": "https://github.com/rojo-rbx/rojo",
+   "source": "https://crates.io/crates/rojo/7.8.1",
+   "crate_package_sha256": "2a72ce2625d913693126f2ff66efa2f49f935d81e0a362c03593cc131d47975e",
+   "binary_sha256": "e1bf7f3d6a5eee3c1a60e1a511ddaa7f6d62e33d39022ca257f365b3a4647bc0",
+   "binary_bytes": 22900040,
+   "min_glibc": "2.39",
+   "cargo_install": "cargo install --locked --version 7.8.1 rojo"
+  },
+  "lune": {
+   "version": "0.11.2",
+   "reports": "lune 0.11.2",
+   "license": "MPL-2.0",
+   "features": "",
+   "repository": "https://github.com/lune-org/lune",
+   "source": "https://crates.io/crates/lune/0.11.2",
+   "crate_package_sha256": "e08d22be37362463907ed95e1adfb625c4c28090b1986600c610d50f2dd6bd00",
+   "binary_sha256": "6c22345a2709d92bfe489bb6dd5bb793b5f4fd923888e18c297aef854dcd5430",
+   "binary_bytes": 28771624,
+   "min_glibc": "2.39",
+   "cargo_install": "cargo install --locked --version 0.11.2 lune"
+  },
+  "stylua": {
+   "version": "2.7.0",
+   "reports": "stylua 2.7.0",
+   "license": "MPL-2.0",
+   "features": "luau",
+   "repository": "https://github.com/johnnymorganz/stylua",
+   "source": "https://crates.io/crates/stylua/2.7.0",
+   "crate_package_sha256": "83a297b1cf4b6510a709170003c68bbef159cc6c989cc1f7ee3d57acf113320b",
+   "binary_sha256": "3d1a96a27de0596045dfd3fa55b43e51ce9873edb891e3dfbd245027bacb07e5",
+   "binary_bytes": 10356160,
+   "min_glibc": "2.34",
+   "cargo_install": "cargo install --locked --version 2.7.0 --features luau stylua"
+  },
+  "selene": {
+   "version": "0.33.0",
+   "reports": "selene 0.33.0",
+   "license": "MPL-2.0",
+   "features": "",
+   "repository": "https://github.com/Kampfkarren/selene",
+   "source": "https://crates.io/crates/selene/0.33.0",
+   "crate_package_sha256": "e748aa900717bf2a51219c7e48fb9701e85e96198f54752bdb47738dc55f113e",
+   "binary_sha256": "aa5382d277484cf0d2f2c50e407446ff058eae829c6588bea5d79005dc67c2f7",
+   "binary_bytes": 10702728,
+   "min_glibc": "2.34",
+   "cargo_install": "cargo install --locked --version 0.33.0 selene"
+  }
+ },
+ "third_party": {
+  "file": "THIRD-PARTY-LICENSES.txt",
+  "sha256": "a9776c7cfedcdf53eeb5d1dae5ed2ee5f241edb62ae5c8afd0757a9e29c98051",
+  "note": "todas las crates que quedan compiladas dentro de los cuatro binarios, con la licencia declarada y el texto de cada archivo de licencia de su paquete"
+ }
+}

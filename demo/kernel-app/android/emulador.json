@@ -1,0 +1,61 @@
+{
+  "corrida": "https://github.com/ponillauxbrianleandro-prog/Audios/actions/runs/51490629713",
+  "commit": "f7eb54a",
+  "apk": {
+    "archivo": "kernel-android.apk",
+    "bytes": 75655301,
+    "sha256": "3c1c8a058655685a46da9eefaef5491a5a947a6c9c8e99cabe714a0888a23412",
+    "versionName": "0.1.0+f7eb54a",
+    "versionCode": 514222,
+    "revision_interna": "42/42"
+  },
+  "emulador": {
+    "android": "14",
+    "api": 34,
+    "abi": "x86_64",
+    "modelo": "Android SDK built for x86_64",
+    "pagina_de_memoria": "4096",
+    "servidor_listo_ms": 3842,
+    "interfaz_cargada_ms": 4143,
+    "memoria_total_pss_kb": 208904,
+    "monton_nativo_kb": 44518
+  },
+  "pruebas_instrumentadas": {
+    "bien": 10,
+    "total": 10,
+    "fallaron": []
+  },
+  "api": {
+    "bien": 33,
+    "total": 33,
+    "segundos": 127,
+    "tiempos_de_trabajo_s": {
+      "aprender «painterly»": 2.9,
+      "aprender «smooth»": 2.6,
+      "aprender «flat»": 2.6,
+      "aprender «cel»": 2.6,
+      "aprender «line»": 2.6,
+      "aprender «pixel»": 2.4,
+      "pintar": 7.6,
+      "repintar «painterly»": 5.7,
+      "repintar «smooth»": 5.1,
+      "repintar «flat»": 4.6,
+      "repintar «cel»": 4.6,
+      "repintar «line»": 5.6,
+      "repintar «pixel»": 0.5,
+      "juego de Godot 2D": 76.7,
+      "juego de Roblox": 0.5
+    }
+  },
+  "interfaz_en_chromium": {
+    "pasos_bien": 12,
+    "pasos": 12,
+    "problemas": {
+      "console": [],
+      "pageerrors": [],
+      "csp": [],
+      "http": []
+    }
+  },
+  "lo_que_NO_es": "un emulador x86_64 en un ejecutor de GitHub: no es un teléfono real, no es un Redmi (ARM, HyperOS)"
+}

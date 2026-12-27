@@ -1,0 +1,106 @@
+{
+ "coin": {
+  "cat": "sfx",
+  "dur": 0.35,
+  "peak": -3.0,
+  "lufs": null,
+  "centroid": 2334.4,
+  "ok": true
+ },
+ "jump": {
+  "cat": "sfx",
+  "dur": 0.28,
+  "peak": -3.0,
+  "lufs": null,
+  "centroid": 526.3,
+  "ok": true
+ },
+ "hit": {
+  "cat": "sfx",
+  "dur": 0.22,
+  "peak": -3.0,
+  "lufs": null,
+  "centroid": 153.8,
+  "ok": true
+ },
+ "explosion": {
+  "cat": "sfx",
+  "dur": 1.6,
+  "peak": -3.0,
+  "lufs": -22.02,
+  "centroid": 212.3,
+  "ok": true
+ },
+ "laser": {
+  "cat": "sfx",
+  "dur": 0.32,
+  "peak": -3.0,
+  "lufs": null,
+  "centroid": 1295.3,
+  "ok": true
+ },
+ "click": {
+  "cat": "ui",
+  "dur": 0.05,
+  "peak": -3.0,
+  "lufs": null,
+  "centroid": 12078.0,
+  "ok": true
+ },
+ "whoosh": {
+  "cat": "sfx",
+  "dur": 0.7,
+  "peak": -3.0,
+  "lufs": -13.83,
+  "centroid": 4693.1,
+  "ok": true
+ },
+ "footstep": {
+  "cat": "sfx",
+  "dur": 0.16,
+  "peak": -3.0,
+  "lufs": null,
+  "centroid": 85.1,
+  "ok": true
+ },
+ "powerup": {
+  "cat": "sfx",
+  "dur": 0.6,
+  "peak": -3.0,
+  "lufs": -9.75,
+  "centroid": 572.5,
+  "ok": true
+ },
+ "error": {
+  "cat": "sfx",
+  "dur": 0.3,
+  "peak": -3.0,
+  "lufs": null,
+  "centroid": 268.4,
+  "ok": true
+ },
+ "ui_confirm": {
+  "cat": "ui",
+  "dur": 0.16,
+  "peak": -3.0,
+  "lufs": null,
+  "centroid": 1006.7,
+  "ok": true
+ },
+ "wind_loop": {
+  "cat": "ambient",
+  "dur": 8.6,
+  "peak": -11.4,
+  "lufs": -26.0,
+  "centroid": 1000.0,
+  "ok": true
+ },
+ "rain_loop": {
+  "cat": "ambient",
+  "dur": 8.6,
+  "peak": -7.91,
+  "lufs": -28.0,
+  "centroid": 12103.2,
+  "ok": true
+ }
+}

@@ -1,0 +1,398 @@
+{
+ "mutaciones": 43,
+ "aplicadas": 43,
+ "detectadas": 43,
+ "sobrevivieron": [],
+ "no_aplicables": [],
+ "resultados": [
+  {
+   "name": "Economy.credit no cuenta lo ganado para renacer",
+   "file": "src/shared/Economy.luau",
+   "status": "detectada",
+   "segundos": 66.4,
+   "pruebas_que_fallan": 4,
+   "primera": "FAIL Game: producción pasiva por segundo, evento y guardado automático cada 60 s: <scratch>/work0/tests/game_test:341: eq: esperado 2",
+   "resumen": "RESULT passed=76 failed=4"
+  },
+  {
+   "name": "la bolsa ignora las mejoras",
+   "file": "src/shared/Economy.luau",
+   "status": "detectada",
+   "segundos": 34.1,
+   "pruebas_que_fallan": 4,
+   "primera": "FAIL Economy: costos, multiplicadores y valor de una mota se componen como se espera: <scratch>/work1/tests/logic_test:171: eq: esper",
+   "resumen": "RESULT passed=76 failed=4"
+  },
+  {
+   "name": "las mejoras no cuestan monedas",
+   "file": "src/server/Game.luau",
+   "status": "detectada",
+   "segundos": 24.8,
+   "pruebas_que_fallan": 3,
+   "primera": "FAIL Game: comprar mejoras valida costo y tope, y aplica velocidad/imán: <scratch>/work2/tests/game_test:299: eq: esperado 80, obteni",
+   "resumen": "RESULT passed=77 failed=3"
+  },
+  {
+   "name": "huevos gratis",
+   "file": "src/shared/Gacha.luau",
+   "status": "detectada",
+   "segundos": 30.8,
+   "pruebas_que_fallan": 3,
+   "primera": "FAIL Gacha.hatch: validaciones, cobro atómico y uso de boleto gratis: <scratch>/work3/tests/logic_test:353: eq: esperado 50, obtenido",
+   "resumen": "RESULT passed=77 failed=3"
+  },
+  {
+   "name": "la garantía llega una tirada tarde",
+   "file": "src/shared/Gacha.luau",
+   "status": "detectada",
+   "segundos": 31.8,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Gacha: piedad — tras pityAt tiradas sin rareza alta, la siguiente la garantiza y reinicia la cuenta: <scratch>/work4/tests/logic",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "renacer no reinicia las zonas",
+   "file": "src/shared/Rebirth.luau",
+   "status": "detectada",
+   "segundos": 26.8,
+   "pruebas_que_fallan": 2,
+   "primera": "FAIL Rebirth: requisito creciente, reinicio selectivo y permanencia de lo importante: <scratch>/work5/tests/logic_test:395: eq: esper",
+   "resumen": "RESULT passed=78 failed=2"
+  },
+  {
+   "name": "renacer sin pedir el requisito",
+   "file": "src/shared/Rebirth.luau",
+   "status": "detectada",
+   "segundos": 29.7,
+   "pruebas_que_fallan": 2,
+   "primera": "FAIL Rebirth: requisito creciente, reinicio selectivo y permanencia de lo importante: <scratch>/work6/tests/logic_test:377: eq: esper",
+   "resumen": "RESULT passed=78 failed=2"
+  },
+  {
+   "name": "el imán no usa el cuadrado del radio",
+   "file": "src/server/Game.luau",
+   "status": "detectada",
+   "segundos": 43.2,
+   "pruebas_que_fallan": 3,
+   "primera": "FAIL Game: la bolsa llena frena la recolección y avisa; zona bloqueada no se recolecta: <scratch>/work7/tests/game_test:279: se llena",
+   "resumen": "RESULT passed=77 failed=3"
+  },
+  {
+   "name": "se puede vender desde cualquier lugar",
+   "file": "src/server/Game.luau",
+   "status": "detectada",
+   "segundos": 28.3,
+   "pruebas_que_fallan": 2,
+   "primera": "FAIL Game: recolectar → bolsa → vender cerca del centro; lejos no se puede: <scratch>/work8/tests/game_test:251: lejos del centro: es",
+   "resumen": "RESULT passed=78 failed=2"
+  },
+  {
+   "name": "el límite de frecuencia nunca recarga",
+   "file": "src/shared/RateLimit.luau",
+   "status": "detectada",
+   "segundos": 14.0,
+   "pruebas_que_fallan": 6,
+   "primera": "FAIL RateLimit: ráfaga, recarga, aislamiento por clave y reloj hacia atrás: <scratch>/work9/tests/logic_test:86: 1.2 fichas: valor fa",
+   "resumen": "RESULT passed=74 failed=6"
+  },
+  {
+   "name": "los remotos aceptan textos larguísimos",
+   "file": "src/shared/Remotes.luau",
+   "status": "detectada",
+   "segundos": 31.6,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Remotes.validate: solo pasa lo declarado, con tipos exactos; todo lo demás se rechaza: <scratch>/work10/tests/logic_test:535: ca",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "fusionar con 2 en vez de 3",
+   "file": "src/shared/Collection.luau",
+   "status": "detectada",
+   "segundos": 28.3,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Collection.fuse: 3 iguales → 1 de nivel superior; prefiere gastar los no equipados; errores claros: <scratch>/work11/tests/logic",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "el cliente reemplaza el renacimiento al recibir un tick (error real que se corrigió)",
+   "file": "src/client/Hud.client.luau",
+   "status": "detectada",
+   "segundos": 34.9,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Cliente: las actualizaciones livianas de cada segundo no pisan el estado (renacer conserva contador, requisito y multiplicador): <scratch>/mut/re",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "el botón de comprar siempre activo",
+   "file": "src/client/Panels.luau",
+   "status": "detectada",
+   "segundos": 28.6,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Cliente: zonas — el botón de compra está apagado sin plata y sin renacimientos, y pulsarlo no compra nada: <scratch>/work13/test",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "el servidor no guarda al salir",
+   "file": "src/server/Persistence.luau",
+   "status": "detectada",
+   "segundos": 43.0,
+   "pruebas_que_fallan": 18,
+   "primera": "FAIL Persistence: perfil nuevo → nil; guardar y cargar devuelve lo mismo (JSON): <scratch>/work14/tests/game_test:56: attempt to call",
+   "resumen": "RESULT passed=62 failed=18"
+  },
+  {
+   "name": "el valor de zona no multiplica la mota",
+   "file": "src/shared/Economy.luau",
+   "status": "detectada",
+   "segundos": 60.8,
+   "pruebas_que_fallan": 3,
+   "primera": "FAIL Economy: costos, multiplicadores y valor de una mota se componen como se espera: <scratch>/work15/tests/logic_test:164: near: es",
+   "resumen": "RESULT passed=77 failed=3"
+  },
+  {
+   "name": "el boleto gratis no se gasta",
+   "file": "src/shared/Gacha.luau",
+   "status": "detectada",
+   "segundos": 34.0,
+   "pruebas_que_fallan": 6,
+   "primera": "FAIL Gacha.hatch: validaciones, cobro atómico y uso de boleto gratis: <scratch>/work16/tests/logic_test:360: eq: esperado 0, obtenido",
+   "resumen": "RESULT passed=74 failed=6"
+  },
+  {
+   "name": "la zona se compra sin renacimientos",
+   "file": "src/shared/Zones.luau",
+   "status": "detectada",
+   "segundos": 31.5,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Zones.buy: orden de validaciones y cobro: <scratch>/work17/tests/logic_test:409: eq: esperado need_rebirths, obtenido not_enough",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "la economía regala: valor de mota ×50",
+   "file": "src/shared/Economy.luau",
+   "status": "detectada",
+   "segundos": 6.5,
+   "pruebas_que_fallan": 4,
+   "primera": "FAIL Economy: costos, multiplicadores y valor de una mota se componen como se espera: <scratch>/work18/tests/logic_test:164: near: es",
+   "resumen": "RESULT passed=76 failed=4"
+  },
+  {
+   "name": "falta un texto de error en español",
+   "file": "src/shared/Strings.luau",
+   "status": "detectada",
+   "segundos": 30.2,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Textos: español e inglés tienen las mismas claves, tipos y marcadores de formato: <scratch>/work19/tests/content_test:522: clave",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "los códigos se pueden canjear muchas veces",
+   "file": "src/shared/Codes.luau",
+   "status": "detectada",
+   "segundos": 31.1,
+   "pruebas_que_fallan": 2,
+   "primera": "FAIL Codes: normalización, canje único, vencimiento, desconocidos y refuerzos acumulables: <scratch>/work20/tests/logic_test:482: eq:",
+   "resumen": "RESULT passed=78 failed=2"
+  },
+  {
+   "name": "los códigos vencidos siguen valiendo",
+   "file": "src/shared/Codes.luau",
+   "status": "detectada",
+   "segundos": 31.3,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Codes: normalización, canje único, vencimiento, desconocidos y refuerzos acumulables: <scratch>/work21/tests/logic_test:483: eq:",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "el premio diario se reclama varias veces por día",
+   "file": "src/shared/Daily.luau",
+   "status": "detectada",
+   "segundos": 25.8,
+   "pruebas_que_fallan": 2,
+   "primera": "FAIL Daily: racha por días UTC consecutivos, reinicio al faltar y ciclo de 7: <scratch>/work22/tests/logic_test:456: eq: esperado alr",
+   "resumen": "RESULT passed=78 failed=2"
+  },
+  {
+   "name": "la racha diaria nunca se pierde",
+   "file": "src/shared/Daily.luau",
+   "status": "detectada",
+   "segundos": 32.0,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Daily: racha por días UTC consecutivos, reinicio al faltar y ciclo de 7: <scratch>/work23/tests/logic_test:461: faltó un día: se",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "una misión se cobra dos veces",
+   "file": "src/shared/Quests.luau",
+   "status": "detectada",
+   "segundos": 26.8,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Quests: las del día son las mismas para todos, cambian con el día y se reclaman una sola vez: <scratch>/work24/tests/logic_test:",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "una misión se cobra sin terminarla",
+   "file": "src/shared/Quests.luau",
+   "status": "detectada",
+   "segundos": 26.1,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Quests: las del día son las mismas para todos, cambian con el día y se reclaman una sola vez: <scratch>/work25/tests/logic_test:",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "el evento está siempre activo",
+   "file": "src/shared/Events.luau",
+   "status": "detectada",
+   "segundos": 18.3,
+   "pruebas_que_fallan": 4,
+   "primera": "FAIL Events: ventana periódica exacta y baliza comunitaria: <scratch>/work26/tests/logic_test:500: eq: esperado false, obtenido true",
+   "resumen": "RESULT passed=76 failed=4"
+  },
+  {
+   "name": "el beneficio de la baliza nunca termina",
+   "file": "src/shared/Events.luau",
+   "status": "detectada",
+   "segundos": 25.5,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Events: ventana periódica exacta y baliza comunitaria: <scratch>/work27/tests/logic_test:511: eq: esperado 0, obtenido 0.25",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "el bloqueo de sesión nunca se libera al salir",
+   "file": "src/server/Persistence.luau",
+   "status": "detectada",
+   "segundos": 29.8,
+   "pruebas_que_fallan": 3,
+   "primera": "FAIL Persistence: el bloqueo de sesión impide que dos servidores escriban y vence con el tiempo: <scratch>/work28/tests/game_test:84:",
+   "resumen": "RESULT passed=77 failed=3"
+  },
+  {
+   "name": "dos servidores pueden escribir el mismo perfil",
+   "file": "src/server/Persistence.luau",
+   "status": "detectada",
+   "segundos": 28.2,
+   "pruebas_que_fallan": 3,
+   "primera": "FAIL Persistence: el bloqueo de sesión impide que dos servidores escriban y vence con el tiempo: <scratch>/work29/tests/game_test:69:",
+   "resumen": "RESULT passed=77 failed=3"
+  },
+  {
+   "name": "la garantía no se reinicia al sacar rareza alta",
+   "file": "src/shared/Gacha.luau",
+   "status": "detectada",
+   "segundos": 26.7,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Gacha: piedad — tras pityAt tiradas sin rareza alta, la siguiente la garantiza y reinicia la cuenta: <scratch>/work30/tests/logi",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "se abren huevos con el inventario lleno",
+   "file": "src/shared/Gacha.luau",
+   "status": "detectada",
+   "segundos": 51.2,
+   "pruebas_que_fallan": 2,
+   "primera": "FAIL Gacha.hatch: validaciones, cobro atómico y uso de boleto gratis: <scratch>/work31/tests/logic_test:367: eq: esperado inventory_f",
+   "resumen": "RESULT passed=78 failed=2"
+  },
+  {
+   "name": "los huevos de gemas no cobran gemas",
+   "file": "src/shared/Gacha.luau",
+   "status": "detectada",
+   "segundos": 27.9,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Cliente: abrir huevos muestra la animación, entrega el compañero, cobra y se cierra al tocar; el huevo de gemas cobra gemas: <scratch>/mut/result",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "renacer no da gemas",
+   "file": "src/shared/Rebirth.luau",
+   "status": "detectada",
+   "segundos": 28.3,
+   "pruebas_que_fallan": 2,
+   "primera": "FAIL Rebirth: requisito creciente, reinicio selectivo y permanencia de lo importante: <scratch>/work33/tests/logic_test:391: eq: espe",
+   "resumen": "RESULT passed=78 failed=2"
+  },
+  {
+   "name": "el renacimiento no multiplica",
+   "file": "src/shared/Economy.luau",
+   "status": "detectada",
+   "segundos": 42.4,
+   "pruebas_que_fallan": 3,
+   "primera": "FAIL Economy: costos, multiplicadores y valor de una mota se componen como se espera: <scratch>/work34/tests/logic_test:164: near: es",
+   "resumen": "RESULT passed=77 failed=3"
+  },
+  {
+   "name": "fusionar no gasta los compañeros",
+   "file": "src/shared/Collection.luau",
+   "status": "detectada",
+   "segundos": 57.5,
+   "pruebas_que_fallan": 4,
+   "primera": "FAIL Collection.fuse: 3 iguales → 1 de nivel superior; prefiere gastar los no equipados; errores claros: <scratch>/work35/tests/logic",
+   "resumen": "RESULT passed=76 failed=4"
+  },
+  {
+   "name": "las ganancias sin conexión no tienen tope",
+   "file": "src/shared/Economy.luau",
+   "status": "detectada",
+   "segundos": 29.5,
+   "pruebas_que_fallan": 2,
+   "primera": "FAIL Economy.offline respeta el tope de tiempo y la eficiencia; sin compañeros no hay ganancia: <scratch>/work36/tests/logic_test:185",
+   "resumen": "RESULT passed=78 failed=2"
+  },
+  {
+   "name": "el evento no multiplica el valor",
+   "file": "src/shared/Economy.luau",
+   "status": "detectada",
+   "segundos": 30.8,
+   "pruebas_que_fallan": 2,
+   "primera": "FAIL Economy: costos, multiplicadores y valor de una mota se componen como se espera: <scratch>/work37/tests/logic_test:165: el event",
+   "resumen": "RESULT passed=78 failed=2"
+  },
+  {
+   "name": "la bolsa llena sigue recogiendo",
+   "file": "src/server/Game.luau",
+   "status": "detectada",
+   "segundos": 29.3,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Game: la bolsa llena frena la recolección y avisa; zona bloqueada no se recolecta: <scratch>/work38/tests/game_test:279: se llen",
+   "resumen": "RESULT passed=79 failed=1"
+  },
+  {
+   "name": "vender no vacía la bolsa",
+   "file": "src/server/Game.luau",
+   "status": "detectada",
+   "segundos": 9.2,
+   "pruebas_que_fallan": 4,
+   "primera": "FAIL Game: recolectar → bolsa → vender cerca del centro; lejos no se puede: <scratch>/work39/tests/game_test:257: eq: esperado 0, obt",
+   "resumen": "RESULT passed=76 failed=4"
+  },
+  {
+   "name": "se recogen motas de zonas sin comprar",
+   "file": "src/server/Game.luau",
+   "status": "detectada",
+   "segundos": 28.7,
+   "pruebas_que_fallan": 2,
+   "primera": "FAIL Game: la bolsa llena frena la recolección y avisa; zona bloqueada no se recolecta: <scratch>/work40/tests/game_test:287: zona si",
+   "resumen": "RESULT passed=78 failed=2"
+  },
+  {
+   "name": "las motas no reaparecen",
+   "file": "src/server/Game.luau",
+   "status": "detectada",
+   "segundos": 27.7,
+   "pruebas_que_fallan": 7,
+   "primera": "FAIL Game: recolectar → bolsa → vender cerca del centro; lejos no se puede: <scratch>/work41/tests/game_test:262: eq: esperado true, ",
+   "resumen": "RESULT passed=73 failed=7"
+  },
+  {
+   "name": "vender con la bolsa vacía cuenta como venta",
+   "file": "src/server/Game.luau",
+   "status": "detectada",
+   "segundos": 27.5,
+   "pruebas_que_fallan": 1,
+   "primera": "FAIL Game: recolectar → bolsa → vender cerca del centro; lejos no se puede: <scratch>/work42/tests/game_test:258: eq: esperado bag_em",
+   "resumen": "RESULT passed=79 failed=1"
+  }
+ ],
+ "que_es": "Prueba de mutación: cada fila rompe UNA cosa del código del juego en una copia exportada y comprueba que la suite de Lune (80 pruebas) falla. Una mutación 'SOBREVIVIÓ' sería una falla que las pruebas no ven. La lista de mutaciones la escribí yo: no prueba la ausencia de otros errores.",
+ "historia": "1.ª tanda: 18/19 detectadas (sobrevivió el botón de comprar zona siempre activo → se agregó una prueba de cliente). 2.ª tanda con 43 mutaciones: 42/43 (sobrevivió 'fusionar con 2 en vez de 3' → se agregó la prueba del límite exacto). 3.ª tanda: 42/43 (sobrevivió 'la bolsa llena sigue recogiendo' porque la prueba del servidor no podía fallar: había tantas motas como capacidad → se rehízo con más motas que capacidad). Tanda final sobre la plantilla definitiva: ver 'detectadas'."
+}

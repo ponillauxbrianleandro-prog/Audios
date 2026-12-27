@@ -1,0 +1,32 @@
+{
+ "que_es": "Corrida REAL de «kernel capsule import --git» contra la rama publicada del propio repositorio (https, por el proxy de la sesión). No entra en la suite: depende de la red; la suite usa repositorios locales reales.",
+ "fecha": "2026-12-22 15:20 UTC",
+ "segundos": 1.9,
+ "url": "https://github.com/ponillauxbrianleandro-prog/Audios",
+ "ref": "claude/sweet-knuth-32qz5u",
+ "path": "engine/QA/evidence/kernel-t2",
+ "commit_traido": "174325f456af62e07b663e0d7e93fc1dd522f167",
+ "importados": [
+  {
+   "file": "engine/QA/evidence/kernel-t2/capsula_A_hitchcock.kernelstyle.txt",
+   "id": "2fd62b2f59",
+   "name": "Hitchcock (al azar)",
+   "new": true
+  },
+  {
+   "file": "engine/QA/evidence/kernel-t2/capsula_B_kiyonaga.kernelstyle.txt",
+   "id": "815d09ed78",
+   "name": "Kiyonaga (control)",
+   "new": true
+  }
+ ],
+ "errores": [],
+ "salteados": [],
+ "ids_de_los_archivos_del_repositorio_local": {
+  "engine/QA/evidence/kernel-t2/capsula_A_hitchcock.kernelstyle.txt": "2fd62b2f59",
+  "engine/QA/evidence/kernel-t2/capsula_B_kiyonaga.kernelstyle.txt": "815d09ed78"
+ },
+ "los_ids_traidos_son_los_de_los_archivos": true,
+ "estilos_en_el_espacio_de_trabajo_de_prueba": 2,
+ "comando": "kernel capsule import --git https://github.com/ponillauxbrianleandro-prog/Audios --ref claude/sweet-knuth-32qz5u --path engine/QA/evidence/kernel-t2"
+}

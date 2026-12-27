@@ -1,0 +1,777 @@
+{
+ "iou_frente_vs_2d": 0.9978259119091715,
+ "piezas": {
+  "head": {
+   "tipo": "cuerpo",
+   "celdas": 2280,
+   "inferidas": 794
+  },
+  "torso": {
+   "tipo": "cuerpo",
+   "celdas": 658,
+   "inferidas": 553
+  },
+  "upperarm_L": {
+   "tipo": "cuerpo",
+   "celdas": 816,
+   "inferidas": 428
+  },
+  "forearm_L": {
+   "tipo": "cuerpo",
+   "celdas": 381,
+   "inferidas": 0
+  },
+  "thigh_L": {
+   "tipo": "cuerpo",
+   "celdas": 992,
+   "inferidas": 210
+  },
+  "shin_L": {
+   "tipo": "cuerpo",
+   "celdas": 1309,
+   "inferidas": 2
+  },
+  "upperarm_R": {
+   "tipo": "cuerpo",
+   "celdas": 253,
+   "inferidas": 78
+  },
+  "forearm_R": {
+   "tipo": "cuerpo",
+   "celdas": 274,
+   "inferidas": 111
+  },
+  "thigh_R": {
+   "tipo": "cuerpo",
+   "celdas": 1009,
+   "inferidas": 423
+  },
+  "shin_R": {
+   "tipo": "cuerpo",
+   "celdas": 1308,
+   "inferidas": 33
+  },
+  "casco@head": {
+   "tipo": "ropa",
+   "prenda": "casco",
+   "celdas": 1036,
+   "sobre_el_cuerpo": 794,
+   "cuelga_de": "head",
+   "cubre": [
+    "head"
+   ],
+   "inferidas": 0
+  },
+  "casco@forearm_R": {
+   "tipo": "ropa",
+   "prenda": "casco",
+   "celdas": 111,
+   "sobre_el_cuerpo": 111,
+   "cuelga_de": "forearm_R",
+   "cubre": [
+    "forearm_R"
+   ],
+   "inferidas": 0
+  },
+  "chaleco@torso": {
+   "tipo": "ropa",
+   "prenda": "chaleco",
+   "celdas": 861,
+   "sobre_el_cuerpo": 534,
+   "cuelga_de": "torso",
+   "cubre": [
+    "torso"
+   ],
+   "inferidas": 0
+  },
+  "chaleco@upperarm_L": {
+   "tipo": "ropa",
+   "prenda": "chaleco",
+   "celdas": 428,
+   "sobre_el_cuerpo": 428,
+   "cuelga_de": "upperarm_L",
+   "cubre": [
+    "upperarm_L"
+   ],
+   "inferidas": 0
+  },
+  "chaleco@thigh_L": {
+   "tipo": "ropa",
+   "prenda": "chaleco",
+   "celdas": 166,
+   "sobre_el_cuerpo": 166,
+   "cuelga_de": "torso",
+   "cubre": [
+    "thigh_L"
+   ],
+   "inferidas": 0
+  },
+  "chaleco@upperarm_R": {
+   "tipo": "ropa",
+   "prenda": "chaleco",
+   "celdas": 78,
+   "sobre_el_cuerpo": 78,
+   "cuelga_de": "upperarm_R",
+   "cubre": [
+    "upperarm_R"
+   ],
+   "inferidas": 0
+  },
+  "chaleco@thigh_R": {
+   "tipo": "ropa",
+   "prenda": "chaleco",
+   "celdas": 260,
+   "sobre_el_cuerpo": 260,
+   "cuelga_de": "torso",
+   "cubre": [
+    "thigh_R"
+   ],
+   "inferidas": 0
+  },
+  "mochila": {
+   "tipo": "ropa",
+   "prenda": "mochila",
+   "celdas": 1325,
+   "sobre_el_cuerpo": 0,
+   "cuelga_de": "torso",
+   "cubre": [],
+   "inferidas": 0
+  },
+  "fusil": {
+   "tipo": "ropa",
+   "prenda": "fusil",
+   "celdas": 921,
+   "sobre_el_cuerpo": 0,
+   "cuelga_de": "forearm_L",
+   "cubre": [],
+   "inferidas": 0
+  },
+  "bolsillo": {
+   "tipo": "ropa",
+   "prenda": "bolsillo",
+   "celdas": 240,
+   "sobre_el_cuerpo": 137,
+   "cuelga_de": "thigh_R",
+   "cubre": [
+    "thigh_R"
+   ],
+   "inferidas": 0
+  },
+  "rodilleras@thigh_L": {
+   "tipo": "ropa",
+   "prenda": "rodilleras",
+   "celdas": 44,
+   "sobre_el_cuerpo": 44,
+   "cuelga_de": "thigh_L",
+   "cubre": [
+    "thigh_L"
+   ],
+   "inferidas": 0
+  },
+  "rodilleras@shin_L": {
+   "tipo": "ropa",
+   "prenda": "rodilleras",
+   "celdas": 134,
+   "sobre_el_cuerpo": 2,
+   "cuelga_de": "shin_L",
+   "cubre": [
+    "shin_L"
+   ],
+   "inferidas": 0
+  },
+  "rodilleras@thigh_R": {
+   "tipo": "ropa",
+   "prenda": "rodilleras",
+   "celdas": 26,
+   "sobre_el_cuerpo": 26,
+   "cuelga_de": "thigh_R",
+   "cubre": [
+    "thigh_R"
+   ],
+   "inferidas": 0
+  },
+  "rodilleras@shin_R": {
+   "tipo": "ropa",
+   "prenda": "rodilleras",
+   "celdas": 33,
+   "sobre_el_cuerpo": 33,
+   "cuelga_de": "shin_R",
+   "cubre": [
+    "shin_R"
+   ],
+   "inferidas": 0
+  },
+  "cuello_tela@head": {
+   "tipo": "ropa",
+   "prenda": "cuello_tela",
+   "celdas": 62,
+   "sobre_el_cuerpo": 0,
+   "cuelga_de": "head",
+   "cubre": [
+    "head"
+   ],
+   "inferidas": 0
+  },
+  "cuello_tela@torso": {
+   "tipo": "ropa",
+   "prenda": "cuello_tela",
+   "celdas": 19,
+   "sobre_el_cuerpo": 19,
+   "cuelga_de": "torso",
+   "cubre": [
+    "torso"
+   ],
+   "inferidas": 0
+  }
+ },
+ "inferidas_bajo_ropa": 2632,
+ "texturas_malas": [],
+ "texturas": {
+  "head:frente": {
+   "texels": 3048,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "head:espalda": {
+   "texels": 3048,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "torso:frente": {
+   "texels": 1400,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "torso:espalda": {
+   "texels": 1400,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "upperarm_L:frente": {
+   "texels": 1263,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "upperarm_L:espalda": {
+   "texels": 1263,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "forearm_L:frente": {
+   "texels": 709,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "forearm_L:espalda": {
+   "texels": 709,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "thigh_L:frente": {
+   "texels": 1451,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "thigh_L:espalda": {
+   "texels": 1451,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "shin_L:frente": {
+   "texels": 1775,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "shin_L:espalda": {
+   "texels": 1775,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "upperarm_R:frente": {
+   "texels": 507,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "upperarm_R:espalda": {
+   "texels": 507,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "forearm_R:frente": {
+   "texels": 614,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "forearm_R:espalda": {
+   "texels": 614,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "thigh_R:frente": {
+   "texels": 1582,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "thigh_R:espalda": {
+   "texels": 1582,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "shin_R:frente": {
+   "texels": 1767,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "shin_R:espalda": {
+   "texels": 1767,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "casco@head:frente": {
+   "texels": 1466,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "casco@head:espalda": {
+   "texels": 1466,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "casco@forearm_R:frente": {
+   "texels": 276,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "casco@forearm_R:espalda": {
+   "texels": 276,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "chaleco@torso:frente": {
+   "texels": 1881,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "chaleco@torso:espalda": {
+   "texels": 1881,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "chaleco@upperarm_L:frente": {
+   "texels": 698,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "chaleco@upperarm_L:espalda": {
+   "texels": 698,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "chaleco@thigh_L:frente": {
+   "texels": 331,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "chaleco@thigh_L:espalda": {
+   "texels": 331,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "chaleco@upperarm_R:frente": {
+   "texels": 210,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "chaleco@upperarm_R:espalda": {
+   "texels": 210,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "chaleco@thigh_R:frente": {
+   "texels": 506,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "chaleco@thigh_R:espalda": {
+   "texels": 506,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "mochila:frente": {
+   "texels": 1695,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "mochila:espalda": {
+   "texels": 1695,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "fusil:frente": {
+   "texels": 1241,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "fusil:espalda": {
+   "texels": 1241,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "bolsillo:frente": {
+   "texels": 429,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "bolsillo:espalda": {
+   "texels": 429,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "rodilleras@thigh_L:frente": {
+   "texels": 131,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "rodilleras@thigh_L:espalda": {
+   "texels": 131,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "rodilleras@shin_L:frente": {
+   "texels": 490,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "rodilleras@shin_L:espalda": {
+   "texels": 490,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "rodilleras@thigh_R:frente": {
+   "texels": 107,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "rodilleras@thigh_R:espalda": {
+   "texels": 107,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "rodilleras@shin_R:frente": {
+   "texels": 111,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "rodilleras@shin_R:espalda": {
+   "texels": 111,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "cuello_tela@head:frente": {
+   "texels": 210,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "cuello_tela@head:espalda": {
+   "texels": 210,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "cuello_tela@torso:frente": {
+   "texels": 100,
+   "blancos": 0.0,
+   "vacios": 0.0
+  },
+  "cuello_tela@torso:espalda": {
+   "texels": 100,
+   "blancos": 0.0,
+   "vacios": 0.0
+  }
+ },
+ "penetraciones": {
+  "reposo": {
+   "atraviesa": 0,
+   "invade": 0,
+   "total": 0,
+   "por_prenda": {
+    "casco@head": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "casco@forearm_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@torso": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@upperarm_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@thigh_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@upperarm_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@thigh_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "mochila": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "fusil": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "bolsillo": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@thigh_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@shin_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@thigh_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@shin_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "cuello_tela@head": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "cuello_tela@torso": {
+     "atraviesa": 0,
+     "invade": 0
+    }
+   }
+  },
+  "paso": {
+   "atraviesa": 0,
+   "invade": 17,
+   "total": 17,
+   "por_prenda": {
+    "casco@head": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "casco@forearm_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@torso": {
+     "atraviesa": 0,
+     "invade": 1
+    },
+    "chaleco@upperarm_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@thigh_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@upperarm_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@thigh_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "mochila": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "fusil": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "bolsillo": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@thigh_L": {
+     "atraviesa": 0,
+     "invade": 10
+    },
+    "rodilleras@shin_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@thigh_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@shin_R": {
+     "atraviesa": 0,
+     "invade": 6
+    },
+    "cuello_tela@head": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "cuello_tela@torso": {
+     "atraviesa": 0,
+     "invade": 0
+    }
+   }
+  },
+  "inclinado": {
+   "atraviesa": 0,
+   "invade": 15,
+   "total": 15,
+   "por_prenda": {
+    "casco@head": {
+     "atraviesa": 0,
+     "invade": 4
+    },
+    "casco@forearm_R": {
+     "atraviesa": 0,
+     "invade": 6
+    },
+    "chaleco@torso": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@upperarm_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@thigh_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@upperarm_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@thigh_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "mochila": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "fusil": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "bolsillo": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@thigh_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@shin_L": {
+     "atraviesa": 0,
+     "invade": 5
+    },
+    "rodilleras@thigh_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@shin_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "cuello_tela@head": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "cuello_tela@torso": {
+     "atraviesa": 0,
+     "invade": 0
+    }
+   }
+  },
+  "brazo_cruzado": {
+   "atraviesa": 0,
+   "invade": 0,
+   "total": 0,
+   "por_prenda": {
+    "casco@head": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "casco@forearm_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@torso": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@upperarm_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@thigh_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@upperarm_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "chaleco@thigh_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "mochila": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "fusil": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "bolsillo": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@thigh_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@shin_L": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@thigh_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "rodilleras@shin_R": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "cuello_tela@head": {
+     "atraviesa": 0,
+     "invade": 0
+    },
+    "cuello_tela@torso": {
+     "atraviesa": 0,
+     "invade": 0
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "archivo": "engine/vendor/roblox-tools/roblox-tools-linux-x86_64.tar.xz",
+ "sha256": "5ded3ff2061ae96ce966e56b320f6bdde162da7d0416d9ed94a3ac7dcfc7799d",
+ "bytes": 12971040,
+ "herramientas": {
+  "rojo": "7.8.1",
+  "lune": "0.11.2",
+  "stylua": "2.7.0",
+  "selene": "0.33.0"
+ },
+ "extraccion_real": {
+  "rc": [
+   0,
+   0
+  ],
+  "bins": [
+   "lune",
+   "rojo",
+   "selene",
+   "stylua"
+  ],
+  "versions": {
+   "lune": "lune 0.11.2",
+   "rojo": "Rojo 7.8.1",
+   "selene": "selene 0.33.0",
+   "stylua": "stylua 2.7.0"
+  },
+  "seconds": 1.8,
+  "markers": [
+   "cargo",
+   "roblox"
+  ]
+ },
+ "controles_negativos": {
+  "un byte cambiado en el archivo": {
+   "rechazado": true,
+   "rc": [
+    0
+   ],
+   "binarios": [],
+   "marcas": [],
+   "motivo_en_el_log": true
+  },
+  "programas que no son los que dicen (SHA-256 «arreglado» en el lock)": {
+   "rechazado": true,
+   "rc": [
+    0
+   ],
+   "binarios": [],
+   "marcas": [],
+   "motivo_en_el_log": true
+  },
+  "control del control: el montaje sintético con las versiones correctas se acepta": {
+   "aceptado": true,
+   "binarios": [
+    "lune",
+    "rojo",
+    "selene",
+    "stylua"
+   ]
+  },
+  "otra plataforma": {
+   "rechazado": true,
+   "rc": [
+    0
+   ],
+   "binarios": [],
+   "marcas": [],
+   "motivo_en_el_log": true
+  },
+  "archivo ausente": {
+   "rechazado": true,
+   "rc": [
+    0
+   ],
+   "binarios": [],
+   "marcas": [],
+   "motivo_en_el_log": true
+  }
+ },
+ "problemas": [],
+ "segundos": 4.6
+}

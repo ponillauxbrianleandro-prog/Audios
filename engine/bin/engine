@@ -1,0 +1,339 @@
+#!/usr/bin/env python3
+"""engine: CLI único del motor Kernel (Godot, Blender, QA, audio, rendimiento).
+
+Uso rápido:  engine status | ensure | godot ... | blender ... | verify | inspect ... | audio-qa ... | perf ...
+Se re-ejecuta solo con el Python del venv del motor si existe (numpy/Pillow/trimesh disponibles).
+"""
+import os
+import sys
+
+_VENV = os.environ.get("KERNEL_ENGINE_HOME", "/opt/kernel-engine") + "/venv"
+if os.path.exists(_VENV + "/bin/python") and os.path.abspath(sys.prefix) != os.path.abspath(_VENV) \
+        and not os.environ.get("KENGINE_NO_REEXEC"):
+    os.execv(_VENV + "/bin/python", [_VENV + "/bin/python"] + sys.argv)
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "core"))
+
+import argparse  # noqa: E402
+import json  # noqa: E402
+import subprocess  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from kengine import env, install, manifest  # noqa: E402
+
+
+def out(obj):
+    print(json.dumps(obj, ensure_ascii=False, indent=2) if not isinstance(obj, str) else obj)
+
+
+def _wait_for_install(timeout):
+    """Espera a que termine la instalación en curso mostrando el avance. False si se agotó el tiempo."""
+    ok = install.wait_install(timeout, echo=lambda line: print(line, flush=True))
+    if not ok:
+        print("engine: sigue instalando (tiempo de espera agotado): " + install.last_log_line(), file=sys.stderr)
+    return ok
+
+
+def cmd_status(a):
+    from kengine import godot
+    info = {"home": str(env.HOME), "up_to_date": install.up_to_date(), "core_ready": install.core_ready(), "pending": install.pending(),
+            "install_running": install.install_running()}
+    if info["install_running"]:
+        info["progress"] = install.last_log_line()
+    info["godot"] = godot.version() if env.GODOT.exists() else "NO INSTALADO"
+    if env.BLENDER.exists():
+        r = env.run([env.BLENDER, "--background", "--factory-startup", "--version"], timeout=60)
+        info["blender"] = r.stdout.splitlines()[0] if r.stdout else "?"
+    else:
+        info["blender"] = "NO INSTALADO"
+    for b in ("rojo", "lune"):
+        info[b] = env.which(b) or "no"
+    mcp = env.HOME / "mcp" / "godot-mcp" / "dist" / "index.js"
+    info["godot-mcp"] = str(mcp) if mcp.exists() else "no"
+    info["venv"] = (env.VENV / "bin" / "python").exists()
+    info["tools_by_status"] = {k: len(v) for k, v in manifest.summary().items()}
+    out(info)
+    if not info["up_to_date"]:
+        if info["core_ready"]:
+            donde = "siguen instalándose en segundo plano" if info["install_running"] else "faltan (`engine ensure --background` los completa)"
+            print(f"engine: el núcleo está listo (Godot, Blender, Python, PyTorch); {donde}: {', '.join(info['pending'])}. "
+                  "`engine ensure --wait` espera a que terminen; quien los necesita los espera solo.", file=sys.stderr)
+        elif not info["install_running"]:
+            print("engine: falta instalar o actualizar -> engine ensure --background  (desde cero: núcleo en ≈3 min; compilar las herramientas de Roblox suma entre ≈8 y 17 min más)", file=sys.stderr)
+
+
+def cmd_ensure(a):
+    """Deja el motor completo (núcleo + pasos diferidos como las herramientas de Roblox). Sin opciones: instala/actualiza en primer plano. --background: lo lanza
+    separado y vuelve. --wait: espera a que una instalación en curso termine (útil tras el hook de inicio de sesión)."""
+    boot = env.ENGINE / "bootstrap.sh"
+    if a.wait:
+        if not _wait_for_install(a.timeout):
+            return 2
+        if not install.up_to_date() and not a.background:
+            return install.run_bootstrap(["--all"])
+        print("engine: listo" if install.up_to_date() else "engine: no está al día (revisá el log de instalación)")
+        return 0 if install.up_to_date() else 1
+    if install.up_to_date():
+        return 0
+    if install.install_running():
+        print("engine: instalación en curso -> " + install.last_log_line())
+        return 0
+    if not boot.exists():
+        print("engine: falta engine/bootstrap.sh", file=sys.stderr)
+        return 1
+    if a.background:
+        listo = install.core_ready()
+        faltan = ", ".join(install.pending())
+        install.run_bootstrap(["--all"], background=True)
+        if listo:
+            print("engine: el núcleo está listo (Godot, Blender, Python, PyTorch). Sigue en segundo plano: "
+                  f"{faltan or 'completar lo diferido'} (log: {install.LOG}); roblox_*, el reconocimiento de voz y `engine verify` lo esperan solos. "
+                  "'engine status' muestra el avance; 'engine ensure --wait' bloquea hasta terminar.")
+        else:
+            print(f"engine: instalación iniciada en segundo plano (log: {install.LOG}); el núcleo tarda ≈ 3 min. "
+                  "'engine status' muestra el avance; 'engine ensure --wait' bloquea hasta terminar.")
+        return 0
+    return install.run_bootstrap(["--all"])
+
+
+def cmd_godot(a):
+    from kengine import godot
+    if a.action == "version":
+        out(godot.version())
+    elif a.action == "import":
+        ok, log = godot.import_project(a.project)
+        out({"ok": ok, "log": log[-1500:]})
+    elif a.action == "check":
+        ok, log = godot.check_script(a.project, a.arg)
+        out({"ok": ok, "log": log})
+    elif a.action == "shot":
+        out(godot.shot(a.project, a.arg, scene=a.scene, size=a.size, frames=a.frames, driver=a.driver, user_args=a.user))
+    elif a.action == "movie":
+        out(godot.movie(a.project, a.arg, seconds=a.seconds, fps=a.fps, scene=a.scene, size=a.size, driver=a.driver, user_args=a.user))
+    elif a.action == "test":
+        out(godot.run_tests(a.project, a.arg or "res://test", render=a.render))
+    elif a.action == "export":
+        out(godot.export(a.project, a.arg, a.dest))
+    return 0
+
+
+def cmd_blender(a):
+    from kengine import blender
+    if a.action == "version":
+        out(blender.version())
+    else:
+        r = blender.run_script(a.script, a.args, blend=a.blend, timeout=a.timeout)
+        out({"ok": r["ok"], "log": r["log"][-3000:]})
+        return 0 if r["ok"] else 1
+
+
+def cmd_verify(a):
+    from kengine import verify
+    if not a.no_ensure and not install.up_to_date():
+        # medir con la instalación a medias da fallas falsas (rojo/lune/modelo de voz todavía no están): se completa antes, o se espera la que ya corre
+        print("engine: la instalación no está completa (pendiente: " + (", ".join(install.pending()) or "actualizar al lock actual") + "); la completo antes de verificar "
+              "(--no-ensure lo evita)", file=sys.stderr, flush=True)
+        if install.install_running():
+            _wait_for_install(3600)
+        if not install.up_to_date():
+            install.run_bootstrap(["--all"])
+        if not install.up_to_date():
+            print("engine: AVISO: sigue sin estar completa; las comprobaciones que dependan de lo que falta van a fallar", file=sys.stderr)
+    res = verify.run(quick=a.quick, only=a.only)
+    out(res["summary"])
+    return 0 if res["failed"] == 0 else 1
+
+
+def cmd_audio_qa(a):
+    from kengine import audioqa
+    met = audioqa.analyze(a.file, a.profile, loop=a.loop or None)
+    if a.spectrogram:
+        met["spectrogram"] = str(audioqa.spectrogram_png(a.file, a.spectrogram))
+    out(met)
+    return 0 if met.get("ok", True) else 1
+
+
+def cmd_sfx(a):
+    from kengine import sfx
+    if a.action == "list":
+        out({n: c for n, (_, c) in sfx.CATALOG.items()})
+        return 0
+    path, cat = sfx.render(a.name, a.out, seed=a.seed)
+    out({"file": str(path), "category": cat, "hint": f"engine audio-qa {path} --profile {cat}"})
+
+
+def cmd_music(a):
+    from kengine import music
+    if a.action == "styles":
+        out({k: {x: v[x] for x in ("bpm", "key", "mode", "bars", "target_lufs")} for k, v in music.STYLES.items()})
+        return 0
+    meta = music.write(a.style, a.out, seed=a.seed, bars=a.bars, bpm=a.bpm, key=a.key, mode=a.mode, loops=a.loops, target_lufs=a.lufs)
+    out({k: meta[k] for k in ("file", "style", "seed", "bpm_effective", "key", "mode", "bars", "duration_s", "target_lufs")})
+
+
+def cmd_voice(a):
+    from kengine import voice
+    if a.action == "profiles":
+        rows = {}
+        for i in voice.list_profiles():
+            pr = voice.load_profile(i)
+            rows[i] = {"language": pr["language"], "edge_tts": pr["edge_tts"]["voice"], "elevenlabs_voice_id": (pr.get("elevenlabs") or {}).get("voice_id"),
+                       "proveedor_por_defecto": voice.pick_provider(pr)}
+        out(rows)
+        return 0
+    meta = voice.synthesize(a.profile, a.text, a.out, provider=a.provider, asr=a.asr)
+    out(meta)
+    return 0 if meta.get("qa", {}).get("ok", True) else 1
+
+
+def cmd_inspect(a):
+    from kengine import visual
+    if a.action == "multiview":
+        r = visual.multiview(a.a, a.b, mode=a.mode, ortho=a.ortho, size=a.size, anim=a.anim, t=a.t, views=tuple(a.views))
+        out(r)
+        return 0 if r["ok"] else 1
+    r = visual.compare(a.a, a.b)
+    if a.sheet:
+        r["sheet"] = str(visual.diff_sheet(a.a, a.b, a.sheet))
+    out(r)
+
+
+def cmd_perf(a):
+    from kengine import perf
+    qs = list(perf.PROFILES) if a.quality == "ALL" else [a.quality]
+    rows = {q: perf.profile(a.project, quality=q, frames=a.frames, size=a.size, scene=a.scene, user_args=a.user) for q in qs}
+    if a.md and all(r.get("ok") for r in rows.values()):
+        Path(a.md).write_text(perf.markdown_report(rows, f"Informe de rendimiento — {Path(a.project).name}"))
+    res = {"profiles": rows}
+    if a.budget:
+        res["budget"] = {q: perf.budget_check(r, a.budget) for q, r in rows.items() if r.get("ok")}
+    out(res)
+    return 0 if all(r.get("ok") for r in rows.values()) and all(b["ok"] for b in res.get("budget", {}).values()) else 1
+
+
+def cmd_roblox(a):
+    from kengine import roblox
+    if a.action == "new":
+        out({"project": str(roblox.copy_template(a.project))})
+        return 0
+    rep = roblox.verify_project(a.project, a.out)
+    summ = {k: rep[k]["ok"] for k in ("build_rbxl", "build_rbxlx", "place", "tests", "format", "lint")}
+    out({"ok": rep["ok"], "etapas": summ, "tests": {k: rep["tests"][k] for k in ("passed", "failed", "failures")}, "lint": rep["lint"]["errors_warnings_parse"],
+         "rbxl": rep["build_rbxl"]["file"]})
+    return 0 if rep["ok"] else 1
+
+
+def cmd_manifests(a):
+    from kengine import manifests
+    out({"escritos": manifests.write_all()})
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="engine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    sp.add_parser("status").set_defaults(fn=cmd_status)
+    p = sp.add_parser("ensure", help="Comprueba la instalación; si falta, ejecuta bootstrap.sh")
+    p.add_argument("--background", action="store_true", help="lanzar la instalación separada y volver enseguida")
+    p.add_argument("--wait", action="store_true", help="esperar a que termine una instalación en curso")
+    p.add_argument("--timeout", type=int, default=3600, help="segundos máximos de espera con --wait")
+    p.set_defaults(fn=cmd_ensure)
+    g = sp.add_parser("godot", help="version|import|check|shot|movie|test|export")
+    g.add_argument("action", choices=["version", "import", "check", "shot", "movie", "test", "export"])
+    g.add_argument("project", nargs="?")
+    g.add_argument("arg", nargs="?", help="check: script res://; shot/movie: salida; test: ruta de tests; export: preset")
+    g.add_argument("dest", nargs="?", help="export: archivo de salida")
+    g.add_argument("--scene")
+    g.add_argument("--size", help="p. ej. 1280x720")
+    g.add_argument("--frames", type=int, default=8)
+    g.add_argument("--seconds", type=float, default=2.0)
+    g.add_argument("--fps", type=int, default=30)
+    g.add_argument("--render", action="store_true", help="test: con pantalla virtual y OpenGL")
+    g.add_argument("--driver", choices=["opengl3", "vulkan", "mobile"], default="opengl3",
+                   help="shot/movie: opengl3 = Compatibilidad (rápido); vulkan = Forward+ por software con lavapipe (SSAO, brillo, niebla volumétrica, reflejos; mucho más lento); mobile")
+    g.add_argument("--user", nargs="*", default=[], help="argumentos para el juego (después de --)")
+    g.set_defaults(fn=cmd_godot)
+    b = sp.add_parser("blender", help="version|run")
+    b.add_argument("action", choices=["version", "run"])
+    b.add_argument("script", nargs="?")
+    b.add_argument("args", nargs="*")
+    b.add_argument("--blend")
+    b.add_argument("--timeout", type=int, default=900)
+    b.set_defaults(fn=cmd_blender)
+    v = sp.add_parser("verify", help="Ejecuta las comprobaciones y actualiza TOOL_MANIFEST.json")
+    v.add_argument("--quick", action="store_true")
+    v.add_argument("--only", nargs="*")
+    v.add_argument("--no-ensure", action="store_true", help="no completar la instalación antes de medir")
+    v.set_defaults(fn=cmd_verify)
+    q = sp.add_parser("audio-qa", help="Mide un audio (pico, true-peak, LUFS, silencios, espectro, bucle, fase) contra un perfil")
+    q.add_argument("file")
+    q.add_argument("--profile", choices=["voice", "music", "ambient", "sfx", "ui"])
+    q.add_argument("--loop", action="store_true", help="comprueba la costura del bucle aunque el perfil no lo exija")
+    q.add_argument("--spectrogram", metavar="PNG")
+    q.set_defaults(fn=cmd_audio_qa)
+    f = sp.add_parser("sfx", help="SFX/ambientes procedurales: list | render NOMBRE SALIDA.wav")
+    f.add_argument("action", choices=["list", "render"])
+    f.add_argument("name", nargs="?")
+    f.add_argument("out", nargs="?")
+    f.add_argument("--seed", type=int, default=0)
+    f.set_defaults(fn=cmd_sfx)
+    mu = sp.add_parser("music", help="Música procedural en bucle: styles | render ESTILO SALIDA.wav")
+    mu.add_argument("action", choices=["styles", "render"])
+    mu.add_argument("style", nargs="?")
+    mu.add_argument("out", nargs="?")
+    mu.add_argument("--seed", type=int, default=0)
+    mu.add_argument("--bars", type=int)
+    mu.add_argument("--bpm", type=float)
+    mu.add_argument("--key", choices=["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"])
+    mu.add_argument("--mode", choices=["major", "minor", "dorian", "mixolydian", "phrygian"])
+    mu.add_argument("--loops", type=int, default=1)
+    mu.add_argument("--lufs", type=float)
+    mu.set_defaults(fn=cmd_music)
+    vo = sp.add_parser("voice", help="Voz con perfiles persistentes: profiles | synth PERFIL \"texto\" SALIDA.wav")
+    vo.add_argument("action", choices=["profiles", "synth"])
+    vo.add_argument("profile", nargs="?")
+    vo.add_argument("text", nargs="?")
+    vo.add_argument("out", nargs="?")
+    vo.add_argument("--provider", choices=["edge-tts", "elevenlabs"])
+    vo.add_argument("--asr", action="store_true", help="ida y vuelta con reconocimiento de voz (WER)")
+    vo.set_defaults(fn=cmd_voice)
+    i = sp.add_parser("inspect", help="Vistas múltiples de un GLB (multiview) y comparación de imágenes (compare)")
+    i.add_argument("action", choices=["multiview", "compare"])
+    i.add_argument("a", help="multiview: modelo .glb; compare: imagen A")
+    i.add_argument("b", help="multiview: carpeta de salida; compare: imagen B")
+    i.add_argument("--mode", default="beauty", choices=["beauty", "clay", "silhouette", "normals"])
+    i.add_argument("--ortho", action="store_true", help="cámara ortogonal (las vistas opuestas son espejos exactos)")
+    i.add_argument("--size", type=int, default=384)
+    i.add_argument("--anim")
+    i.add_argument("--t", type=float, default=0.0)
+    i.add_argument("--views", nargs="*", default=["front", "right", "back", "left", "top", "three_quarter"])
+    i.add_argument("--sheet", help="compare: hoja A|B|diferencia")
+    i.set_defaults(fn=cmd_inspect)
+    pf = sp.add_parser("perf", help="Mide cuadros reales (ms/cuadro, draw calls, primitivas, memoria) por perfil de calidad")
+    pf.add_argument("project")
+    pf.add_argument("--quality", default="ALL", choices=["ALL", "LOW", "MEDIUM", "HIGH", "CINEMATIC"])
+    pf.add_argument("--frames", type=int, default=120)
+    pf.add_argument("--size", default="1280x720")
+    pf.add_argument("--scene")
+    pf.add_argument("--budget", choices=["mobile", "desktop", "web"])
+    pf.add_argument("--md", help="escribe la tabla en este archivo Markdown")
+    pf.add_argument("--user", nargs="*", default=[], help="argumentos para el juego (después de --)")
+    pf.set_defaults(fn=cmd_perf)
+    rb = sp.add_parser("roblox", help="Toolchain Roblox: new CARPETA (copia la plantilla) | verify CARPETA [--out DIR] (Rojo + Lune + StyLua + selene)")
+    rb.add_argument("action", choices=["new", "verify"])
+    rb.add_argument("project")
+    rb.add_argument("--out", help="verify: carpeta de salida del .rbxl/.rbxlx")
+    rb.set_defaults(fn=cmd_roblox)
+    sp.add_parser("manifests", help="Regenera DEPENDENCY/LICENSE/QA_CRITERIA/PROJECT_STATUS y INSTALL_LOG.md").set_defaults(fn=cmd_manifests)
+    argv = sys.argv[1:]
+    user = []
+    if "--" in argv:  # todo lo que sigue a un '--' literal va al juego/escena (p. ej. --model=... --yaw=30)
+        i = argv.index("--")
+        argv, user = argv[:i], argv[i + 1:]
+    a = ap.parse_args(argv)
+    if user:
+        a.user = list(a.user or []) + user
+    sys.exit(a.fn(a) or 0)
+
+
+if __name__ == "__main__":
+    main()

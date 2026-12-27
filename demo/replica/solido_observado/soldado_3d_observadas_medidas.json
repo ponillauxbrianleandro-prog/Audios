@@ -1,0 +1,84 @@
+{
+ "hecho": true,
+ "nombre": "soldado",
+ "prendas_observadas": [
+  "bolsillo",
+  "casco",
+  "fusil",
+  "rodilleras"
+ ],
+ "prendas_3d": [
+  "bolsillo",
+  "casco",
+  "fusil",
+  "rodilleras"
+ ],
+ "celdas_por_prenda": {
+  "casco": 192,
+  "fusil": 189,
+  "bolsillo": 49,
+  "rodilleras": 38
+ },
+ "iou_frente_vs_2d": 0.9869791666666666,
+ "cuerpo_celdas": 1074,
+ "inferidas_bajo_ropa": 0,
+ "choques": {
+  "reposo": {
+   "atraviesa": 0,
+   "invade_antes": 0,
+   "restante_tras_empuje": 0,
+   "sin_resolver": [],
+   "quien_choca": {}
+  },
+  "paso": {
+   "atraviesa": 0,
+   "invade_antes": 10,
+   "restante_tras_empuje": 10,
+   "sin_resolver": [
+    "rodilleras@shin_L",
+    "rodilleras@shin_R"
+   ],
+   "quien_choca": {
+    "rodilleras@shin_L": {
+     "shin_R": 6
+    },
+    "rodilleras@shin_R": {
+     "shin_L": 4
+    }
+   }
+  },
+  "inclinado": {
+   "atraviesa": 0,
+   "invade_antes": 5,
+   "restante_tras_empuje": 0,
+   "sin_resolver": [],
+   "quien_choca": {
+    "bolsillo": {
+     "thigh_R": 5
+    }
+   }
+  }
+ },
+ "control_pieza_hundida_6px": {
+  "pieza": "casco",
+  "atraviesa_en_su_lugar": 0,
+  "atraviesa_hundida": 272,
+  "ok": true
+ },
+ "texturas_incompletas": [],
+ "barrido_de_poses": {
+  "n": 30,
+  "limpias": 25,
+  "tasa": 0.8333333333333334
+ },
+ "notas": [
+  "casco: lo que toca la coronilla (fila 2), recortado en la frente (fila 12); ancho 19 contra 17 de cara; 128 celdas",
+  "fusil: región alargada de 22×9 que sobresale 3 celdas del torso hacia donde mira, con el caño; 131 celdas",
+  "bolsillo: 1 región(es) chica(s) de color vivo (croma ≥ 9) fuera de la cabeza; 23 celdas",
+  "rodilleras: dos manchas grises (8 y 8), con un centro ≥ 9 más claro que la tela (mediana L 38), a los dos lados del eje, filas 44–52; 16 celdas",
+  "el contorno pegado a cada prenda se le asigna a la que más celdas toca",
+  "telas del color del contorno (chaleco, pantalón, pasamontañas…): no se distinguen del contorno por color; no se separan ni se inventan"
+ ],
+ "ok": true,
+ "ok_en_poses": false
+}

@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+"""Recalcula en versions.lock.json las huellas SHA-256 de las listas de paquetes de Python (requirements.lock.txt y requirements.torch.txt).
+Correlo después de editar cualquiera de las dos: cambia el hash del lock, así `engine status` avisa que falta actualizar y bootstrap.sh rehace el entorno."""
+import hashlib
+import json
+import pathlib
+
+repo = pathlib.Path(__file__).resolve().parents[2]
+lock = repo / "engine" / "versions.lock.json"
+d = json.loads(lock.read_text(encoding="utf-8"))
+sha = lambda rel: hashlib.sha256((repo / rel).read_bytes()).hexdigest()
+py = d["python"]
+changed = []
+for holder, label in ((py, "requirements"), (py["torch"], "torch.requirements")):
+    new = sha(holder["requirements"])
+    if holder.get("requirements_sha256") != new:
+        holder["requirements_sha256"] = new
+        changed.append(label)
+if changed:
+    lock.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+print("huellas actualizadas: " + ", ".join(changed) if changed else "las huellas ya coinciden")

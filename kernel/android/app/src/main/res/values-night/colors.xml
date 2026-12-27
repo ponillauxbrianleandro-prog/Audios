@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Los mismos colores que el tema oscuro de la interfaz web (ui/css/app.css), así no hay destello claro al abrir. -->
+    <color name="surface">#131418</color>
+    <color name="ink">#ECEBE6</color>
+</resources>

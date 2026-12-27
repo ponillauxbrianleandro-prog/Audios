@@ -1,0 +1,91 @@
+{
+ "observado": {
+  "vacío": [
+   false,
+   false,
+   []
+  ],
+  "pendiente": [
+   true,
+   false,
+   [
+    "cargo"
+   ]
+  ],
+  "pendiente pero con marca": [
+   true,
+   true,
+   []
+  ],
+  "completo": [
+   true,
+   true,
+   []
+  ],
+  "vieja sin pending": [
+   true,
+   true,
+   []
+  ],
+  "lock distinto": [
+   false,
+   false
+  ],
+  "corrupto": [
+   false,
+   false
+  ],
+  "marca ausente": false,
+  "sin marca y sin autoinstalar": true,
+  "marca presente": true,
+  "ensure con marca (s)": 0.03,
+  "corriendo": true,
+  "espera a la instalación (s)": 2.1,
+  "libre después": false,
+  "tiempo agotado": true
+ },
+ "esperado": {
+  "vacío": [
+   false,
+   false,
+   []
+  ],
+  "pendiente": [
+   true,
+   false,
+   [
+    "cargo"
+   ]
+  ],
+  "pendiente pero con marca": [
+   true,
+   true,
+   []
+  ],
+  "completo": [
+   true,
+   true,
+   []
+  ],
+  "vieja sin pending": [
+   true,
+   true,
+   []
+  ],
+  "lock distinto": [
+   false,
+   false
+  ],
+  "corrupto": [
+   false,
+   false
+  ],
+  "marca ausente": false,
+  "sin marca y sin autoinstalar": true,
+  "marca presente": true,
+  "corriendo": true,
+  "libre después": false,
+  "tiempo agotado": true
+ },
+ "diferencias": {}
+}

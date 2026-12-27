@@ -1,0 +1,326 @@
+{
+ "exe": "kernel",
+ "platform": "linux-x64",
+ "node": "v22.23.5",
+ "steps": [
+  {
+   "name": "abre vacío: hay que traer referencias de la web",
+   "ok": true,
+   "ms": 267
+  },
+  {
+   "name": "Investigación: óleos de paisaje en el Museo de Cleveland y el Instituto de Arte de Chicago (dominio público)",
+   "ok": true,
+   "ms": 13758
+  },
+  {
+   "name": "Investigación: «Agregar como referencia» en cada obra → imágenes reales, con su licencia y su autor, numeradas",
+   "ok": true,
+   "ms": 3671
+  },
+  {
+   "name": "Producción: las obras quedan numeradas «imagen 1…» y se ven",
+   "ok": true,
+   "ms": 326
+  },
+  {
+   "name": "Investigación: Wikimedia Commons y Openverse prohíben las consultas automáticas (robots.txt): Kernel lo respeta, lo explica y no se rompe",
+   "ok": true,
+   "ms": 1224
+  },
+  {
+   "name": "Producción: pixel art real de OpenGameArt (CC0) pegando el enlace de cada página en «Agregar desde un enlace»",
+   "ok": true,
+   "ms": 4129
+  },
+  {
+   "name": "Enlace de una página sin imagen declarada: aviso claro, no se agrega nada y nada se rompe",
+   "ok": true,
+   "ms": 1493
+  },
+  {
+   "name": "Entrenamiento: aprender un estilo PICTÓRICO con los 4 óleos reales",
+   "ok": true,
+   "ms": 9462
+  },
+  {
+   "name": "Entrenamiento: aprender un estilo de PÍXEL con el pixel art real",
+   "ok": true,
+   "ms": 2685
+  },
+  {
+   "name": "Producción: pintar un sujeto NUEVO con el estilo pictórico",
+   "ok": true,
+   "ms": 59268
+  },
+  {
+   "name": "Producción: pintar el mismo sujeto con el estilo de píxel",
+   "ok": true,
+   "ms": 900
+  },
+  {
+   "name": "Repintar la referencia 1 (Florencia, Thomas Cole) con el estilo pictórico y ver el antes y el después",
+   "ok": true,
+   "ms": 47910
+  },
+  {
+   "name": "Repintar el pixel art con su estilo: la rejilla y la paleta cerrada se ven",
+   "ok": true,
+   "ms": 422
+  },
+  {
+   "name": "Juego Roblox: «Producir todo» arma el proyecto Rojo con el estilo aprendido y lo verifica",
+   "ok": true,
+   "ms": 61189
+  },
+  {
+   "name": "Juego Steam 2D (Godot, plataformas): arte con el estilo de píxel, proyecto verificado con el motor",
+   "ok": true,
+   "ms": 147831
+  },
+  {
+   "name": "Juego Google Play 3D (Godot, isla explorable): arte con el estilo pictórico",
+   "ok": true,
+   "ms": 88720
+  },
+  {
+   "name": "Juego híbrido para la web (Godot): se exporta, aunque no se ejecute acá",
+   "ok": true,
+   "ms": 509301
+  },
+  {
+   "name": "Celular: abre con las referencias, los estilos y las pinturas del recorrido anterior",
+   "ok": true,
+   "ms": 1904
+  },
+  {
+   "name": "Celular: Entrenamiento se ve entera, sin desbordar a los costados",
+   "ok": true,
+   "ms": 1167
+  },
+  {
+   "name": "Celular: Investigación se ve entera, sin desbordar a los costados",
+   "ok": true,
+   "ms": 598
+  },
+  {
+   "name": "Celular: Ajustes se ve entera, sin desbordar a los costados",
+   "ok": true,
+   "ms": 892
+  },
+  {
+   "name": "Celular: Producción con el resultado de un juego a la vista",
+   "ok": true,
+   "ms": 30146
+  }
+ ],
+ "problems": {
+  "console": [
+   "[pc] error: Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  ],
+  "pageerrors": [],
+  "csp": [],
+  "http": [
+   "[pc] 400 POST http://127.0.0.1:45491/api/datasets/default/items/url"
+  ]
+ },
+ "facts": {
+  "oilFound": [
+   {
+    "title": "View of Florence",
+    "license": "CC0",
+    "href": "https://clevelandart.org/art/1961.39"
+   },
+   {
+    "title": "Twilight in the Wilderness",
+    "license": "CC0",
+    "href": "https://clevelandart.org/art/1965.233"
+   },
+   {
+    "title": "View of Schroon Mountain, Essex County, New York, After a Storm",
+    "license": "CC0",
+    "href": "https://clevelandart.org/art/1917.1335"
+   },
+   {
+    "title": "Vale of Kashmir",
+    "license": "CC0",
+    "href": "https://clevelandart.org/art/2014.12"
+   }
+  ],
+  "oilStored": [
+   {
+    "label": "imagen 1",
+    "license": "CC0",
+    "author": "Thomas Cole (American, born England,1801–1848)",
+    "url": "https://www.clevelandart.org/art/1961.39",
+    "w": 900,
+    "h": 554
+   },
+   {
+    "label": "imagen 2",
+    "license": "CC0",
+    "author": "Frederic Edwin Church (American, 1826–1900)",
+    "url": "https://www.clevelandart.org/art/1965.233",
+    "w": 900,
+    "h": 562
+   },
+   {
+    "label": "imagen 3",
+    "license": "CC0",
+    "author": "Thomas Cole (American, born England,1801–1848)",
+    "url": "https://www.clevelandart.org/art/1917.1335",
+    "w": 1263,
+    "h": 775
+   },
+   {
+    "label": "imagen 4",
+    "license": "CC0",
+    "author": "Robert S. Duncanson (American, 1821–1872)",
+    "url": "https://www.clevelandart.org/art/2014.12",
+    "w": 900,
+    "h": 492
+   }
+  ],
+  "robotsMessage": true,
+  "pixelStored": [
+   {
+    "label": "imagen 5",
+    "url": "https://opengameart.org/content/platform-pixel-art-assets",
+    "license": "sin verificar",
+    "w": 1664,
+    "h": 640
+   },
+   {
+    "label": "imagen 6",
+    "url": "https://opengameart.org/content/pixel-art-tv-sprite-cc0",
+    "license": "sin verificar",
+    "w": 1000,
+    "h": 1000
+   },
+   {
+    "label": "imagen 7",
+    "url": "https://opengameart.org/content/free-pixel-effects-pack",
+    "license": "sin verificar",
+    "w": 630,
+    "h": 500
+   }
+  ],
+  "noImageToast": "opengameart.org/content/cc0oga-by-pixel-art: Ese enlace es una página web y no declara una imagen principal. Abrí la imagen sola y copiá su dirección (clic derecho → «Copiar dirección de la imagen»), o guardala y soltala en Kernel.\n✕",
+  "pixelCard": "Pixel de OpenGameArt Pixel art · 3 imágenes · 22 dic 2026, 10:47 p. m. Estilo pixel art; paleta de 10 colores (clave media, apagada); cuadrícula de 192 px de ancho, 16 colores. Detalle Exportar Borrar",
+  "repaintOil": "SSIM (estructura; 1 = igual) 0.856 PSNR (dB; más alto = más parecido) 31.1 Coincidencia de bordes (F1) 0.95 Distancia de color (0 = igual) 0.045 Trazos 14248",
+  "repaintPixel": "SSIM (estructura; 1 = igual) 0.769 PSNR (dB; más alto = más parecido) 17.3 Coincidencia de bordes (F1) 0.93 Distancia de color (0 = igual) 0.452 Rejilla de píxeles 128×49 Colores usados 13",
+  "juegos": {
+   "roblox": {
+    "segundos": 61,
+    "hecho": [
+     "Hecho Pintura",
+     "Hecho Juego de Roblox · verificado con pruebas simuladas de Roblox (no es Roblox Studio)"
+    ],
+    "omitido": [],
+    "archivos": [
+     "juego-pinturas-rapidas-rojo.zip",
+     "pintura-paisajes-de-museo-69431-79807.png",
+     "lado-a-lado-imagen5-79777.png",
+     "lado-a-lado-imagen1-79776.png",
+     "pintura-pixel-de-opengameart-69431-79729.png",
+     "pintura-paisajes-de-museo-69431-79728.png"
+    ],
+    "verificadoConGodot": false,
+    "fallo": false,
+    "sinVerificar": false
+   },
+   "steam2d": {
+    "segundos": 147,
+    "hecho": [
+     "Hecho Pintura",
+     "Hecho Proyecto de Godot · 2D · verificado con Godot: importa, pasa sus pruebas y un robot lo juega con la física real"
+    ],
+    "omitido": [],
+    "archivos": [
+     "juego-pinturas-rapidas-godot-2d.zip",
+     "juego-pinturas-rapidas-godot-2d-windows.zip",
+     "juego-pinturas-rapidas-godot-2d-linux.zip",
+     "pintura-pixel-de-opengameart-69431-79840.png",
+     "juego-pinturas-rapidas-rojo.zip",
+     "pintura-paisajes-de-museo-69431-79807.png",
+     "lado-a-lado-imagen5-79777.png",
+     "lado-a-lado-imagen1-79776.png",
+     "pintura-pixel-de-opengameart-69431-79729.png",
+     "pintura-paisajes-de-museo-69431-79728.png"
+    ],
+    "verificadoConGodot": true,
+    "fallo": false,
+    "sinVerificar": false
+   },
+   "play3d": {
+    "segundos": 88,
+    "hecho": [
+     "Hecho Pintura",
+     "Hecho Proyecto de Godot · 3D · verificado con Godot: importa, pasa sus pruebas y un robot lo juega con la física real"
+    ],
+    "omitido": [],
+    "archivos": [
+     "juego-pinturas-rapidas-godot-3d.zip",
+     "pintura-paisajes-de-museo-69431-80016.png",
+     "juego-pinturas-rapidas-godot-2d.zip",
+     "juego-pinturas-rapidas-godot-2d-windows.zip",
+     "juego-pinturas-rapidas-godot-2d-linux.zip",
+     "pintura-pixel-de-opengameart-69431-79840.png",
+     "juego-pinturas-rapidas-rojo.zip",
+     "pintura-paisajes-de-museo-69431-79807.png",
+     "lado-a-lado-imagen5-79777.png",
+     "lado-a-lado-imagen1-79776.png",
+     "pintura-pixel-de-opengameart-69431-79729.png",
+     "pintura-paisajes-de-museo-69431-79728.png"
+    ],
+    "verificadoConGodot": true,
+    "fallo": false,
+    "sinVerificar": false
+   },
+   "hibridoWeb": {
+    "segundos": 509,
+    "hecho": [
+     "Hecho Pintura",
+     "Hecho Proyecto de Godot · híbrido · verificado con Godot: importa, pasa sus pruebas y un robot lo juega con la física real"
+    ],
+    "omitido": [],
+    "archivos": [
+     "juego-pinturas-rapidas-godot-hybrid.zip",
+     "juego-pinturas-rapidas-godot-hybrid-web.zip",
+     "pintura-pixel-de-opengameart-69431-80076.png",
+     "juego-pinturas-rapidas-godot-3d.zip",
+     "pintura-paisajes-de-museo-69431-80016.png",
+     "juego-pinturas-rapidas-godot-2d.zip",
+     "juego-pinturas-rapidas-godot-2d-windows.zip",
+     "juego-pinturas-rapidas-godot-2d-linux.zip",
+     "pintura-pixel-de-opengameart-69431-79840.png",
+     "juego-pinturas-rapidas-rojo.zip",
+     "pintura-paisajes-de-museo-69431-79807.png",
+     "lado-a-lado-imagen5-79777.png",
+     "lado-a-lado-imagen1-79776.png",
+     "pintura-pixel-de-opengameart-69431-79729.png",
+     "pintura-paisajes-de-museo-69431-79728.png"
+    ],
+    "verificadoConGodot": true,
+    "fallo": false,
+    "sinVerificar": false
+   }
+  },
+  "celular": {
+   "Entrenamiento": {
+    "sw": 390,
+    "cw": 390
+   },
+   "Investigación": {
+    "sw": 390,
+    "cw": 390
+   },
+   "Ajustes": {
+    "sw": 390,
+    "cw": 390
+   }
+  }
+ },
+ "okSteps": 22,
+ "totalSteps": 22
+}

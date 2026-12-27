@@ -1,0 +1,47 @@
+{
+ "adventure": {
+  "dur": 17.142,
+  "lufs": -17.0,
+  "tp": -5.01,
+  "scale_fraction": 0.97,
+  "beat_ratio": 11.010000228881836,
+  "qa_ok": true,
+  "duration_exact": true
+ },
+ "calm": {
+  "dur": 28.235,
+  "lufs": -21.0,
+  "tp": -9.02,
+  "scale_fraction": 0.994,
+  "beat_ratio": 19.8700008392334,
+  "qa_ok": true,
+  "duration_exact": true
+ },
+ "tension": {
+  "dur": 20.001,
+  "lufs": -19.0,
+  "tp": -7.84,
+  "scale_fraction": 0.95,
+  "beat_ratio": 9.65999984741211,
+  "qa_ok": true,
+  "duration_exact": true
+ },
+ "battle": {
+  "dur": 12.8,
+  "lufs": -15.5,
+  "tp": -3.77,
+  "scale_fraction": 0.851,
+  "beat_ratio": 5.050000190734863,
+  "qa_ok": true,
+  "duration_exact": true
+ },
+ "chiptune": {
+  "dur": 14.544,
+  "lufs": -17.0,
+  "tp": -3.39,
+  "scale_fraction": 0.952,
+  "beat_ratio": 8.390000343322754,
+  "qa_ok": true,
+  "duration_exact": true
+ }
+}

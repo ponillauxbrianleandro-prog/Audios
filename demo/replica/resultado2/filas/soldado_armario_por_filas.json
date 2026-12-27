@@ -1,0 +1,306 @@
+{
+ "personaje": "img3_pixel_soldado_logo.jpg",
+ "armario": "explorador (por filas)",
+ "solido_3d": {
+  "prendas_3d": [
+   "abrigo",
+   "bolsillo",
+   "botas",
+   "cuello_tela",
+   "fusil",
+   "guantes",
+   "mochila",
+   "pantalon",
+   "sombrero"
+  ],
+  "iou_frente_vs_2d": 0.9878511769172361,
+  "cuerpo_celdas": 1007,
+  "celdas_del_cuerpo_de_A": 1138,
+  "inferidas_bajo_ropa": 1,
+  "choques": {
+   "reposo": {
+    "atraviesa": 0,
+    "invade_antes": 0,
+    "restante_tras_empuje": 0,
+    "sin_resolver": []
+   },
+   "paso": {
+    "atraviesa": 0,
+    "invade_antes": 64,
+    "restante_tras_empuje": 64,
+    "sin_resolver": [
+     "pantalon@shin_L",
+     "pantalon@shin_R",
+     "botas@shin_L",
+     "botas@shin_R"
+    ]
+   },
+   "inclinado": {
+    "atraviesa": 0,
+    "invade_antes": 0,
+    "restante_tras_empuje": 0,
+    "sin_resolver": []
+   }
+  },
+  "control_abrigo_hundido_6px": {
+   "atraviesa_en_su_lugar": 0,
+   "atraviesa_hundido": 245,
+   "ok": true
+  },
+  "texturas_incompletas": [],
+  "barrido_de_poses": {
+   "n": 30,
+   "limpias": 21,
+   "tasa": 0.7
+  },
+  "origen_de_texturas": {
+   "texels_frente": 5259,
+   "texels_espalda": 5259,
+   "pct_observado_de_la_imagen": 50.0,
+   "pct_espalda": 50.0,
+   "pct_espalda_marcada_copia": 68.18786841604867,
+   "pct_espalda_derivada_del_frente": 92.98345693097546,
+   "pct_espalda_relleno_de_pelo": 7.01654306902453,
+   "pct_espalda_observada_de_una_vista_trasera": 0.0,
+   "pct_de_todos_los_texels_inferidos": 50.0,
+   "pct_cuerpo_inferido_bajo_la_ropa": 0.09930486593843098
+  },
+  "ok": true
+ },
+ "hitos": {
+  "corona": 2,
+  "suelo": 58,
+  "menton": 19,
+  "hombros": 21,
+  "hombro": 20,
+  "entrepierna": 37,
+  "tobillo": 55,
+  "rodilla": 46,
+  "cintura": 34
+ },
+ "reglas_de_estilo_medidas_de_A": {
+  "rampa": 3,
+  "salto_de_luz": 8.567692756652832,
+  "desvio_de_tono": 7.444038391113281,
+  "contorno_luz": -9.072023391723633,
+  "croma": 1.997448685770504
+ },
+ "ajuste_de_estilo": {
+  "antes": {
+   "contraste": 55.34851837158203,
+   "croma": 5.468682289123535,
+   "colores": 44
+  },
+  "despues": {
+   "contraste": 35.70051193237305,
+   "croma": 3.05298113822937,
+   "colores": 24
+  },
+  "objetivos": {
+   "contraste": 35.68112545013428,
+   "croma": 2.996173028655756,
+   "colores": 24
+  },
+  "colores_separados_de_A": 9
+ },
+ "prendas_celdas": {
+  "mochila": 95,
+  "manta": 69,
+  "cantimplora": 36,
+  "pelo": 31,
+  "cara": 47,
+  "pantalon": 88,
+  "botas": 77,
+  "puno_de_bota": 36,
+  "faldon": 161,
+  "tronco": 152,
+  "manga_de_atras": 59,
+  "manga_del_frente": 21,
+  "solapa": 9,
+  "camisa": 32,
+  "cinturon": 15,
+  "hebilla": 1,
+  "bandolera": 30,
+  "guante": 28,
+  "culata_de_pistola": 8,
+  "funda": 4,
+  "panuelo": 58,
+  "copa": 67,
+  "cinta_de_sombrero": 29,
+  "ala": 58,
+  "cañon": 11,
+  "tubo": 7,
+  "guardamano": 12,
+  "recamara": 16,
+  "culata": 33,
+  "mano_del_arma": 8,
+  "martillo_y_palanca": 5
+ },
+ "inferido": {
+  "cara_bajo_el_casco_y_la_careta": 136,
+  "mano_y_antebrazo_bajo_el_fusil": 8
+ },
+ "compuertas": {
+  "proporciones_en_celdas": {
+   "a": {
+    "alto": 57,
+    "ancho": 38,
+    "cabeza_filas": 18,
+    "torso_filas": 20,
+    "piernas_filas": 21,
+    "hombros_ancho": 21
+   },
+   "b": {
+    "alto": 57,
+    "ancho": 38,
+    "cabeza_filas": 18,
+    "torso_filas": 20,
+    "piernas_filas": 21,
+    "hombros_ancho": 21
+   },
+   "diferencia_en_celdas": {
+    "alto": 0,
+    "ancho": 0,
+    "cabeza_filas": 0,
+    "torso_filas": 0,
+    "piernas_filas": 0,
+    "hombros_ancho": 0
+   },
+   "ok": true
+  },
+  "proporciones_medidor_de_A": {
+   "maxima": 0.0,
+   "ok": true
+  },
+  "cuerpo_intacto": {
+   "celdas_de_A": 1138,
+   "conservadas": 1064,
+   "quitadas": 74,
+   "agregadas": 239,
+   "celdas_con_otra_parte": 0,
+   "ok": true
+  },
+  "novedad": {
+   "iou_con_cada_uno": [
+    0.7726942628903414,
+    0.48917369845565994
+   ],
+   "iou_max_permitido": 0.85,
+   "paleta_maxima": 0.17881811204911743,
+   "paleta_por_celdas": [
+    0.17881811204911743,
+    0.056024558710667687
+   ],
+   "paleta_por_colores": [
+    0.041666666666666664,
+    0.08333333333333333
+   ],
+   "jaccard_partes": [
+    0.7692307692307693,
+    0.7692307692307693
+   ],
+   "ok": true
+  },
+  "una_pieza": {
+   "componentes": 1,
+   "ok": true
+  },
+  "prendas_con_silueta_propia": {
+   "prendas": {
+    "mochila": 95,
+    "manta": 69,
+    "cantimplora": 36,
+    "faldon": 18,
+    "ala": 16
+   },
+   "cantidad": 5,
+   "minimo": 5,
+   "celdas_minimas_por_prenda": 8,
+   "ok": true
+  },
+  "control_solo_recoloreado": {
+   "novedad_ok": false,
+   "iou": 1.0,
+   "ok": true
+  },
+  "estilo": {
+   "distancia_a_b": 0.2052436515896573,
+   "distancia_a_control": 0.42978749076699124,
+   "control": "otro personaje de otro estilo",
+   "descriptores": {
+    "colores": {
+     "a": 16.0,
+     "b": 24.0
+    },
+    "largo_de_rampa": {
+     "a": 2.0,
+     "b": 3.5
+    },
+    "salto_de_luz": {
+     "a": 8.567692756652832,
+     "b": 6.915555000305176
+    },
+    "desvio_de_tono": {
+     "a": 7.444038391113281,
+     "b": 5.412725448608398
+    },
+    "contorno_oscuro": {
+     "a": 0.0,
+     "b": 0.0
+    },
+    "contorno_luz": {
+     "a": -9.072023391723633,
+     "b": -11.03982162475586
+    },
+    "brillos_de_1px": {
+     "a": 0.5272407732864675,
+     "b": 0.920951650038373
+    },
+    "densidad_de_detalle": {
+     "a": 0.0,
+     "b": 0.0
+    },
+    "croma": {
+     "a": 1.997448685770504,
+     "b": 3.627328233451726
+    },
+    "contraste": {
+     "a": 27.447019577026367,
+     "b": 35.70051193237305
+    },
+    "armonia": {
+     "a": 37.68659099423293,
+     "b": 51.77526576054289
+    }
+   },
+   "ok": true
+  },
+  "ok": true
+ },
+ "sello": {
+  "firmas": {
+   "presente": "b29187c3475a431c8af1012420c7f876faac6a5dd5eb55fae5285b731db7ebe1",
+   "borrada": "b29187c3475a431c8af1012420c7f876faac6a5dd5eb55fae5285b731db7ebe1",
+   "basura": "b29187c3475a431c8af1012420c7f876faac6a5dd5eb55fae5285b731db7ebe1"
+  },
+  "igual_en_las_tres": true,
+  "archivos_de_imagen_abiertos": [],
+  "hallazgos_ast": [],
+  "ok": true
+ },
+ "sello_controles_negativos": {
+  "abre_un_archivo": {
+   "marcado_por_el_arbol": true,
+   "ok_del_sello": false
+  },
+  "lee_la_imagen_al_ejecutar": {
+   "imagenes_abiertas": [
+    "ref_img3_pixel_soldado_logo.jpg",
+    "ref_img3_pixel_soldado_logo.jpg"
+   ],
+   "ok_del_sello": false
+  },
+  "ok": true
+ },
+ "sello_ok": true
+}

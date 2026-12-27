@@ -1,0 +1,339 @@
+{
+ "name": "img2_realista_R2",
+ "ref": "img2_realista_R2_objetivo.png",
+ "size": [
+  734,
+  408
+ ],
+ "segundos_de_entrenamiento": 304,
+ "silueta": {
+  "area": 49249,
+  "fuente": "máscara del personaje (la de la persona si la corrigió)",
+  "px_de_borde_mezclado_sumados": 196,
+  "iou_replica_vs_medida_circular": 1.0,
+  "segunda_estimacion": {
+   "disponible": false,
+   "motivo": "sin boceto: no hay segunda estimación"
+  }
+ },
+ "final": {
+  "personaje": {
+   "ssim": 0.9828,
+   "ssim_erosionada_3px": 0.9834,
+   "ssim_borde_3px": 0.9769,
+   "de_mean": 0.463,
+   "de_p95": 1.5,
+   "textura": 0.885
+  },
+  "escenario": {
+   "ssim": 0.9935,
+   "de_mean": 0.181,
+   "de_p95": 0.751,
+   "textura": 0.964
+  },
+  "toda": {
+   "ssim": 0.9909,
+   "de_mean": 0.247
+  },
+  "regiones": {
+   "cara": {
+    "ssim": 0.9935,
+    "de_mean": 0.46
+   },
+   "boina": {
+    "ssim": 0.9916,
+    "de_mean": 0.453
+   },
+   "linterna": {
+    "ssim": 0.9833,
+    "de_mean": 0.464
+   },
+   "bolso": {
+    "ssim": 0.9602,
+    "de_mean": 0.802
+   },
+   "abrigo_pecho": {
+    "ssim": 0.9845,
+    "de_mean": 0.488
+   },
+   "falda": {
+    "ssim": 0.9769,
+    "de_mean": 0.468
+   }
+  }
+ },
+ "metas": {
+  "ssim_personaje": 0.98,
+  "de_personaje": 1.5,
+  "textura_personaje": 0.8,
+  "region_ssim": 0.95,
+  "silueta_distancia_media_px": 0.75,
+  "silueta_pct_a_1_5px": 95.0,
+  "silueta_zonas_mal_px2": 25
+ },
+ "metas_cumplidas": {
+  "ssim_personaje": true,
+  "de_personaje": true,
+  "textura_personaje": true,
+  "region_cara": true,
+  "region_boina": true,
+  "region_linterna": true,
+  "region_bolso": true,
+  "region_abrigo_pecho": true,
+  "region_falda": true,
+  "silueta_distancia_media_px": false,
+  "silueta_pct_a_1_5px": false,
+  "silueta_sin_zonas_mal": false
+ },
+ "todas": false,
+ "pinceladas": 191568,
+ "visible": {
+  "visible": 58902,
+  "ancho_le1": 0.5476,
+  "ancho_le2_5": 0.8166,
+  "ancho_lt3": 0.8166,
+  "ancho_ge8": 0.1321,
+  "ancho_mediano": 1.0
+ },
+ "estilo": {
+  "pincelada_ancho": 9.0,
+  "pincelada_largo": 23.0,
+  "dureza_de_borde": 108.70086348981374,
+  "luz_clave_relleno": 2.0182979106903076,
+  "textura": 108.0046133551831,
+  "croma": 6.147930145263672,
+  "contraste": 40.93414306640625,
+  "grading_b": 3.370985984802246,
+  "pincelada_ancho_detalle": 1.0,
+  "pinceladas_gruesas": 593.0,
+  "pinceladas_finas": 34695.0
+ },
+ "partes": [],
+ "pinceladas_por_etapa": {
+  "silueta": 0,
+  "partes": 420,
+  "volumen": 1708,
+  "detalle": 189440
+ },
+ "toques_de_3px_o_menos": 0.1805,
+ "validacion": {
+  "ok": true,
+  "problems": []
+ },
+ "verify": {
+  "ok": true,
+  "scan": [],
+  "runs": {
+   "presente": "a9a3c8f785520f3ef93b40108313009aa2e3efd247812c624477d5f9481a5278 408x734x3",
+   "borrada": "a9a3c8f785520f3ef93b40108313009aa2e3efd247812c624477d5f9481a5278 408x734x3",
+   "basura": "a9a3c8f785520f3ef93b40108313009aa2e3efd247812c624477d5f9481a5278 408x734x3"
+  },
+  "same": true,
+  "archivos_ajenos_abiertos": []
+ },
+ "historial": [
+  {
+   "pasada": "base",
+   "pinceladas": 0,
+   "nuevas": 0,
+   "ssim_personaje": 0.4622,
+   "de_personaje": 10.478,
+   "textura_personaje": 0.0,
+   "ssim_escenario": 0.6494
+  },
+  {
+   "pasada": "partes R=20.0",
+   "pinceladas": 283,
+   "nuevas": 283,
+   "ssim_personaje": 0.4648,
+   "de_personaje": 9.735,
+   "textura_personaje": 0.116,
+   "ssim_escenario": 0.7607
+  },
+  {
+   "pasada": "partes R=12.0",
+   "pinceladas": 420,
+   "nuevas": 137,
+   "ssim_personaje": 0.4896,
+   "de_personaje": 7.545,
+   "textura_personaje": 0.123,
+   "ssim_escenario": 0.7689
+  },
+  {
+   "pasada": "volumen R=7.0",
+   "pinceladas": 841,
+   "nuevas": 421,
+   "ssim_personaje": 0.5338,
+   "de_personaje": 5.888,
+   "textura_personaje": 0.169,
+   "ssim_escenario": 0.7831
+  },
+  {
+   "pasada": "volumen R=4.5",
+   "pinceladas": 2128,
+   "nuevas": 1287,
+   "ssim_personaje": 0.601,
+   "de_personaje": 4.382,
+   "textura_personaje": 0.213,
+   "ssim_escenario": 0.8099
+  },
+  {
+   "pasada": "detalle R=2.6",
+   "pinceladas": 5353,
+   "nuevas": 3225,
+   "ssim_personaje": 0.7011,
+   "de_personaje": 3.237,
+   "textura_personaje": 0.279,
+   "ssim_escenario": 0.8527
+  },
+  {
+   "pasada": "detalle R=1.6",
+   "pinceladas": 17032,
+   "nuevas": 11679,
+   "ssim_personaje": 0.8232,
+   "de_personaje": 2.135,
+   "textura_personaje": 0.598,
+   "ssim_escenario": 0.9249
+  },
+  {
+   "pasada": "detalle R=1.0",
+   "pinceladas": 51553,
+   "nuevas": 34521,
+   "ssim_personaje": 0.9177,
+   "de_personaje": 1.288,
+   "textura_personaje": 0.71,
+   "ssim_escenario": 0.9687
+  },
+  {
+   "pasada": "detalle repetida 1 R=0.5 T=2.4",
+   "pinceladas": 62302,
+   "nuevas": 10749,
+   "ssim_personaje": 0.9597,
+   "de_personaje": 0.875,
+   "textura_personaje": 0.865,
+   "ssim_escenario": 0.9774
+  },
+  {
+   "pasada": "detalle repetida 2 R=0.5 T=1.6",
+   "pinceladas": 71220,
+   "nuevas": 8918,
+   "ssim_personaje": 0.9698,
+   "de_personaje": 0.709,
+   "textura_personaje": 0.861,
+   "ssim_escenario": 0.9808
+  },
+  {
+   "pasada": "detalle repetida 3 R=0.5 T=1.1",
+   "pinceladas": 82179,
+   "nuevas": 10959,
+   "ssim_personaje": 0.9747,
+   "de_personaje": 0.623,
+   "textura_personaje": 0.869,
+   "ssim_escenario": 0.9836
+  },
+  {
+   "pasada": "detalle repetida 4 R=0.5 T=0.8",
+   "pinceladas": 102071,
+   "nuevas": 19892,
+   "ssim_personaje": 0.9775,
+   "de_personaje": 0.571,
+   "textura_personaje": 0.872,
+   "ssim_escenario": 0.9872
+  },
+  {
+   "pasada": "detalle repetida 5 R=0.7 T=0.8",
+   "pinceladas": 104118,
+   "nuevas": 2047,
+   "ssim_personaje": 0.9778,
+   "de_personaje": 0.565,
+   "textura_personaje": 0.874,
+   "ssim_escenario": 0.9875
+  },
+  {
+   "pasada": "detalle repetida 6 R=0.5 T=0.6",
+   "pinceladas": 120546,
+   "nuevas": 16428,
+   "ssim_personaje": 0.9791,
+   "de_personaje": 0.538,
+   "textura_personaje": 0.876,
+   "ssim_escenario": 0.9895
+  },
+  {
+   "pasada": "detalle repetida 7 R=0.7 T=0.6",
+   "pinceladas": 122265,
+   "nuevas": 1719,
+   "ssim_personaje": 0.9793,
+   "de_personaje": 0.535,
+   "textura_personaje": 0.876,
+   "ssim_escenario": 0.9897
+  },
+  {
+   "pasada": "detalle repetida 8 R=0.5 T=0.45",
+   "pinceladas": 133833,
+   "nuevas": 11568,
+   "ssim_personaje": 0.9805,
+   "de_personaje": 0.511,
+   "textura_personaje": 0.879,
+   "ssim_escenario": 0.9903
+  },
+  {
+   "pasada": "detalle repetida 9 R=0.6 T=0.35",
+   "pinceladas": 156301,
+   "nuevas": 22468,
+   "ssim_personaje": 0.9811,
+   "de_personaje": 0.499,
+   "textura_personaje": 0.88,
+   "ssim_escenario": 0.992
+  },
+  {
+   "pasada": "detalle repetida 10 R=0.5 T=0.3",
+   "pinceladas": 175829,
+   "nuevas": 19528,
+   "ssim_personaje": 0.9817,
+   "de_personaje": 0.484,
+   "textura_personaje": 0.882,
+   "ssim_escenario": 0.993
+  },
+  {
+   "pasada": "detalle repetida 11 R=0.6 T=0.25",
+   "pinceladas": 181611,
+   "nuevas": 5782,
+   "ssim_personaje": 0.9821,
+   "de_personaje": 0.478,
+   "textura_personaje": 0.883,
+   "ssim_escenario": 0.9933
+  },
+  {
+   "pasada": "detalle repetida 12 R=0.5 T=0.2",
+   "pinceladas": 190132,
+   "nuevas": 8521,
+   "ssim_personaje": 0.9827,
+   "de_personaje": 0.465,
+   "textura_personaje": 0.885,
+   "ssim_escenario": 0.9935
+  },
+  {
+   "pasada": "detalle repetida 13 R=0.7 T=0.2",
+   "pinceladas": 191568,
+   "nuevas": 1436,
+   "ssim_personaje": 0.9828,
+   "de_personaje": 0.463,
+   "textura_personaje": 0.885,
+   "ssim_escenario": 0.9935
+  }
+ ],
+ "model_sha256": "6887ad5da2475bca8226773b90a58887263709d37607e57661dc8ee5d9465edc",
+ "model_bytes_gz": 3623415,
+ "codificacion": {
+  "aviso": "Es una codificación DENSA de la imagen, no un dibujo corto: más trazos que píxeles útiles; la prueba es que se repinta sin la imagen, no que sea compacta.",
+  "pinceladas_por_pixel_del_personaje": 3.874,
+  "enteros_del_modelo": 1915680,
+  "pixeles_del_original": 898416,
+  "bytes_modelo_gz": 3623415,
+  "bytes_original": 307290,
+  "veces_el_original": 11.8,
+  "pct_pinceladas_ancho_le1px": 55.6,
+  "pct_pixeles_visibles_ancho_le1px": 54.8,
+  "pct_pixeles_visibles_ancho_le2_5px": 81.7
+ }
+}

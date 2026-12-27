@@ -1,0 +1,106 @@
+{
+ "archivo_mutado": "kernel/tools/game_preview.py",
+ "suite": "kernel/tests/test_preview.py",
+ "mutaciones": 16,
+ "detectadas": 16,
+ "resultados": [
+  {
+   "mutacion": "el mundo mide solo 4 puntos por isla (el error que cortaba las islas)",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_el_mundo_y_la_galeria_entran_enteros_en_el_cuadro_con_cualquier_formato[1-gigantes]",
+   "estado_final": "detectada"
+  },
+  {
+   "mutacion": "derecha e izquierda invertidas en el proyector",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_el_mundo_se_mira_desde_el_centro_de_lo_que_hay_y_se_aprovecha_el_cuadro[cuadrado]",
+   "estado_final": "detectada"
+  },
+  {
+   "mutacion": "el mundo no cuenta lo alto de las islas",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_el_mundo_y_la_galeria_entran_enteros_en_el_cuadro_con_cualquier_formato[1-todo_al_fondo]",
+   "estado_final": "detectada"
+  },
+  {
+   "mutacion": "el mundo no cuenta la isla central",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_el_mundo_y_la_galeria_entran_enteros_en_el_cuadro_con_cualquier_formato[1-todo_al_fondo]",
+   "estado_final": "detectada"
+  },
+  {
+   "mutacion": "el mundo no cuenta el farol",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_el_mundo_y_la_galeria_entran_enteros_en_el_cuadro_con_cualquier_formato[1-todo_adelante]",
+   "estado_final": "detectada"
+  },
+  {
+   "mutacion": "el mundo mira siempre al origen",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_el_mundo_se_mira_desde_el_centro_de_lo_que_hay_y_se_aprovecha_el_cuadro[isla_chica]",
+   "estado_final": "detectada"
+  },
+  {
+   "mutacion": "el mundo se ajusta para otro formato que el que se renderiza",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_el_mundo_y_la_galeria_entran_enteros_en_el_cuadro_con_cualquier_formato[1-cuadrado]",
+   "estado_final": "detectada"
+  },
+  {
+   "mutacion": "el mundo se ajusta con margen cero",
+   "estado_en_corrida_rapida": "sobrevivió",
+   "prueba": "",
+   "estado_final": "detectada",
+   "nota": "La mutación original tocaba el valor por defecto de `_fit`, que ningún llamador usa (todos pasan el margen): era un mutante equivalente, no una falla de las pruebas. Rehecha sobre `_frame` (donde sí se usa) con margen 0.0: la detecta test_el_mundo_y_la_galeria_entran_enteros_en_el_cuadro_con_cualquier_formato[1-cuadrado]."
+  },
+  {
+   "mutacion": "la galería ignora las orejas",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_el_mundo_y_la_galeria_entran_enteros_en_el_cuadro_con_cualquier_formato[14-cuadrado]",
+   "estado_final": "detectada"
+  },
+  {
+   "mutacion": "los niveles ignoran alas y halos",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_el_mundo_y_la_galeria_entran_enteros_en_el_cuadro_con_cualquier_formato[1-cuadrado]",
+   "estado_final": "detectada"
+  },
+  {
+   "mutacion": "la cámara mira hacia el lado equivocado",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_las_camaras_miran_cada_zona_desde_el_lado_del_centro",
+   "estado_final": "detectada"
+  },
+  {
+   "mutacion": "el ajuste no aleja nunca",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_las_camaras_miran_cada_zona_desde_el_lado_del_centro",
+   "estado_final": "detectada"
+  },
+  {
+   "mutacion": "el tamaño ignora el formato de la vista",
+   "estado_en_corrida_rapida": "sobrevivió",
+   "prueba": "",
+   "estado_final": "detectada solo por la prueba lenta",
+   "nota": "Con -m 'not slow' sobrevive a propósito: solo la prueba de punta a punta (Lune + Godot) compara las imágenes con el formato esperado. Con -m slow la detecta test_vista_previa_de_punta_a_punta_con_lune_y_godot."
+  },
+  {
+   "mutacion": "el mundo no se recentra en vertical",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_el_mundo_se_mira_desde_el_centro_de_lo_que_hay_y_se_aprovecha_el_cuadro[cuadrado]",
+   "estado_final": "detectada"
+  },
+  {
+   "mutacion": "el recentrado corre el punto mirado para el lado equivocado",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_el_mundo_se_mira_desde_el_centro_de_lo_que_hay_y_se_aprovecha_el_cuadro[cuadrado]",
+   "estado_final": "detectada"
+  },
+  {
+   "mutacion": "la galería usa un lente ancho",
+   "estado_en_corrida_rapida": "detectada",
+   "prueba": "tests/test_preview.py::test_la_galeria_se_ve_con_lente_largo_y_las_cuatro_filas_salen_casi_del_mismo_tamano",
+   "estado_final": "detectada"
+  }
+ ]
+}

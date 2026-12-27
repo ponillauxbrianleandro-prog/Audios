@@ -1,0 +1,158 @@
+{
+ "imagen": "img2_realista_revolver.jpg",
+ "tamano": [
+  734,
+  408
+ ],
+ "sin_silueta": {
+  "hecho": false,
+  "motivo": "las partes que medí no forman un cuerpo: el torso es el 1.3 % de la silueta (mínimo 8 %); el brazo izquierdo es el 0.7 % de la silueta (mínimo 1 %); el brazo derecho es el 0.0 % de la silueta (mínimo 1 %); la pierna izquierda es el 46 % de la silueta (máximo 40 %). Si la imagen es pintada o un render, el 3D por capas necesita la silueta del personaje (la que mide la réplica pintada) en lugar del recorte de arte de píxeles",
+  "partes_medidas": {
+   "head": 0.2169,
+   "torso": 0.0126,
+   "arm_l": 0.0068,
+   "arm_r": 0.0,
+   "hand_l": 0.0214,
+   "hand_r": 0.0,
+   "leg_l": 0.4608,
+   "leg_r": 0.2085,
+   "foot_l": 0.0578,
+   "foot_r": 0.0151
+  }
+ },
+ "segundos": 64.8,
+ "con_silueta": {
+  "hecho": true,
+  "iou_frente_vs_2d": 0.999375125532817,
+  "inferidas_bajo_ropa": 0,
+  "choques": {
+   "reposo": {
+    "atraviesa": 0,
+    "invade_antes": 0,
+    "restante_tras_empuje": 0,
+    "sin_resolver": []
+   },
+   "paso": {
+    "atraviesa": 0,
+    "invade_antes": 0,
+    "restante_tras_empuje": 0,
+    "sin_resolver": []
+   },
+   "inclinado": {
+    "atraviesa": 2,
+    "invade_antes": 255,
+    "restante_tras_empuje": 257,
+    "sin_resolver": [
+     "cuello_tela@head",
+     "cuello_tela@forearm_R",
+     "manga@forearm_R",
+     "abrigo@head"
+    ]
+   }
+  },
+  "texturas_incompletas": [],
+  "barrido_de_poses": {
+   "n": 10,
+   "limpias": 1,
+   "tasa": 0.1
+  },
+  "huesos_bloqueados": [
+   "thigh_L",
+   "shin_L",
+   "thigh_R",
+   "shin_R"
+  ],
+  "poses_probadas": {
+   "reposo": [],
+   "paso": [
+    "forearm_L",
+    "upperarm_L"
+   ],
+   "inclinado": [
+    "head",
+    "torso"
+   ]
+  },
+  "prendas": [
+   "abrigo",
+   "cuello_tela",
+   "fusil",
+   "manga"
+  ],
+  "prendas_observadas": {
+   "origen": "boceto de partes de la réplica pintada (el boceto marca los límites, no la imagen)",
+   "celdas": {
+    "fusil": 1157,
+    "cuello_tela": 2063,
+    "manga": 12064,
+    "abrigo": 22540
+   },
+   "de_boceto": {
+    "revolver": "fusil",
+    "cuello_y_broche": "cuello_tela",
+    "manga_izquierda": "manga",
+    "manga_derecha": "manga",
+    "vestido": "abrigo"
+   },
+   "cuerpo": [
+    "manos",
+    "cara",
+    "pelo_y_orejas",
+    "cuello"
+   ]
+  },
+  "imagen": "pintada",
+  "partes_medidas": {
+   "head": 0.2066,
+   "torso": 0.3127,
+   "arm_l": 0.0679,
+   "arm_r": 0.0203,
+   "hand_l": 0.0247,
+   "hand_r": 0.0244,
+   "leg_l": 0.1118,
+   "leg_r": 0.1658,
+   "foot_l": 0.0362,
+   "foot_r": 0.0295
+  },
+  "nota_prendas": "Prendas del boceto de partes de la réplica pintada (solid/pintadas.py): el boceto marca los límites, no la imagen",
+  "nota_iou": "el IoU compara el frente 3D con la silueta con la que se armó el cuerpo: es por construcción, no una prueba por sí solo"
+ },
+ "glb_mb": {
+  "solido.glb": 10.7,
+  "solido_pbr.glb": 10.7
+ },
+ "error_de_color_frente_3d_vs_imagen": {
+  "colores_reales": {
+   "error_medio_por_canal_de_255": 4.79,
+   "p95": 15.9,
+   "px": 44781
+  },
+  "paleta_de_64_control": {
+   "error_medio_por_canal_de_255": 6.73,
+   "p95": 20.5,
+   "px": 44781
+  }
+ },
+ "prendas_del_boceto": {
+  "origen": "boceto de partes de la réplica pintada (el boceto marca los límites, no la imagen)",
+  "celdas": {
+   "fusil": 1157,
+   "cuello_tela": 2063,
+   "manga": 12064,
+   "abrigo": 22540
+  },
+  "de_boceto": {
+   "revolver": "fusil",
+   "cuello_y_broche": "cuello_tela",
+   "manga_izquierda": "manga",
+   "manga_derecha": "manga",
+   "vestido": "abrigo"
+  },
+  "cuerpo": [
+   "manos",
+   "cara",
+   "pelo_y_orejas",
+   "cuello"
+  ]
+ }
+}
