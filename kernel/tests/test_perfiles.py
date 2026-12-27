@@ -62,3 +62,15 @@ def test_la_migracion_4_no_toca_los_datos_de_antes(tmp_path, monkeypatch):
     info = schema.ensure()
     assert info["from"] == 3 and info["to"] == 4 and info["backup"]
     assert (tmp_path / "projects" / "mio.json").read_text() == '{"a": 1}' and (tmp_path / "profiles").is_dir()
+
+
+def test_reentrenar_no_corre_los_colores_observados():
+    """El margen de cada color se mide desde lo observado: partir de un valor ya aprendido no amplía el rango."""
+    from kernel_ai.pro3d import entrenar as E
+
+    material = {k: "#808080" for k in E.COLORES}
+    escena = {"material": dict(material)}
+    antes = {p.ruta: (p.minimo, p.maximo) for p in E.perillas(escena)}
+    escena["material"] = {k: "#9c9c9c" for k in material}              # como queda después de entrenar
+    despues = {p.ruta: (p.minimo, p.maximo) for p in E.perillas(escena)}
+    assert antes["material.piel#0"] == despues["material.piel#0"] == (128 - E.MARGEN, 128 + E.MARGEN)

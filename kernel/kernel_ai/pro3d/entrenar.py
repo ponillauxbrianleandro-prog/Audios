@@ -19,9 +19,10 @@ POSICIONES = {"principal_pos": (-13.0, 4.0, 9.0), "contra_pos": (10.0, 1.0, -3.5
 
 
 def perillas(escena: dict) -> list:
+    escena.setdefault("material_observado", dict(escena["material"]))
     out = [D.Perilla(f"luz.{k}", p, a, b) for k, (p, a, b) in LUCES.items()]
     for k, p in COLORES.items():                                 # el color del material se OBSERVÓ: se afina cerca, no se inventa otro
-        base = escena["material"][k]
+        base = escena.get("material_observado", escena["material"])[k]       # el margen se mide SIEMPRE desde lo observado: reentrenar no corre el color
         for c in range(3):
             v = int(base[1 + 2 * c:3 + 2 * c], 16)
             out.append(D.Perilla(f"material.{k}#{c}", p * 0.6, max(0, v - MARGEN), min(255, v + MARGEN)))
@@ -30,6 +31,7 @@ def perillas(escena: dict) -> list:
     out += [D.Perilla(f"luz.{k}.{i}", 3.0, -22.0, 22.0, v) for k, pos in POSICIONES.items() for i, v in enumerate(pos)]
     if escena.get("pintura_pared"):                              # la franja de luz observada: cuánto brilla y de qué tono
         out += [D.Perilla("luz.mancha_fuerza", 0.2, 0.0, 4.0, 0.5)]
+    out += [D.Perilla("luz.principal_tam", 2.0, 2.0, 16.0, 4.0)]
     for k in ("desde", "hasta"):
         out += [D.Perilla(f"luz.haz.{k}.{i}", 18, -200, 700) for i in (0, 1)]
     out += [D.Perilla("luz.haz.ancho", 0.35, 0.2, 5), D.Perilla("luz.haz.alto", 1.0, 0.5, 14), D.Perilla("luz.haz.giro", 9, -90, 180),

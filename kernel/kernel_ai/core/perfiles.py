@@ -117,6 +117,8 @@ def listar(home) -> list[dict]:
 # ------------------------------------------------------------------ escena 3D <-> perfiles
 def _claves(escena: dict):
     for k, v in escena.items():
+        if k == "material_observado":              # ancla del entrenador (se deriva de «material»): no pasa a ningún perfil
+            continue
         if k == "material":
             for m, color in v.items():
                 yield f"material.{m}", color
