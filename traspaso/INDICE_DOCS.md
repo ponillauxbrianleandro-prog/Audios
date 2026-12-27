@@ -168,7 +168,7 @@ Informe de `engine verify` (lo regenera el comando).
 | Líneas | Tokens | Sección |
 |---|---|---|
 
-## `traspaso/PROCEDIMIENTOS.md` — 12 197 B, 46 líneas, ≈5,7k tokens
+## `traspaso/PROCEDIMIENTOS.md` — 12 716 B, 46 líneas, ≈5,9k tokens
 
 (sin descripción: agregala en `DESCRIPCION` de indice_docs.py)
 
@@ -177,9 +177,9 @@ Informe de `engine verify` (lo regenera el comando).
 | 5–13 | ≈1,4k | 1. CI y empujes |
 | 14–21 | ≈900 | 2. Pruebas locales |
 | 22–28 | ≈690 | 3. Medir y auditar |
-| 29–33 | ≈500 | 4. Android |
+| 29–33 | ≈650 | 4. Android |
 | 34–36 | ≈260 | 5. El PR y el cuerpo |
-| 37–43 | ≈1,4k | 6. Trabajar de a dos chats sin llenar el contexto |
+| 37–43 | ≈1,5k | 6. Trabajar de a dos chats sin llenar el contexto |
 | 44–46 | ≈320 | 7. Lo que les hizo perder tiempo (para no repetirlo) |
 
 ## `kernel/docs/TRASPASO_PADRE.md` — 12 190 B, 31 líneas, ≈5,7k tokens
