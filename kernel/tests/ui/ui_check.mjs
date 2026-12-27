@@ -883,6 +883,34 @@ await step("mis personajes: la tarjeta «Réplica de una imagen» ofrece hacerla
   await page.locator("#replica-card").waitFor({ state: "visible", timeout: 15000 });
 });
 
+await step("mis personajes: la réplica avisa cuando el sello «sin ver la imagen» corrió dentro de la app (Android) y no lo dice cuando corrió en otro proceso", async () => {
+  // respuesta armada a mano (no hay réplica hecha en este servidor): lo que se mide es lo que la interfaz DICE según el modo, con su control negativo
+  const info = (modo) => ({ done: true, kind: "pixel", strokes: 321, final: { raw_de5_pct: 98.7, silhouette_iou: 1, one_cell_ratio: 0.92 }, gates: { verify_sin_imagen: true }, files: ["replica_comparacion.png", "nuevo_comparacion.png"],
+    verify: { ok: true, modo, runs: {}, same: true, scan: [], archivos_ajenos_abiertos: [] }, nuevo: { hecho: true, ok: true, sello_modo: modo } });
+  const ruta = /\/api\/characters\/c_[0-9a-z]+\/images\/\d+\/replica$/;
+  const pngs = /\/api\/characters\/c_[0-9a-z]+\/images\/\d+\/replica\/[a-z_]+\.png$/;           // las imágenes de la respuesta armada a mano no existen en este servidor: sin esto el navegador anota un 400 por cada una
+  const uno = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
+  await page.route(pngs, (route) => route.fulfill({ status: 200, contentType: "image/png", body: uno }));
+  const texto = async () => ({ hechos: await page.locator("#replica-card .replica-facts").first().innerText(), nuevo: await page.locator('#replica-card .replica-extra-out[data-modo="nuevo"]').first().innerText() });
+  try {
+    for (const [modo, dentro] of [["en este proceso (acá no se puede lanzar otro Python)", true], ["proceso aparte", false]]) {
+      await page.route(ruta, (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(info(modo)) }));
+      await page.reload();
+      await page.waitForFunction(() => document.querySelector("#replica-card .replica-facts"), null, { timeout: 15000 });
+      const t = await texto();
+      ok(t.hechos.includes("repetida sin ver la imagen ✓"), `la verificación tiene que figurar como pasada: ${t.hechos}`);
+      ok(t.hechos.includes("dentro de la app") === dentro, `el aviso «dentro de la app» ${dentro ? "tiene que estar" : "NO tiene que estar"} en la repetición (${modo}): ${t.hechos}`);
+      ok(t.nuevo.includes("(dentro de la app)") === dentro, `el aviso «dentro de la app» ${dentro ? "tiene que estar" : "NO tiene que estar"} en el personaje nuevo (${modo}): ${t.nuevo}`);
+      await page.unroute(ruta);
+    }
+  } finally {
+    await page.unroute(ruta);
+    await page.unroute(pngs);
+  }
+  await page.reload();
+  await page.locator("#replica-card").waitFor({ state: "visible", timeout: 15000 });
+});
+
 await step("mis personajes: la ficha aparece ya armada (nada se corre debajo del dedo)", async () => {
   // con la respuesta demorada: un botón dibujado antes que los datos se corre cuando llegan, y el toque cae en otro lado
   const ficha = /\/api\/characters\/c_[0-9a-z]+$/;

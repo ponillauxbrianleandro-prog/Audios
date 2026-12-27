@@ -83,8 +83,8 @@ else
   adb forward tcp:$FWD tcp:"$PORT"
   adb exec-out screencap -p > "$OUT/ui/emulador-1-recien-abierta.png" 2>/dev/null || true
 
-  say "prueba de humo por API (6 estilos, repintar, pintar, juegos de Godot y Roblox, exportar el estilo; la clave es obligatoria)"
-  python3 "$KDIR/packaging/smoke_api.py" --url "http://127.0.0.1:$FWD" --token "$TOKEN" --expect-models --json-out "$OUT/android-smoke-api.json" --out-dir "$OUT/api-png" 2>&1 | tee "$OUT/smoke-api.txt"
+  say "prueba de humo por API (6 estilos, repintar, pintar, juegos de Godot y Roblox, exportar el estilo, réplica de la vaquera y personaje nuevo con su sello «sin la imagen» EN ESTE PROCESO: Android no puede lanzar otro Python; la clave es obligatoria)"
+  python3 "$KDIR/packaging/smoke_api.py" --url "http://127.0.0.1:$FWD" --token "$TOKEN" --expect-models --sello-en-proceso --json-out "$OUT/android-smoke-api.json" --out-dir "$OUT/api-png" 2>&1 | tee "$OUT/smoke-api.txt"
   [ "${PIPESTATUS[0]}" -eq 0 ] || FAIL=1
   anotar "humo por API (final)" "$OUT/smoke-api.txt"
 

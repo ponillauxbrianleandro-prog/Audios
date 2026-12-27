@@ -67,7 +67,7 @@ Probado en CI (si el flujo está en verde para este commit; ver el pre-release `
 | Compartir una imagen desde otra app, descargar a Descargas, respaldar y restaurar, cerrar y volver a abrir | `KernelAppTest` |
 | Elegir **varias** imágenes de la galería (la respuesta del selector con `ClipData`), imágenes HEIC, errores de lectura, subir a un personaje | `KernelAppTest` (`t06d`–`t06g`) |
 | La app no declara `REQUEST_INSTALL_PACKAGES`; «Buscar actualización» (contra un servidor local) avisa si hay versión nueva, muestra la huella y «Abrir la descarga» lanza la página en el navegador sin bajar ni instalar nada; sin versión nueva dice que estás al día | `KernelAppTest` (`t10`) |
-| La API y la interfaz completas (6 estilos, repintar, juegos) contra el servidor **real** del emulador, por `adb forward` | `packaging/smoke_api.py` + `tests/ui/ui_smoke.mjs --url` |
+| La API y la interfaz completas (6 estilos, repintar, juegos, y la réplica de la vaquera con su «personaje nuevo» y los dos sellos «repetido sin la imagen», que en la app corren **en este proceso** porque Chaquopy no puede lanzar otro Python: `--sello-en-proceso`) contra el servidor **real** del emulador, por `adb forward` | `packaging/smoke_api.py` + `tests/ui/ui_smoke.mjs --url` |
 
 **No** probado (y lo que eso significa):
 

@@ -535,6 +535,8 @@ def replica_info(ws: Workspace, cid: str, seq: int) -> dict:
             try:
                 x = _json.loads((d / f).read_text(encoding="utf-8"))
                 data[modo] = {k: v for k, v in x.items() if k in ("hecho", "ok", "motivo", "iou_frente_vs_2d", "pose_cero_identica", "cuadros", "inferidas_bajo_ropa", "texturas_incompletas")}
+                if modo == "nuevo" and isinstance(x.get("sello_sin_la_imagen"), dict) and x["sello_sin_la_imagen"].get("modo"):
+                    data[modo]["sello_modo"] = x["sello_sin_la_imagen"]["modo"]                # «proceso aparte» o «en este proceso»: la interfaz lo dice (el segundo es una garantía más débil)
             except ValueError:
                 pass
     return data

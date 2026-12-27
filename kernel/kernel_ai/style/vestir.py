@@ -563,15 +563,45 @@ def _fuentes_de_resultado2(pkg) -> str:
     return "\n\n".join(ast.get_source_segment(texto, n) for n in ast.parse(texto).body if isinstance(n, ast.FunctionDef) and n.name in usa)
 
 
+def _sellar_en_proceso(a, ref_path, trabajo, *, fuente_extra: str | None, otro_cuerpo: bool) -> dict:
+    """Lo mismo que `sellar`, EN ESTE PROCESO: donde no se puede lanzar otro Python (Android: `sys.executable` es `app_process`; ejecutable congelado: es la propia aplicación) — ver `aislado.py`. El árbol de sintaxis se revisa
+    sobre el código vivo (más `fuente_extra`), el vestido se repite con calentamiento previo y el gancho de auditoría de este hilo anota los archivos de imagen que se abren. Garantía más débil que un proceso aparte; el informe lo dice (`modo`).
+    Con `otro_cuerpo` y `fuente_extra` el control corre solo en el árbol de sintaxis: `resultado2.vestir_otro_cuerpo` llama al módulo vivo."""
+    import sys
+    from pathlib import Path
+
+    from .. import aislado
+    from ..character.mannequin import guard
+    from . import resultado2
+    raiz = Path(__file__).resolve().parents[2]
+    texto = Path(__file__).read_text(encoding="utf-8") + ("\n" + fuente_extra if fuente_extra else "")
+    hallazgos = guard.scan_source(texto, "vestir.py") + guard.scan_source(_fuentes_de_resultado2(raiz), "resultado2.py (solo lo que usa el vestido)")
+    entrada = json.dumps(seen_a_dict(a))
+    ns = aislado.espacio_con_fuente_extra(sys.modules[__name__], fuente_extra)
+
+    def correr() -> str:
+        s = ns["seen_de_dict"](json.loads(entrada))
+        b, _ = resultado2.vestir_otro_cuerpo(s, en_su_lugar=True) if otro_cuerpo else ns["vestir"](s)
+        return ns["firma"](b)
+
+    res, abiertos = aislado.repetir_sin_la_imagen(ref_path, Path(trabajo), correr)
+    igual = len(set(res.values())) == 1 and not any(v.startswith("error") for v in res.values())
+    return {"firmas": res, "igual_en_las_tres": bool(igual), "archivos_de_imagen_abiertos": abiertos, "hallazgos_ast": hallazgos, "ok": bool(igual and not abiertos and not hallazgos), "modo": aislado.modo()}
+
+
 def sellar(a, ref_path, trabajo, *, fuente_extra: str | None = None, otro_cuerpo: bool = False) -> dict:
     """Repite el vestido en otro proceso con SOLO el modelo de A (JSON por la entrada estándar), con la imagen presente / borrada / reemplazada por basura, y exige la misma firma en las tres y 0 archivos de imagen
-    abiertos. `fuente_extra`: texto agregado a vestir.py para el CONTROL NEGATIVO (un vestidor tramposo que abre la imagen)."""
+    abiertos. `fuente_extra`: texto agregado a vestir.py para el CONTROL NEGATIVO (un vestidor tramposo que abre la imagen). Donde no se puede lanzar otro Python (Android, ejecutable congelado) corre en este proceso
+    (`_sellar_en_proceso`) y el informe dice `modo`."""
     import shutil
     import subprocess
     import sys
     from pathlib import Path
 
+    from .. import aislado
     from ..character.mannequin import guard
+    if not aislado.hay_python_aparte():
+        return _sellar_en_proceso(a, ref_path, trabajo, fuente_extra=fuente_extra, otro_cuerpo=otro_cuerpo)
     trabajo = Path(trabajo)
     pkg = trabajo / "pkg"
     if pkg.exists():
@@ -603,5 +633,5 @@ def sellar(a, ref_path, trabajo, *, fuente_extra: str | None = None, otro_cuerpo
         abiertos += o["abiertos"]
     copia.unlink(missing_ok=True)
     return {"firmas": res, "igual_en_las_tres": len(set(res.values())) == 1 and not any(v.startswith("error") for v in res.values()), "archivos_de_imagen_abiertos": abiertos, "hallazgos_ast": hallazgos,
-            "ok": bool(len(set(res.values())) == 1 and not abiertos and not hallazgos and not any(v.startswith("error") for v in res.values()))}
+            "ok": bool(len(set(res.values())) == 1 and not abiertos and not hallazgos and not any(v.startswith("error") for v in res.values())), "modo": aislado.modo()}
 

@@ -39,7 +39,7 @@ def replicate(ref_path, out_dir, *, name: str | None = None, character_mask=None
     gates = {"raw_de5_pct": last["raw_de5_pct"] >= train.GATES["raw_de5_pct"], "silhouette_iou": last.get("silhouette_iou", 1.0) >= train.GATES["silhouette_iou"],
              "one_cell_ratio": last["one_cell_ratio"] <= train.GATES["one_cell_ratio"], "cells_equal_pct": last["cells_equal_pct"] >= train.GATES["cells_equal_pct"], "verify_sin_imagen": ver["ok"], "visible_por_tamano_de_trazo": not vis_bad}
     rep = {"name": name, "ref": ref_path.name, "size": model["size"], "grid": seen.grid, "palette": len(model["palette"]), "cleaning": seen.cleaning, "notes": seen.notes,
-           "history": history, "final": last, "verify": {k: ver[k] for k in ("ok", "scan", "runs", "same", "archivos_ajenos_abiertos")}, "gates": gates, "all_gates": all(gates.values()),
+           "history": history, "final": last, "verify": {k: ver[k] for k in ("ok", "scan", "runs", "same", "archivos_ajenos_abiertos", "modo")}, "gates": gates, "all_gates": all(gates.values()),
            "visible": vis, "visible_problemas": vis_bad, "model_sha256": M.digest(model), "strokes": last["strokes"], "model_bytes": len(M.dumps(model).encode("utf-8"))}
     (out_dir / f"{name}_medidas.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     return rep
@@ -107,7 +107,7 @@ def replicate_painted(ref_path, sketch_path, out_dir, *, name: str | None = None
     rep = {"name": name, "ref": ref_path.name, "size": model["size"], "segundos_de_entrenamiento": round(secs), "silueta": {**sil_info, "px_de_borde_mezclado_sumados": int(sil_layer.sum() - medida.sum()), "iou_replica_vs_medida_circular": round(iou_circular, 5), "segunda_estimacion": seg},
            "final": final, "metas": pintado.GOALS, "metas_cumplidas": goals, "todas": all(goals.values()), "pinceladas": len(brush), "visible": M.visible_stats(model), "estilo": __import__("kernel_ai.style.descriptores", fromlist=["x"]).pintado(model, img, mask),
            "partes": partes.por_parte(model, img, u8) if parts else [], "pinceladas_por_etapa": {st: sum(1 for s in brush if s["st"] == st) for st in M.STAGES}, "toques_de_3px_o_menos": val["stats"]["tiny_brush_ratio"],
-           "validacion": {k: val[k] for k in ("ok", "problems")}, "verify": None if ver is None else {k: ver[k] for k in ("ok", "scan", "runs", "same", "archivos_ajenos_abiertos")},
+           "validacion": {k: val[k] for k in ("ok", "problems")}, "verify": None if ver is None else {k: ver[k] for k in ("ok", "scan", "runs", "same", "archivos_ajenos_abiertos", "modo")},
            "historial": [{k: h[k] for k in ("pasada", "pinceladas", "nuevas")} | {"ssim_personaje": h["personaje"]["ssim"], "de_personaje": h["personaje"]["de_mean"], "textura_personaje": h["personaje"]["textura"],
                                                                                      "ssim_escenario": h["escenario"]["ssim"]} for h in history],
            "model_sha256": M.digest(model), "model_bytes_gz": (out_dir / f"{name}.replica.json.gz").stat().st_size}

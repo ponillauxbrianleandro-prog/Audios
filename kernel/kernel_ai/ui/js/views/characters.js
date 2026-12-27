@@ -283,13 +283,14 @@ function mountDetail(root, cid) {
       const facts = pers
         ? [`SSIM ${pers.ssim}`, `ΔE ${pers.de_mean}`, `${t("char.replica_texture")} ${pers.textura}`, `${info.pinceladas} ${t("char.replica_strokes")}`]
         : [`ΔE<5: ${f.raw_de5_pct} %`, `IoU ${f.silhouette_iou}`, `${info.strokes} ${t("char.replica_polys")}`, `${t("char.replica_one_cell")} ${(f.one_cell_ratio * 100).toFixed(1)} %`];
-      const ver = info.verify?.ok ? t("char.replica_verified") : t("char.replica_not_verified");
+      const enProceso = (m) => String(m || "").startsWith("en este proceso");                // Android y el ejecutable congelado no pueden lanzar otro Python: el sello corre dentro de la app y lo dice
+      const ver = info.verify?.ok ? t(enProceso(info.verify?.modo) ? "char.replica_verified_inproc" : "char.replica_verified") : t("char.replica_not_verified");
       row.append(h("p", { class: "replica-facts" }, [...facts, ver].join(" · ")),
         h("ul", { class: "replica-gates" }, Object.entries(metas).map(([k, v]) => h("li", { class: v ? "ok" : "bad" }, `${v ? "✓" : "✗"} ${k}`))),
         h("a", { href: `${base}/images/${img.seq}/replica/replica_comparacion.png`, target: "_blank", rel: "noopener" },
           h("img", { class: "replica-cmp", src: `${base}/images/${img.seq}/replica/replica_comparacion.png`, alt: t("char.replica_cmp"), loading: "lazy" })));
       for (const [modo, png, key, resumen] of [["poses", "replica_poses.png", "char.extra_poses", (x) => `${x.cuadros} · ${x.pose_cero_identica === true ? t("char.extra_zero_ok") : x.pose_cero_identica === false ? t("char.extra_zero_bad") : t("char.extra_not_measured")}` + (Array.isArray(x.cuadros_medidos) && x.cuadros_medidos.length ? ` · ${x.pose_ok ? "✓" : "✗"} ${t("char.extra_pose_planos")} ${Math.max(...x.cuadros_medidos.map((c) => c.planos_px))} px · ${t("char.extra_pose_fantasmas")} ${Math.max(...x.cuadros_medidos.map((c) => c.fantasmas_px))} px · ${t("char.extra_pose_residuo")} ${Math.max(...x.cuadros_medidos.map((c) => c.residuo_en_el_lugar_original_px))} px` : "")],
-                                               ["nuevo", "nuevo_comparacion.png", "char.extra_nuevo", (x) => (x.hecho === false ? x.motivo : (x.ok ? t("char.extra_ok") : t("char.extra_bad")))],
+                                               ["nuevo", "nuevo_comparacion.png", "char.extra_nuevo", (x) => (x.hecho === false ? x.motivo : (x.ok ? t(enProceso(x.sello_modo) ? "char.extra_ok_inproc" : "char.extra_ok") : t("char.extra_bad")))],
                                                ["solido", "solido_vistas.png", "char.extra_solido", (x) => (x.hecho === false ? x.motivo : `IoU ${Number(x.iou_frente_vs_2d).toFixed(4)}`)]]) {
         const x = info[modo];
         if (!x) continue;

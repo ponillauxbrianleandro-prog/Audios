@@ -10,6 +10,9 @@ sale con código 0 solo si todos pasan):
   doctor el diagnóstico dice la verdad: lo que la app trae (NumPy, SciPy, Pillow, servidor, pintar, aprender, exportadores) y lo que NO trae (PyTorch, Godot, Rojo).
   trabajo 2 referencias reales (CC0) → se suben, la repetida se reconoce → los 6 modos de estilo se aprenden y repintan (el pixel art con pocos colores, los pictóricos
          con muchos matices) → una pintura nueva → un juego de Godot 2D y uno de Roblox (borradores, sin verificar: acá no está el motor) → el estilo se exporta como texto.
+  replica la réplica de punta a punta, como la usa una persona: se sube la imagen de un personaje (la vaquera pixel), se hace su réplica (Resultado 1) y el «personaje nuevo» (Resultado 2); las dos
+         se repintan SIN la imagen (presente, borrada, basura: mismos bytes) y la API informa en qué modo corrió ese sello. Es lo que en el APK no podía correr (`sys.executable` es `app_process`, no un
+         Python): con `--sello-en-proceso` exige además que el informe diga que corrió «en este proceso».
 Cada trabajo se mide y se anota; los PNG se descargan y se miran de verdad (tamaño, variación, cantidad de colores). Usa su propio conjunto de referencias («humo-api»)."""
 from __future__ import annotations
 
@@ -248,6 +251,66 @@ def step_trabajo(api: Api, out_dir: Path):
         check(st == 200 and head.startswith("-----BEGIN KERNEL STYLE v1-----") and "attachment" in hd.get("content-disposition", ""), "el estilo se exporta como texto (archivo .kernel-style.txt)", f"{st} {head!r}")
 
 
+# ───────────────────────────────────────────────────────────── réplica de punta a punta
+def _json_de(x):
+    """El cuerpo de una respuesta como diccionario: la API manda JSON, pero un archivo servido por su nombre puede llegar como bytes."""
+    if isinstance(x, dict):
+        return x
+    try:
+        return json.loads(bytes(x).decode("utf-8"))
+    except (TypeError, ValueError):
+        return {}
+
+
+def step_replica(api: Api, out_dir: Path, sello_en_proceso: bool = False):
+    imagen = FIX / "refs_usuario" / "img1_pixel_vaquera.jpg"
+    st, _, c = api.post("/api/characters", {"name": "Humo réplica"})
+    cid = c.get("id") if st in (200, 201) and isinstance(c, dict) else None
+    if not check(cid, "réplica: se crea un personaje", f"{st} {c!r:.200}"):
+        return
+    st, _, r = api.req("POST", f"/api/characters/{cid}/images", body=imagen.read_bytes(), headers={"X-Filename": "vaquera.jpg", "Content-Type": "application/octet-stream"})
+    seq = r.get("seq", 1) if isinstance(r, dict) else 1
+    if not check(st in (200, 201), "réplica: se sube la imagen del personaje (la vaquera, pixel art)", f"{st} {r!r:.200}"):
+        return
+
+    j = api.job("replica", {"character": cid, "seq": seq}, "réplica de la vaquera", 1200)
+    st, _, info = api.get(f"/api/characters/{cid}/images/{seq}/replica")
+    info = info if isinstance(info, dict) else {}
+    ver = info.get("verify") or {}
+    runs = ver.get("runs") or {}
+    puertas_malas = sorted(k for k, v in (info.get("gates") or {}).items() if not v)
+    check(j.get("status") == "done" and info.get("done") is True and info.get("all_gates") is True, "réplica: se hace y pasa todas sus puertas", f"{j.get('status')}: {j.get('error')} · puertas que no pasan: {puertas_malas}")
+    firmas_ok = set(runs) == {"presente", "borrada", "basura"} and len(set(runs.values())) == 1 and not str(runs.get("presente", "")).startswith("ERROR")
+    check(ver.get("ok") is True and firmas_ok and not ver.get("archivos_ajenos_abiertos"),
+          "réplica: repintada SIN la imagen (presente, borrada y basura dan los mismos bytes y no se abre ninguna imagen)", json.dumps({"ok": ver.get("ok"), "runs": {k: str(v)[:60] for k, v in runs.items()}, "ajenos": ver.get("archivos_ajenos_abiertos"), "scan": ver.get("scan")}))
+    print(f"     el sello de la réplica corrió: {ver.get('modo')}", flush=True)
+    if sello_en_proceso:
+        check(str(ver.get("modo", "")).startswith("en este proceso"), "réplica: el sello corrió en este proceso (Android no puede lanzar otro Python) y el informe lo dice", str(ver.get("modo")))
+    st, _, png = api.get(f"/api/characters/{cid}/images/{seq}/replica/replica_comparacion.png")
+    s = _png_stats(png) if isinstance(png, (bytes, bytearray)) else None
+    check(st == 200 and s and s[0] >= 200 and s[2] > 8, "réplica: la comparación original | réplica es un PNG real y no está lisa", f"{st} {s}")
+    if s and isinstance(png, (bytes, bytearray)):
+        (out_dir / "replica-comparacion.png").write_bytes(bytes(png))
+
+    j2 = api.job("replica_extra", {"character": cid, "seq": seq, "modo": "nuevo"}, "personaje nuevo (Resultado 2)", 1200)
+    st, _, med = api.get(f"/api/characters/{cid}/images/{seq}/replica/nuevo_medidas.json")
+    med = _json_de(med)
+    sello = med.get("sello_sin_la_imagen") or {}
+    check(j2.get("status") == "done" and (j2.get("result") or {}).get("hecho") is True and med.get("ok") is True, "personaje nuevo: se hace y pasa sus compuertas", f"{j2.get('status')}: {j2.get('error')} · {med.get('motivo')}")
+    firmas = sello.get("firmas") or {}
+    check(sello.get("ok") is True and sello.get("igual_en_las_tres") is True and len(set(firmas.values())) == 1 and not sello.get("archivos_de_imagen_abiertos") and not sello.get("hallazgos_ast"),
+          "personaje nuevo: vestido SIN la imagen (misma firma presente, borrada y basura; ninguna imagen abierta; el código no lee imágenes)",
+          json.dumps({k: sello.get(k) for k in ("ok", "igual_en_las_tres", "archivos_de_imagen_abiertos", "hallazgos_ast")}) + " " + json.dumps({k: str(v)[:60] for k, v in firmas.items()}))
+    print(f"     el sello del personaje nuevo corrió: {sello.get('modo')}", flush=True)
+    if sello_en_proceso:
+        check(str(sello.get("modo", "")).startswith("en este proceso"), "personaje nuevo: el sello corrió en este proceso y el informe lo dice", str(sello.get("modo")))
+    st, _, png = api.get(f"/api/characters/{cid}/images/{seq}/replica/nuevo_comparacion.png")
+    s = _png_stats(png) if isinstance(png, (bytes, bytearray)) else None
+    check(st == 200 and s and s[0] >= 200 and s[2] > 8, "personaje nuevo: la comparación original | nuevo es un PNG real y no está lisa", f"{st} {s}")
+    if s and isinstance(png, (bytes, bytearray)):
+        (out_dir / "personaje-nuevo-comparacion.png").write_bytes(bytes(png))
+
+
 def _argv(argv: list[str]) -> list[str]:
     """`--token CLAVE` → `--token=CLAVE`. La clave de la app es base64 «url-safe» (`secrets.token_urlsafe`): 1 de cada 64 empieza con «-» y argparse la tomaba por una opción
     («argument --token: expected one argument», código 2 y sin resumen), así que la prueba de humo, las pruebas de este repositorio y CI se ponían rojas AL AZAR. Con «=» el valor
@@ -268,7 +331,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--url", required=True, help="dirección del servidor, p. ej. http://127.0.0.1:8765")
     ap.add_argument("--token", default="", help="la clave de la app (sin ella solo se pueden probar los controles de que NO pasa nada)")
-    ap.add_argument("--only", choices=("auth", "all"), default="all", help="`auth`: solo los controles de seguridad (rápido)")
+    ap.add_argument("--only", choices=("auth", "replica", "all"), default="all", help="`auth`: solo los controles de seguridad (rápido); `replica`: solo la réplica de punta a punta")
+    ap.add_argument("--sello-en-proceso", action="store_true", help="falla si el sello «repetido sin la imagen» corrió en otro proceso de Python (en el APK no se puede lanzar uno: tiene que decir que corrió en este)")
     ap.add_argument("--expect-models", action="store_true", help="falla si no vienen las redes de visión (recorte y esqueleto)")
     ap.add_argument("--out-dir", type=Path, help="carpeta donde dejar los PNG que se produjeron (evidencia)")
     ap.add_argument("--json-out", type=Path, help="deja un resumen (cuántas comprobaciones, cuáles fallaron, en qué sistema) en este archivo")
@@ -293,6 +357,8 @@ def main() -> int:
     if a.only == "all":
         doc = step_doctor(api, a.expect_models)
         step_trabajo(api, out_dir)
+    if a.only in ("all", "replica"):
+        step_replica(api, out_dir, a.sello_en_proceso)
     return _fin(a, version, t0, doc)
 
 

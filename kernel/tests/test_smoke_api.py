@@ -13,11 +13,12 @@ from test_android_entry import Arranque, _entorno_limpio, app_android  # noqa: F
 from test_server import Running
 
 SCRIPT = Path(__file__).resolve().parents[1] / "packaging" / "smoke_api.py"
+PYTHON = sys.executable                  # el de verdad: algunas pruebas cambian `sys.executable` (Android simulado) y el cliente de la prueba de humo tiene que seguir corriendo
 
 
 def correr(url, token, tmp_path, *extra, timeout=120):
     out = tmp_path / "resumen.json"
-    p = subprocess.run([sys.executable, str(SCRIPT), "--url", url, "--token", token, "--json-out", str(out), "--out-dir", str(tmp_path / "png"), *extra],
+    p = subprocess.run([PYTHON, str(SCRIPT), "--url", url, "--token", token, "--json-out", str(out), "--out-dir", str(tmp_path / "png"), *extra],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     return p.returncode, p.stdout + p.stderr, (json.loads(out.read_text(encoding="utf-8")) if out.is_file() else None)
 
@@ -66,6 +67,45 @@ def test_el_argumento_de_la_clave_se_arma_con_igual_y_no_toca_lo_demas():
     assert smoke._argv(["--url", "u", "--token", "-a", "--only", "auth"]) == ["--url", "u", "--token=-a", "--only", "auth"]
     assert smoke._argv(["--token=-a", "--only", "auth"]) == ["--token=-a", "--only", "auth"]          # ya viene con «=»: no se toca
     assert smoke._argv(["--url", "u", "--token"]) == ["--url", "u", "--token"]                          # sin valor: argparse dice lo de siempre
+
+
+# ───────────────────────────────────────────────────────────── la réplica de punta a punta (lo que en el APK no podía correr)
+def _url(st):
+    return f"http://127.0.0.1:{st['port']}"
+
+
+def test_el_paso_de_replica_pasa_con_el_sello_en_este_proceso_como_en_android(app_android, tmp_path, monkeypatch):
+    """Android simulado en la PC: el servidor de la app corre en un hilo de ESTE proceso, así que lo que se cambia acá lo ve el sello. Es lo que CI le exige al emulador (`--sello-en-proceso`)."""
+    monkeypatch.setenv("KERNEL_SELLO_EN_PROCESO", "1")
+    _, st = app_android
+    rc, out, res = correr(_url(st), st["token"], tmp_path, "--only", "replica", "--sello-en-proceso", timeout=1200)
+    assert rc == 0 and not res["bad"], out
+    assert res["total"] >= 12 and "en este proceso" in out
+    assert (tmp_path / "png" / "replica-comparacion.png").read_bytes()[:4] == b"\x89PNG" and (tmp_path / "png" / "personaje-nuevo-comparacion.png").read_bytes()[:4] == b"\x89PNG"
+
+
+def test_el_paso_de_replica_exige_el_modo_en_este_proceso_y_solo_eso_falla(app_android, tmp_path):
+    """Control negativo: en una PC normal el sello lanza otro Python; con `--sello-en-proceso` la prueba falla por esa razón y por ninguna otra."""
+    _, st = app_android
+    rc, out, res = correr(_url(st), st["token"], tmp_path, "--only", "replica", "--sello-en-proceso", timeout=1200)
+    assert rc == 1, out
+    assert len(res["bad"]) == 2 and all("corrió en este proceso" in b for b in res["bad"]), res["bad"]
+    assert "proceso aparte" in out
+
+
+def test_el_paso_de_replica_habria_atrapado_el_defecto_del_apk(app_android, tmp_path, monkeypatch):
+    """El defecto real: `sys.executable` era `app_process` y el sello lanzaba ESO en vez de un Python. Con el código de antes (se asume que hay Python aparte) el sello da `ok: false`
+    con ERROR y la prueba de humo tiene que ponerse en rojo: sin esto, el paso nuevo del emulador podría pasar siempre."""
+    from kernel_ai import aislado
+    falso = tmp_path / "app_process64"
+    falso.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    falso.chmod(0o755)
+    monkeypatch.setattr(sys, "executable", str(falso))
+    monkeypatch.setattr(aislado, "hay_python_aparte", lambda: True)                      # el supuesto de antes
+    _, st = app_android
+    rc, out, res = correr(_url(st), st["token"], tmp_path, "--only", "replica", timeout=1200)
+    assert rc == 1, out
+    assert any("repintada SIN la imagen" in b for b in res["bad"]) and any("vestido SIN la imagen" in b for b in res["bad"]), res["bad"]
 
 
 @pytest.mark.slow

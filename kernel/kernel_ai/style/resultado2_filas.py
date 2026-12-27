@@ -128,6 +128,32 @@ print(json.dumps({"firma": vestir.firma(b), "abiertos": [p for p in _abiertos if
 """
 
 
+def _sellar_filas_en_proceso(a, ref_path, trabajo, *, fuente_extra, modulo, funcion, escanear) -> dict:
+    """Lo mismo que `sellar_filas`, EN ESTE PROCESO: donde no se puede lanzar otro Python (Android: `sys.executable` es `app_process`; ejecutable congelado: es la propia aplicación) — ver `aislado.py`. El árbol de sintaxis se
+    revisa sobre el código vivo (más `fuente_extra`), el vestido se repite con calentamiento previo y el gancho de auditoría de este hilo anota los archivos de imagen que se abren. Garantía más débil que un proceso aparte; el informe lo dice (`modo`)."""
+    import importlib
+
+    from .. import aislado
+    from ..character.mannequin import guard
+    trabajo, ref_path = Path(trabajo).resolve(), Path(ref_path).resolve()
+    carpeta = Path(__file__).resolve().parent
+    mod = importlib.import_module(f"{__package__}.{modulo}")
+    hallazgos = []
+    for nombre in dict.fromkeys((modulo + ".py",) + tuple(escanear)):                           # el módulo sellado (con lo que se le agregó) y los que importa
+        texto = (carpeta / nombre).read_text(encoding="utf-8") + ("\n" + fuente_extra if fuente_extra and nombre == modulo + ".py" else "")
+        hallazgos += guard.scan_source(texto, nombre)
+    entrada = json.dumps(V.seen_a_dict(a))
+    vestir = aislado.espacio_con_fuente_extra(mod, fuente_extra)[funcion]
+
+    def correr() -> str:
+        b, _ = vestir(V.seen_de_dict(json.loads(entrada)))
+        return V.firma(b)
+
+    res, abiertos = aislado.repetir_sin_la_imagen(ref_path, trabajo, correr)
+    igual = len(set(res.values())) == 1 and not any(v.startswith("error") for v in res.values())
+    return {"firmas": res, "igual_en_las_tres": bool(igual), "archivos_de_imagen_abiertos": abiertos, "hallazgos_ast": hallazgos, "ok": bool(igual and not abiertos and not hallazgos), "modo": aislado.modo()}
+
+
 def sellar_filas(a, ref_path, trabajo, *, fuente_extra: str | None = None, modulo: str = "armario_filas", funcion: str = "vestir_filas", escanear=("armario_filas.py", "cuerpo_filas.py")) -> dict:
     """Repite el vestido en otro proceso con SOLO el modelo de A (JSON por la entrada estándar): con la imagen de A presente, borrada y reemplazada por basura. Exige la misma firma las tres veces,
     0 archivos de imagen abiertos y que el código del vestidor no importe ni llame nada que lea imágenes (revisión del árbol de sintaxis de los archivos de `escanear`). `fuente_extra`: texto que se agrega al
@@ -135,9 +161,12 @@ def sellar_filas(a, ref_path, trabajo, *, fuente_extra: str | None = None, modul
     `armario_armadura.vestir_armadura` para la armadura de la vaquera)."""
     import re
 
+    from .. import aislado
     from ..character.mannequin import guard
     if not (re.fullmatch(r"[a-z_][a-z0-9_]*", modulo) and re.fullmatch(r"[a-z_][a-z0-9_]*", funcion)):
         raise ValueError("módulo o función con nombre inválido")
+    if not aislado.hay_python_aparte():
+        return _sellar_filas_en_proceso(a, ref_path, trabajo, fuente_extra=fuente_extra, modulo=modulo, funcion=funcion, escanear=escanear)
     trabajo, ref_path = Path(trabajo).resolve(), Path(ref_path).resolve()                      # absolutas: el subproceso corre en otra carpeta
     trabajo.mkdir(parents=True, exist_ok=True)
     pkg = trabajo / "pkg"
@@ -170,13 +199,14 @@ def sellar_filas(a, ref_path, trabajo, *, fuente_extra: str | None = None, modul
         abiertos += o["abiertos"]
     copia.unlink(missing_ok=True)
     igual = len(set(res.values())) == 1 and not any(v.startswith("error") for v in res.values())
-    return {"firmas": res, "igual_en_las_tres": bool(igual), "archivos_de_imagen_abiertos": abiertos, "hallazgos_ast": hallazgos, "ok": bool(igual and not abiertos and not hallazgos)}
+    return {"firmas": res, "igual_en_las_tres": bool(igual), "archivos_de_imagen_abiertos": abiertos, "hallazgos_ast": hallazgos, "ok": bool(igual and not abiertos and not hallazgos), "modo": aislado.modo()}
 
 
 def controles_del_sello(a, ref_path, trabajo, *, modulo: str = "armario_filas", funcion: str = "vestir_filas", escanear=("armario_filas.py", "cuerpo_filas.py")) -> dict:
     """CONTROLES NEGATIVOS del sello: un vestidor que abre un archivo (lo ve el árbol de sintaxis) y otro que lee la imagen de referencia en tiempo de ejecución (lo ve el gancho de auditoría). Los dos TIENEN que ser marcados."""
     abre = "\n\ndef _tramposo():\n    return open('ref_x.jpg', 'rb').read()\n"
-    lee = ("\n\n_o = " + funcion + "\ndef " + funcion + "(a, **kw):\n    import numpy as _n\n    try:\n        _n.loadtxt('ref_" + Path(ref_path).name + "', max_rows=1)\n    except Exception:\n        pass\n"
+    copia = Path(trabajo).resolve() / "hook" / ("ref_" + Path(ref_path).name)                      # donde el sello deja la copia de la imagen (ruta absoluta: en este proceso la carpeta de trabajo es otra)
+    lee = ("\n\n_o = " + funcion + "\ndef " + funcion + "(a, **kw):\n    import numpy as _n\n    try:\n        _n.loadtxt(" + repr(str(copia)) + ", max_rows=1)\n    except Exception:\n        pass\n"
            "    return _o(a, **kw)\n")
     otro = dict(modulo=modulo, funcion=funcion, escanear=escanear)
     r1 = sellar_filas(a, ref_path, Path(trabajo).resolve() / "ast", fuente_extra=abre, **otro)
