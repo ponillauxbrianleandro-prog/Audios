@@ -37,7 +37,7 @@ def _medidas(kind: str, hat: str, gear: str, name: str, lang: str) -> list[tuple
     """Las consultas que salen de lo MEDIDO, escritas en `lang` con los términos del glosario."""
     estilo = ID.termino("pixel art" if kind == "pixel" else "painted character", lang)
     pj = ID.termino("character", lang)
-    out = [(f"{ID.termino('sprite sheet', lang)} {pj}" if kind == "pixel" else ID.termino("character sheet", lang), "otras vistas y hojas de modelo del estilo")]
+    out = [(f"{ID.termino('sprite sheet', lang)} {pj} {estilo}" if kind == "pixel" else ID.termino("character sheet", lang), "otras vistas y hojas de modelo del estilo")]
     if hat:
         out.append((f"{ID.termino(hat, lang)} {estilo}", f"referencias de la prenda de cabeza que medí ({hat})"))
     if gear:

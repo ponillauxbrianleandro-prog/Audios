@@ -46,6 +46,7 @@ export function mount(root) {
     const url = `/api/scenes/files/${enc(run)}/${enc(name)}`;
     if (name.endsWith(".mp4")) return h("video", { src: url, controls: true, loop: true, playsinline: true, class: "scene-media" });
     if (name.endsWith(".png") && !name.startsWith("intento") && name !== "sin_render.png") return h("a", { href: url, target: "_blank", rel: "noopener" }, h("img", { src: url, alt: name, loading: "lazy", class: "scene-media" }));
+    if (name.endsWith(".ora")) return h("a", { href: url, download: name }, t("common.download") + " " + name);
     return null;
   }
 

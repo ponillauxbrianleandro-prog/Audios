@@ -866,7 +866,7 @@ export default {
   "run.turntable": "Vuelta de cámara",
 
   // ── escenas 3D
-  "nav.scenes": "Escenas 3D",
+  "nav.scenes": "3D",
   "scenes.title": "Escenas 3D",
   "scenes.intro": "Cuerpo anatómico, ropa, pelo, luz y escenario en 3D. El render no abre ninguna imagen: usa lo observado y lo aprendido.",
   "scenes.scene": "Escena",

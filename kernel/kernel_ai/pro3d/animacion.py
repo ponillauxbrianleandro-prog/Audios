@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from ..character import hojas
 from . import realista as R
 
 PARPADOS = ("orbicularis03.L", "orbicularis03.R")
@@ -60,6 +61,12 @@ def renderizar_plano(escena: dict, carpeta, *, cuadros: int = 48, fps: int = 12,
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2", "-framerate", str(fps), "-i", str(carpeta / "cuadros" / "%04d.png"),
                         "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2:out_color_matrix=bt709,format=yuv420p", "-c:v", "libx264", "-crf", "18",
                         "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", str(video)], check=True)
+    paso = max(1, len(rutas) // 12)
+    muestra = []
+    for f in rutas[::paso]:
+        with Image.open(f) as im:
+            muestra.append(im.convert("RGB"))
+    hojas.exportar(muestra, carpeta, "plano")
     return {"cuadros": rutas, "video": video, "revision": revisar(rutas, manos)}
 
 

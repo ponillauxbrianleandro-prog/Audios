@@ -10,6 +10,7 @@ from PIL import Image
 
 from . import model as M
 from . import paint, pose
+from .. import hojas
 
 
 def _cargar(model_path) -> dict:
@@ -53,6 +54,7 @@ def poses(model_path, salida, *, cuadros: int = 8, amplitud: float = 18.0, progr
     k = 1 if max(H, W) > 300 else 3
     fila = [np.kron(x, np.ones((k, k, 1), np.uint8)) if k > 1 else x for x in imgs]
     Image.fromarray(np.concatenate(fila, 1)).save(salida / "replica_poses.png")
+    hojas.exportar(fila, salida, "replica_poses")          # hoja en grilla, piel de cebolla y capas editables (.ora)
     doc = {"tipo": "painted" if pintada else "pixel", "cuadros": len(imgs), "partes": list(rig), "pose_cero_identica": cero, "medidas": medidas, "angulos_del_ciclo": ciclo,
            "completa_lo_tapado": bool(pintada), "cuadros_medidos": por_cuadro, "umbrales": {"planos_pct_de_la_silueta": 1.0, "fantasmas_pct_de_la_imagen": 0.1, "residuo_pct_de_lo_desocupado": 10.0}, "pose_ok": bool(por_cuadro and all(c["ok"] for c in por_cuadro)) if pintada else None, "nota": ("Pintada: lo tapado se completa continuando el color/textura de la capa de abajo (inventado, no observado); con brazos que cruzan el cuerpo quedan salpicaduras y fantasmas: a 18° ≈ 565 px fuera de las partes que se mueven (img2_realista)." if pintada else "")}
     (salida / "replica_poses.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")

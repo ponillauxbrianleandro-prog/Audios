@@ -866,7 +866,7 @@ export default {
   "run.turntable": "Camera orbit",
 
   // ── escenas 3D
-  "nav.scenes": "3D scenes",
+  "nav.scenes": "3D",
   "scenes.title": "3D scenes",
   "scenes.intro": "Anatomical body, clothes, hair, light and set in 3D. Rendering opens no image: it uses what was observed and learned.",
   "scenes.scene": "Scene",

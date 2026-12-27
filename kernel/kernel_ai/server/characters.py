@@ -17,7 +17,7 @@ from .workspace import Workspace
 
 QUALITIES = ("rapida", "normal", "exhaustiva")
 MODES = ("obra", "estudio")           # «obra»: dibuja algo nuevo desde la ficha de diseño (no copia) · «estudio»: repinta tu imagen mirándola y mide el parecido
-FILE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".glb": "model/gltf-binary",
+FILE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".glb": "model/gltf-binary", ".ora": "image/openraster",
               ".bin": "application/octet-stream", ".json": "application/json"}
 
 
@@ -433,7 +433,7 @@ def _mascara_si_pintada(lib, cid: str, seq: int, out, src):
 
 
 REPLICA_FILES = ("replica_comparacion.png", "replica_etapas.png", "replica_replica.png", "replica_capa_escenario.png", "replica_capa_personaje.png", "replica_medidas.json",
-                 "nuevo_comparacion.png", "nuevo_medidas.json", "replica_poses.png", "replica_poses.json", "solido_vistas.png", "solido_medidas.json", "solido.glb", "solido_pbr.glb")
+                 "nuevo_comparacion.png", "nuevo_medidas.json", "replica_poses.png", "replica_poses.json", "replica_poses_hoja.png", "replica_poses_cebolla.png", "replica_poses.ora", "solido_vistas.png", "solido_medidas.json", "solido.glb", "solido_pbr.glb")
 
 
 def _investigar_replica(ctx, meta: dict, kind: str, rep: dict, por_nombre: bool) -> dict:

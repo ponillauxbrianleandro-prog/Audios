@@ -33,14 +33,14 @@ def listar(home) -> dict:
     escenas = [{"name": f.stem, "title": json.loads(f.read_text(encoding="utf-8")).get("nota", f.stem)} for f in sorted(EJEMPLOS.glob("*.json"))]
     hechas = []
     for d in sorted((Path(home) / "runs" / "escenas").glob("*"), reverse=True)[:12]:
-        hechas.append({"run": d.name, "files": sorted(f.name for f in d.iterdir() if f.suffix in (".png", ".mp4", ".json", ".glb"))})
+        hechas.append({"run": d.name, "files": sorted(f.name for f in d.iterdir() if f.suffix in (".png", ".mp4", ".json", ".glb", ".ora"))})
     return {"scenes": escenas, "tools": herramientas(), "runs": hechas, "profiles": P.listar(home)}
 
 
 def archivo(home, run: str, nombre: str) -> tuple[Path, str]:
     base = Path(home) / "runs" / "escenas"
     f = (base / run / nombre).resolve()
-    tipo = {".png": "image/png", ".mp4": "video/mp4", ".json": "application/json", ".glb": "model/gltf-binary"}.get(f.suffix)
+    tipo = {".png": "image/png", ".mp4": "video/mp4", ".json": "application/json", ".glb": "model/gltf-binary", ".ora": "image/openraster"}.get(f.suffix)
     if not _RUN.match(run) or not tipo or f.parent != (base / run).resolve() or not f.is_file():
         raise UserError("Archivo inexistente.")
     return f, tipo
@@ -87,7 +87,7 @@ def correr(home, nombre: str, modo: str, *, perfil: str = "pc", referencia=None,
         sep = P.separar(r["escena"], nombre, escena.get("nota", nombre), [ref])
         info["perfiles"] = {t: P.guardar(home, sep[t])["version"] for t in P.TIPOS}
     (out / "informe.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
-    info["files"] = sorted(f.name for f in out.iterdir() if f.suffix in (".png", ".mp4", ".json", ".glb"))
+    info["files"] = sorted(f.name for f in out.iterdir() if f.suffix in (".png", ".mp4", ".json", ".glb", ".ora"))
     return info
 
 
