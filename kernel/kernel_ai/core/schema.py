@@ -63,6 +63,12 @@ def _replicas_de_la_version_anterior(home):
             jsonio.write_json(resumen, data)
 
 
+@migration(4)
+def _perfiles(home):
+    """0.5: aparece `profiles/` (estilo, personaje, prenda y escenario con versiones). No toca nada existente."""
+    (home / "profiles").mkdir(exist_ok=True)
+
+
 def current() -> int:
     f = paths.home() / "schema.json"
     return int(jsonio.read_json(f).get("schema_version", 0)) if f.exists() else 0
