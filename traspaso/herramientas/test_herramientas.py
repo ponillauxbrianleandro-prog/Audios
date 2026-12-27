@@ -23,8 +23,8 @@ def git(cwd: Path, *a: str) -> str:
     return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
 
-def correr(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env={**os.environ, "LC_ALL": "C.UTF-8"})
+def correr(cmd: list[str], cwd: Path, **env: str) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env={**os.environ, "LC_ALL": "C.UTF-8", **env})
 
 
 @pytest.fixture
@@ -87,6 +87,54 @@ def test_esperado_coincide_o_no(repos):
     assert correr(["bash", str(RAMA), "--esperado", sha[:7]], a).returncode == 0
     cp = correr(["bash", str(RAMA), "--esperado", "0000000"], a)
     assert cp.returncode == 1 and linea(cp)["coincide"] == "NO"
+
+
+def _suelto(tmp: Path, origin: Path, nombre: str) -> Path:
+    """Copia nueva en HEAD SUELTO sobre la punta de la rama de trabajo, como quedan los clones de la nube (main es la predeterminada del origen)."""
+    c = tmp / nombre
+    git(tmp, "clone", "-q", str(origin), str(c))
+    git(c, "fetch", "-q", "origin", NOMBRE_RAMA)
+    git(c, "checkout", "-q", "--detach", "FETCH_HEAD")
+    assert git(c, "rev-parse", "--abbrev-ref", "HEAD") == "HEAD"
+    return c
+
+
+def test_head_suelto_se_compara_con_la_rama_de_trabajo_y_no_con_main(repos):
+    """El fallo real del 27/12: en un chat nuevo (HEAD suelto) el script comparaba con `main` y daba adelante=74 atras=20."""
+    tmp, origin, _ = repos
+    c = _suelto(tmp, origin, "c")
+    cp = correr(["bash", str(RAMA)], c, RAMA_TRABAJO=NOMBRE_RAMA)
+    v = linea(cp)
+    assert cp.returncode == 0 and v["nombre"] == "HEAD" and v["compara"] == NOMBRE_RAMA and v["adelante"] == "0" and v["atras"] == "0"
+    # control negativo: pedirle que compare con main (lo que hacía la versión vieja) da adelante=1 para este mismo commit
+    cp2 = correr(["bash", str(RAMA), "--rama", "main"], c)
+    assert cp2.returncode == 1 and linea(cp2)["compara"] == "main" and linea(cp2)["adelante"] == "1"
+
+
+def test_head_suelto_usa_por_defecto_la_rama_de_trabajo_del_repo(repos):
+    tmp, origin, a = repos
+    git(a, "push", "-q", "origin", f"{NOMBRE_RAMA}:claude/sweet-knuth-32qz5u")
+    c = _suelto(tmp, origin, "c")
+    cp = correr(["bash", str(RAMA)], c)          # sin RAMA_TRABAJO ni --rama
+    v = linea(cp)
+    assert cp.returncode == 0 and v["compara"] == "claude/sweet-knuth-32qz5u" and v["adelante"] == "0" and v["atras"] == "0"
+
+
+def test_control_negativo_head_suelto_un_commit_atras_se_ve(repos):
+    tmp, origin, a = repos
+    c = _suelto(tmp, origin, "c")
+    (a / "dos.txt").write_text("dos\n"); git(a, "add", "."); git(a, "commit", "-q", "-m", "dos"); git(a, "push", "-q", "origin", NOMBRE_RAMA)
+    cp = correr(["bash", str(RAMA)], c, RAMA_TRABAJO=NOMBRE_RAMA)
+    v = linea(cp)
+    assert cp.returncode == 1 and v["atras"] == "1" and v["adelante"] == "0"
+
+
+def test_control_negativo_head_suelto_sin_la_rama_en_origin_no_se_da_por_bueno(repos):
+    tmp, origin, _ = repos
+    c = _suelto(tmp, origin, "c")
+    cp = correr(["bash", str(RAMA)], c, RAMA_TRABAJO="claude/no-existe")
+    v = linea(cp)
+    assert cp.returncode == 1 and v["compara"] == "claude/no-existe" and v["adelante"] == "-" and v["atras"] == "-" and v["remoto"] == "-"
 
 
 # ---------- higiene.sh ----------
