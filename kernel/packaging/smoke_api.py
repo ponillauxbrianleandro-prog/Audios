@@ -10,9 +10,9 @@ sale con código 0 solo si todos pasan):
   doctor el diagnóstico dice la verdad: lo que la app trae (NumPy, SciPy, Pillow, servidor, pintar, aprender, exportadores) y lo que NO trae (PyTorch, Godot, Rojo).
   trabajo 2 referencias reales (CC0) → se suben, la repetida se reconoce → los 6 modos de estilo se aprenden y repintan (el pixel art con pocos colores, los pictóricos
          con muchos matices) → una pintura nueva → un juego de Godot 2D y uno de Roblox (borradores, sin verificar: acá no está el motor) → el estilo se exporta como texto.
-  replica la réplica de punta a punta, como la usa una persona: se sube la imagen de un personaje (la vaquera pixel), se hace su réplica (Resultado 1) y el «personaje nuevo» (Resultado 2); las dos
-         se repintan SIN la imagen (presente, borrada, basura: mismos bytes) y la API informa en qué modo corrió ese sello. Es lo que en el APK no podía correr (`sys.executable` es `app_process`, no un
-         Python): con `--sello-en-proceso` exige además que el informe diga que corrió «en este proceso».
+  replica la réplica de punta a punta, como la usa una persona: se sube la imagen de un personaje (la vaquera pixel), se hace su réplica (Resultado 1), el «personaje nuevo» (Resultado 2), las poses
+         y animación (la pose cero tiene que repintar idéntica) y el 3D por capas con su GLB; las dos primeras se repintan SIN la imagen (presente, borrada, basura: mismos bytes) y la API informa en qué
+         modo corrió ese sello. Es lo que en el APK no podía correr (`sys.executable` es `app_process`, no un Python): con `--sello-en-proceso` exige además que el informe diga que corrió «en este proceso».
 Cada trabajo se mide y se anota; los PNG se descargan y se miran de verdad (tamaño, variación, cantidad de colores). Usa su propio conjunto de referencias («humo-api»)."""
 from __future__ import annotations
 
@@ -309,6 +309,33 @@ def step_replica(api: Api, out_dir: Path, sello_en_proceso: bool = False):
     check(st == 200 and s and s[0] >= 200 and s[2] > 8, "personaje nuevo: la comparación original | nuevo es un PNG real y no está lisa", f"{st} {s}")
     if s and isinstance(png, (bytes, bytearray)):
         (out_dir / "personaje-nuevo-comparacion.png").write_bytes(bytes(png))
+
+    # poses y animación: el ciclo de 8 cuadros sale de deformar los trazos del modelo (no se mueve ningún píxel del original); la pose cero tiene que repintar idéntica a la réplica
+    j3 = api.job("replica_extra", {"character": cid, "seq": seq, "modo": "poses"}, "poses y animación de la réplica", 1200)
+    st, _, ps = api.get(f"/api/characters/{cid}/images/{seq}/replica/replica_poses.json")
+    ps = _json_de(ps)
+    check(j3.get("status") == "done" and (j3.get("result") or {}).get("hecho") is True and ps.get("pose_cero_identica") is True and ps.get("cuadros") == 8,
+          "poses: se hace el ciclo de 8 cuadros y la pose cero repinta idéntica a la réplica", f"{j3.get('status')}: {j3.get('error')} · pose cero idéntica {ps.get('pose_cero_identica')} · cuadros {ps.get('cuadros')}")
+    st, _, png = api.get(f"/api/characters/{cid}/images/{seq}/replica/replica_poses.png")
+    s = _png_stats(png) if isinstance(png, (bytes, bytearray)) else None
+    check(st == 200 and s and s[0] >= 400 and s[2] > 8, "poses: la hoja de poses es un PNG real y no está lisa", f"{st} {s}")
+    if s and isinstance(png, (bytes, bytearray)):
+        (out_dir / "replica-poses.png").write_bytes(bytes(png))
+
+    # 3D por capas (cuerpo → ropa → pincel): el frente tiene que calzar con la silueta con la que se armó el cuerpo (el IoU es por construcción: solo prueba que el trabajo corrió entero en el teléfono) y el GLB con material tiene que existir de verdad
+    j4 = api.job("replica_extra", {"character": cid, "seq": seq, "modo": "solido"}, "3D por capas de la réplica", 1200)
+    st, _, so = api.get(f"/api/characters/{cid}/images/{seq}/replica/solido_medidas.json")
+    so = _json_de(so)
+    iou = so.get("iou_frente_vs_2d")
+    check(j4.get("status") == "done" and (j4.get("result") or {}).get("hecho") is True and so.get("hecho") is True and isinstance(iou, (int, float)) and iou >= 0.9,
+          "3D por capas: se arma el cuerpo y el frente calza con la silueta de la que sale (IoU ≥ 0,9; por construcción: confirma que el 3D se armó, no que sea idéntico)", f"{j4.get('status')}: {j4.get('error')} · {so.get('motivo')} · IoU {iou}")
+    st, _, png = api.get(f"/api/characters/{cid}/images/{seq}/replica/solido_vistas.png")
+    s = _png_stats(png) if isinstance(png, (bytes, bytearray)) else None
+    check(st == 200 and s and s[0] >= 400 and s[2] > 8, "3D por capas: la hoja de vistas es un PNG real y no está lisa", f"{st} {s}")
+    if s and isinstance(png, (bytes, bytearray)):
+        (out_dir / "replica-3d-vistas.png").write_bytes(bytes(png))
+    st, _, glb = api.get(f"/api/characters/{cid}/images/{seq}/replica/solido_pbr.glb")
+    check(st == 200 and isinstance(glb, (bytes, bytearray)) and bytes(glb[:4]) == b"glTF" and len(glb) > 20000, "3D por capas: el GLB con material existe, empieza con «glTF» y no está vacío", f"{st} {len(glb) if isinstance(glb, (bytes, bytearray)) else glb!r:.80}")
 
 
 def _argv(argv: list[str]) -> list[str]:

@@ -80,8 +80,10 @@ def test_el_paso_de_replica_pasa_con_el_sello_en_este_proceso_como_en_android(ap
     _, st = app_android
     rc, out, res = correr(_url(st), st["token"], tmp_path, "--only", "replica", "--sello-en-proceso", timeout=1200)
     assert rc == 0 and not res["bad"], out
-    assert res["total"] >= 12 and "en este proceso" in out
-    assert (tmp_path / "png" / "replica-comparacion.png").read_bytes()[:4] == b"\x89PNG" and (tmp_path / "png" / "personaje-nuevo-comparacion.png").read_bytes()[:4] == b"\x89PNG"
+    assert res["total"] >= 15 and "en este proceso" in out
+    for png in ("replica-comparacion", "personaje-nuevo-comparacion", "replica-poses", "replica-3d-vistas"):
+        assert (tmp_path / "png" / f"{png}.png").read_bytes()[:4] == b"\x89PNG", png
+    assert "poses: se hace el ciclo de 8 cuadros" in out and "3D por capas: el GLB con material existe" in out         # los pasos nuevos corrieron de verdad (no se saltearon)
 
 
 def test_el_paso_de_replica_exige_el_modo_en_este_proceso_y_solo_eso_falla(app_android, tmp_path):
@@ -106,6 +108,41 @@ def test_el_paso_de_replica_habria_atrapado_el_defecto_del_apk(app_android, tmp_
     rc, out, res = correr(_url(st), st["token"], tmp_path, "--only", "replica", timeout=1200)
     assert rc == 1, out
     assert any("repintada SIN la imagen" in b for b in res["bad"]) and any("vestido SIN la imagen" in b for b in res["bad"]), res["bad"]
+
+
+def test_el_humo_se_pone_en_rojo_si_las_poses_o_el_3d_salen_mal(app_android, tmp_path, monkeypatch):
+    """Control negativo de los pasos de poses y de 3D por capas: se falsean los resultados del servidor DESPUÉS de que el trabajo real corrió (la pose cero deja de repintar idéntica, el frente 3D
+    no calza con la silueta, el GLB queda trunco) y la prueba de humo tiene que ponerse en rojo por esas tres comprobaciones y por ninguna otra: un paso que siempre da «bien» no prueba nada."""
+    from kernel_ai.character.replica import extras
+    poses0, solido0 = extras.poses, extras.solido
+
+    def _retocar(archivo, **cambios):
+        d = json.loads(archivo.read_text(encoding="utf-8"))
+        d.update(cambios)
+        archivo.write_text(json.dumps(d), encoding="utf-8")
+
+    def poses_mal(modelo, salida, **kw):
+        doc = poses0(modelo, salida, **kw)
+        _retocar(Path(salida) / "replica_poses.json", pose_cero_identica=False)
+        return doc
+
+    def solido_mal(ref, salida, *a, **kw):
+        doc = solido0(ref, salida, *a, **kw)
+        _retocar(Path(salida) / "solido_medidas.json", iou_frente_vs_2d=0.42)
+        (Path(salida) / "solido_pbr.glb").write_bytes(b"glTF" + b"\0" * 100)
+        return doc
+
+    monkeypatch.setattr(extras, "poses", poses_mal)
+    monkeypatch.setattr(extras, "solido", solido_mal)
+    _, st = app_android
+    rc, out, res = correr(_url(st), st["token"], tmp_path, "--only", "replica", timeout=1200)       # sin `--sello-en-proceso`: acá el sello corre aparte y está bien
+    assert rc == 1, out
+    malas = res["bad"]
+    assert len(malas) == 3, malas
+    assert any("poses: se hace el ciclo de 8 cuadros" in b for b in malas), malas
+    assert any("el frente calza con la silueta" in b for b in malas), malas
+    assert any("el GLB con material existe" in b for b in malas), malas
+    assert "pose cero idéntica False" in out and "IoU 0.42" in out, out                              # y cada una dice POR QUÉ falló (el detalle sale en la línea «MAL … → …»)
 
 
 @pytest.mark.slow

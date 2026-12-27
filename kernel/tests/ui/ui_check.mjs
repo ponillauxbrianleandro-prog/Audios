@@ -901,6 +901,20 @@ await step("mis personajes: la réplica avisa cuando el sello «sin ver la image
       ok(t.hechos.includes("repetida sin ver la imagen ✓"), `la verificación tiene que figurar como pasada: ${t.hechos}`);
       ok(t.hechos.includes("dentro de la app") === dentro, `el aviso «dentro de la app» ${dentro ? "tiene que estar" : "NO tiene que estar"} en la repetición (${modo}): ${t.hechos}`);
       ok(t.nuevo.includes("(dentro de la app)") === dentro, `el aviso «dentro de la app» ${dentro ? "tiene que estar" : "NO tiene que estar"} en el personaje nuevo (${modo}): ${t.nuevo}`);
+      // capturas de lo que VE la persona (escritorio y, con el aviso, también en pantalla de celular): un texto largo no puede desbordar la tarjeta
+      const tarjeta = page.locator("#replica-card");
+      await tarjeta.scrollIntoViewIfNeeded();
+      await tarjeta.screenshot({ path: path.join(SHOTS, `pc-replica-${dentro ? "dentro-de-la-app" : "otro-proceso"}.png`) });
+      if (dentro) {
+        const v = page.viewportSize() || { width: 1280, height: 900 };
+        await page.setViewportSize({ width: 390, height: 844 });
+        await tarjeta.scrollIntoViewIfNeeded();
+        const cuadro = await tarjeta.boundingBox();
+        ok(cuadro && cuadro.width <= 390, `la tarjeta de la réplica no tiene que desbordar una pantalla de celular (ancho ${cuadro && cuadro.width})`);
+        ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "la página no tiene que salirse de lado en una pantalla de celular con el aviso largo");
+        await tarjeta.screenshot({ path: path.join(SHOTS, "celular-replica-dentro-de-la-app.png") });
+        await page.setViewportSize(v);
+      }
       await page.unroute(ruta);
     }
   } finally {
