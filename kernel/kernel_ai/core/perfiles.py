@@ -24,8 +24,8 @@ _LUGAR = ("pared", "junta", "azulejo", "moldura", "marco", "espejo", "loza", "ca
 # qué admite cada tipo (un atributo fuera de su tipo es una mezcla de estilo/personaje/escenario: se rechaza)
 ATRIBUTOS = {
     "estilo": {"luz", "grado", "paleta", "pincelada", "contorno"},
-    "personaje": {"rasgos", "linea_del_pelo", "volumen_pelo", "raya_x", "proporciones"} | {f"material.{k}" for k in _PIEL},
-    "prenda": {"falda", "costuras", "prendedor", "revolver", "piezas"} | {f"material.{k}" for k in _ROPA},
+    "personaje": {"rasgos", "linea_del_pelo", "volumen_pelo", "raya_x", "peinado", "proporciones"} | {f"material.{k}" for k in _PIEL},
+    "prenda": {"falda", "costuras", "prendedor", "revolver", "linterna", "piezas"} | {f"material.{k}" for k in _ROPA},
     "escenario": {"pared_z", "azulejos", "espejo", "lavabo", "grieta"} | {f"material.{k}" for k in _LUGAR},
 }
 TIPOS = tuple(ATRIBUTOS)

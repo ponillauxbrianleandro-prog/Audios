@@ -275,6 +275,7 @@ raices = [i for i in ids]
 random.shuffle(raices)
 raya = float(S.get("raya_x", 0.25))                        # la raya: de cada lado el pelo se peina hacia su costado y recién después va al rodete
 vol = float(S.get("volumen_pelo", 0.10))
+corto = S.get("peinado") == "corto"
 for n_m, i in enumerate(raices * 9):
     p0 = R[i] + np.array([random.uniform(-0.07, 0.07) for _ in range(3)])
     lado = -1.0 if p0[0] < raya else 1.0
@@ -283,12 +284,12 @@ for n_m, i in enumerate(raices * 9):
     sep = 0.095 + random.random() * 0.025 + vol * arriba * random.uniform(0.6, 1.0)
     pts = []
     for k in range(11):
-        t = k / 10
+        t = k / 10 * (0.42 if corto else 1.0)
         p = (1 - t) ** 2 * p0 + 2 * (1 - t) * t * medio + t * t * rodete
         pts.append(H(fuera(p, sep * (0.82 + 0.18 * math.sin(math.pi * min(1.0, t * 1.3))))))
     curva("m", pts, random.uniform(0.004, 0.0075), tonos[(0, 0, 0, 0, 1, 0, 2)[n_m % 7]], taper=True)
 # rodete y mechón del flequillo hacia un costado
-for k in range(150):
+for k in range(0 if corto else 150):
     ph, fase = random.uniform(0.15, 0.36), random.uniform(0, math.tau)
     eje = Matrix.Rotation(random.uniform(-0.7, 0.7), 3, "X") @ Matrix.Rotation(random.uniform(-0.7, 0.7), 3, "Z")
     pts = [H(rodete + np.array(eje @ Vector((ph * math.cos(fase + a), 0.55 * ph * math.sin(a * 0.5), ph * math.sin(fase + a))))) for a in np.linspace(0, 4.2, 12)]
@@ -300,7 +301,7 @@ for k in range(260):                                          # flequillo: del r
     a2 = np.array([-0.80 - 0.05 * s, ojo[1] + 0.16 - 0.55 * s, ojo[2] - 0.38 - 0.3 * s])
     pts = [H(fuera((1 - t) ** 2 * a0 + 2 * (1 - t) * t * a1 + t * t * a2, 0.09 + 0.07 * s)) for t in np.linspace(0, 1, 14)]
     curva("fl", pts, random.uniform(0.008, 0.015), tonos[k % 3], taper=True)
-for k in range(110):                                          # el otro lado: desde la raya hacia atrás de la oreja
+for k in range(0 if corto else 110):                          # el otro lado: desde la raya hacia atrás de la oreja
     s = random.random()
     a0 = np.array([0.30 + random.uniform(-0.06, 0.1), ojo[1] + 1.05, ojo[2] - 0.12])
     a1 = np.array([0.80 + 0.1 * s, ojo[1] + 0.72 - 0.3 * s, ojo[2] + 0.02 - 0.3 * s])
@@ -311,8 +312,10 @@ for k in range(110):                                          # el otro lado: de
 # ------------------------------------------------------------------------------------------------- vestido
 tela = material("tela", MAT["vestido"], rough=0.86, bump=0.55, bump_scale=26.0, mottle=0.16, mottle_scale=7.0, spec=0.18)
 torso = body[(parte[body] <= 1).sum(1) >= 2]
-tope_falda = atras(0, S["falda"][0][0], float(D["cadera_z"]))[1]
-torso = torso[[not all(V[i][1] < tope_falda - 0.55 and parte[i] == 0 for i in fc) for fc in torso]]      # de la cintura para abajo manda la falda
+filas = S.get("falda")                                      # [[y_px, x_izq, x_der], …]; sin falda la prenda sigue las piernas (pantalón)
+if filas:
+    tope_falda = atras(0, filas[0][0], float(D["cadera_z"]))[1]
+    torso = torso[[not all(V[i][1] < tope_falda - 0.55 and parte[i] == 0 for i in fc) for fc in torso]]  # de la cintura para abajo manda la falda
 def vestir(nombre, faces, holgura):
     v, f, ids = compactar(V, faces)
     return objeto(nombre, v + N[ids] * holgura, f, tela, solidify=0.03)
@@ -331,32 +334,34 @@ bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 bm.to_mesh(tronco.data)
 bm.free()
 
-# falda: anillos cuyo borde izquierdo y derecho son los OBSERVADOS; la profundidad sale de la cadera
-filas = S["falda"]                                          # [[y_px, x_izq, x_der], …]
-zc = float(D["cadera_z"])
-ys = np.array([r[0] for r in filas], float)
-anillos, SEG = [], 72
-for y in np.linspace(ys[0], ys[-1], 46):
-    xl = float(np.interp(y, ys, [r[1] for r in filas]))
-    xr = float(np.interp(y, ys, [r[2] for r in filas]))
-    cx, cy, _ = atras((xl + xr) / 2, y, zc)
-    rx = (xr - xl) / 2 * (CAM["dist"] - zc) / CAM["f"]
-    rz = rx * 0.82
-    prof = (y - ys[0]) / (ys[-1] - ys[0])
-    ring = []
-    for k in range(SEG):
-        a = math.tau * k / SEG
-        pliegue = 1.0 + 0.035 * prof * math.sin(7 * a + 1.3) + 0.012 * noise.noise(Vector((a * 3.0, y * 0.05, 0.3)))
-        ring.append((cx + rx * math.cos(a) * pliegue, cy, zc + rz * math.sin(a) * pliegue))
-    anillos.append(ring)
-vv = [p for r in anillos for p in r]
-ff = [(j * SEG + k, (j + 1) * SEG + k, (j + 1) * SEG + (k + 1) % SEG, j * SEG + (k + 1) % SEG) for j in range(len(anillos) - 1) for k in range(SEG)]
-falda = objeto("falda", vv, ff + [tuple(range(SEG))[::-1], tuple(range(len(vv) - SEG, len(vv)))], tela)
+falda = None
+if filas:
+    # falda: anillos cuyo borde izquierdo y derecho son los OBSERVADOS; la profundidad sale de la cadera
+    zc = float(D["cadera_z"])
+    ys = np.array([r[0] for r in filas], float)
+    anillos, SEG = [], 72
+    for y in np.linspace(ys[0], ys[-1], 46):
+        xl = float(np.interp(y, ys, [r[1] for r in filas]))
+        xr = float(np.interp(y, ys, [r[2] for r in filas]))
+        cx, cy, _ = atras((xl + xr) / 2, y, zc)
+        rx = (xr - xl) / 2 * (CAM["dist"] - zc) / CAM["f"]
+        rz = rx * 0.82
+        prof = (y - ys[0]) / (ys[-1] - ys[0])
+        ring = []
+        for k in range(SEG):
+            a = math.tau * k / SEG
+            pliegue = 1.0 + 0.035 * prof * math.sin(7 * a + 1.3) + 0.012 * noise.noise(Vector((a * 3.0, y * 0.05, 0.3)))
+            ring.append((cx + rx * math.cos(a) * pliegue, cy, zc + rz * math.sin(a) * pliegue))
+        anillos.append(ring)
+    vv = [p for r in anillos for p in r]
+    ff = [(j * SEG + k, (j + 1) * SEG + k, (j + 1) * SEG + (k + 1) % SEG, j * SEG + (k + 1) % SEG) for j in range(len(anillos) - 1) for k in range(SEG)]
+    falda = objeto("falda", vv, ff + [tuple(range(SEG))[::-1], tuple(range(len(vv) - SEG, len(vv)))], tela)
 # tronco y falda son UNA prenda: se funden por vóxeles (sin escalón en la cintura) y se alisan
 bpy.ops.object.select_all(action="DESELECT")
 tronco.modifiers.clear()
 tronco.select_set(True)
-falda.select_set(True)
+if falda:
+    falda.select_set(True)
 bpy.context.view_layer.objects.active = tronco
 bpy.ops.object.join()
 vestido = tronco
@@ -391,7 +396,7 @@ for linea_px in S.get("costuras", []):
     pts = []
     for a, b in zip(linea_px[:-1], linea_px[1:]):
         for t in np.linspace(0, 1, 14, endpoint=False):
-            p = sobre([falda, corp], a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.012)
+            p = sobre([corp], a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0.012)
             if p:
                 pts.append(p)
     if len(pts) > 1:
@@ -444,58 +449,74 @@ for l in ("l", "r"):
     ff_ = [(j * 40 + i, j * 40 + (i + 1) % 40, (j + 1) * 40 + (i + 1) % 40, (j + 1) * 40 + i) for j in range(2) for i in range(40)]
     objeto(f"puno_{l}", vv_, ff_, cuello_m, solidify=0.04, bevel=0.012)
 
-br = S["prendedor"]
-p = sobre(cuerpo_y_piel, br["x"], br["y"], 0.16) or atras(br["x"], br["y"], float(D["pecho_z"]) + 0.5)
-k = (CAM["dist"] - p[2]) / CAM["f"]
-for nombre, rx, ry, col_, met, dz in (("aro", br["rx"], br["ry"], "oro", 0.9, 0.0), ("piedra", br["rx"] * 0.66, br["ry"] * 0.72, "piedra", 0.0, 0.05)):
-    m = material(nombre, MAT[col_], rough=0.28, metal=met, spec=0.7)
-    bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=1.0)
-    me = bpy.data.meshes.new(nombre)
-    bm.to_mesh(me)
-    bm.free()
-    ob = bpy.data.objects.new(nombre, me)
-    bpy.context.collection.objects.link(ob)
-    ob.data.materials.append(m)
-    ob.location = B((p[0], p[1], p[2] + dz))
-    ob.scale = (rx * k, 0.07, ry * k)
+br = S.get("prendedor")
+p = None
+if br:
+    p = sobre(cuerpo_y_piel, br["x"], br["y"], 0.16) or atras(br["x"], br["y"], float(D["pecho_z"]) + 0.5)
+    k = (CAM["dist"] - p[2]) / CAM["f"]
+    for nombre, rx, ry, col_, met, dz in (("aro", br["rx"], br["ry"], "oro", 0.9, 0.0), ("piedra", br["rx"] * 0.66, br["ry"] * 0.72, "piedra", 0.0, 0.05)):
+        m = material(nombre, MAT[col_], rough=0.28, metal=met, spec=0.7)
+        bm = bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=20, radius=1.0)
+        me = bpy.data.meshes.new(nombre)
+        bm.to_mesh(me)
+        bm.free()
+        ob = bpy.data.objects.new(nombre, me)
+        bpy.context.collection.objects.link(ob)
+        ob.data.materials.append(m)
+        ob.location = B((p[0], p[1], p[2] + dz))
+        ob.scale = (rx * k, 0.07, ry * k)
 
 # ------------------------------------------------------------------------------------------------- revólver (piezas propias, ubicado por sus puntos observados)
 acero = material("acero", MAT["acero"], rough=0.27, metal=0.95, mottle=0.35, mottle_scale=6.0, bump=0.1, bump_scale=30.0)
 acero2 = material("acero_oscuro", MAT["acero_oscuro"], rough=0.38, metal=0.9, mottle=0.3, mottle_scale=8.0)
 cacha = material("cacha", MAT["cacha"], rough=0.5, mottle=0.35, mottle_scale=10.0)
-rv = S["revolver"]
-zr = float(D["mano_z"]) + 0.15
-K = (CAM["dist"] - zr) / CAM["f"]
+rv = S.get("revolver")
+if rv:
+    zr = float(D["mano_z"]) + 0.15
+    K = (CAM["dist"] - zr) / CAM["f"]
 
 
-def P(q, dz=0.0):
-    return atras(q[0], q[1], zr + dz)
+    def P(q, dz=0.0):
+        return atras(q[0], q[1], zr + dz)
 
 
-boca_, base = np.array(rv["boca"], float), np.array(rv["base_canon"], float)
-eje = (base - boca_) / np.linalg.norm(base - boca_)
-perp = np.array([-eje[1], eje[0]])
-if perp[0] < 0:
-    perp = -perp                                            # hacia la derecha de la imagen
-curva("canon", [P(boca_), P(base)], 4.6 * K, acero)
-curva("varilla", [P(boca_ + perp * 5 + eje * 8), P(base + perp * 6)], 2.0 * K, acero2)
-curva("anillo", [P(boca_ - eje * 1.5), P(boca_ + eje * 2.5)], 5.6 * K, acero2)
-curva("punto", [P(boca_ - perp * 5 + eje * 4), P(boca_ - perp * 7 + eje * 9)], 1.3 * K, acero2)
-curva("anima", [P(boca_ - eje * 2.0), P(boca_ + eje * 1.0)], 2.4 * K, pupila)
-c0 = base - eje * 2
-c1 = base + eje * 24
-curva("tambor", [P(c0 + perp * 3), P(c1 + perp * 3)], 10.5 * K, acero)
-for off, dz in ((-6, 0.30), (1, 0.42), (8, 0.36)):
-    curva("estria", [P(c0 + perp * (3 + off) + eje * 4, dz), P(c1 + perp * (3 + off) - eje * 4, dz)], 1.7 * K, acero2)
-curva("armazon", [P(c0 - perp * 8), P(c1 - perp * 5), P(c1 + eje * 12 + perp * 2)], 5.0 * K, acero)
-curva("puente", [P(c0 + perp * 13), P(c1 + perp * 15), P(c1 + eje * 6 + perp * 9)], 3.4 * K, acero2)
-curva("martillo", [P(c1 + perp * 13), P(c1 + perp * 21 - eje * 2), P(c1 + perp * 24 + eje * 3)], 2.4 * K, acero2)
-g = [np.array(q, float) for q in rv["empunadura"]]
-curva("culata", [P(q, -0.1) for q in g], 7.6 * K, cacha)
-tg = c1 + eje * 8 - perp * 6
-curva("guardamonte", [P(tg), P(tg + eje * 13 - perp * 5), P(tg + eje * 20 + perp * 6), P(tg + eje * 12 + perp * 12)], 1.5 * K, acero2)
-curva("gatillo", [P(tg + eje * 4 + perp * 4), P(tg + eje * 12 + perp * 1)], 1.6 * K, acero2)
+    boca_, base = np.array(rv["boca"], float), np.array(rv["base_canon"], float)
+    eje = (base - boca_) / np.linalg.norm(base - boca_)
+    perp = np.array([-eje[1], eje[0]])
+    if perp[0] < 0:
+        perp = -perp                                            # hacia la derecha de la imagen
+    curva("canon", [P(boca_), P(base)], 4.6 * K, acero)
+    curva("varilla", [P(boca_ + perp * 5 + eje * 8), P(base + perp * 6)], 2.0 * K, acero2)
+    curva("anillo", [P(boca_ - eje * 1.5), P(boca_ + eje * 2.5)], 5.6 * K, acero2)
+    curva("punto", [P(boca_ - perp * 5 + eje * 4), P(boca_ - perp * 7 + eje * 9)], 1.3 * K, acero2)
+    curva("anima", [P(boca_ - eje * 2.0), P(boca_ + eje * 1.0)], 2.4 * K, pupila)
+    c0 = base - eje * 2
+    c1 = base + eje * 24
+    curva("tambor", [P(c0 + perp * 3), P(c1 + perp * 3)], 10.5 * K, acero)
+    for off, dz in ((-6, 0.30), (1, 0.42), (8, 0.36)):
+        curva("estria", [P(c0 + perp * (3 + off) + eje * 4, dz), P(c1 + perp * (3 + off) - eje * 4, dz)], 1.7 * K, acero2)
+    curva("armazon", [P(c0 - perp * 8), P(c1 - perp * 5), P(c1 + eje * 12 + perp * 2)], 5.0 * K, acero)
+    curva("puente", [P(c0 + perp * 13), P(c1 + perp * 15), P(c1 + eje * 6 + perp * 9)], 3.4 * K, acero2)
+    curva("martillo", [P(c1 + perp * 13), P(c1 + perp * 21 - eje * 2), P(c1 + perp * 24 + eje * 3)], 2.4 * K, acero2)
+    g = [np.array(q, float) for q in rv["empunadura"]]
+    curva("culata", [P(q, -0.1) for q in g], 7.6 * K, cacha)
+    tg = c1 + eje * 8 - perp * 6
+    curva("guardamonte", [P(tg), P(tg + eje * 13 - perp * 5), P(tg + eje * 20 + perp * 6), P(tg + eje * 12 + perp * 12)], 1.5 * K, acero2)
+    curva("gatillo", [P(tg + eje * 4 + perp * 4), P(tg + eje * 12 + perp * 1)], 1.6 * K, acero2)
+
+lin_ = S.get("linterna")                                    # {"punta": [x, y], "cola": [x, y]} en píxeles
+if lin_:
+    z_ = float(D["mano_z"]) + 0.15
+    kk = (CAM["dist"] - z_) / CAM["f"]
+    a_, b_ = np.array(lin_["cola"], float), np.array(lin_["punta"], float)
+    d_ = (b_ - a_) / np.linalg.norm(b_ - a_)
+    curva("linterna", [atras(*a_, z_), atras(*(b_ - d_ * 16), z_)], 6.0 * kk, acero2)
+    curva("linterna_cabeza", [atras(*(b_ - d_ * 18), z_), atras(*b_, z_)], 9.5 * kk, acero)
+    luz_ = material("lente", "#fff6d0", rough=0.1)
+    luz_.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1.0, 0.93, 0.7, 1)
+    luz_.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 6.0
+    curva("linterna_lente", [atras(*b_, z_), atras(*(b_ + d_ * 1.5), z_)], 8.0 * kk, luz_)
 
 # ------------------------------------------------------------------------------------------------- escenario
 zw = float(S["pared_z"])
