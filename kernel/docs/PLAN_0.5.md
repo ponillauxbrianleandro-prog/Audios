@@ -20,11 +20,12 @@ El APK se entrega solo con **coincidencia del 100 %** con las referencias. Esa p
 
 ## Medidas y cifras malas
 * Pose de la referencia realista: error de reproyección ≈ 7–9 px (el peor punto es el hombro tapado, ≈ 24 px).
-* **Realista contra la referencia: lejos del 100 %.** Ver `demo/escena/medidas.json`. Difieren la cara (no se reconoce como la misma persona), el pelo, el revólver, el haz de luz y el grano de la imagen.
+* **Realista contra la referencia: lejos del 100 %.** Error del jurado 35,8 → 23,8 con 638 miradas; diferencia media 23,7 sobre 255; 22,9 % de los píxeles a 8 niveles o menos; 0,036 % idénticos (`demo/escena/`). Difieren la cara (no se reconoce como la misma persona), el pelo, el revólver, el haz de luz y el grano de la imagen.
 * Primer entrenamiento con colores libres: la cifra bajó (32,8 → 22,1) pero la imagen empeoró en partes (cuello rosado, azulejos verdosos). Por eso los colores quedan acotados alrededor de lo observado y el jurado castiga el cambio de tono.
 * Vaquera y soldado (0.4): contra el JPEG original difieren en 100 % y 99,8 % de los píxeles (ruido de compresión); el «100 %» de 0.4 es contra la versión limpia.
 * Godot Mobile con Vulkan por software: con más de una luz direccional o su sombra la imagen sale negra; se usan focos. No comprobado en un teléfono.
 * Tiempos y memoria de Godot son de esta máquina sin GPU.
+* La luz y el revelado aprendidos en Cycles **no se trasladan igual a Godot**: ahí se ve más fría y plana (`demo/escena/godot_pc.png`).
 
 ## Pendiente (no hecho)
 * Cara: mandos suficientes para igualar identidad (hoy 16 rasgos globales).
