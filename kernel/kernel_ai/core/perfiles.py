@@ -26,7 +26,7 @@ ATRIBUTOS = {
     "estilo": {"luz", "grado", "paleta", "pincelada", "contorno"},
     "personaje": {"rasgos", "linea_del_pelo", "volumen_pelo", "raya_x", "peinado", "proporciones"} | {f"material.{k}" for k in _PIEL},
     "prenda": {"falda", "costuras", "prendedor", "revolver", "linterna", "piezas"} | {f"material.{k}" for k in _ROPA},
-    "escenario": {"pared_z", "azulejos", "espejo", "lavabo", "grieta"} | {f"material.{k}" for k in _LUGAR},
+    "escenario": {"pared_z", "azulejos", "espejo", "lavabo", "grieta", "pintura_pared"} | {f"material.{k}" for k in _LUGAR},
 }
 TIPOS = tuple(ATRIBUTOS)
 # lo que es de la TOMA (cámara, pose, gesto): no pertenece a ningún perfil

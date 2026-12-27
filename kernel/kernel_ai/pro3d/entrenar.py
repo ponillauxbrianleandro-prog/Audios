@@ -28,6 +28,8 @@ def perillas(escena: dict) -> list:
     # las luces son de tonos creíbles (ningún canal casi apagado) y el entrenamiento también las MUEVE
     out += [D.Perilla(f"luz.{k}#{c}", 16, 110, 255) for k in ("principal_color", "relleno_color", "contra_color", "fondo_color", "haz_color") for c in range(3)]
     out += [D.Perilla(f"luz.{k}.{i}", 3.0, -22.0, 22.0, v) for k, pos in POSICIONES.items() for i, v in enumerate(pos)]
+    if escena.get("pintura_pared"):                              # la franja de luz observada: cuánto brilla y de qué tono
+        out += [D.Perilla("luz.mancha_fuerza", 0.2, 0.0, 4.0, 0.5)]
     for k in ("desde", "hasta"):
         out += [D.Perilla(f"luz.haz.{k}.{i}", 18, -200, 700) for i in (0, 1)]
     out += [D.Perilla("luz.haz.ancho", 0.35, 0.2, 5), D.Perilla("luz.haz.alto", 1.0, 0.5, 14), D.Perilla("luz.haz.giro", 9, -90, 180),

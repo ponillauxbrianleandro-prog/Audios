@@ -379,7 +379,7 @@ if OBS:
             curva("cj", [np.array(sobre_cabeza(x, y, 0.012)) for x, y in (a_, (a_ + b_) / 2, b_)], 0.0035 * grueso, cejas, taper=True)
 
 # ------------------------------------------------------------------------------------------------- vestido
-tela = material("tela", MAT["vestido"], rough=0.86, bump=0.55, bump_scale=26.0, mottle=0.16, mottle_scale=7.0, spec=0.18)
+tela = material("tela", MAT["vestido"], rough=0.86, bump=0.3, bump_scale=30.0, mottle=0.14, mottle_scale=7.0, spec=0.18)
 torso = body[(parte[body] <= 1).sum(1) >= 2]
 filas = S.get("falda")                                      # [[y_px, x_izq, x_der], …]; sin falda la prenda sigue las piernas (pantalón)
 if filas:
@@ -650,11 +650,95 @@ def rect(nombre, x0, y0, x1, y1, z, mat, grosor=0.05, bevel=0.0):
 
 
 pared = material("pared", MAT["pared"], rough=0.92, mottle=0.55, mottle_scale=0.55, bump=0.5, bump_scale=3.5, spec=0.12)
+def mascara(nombre, polis, suave):
+    """Polígonos observados (píxeles de la cámara del dibujo) -> textura de máscara. No sale de ninguna imagen: solo de los vértices."""
+    w, h = CAM["size"]
+    gx, gy = np.meshgrid(np.arange(w) + 0.5, np.arange(h) + 0.5)
+    m = np.zeros((h, w))
+    for poli, fuerza in polis:
+        dentro = np.zeros((h, w), bool)
+        for (x1, y1), (x2, y2) in zip(poli, poli[1:] + poli[:1]):
+            if y1 != y2:
+                dentro ^= ((y1 > gy) != (y2 > gy)) & (gx < x1 + (gy - y1) * (x2 - x1) / (y2 - y1))
+        m = np.maximum(m, dentro * fuerza)
+    r = max(1, int(suave))
+    for eje in (0, 1, 0, 1):                                    # borde suave: dos pasadas de media móvil en cada eje
+        ac = np.cumsum(np.pad(m, [(r + 1, r) if e == eje else (0, 0) for e in (0, 1)], mode="edge"), axis=eje)
+        n_ = m.shape[eje]
+        m = (ac.take(range(2 * r + 1, 2 * r + 1 + n_), axis=eje) - ac.take(range(n_), axis=eje)) / (2 * r + 1)
+    img = bpy.data.images.new(nombre, w, h, alpha=True, float_buffer=True)
+    img.colorspace_settings.name = "Non-Color"
+    img.pixels.foreach_set(np.dstack([m, m, m, np.ones_like(m)])[::-1].astype(np.float32).ravel())
+    return img
+
+
+def pintar_pared(mat):
+    """Luz y manchas observadas sobre la pared: quedan pegadas a la superficie (desde otra cámara se ven en su sitio)."""
+    capas = S.get("pintura_pared")
+    if not capas:
+        return mat
+    nt = mat.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    base = bsdf.inputs["Base Color"].links[0].from_socket
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(geo.outputs["Position"], sep.inputs[0])
+
+    def cuenta(op, a, b=None):
+        nd = nt.nodes.new("ShaderNodeMath")
+        nd.operation = op
+        for k, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                nd.inputs[k].default_value = float(v)
+            else:
+                nt.links.new(v, nd.inputs[k])
+        return nd.outputs[0]
+
+    w, h = CAM["size"]
+    k = cuenta("DIVIDE", CAM["f"], cuenta("ADD", sep.outputs["Y"], CAM["dist"]))        # B(): y de Blender = -z del modelo
+    u = cuenta("ADD", cuenta("MULTIPLY", cuenta("SUBTRACT", sep.outputs["X"], CAM["x"]), cuenta("DIVIDE", k, w)), 0.5)
+    v = cuenta("ADD", cuenta("MULTIPLY", cuenta("SUBTRACT", sep.outputs["Z"], CAM["y"]), cuenta("DIVIDE", k, h)), 0.5)
+    uv = nt.nodes.new("ShaderNodeCombineXYZ")
+    nt.links.new(u, uv.inputs[0])
+    nt.links.new(v, uv.inputs[1])
+
+    def muestra(img):
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image, t.extension = img, "EXTEND"
+        nt.links.new(uv.outputs[0], t.inputs["Vector"])
+        sc = nt.nodes.new("ShaderNodeSeparateColor")
+        nt.links.new(t.outputs["Color"], sc.inputs[0])
+        return sc.outputs[0]
+
+    for i, c in enumerate(x for x in capas if "tinte" in x):
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+        nt.links.new(muestra(mascara(f"tinte{i}", [(q, c.get("fuerza", 1.0)) for q in c["poligonos"]], c.get("suave", 2))), mix.inputs["Factor"])
+        nt.links.new(base, mix.inputs["A"])
+        mix.inputs["B"].default_value = lin(c["tinte"])
+        base = mix.outputs["Result"]
+    nt.links.new(base, bsdf.inputs["Base Color"])
+    luces = [c for c in capas if "luz" in c]
+    if luces:
+        m = muestra(mascara("franja", [(q, c["luz"]) for c in luces for q in c["poligonos"]], luces[0].get("suave", 5)))
+        tono = nt.nodes.new("ShaderNodeVectorMath")
+        tono.operation = "MULTIPLY"
+        nt.links.new(base, tono.inputs[0])
+        tono.inputs[1].default_value = lin(LUZ.get("mancha_color", "#fff2c0"))[:3]
+        nt.links.new(tono.outputs[0], bsdf.inputs["Emission Color"])
+        nt.links.new(cuenta("MULTIPLY", m, float(LUZ.get("mancha_fuerza", 0.5))), bsdf.inputs["Emission Strength"])
+    return mat
+
+
 rect("pared", -1100, -450, 1850, float(S["azulejos"]["y0"]) + 4, zw, pared)
 junta = material("junta", MAT["junta"], rough=0.95)
 rect("junta", -1100, S["azulejos"]["y0"], 1850, 800, zw - 0.02, junta)
 az = S["azulejos"]
 losas = [material(f"azulejo{i}", MAT["azulejo"], rough=0.24 + 0.05 * i, mottle=0.22 + 0.06 * i, mottle_scale=1.6 + i, bump=0.12, bump_scale=4.0, spec=0.45) for i in range(4)]
+for m_ in losas:
+    pintar_pared(m_)
 x = az["x0"] - 33 * az["paso_x"]
 col_i = 0
 while x < 1830:
