@@ -138,7 +138,7 @@ def renderizar(datos: dict, escena: dict, salida, *, exe: str | None = None, tim
     js.write_text(json.dumps(escena, ensure_ascii=False), encoding="utf-8")
     try:
         r = subprocess.run([str(exe), "-b", "--factory-startup", "-P", str(SCRIPT), "--", str(npz), str(js), str(salida)], capture_output=True, text=True, timeout=timeout)
-        if r.returncode or not salida.exists():
+        if r.returncode or not Path(escena.get("guardar_glb") if escena.get("sin_render") else salida).exists():
             raise RuntimeError("Blender no produjo el render:\n" + "\n".join((r.stdout + r.stderr).splitlines()[-30:]))
     finally:
         npz.unlink(missing_ok=True)

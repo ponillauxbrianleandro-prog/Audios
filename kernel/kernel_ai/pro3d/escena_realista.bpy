@@ -276,7 +276,9 @@ random.shuffle(raices)
 raya = float(S.get("raya_x", 0.25))                        # la raya: de cada lado el pelo se peina hacia su costado y recién después va al rodete
 vol = float(S.get("volumen_pelo", 0.10))
 corto = S.get("peinado") == "corto"
-for n_m, i in enumerate(raices * 9):
+densidad = float(S.get("densidad_pelo", 1.0))              # menos mechones y más gruesos: perfil liviano
+grueso = 1.0 / math.sqrt(max(0.05, densidad))
+for n_m, i in enumerate((raices * 9)[:int(len(raices) * 9 * densidad)]):
     p0 = R[i] + np.array([random.uniform(-0.07, 0.07) for _ in range(3)])
     lado = -1.0 if p0[0] < raya else 1.0
     arriba = max(0.0, min(1.0, (p0[1] - ojo[1] - 0.3) / 0.8))
@@ -287,7 +289,7 @@ for n_m, i in enumerate(raices * 9):
         t = k / 10 * (0.42 if corto else 1.0)
         p = (1 - t) ** 2 * p0 + 2 * (1 - t) * t * medio + t * t * rodete
         pts.append(H(fuera(p, sep * (0.82 + 0.18 * math.sin(math.pi * min(1.0, t * 1.3))))))
-    curva("m", pts, random.uniform(0.004, 0.0075), tonos[(0, 0, 0, 0, 1, 0, 2)[n_m % 7]], taper=True)
+    curva("m", pts, random.uniform(0.004, 0.0075) * grueso, tonos[(0, 0, 0, 0, 1, 0, 2)[n_m % 7]], taper=True)
 # rodete y mechón del flequillo hacia un costado
 for k in range(0 if corto else 150):
     ph, fase = random.uniform(0.15, 0.36), random.uniform(0, math.tau)
@@ -646,6 +648,29 @@ sc.view_settings.view_transform = "Standard"
 sc.view_settings.exposure = float(LUZ.get("exposicion", 0.0))
 sc.render.filepath = OUT
 sc.render.image_settings.file_format = "PNG"
+if S.get("guardar_glb"):                                   # para motores de juego: curvas a malla y una malla por material (pocas órdenes de dibujo)
+    bpy.ops.object.select_all(action="DESELECT")
+    curvas = [o for o in sc.objects if o.type == "CURVE"]
+    for o in curvas:
+        o.data.bevel_resolution, o.data.resolution_u = 0, 1
+        o.select_set(True)
+    if curvas:
+        bpy.context.view_layer.objects.active = curvas[0]
+        bpy.ops.object.convert(target="MESH")
+    grupos = {}
+    for o in [o for o in sc.objects if o.type == "MESH"]:
+        grupos.setdefault(o.data.materials[0].name if o.data.materials else "", []).append(o)
+    for nombre, obs in grupos.items():
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in obs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = obs[0]
+        bpy.ops.object.convert(target="MESH")                 # aplica modificadores
+        if len(obs) > 1:
+            bpy.ops.object.join()
+        bpy.context.view_layer.objects.active.name = "m_" + nombre
+    bpy.ops.export_scene.gltf(filepath=S["guardar_glb"], export_format="GLB", export_yup=True, export_lights=False, export_cameras=False)
 if S.get("guardar_blend"):
     bpy.ops.wm.save_as_mainfile(filepath=S["guardar_blend"])
-bpy.ops.render.render(write_still=True)
+if not S.get("sin_render"):
+    bpy.ops.render.render(write_still=True)

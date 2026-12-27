@@ -30,7 +30,7 @@ ATRIBUTOS = {
 }
 TIPOS = tuple(ATRIBUTOS)
 # lo que es de la TOMA (cámara, pose, gesto): no pertenece a ningún perfil
-TOMA = {"size", "camara", "giro_inicial_rad", "pose_inicial", "puntos", "manos_juntas", "expresion", "mirada", "muestras", "escala", "orbita_grados", "nota", "imagen"}
+TOMA = {"size", "camara", "giro_inicial_rad", "pose_inicial", "puntos", "manos_juntas", "expresion", "mirada", "muestras", "escala", "orbita_grados", "nota", "imagen", "guardar_glb", "guardar_blend", "sin_render", "densidad_pelo"}
 
 
 def huella(ruta) -> str:
