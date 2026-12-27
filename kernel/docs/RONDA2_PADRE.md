@@ -1,5 +1,7 @@
 # Ronda 2 — lo que sumó el chat padre (armario por filas, Resultado 2 del soldado v2)
 
+> **Diario largo (≈ 22 mil tokens): no se lee entero.** Cada sección con su rango de líneas está en `traspaso/INDICE_DOCS.md` y el estado final resumido, en `traspaso/ENTRADA.md`.
+
 > Este archivo es del chat padre y NO toca `ESTADO_0.4.md` (lo edita el chat «Réplica»: así no chocan los empujes). El estado por puerta sigue siendo el de `ESTADO_0.4.md`; acá está lo nuevo, con sus números buenos y malos.
 
 ## 1. Por qué existe

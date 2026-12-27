@@ -1,11 +1,12 @@
 # Traspaso del trabajo de Kernel 0.4 (rama `claude/sweet-knuth-32qz5u`)
 
-Escrito al cerrar el chat ejecutor (el contexto se llenó). Todo lo hecho está en esta rama; este archivo es solo el mapa. **Leer primero:** `CLAUDE.md` (reglas), `kernel/docs/PLAN_0.4_REPLICA.md` (plan aprobado), `kernel/docs/ESTADO_0.4.md` (estado por puerta, con las cifras malas), `kernel/docs/RONDA2_PADRE.md` (lo que escribió el chat padre).
+Escrito al cerrar el chat ejecutor (el contexto se llenó). Todo lo hecho está en esta rama; este archivo es solo el mapa. **Leer primero: solo `traspaso/ENTRADA.md`** (≈ 3 mil tokens; estado final, mapa y pendientes de los dos chats). `PLAN_0.4_REPLICA.md`, `ESTADO_0.4.md` y `RONDA2_PADRE.md` son diarios de ≈ 51 mil tokens en total: **no se leen enteros**, se consultan por tramos con `traspaso/INDICE_DOCS.md`. Las reglas están en `CLAUDE.md`.
 
 ## Qué hay (módulos principales, todo bajo `kernel/kernel_ai/`)
 - `character/replica/{seer,pose,extras,pintado,silueta}.py`: ver al personaje, réplica (pixel y pintada), poses, trabajos «extra» de la app.
 - `character/solid/{capas,observadas,pintadas,verdad}.py`: 3D cuerpo → ropa → pincel; `capas.construir(seen, perfil="inflado"|"antropometrico")` (el antropométrico se midió contra la malla humana CC0 de `tests/fixtures/cuerpo_cc0/`; el predeterminado sigue «inflado»: decide el padre con `tools/perfiles_3d.py`).
 - `character/{mesh3d,gltf}.py`: malla, render y GLB (`solido_pbr.glb` con mapa de normales).
+- `kernel_ai/aislado.py` (del padre): el sello «repetido sin la imagen» corre en otro proceso o, donde no se puede lanzar otro Python (APK de Android, ejecutable congelado), **en este proceso** con un gancho de auditoría por hilo.
 - `style/{descriptores,transferir,trazos,resultado2,vestir,armario_filas,armario_armadura,resultado2_filas,ropa_pintada}.py`: estilo, Resultado 2 (vaquera, soldado, realista), swap por trazos (`trazos.pintar_por_trazos`, `transferir.escala_para`: comparar SIEMPRE a igual altura de personaje).
 - Evidencia en `demo/replica/**` (imágenes y JSON), mediciones sueltas en `kernel/tools/medicion_ronda2/`.
 
