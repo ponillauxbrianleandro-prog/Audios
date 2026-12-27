@@ -1,6 +1,6 @@
 <!-- Plan «Kernel 0.4 Réplica», aprobado por el usuario el 26/12/2026 (modo plan). Documento de traspaso: el estado por puerta vive en ESTADO_0.4.md. -->
 
-> **Diario largo (≈ 7 mil tokens): no se lee entero.** Cada sección con su rango de líneas está en `traspaso/INDICE_DOCS.md` y el estado final resumido, en `traspaso/ENTRADA.md`.
+> **Diario largo (≈ 11 mil tokens): no se lee entero.** Cada sección con su rango de líneas está en `traspaso/INDICE_DOCS.md` y el estado final resumido, en `traspaso/ENTRADA.md`.
 
 > **Para quien lo ejecute (chat nuevo):** lo escribió el chat que armó el plan; «yo» es ese chat y «vos / tu» es el usuario. La puerta **G0** (base 0.3 verificada, propósito en `CLAUDE.md`, referencias en `kernel/tests/fixtures/refs_usuario/`, plan y estado en la rama, rama empujada con CI verde) ya está hecha: ver `ESTADO_0.4.md`. Empezá por **G1**. El plan está aprobado: no lo rehagas; si una puerta cambia el enfoque, planificá en modo plan y pedí aprobación antes de implementar.
 

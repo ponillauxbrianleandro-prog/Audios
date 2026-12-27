@@ -1,6 +1,6 @@
 # Estado de Kernel 0.4 «Réplica» (se actualiza en cada puerta)
 
-> **Diario largo (≈ 22 mil tokens): no se lee entero.** Cada sección con su rango de líneas está en `traspaso/INDICE_DOCS.md` y el estado final resumido, en `traspaso/ENTRADA.md`.
+> **Diario largo (≈ 37 mil tokens): no se lee entero.** Cada sección con su rango de líneas está en `traspaso/INDICE_DOCS.md` y el estado final resumido, en `traspaso/ENTRADA.md`.
 
 Plan aprobado: [`PLAN_0.4_REPLICA.md`](PLAN_0.4_REPLICA.md). Reglas y propósito: `CLAUDE.md` (sección «Propósito de Kernel»). Cómo se actualiza Kernel sin perder datos: [`../CLAUDE_DEV.md`](../CLAUDE_DEV.md).
 

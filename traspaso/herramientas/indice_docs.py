@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Índice de los documentos largos del repo: cada sección con su rango de líneas y sus tokens estimados, para leerlos POR TRAMOS
 (`Read` con `offset` = primera línea y `limit` = cantidad de líneas) en vez de enteros. Un chat nuevo ya arranca con ≈ 80 mil tokens; los diarios de
-`kernel/docs/` suman más de 55 mil: por eso no se leen enteros.
+`kernel/docs/` suman ≈ 92 mil: por eso no se leen enteros.
 
     python traspaso/herramientas/indice_docs.py            # reescribe traspaso/INDICE_DOCS.md
     python traspaso/herramientas/indice_docs.py --check    # no escribe nada; sale con 1 si el índice quedó viejo (hay que correrlo tras tocar un documento)
@@ -14,8 +14,8 @@ import argparse
 import sys
 from pathlib import Path
 
-BYTES_POR_TOKEN = 3.6        # medido sobre estos documentos (español con tablas y código): ≈ 3,6 bytes UTF-8 por token
-MIN_BYTES = 12000            # abajo de esto un documento se lee entero sin problema (≈ 3,3 mil tokens)
+BYTES_POR_TOKEN = 2.15       # MEDIDO el 27/12 con un chat de prueba (ver traspaso/PROCEDIMIENTOS.md §6): 2,13–2,17 bytes de archivo por token al leer con `Read` (español con cifras y símbolos, tablas y código)
+MIN_BYTES = 12000            # abajo de esto un documento se lee entero sin problema (≈ 5,6 mil tokens)
 NIVEL_MAX = 4                # encabezados `#` … `####`
 
 # Documentos que se indexan (patrones relativos a la raíz del repo) y los que NO (ENTRADA.md se lee entera a propósito; el índice no se indexa a sí mismo).

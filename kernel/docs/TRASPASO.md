@@ -1,6 +1,6 @@
 # Traspaso del trabajo de Kernel 0.4 (rama `claude/sweet-knuth-32qz5u`)
 
-Escrito al cerrar el chat ejecutor (el contexto se llenó). Todo lo hecho está en esta rama; este archivo es solo el mapa. **Leer primero: solo `traspaso/ENTRADA.md`** (≈ 3 mil tokens; estado final, mapa y pendientes de los dos chats). `PLAN_0.4_REPLICA.md`, `ESTADO_0.4.md` y `RONDA2_PADRE.md` son diarios de ≈ 51 mil tokens en total: **no se leen enteros**, se consultan por tramos con `traspaso/INDICE_DOCS.md`. Las reglas están en `CLAUDE.md`.
+Escrito al cerrar el chat ejecutor (el contexto se llenó). Todo lo hecho está en esta rama; este archivo es solo el mapa. **Leer primero: solo `traspaso/ENTRADA.md`** (≈ 4,5 mil tokens; estado final, mapa y pendientes de los dos chats). `PLAN_0.4_REPLICA.md`, `ESTADO_0.4.md` y `RONDA2_PADRE.md` son diarios de ≈ 85 mil tokens en total: **no se leen enteros**, se consultan por tramos con `traspaso/INDICE_DOCS.md`. Las reglas están en `CLAUDE.md`.
 
 ## Qué hay (módulos principales, todo bajo `kernel/kernel_ai/`)
 - `character/replica/{seer,pose,extras,pintado,silueta}.py`: ver al personaje, réplica (pixel y pintada), poses, trabajos «extra» de la app.
