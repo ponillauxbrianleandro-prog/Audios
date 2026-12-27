@@ -144,7 +144,7 @@ def verify(model: dict, ref_path, *, sources: dict | None = None) -> dict:
         scratch = td / ("ref" + ref_path.suffix)
         for name in PAINTER_FILES:                                            # los controles negativos (`sources`) pueden nombrar la copia de la imagen con `RUTA_DE_LA_COPIA`
             texto = (sources or {}).get(name) or (HERE / name).read_text(encoding="utf-8")
-            (pkg / name).write_text(texto.replace(RUTA_DE_LA_COPIA, str(scratch)) if sources else texto, encoding="utf-8")
+            (pkg / name).write_text(_con_la_ruta(texto, scratch) if sources else texto, encoding="utf-8")
         mp = td / "model.json"
         mp.write_text(json.dumps(model, ensure_ascii=False), encoding="utf-8")
         shutil.copyfile(ref_path, scratch)
@@ -186,6 +186,12 @@ def repaint(model, upto=None, stages=None, only_layers=None):
 '''
 
 RUTA_DE_LA_COPIA = "@@RUTA_DE_LA_COPIA@@"      # en `sources` (solo controles negativos): `verify` la reemplaza por la ruta real de la copia de la imagen
+
+
+def _con_la_ruta(texto: str, ruta) -> str:
+    """Reemplaza `RUTA_DE_LA_COPIA` por la ruta real, escrita para ir DENTRO de un literal de Python entre comillas: en Windows la ruta trae barras invertidas («C:\\Users\\RUNNER~1\\…») y
+    pegada tal cual el código del tramposo ni compilaba («\\U» es un escape de Unicode incompleto), con lo que el control negativo fallaba por un error de sintaxis y no por abrir la imagen."""
+    return texto.replace(RUTA_DE_LA_COPIA, str(ruta).replace("\\", "\\\\"))
 
 
 def cheat_abre_y_tira_con_ruta(real_source: str) -> str:

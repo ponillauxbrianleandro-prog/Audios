@@ -86,6 +86,7 @@ def test_el_nombre_del_ejecutable_tiene_que_ser_el_de_un_python(monkeypatch, tmp
         assert aislado.hay_python_aparte() is False, malo
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows no tiene bit de ejecución: os.access(X_OK) da True para cualquier archivo que exista")
 def test_un_ejecutable_sin_permiso_de_ejecucion_no_cuenta(monkeypatch, tmp_path):
     f = tmp_path / "python_sin_x"
     f.write_text("x", encoding="utf-8")
@@ -224,6 +225,20 @@ def test_r1_verify_en_este_proceso_rechaza_a_los_tramposos(vaquera_modelo, en_pr
     assert not solo_gancho["ok"] and any(p.endswith(".jpg") for p in solo_gancho["archivos_ajenos_abiertos"]), solo_gancho    # …pero el gancho lo ve
 
 
+def test_la_ruta_de_la_copia_entra_escapada_al_codigo_del_tramposo():
+    """Falló en Windows (CI de c7eef50): la ruta real, con barras invertidas («C:\\Users\\RUNNER~1\\…»), se pegaba tal cual dentro de un literal y el tramposo no compilaba («\\U» incompleto): el control negativo
+    «abre y tira con ruta» fallaba por un error de sintaxis y no por abrir la imagen. Se prueba con una ruta de Windows en cualquier sistema, y con el reemplazo ingenuo como control (tiene que NO compilar)."""
+    ruta = "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\tmpcw12\\ref.png"
+    texto = verify.cheat_abre_y_tira_con_ruta("x = 1\n")
+    bien = verify._con_la_ruta(texto, ruta)
+    compile(bien, "tramposo", "exec")
+    import ast
+    literales = [n.value for n in ast.walk(ast.parse(bien)) if isinstance(n, ast.Constant) and isinstance(n.value, str) and "RUNNER" in n.value]
+    assert literales == [ruta], literales                                           # y el literal vale EXACTAMENTE la ruta, no una con escapes interpretados
+    with pytest.raises(SyntaxError):                                                # el control: lo que se hacía antes
+        compile(texto.replace(verify.RUTA_DE_LA_COPIA, ruta), "tramposo", "exec")
+
+
 def test_r1_verify_en_este_proceso_acepta_leer_datos_de_las_carpetas_de_modulos_y_marca_el_resto(vaquera_modelo, en_proceso, monkeypatch, tmp_path):
     """En Android las carpetas de módulos de Chaquopy no cuelgan de `sys.prefix`: un archivo que NO es imagen y está en una carpeta de `sys.path` no es una trampa. Fuera de ellas, sí se marca."""
     datos = tmp_path / "carpeta_de_modulos"
@@ -250,6 +265,10 @@ def test_android_simulado_antes_fallaba_y_ahora_anda(vaquera_modelo, como_androi
     ahora = verify.verify(vaquera_modelo, VAQUERA)
     assert ahora["ok"] and ahora["modo"] == aislado.MODO_EN_PROCESO
     monkeypatch.setattr(aislado, "hay_python_aparte", lambda: True)                # lo que hacía el código antes: asumir que `sys.executable` es un Python
+    if sys.platform == "win32":                                                    # lanzar un archivo que no es un ejecutable tira OSError ([WinError 193]) en vez de dar un código distinto de cero: la misma falla
+        with pytest.raises(OSError):
+            verify.verify(vaquera_modelo, VAQUERA)
+        return
     antes = verify.verify(vaquera_modelo, VAQUERA)
     assert not antes["ok"] and all(v.startswith("ERROR") for v in antes["runs"].values()), antes["runs"]
 
