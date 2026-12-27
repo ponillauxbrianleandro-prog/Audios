@@ -852,6 +852,24 @@ def cmd_b0(a) -> int:
     return b0.main(a.rest)
 
 
+def cmd_escena(a) -> int:
+    from .core import paths
+    from .server import escenas
+    if a.accion == "listar":
+        d = escenas.listar(paths.home())
+        print("Herramientas:", ", ".join(f"{k}={'sí' if v else 'no'}" for k, v in d["tools"].items()))
+        for s in d["scenes"]:
+            print(f"  {s['name']:<20} {s['title']}")
+        for pr in d["profiles"]:
+            print(f"  perfil {pr['tipo']:<10} {pr['id']} v{pr['version']} ({pr['atributos']} datos)")
+        return 0
+    r = escenas.correr(paths.home(), a.escena, a.accion, perfil=a.perfil, referencia=a.referencia, cuadros=a.cuadros, muestras=a.muestras, siempre=a.siempre,
+                       por_tramo=a.por_tramo, progreso=lambda f, m: print(f"{(f or 0) * 100:3.0f} % {m}", flush=True))
+    print(json.dumps(r, ensure_ascii=False, indent=1))
+    print("En:", paths.home() / "runs" / "escenas" / r["run"])
+    return 0
+
+
 def cmd_mcp(a) -> int:
     from .mcp.server import main as mcp_main
     return mcp_main()
@@ -887,6 +905,12 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("service", cmd_service, "arranque automático del sistema (segundo plano permanente)")
     p.add_argument("action", choices=["print", "install", "uninstall"]); p.add_argument("--target", choices=["linux", "macos", "windows", "termux"])
     p.add_argument("--lan", action="store_true"); p.add_argument("--port", type=int); p.add_argument("--enable", action="store_true", help="además activarlo ahora")
+
+    p = add("escena", cmd_escena, "escenas 3D: render, Godot (PC o celular), plano animado y entrenamiento con referencia decreciente")
+    p.add_argument("accion", choices=["listar", "render", "godot", "plano", "entrenar"]); p.add_argument("escena", nargs="?", default="bano_realista")
+    p.add_argument("--perfil", choices=["pc", "celular", "compatibilidad"], default="pc"); p.add_argument("--referencia", help="imagen contra la que entrenar")
+    p.add_argument("--cuadros", type=int, default=48); p.add_argument("--muestras", type=int, default=48)
+    p.add_argument("--siempre", type=int, default=320); p.add_argument("--por-tramo", type=int, default=45)
 
     p = add("add", cmd_add, "agrega imágenes de referencia (se numeran por orden de llegada)")
     p.add_argument("images", nargs="*", help="archivos de imagen"); p.add_argument("--dataset", default="default"); p.add_argument("--license", default="propia"); p.add_argument("--origin", default="user")

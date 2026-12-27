@@ -78,6 +78,7 @@ def expected_dynamic() -> dict:
     from kernel_ai.artistic.capsule import MODES
     from kernel_ai.character import gltf
     from kernel_ai.style import descriptores
+    from kernel_ai.core import perfiles
     from kernel_ai.character.library import KINDS, TYPES, VIEWS
     from kernel_ai.game import design, godot_project
     from kernel_ai.semantic import lexicon, parser
@@ -123,6 +124,8 @@ def expected_dynamic() -> dict:
         "proc.": {"steps", "strokes"},
         "desc.": set(descriptores.ESCALA),
         "char.research_": {"ok", "error"},
+        "scenes.profile_": {"pc", "celular", "compatibilidad", "data"},
+        "scenes.kind_": set(perfiles.TIPOS),
     }
 
 

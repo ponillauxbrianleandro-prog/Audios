@@ -520,6 +520,15 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
             return _json({"error": "Falta el enlace (https) del resultado a rechazar."}, 400)
         return _json({"rechazados": len(await run_in_threadpool(INV.rechazar, ws.home, url))})
 
+    async def scenes_list(request):
+        from . import escenas
+        return _json(await run_in_threadpool(escenas.listar, ws.home))
+
+    async def scene_file(request):
+        from . import escenas
+        path, ctype = await run_in_threadpool(escenas.archivo, ws.home, request.path_params["run"], request.path_params["name"])
+        return FileResponse(path, media_type=ctype, headers={"Content-Disposition": f'inline; filename="{path.name}"', "Cache-Control": "no-store"})
+
     # ------------------------------------------------------------------ interfaz estática
     async def index(request):
         return FileResponse(UI_DIR / "index.html", media_type="text/html; charset=utf-8", headers={"Cache-Control": "no-cache"})
@@ -589,6 +598,7 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         Route("/api/jobs/{jid}", G(job_get), methods=["GET"]), Route("/api/jobs/{jid}/cancel", G(job_cancel), methods=["POST"]),
         Route("/api/events", events), Route("/api/research/roblox", G(research_cached)),
         Route("/api/research/reject", G(research_reject), methods=["POST"]),
+        Route("/api/scenes", G(scenes_list)), Route("/api/scenes/files/{run}/{name}", G(scene_file)),
     ]
 
     @asynccontextmanager

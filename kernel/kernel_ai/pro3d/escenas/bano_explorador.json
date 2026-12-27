@@ -1,0 +1,267 @@
+{
+ "nota": "Explorador, mismo estilo",
+ "imagen": "",
+ "size": [
+  734,
+  408
+ ],
+ "camara": {
+  "f": 1000.0,
+  "px_por_dm": 41.0
+ },
+ "giro_inicial_rad": -1.9,
+ "pose_inicial": {
+  "neck01": [
+   0,
+   0.3,
+   0
+  ],
+  "neck03": [
+   0,
+   0.3,
+   0
+  ],
+  "head": [
+   0,
+   0.7,
+   0
+  ],
+  "upperarm01.L": [
+   0,
+   0,
+   -0.55
+  ],
+  "upperarm01.R": [
+   0,
+   0,
+   0.55
+  ],
+  "lowerarm01.L": [
+   -2.2,
+   0,
+   0
+  ],
+  "lowerarm01.R": [
+   -2.2,
+   0,
+   0
+  ]
+ },
+ "puntos": {
+  "coronilla": [
+   438,
+   18,
+   1.5
+  ],
+  "ojo_L": [
+   452,
+   66,
+   2.5
+  ],
+  "ojo_R": [
+   423,
+   62,
+   2.5
+  ],
+  "nariz": [
+   436,
+   80,
+   2.0
+  ],
+  "menton": [
+   434,
+   105,
+   2.0
+  ],
+  "nuca": [
+   447,
+   118,
+   0.6
+  ],
+  "hombro_L": [
+   482,
+   142,
+   1.5
+  ],
+  "hombro_R": [
+   430,
+   140,
+   0.4
+  ],
+  "codo_L": [
+   477,
+   250,
+   1.8
+  ],
+  "muneca_L": [
+   409,
+   164,
+   1.8
+  ],
+  "nudillo_L": [
+   386,
+   148,
+   1.0
+  ],
+  "codo_R": [
+   379,
+   252,
+   1.0
+  ],
+  "muneca_R": [
+   384,
+   165,
+   1.0
+  ],
+  "nudillo_R": [
+   371,
+   143,
+   0.6
+  ]
+ },
+ "manos_juntas": true,
+ "expresion": {
+  "jaw": [
+   0.09,
+   0,
+   0
+  ],
+  "orbicularis03.L": [
+   -0.12,
+   0,
+   0
+  ],
+  "orbicularis03.R": [
+   -0.12,
+   0,
+   0
+  ]
+ },
+ "luz": {
+  "ambiente": 0.35,
+  "ambiente_color": "#5a6456",
+  "principal": 2200,
+  "principal_color": "#ffe2b0",
+  "contra": 1500,
+  "contra_color": "#cfe8c0",
+  "relleno": 500,
+  "relleno_color": "#9fb098",
+  "fondo": 1400,
+  "fondo_color": "#c4dcc8",
+  "haz": {
+   "desde": [
+    -20,
+    235
+   ],
+   "hasta": [
+    190,
+    385
+   ],
+   "z": 5,
+   "ancho": 1.3,
+   "alto": 6,
+   "giro": 55
+  },
+  "haz_energia": 700,
+  "haz_color": "#fff0c4",
+  "exposicion": -0.25
+ },
+ "pared_z": -7.0,
+ "azulejos": {
+  "y0": 303,
+  "x0": 3,
+  "paso_x": 33.6,
+  "paso_y": 33.2
+ },
+ "espejo": {
+  "x": 542,
+  "y": 181,
+  "rx": 54,
+  "ry": 99
+ },
+ "lavabo": {
+  "x": 578,
+  "y": 347,
+  "rx": 50,
+  "canilla": [
+   567,
+   313
+  ]
+ },
+ "grieta": [
+  238,
+  349
+ ],
+ "material": {
+  "pared": "#3f443b",
+  "junta": "#282a22",
+  "azulejo": "#8f9078",
+  "moldura": "#20221c",
+  "marco": "#8d9088",
+  "espejo": "#3c443c",
+  "loza": "#a9ab9c",
+  "canilla": "#7a6a48",
+  "piel": "#9a6a50",
+  "labio": "#7a4038",
+  "ceja": "#1e1612",
+  "rubor": "#8a4c40",
+  "esclera": "#bdb6a8",
+  "iris": "#4a3020",
+  "pestana": "#140e0a",
+  "pelo": "#241a14",
+  "pelo_luz": "#3a2a20",
+  "pelo_sombra": "#14100c",
+  "vestido": "#6a5238",
+  "costura": "#2a1e12",
+  "cuello": "#c0b49a",
+  "oro": "#8a6a38",
+  "piedra": "#2a2a2a",
+  "acero": "#8a8c88",
+  "acero_oscuro": "#2c2e2c",
+  "cacha": "#2a2420"
+ },
+ "peinado": "corto",
+ "linea_del_pelo": 0.66,
+ "volumen_pelo": 0.06,
+ "raya_x": 0.1,
+ "rasgos": {
+  "cara_joven": -0.2,
+  "menton_ancho": 0.6,
+  "menton_salido": 0.3,
+  "boca_ancha": 0.2
+ },
+ "linterna": {
+  "punta": [
+   345,
+   70
+  ],
+  "cola": [
+   383,
+   150
+  ]
+ },
+ "costuras": [
+  [
+   [
+    462,
+    262
+   ],
+   [
+    467,
+    300
+   ],
+   [
+    469,
+    335
+   ],
+   [
+    462,
+    375
+   ],
+   [
+    456,
+    408
+   ]
+  ]
+ ]
+}
