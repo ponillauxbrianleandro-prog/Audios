@@ -318,7 +318,7 @@ export function mount(root) {
   // ───────────────────────── armado de la página
   const stepCard = (n, title, ...kids) => h("section", { class: "card" }, h("header", null, h("span", { class: "step-n", "aria-hidden": "true" }, String(n)), h("h2", null, title)), ...kids);
   root.append(
-    h("div", { class: "page-head" }, h("div", null, h("h1", null, t("nav.produce")), h("p", null, t("produce.lead")))),
+    h("div", { class: "page-head" }, h("div", null, h("h1", null, t("nav.produce")), h("p", null, t("produce.lead"))), h("a", { class: "btn", href: "#/scenes" }, icon("layers"), t("scenes.title"))),
     h("div", { class: "layout-2" },
       h("div", { class: "stack" },
         stepCard(1, t("styles.title"), h("p", { class: "hint" }, t("styles.hint")), stylesEl, S.capsules.length ? h("div", { class: "row", style: { marginTop: "10px" } }, h("a", { class: "btn sm", href: "#/train" }, icon("plus", "sm"), t("styles.learn_new"))) : null),

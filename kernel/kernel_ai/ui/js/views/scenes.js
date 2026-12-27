@@ -73,8 +73,9 @@ export function mount(root) {
 
   charSel.addEventListener("change", syncButtons);
   root.append(
+    h("div", { class: "page-head" }, h("div", null, h("h1", null, t("scenes.title")), h("p", null, t("scenes.intro")))),
     h("section", { class: "card col" },
-      h("h2", null, icon("layers"), " ", t("scenes.title")), h("p", { class: "small muted" }, t("scenes.intro")), toolRow,
+      toolRow,
       h("label", { for: "sc-scene" }, t("scenes.scene")), sceneSel,
       h("label", { for: "sc-profile" }, t("scenes.profile")), perfilSel,
       h("label", { for: "sc-char" }, t("scenes.reference")), h("div", { class: "row" }, charSel, seqIn),
@@ -83,5 +84,5 @@ export function mount(root) {
     h("section", { class: "card col" }, h("h2", null, t("scenes.profiles")), profiles));
   syncButtons();
   load();
-  return () => {};
+  return { unmount() {} };
 }

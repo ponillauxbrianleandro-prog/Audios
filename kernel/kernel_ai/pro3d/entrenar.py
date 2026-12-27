@@ -14,16 +14,23 @@ COLORES = {"piel": 16, "labio": 16, "pelo": 16, "pelo_luz": 18, "vestido": 14, "
 LUCES = {"principal": (500, 0, 8000), "contra": (350, 0, 6000), "relleno": (150, 0, 3000), "fondo": (350, 0, 6000), "ambiente": (0.12, 0, 2), "haz_energia": (180, 0, 4000), "exposicion": (0.15, -1.5, 1.5)}
 
 
+MARGEN = 28
+
+
 def perillas(escena: dict) -> list:
     out = [D.Perilla(f"luz.{k}", p, a, b) for k, (p, a, b) in LUCES.items()]
-    out += [D.Perilla(f"material.{k}#{c}", p, 0, 255) for k, p in COLORES.items() for c in range(3)]
+    for k, p in COLORES.items():                                 # el color del material se OBSERVÓ: se afina cerca, no se inventa otro
+        base = escena["material"][k]
+        for c in range(3):
+            v = int(base[1 + 2 * c:3 + 2 * c], 16)
+            out.append(D.Perilla(f"material.{k}#{c}", p * 0.6, max(0, v - MARGEN), min(255, v + MARGEN)))
     out += [D.Perilla(f"luz.{k}#{c}", 18, 0, 255) for k in ("principal_color", "relleno_color", "fondo_color", "haz_color") for c in range(3)]
     for k in ("desde", "hasta"):
         out += [D.Perilla(f"luz.haz.{k}.{i}", 18, -200, 700) for i in (0, 1)]
     out += [D.Perilla("luz.haz.ancho", 0.35, 0.2, 5), D.Perilla("luz.haz.alto", 1.0, 0.5, 14), D.Perilla("luz.haz.giro", 9, -90, 180),
             D.Perilla("linea_del_pelo", 0.06, 0.4, 0.95, 0.62), D.Perilla("volumen_pelo", 0.03, 0.0, 0.25, 0.10), D.Perilla("raya_x", 0.1, -0.5, 0.6, 0.25)]
-    out += [D.Perilla(f"grado.ganancia.{c}", 0.07, 0.4, 2.0) for c in range(3)] + [D.Perilla(f"grado.gamma.{c}", 0.09, 0.4, 2.2) for c in range(3)]
-    out += [D.Perilla(f"grado.negro.{c}", 0.015, -0.2, 0.2) for c in range(3)] + [D.Perilla("grado.vineta", 0.1, 0.0, 1.0)]
+    out += [D.Perilla(f"grado.ganancia.{c}", 0.05, 0.8, 1.25) for c in range(3)] + [D.Perilla(f"grado.gamma.{c}", 0.06, 0.8, 1.25) for c in range(3)]
+    out += [D.Perilla(f"grado.negro.{c}", 0.012, -0.05, 0.08) for c in range(3)] + [D.Perilla("grado.vineta", 0.1, 0.0, 1.0)]
     return out
 
 

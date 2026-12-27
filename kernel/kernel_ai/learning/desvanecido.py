@@ -64,7 +64,7 @@ def poner(escena: dict, p: Perilla, valor: float) -> None:
 
 
 class Jurado:
-    """El único que ve la referencia. Error: diferencia media de color (0..255) píxel a píxel y en zonas (luz y color generales)."""
+    """El único que ve la referencia. Error: diferencia media de color píxel a píxel y en zonas, con un castigo extra cuando cambia el tono."""
 
     def __init__(self, referencia: Image.Image, peso_zonas: dict | None = None):
         self._ref = referencia.convert("RGB")
@@ -80,7 +80,9 @@ class Jurado:
         total = 0.0
         for ancho in (self._ref.width // 2, self._ref.width // 12):
             a, b = self._mirar(img, ancho)
-            d = np.abs(a - b).mean(2)
+            dif = a - b
+            tono = np.abs(dif - dif.mean(2, keepdims=True)).mean(2)          # lo que cambia el TONO y no solo la claridad: un cuello rosa no es un cuello claro
+            d = np.abs(dif).mean(2) + 0.6 * tono
             w = np.ones_like(d)
             s = ancho / self._ref.width
             for (x0, y0, x1, y1), k in self._zonas.items():          # zonas que importan más (cara, arma…)

@@ -35,4 +35,4 @@ def test_una_referencia_sin_relacion_no_se_iguala():
     ruido = Image.fromarray(np.random.default_rng(0).integers(0, 256, (72, 96, 3), np.uint8))
     r = D.entrenar(INICIO, PERILLAS, _render, D.Jurado(ruido), siempre=80, por_tramo=10)
     bueno = D.entrenar(INICIO, PERILLAS, _render, D.Jurado(_render(META)), siempre=80, por_tramo=10)
-    assert r["error_final"] > 0.9 * r["error_inicial"] and r["error_final"] > 1.5 * bueno["error_final"]      # medido: 17,3 contra 10,5
+    assert r["error_final"] > 0.9 * r["error_inicial"] and r["error_final"] > 1.5 * bueno["error_final"]      # medido: 21,5 (no aprende nada) contra 14,1

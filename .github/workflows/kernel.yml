@@ -11,7 +11,7 @@
 #   termux              instala la rueda con el MISMO install-termux.sh que se publica, dentro de un contenedor de Termux x86_64, y le corre la prueba de humo. NO es un teléfono.
 #   android             (android.yml) arma el APK con Gradle + Chaquopy, lo revisa por dentro (firma, ABIs, NumPy/SciPy/Pillow nativos, interfaz, permisos) y lo prueba en un emulador
 #                       Android 14 x86_64 con la app de verdad (pruebas instrumentadas) + la prueba de humo por API y la interfaz en Chromium contra su servidor. NO es un teléfono real.
-#   publicar            (solo en la rama de trabajo y en main) renueva el pre-release fijo `kernel-latest` con lo que pasó la prueba y con una tabla de lo que se probó y lo que no.
+#   publicar            (en las ramas de trabajo y en main) renueva el pre-release fijo `kernel-latest` (la rama 0.5: `kernel-0.5`) con lo que pasó la prueba y con una tabla de lo que se probó y lo que no.
 #
 # Las acciones están fijadas por versión mayor (@v4/@v5); para una publicación seria conviene fijarlas por huella (SHA) de commit.
 # Ningún ejecutable se firma: Windows (SmartScreen), macOS (Gatekeeper) y algunos antivirus van a avisar (LEEME_PRIMERO.txt lo explica). Los certificados de firma son de quien publica.
@@ -19,7 +19,7 @@ name: kernel
 
 on:
   push:
-    branches: ["claude/sweet-knuth-32qz5u", "main"]
+    branches: ["claude/sweet-knuth-32qz5u", "claude/exciting-hamilton-ib6z2g", "main"]
     paths: ["kernel/**", ".github/workflows/kernel.yml", ".github/workflows/android.yml"]
   pull_request:
     paths: ["kernel/**", ".github/workflows/kernel.yml", ".github/workflows/android.yml"]
@@ -313,7 +313,7 @@ jobs:
     name: publicar las descargas (pre-release kernel-latest)
     runs-on: ubuntu-24.04
     needs: [tests, tests-windows, wheel, package, termux, android]         # tests-windows se espera solo para informar su resultado: no se exige que pase
-    if: ${{ !cancelled() && needs.tests.result == 'success' && needs.wheel.result == 'success' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/claude/sweet-knuth-32qz5u' || github.ref == 'refs/heads/main') }}
+    if: ${{ !cancelled() && needs.tests.result == 'success' && needs.wheel.result == 'success' && github.event_name != 'pull_request' && (github.ref == 'refs/heads/claude/sweet-knuth-32qz5u' || github.ref == 'refs/heads/claude/exciting-hamilton-ib6z2g' || github.ref == 'refs/heads/main') }}
     timeout-minutes: 20
     permissions:
       contents: write                                        # solo este trabajo puede escribir: crea/actualiza el pre-release y mueve su etiqueta
@@ -336,7 +336,7 @@ jobs:
       - name: renovar el pre-release fijo (sin dejar la página vacía en ningún momento)
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: kernel-latest
+          TAG: ${{ github.ref == 'refs/heads/claude/exciting-hamilton-ib6z2g' && 'kernel-0.5' || 'kernel-latest' }}      # la rama 0.5 publica aparte: no pisa kernel-latest
         run: |
           title="Kernel: compilación automática (${GITHUB_REF_NAME}, ${GITHUB_SHA::7})"
           if gh release view "$TAG" > /dev/null 2>&1; then

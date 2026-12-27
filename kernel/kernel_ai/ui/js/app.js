@@ -7,7 +7,7 @@ import { S, applyTheme, loadDatasets, loadItems, mem, refreshAll } from "./store
 const VIEWS = {
   characters: { icon: "person", load: () => import("./views/characters.js") },
   produce: { icon: "brush", load: () => import("./views/produce.js") },
-  scenes: { icon: "layers", load: () => import("./views/scenes.js") },
+  scenes: { icon: "layers", load: () => import("./views/scenes.js"), hidden: true },   // se llega desde Producción: la barra del celular no admite una sexta
   train: { icon: "layers", load: () => import("./views/train.js") },
   research: { icon: "search", load: () => import("./views/research.js") },
   settings: { icon: "sliders", load: () => import("./views/settings.js") },

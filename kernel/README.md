@@ -15,6 +15,22 @@ Límites: repinta mirando tu imagen; las poses mueven partes de ella y lo tapado
 
 En Android y PC, **Ajustes → Buscar actualización** (en Android la instala la app; siempre pide tu confirmación).
 
+## Escenas 3D (0.5, en computadora)
+
+Pantalla **3D** o `kernel escena`. Necesita Blender; Godot para dibujar como en un juego.
+
+```bash
+kernel escena listar
+kernel escena render bano_realista                      # Cycles
+kernel escena godot  bano_realista --perfil celular     # pc = Forward+, celular = Mobile
+kernel escena plano  bano_realista                      # video, hoja de cuadros, piel de cebolla y capas (.ora)
+kernel escena entrenar bano_realista --referencia mi_imagen.jpg
+```
+
+Al entrenar, Kernel mira la referencia en cada intento, después cada 3, 6 y 12 cambios, y al final no la mira: lo aprendido queda como perfiles de estilo, personaje, ropa y escenario.
+El cuerpo sale de datos anatómicos CC0 (MakeHuman). Lo que la referencia no muestra (espalda, lado oculto) es **inferido**.
+El 3D todavía **no iguala** píxel a píxel una referencia realista; las cifras están en `docs/PLAN_0.5.md`. El APK de Android no trae Blender ni Godot.
+
 ## Carpetas
 
 * `kernel_ai/` — biblioteca (núcleo solo con NumPy + Pillow + SciPy)
