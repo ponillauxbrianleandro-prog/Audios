@@ -273,17 +273,20 @@ tonos = [material(f"mecha{i}", c, rough=0.34, spec=0.55) for i, c in enumerate((
 rodete = np.array([0.0, ojo[1] + 0.48, ojo[2] - 1.72])
 raices = [i for i in ids]
 random.shuffle(raices)
-for n_m, i in enumerate(raices * 4):
-    p0 = R[i] + np.array([random.uniform(-0.05, 0.05) for _ in range(3)])
+raya = float(S.get("raya_x", 0.25))                        # la raya: de cada lado el pelo se peina hacia su costado y recién después va al rodete
+vol = float(S.get("volumen_pelo", 0.10))
+for n_m, i in enumerate(raices * 9):
+    p0 = R[i] + np.array([random.uniform(-0.07, 0.07) for _ in range(3)])
+    lado = -1.0 if p0[0] < raya else 1.0
+    arriba = max(0.0, min(1.0, (p0[1] - ojo[1] - 0.3) / 0.8))
+    medio = np.array([lado * 0.82, p0[1] * 0.45 + (ojo[1] + 0.35) * 0.55, min(p0[2], ojo[2] - 0.55)])
+    sep = 0.095 + random.random() * 0.025 + vol * arriba * random.uniform(0.6, 1.0)
     pts = []
-    for k in range(9):
-        t = k / 8
-        p = p0 * (1 - t) + rodete * t
-        d = p - centro_c
-        d /= np.linalg.norm(d)
-        base = np.linalg.norm((p0 - centro_c)) * (1 - t) + np.linalg.norm(rodete - centro_c) * t
-        pts.append(H(centro_c + d * (base + 0.11 + 0.10 * math.sin(math.pi * t) * random.random())))
-    curva("m", pts, random.uniform(0.006, 0.013), tonos[n_m % 7 % 3], taper=True)
+    for k in range(11):
+        t = k / 10
+        p = (1 - t) ** 2 * p0 + 2 * (1 - t) * t * medio + t * t * rodete
+        pts.append(H(fuera(p, sep * (0.82 + 0.18 * math.sin(math.pi * min(1.0, t * 1.3))))))
+    curva("m", pts, random.uniform(0.004, 0.0075), tonos[(0, 0, 0, 0, 1, 0, 2)[n_m % 7]], taper=True)
 # rodete y mechón del flequillo hacia un costado
 for k in range(150):
     ph, fase = random.uniform(0.15, 0.36), random.uniform(0, math.tau)

@@ -45,6 +45,17 @@ def test_la_pose_observada_de_la_referencia_realista():
     assert r["rms_px"] < 9.0                                          # medido 7,16 px; el peor es el hombro tapado
 
 
+def test_los_rasgos_cambian_solo_la_cara():
+    a = A.cargar()
+    b = A.morfar(a, {"ojo_grande": 1.0, "cara_redonda": 0.5, "nariz_punta": -0.5})
+    d = np.linalg.norm(b["V"] - a["V"], axis=1)[np.unique(a["f_body"])]
+    cuello = a["head"][a["index"]["neck01"]][1]
+    assert d.max() > 0.01 and d[a["V"][np.unique(a["f_body"]), 1] < cuello - 1.0].max() == 0.0
+    assert np.array_equal(A.morfar(a, {})["V"], a["V"])
+    with pytest.raises(KeyError):
+        A.morfar(a, {"no_existe": 1.0})
+
+
 @pytest.mark.slow
 @pytest.mark.skipif(not blender.find(), reason="sin Blender")
 def test_el_render_3d_sale_sin_la_imagen(tmp_path):

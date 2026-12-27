@@ -10,6 +10,15 @@ import numpy as np
 GRUPOS = {"body": "body", "tights": "helper-tights", "skirt": "helper-skirt", "hair": "helper-hair", "eye_l": "helper-l-eye", "eye_r": "helper-r-eye",
           "lash_l": "helper-l-eyelashes-2", "lash_r": "helper-r-eyelashes-2", "teeth_up": "helper-upper-teeth", "teeth_lo": "helper-lower-teeth"}
 # mujer joven: base femenina caucásica + un poco de peso mínimo (figura delgada)
+# rasgos de la cara que se pueden graduar (un par decr/incr = un solo mando de -1 a 1; «l-»/«r-» juntos). Van como deltas dispersos.
+MORPHS = {"ojo_grande": ("eyes/{s}-eye-scale-incr", "eyes/{s}-eye-scale-decr"), "ojo_abierto": ("eyes/{s}-eye-height2-incr", "eyes/{s}-eye-height2-decr"),
+          "cara_redonda": ("head/head-round", None), "cara_ovalada": ("head/head-oval", None), "cara_triangulo": ("head/head-invertedtriangular", None),
+          "cara_joven": ("head/head-age-decr", "head/head-age-incr"), "cara_llena": ("head/head-fat-incr", "head/head-fat-decr"),
+          "menton_alto": ("chin/chin-height-incr", "chin/chin-height-decr"), "menton_ancho": ("chin/chin-width-incr", "chin/chin-width-decr"),
+          "menton_salido": ("chin/chin-prominent-incr", "chin/chin-prominent-decr"),
+          "nariz_punta": ("nose/nose-base-up", "nose/nose-base-down"), "nariz_curva": ("nose/nose-curve-concave", "nose/nose-curve-convex"),
+          "boca_ancha": ("mouth/mouth-scale-horiz-incr", "mouth/mouth-scale-horiz-decr"), "labio_sup": ("mouth/mouth-upperlip-volume-incr", "mouth/mouth-upperlip-volume-decr"),
+          "labio_inf": ("mouth/mouth-lowerlip-volume-incr", "mouth/mouth-lowerlip-volume-decr"), "boca_alta": ("mouth/mouth-trans-up", "mouth/mouth-trans-down")}
 TARGETS = (("macrodetails/caucasian-female-young.target", 1.0), ("macrodetails/universal-female-young-averagemuscle-minweight.target", 0.45))
 
 
@@ -33,6 +42,19 @@ def main(root: str) -> None:
             if ln.strip() and not ln.startswith("#"):
                 p = ln.split()
                 V[int(p[0])] += k * np.array([float(p[1]), float(p[2]), float(p[3])])
+    morphs = {}
+    for nombre, par in MORPHS.items():
+        for signo, patron in zip(("mas", "menos"), par):
+            if patron is None:
+                continue
+            d = {}
+            for lado in (("l", "r") if "{s}" in patron else ("",)):
+                for ln in open(data / "targets" / (patron.format(s=lado) + ".target"), encoding="utf-8"):
+                    if ln.strip() and not ln.startswith("#"):
+                        p = ln.split()
+                        d[int(p[0])] = [float(p[1]), float(p[2]), float(p[3])]
+            morphs[f"morph_{nombre}_{signo}_i"] = np.array(list(d), np.int32)
+            morphs[f"morph_{nombre}_{signo}_d"] = np.array(list(d.values()), np.float32)
     sk = json.load(open(data / "rigs" / "default.mhskel", encoding="utf-8"))
     bones = sk["bones"]
     order, pend = [], dict(bones)
@@ -57,6 +79,7 @@ def main(root: str) -> None:
     bw /= bw.sum(1, keepdims=True)
     out = {"V": V.astype(np.float32), "VT": np.array(VT, np.float32), "bones": np.array(order), "parent": parent, "head": head.astype(np.float32),
            "tail": tail.astype(np.float32), "bi": bi.astype(np.int16), "bw": bw.astype(np.float32)}
+    out.update(morphs)
     for key, grp in GRUPOS.items():
         out["f_" + key] = np.array(faces[grp], np.int32)
         out["uv_" + key] = np.array(fuv[grp], np.int32)

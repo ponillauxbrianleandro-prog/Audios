@@ -312,5 +312,31 @@
   "haz_color": "#fff0c4",
   "exposicion": -0.25
  },
- "manos_juntas": true
+ "manos_juntas": true,
+ "rasgos": {
+  "ojo_grande": 0.6,
+  "ojo_abierto": 0.5,
+  "cara_redonda": 0.35,
+  "cara_joven": 0.4,
+  "menton_alto": -0.3,
+  "boca_ancha": -0.25,
+  "nariz_punta": 0.3
+ },
+ "expresion": {
+  "jaw": [
+   0.09,
+   0,
+   0
+  ],
+  "orbicularis03.L": [
+   -0.12,
+   0,
+   0
+  ],
+  "orbicularis03.R": [
+   -0.12,
+   0,
+   0
+  ]
+ }
 }

@@ -77,8 +77,9 @@ def preparar(escena: dict, *, ajuste: dict | None = None, pose_extra: dict | Non
     cam = camara(a, escena)
     if ajuste is None:
         ajuste = A.ajustar(a, escena["puntos"], cam, yaw0=escena["giro_inicial_rad"], inicial=escena["pose_inicial"], manos_juntas=bool(escena.get("manos_juntas")))
+    a = A.morfar(a, escena.get("rasgos"))
     pose = cerrar_manos(a, ajuste["pose"])
-    for k, v in (pose_extra or {}).items():
+    for k, v in {**(escena.get("expresion") or {}), **(pose_extra or {})}.items():
         pose[k] = (np.asarray(pose.get(k, (0, 0, 0)), float) + np.asarray(v, float)).tolist()
     M = A.matrices(a, pose, ajuste["root"], ajuste["root_t"])
     V = A.deformar(a, M)
@@ -110,7 +111,23 @@ def preparar(escena: dict, *, ajuste: dict | None = None, pose_extra: dict | Non
     return datos, s, ajuste
 
 
-def renderizar(datos: dict, escena: dict, salida, *, exe: str | None = None, timeout: int = 1800) -> Path:
+def graduar(img, grado: dict | None):
+    """Revelado final (aprendido de la referencia): negro, ganancia y gamma por canal y viñeta. Neutro si no hay."""
+    from PIL import Image
+    if not grado:
+        return img
+    x = np.asarray(img.convert("RGB"), np.float32) / 255.0
+    for c in range(3):
+        v = np.clip(x[..., c] * grado.get("ganancia", (1, 1, 1))[c] + grado.get("negro", (0, 0, 0))[c], 0.0, 1.0)
+        x[..., c] = v ** (1.0 / grado.get("gamma", (1, 1, 1))[c])
+    h, w = x.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    r2 = (((xx + 0.5) / w - 0.5) ** 2 + ((yy + 0.5) / h - 0.5) ** 2) * 2.0
+    x *= np.clip(1.0 - grado.get("vineta", 0.0) * r2, 0.0, 1.0)[..., None]
+    return Image.fromarray(np.clip(x * 255.0 + 0.5, 0, 255).astype(np.uint8))
+
+
+def renderizar(datos: dict, escena: dict, salida, *, exe: str | None = None, timeout: int = 1800, revelar: bool = True) -> Path:
     salida = Path(salida).resolve()
     salida.parent.mkdir(parents=True, exist_ok=True)
     exe = exe or blender.find()
@@ -126,4 +143,9 @@ def renderizar(datos: dict, escena: dict, salida, *, exe: str | None = None, tim
     finally:
         npz.unlink(missing_ok=True)
         js.unlink(missing_ok=True)
+    if revelar and escena.get("grado"):
+        from PIL import Image
+        with Image.open(salida) as im:
+            out = graduar(im, escena["grado"])
+        out.save(salida)
     return salida

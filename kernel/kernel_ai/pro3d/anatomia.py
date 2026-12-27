@@ -19,6 +19,20 @@ def cargar(ruta=None) -> dict:
     return a
 
 
+def morfar(a: dict, pesos: dict) -> dict:
+    """Copia de la anatomía con los rasgos graduados (`pesos`: {nombre: -1..1})."""
+    V = a["V"].astype(np.float64)
+    for nombre, w in (pesos or {}).items():
+        signo = "mas" if w >= 0 else "menos"
+        clave = f"morph_{nombre}_{signo}"
+        if clave + "_i" not in a:
+            if w < 0 and f"morph_{nombre}_mas_i" in a:      # rasgo de un solo sentido
+                continue
+            raise KeyError(f"rasgo desconocido: {nombre}")
+        V[a[clave + "_i"]] += abs(float(w)) * a[clave + "_d"]
+    return {**a, "V": V}
+
+
 def rotacion(v) -> np.ndarray:
     """Vector eje-ángulo (rad) -> matriz 3×3 (Rodrigues)."""
     v = np.asarray(v, float)
