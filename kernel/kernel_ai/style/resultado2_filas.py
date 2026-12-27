@@ -115,7 +115,7 @@ def compuertas(a, b, info: dict, *, otros: list | None = None, control_estilo=No
 _SELLO = r"""
 import sys, json, os
 sys.path.insert(0, sys.argv[1])
-from kernel_ai.style import vestir, armario_filas          # todo lo que se importa se importa ANTES de armar el gancho
+from kernel_ai.style import vestir, __MOD__          # todo lo que se importa se importa ANTES de armar el gancho
 _abiertos = []
 _IMG = (".jpg", ".jpeg", ".png", ".bmp", ".gif", ".webp", ".tif", ".tiff")
 def _h(ev, args):
@@ -123,16 +123,21 @@ def _h(ev, args):
         _abiertos.append(os.fsdecode(args[0]))
 sys.addaudithook(_h)
 d = json.loads(sys.stdin.read())
-b, _ = armario_filas.vestir_filas(vestir.seen_de_dict(d))
+b, _ = __MOD__.__FUN__(vestir.seen_de_dict(d))
 print(json.dumps({"firma": vestir.firma(b), "abiertos": [p for p in _abiertos if p.lower().endswith(_IMG) or "ref" in os.path.basename(p).lower()]}))
 """
 
 
-def sellar_filas(a, ref_path, trabajo, *, fuente_extra: str | None = None) -> dict:
-    """Repite el vestido por filas en otro proceso con SOLO el modelo de A (JSON por la entrada estándar): con la imagen de A presente, borrada y reemplazada por basura. Exige la misma firma las tres veces,
-    0 archivos de imagen abiertos y que el código del vestidor no importe ni llame nada que lea imágenes (revisión del árbol de sintaxis). `fuente_extra`: texto que se agrega a `armario_filas.py`
-    en la copia, para el CONTROL NEGATIVO (un vestidor tramposo que abre la imagen tiene que ser marcado)."""
+def sellar_filas(a, ref_path, trabajo, *, fuente_extra: str | None = None, modulo: str = "armario_filas", funcion: str = "vestir_filas", escanear=("armario_filas.py", "cuerpo_filas.py")) -> dict:
+    """Repite el vestido en otro proceso con SOLO el modelo de A (JSON por la entrada estándar): con la imagen de A presente, borrada y reemplazada por basura. Exige la misma firma las tres veces,
+    0 archivos de imagen abiertos y que el código del vestidor no importe ni llame nada que lea imágenes (revisión del árbol de sintaxis de los archivos de `escanear`). `fuente_extra`: texto que se agrega al
+    módulo `modulo` en la copia, para el CONTROL NEGATIVO (un vestidor tramposo que abre la imagen tiene que ser marcado). `modulo`/`funcion`: el vestidor que se sella (por defecto el armario por filas;
+    `armario_armadura.vestir_armadura` para la armadura de la vaquera)."""
+    import re
+
     from ..character.mannequin import guard
+    if not (re.fullmatch(r"[a-z_][a-z0-9_]*", modulo) and re.fullmatch(r"[a-z_][a-z0-9_]*", funcion)):
+        raise ValueError("módulo o función con nombre inválido")
     trabajo, ref_path = Path(trabajo).resolve(), Path(ref_path).resolve()                      # absolutas: el subproceso corre en otra carpeta
     trabajo.mkdir(parents=True, exist_ok=True)
     pkg = trabajo / "pkg"
@@ -140,12 +145,12 @@ def sellar_filas(a, ref_path, trabajo, *, fuente_extra: str | None = None) -> di
         shutil.rmtree(pkg)
     src_pkg = Path(__file__).resolve().parents[1]
     shutil.copytree(src_pkg, pkg / "kernel_ai", ignore=shutil.ignore_patterns("__pycache__", "ui", "android", "*.png", "*.gz"))
-    destino = pkg / "kernel_ai/style/armario_filas.py"
-    texto = destino.read_text(encoding="utf-8")
+    destino = pkg / f"kernel_ai/style/{modulo}.py"
     if fuente_extra:
-        texto += "\n" + fuente_extra
-        destino.write_text(texto, encoding="utf-8")
-    hallazgos = guard.scan_source(texto, "armario_filas.py") + guard.scan_source((pkg / "kernel_ai/style/cuerpo_filas.py").read_text(encoding="utf-8"), "cuerpo_filas.py")
+        destino.write_text(destino.read_text(encoding="utf-8") + "\n" + fuente_extra, encoding="utf-8")
+    hallazgos = []
+    for nombre in dict.fromkeys((modulo + ".py",) + tuple(escanear)):                           # el módulo sellado (con lo que se le agregó) y los que importa
+        hallazgos += guard.scan_source((pkg / "kernel_ai/style" / nombre).read_text(encoding="utf-8"), nombre)
     entrada = json.dumps(V.seen_a_dict(a))
     copia = trabajo / ("ref_" + Path(ref_path).name)
     res, abiertos = {}, []
@@ -156,7 +161,7 @@ def sellar_filas(a, ref_path, trabajo, *, fuente_extra: str | None = None) -> di
             copia.write_bytes(b"\x00garbage" * 64)
         else:
             shutil.copy(ref_path, copia)
-        r = subprocess.run([sys.executable, "-I", "-c", _SELLO, str(pkg), "-"], input=entrada, capture_output=True, text=True, cwd=str(trabajo), timeout=600)
+        r = subprocess.run([sys.executable, "-I", "-c", _SELLO.replace("__MOD__", modulo).replace("__FUN__", funcion), str(pkg), "-"], input=entrada, capture_output=True, text=True, cwd=str(trabajo), timeout=600)
         if r.returncode != 0:
             res[modo] = "error: " + r.stderr[-300:]
             continue
@@ -168,13 +173,14 @@ def sellar_filas(a, ref_path, trabajo, *, fuente_extra: str | None = None) -> di
     return {"firmas": res, "igual_en_las_tres": bool(igual), "archivos_de_imagen_abiertos": abiertos, "hallazgos_ast": hallazgos, "ok": bool(igual and not abiertos and not hallazgos)}
 
 
-def controles_del_sello(a, ref_path, trabajo) -> dict:
+def controles_del_sello(a, ref_path, trabajo, *, modulo: str = "armario_filas", funcion: str = "vestir_filas", escanear=("armario_filas.py", "cuerpo_filas.py")) -> dict:
     """CONTROLES NEGATIVOS del sello: un vestidor que abre un archivo (lo ve el árbol de sintaxis) y otro que lee la imagen de referencia en tiempo de ejecución (lo ve el gancho de auditoría). Los dos TIENEN que ser marcados."""
     abre = "\n\ndef _tramposo():\n    return open('ref_x.jpg', 'rb').read()\n"
-    lee = ("\n\n_o = vestir_filas\ndef vestir_filas(a, *, atuendo=None, semilla=7):\n    import numpy as _n\n    try:\n        _n.loadtxt('ref_" + Path(ref_path).name + "', max_rows=1)\n    except Exception:\n        pass\n"
-           "    return _o(a, atuendo=atuendo, semilla=semilla)\n")
-    r1 = sellar_filas(a, ref_path, Path(trabajo).resolve() / "ast", fuente_extra=abre)
-    r2 = sellar_filas(a, ref_path, Path(trabajo).resolve() / "hook", fuente_extra=lee)
+    lee = ("\n\n_o = " + funcion + "\ndef " + funcion + "(a, **kw):\n    import numpy as _n\n    try:\n        _n.loadtxt('ref_" + Path(ref_path).name + "', max_rows=1)\n    except Exception:\n        pass\n"
+           "    return _o(a, **kw)\n")
+    otro = dict(modulo=modulo, funcion=funcion, escanear=escanear)
+    r1 = sellar_filas(a, ref_path, Path(trabajo).resolve() / "ast", fuente_extra=abre, **otro)
+    r2 = sellar_filas(a, ref_path, Path(trabajo).resolve() / "hook", fuente_extra=lee, **otro)
     return {"abre_un_archivo": {"marcado_por_el_arbol": bool(r1["hallazgos_ast"]), "ok_del_sello": r1["ok"]}, "lee_la_imagen_al_ejecutar": {"imagenes_abiertas": r2["archivos_de_imagen_abiertos"], "ok_del_sello": r2["ok"]},
             "ok": bool(r1["hallazgos_ast"] and not r1["ok"] and r2["archivos_de_imagen_abiertos"] and not r2["ok"])}
 
@@ -219,14 +225,19 @@ def _escribir(salida, doc: dict) -> dict:
     return doc
 
 
-def vestir_imagen_filas(ref, salida, trabajo, *, a=None, ruta: str | None = None) -> dict:
-    """PRODUCTO (el modo «nuevo» de la app, cuando el armario de la vaquera no le calza al personaje): re-viste a UN personaje pixel con el armario por filas, mide las compuertas del Resultado 2 con código propio y
-    sella el vestido («repetido sin la imagen»). Mismo contrato que `resultado2.vestir_imagen`: devuelve y escribe en `salida` `nuevo_medidas.json` ({hecho, ok, motivo, …}) y `nuevo_comparacion.png`.
-    Si no se puede (faltan partes, es muy chico, el vestidor falla) devuelve `hecho: False` con el motivo EN PALABRAS en vez de romper; si se pudo pero una compuerta no se cumple, `hecho: True, ok: False` y la lista."""
+def vestir_imagen_filas(ref, salida, trabajo, *, a=None, ruta: str | None = None, armario: str = "filas") -> dict:
+    """PRODUCTO (el modo «nuevo» de la app): re-viste a UN personaje pixel con el armario por filas (`armario="filas"`: el explorador, para cuerpos que el armario de la vaquera no calza) o con la armadura de
+    la caballera (`armario="armadura"`: la receta dibujada sobre el cuerpo de la vaquera), mide las compuertas del Resultado 2 con código propio y sella el vestido («repetido sin la imagen»). Mismo contrato
+    que `resultado2.vestir_imagen`: devuelve y escribe en `salida` `nuevo_medidas.json` ({hecho, ok, motivo, …}) y `nuevo_comparacion.png`.
+    Si no se puede (faltan partes, es muy chico, el vestidor falla, la armadura no calza con el cuerpo) devuelve `hecho: False` con el motivo EN PALABRAS en vez de romper; si se pudo pero una compuerta no
+    se cumple, `hecho: True, ok: False` y la lista."""
     from PIL import Image
 
     from ..character.replica import seer
     from . import armario_filas as AF
+    if armario not in ("filas", "armadura"):
+        raise ValueError(f"armario desconocido: {armario!r} (filas o armadura)")
+    nombre = "armadura (caballera)" if armario == "armadura" else "por filas (explorador)"
     salida = Path(salida)
     salida.mkdir(parents=True, exist_ok=True)
     if a is None:
@@ -235,22 +246,59 @@ def vestir_imagen_filas(ref, salida, trabajo, *, a=None, ruta: str | None = None
     antes = (ruta + ": ") if ruta else ""
     motivo = no_se_puede_vestir(a)
     if motivo:
-        return _escribir(salida, {"hecho": False, "motivo": antes + motivo, "armario": "por filas", "ruta": ruta})
+        return _escribir(salida, {"hecho": False, "motivo": antes + motivo, "armario": nombre, "ruta": ruta})
     try:
-        b, info = AF.vestir_filas(a)
+        if armario == "armadura":
+            from . import armario_armadura as AA
+            b, info = AA.vestir_armadura(a)
+        else:
+            b, info = AF.vestir_filas(a)
         g = compuertas(a, b, info)
     except Exception as e:                                                       # el vestidor no pudo con ESTE cuerpo: se dice cuál fue el error, no se esconde
-        return _escribir(salida, {"hecho": False, "motivo": antes + f"el armario por filas no pudo vestir a este personaje ({type(e).__name__}: {str(e)[:160]})", "armario": "por filas", "ruta": ruta})
+        return _escribir(salida, {"hecho": False, "motivo": antes + f"el armario {nombre} no pudo vestir a este personaje ({type(e).__name__}: {str(e)[:200]})", "armario": nombre, "ruta": ruta})
     try:
-        sello = sellar_filas(a, ref, trabajo)
+        sello = sellar_filas(a, ref, trabajo, **(SELLO_ARMADURA if armario == "armadura" else {}))
     except OSError as e:                                                         # sin intérprete para el subproceso (p. ej. en un entorno embebido): la compuerta del sello NO se da por cumplida
         sello = {"ok": False, "igual_en_las_tres": False, "motivo": f"no se pudo correr el sello en este entorno ({type(e).__name__}: {str(e)[:120]})"}
     _comparacion(a, b, salida / "nuevo_comparacion.png")
     falla = [k for k, v in g.items() if isinstance(v, dict) and v.get("ok") is False] + ([] if sello.get("ok") else ["sello_sin_la_imagen"])
-    doc = {"hecho": True, "ok": bool(g["ok"] and sello.get("ok")), "motivo": None if not falla else "no cumple: " + ", ".join(falla), "armario": "por filas (explorador)", "ruta": ruta,
+    doc = {"hecho": True, "ok": bool(g["ok"] and sello.get("ok")), "motivo": None if not falla else "no cumple: " + ", ".join(falla), "armario": nombre, "ruta": ruta,
            "proporciones_en_celdas": g["proporciones_en_celdas"], "cuerpo_intacto": g["cuerpo_intacto"], "novedad": g["novedad"], "compuertas": g, "sello_sin_la_imagen": sello,
            "reglas_de_estilo_medidas_de_A": info["reglas"], "inferido": info["inferido"], "bitmaps": 0}
     return _escribir(salida, doc)
+
+
+def vestir_con_armadura(ref, salida, trabajo, a) -> tuple:
+    """PRODUCTO: lo primero que prueba el modo «nuevo» de la app. La armadura de la caballera se dibujó sobre el cuerpo de la vaquera; si ESTE cuerpo calza con las anclas que se miden en su modelo y el vestido
+    cumple las compuertas y el sello, ese es el resultado. -> (resultado, intento): `resultado` es None si no se pudo (el cuerpo no calza, el vestidor falló o una compuerta no se cumplió) y `intento` dice
+    cuál fue el caso y por qué (se guarda en el informe: no se esconde un primer intento fallido)."""
+    from . import armario_armadura as AA
+    try:
+        AA.anclas(a)
+    except AA.NoSeVeste as e:
+        return None, {"probada": False, "motivo": str(e)}
+    except Exception as e:                                                       # un cuerpo raro que ni se alcanza a medir: tampoco calza
+        return None, {"probada": False, "motivo": f"no se pudieron medir las anclas ({type(e).__name__}: {str(e)[:160]})"}
+    r = vestir_imagen_filas(ref, salida, trabajo, a=a, ruta="armadura de la caballera (el cuerpo calza con las anclas medidas)", armario="armadura")
+    if r.get("hecho") and r.get("ok"):
+        return r, {"probada": True, "ok": True}
+    return None, {"probada": True, "ok": False, "hecho": bool(r.get("hecho")), "motivo": r.get("motivo")}
+
+
+def resumen_de_lo_nuevo(r: dict) -> str:
+    """Una línea con lo medido del personaje nuevo, sea cual sea el camino que lo hizo: el armario de la vaquera del chat «Réplica» (`proporciones`/`novedad` con sus claves) o los de este módulo (la armadura y
+    el explorador: `proporciones_en_celdas`/`novedad` con las suyas). La usa la línea de comandos."""
+    p, n = r.get("proporciones") or {}, r.get("novedad") or {}
+    if "maxima" in p:
+        prop = f"±{float(p['maxima']) * 100:.1f} %"
+    else:
+        dif = (r.get("proporciones_en_celdas") or {}).get("diferencia_en_celdas") or {}
+        prop = f"{max((abs(v) for v in dif.values()), default=0)} celdas de diferencia"
+    ious = n.get("iou_con_cada_original") or n.get("iou_con_cada_uno") or []
+    iou = f"{max(ious):.3f}" if ious else "?"
+    sello = "✓" if (r.get("sello_sin_la_imagen") or {}).get("ok") else "✗"
+    cumple = "✓" if r.get("ok") else f"✗ ({r.get('motivo')})"
+    return f"Personaje nuevo ({r.get('armario') or 'armario de la vaquera'}): proporciones {prop} · IoU con el original {iou} · sello sin la imagen {sello} · compuertas {cumple}"
 
 
 # ------------------------------------------------------------------------------------------------------------------ 3D: cuerpo (el de A) → ropa (las prendas del armario) → pincel
@@ -371,6 +419,75 @@ def demo(refs_dir, salida, *, nombre_a: str = "img3_pixel_soldado_logo.jpg", otr
     return doc
 
 
-if __name__ == "__main__":                                      # python -m kernel_ai.style.resultado2_filas REFS SALIDA
-    r = demo(sys.argv[1], sys.argv[2])
+# ------------------------------------------------------------------------------------------------------------------ demostración 2: la armadura (caballera) sobre el cuerpo de la vaquera
+GRUPOS_ARMADURA = {"yelmo y penacho": ("domo", "banda", "pluma", "nasal"), "cara": ("cara",), "cofia y gola": ("cofia", "gola"), "coraza y hombreras": ("peto_i", "peto_d", "hombrera_l", "hombrera_r"),
+                   "cinturón": ("cinturon", "hebilla"), "tabardo": ("tabardo",), "brazos": ("manga_l", "antebrazo_l", "codal_l", "guante_l", "manga_r", "antebrazo_r", "codal_r", "puno"),
+                   "piernas": ("cuisse_l", "cuisse_r", "rodillera_l", "rodillera_r", "greba_l", "greba_r", "sabaton_l", "sabaton_r"), "capa": ("capa",), "estandarte": ("asta", "punta", "estandarte"),
+                   "espada": ("hoja", "guarda", "pomo")}
+SELLO_ARMADURA = {"modulo": "armario_armadura", "funcion": "vestir_armadura", "escanear": ("armario_armadura.py", "armario_filas.py", "cuerpo_filas.py")}
+
+
+def demo_armadura(refs_dir, salida, *, nombre_a: str = "img1_pixel_vaquera.jpg", otros_imgs=("img3_pixel_soldado_logo.jpg",), paleta: str | None = None) -> dict:
+    """Resultado 2 de la VAQUERA: la caballera de `armario_armadura`. Mide las compuertas (frente a la vaquera Y al soldado), sella el vestido («repetido sin la imagen», con sus controles negativos) y escribe
+    la evidencia en `salida`: comparación ×8, el personaje nuevo celda por celda, el mapa de prendas y el JSON con todo."""
+    from PIL import Image, ImageDraw
+
+    from ..character.replica import seer
+    from . import armario_armadura as AA
+    refs, salida = Path(refs_dir), Path(salida)
+    salida.mkdir(parents=True, exist_ok=True)
+    a = seer.see(np.asarray(Image.open(refs / nombre_a).convert("RGB")))
+    otros = [seer.see(np.asarray(Image.open(refs / n).convert("RGB"))) for n in otros_imgs]
+    paleta = paleta or AA.PALETA_POR_DEFECTO
+    b, info = AA.vestir_armadura(a, paleta=paleta)
+    g = compuertas(a, b, info, otros=otros, control_estilo=otros[0] if otros else None)
+    sello = sellar_filas(a, refs / nombre_a, salida / "_sello", **SELLO_ARMADURA)
+    ctl = controles_del_sello(a, refs / nombre_a, salida / "_sello", **SELLO_ARMADURA)
+    shutil.rmtree(salida / "_sello", ignore_errors=True)
+    img_a, img_b = V.render(a), V.render(b)
+    H, W = max(img_a.shape[0], img_b.shape[0]), img_a.shape[1] + img_b.shape[1] + 4
+    lienzo = np.full((H, W, 3), 40, np.uint8)
+    lienzo[:img_a.shape[0], :img_a.shape[1]] = img_a
+    lienzo[:img_b.shape[0], img_a.shape[1] + 4:] = img_b
+    ys = np.nonzero((D._layer(a).idx >= 0).any(1) | (D._layer(b).idx >= 0).any(1))[0]
+    Image.fromarray(np.kron(lienzo[max(0, ys.min() - 4):ys.max() + 5], np.ones((8, 8, 1), np.uint8))).save(salida / "vaquera_armadura.png")
+    Image.fromarray(img_b).save(salida / "vaquera_armadura_1x.png")                                     # el personaje nuevo, celda por celda (1 píxel = 1 celda)
+    mapa = (img_b.astype(np.float32) * 0.35).astype(np.uint8)
+    masks = info["mascaras_de_prendas"]
+    for (gr, nombres), col in zip(GRUPOS_ARMADURA.items(), COLORES_GRUPO):
+        for nm in nombres:
+            if nm in masks:
+                mapa[masks[nm]] = col
+    yb = np.nonzero((D._layer(b).idx >= 0).any(1))[0]
+    big = np.kron(mapa[max(0, yb.min() - 4):yb.max() + 5], np.ones((8, 8, 1), np.uint8))
+    leyenda = Image.new("RGB", (330, big.shape[0]), (24, 24, 24))
+    dr = ImageDraw.Draw(leyenda)
+    for i, ((gr, nombres), col) in enumerate(zip(GRUPOS_ARMADURA.items(), COLORES_GRUPO)):
+        n_cel = sum(int(masks[n].sum()) for n in nombres if n in masks)
+        dr.rectangle([10, 12 + i * 26, 28, 28 + i * 26], fill=col)
+        sin_tildes = "".join(ch for ch in unicodedata.normalize("NFKD", gr) if not unicodedata.combining(ch))
+        dr.text((38, 14 + i * 26), f"{sin_tildes}: {n_cel} celdas", fill=(230, 230, 230))
+    hoja = Image.new("RGB", (big.shape[1] + 330, big.shape[0]), (24, 24, 24))
+    hoja.paste(Image.fromarray(big), (0, 0))
+    hoja.paste(leyenda, (big.shape[1], 0))
+    hoja.save(salida / "vaquera_armadura_prendas.png")
+    otras, tira = {}, [img_a]                                                                              # las otras paletas: el mismo diseño y las mismas reglas de estilo de A, otros colores
+    for nombre in AA.PALETAS:
+        bb, ii = AA.vestir_armadura(a, paleta=nombre)
+        gg = compuertas(a, bb, ii, otros=otros, control_estilo=otros[0] if otros else None)
+        otras[nombre] = {"ok": gg["ok"], "iou_con_cada_uno": gg["novedad"]["iou_con_cada_uno"], "paleta_maxima": gg["novedad"]["paleta_maxima"], "estilo_distancia_a_b": gg["estilo"]["distancia_a_b"],
+                         "estilo_distancia_a_control": gg["estilo"]["distancia_a_control"]}
+        tira.append(V.render(bb))
+    ys0, ys1 = max(0, ys.min() - 4), min(H, ys.max() + 5)
+    sep = np.full((ys1 - ys0, 4, 3), 40, np.uint8)
+    pieza = [t[ys0:ys1] if t.shape[0] >= ys1 else np.pad(t, ((0, ys1 - t.shape[0]), (0, 0), (0, 0)), constant_values=40)[ys0:ys1] for t in tira]
+    Image.fromarray(np.kron(np.concatenate([x for t in pieza for x in (t, sep)][:-1], 1), np.ones((4, 4, 1), np.uint8))).save(salida / "vaquera_armadura_paletas.png")
+    doc = {"personaje": nombre_a, "armario": "armadura (caballera)", "paleta": paleta, "otras_paletas": otras, "anclas": info["anclas"], "reglas_de_estilo_medidas_de_A": info["reglas"], "ajuste_de_estilo": info["ajuste_de_estilo"],
+           "prendas_celdas": info["prendas"], "inferido": info["inferido"], "compuertas": g, "sello": sello, "sello_controles_negativos": ctl, "sello_ok": bool(sello["ok"] and ctl["ok"])}
+    (salida / "vaquera_armadura.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+    return doc
+
+
+if __name__ == "__main__":                                      # python -m kernel_ai.style.resultado2_filas REFS SALIDA [armadura]
+    r = demo_armadura(sys.argv[1], sys.argv[2]) if len(sys.argv) > 3 and sys.argv[3] == "armadura" else demo(sys.argv[1], sys.argv[2])
     print(json.dumps({"ok": r["compuertas"]["ok"], "sello_ok": r["sello_ok"]}, ensure_ascii=False))

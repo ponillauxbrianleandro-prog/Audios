@@ -271,13 +271,14 @@ def _ajustar_a_estilo(P, idx, S, desc_a: dict, *, f_contraste: float = 1.3, f_cr
     return {"antes": antes, "despues": despues, "objetivos": {"contraste": objetivo_c, "croma": objetivo_k, "colores": n_obj}}
 
 
-def _separar_de_a(P, idx, S, pal_a_lab: np.ndarray, conservar: int, de_min: float = 3.2) -> int:
+def _separar_de_a(P, idx, S, pal_a_lab: np.ndarray, conservar, de_min: float = 3.2) -> int:
     """Salvaguarda de novedad: ningún color del personaje nuevo (salvo el contorno, que A define y se conserva a propósito) queda a menos de `de_min` de un color de A. Si alguno quedó cerca se lo corre
     lo mínimo en luz/croma/tono hasta separarlo; es un ajuste de 1–3 unidades de Oklab (no cambia qué material es). -> cantidad de colores corridos."""
     lab = D._hex_lab(P.pal)
     corridos = 0
+    conservar = {int(conservar)} if np.isscalar(conservar) else {int(c) for c in conservar}          # un color (el contorno) o varios (un contorno de dos anillos)
     for u in np.unique(idx[S]):
-        if int(u) == conservar:
+        if int(u) in conservar:
             continue
         if np.linalg.norm(pal_a_lab - lab[u], axis=1).min() >= de_min:
             continue

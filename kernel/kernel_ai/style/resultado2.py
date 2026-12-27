@@ -109,12 +109,16 @@ def vestir_imagen(ref, salida, trabajo) -> dict:
     salida = Path(salida)
     salida.mkdir(parents=True, exist_ok=True)
     a = seer.see(np.asarray(Image.open(ref).convert("RGB")))
+    from . import resultado2_filas as RF
+    r, armadura = RF.vestir_con_armadura(ref, salida, trabajo, a)         # lo primero: la caballera (`armario_armadura`), dibujada sobre el cuerpo de la vaquera, con sus anclas medidas, sus compuertas y su sello
+    if r is not None:
+        return r
     c = compatible(a)
     if not c["ok"]:
         # el armario de la vaquera está dibujado para SU cuerpo: a otro se le prueba el armario por filas (hitos medidos de su propio cuerpo; `resultado2_filas`), con sus compuertas y su sello
-        from . import resultado2_filas as RF
         r = RF.vestir_imagen_filas(ref, salida, trabajo, a=a, ruta="el armario de la vaquera no le calza (" + str(c["motivo"]) + "); se probó el armario por filas")
         r["compatibilidad_con_el_armario_de_la_vaquera"] = c
+        r["armadura"] = armadura
         return r
     b, info = vestir(a)
     nov = novedad(b, [a])
@@ -131,7 +135,7 @@ def vestir_imagen(ref, salida, trabajo) -> dict:
     Image.fromarray(np.concatenate([big(ia), big(ib)], 1)).save(salida / "nuevo_comparacion.png")
     doc = {"hecho": True, "reglas_de_estilo_medidas": info["reglas"]["descriptores"], "piezas_celdas": info["piezas"], "proporciones": prop, "novedad": nov,
            "control_negativo_solo_recoloreado": {kk: v for kk, v in ctrl.items() if kk.startswith("ok")}, "sello_sin_la_imagen": sello, "bitmaps": 0, "compatibilidad": c,
-           "salto_de_luz_entre_vecinos": gran, "granulado_ok": gran_ok, "ok": bool(prop["ok"] and nov["ok"] and sello["ok"] and gran_ok)}
+           "salto_de_luz_entre_vecinos": gran, "granulado_ok": gran_ok, "ok": bool(prop["ok"] and nov["ok"] and sello["ok"] and gran_ok), "armadura": armadura}
     (salida / "nuevo_medidas.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
     return doc
 

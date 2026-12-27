@@ -789,7 +789,8 @@ def cmd_replica_extra(a) -> int:
             if not r["hecho"]:
                 say("No se pudo vestir: " + r["motivo"])
                 return EXIT_USAGE
-            say(f"Personaje nuevo: proporciones ±{r['proporciones']['max_pct']} % · IoU con el original {r['novedad']['iou_max']} · sello sin la imagen {'✓' if r['sello_sin_la_imagen']['ok'] else '✗'}")
+            from .style import resultado2_filas
+            say(resultado2_filas.resumen_de_lo_nuevo(r))                       # (el informe tiene dos formas, según el armario que vistió)
         elif a.modo == "poses":
             from .character.replica import extras
             if not a.model:
