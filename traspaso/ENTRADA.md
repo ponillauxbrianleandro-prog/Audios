@@ -30,8 +30,8 @@ Nunca se probó en un teléfono real ni en la PC de una persona. Todo render de 
 ```bash
 cd kernel   # siempre con el Python del motor (el del sistema no trae scipy)
 /opt/kernel-engine/venv/bin/python -m kernel_ai.cli serve --port 8765      # app en http://127.0.0.1:8765 (probado: HTTP 200, «Kernel 0.4.0 listo»)
-/opt/kernel-engine/venv/bin/python -m pytest -q -m "not slow" -p no:cacheprovider -n 3 -ra   # suite rápida ≈ 11–14 min (1156 rápidas + 42 lentas): en segundo plano
-/opt/kernel-engine/venv/bin/python -m pytest -q tests/test_smoke_api.py     # humo por API (el de Android corre 49 comprobaciones en el emulador)
+/opt/kernel-engine/venv/bin/python -m pytest -m "not slow" -n 3 -ra   # suite rápida ≈ 11–14 min: en segundo plano. Sin -q (pyproject ya lo trae; un segundo -q esconde la línea final). 1156 rápidas + 42 lentas: `pytest --collect-only -m "not slow"` y `-m slow`
+/opt/kernel-engine/venv/bin/python -m pytest tests/test_smoke_api.py     # humo por API (el de Android corre 49 comprobaciones en el emulador)
 ```
 Imágenes del usuario: `kernel/tests/fixtures/refs_usuario/` (vaquera, realista, soldado). Salidas de las demostraciones: `demo/replica/`. El APK **no está en git** (85,7 MiB): es el pre-release `kernel-latest`, que **renueva cada empuje que toca `kernel/**`** (`versionName 0.4.0+SHA`, otra huella en cada uno). El que se le entregó al usuario fue el de `7d01c67` (SHA-256 `e15e2fc103ffbd99e1093b9187291d21dc5ee6051aa9b96a1bad1d61003d86ea`, 89 821 285 B). Los commits de después solo cambian documentos: `git diff 7d01c67..HEAD -- kernel ':!kernel/docs' .github engine demo` sale vacío, así que el APK de `kernel-latest` es el mismo programa con otra huella. Se baja con `kernel/packaging/ship.py --sha SHA` y se verifica con `bash kernel/tools/padre/verify_apk.sh SHA`.
 

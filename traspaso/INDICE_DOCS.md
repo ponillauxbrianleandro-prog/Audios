@@ -139,6 +139,20 @@ Mutantes de las pruebas: qué se rompió a propósito y qué prueba lo mató. So
 | 134–136 | ≈120 | Equivalente declarada |
 | 137–142 | ≈270 | Lo que NO cubre |
 
+## `traspaso/PROCEDIMIENTOS.md` — 13 686 B, 46 líneas, ≈6,4k tokens
+
+(sin descripción: agregala en `DESCRIPCION` de indice_docs.py)
+
+| Líneas | Tokens | Sección |
+|---|---|---|
+| 5–13 | ≈1,5k | 1. CI y empujes |
+| 14–21 | ≈1,2k | 2. Pruebas locales |
+| 22–28 | ≈690 | 3. Medir y auditar |
+| 29–33 | ≈650 | 4. Android |
+| 34–36 | ≈260 | 5. El PR y el cuerpo |
+| 37–43 | ≈1,5k | 6. Trabajar de a dos chats sin llenar el contexto |
+| 44–46 | ≈350 | 7. Lo que les hizo perder tiempo (para no repetirlo) |
+
 ## `kernel/docs/AUDITORIA_0.3.md` — 13 264 B, 144 líneas, ≈6,2k tokens
 
 Auditoría de la versión 0.3 (antecedente).
@@ -168,19 +182,22 @@ Informe de `engine verify` (lo regenera el comando).
 | Líneas | Tokens | Sección |
 |---|---|---|
 
-## `traspaso/PROCEDIMIENTOS.md` — 12 716 B, 46 líneas, ≈5,9k tokens
+## `traspaso/DECISIONES.md` — 12 428 B, 49 líneas, ≈5,8k tokens
 
 (sin descripción: agregala en `DESCRIPCION` de indice_docs.py)
 
 | Líneas | Tokens | Sección |
 |---|---|---|
-| 5–13 | ≈1,4k | 1. CI y empujes |
-| 14–21 | ≈900 | 2. Pruebas locales |
-| 22–28 | ≈690 | 3. Medir y auditar |
-| 29–33 | ≈650 | 4. Android |
-| 34–36 | ≈260 | 5. El PR y el cuerpo |
-| 37–43 | ≈1,5k | 6. Trabajar de a dos chats sin llenar el contexto |
-| 44–46 | ≈320 | 7. Lo que les hizo perder tiempo (para no repetirlo) |
+| 9–15 | ≈880 | 1. Sello «repetido sin la imagen» → un solo camino: `kernel_ai/aislado.py` (ya integrado) |
+| 16–21 | ≈770 | 2. Resultado 2 en pixel art → «por filas» (padre) como camino por defecto; «en su lugar» (eje… |
+| 22–27 | ≈860 | 3. Resultado 2 de la imagen pintada (realista) → `style/ropa_pintada.py` (padre); el swap por… |
+| 28–30 | ≈340 | 4. Prendas observadas de los originales → `character/solid/observadas.py` (padre) |
+| 31–33 | ≈220 | 5. 3D de imágenes pintadas → `character/solid/pintadas.py` (padre) |
+| 34–38 | ≈930 | 6. Perfil 3D por defecto → **ABIERTO** (hoy `capas.construir(perfil="inflado")`) |
+| 39–41 | ≈310 | 7. Poses de la imagen pintada → **ABIERTO** (`character/replica/pose.py`) |
+| 42–44 | ≈230 | 8. «Mobile oscuro» del GLB → **NO CONFIRMADO** |
+| 45–47 | ≈220 | 9. CI, empujes y entrega |
+| 48–49 | ≈260 | 10. Scripts de medición sueltos |
 
 ## `kernel/docs/TRASPASO_PADRE.md` — 12 190 B, 31 líneas, ≈5,7k tokens
 

@@ -15,14 +15,14 @@ Cifras y diarios completos: `kernel/docs/ESTADO_0.4.md`, `RONDA2_PADRE.md`. Aqu�
 **Investigación y licencias.** Código y pesos se licencian por separado; `add_repo` + clon superficial de a uno. La malla humana usada es CC0 (MakeHuman: el código es AGPL y NO se usa). No bajé modelos de imágenes generativas (prohibido).
 
 ## 2. Procedimientos
-- **CI:** cada empuje a la rama cancela el CI en curso y republica `kernel-latest`; ventana ≈ 40–70 min; macOS suele salir «cancelado» por falta de runner (no es falla); las corridas de PR saltean `publicar`/Android por diseño. UN empuje por ventana; fetch+merge antes; nunca force-push. Me costó un CI el empuje que hice por el hook de Stop (el hook insiste siempre: explicar y no empujar mientras corre uno).
+- **CI:** cada empuje a la rama cancela el CI en curso y republica `kernel-latest`; ventana ≈ 40–70 min; macOS suele salir «cancelado» por falta de runner (no es falla); las corridas de PR saltean `publicar`/Android por diseño. UN empuje por ventana; fetch+merge antes; nunca force-push. ~~Me costó un CI el empuje que hice por el hook de Stop~~ **[fe de erratas del ejecutor, 27/12 05:54 UTC: el CI que se canceló —el de `2d88a76`— fue por mi empuje `7ef0810`, hecho a pedido explícito del usuario de subir todo; el hook de Stop no lo causó]**. El hook insiste siempre: explicar y no empujar mientras corre un CI.
 - **Medir:** control negativo en cada prueba nueva (el que no puede fallar no prueba nada); medir a igual escala; no declarar «idéntico» sin cifra; reportar lo malo. Las pruebas lentas van `-m "not slow"`.
 - **Me hizo perder tiempo:** leer imágenes con la herramienta Read (muestra versiones viejas: usar nombres de archivo nuevos); scripts que dependen de rutas absolutas del scratchpad; correr la suite completa en primer plano (pasa de 2 min: usar fondo + `-n 4`); `sed` sobre scripts con dos bucles.
 
 ## 3. Mi voto (una línea, con medida)
 - **Sello:** mío (`verify.py`/`vestir.sellar` en subproceso) vs `aislado.py` del padre: dejaría el del padre para Android (en proceso, probado en el emulador) y el mío para escritorio (control AST + subproceso, firmas ×3 iguales); no medí ambos lado a lado.
 - **R2 «en su lugar» vs «por filas»:** «por filas» (padre) para la silueta (cambia casco y arma de forma) y «en su lugar» solo como base: el mío pasa las medidas con 95,6 % de celdas solo recoloreadas; el del padre da IoU 0,773 con 0 de 1064 celdas con color de A.
-- **Prendas observadas:** la mía (`observadas.py`) es del padre; la regla de rodilleras se cambió tras ver la anotación: no tiene una medida ciega.
+- **Prendas observadas:** ~~la mía (`observadas.py`) es del padre~~ **[fe de erratas del ejecutor, 27/12 05:54 UTC: `observadas.py` es del padre; lo mío era `prendas: []`]**; la regla de rodilleras se cambió tras ver la anotación: no tiene una medida ciega.
 - **3D de imágenes pintadas:** el del padre (rechaza con cifras lo que no es cuerpo); el mío daba «hecho: true, IoU 0,98» por construcción.
 - **Perfil 3D:** antropométrico mío como opción hasta que el padre mida el default; el «relativo» del padre es mejor a 90° (0,812 vs 0,746) y empata en 60/45/30°; hay que elegir uno por la media de 4 cuerpos y el control de cabeza ×2,4.
 - **Caballera:** del padre; voto sí si las 8 compuertas pasan con sello; no la medí yo.
