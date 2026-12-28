@@ -49,6 +49,23 @@ class Cerebro:
     def parte(self, nombre: str) -> dict | None:
         return self.d["partes"].get(nombre)
 
+    def proporciones_para(self, cabeza: float) -> dict | None:
+        """Largo de piernas y de torso aprendidos de personajes enteros con una cabeza parecida (el mismo estilo de proporciones)."""
+        v = [p for p in self.d.get("proporciones", []) if abs(p["cabeza"] - cabeza) < 0.15]
+        if not v:
+            return None
+        return {k: float(sorted(p.get(k, 1.0) for p in v)[len(v) // 2]) for k in ("piernas", "torso")}
+
+    def aprender_proporciones(self, firma: str, cabeza: float, piernas: float, torso: float = 1.0) -> bool:
+        lista = self.d.setdefault("proporciones", [])
+        if any(p.get("firma") == firma for p in lista):
+            return False
+        lista.append({"firma": firma, "cabeza": round(float(cabeza), 3), "piernas": round(float(piernas), 3), "torso": round(float(torso), 3),
+                      "fecha": time.strftime("%Y-%m-%d")})
+        del lista[:-300]
+        self.guardar()
+        return True
+
     # ----------------------------------------------------------------------------------------------- aprender
     def aprender(self, firma: str, hallazgos: dict) -> list:
         """Incorpora lo descubierto en UNA imagen terminada (repetir la misma no suma dos veces). -> frases de lo aprendido."""

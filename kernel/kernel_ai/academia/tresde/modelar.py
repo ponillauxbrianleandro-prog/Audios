@@ -36,6 +36,21 @@ def _abrir(run: Path, referencia, ojos: bool, limpiar: bool, aparte):
     return V.abrir(referencia, limpiar=limpiar, ojos=ojos, aparte=aparte), Path(referencia)
 
 
+def lo_que_se_modela(run: Path, estado: dict) -> tuple:
+    """Siempre de cuerpo completo: su dibujo, o el cuerpo entero que completó si la referencia venía cortada.
+    -> (imagen, ventana [x0, y0, w, h] de lo que estaba en la referencia, figura o None)."""
+    cuerpo = estado.get("cuerpo") or {}
+    ruta = run / cuerpo["imagen"] if cuerpo.get("recortado") else run / "entrega" / "resultado.png"
+    with Image.open(ruta) as im:
+        img = np.asarray(im.convert("RGB"))
+    if not cuerpo.get("recortado"):
+        return img, [0, 0, img.shape[1], img.shape[0]], None
+    info = read_json(run / "cuerpo" / "inferencia.json")
+    with Image.open(run / "cuerpo" / "figura.png") as im:
+        figura = np.asarray(im.convert("L")) > 127
+    return img, info["ventana"], figura
+
+
 def modelar(carpeta, *, referencia=None, salida=None, variantes=("3d2d", "3d"), ojos: bool = True, limpiar: bool = True, aparte=None,
             godot: bool = True, giros: bool = True, aviso=None) -> dict:
     run = Path(carpeta)
@@ -46,20 +61,21 @@ def modelar(carpeta, *, referencia=None, salida=None, variantes=("3d2d", "3d"), 
     salida.mkdir(parents=True, exist_ok=True)
     avisar = aviso or (lambda m: None)
     t0 = time.time()
-    with Image.open(run / "entrega" / "resultado.png") as im:
-        dib = np.asarray(im.convert("RGB"))
+    dib, ventana, figura = lo_que_se_modela(run, estado)
     cu = Cuaderno.de_dict(read_json(run / "cuaderno.json"))
     modo = estado.get("modo", "pintado")
     ss = 1 if modo == "pixel" else 3
     avisar("3D: mirando su propio dibujo (cuerpo, puntos y piezas)")
     obs = observar.observar(dib, modo=modo, ojos=ojos)
+    if figura is not None:
+        obs["figura"] = figura                                       # sabe exactamente qué pintó como personaje
     vistas = [(n, es, m) for n, es, m in obs["partes"]]
-    fondo = cu.dibujar(hasta="fondo")
+    fondo = cu.dibujar(hasta="fondo") if figura is None else None
     visor, ruta_ref = _abrir(run, referencia, ojos, limpiar, aparte)
-    informe: dict = {"modo": modo, "intentos": [], "variantes": {}}
+    informe: dict = {"modo": modo, "intentos": [], "variantes": {}, "cuerpo_completo": figura is not None, "ventana_referencia": ventana}
     try:
         with aislado.auditar_aperturas(vigiladas=[ruta_ref]) as abiertos:
-            esc = _armar(run, salida, dib, obs, vistas, fondo, visor, informe, variantes, modo, ss, giros, avisar)
+            esc = _armar(run, salida, dib, obs, vistas, fondo, visor, informe, variantes, modo, ss, giros, avisar, ventana)
     finally:
         visor.cerrar()
     prohibida = os.path.realpath(run / "referencia")
@@ -78,13 +94,18 @@ def modelar(carpeta, *, referencia=None, salida=None, variantes=("3d2d", "3d"), 
     return informe
 
 
-def _armar(run, salida, dib, obs, vistas, fondo, visor, informe, variantes, modo, ss, giros, avisar):
+def _armar(run, salida, dib, obs, vistas, fondo, visor, informe, variantes, modo, ss, giros, avisar, ventana):
+    x0, y0, w, h = ventana
+
+    def recorte(img):                                                # se juzga solo lo que estaba en la referencia
+        return img[y0:y0 + h, x0:x0 + w]
+
     esc = None
     for i, ajustes in enumerate(({"usar_sam": True}, {"usar_sam": False})):
         avisar(f"3D: armando el modelo (intento {i + 1})")
         esc_i = C.construir(dib, obs["figura"], obs["puntos"], vistas=vistas, fondo_limpio=fondo, **ajustes)
         img = R.dibujar(esc_i.mallas, esc_i.cam, ss=ss)
-        v = visor.juzgar(img)
+        v = visor.juzgar(recorte(img))
         informe["intentos"].append({**ajustes, "verde": v["verde"], "parecido_pct": v["parecido_pct"],
                                     "fallan": [k for k, ok in v["puertas"].items() if ok is not True]})
         if esc is None or v["parecido_pct"] > informe["variantes"]["3d2d"]["parecido_pct"]:
@@ -108,7 +129,7 @@ def _armar(run, salida, dib, obs, vistas, fondo, visor, informe, variantes, modo
             luz = pbr.luz_estimada(lighting.estimate(dib.astype(np.float32) / 255.0, masc))
             avisar("3D: luz física en Blender y corrección de texturas")
             r = pbr.afinar_3d(esc, dib, luz, salida / "pbr", aviso=avisar, muestras=64 if modo == "pixel" else 128)
-            v = visor.juzgar(r["render"])
+            v = visor.juzgar(recorte(r["render"]))
             Image.fromarray(r["render"]).save(salida / "vista_3d.png")
             informe["variantes"]["3d"] = {"verde": v["verde"], "parecido_pct": v["parecido_pct"], "puertas": v["puertas"], "cifras": v["cifras"],
                                           "luz": luz, "correccion": r["error"]}

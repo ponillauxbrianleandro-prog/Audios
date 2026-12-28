@@ -15,7 +15,7 @@ import numpy as np
 from .. import aislado
 from ..core import paths
 from ..core.jsonio import read_json, write_json
-from . import diagnostico, niveles, sello
+from . import cuerpo, diagnostico, niveles, observar, sello
 from .alumno import Alumno
 from .cerebro import Cerebro
 from .cuaderno import Cuaderno
@@ -35,7 +35,8 @@ def _guardar_png(ruta: Path, img: np.ndarray) -> str:
 
 class Escalera:
     def __init__(self, referencia, *, carpeta=None, cerebro: Cerebro | None = None, ojos: bool = True, aparte: bool | None = None,
-                 alumno: Alumno | None = None, aviso=None, limpiar: bool = True):
+                 alumno: Alumno | None = None, aviso=None, limpiar: bool = True, texto: str = "", idioma: str = "es", buscar: bool = True,
+                 elecciones: dict | None = None):
         origen = Path(referencia)
         datos = origen.read_bytes()
         self.firma_ref = hashlib.sha256(datos).hexdigest()
@@ -49,6 +50,7 @@ class Escalera:
         self.cerebro = cerebro if cerebro is not None else Cerebro()
         self.alumno = alumno or Alumno(self.cerebro, ojos=ojos)
         self.ojos, self.aparte, self.limpiar = ojos, aparte, limpiar
+        self.texto, self.idioma, self.buscar, self.elecciones = texto, idioma, buscar, dict(elecciones or {})
         self.aviso = aviso or (lambda *_: None)
 
     def _es_trampa(self, ruta: str) -> bool:
@@ -176,6 +178,30 @@ class Escalera:
         estado["aprendido"] = self.cerebro.aprender(self.firma_ref, self.alumno.reflexionar(cu))
         write_json(entrega / "cuaderno.json", cu.a_dict(), indent=None)
         self.cerebro.recordar_caso(self.firma_ref, str(entrega / "cuaderno.json"), estado["firma_dibujo"])
+        self.completar_cuerpo(estado, dibujo, cu.modo)
+
+    def completar_cuerpo(self, estado, dibujo, modo: str) -> dict:
+        """Siempre de cuerpo completo: si la referencia estaba cortada se completa desde SU dibujo; si no, se aprenden sus proporciones."""
+        obs = observar.observar(dibujo, modo=modo, ojos=self.ojos)
+        if not obs["puntos"]:
+            estado["cuerpo"] = {"omitido": "no vi un cuerpo (sin puntos): no hay nada que completar"}
+            return estado["cuerpo"]
+        corte = cuerpo.recorte(obs["figura"], obs["puntos"])
+        if not corte["recortado"]:
+            prop = cuerpo.proporciones(obs["figura"], obs["puntos"], nivel="completo")
+            if prop["origen_piernas"] == "medido en la imagen":
+                self.cerebro.aprender_proporciones(self.firma_ref, prop["cabeza_relativa"], prop["piernas_en_hombros"], prop["torso_en_hombros"])
+            estado["cuerpo"] = {"recortado": False, "proporciones": prop}
+            return estado["cuerpo"]
+        self.aviso(f"cuerpo completo: la referencia llega hasta {corte['nivel']}; completando lo que falta")
+        res = cuerpo.completar(dibujo, obs=obs, texto=self.texto, idioma=self.idioma, elecciones=self.elecciones, modo=modo, ojos=self.ojos, buscar=self.buscar,
+                               cerebro=self.cerebro)
+        cuerpo.guardar(res, self.carpeta / "cuerpo")
+        estado["cuerpo"] = {"recortado": True, "nivel": corte["nivel"], "imagen": "cuerpo/cuerpo_completo.png", "ok": res["controles"]["ok"],
+                            "controles": res["controles"]["controles"]}
+        if not res["controles"]["ok"]:
+            self.aviso("  el cuerpo completo no pasa los controles de coherencia: queda marcado para revisar")
+        return estado["cuerpo"]
 
 
 def _resaltar(img: np.ndarray, mal: np.ndarray) -> np.ndarray:

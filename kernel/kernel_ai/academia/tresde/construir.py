@@ -13,9 +13,9 @@ import numpy as np
 from scipy import ndimage as ndi
 from scipy.interpolate import RBFInterpolator
 from scipy.spatial import Delaunay, cKDTree
-from skimage import measure
 
 from ...pro3d import anatomia as A
+from ...vision import color as C
 from . import partes as P
 from . import raster as R
 
@@ -80,19 +80,22 @@ def _escala(puntos: dict, top_y: float, pies_y: float) -> float:
     return max(float(np.median(medidas)) if medidas else base, (pies_y - top_y) / 30.0, 0.5)
 
 
-def ajustar_cuerpo(figura: np.ndarray, puntos: dict) -> Cuerpo:
-    """Cámara a partir del tamaño observado, pose por mínimos cuadrados y una deformación suave en la vista (TPS) que iguala las proporciones."""
+def ajustar_cuerpo(figura: np.ndarray, puntos: dict, *, s: float | None = None, pies_y: float | None = None, piernas: float = 1.0) -> Cuerpo:
+    """Cámara a partir del tamaño observado, pose por mínimos cuadrados y una deformación suave en la vista (TPS) que iguala las proporciones.
+    `s`, `pies_y` y `piernas` (largo relativo de las piernas) se dan cuando la figura está cortada y hay que completar lo que falta."""
     h, w = figura.shape
     a = A.cargar()
     refs_extra = {"rodilla_L": ("h", "lowerleg01.L"), "rodilla_R": ("h", "lowerleg01.R"), "tobillo_L": ("h", "foot.L"), "tobillo_R": ("h", "foot.R")}
     obs = _puntos_para_ajuste(puntos, figura)
     ys, xs = np.nonzero(figura)
-    pies_y, top_y = float(ys.max()), float(ys.min())
-    s = _escala(puntos, top_y, pies_y)
+    pies_y = float(ys.max()) if pies_y is None else float(pies_y)
+    top_y = float(ys.min())
+    s = _escala(puntos, top_y, pies_y) if s is None else float(s)
     cadera = [puntos[n][0] for n in ("cadera_i", "cadera_d") if n in puntos and puntos[n][2] >= 0.3]
     cx = float(np.mean(cadera)) if cadera else float(xs.mean())
     f = 3.0 * h
-    cam = R.Camara(f=f, dist=f / s, x=(w / 2 - cx) / s, y=(pies_y - h / 2) / s - 8.19, size=(w, h))
+    suelo = 0.03 - 8.22 * piernas                                            # altura de los pies de la anatomía (con las piernas escaladas)
+    cam = R.Camara(f=f, dist=f / s, x=(w / 2 - cx) / s, y=(pies_y - h / 2) / s + suelo, size=(w, h))
     cam_fit = {"f": f, "dist": cam.dist, "x": cam.x, "y": cam.y, "size": [w, h]}
     viejos_refs = A.puntos_de_referencia
 
@@ -113,6 +116,15 @@ def ajustar_cuerpo(figura: np.ndarray, puntos: dict) -> Cuerpo:
     V = A.deformar(a, M)
     cab = np.array([M[i][:, :3] @ a["head"][i] + M[i][:, 3] for i in range(len(a["bones"]))])
     col = np.array([M[i][:, :3] @ a["tail"][i] + M[i][:, 3] for i in range(len(a["bones"]))])
+    if abs(piernas - 1.0) > 1e-3:                                            # piernas más cortas o largas que la anatomía (estilo)
+        grupos = np.array([_grupo(b) for b in a["bones"]])
+        es = np.array([g.startswith(("pierna", "pie")) for g in grupos])
+        yc = float(np.mean([cab[a["index"][b]][1] for b in ("upperleg01.L", "upperleg01.R")]))
+        peso = (a["bw"] * es[a["bi"]]).sum(1)
+        V = V.copy()
+        V[:, 1] = V[:, 1] + peso * (piernas - 1.0) * np.minimum(V[:, 1] - yc, 0.0)
+        for X in (cab, col):
+            X[es, 1] = yc + (X[es, 1] - yc) * piernas
     # deformación en la vista: lo que la pose no explica (proporciones del estilo: cabeza grande, piernas cortas…)
     todos = refs(a)
     nombres = [n for n in obs if n in todos]
@@ -456,6 +468,14 @@ def rellenar_por_filas(img: np.ndarray, tapado: np.ndarray) -> np.ndarray:
     return np.clip(np.rint(out), 0, 255).astype(np.uint8)
 
 
+def _es_fondo(img: np.ndarray, figura: np.ndarray) -> np.ndarray:
+    """Píxeles que son casi puro fondo (el de su fila, sin el grano): un hueco angosto entre dos piezas no se rellena."""
+    fondo = rellenar_por_filas(img, ndi.binary_dilation(figura, iterations=3))
+    a_ = C.rgb_to_oklab(img.astype(np.float32) / 255.0)
+    b_ = C.rgb_to_oklab(ndi.gaussian_filter(fondo.astype(np.float32), (1.0, 1.0, 0)) / 255.0)
+    return np.linalg.norm(a_ - b_, axis=-1) < 0.04
+
+
 def _fondo(img: np.ndarray, figura: np.ndarray, fondo_limpio: np.ndarray | None, cam: R.Camara, z_pared: float, s: float) -> list:
     """Pared y piso: la imagen de fondo proyectada (lo tapado por el personaje es inferido), con margen para poder girar la cámara."""
     h, w = figura.shape
@@ -504,7 +524,8 @@ def construir(img: np.ndarray, figura: np.ndarray, puntos: dict, *, vistas: list
     cuerpo = ajustar_cuerpo(figura, puntos)
     cam, a, s = cuerpo.cam, cuerpo.a, cuerpo.s
     # la silueta incluye el píxel de borde suavizado: así la vista de referencia queda igual
-    fig_borde = ndi.binary_dilation(figura, structure=CRUZ) & (figura | (np.abs(img.astype(int) - _extender(img, ~ndi.binary_dilation(figura, iterations=3)).astype(int)).sum(-1) > 18))
+    borde = np.abs(img.astype(int) - _extender(img, ~ndi.binary_dilation(figura, iterations=3)).astype(int)).sum(-1) > 18
+    fig_borde = ndi.binary_dilation(figura, structure=CRUZ) & (figura | (borde & ~_es_fondo(img, figura)))
     if mapa is None:
         mapa = P.segmentar(img, figura, usar_sam=usar_sam)
     if fig_borde.any():
