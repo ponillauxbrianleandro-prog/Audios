@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-SUBDIRS = ("capsules", "datasets", "runs", "projects", "cache", "logs", "backups", "models", "characters", "profiles")
+SUBDIRS = ("capsules", "datasets", "runs", "projects", "cache", "logs", "backups", "models", "characters", "profiles", "academia", "cerebro", "produccion")
 
 
 def home() -> Path:
