@@ -24,9 +24,11 @@ def guardar(esc: Escena, carpeta) -> Path:
         if clave not in texturas:
             texturas[clave] = f"tex_{len(texturas)}.png"
             Image.fromarray(m.tex, "RGBA").save(carpeta / texturas[clave])
-        info = {"nombre": m.nombre, "textura": texturas[clave], **{k: v for k, v in m.extra.items() if k not in ("bi", "bw", "nucleo")}}
+        info = {"nombre": m.nombre, "textura": texturas[clave], **{k: v for k, v in m.extra.items() if k not in ("bi", "bw", "nucleo", "prestado")}}
         if "nucleo" in m.extra:
             datos[f"NU{i}"] = m.extra["nucleo"]
+        if "prestado" in m.extra:
+            datos[f"PR{i}"] = m.extra["prestado"]
         if "bi" in m.extra:
             datos[f"BI{i}"], datos[f"BW{i}"] = m.extra["bi"].astype(np.int16), m.extra["bw"].astype(np.float32)
         mallas.append(info)
@@ -50,6 +52,8 @@ def cargar(carpeta) -> Escena:
             extra = {k: v for k, v in info.items() if k not in ("nombre", "textura")}
             if f"NU{i}" in z.files:
                 extra["nucleo"] = z[f"NU{i}"]
+            if f"PR{i}" in z.files:
+                extra["prestado"] = z[f"PR{i}"]
             if f"BI{i}" in z.files:
                 extra["bi"], extra["bw"] = z[f"BI{i}"].astype(np.int32), z[f"BW{i}"]
             mallas.append(R.Malla(z[f"V{i}"].astype(np.float64), z[f"F{i}"].astype(np.int64), z[f"UV{i}"].astype(np.float64), texturas[t], info["nombre"], extra))

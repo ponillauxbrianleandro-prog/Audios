@@ -1,6 +1,7 @@
 """Se ejecuta DENTRO de Blender: `blender -b -P pbr.bpy -- carpeta` (carpeta: escena.npz, meta.json y las texturas tex_N.png).
 
-Materiales físicos para el personaje (con la luz estimada y sombras propias), fondo tal cual se pintó, y render por cada cámara pedida."""
+Materiales físicos para el personaje (con la luz estimada y sombras propias), fondo tal cual se pintó, y render por cada cámara pedida
+(o por cada cuadro de una animación: entonces escena.npz trae V{i}_c{k} con los vértices del cuadro k)."""
 import json
 import math
 import sys
@@ -41,11 +42,17 @@ def material(nombre, ruta, *, fondo, rugosidad, metal):
         nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
         bsdf.inputs["Roughness"].default_value = rugosidad
         bsdf.inputs["Metallic"].default_value = metal
-        bsdf.inputs["Specular IOR Level"].default_value = 0.0 if nombre in ("cabeza", "piel_cara") else 0.15
+        bsdf.inputs["Specular IOR Level"].default_value = 0.0             # los brillos ya están pintados en la textura (uno físico no se corrige)
+        corte = nt.nodes.new("ShaderNodeMath")                  # como mi rasterizador: lo transparente no existe (no se pinta)
+        corte.operation = "GREATER_THAN"
+        corte.inputs[1].default_value = 0.5
+        nt.links.new(tex.outputs["Alpha"], corte.inputs[0])
+        nt.links.new(corte.outputs[0], bsdf.inputs["Alpha"])
         nt.links.new(bsdf.outputs["BSDF"], salida.inputs["Surface"])
     return m
 
 
+mallas = []
 for i, info in enumerate(M["mallas"]):
     V, F, UV = D[f"V{i}"], D[f"F{i}"], D[f"UV{i}"]
     me = bpy.data.meshes.new(info["nombre"])
@@ -57,10 +64,13 @@ for i, info in enumerate(M["mallas"]):
     capa.data.foreach_set("uv", uvs.ravel())
     for p in me.polygons:
         p.use_smooth = True
+    mallas.append(me)
     ob = bpy.data.objects.new(info["nombre"], me)
     sc.collection.objects.link(ob)
     ob.data.materials.append(material(info["nombre"], f"{CARPETA}/tex_{i}.png", fondo=info["clase"] == "fondo",
                                       rugosidad=info.get("rugosidad", 0.8), metal=info.get("metal", 0.0)))
+    if info["clase"] == "fondo":                                  # su luz está pintada: se ve, pero no ilumina ni se refleja en el personaje
+        ob.visible_diffuse = ob.visible_glossy = ob.visible_transmission = ob.visible_shadow = False
 
 w = bpy.data.worlds.new("w")
 sc.world = w
@@ -84,6 +94,12 @@ sc.cycles.device = "CPU"
 sc.cycles.samples = int(M.get("muestras", 24))
 sc.cycles.use_denoising = bool(M.get("limpiar_ruido", False))        # el filtro de ruido mezcla detalles chicos
 sc.cycles.seed = 7
+sc.cycles.transparent_max_bounces = 64                                     # frente, atrás y paredes de varias piezas
+if M["luz"].get("oclusion_corta"):                                         # la luz ambiente no ennegrece recovecos: solo el contacto
+    sc.cycles.use_fast_gi = True
+    sc.cycles.fast_gi_method = "REPLACE"
+    w.light_settings.ao_factor = 1.0
+    w.light_settings.distance = float(M["luz"]["oclusion_corta"])
 sc.cycles.pixel_filter_type = "BOX"                                        # como mi rasterizador: promedio dentro del píxel
 sc.render.film_transparent = False
 sc.view_settings.view_transform = "Standard"
@@ -93,6 +109,11 @@ sc.render.image_settings.color_mode = "RGB"
 sc.render.image_settings.compression = 15
 
 for k, cam in enumerate(M["camaras"]):
+    for i, me in enumerate(mallas):                             # animación: en cada cuadro cambian los vértices, no la escena
+        if f"V{i}_c{k}" in D.files:
+            V = D[f"V{i}_c{k}"]
+            me.vertices.foreach_set("co", np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1).astype(np.float32).ravel())
+            me.update()
     w_, h_ = cam["size"]
     c = bpy.data.cameras.new(f"cam{k}")
     c.sensor_fit = "HORIZONTAL"

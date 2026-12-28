@@ -78,6 +78,8 @@ def exportar(escena, ruta, *, sin_luces: bool = True, animaciones: list | None =
         mat = {"name": m.nombre, "doubleSided": True, "pbrMetallicRoughness": {"baseColorTexture": {"index": hechas[clave]}, "metallicFactor": 0.0, "roughnessFactor": 0.85}}
         if sin_luces or es_fondo:
             mat["extensions"] = {"KHR_materials_unlit": {}}
+        if m.tex.shape[-1] == 4 and int(m.tex[..., 3].min()) < 128:           # el anillo prestado no se pinta
+            mat["alphaMode"], mat["alphaCutoff"] = "MASK", 0.5
         materials.append(mat)
         V = (m.V * ESCALA).astype(np.float32)
         nrm = R.normales_de_vertice(m.V, m.F).astype(np.float32)

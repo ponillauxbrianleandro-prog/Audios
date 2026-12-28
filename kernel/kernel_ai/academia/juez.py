@@ -4,6 +4,7 @@ Nunca devuelve dónde están los errores (el alumno tiene que encontrarlos): sol
 from __future__ import annotations
 
 import numpy as np
+from scipy import ndimage as ndi
 
 from ..core.errors import UserError
 from ..vision import color
@@ -12,7 +13,10 @@ PUERTAS_PIXEL = ("pixeles",)
 PUERTAS = ("silueta", "puntos", "proporciones", "color_region", "luz_region", "ssim", "lpips", "luz_direccion", "fondo")
 UMBRAL = {"silueta_iou": 0.99, "contorno_px": 2.0, "puntos_px": 2.0, "proporciones": 0.01, "de2000_region": 2.0, "dL_region": 3.0, "ssim": 0.95,
           "lpips": 0.05, "luz_deg": 10.0, "fondo_f1": 0.97}
-LADOS_DE_LECTURA = (768, 896, 1024)
+# (tamaño de lectura, recorte, corrimiento x, y, apariencia): iguales para la referencia y para lo dibujado
+LECTURAS = ((768, 1.0, 0.0, 0.0, ""), (1024, 1.0, 0.0, 0.0, "clara"), (768, 1.07, 0.7, 0.5, "oscura"), (1024, 0.95, -0.6, 0.4, "suave"),
+            (896, 1.12, 0.4, -0.7, "nitida"), (768, 0.97, -0.4, -0.5, "gris"), (1024, 1.04, 0.2, 0.8, ""), (768, 1.02, -0.8, 0.2, "clara"),
+            (1024, 0.93, 0.5, 0.3, "oscura"), (896, 1.0, -0.2, -0.3, "suave"), (768, 1.05, 0.0, 0.6, "nitida"), (1024, 1.1, -0.5, -0.6, "gris"))
 CONFIANZA_PUNTO = 0.5                   # solo se miden los puntos del cuerpo que la red ve con seguridad en las dos imágenes
 PRECISION_PX = 1.5                      # una diferencia de largo menor que esto está por debajo de lo que la red puede medir
 JPEG_COLORES = 1024                                             # un pixel art sin pérdida no tiene tantos colores: es ruido de compresión
@@ -159,7 +163,6 @@ def _ssim(a, b):
 
 def _contorno_px(ma, mb) -> float:
     """Distancia máxima (percentil 99) entre los contornos de dos siluetas."""
-    from scipy import ndimage as ndi
     ea, eb = ma & ~ndi.binary_erosion(ma), mb & ~ndi.binary_erosion(mb)
     if not ea.any() or not eb.any():
         return 0.0 if ea.any() == eb.any() else float("inf")
@@ -282,24 +285,47 @@ def _medidas_geometricas(a, b, *, ojos: bool) -> dict:
     return out
 
 
+def _variante(img: np.ndarray, cual: str) -> np.ndarray:
+    """La misma imagen con otra apariencia (misma geometría): la red mueve los puntos hasta ~1,5 px solo por eso, y promediando se cancela."""
+    if not cual:
+        return img
+    f = img.astype(np.float32)
+    if cual == "clara":
+        f = 255.0 * (f / 255.0) ** 0.9
+    elif cual == "oscura":
+        f = 255.0 * (f / 255.0) ** 1.12
+    elif cual == "suave":
+        f = ndi.gaussian_filter(f, (0.6, 0.6, 0))
+    elif cual == "nitida":
+        f = f + 1.5 * (f - ndi.gaussian_filter(f, (1.0, 1.0, 0)))
+    elif cual == "gris":
+        f = 0.65 * f + 0.35 * f.mean(-1, keepdims=True)
+    return np.clip(np.rint(f), 0, 255).astype(np.uint8)
+
+
 def _puntos(img, masc) -> dict:
-    """Puntos del cuerpo en píxeles de la original: mediana de tres lecturas con la imagen agrandada a distinto tamaño (una sola lectura de la red
-    tiembla un par de píxeles en imágenes chicas)."""
+    """Puntos del cuerpo en píxeles de la original: media recortada de varias lecturas, cada una con la imagen a otro tamaño, con el recorte algo más
+    grande o corrido y con otra apariencia (una sola lectura tiembla un par de píxeles; si las lecturas salen iguales, promediarlas no sirve)."""
     from ..ojos import pose, sesion
     caja = _caja(masc)
     lecturas = []
-    for lado in LADOS_DE_LECTURA:
-        grande, k = sesion.agrandar_para_ver(img, lado)
-        d = pose.como_dict(pose.puntos(grande, [v * k for v in caja] if caja else None), 0.3)
+    for lado, agrandado, dx, dy, apariencia in LECTURAS:
+        grande, k = sesion.agrandar_para_ver(_variante(img, apariencia), lado)
+        recorte = None
+        if caja:
+            x0, y0, x1, y1 = caja[:4]
+            cx, cy, mw, mh = (x0 + x1) / 2 + dx, (y0 + y1) / 2 + dy, (x1 - x0) / 2 * agrandado, (y1 - y0) / 2 * agrandado
+            recorte = [(cx - mw) * k, (cy - mh) * k, (cx + mw) * k, (cy + mh) * k]
+        d = pose.como_dict(pose.puntos(grande, recorte), 0.3)
         lecturas.append({n: (v[0] / k, v[1] / k, v[2]) for n, v in d.items()})
     comunes = set.intersection(*[set(x) for x in lecturas]) if lecturas else set()
-    return {n: tuple(float(np.median([x[n][i] for x in lecturas])) for i in range(3)) for n in comunes}
+    medio = lambda v: float(np.mean(np.sort(v)[2:-2] if len(v) > 8 else v))                        # noqa: E731
+    return {n: tuple(medio([x[n][i] for x in lecturas]) for i in range(3)) for n in comunes}
 
 
 def _solo_donde_cambia(a, b, ma, mb) -> np.ndarray:
     """La red de silueta puede decidir distinto sobre píxeles iguales (un hueco entre dos faldones): ahí las dos imágenes son la misma, así que no
     hay diferencia de silueta. Solo cuentan los desacuerdos donde la imagen cambió de verdad (ΔE2000 promedio 3×3 > 5)."""
-    from scipy import ndimage as ndi
     dist = ndi.uniform_filter(de2000(lab(a), lab(b)), 3)
     cambia = ndi.maximum_filter(dist, 3) > DE_RUIDO
     out = ma.copy()

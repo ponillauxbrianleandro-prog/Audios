@@ -612,7 +612,8 @@ def completar(dibujo: np.ndarray, *, obs: dict | None = None, piezas: list | Non
     if mapa is None:
         mapa = P.segmentar(dibujo, figura, usar_sam=ojos)
     if piezas is None:
-        piezas = P.nombrar(dibujo, mapa, puntos, [(n, es, m) for n, es, m in obs.get("partes", [])])
+        mapa, forzadas = P.refinar(dibujo, mapa, puntos)
+        piezas = P.nombrar(dibujo, mapa, puntos, [(n, es, m) for n, es, m in obs.get("partes", [])], forzadas)
     prop = proporciones(figura, puntos, nivel=corte["nivel"], piernas=piernas)
     aprendido = cerebro.proporciones_para(prop["cabeza_relativa"]) if corte["recortado"] and cerebro is not None else None
     if aprendido:                                                   # de personajes enteros del mismo estilo de proporciones

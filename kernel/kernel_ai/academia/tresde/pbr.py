@@ -29,7 +29,8 @@ def luz_estimada(luz_ojos: dict | None, *, sombras: bool = False) -> dict:
         az = math.radians(float(luz_ojos["azimuth_deg"]))
         d = (0.8 * math.cos(az), 0.8 * math.sin(az), 0.9)
     # sin sombras propias duras: las que el personaje tenía ya están en sus colores (y una sombra nueva movería la silueta que se ve)
-    return {"direccion": [float(v) for v in d], "sol": 2.2, "ambiente": 0.55, "color": [1.0, 0.97, 0.93], "sombras": sombras, "angulo": 40.0}
+    return {"direccion": [float(v) for v in d], "sol": 2.2, "ambiente": 0.55, "color": [1.0, 0.97, 0.93], "sombras": sombras, "angulo": 40.0,
+            "oclusion_corta": 0.1}                                   # la oclusión solo en el contacto: en la referencia no hay recovecos negros
 
 
 def _lin(c):
@@ -42,7 +43,8 @@ def _srgb(x):
     return np.where(x <= 0.0031308, x * 12.92, 1.055 * x ** (1 / 2.4) - 0.055) * 255.0
 
 
-def renderizar(mallas: list, camaras: list, luz: dict, carpeta: Path, *, muestras: int = 48, exe: str | None = None) -> list:
+def renderizar(mallas: list, camaras: list, luz: dict, carpeta: Path, *, muestras: int = 48, exe: str | None = None, cuadros: list | None = None) -> list:
+    """Una imagen por cámara. Con `cuadros` (una lista de mallas por cámara, con la misma topología) anima: la cámara k ve las mallas del cuadro k."""
     exe = exe or blender.find()
     if not exe:
         raise UserError(blender.MISSING)
@@ -51,7 +53,10 @@ def renderizar(mallas: list, camaras: list, luz: dict, carpeta: Path, *, muestra
     datos, meta = {}, []
     for i, m in enumerate(mallas):
         datos[f"V{i}"], datos[f"F{i}"], datos[f"UV{i}"] = m.V, m.F, m.UV
-        Image.fromarray(m.tex[..., :3]).save(carpeta / f"tex_{i}.png")
+        if cuadros and any(c[i].V.shape != m.V.shape or not np.array_equal(c[i].V, m.V) for c in cuadros):
+            for k, c in enumerate(cuadros):
+                datos[f"V{i}_c{k}"] = c[i].V
+        Image.fromarray(m.tex, "RGBA").save(carpeta / f"tex_{i}.png")            # con la transparencia (el anillo prestado)
         clase = m.extra.get("clase", "")
         meta.append({"nombre": m.nombre, "clase": clase, "rugosidad": RUGOSIDAD.get(clase, 0.85), "metal": METALES.get(clase, 0.0)})
     np.savez(carpeta / "escena.npz", **datos)
@@ -69,8 +74,9 @@ def renderizar(mallas: list, camaras: list, luz: dict, carpeta: Path, *, muestra
     return out
 
 
-def corregir_texturas(mallas: list, cam: R.Camara, objetivo: np.ndarray, render: np.ndarray, *, ss: int = 3) -> list:
-    """Cada texel visible desde la cámara se multiplica por lo que le falta (en luz lineal) para verse como en el dibujo."""
+def corregir_texturas(mallas: list, cam: R.Camara, objetivo: np.ndarray, render: np.ndarray, *, ss: int = 3, originales: list | None = None) -> list:
+    """Cada texel visible desde la cámara se multiplica por lo que le falta (en luz lineal) para verse como en el dibujo.
+    Acotado respecto de la textura original (0,4× a 2,5×): una cara casi de canto no se quema por más vueltas que pasen."""
     _, b = R.dibujar(mallas, cam, ss=ss, buffers=True)
     pieza, uv = b["pieza"], b["uv"]
     ratio = np.clip((_lin(objetivo.astype(np.float64)) + 0.002) / (_lin(render.astype(np.float64)) + 0.002), 0.33, 3.0)
@@ -100,14 +106,18 @@ def corregir_texturas(mallas: list, cam: R.Camara, objetivo: np.ndarray, render:
         k[tocado] = acum[tocado] / peso[tocado][:, None]
         # lo que no se ve (espalda, costados) se corrige con el promedio de la pieza: la misma luz, sin rasgos
         k[~tocado] = np.median(k[tocado], axis=0) if tocado.any() else 1.0
-        rgb = _srgb(_lin(m.tex[..., :3].astype(np.float64)) * k)
+        lineal = _lin(m.tex[..., :3].astype(np.float64)) * k
+        if originales is not None:
+            base = _lin(originales[i].tex[..., :3].astype(np.float64))
+            lineal = np.clip(lineal, base * 0.4, base * 2.5 + 0.02)
+        rgb = _srgb(lineal)
         tex = m.tex.copy()
         tex[..., :3] = np.clip(np.rint(rgb), 0, 255).astype(np.uint8)
         out.append(R.Malla(m.V, m.F, m.UV, tex, m.nombre, m.extra))
     return out
 
 
-def afinar_3d(escena, objetivo: np.ndarray, luz: dict, carpeta: Path, *, vueltas: int = 6, muestras: int = 128, aviso=None) -> dict:
+def afinar_3d(escena, objetivo: np.ndarray, luz: dict, carpeta: Path, *, vueltas: int = 9, muestras: int = 128, aviso=None) -> dict:
     """-> {"mallas": con albedo corregido, "render": vista de la referencia, "error": por vuelta}."""
     mallas = [copy.copy(m) for m in escena.mallas]
     errores, render = [], None
@@ -117,8 +127,8 @@ def afinar_3d(escena, objetivo: np.ndarray, luz: dict, carpeta: Path, *, vueltas
         errores.append(round(err, 3))
         if aviso:
             aviso(f"luz física: vuelta {v + 1}, diferencia media {err:.2f}")
-        estancada = v >= 2 and errores[-2] - err < 0.1                  # ya no mejora
+        estancada = v >= 3 and errores[-2] - err < 0.03                 # ya no mejora (un color por región a 2,0005 es falla)
         if v == vueltas - 1 or err < 0.5 or estancada:
             break
-        mallas = corregir_texturas(mallas, escena.cam, objetivo, render)
+        mallas = corregir_texturas(mallas, escena.cam, objetivo, render, originales=escena.mallas)
     return {"mallas": mallas, "render": render, "error": errores, "luz": luz}
