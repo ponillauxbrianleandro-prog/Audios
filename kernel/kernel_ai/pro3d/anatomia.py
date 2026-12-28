@@ -147,7 +147,8 @@ LIBRES = {"spine05": 0.2, "spine03": 0.2, "spine01": 0.2, "neck01": 0.35, "neck0
           "upperarm01.L": 1.2, "upperarm01.R": 1.2, "lowerarm01.L": 1.4, "lowerarm01.R": 1.4, "wrist.L": 0.7, "wrist.R": 0.7}
 
 
-def ajustar(a: dict, puntos: dict, cam: dict, *, yaw0: float, inicial: dict | None = None, sigma_px: float = 4.0, iteraciones: int = 120, erguido: float = 0.3, manos_juntas: bool = False) -> dict:
+def ajustar(a: dict, puntos: dict, cam: dict, *, yaw0: float, inicial: dict | None = None, sigma_px: float = 4.0, iteraciones: int = 120, erguido: float = 0.3, manos_juntas: bool = False,
+            piernas_a_plomo: float = 0.0) -> dict:
     """`puntos`: {nombre: (x, y, peso)} en píxeles. -> {pose, root, root_t, error_px: {nombre: px}, rms_px}."""
     refs = puntos_de_referencia(a)
     names = [n for n in puntos if n in refs]
@@ -170,6 +171,10 @@ def ajustar(a: dict, puntos: dict, cam: dict, *, yaw0: float, inicial: dict | No
         pelvis = (punta(a, M, "upperleg01.L") + punta(a, M, "upperleg01.R")) / 2.0
         plomo = np.array([punta(a, M, "neck01")[2] - pelvis[2], punta(a, M, "spine03")[2] - pelvis[2]]) / erguido
         extra = [plomo]
+        if piernas_a_plomo:                               # de pie y de una sola vista: los pies quedan bajo las caderas, no adelantados hacia la cámara
+            reposo = lambda n: float(a["head"][a["index"][n]][2])                                  # noqa: E731
+            extra.append(np.array([(punta(a, M, h + s)[2] - punta(a, M, "upperleg01." + s)[2]) - (reposo(h + s) - reposo("upperleg01." + s))
+                                   for s in ("L", "R") for h in ("foot.", "lowerleg01.")]) / piernas_a_plomo)
         if manos_juntas:                                  # las dos manos agarran lo mismo: en 3D están juntas, no solo superpuestas en la vista
             extra.append((punta(a, M, "finger3-1.L") - punta(a, M, "finger3-1.R")) / 0.35)
         return np.concatenate([((proyectar(P, cam) - obs) * w / sigma_px).ravel(), (x - base) / sd] + extra)

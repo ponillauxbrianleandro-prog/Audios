@@ -46,3 +46,21 @@ def mascara(rgb, *, puntos=None, etiquetas=None, caja=None) -> dict:
     import cv2
     m = cv2.resize(masks[k], (w, h), interpolation=cv2.INTER_LINEAR)
     return {"mascara": m > 0.0, "puntaje": float(np.clip(iou[k], 0, 1))}
+
+
+def candidatas(rgb, puntos: list) -> list:
+    """Las tres propuestas de SAM (chica, mediana, grande) para cada punto. -> [(mascara bool, puntaje), …]."""
+    import cv2
+    img = S.u8(rgb)
+    h, w = img.shape[:2]
+    emb = _codificar(img)
+    ses = S.sesion("recorte", "prompt_encoder_mask_decoder.onnx")
+    out = []
+    for x, y in puntos:
+        iou, masks, _ = ses.run(None, {
+            "input_points": np.array([[[[x * 1024.0 / w, y * 1024.0 / h]]]], np.float32), "input_labels": np.array([[[1]]], np.int64),
+            "input_boxes": np.zeros((1, 0, 4), np.float32), "image_embeddings.0": emb[0], "image_embeddings.1": emb[1], "image_embeddings.2": emb[2]})
+        masks = masks.reshape((-1,) + masks.shape[-2:])
+        for k, s in enumerate(iou.reshape(-1)):
+            out.append((cv2.resize(masks[k], (w, h), interpolation=cv2.INTER_LINEAR) > 0.0, float(np.clip(s, 0, 1))))
+    return out

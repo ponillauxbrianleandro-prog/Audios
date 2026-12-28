@@ -12,6 +12,9 @@ PUERTAS_PIXEL = ("pixeles",)
 PUERTAS = ("silueta", "puntos", "proporciones", "color_region", "luz_region", "ssim", "lpips", "luz_direccion", "fondo")
 UMBRAL = {"silueta_iou": 0.99, "contorno_px": 2.0, "puntos_px": 2.0, "proporciones": 0.01, "de2000_region": 2.0, "dL_region": 3.0, "ssim": 0.95,
           "lpips": 0.05, "luz_deg": 10.0, "fondo_f1": 0.97}
+LADOS_DE_LECTURA = (768, 896, 1024)
+CONFIANZA_PUNTO = 0.5                   # solo se miden los puntos del cuerpo que la red ve con seguridad en las dos imágenes
+PRECISION_PX = 1.5                      # una diferencia de largo menor que esto está por debajo de lo que la red puede medir
 JPEG_COLORES = 1024                                             # un pixel art sin pérdida no tiene tantos colores: es ruido de compresión
 DE_FUERTE, DE_RUIDO, DE_ANILLO = 1.0, 5.0, 6.0                  # ΔE (OKLab×100) para juntar un color frecuente, uno raro, y un punto suelto
 FRECUENTE = 0.0005                                              # un color que ocupa esto de la imagen es del dibujo, no ruido
@@ -164,7 +167,7 @@ def _contorno_px(ma, mb) -> float:
     return float(max(np.percentile(db[ea], 99), np.percentile(da[eb], 99)))
 
 
-def _proporciones(puntos: dict) -> dict:
+def _largos(puntos: dict) -> dict:
     def p(n):
         return np.array(puntos[n][:2]) if n in puntos else None
 
@@ -174,6 +177,12 @@ def _proporciones(puntos: dict) -> dict:
     for k, (a, b) in pares.items():
         if p(a) is not None and p(b) is not None:
             out[k] = float(np.linalg.norm(p(a) - p(b)))
+    return out
+
+
+def _proporciones(puntos: dict) -> dict:
+    """Los mismos largos en relación con torso + pierna."""
+    out = _largos(puntos)
     alto = max(out.get("torso", 0) + out.get("pierna", 0), 1e-6)
     return {k: v / alto for k, v in out.items()}
 
@@ -189,7 +198,7 @@ def juzgar(limpio: np.ndarray, salida: np.ndarray, modo: str, *, archivo: np.nda
     puertas: dict = {}
     if iguales.all():                                           # idéntico: todas las demás medidas son perfectas por definición
         cifras.update({"de2000_region_max": 0.0, "dL_region_max": 0.0, "ssim": 1.0, "lpips": 0.0, "silueta_iou": 1.0, "contorno_px": 0.0, "puntos_px": 0.0,
-                       "proporciones_dif": 0.0, "luz_dif_deg": 0.0, "fondo_f1": 1.0})
+                       "proporciones_dif": 0.0, "proporciones_fuera": 0, "luz_dif_deg": 0.0, "fondo_f1": 1.0})
         puertas = {k: True for k in (PUERTAS_PIXEL if modo == "pixel" else PUERTAS)}
         if modo == "pixel":
             puertas = {"pixeles": True}
@@ -210,7 +219,7 @@ def juzgar(limpio: np.ndarray, salida: np.ndarray, modo: str, *, archivo: np.nda
         cifras.update(_medidas_geometricas(limpio, salida, ojos=ojos))
         puertas["silueta"] = None if cifras.get("silueta_iou") is None else (cifras["silueta_iou"] >= UMBRAL["silueta_iou"] and cifras["contorno_px"] <= UMBRAL["contorno_px"])
         puertas["puntos"] = None if cifras.get("puntos_px") is None else cifras["puntos_px"] <= UMBRAL["puntos_px"]
-        puertas["proporciones"] = None if cifras.get("proporciones_dif") is None else cifras["proporciones_dif"] <= UMBRAL["proporciones"]
+        puertas["proporciones"] = None if cifras.get("proporciones_fuera") is None else cifras["proporciones_fuera"] == 0
         puertas["color_region"] = cifras["de2000_region_max"] <= UMBRAL["de2000_region"]
         puertas["luz_region"] = cifras["dL_region_max"] <= UMBRAL["dL_region"]
         puertas["ssim"] = cifras["ssim"] >= UMBRAL["ssim"]
@@ -235,21 +244,25 @@ def _medidas_geometricas(a, b, *, ojos: bool) -> dict:
             tipo = "foto" if ra["metodo"] == "silueta_foto" else "dibujo"
             ma = ra["mascara"]
             mb = silueta.personaje(b, tipo=tipo)["mascara"]
+            mb = _solo_donde_cambia(a, b, ma, mb)
             u = (ma | mb).sum()
             out["silueta_iou"] = round(float((ma & mb).sum() / u) if u else 1.0, 5)
             out["contorno_px"] = round(_contorno_px(ma, mb), 3)
             masc = ma
         if sesion.disponible("pose"):
             from ..ojos import pose
-            pa = pose.como_dict(pose.puntos(a, _caja(masc)), 0.3)
-            pb = pose.como_dict(pose.puntos(b, _caja(masc)), 0.3)
-            comunes = [n for n in pa if n in pb and not n.startswith(("cara", "mano"))]
+            pa, pb = _puntos(a, masc), _puntos(b, masc)
+            comunes = [n for n in pa if n in pb and not n.startswith(("cara", "mano")) and min(pa[n][2], pb[n][2]) >= CONFIANZA_PUNTO]
             if comunes:
                 d = [float(np.hypot(pa[n][0] - pb[n][0], pa[n][1] - pb[n][1])) for n in comunes]
                 out["puntos_px"] = round(float(max(d)), 3)
-                qa, qb = _proporciones(pa), _proporciones(pb)
-                difs = [abs(qa[k] - qb[k]) / max(qa[k], 1e-6) for k in qa if k in qb]
-                out["proporciones_dif"] = round(float(max(difs)), 5) if difs else None
+                out["puntos_medidos"] = len(comunes)
+                qa, qb = _proporciones({n: pa[n] for n in comunes}), _proporciones({n: pb[n] for n in comunes})
+                la_, lb2 = _largos({n: pa[n] for n in comunes}), _largos({n: pb[n] for n in comunes})
+                difs = {k: abs(qa[k] - qb[k]) / max(qa[k], 1e-6) for k in qa if k in qb}
+                out["proporciones_dif"] = round(float(max(difs.values())), 5) if difs else None
+                fuera = [k for k, v in difs.items() if v > UMBRAL["proporciones"] and abs(la_[k] - lb2[k]) > PRECISION_PX]
+                out["proporciones_fuera"] = len(fuera) if difs else None
         if sesion.disponible("percepcion"):
             try:
                 from ..ojos import percepcion
@@ -264,8 +277,33 @@ def _medidas_geometricas(a, b, *, ojos: bool) -> dict:
         out["luz_dif_deg"] = round(min(d, 360 - d), 2)
     else:
         out["luz_dif_deg"] = 0.0
-    for k in ("silueta_iou", "contorno_px", "puntos_px", "proporciones_dif", "lpips"):
+    for k in ("silueta_iou", "contorno_px", "puntos_px", "proporciones_dif", "proporciones_fuera", "lpips"):
         out.setdefault(k, None)
+    return out
+
+
+def _puntos(img, masc) -> dict:
+    """Puntos del cuerpo en píxeles de la original: mediana de tres lecturas con la imagen agrandada a distinto tamaño (una sola lectura de la red
+    tiembla un par de píxeles en imágenes chicas)."""
+    from ..ojos import pose, sesion
+    caja = _caja(masc)
+    lecturas = []
+    for lado in LADOS_DE_LECTURA:
+        grande, k = sesion.agrandar_para_ver(img, lado)
+        d = pose.como_dict(pose.puntos(grande, [v * k for v in caja] if caja else None), 0.3)
+        lecturas.append({n: (v[0] / k, v[1] / k, v[2]) for n, v in d.items()})
+    comunes = set.intersection(*[set(x) for x in lecturas]) if lecturas else set()
+    return {n: tuple(float(np.median([x[n][i] for x in lecturas])) for i in range(3)) for n in comunes}
+
+
+def _solo_donde_cambia(a, b, ma, mb) -> np.ndarray:
+    """La red de silueta puede decidir distinto sobre píxeles iguales (un hueco entre dos faldones): ahí las dos imágenes son la misma, así que no
+    hay diferencia de silueta. Solo cuentan los desacuerdos donde la imagen cambió de verdad (ΔE2000 promedio 3×3 > 5)."""
+    from scipy import ndimage as ndi
+    dist = ndi.uniform_filter(de2000(lab(a), lab(b)), 3)
+    cambia = ndi.maximum_filter(dist, 3) > DE_RUIDO
+    out = ma.copy()
+    out[cambia] = mb[cambia]
     return out
 
 

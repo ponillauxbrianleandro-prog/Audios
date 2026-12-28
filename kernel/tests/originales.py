@@ -265,7 +265,92 @@ def pixel_guardia() -> Lienzo:
     return C
 
 
-ORIGINALES = {"pixel_exploradora": pixel_exploradora, "pixel_guardia": pixel_guardia}
+# ------------------------------------------------------------------------------------------------------------------ original 3: viajera (pintada, con volumen y grano; no es pixel art)
+def _volumen(mask: np.ndarray, base, luz=(-0.6, -0.8), redondez: float = 0.34, direccion: float = 0.2, brillo: float = 0.0) -> np.ndarray:
+    """Color de una parte con volumen: más oscuro hacia sus bordes, un degradado según la luz y, si se pide, un brillo."""
+    from scipy import ndimage as ndi
+    d = ndi.distance_transform_edt(mask)
+    r = np.sqrt(np.clip(d / max(1.0, np.percentile(d[mask], 92)), 0, 1))
+    ys, xs = np.nonzero(mask)
+    cx, cy = xs.mean(), ys.mean()
+    tam = max(xs.max() - xs.min(), ys.max() - ys.min(), 1)
+    yy, xx = np.mgrid[0:mask.shape[0], 0:mask.shape[1]].astype(np.float32)
+    lado = ((xx - cx) * luz[0] + (yy - cy) * luz[1]) / tam
+    f = (1.0 - redondez) + redondez * r + direccion * lado * 2.0
+    out = np.asarray(base, np.float32) * f[..., None]
+    if brillo:
+        hx, hy = cx + luz[0] * tam * 0.18, cy + luz[1] * tam * 0.18
+        h = np.exp(-(((xx - hx) ** 2 + (yy - hy) ** 2) / (2 * (tam * 0.09) ** 2)))
+        out += brillo * h[..., None] * 255.0
+    return np.clip(out, 0, 255)
+
+
+def pintado_viajera(w: int = 240, h: int = 420) -> Lienzo:
+    E2 = 2                                                                              # se pinta al doble y se reduce (bordes suaves)
+    W, H = w * E2, h * E2
+    P = lambda pts: poli(W, H, [(x * E2, y * E2) for x, y in pts])                       # noqa: E731
+    E = lambda cx, cy, rx, ry: elipse(W, H, cx * E2, cy * E2, rx * E2, ry * E2)           # noqa: E731
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    img = np.zeros((H, W, 3), np.float32)
+    t = (yy / H)[..., None]
+    img[:] = np.array([120, 128, 146], np.float32) * (1 - t) + np.array([78, 74, 84], np.float32) * t
+    piso = yy > 368 * E2
+    img[piso] = (np.array([104, 86, 70], np.float32) * (1.15 - 0.35 * (yy[piso] / H))[..., None])
+    sombra = np.exp(-(((xx / E2 - 128) / 52.0) ** 2 + ((yy / E2 - 384) / 9.0) ** 2))
+    img *= (1 - 0.45 * sombra)[..., None]
+    capa = np.full((H, W), -1, np.int16)
+    partes: list = []
+
+    def pintar(mask, base, nombre, **kw):
+        col = _volumen(mask, base, **kw)
+        img[mask] = col[mask]
+        if nombre not in partes:
+            partes.append(nombre)
+        capa[mask] = partes.index(nombre)
+
+    piel, pelo, abrigo, forro = (214, 164, 132), (86, 56, 40), (62, 104, 96), (150, 122, 92)
+    pantalon, bota, cuero, bufanda, metal = (72, 68, 92), (96, 64, 46), (128, 84, 52), (168, 62, 58), (196, 168, 104)
+    pintar(P([(104, 250), (126, 250), (124, 320), (121, 362), (106, 362), (104, 318)]), pantalon, "pierna_i")
+    pintar(P([(132, 250), (154, 250), (152, 318), (150, 362), (135, 362), (133, 320)]), pantalon, "pierna_d", direccion=0.12)
+    for x0, n in ((104, "bota_i"), (133, "bota_d")):
+        pintar(P([(x0, 336), (x0 + 19, 336), (x0 + 19, 364), (x0 + 24, 374), (x0 + 24, 382), (x0 - 4, 382), (x0 - 2, 364)]), bota, n, brillo=0.10)
+    pintar(P([(92, 120), (166, 120), (172, 176), (178, 262), (140, 268), (130, 200), (120, 268), (80, 262), (86, 176)]), abrigo, "abrigo", redondez=0.42)
+    pintar(P([(118, 124), (140, 124), (134, 196), (124, 196)]), forro, "camisa", redondez=0.2)
+    pintar(P([(90, 122), (100, 128), (86, 192), (76, 232), (63, 228), (72, 182), (78, 140)]), abrigo, "manga_i", redondez=0.45)
+    pintar(P([(166, 122), (156, 128), (170, 192), (176, 230), (189, 226), (182, 178), (178, 140)]), abrigo, "manga_d", redondez=0.45)
+    pintar(E(69, 238, 8, 11), piel, "mano_i")
+    pintar(E(183, 236, 8, 11), piel, "mano_d", direccion=0.1)
+    pintar(P([(86, 190), (170, 190), (171, 204), (85, 204)]), cuero, "cinturon", redondez=0.25)
+    pintar(P([(121, 189), (137, 189), (137, 206), (121, 206)]), metal, "hebilla", brillo=0.35)
+    for y in (140, 160, 178):
+        pintar(E(142, y, 3.4, 3.4), metal, "botones", brillo=0.3)
+    pintar(P([(150, 204), (172, 206), (174, 232), (150, 230)]), cuero, "bolso", brillo=0.08)
+    pintar(P([(119, 96), (139, 96), (140, 122), (118, 122)]), piel, "cuello", redondez=0.2)
+    pintar(P([(102, 112), (156, 112), (162, 124), (146, 136), (112, 136), (96, 124)]), bufanda, "bufanda", redondez=0.5)
+    pintar(P([(146, 130), (158, 128), (164, 176), (152, 178)]), bufanda, "bufanda_punta")
+    pintar(E(129, 76, 26, 30), piel, "cara", redondez=0.3, brillo=0.07)
+    pintar(P([(103, 74), (102, 56), (114, 44), (138, 42), (156, 54), (158, 78), (160, 108), (149, 104), (150, 70), (136, 60), (118, 66), (108, 72), (108, 100), (98, 104)]),
+           pelo, "pelo", redondez=0.45, brillo=0.06)
+    for x in (119, 140):
+        pintar(E(x, 78, 5.2, 3.2), (240, 236, 232), "ojos", redondez=0.1)
+        pintar(E(x + 0.6, 78, 2.6, 2.8), (58, 44, 40), "iris", redondez=0.2)
+        pintar(P([(x - 7, 70), (x + 6, 69), (x + 6, 72), (x - 7, 73)]), pelo, "cejas")
+    pintar(P([(128, 80), (132, 92), (126, 92)]), (192, 140, 112), "nariz", redondez=0.2)
+    pintar(P([(121, 98), (138, 98), (134, 102), (124, 102)]), (156, 74, 72), "boca", redondez=0.2)
+    pintar(E(130, 46, 34, 13), (128, 52, 60), "boina", redondez=0.55, brillo=0.08)
+    rng = np.random.default_rng(7)
+    from scipy import ndimage as ndi
+    grano = ndi.gaussian_filter(rng.standard_normal((H, W)), 1.1) * 11.0
+    img = np.clip(img + grano[..., None], 0, 255)
+    chica = np.asarray(Image.fromarray(img.astype(np.uint8)).resize((w, h), Image.LANCZOS))
+    C = Lienzo(w, h)
+    C.px = chica.copy()
+    C.capa = capa[::E2, ::E2].copy()
+    C.partes = partes
+    return C
+
+
+ORIGINALES = {"pixel_exploradora": pixel_exploradora, "pixel_guardia": pixel_guardia, "pintado_viajera": pintado_viajera}
 
 
 def generar(carpeta) -> list:

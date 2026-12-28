@@ -57,8 +57,8 @@ class Alumno:
             return pixel.arreglar(cu, ref, nivel=nivel, mascara=mascara)
         banco = pixel.Banco(cu)
         total = 0
-        for paso, radio in enumerate((2.8, 1.5, 0.9, 0.7)):
-            total += pintura.pinceladas(banco, ref, radio, 6.0, nivel=nivel, paso=50 + paso, mascara=mascara)
+        for paso, (radio, largo) in enumerate(((2.8, 2), (1.5, 2), (0.9, 1), (0.7, 1), (0.6, 1))):
+            total += pintura.pinceladas(banco, ref, radio, 4.0, nivel=nivel, paso=50 + paso, mascara=mascara, largo=largo)
         pintura.afinar(banco, ref, nivel=nivel, mascara=mascara)
         return total
 

@@ -1,0 +1,116 @@
+"""Se ejecuta DENTRO de Blender: `blender -b -P pbr.bpy -- carpeta` (carpeta: escena.npz, meta.json y las texturas tex_N.png).
+
+Materiales físicos para el personaje (con la luz estimada y sombras propias), fondo tal cual se pintó, y render por cada cámara pedida."""
+import json
+import math
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+CARPETA = sys.argv[sys.argv.index("--") + 1]
+D = np.load(CARPETA + "/escena.npz")
+M = json.load(open(CARPETA + "/meta.json", encoding="utf-8"))
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc = bpy.context.scene
+
+
+def B(p):
+    return Vector((float(p[0]), -float(p[2]), float(p[1])))
+
+
+def material(nombre, ruta, *, fondo, rugosidad, metal):
+    m = bpy.data.materials.new(nombre)
+    m.use_nodes = True
+    nt = m.node_tree
+    for n in list(nt.nodes):
+        nt.nodes.remove(n)
+    salida = nt.nodes.new("ShaderNodeOutputMaterial")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(ruta)
+    tex.interpolation = "Linear"
+    tex.extension = "EXTEND"
+    if fondo:                                                   # el fondo ya trae su luz pintada: se muestra tal cual
+        em = nt.nodes.new("ShaderNodeEmission")
+        nt.links.new(tex.outputs["Color"], em.inputs["Color"])
+        nt.links.new(em.outputs["Emission"], salida.inputs["Surface"])
+    else:
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = rugosidad
+        bsdf.inputs["Metallic"].default_value = metal
+        bsdf.inputs["Specular IOR Level"].default_value = 0.0 if nombre in ("cabeza", "piel_cara") else 0.15
+        nt.links.new(bsdf.outputs["BSDF"], salida.inputs["Surface"])
+    return m
+
+
+for i, info in enumerate(M["mallas"]):
+    V, F, UV = D[f"V{i}"], D[f"F{i}"], D[f"UV{i}"]
+    me = bpy.data.meshes.new(info["nombre"])
+    me.from_pydata([B(v) for v in V], [], [[int(x) for x in f] for f in F])
+    me.update()
+    capa = me.uv_layers.new(name="UVMap")
+    uvs = UV[F].reshape(-1, 2)
+    uvs = np.stack([uvs[:, 0], 1.0 - uvs[:, 1]], 1).astype(np.float32)        # Blender: origen abajo
+    capa.data.foreach_set("uv", uvs.ravel())
+    for p in me.polygons:
+        p.use_smooth = True
+    ob = bpy.data.objects.new(info["nombre"], me)
+    sc.collection.objects.link(ob)
+    ob.data.materials.append(material(info["nombre"], f"{CARPETA}/tex_{i}.png", fondo=info["clase"] == "fondo",
+                                      rugosidad=info.get("rugosidad", 0.8), metal=info.get("metal", 0.0)))
+
+w = bpy.data.worlds.new("w")
+sc.world = w
+w.use_nodes = True
+w.node_tree.nodes["Background"].inputs["Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+w.node_tree.nodes["Background"].inputs["Strength"].default_value = M["luz"]["ambiente"]
+
+sol = bpy.data.lights.new("sol", "SUN")
+sol.energy = M["luz"]["sol"]
+sol.angle = math.radians(float(M["luz"].get("angulo", 40.0)))        # sol ancho: sombras suaves
+sol.color = tuple(M["luz"].get("color", (1.0, 0.97, 0.93)))
+o = bpy.data.objects.new("sol", sol)
+sc.collection.objects.link(o)
+d = B(M["luz"]["direccion"]).normalized()
+o.rotation_mode = "QUATERNION"
+o.rotation_quaternion = d.to_track_quat("Z", "Y")
+sol.use_shadow = bool(M["luz"].get("sombras", True))
+
+sc.render.engine = "CYCLES"
+sc.cycles.device = "CPU"
+sc.cycles.samples = int(M.get("muestras", 24))
+sc.cycles.use_denoising = bool(M.get("limpiar_ruido", False))        # el filtro de ruido mezcla detalles chicos
+sc.cycles.seed = 7
+sc.cycles.pixel_filter_type = "BOX"                                        # como mi rasterizador: promedio dentro del píxel
+sc.render.film_transparent = False
+sc.view_settings.view_transform = "Standard"
+sc.view_settings.look = "None"
+sc.render.image_settings.file_format = "PNG"
+sc.render.image_settings.color_mode = "RGB"
+sc.render.image_settings.compression = 15
+
+for k, cam in enumerate(M["camaras"]):
+    w_, h_ = cam["size"]
+    c = bpy.data.cameras.new(f"cam{k}")
+    c.sensor_fit = "HORIZONTAL"
+    c.sensor_width = 36.0
+    c.lens = 36.0 * cam["f"] / w_
+    co = bpy.data.objects.new(f"cam{k}", c)
+    sc.collection.objects.link(co)
+    pos = B((cam["x"], cam["y"], cam["dist"]))
+    giro = cam.get("giro", 0.0)
+    if giro:
+        piv = B(cam.get("pivote", (0, 0, 0)))
+        rot = Matrix.Rotation(giro, 3, "Z")
+        pos = piv + rot @ (pos - piv)
+    co.location = pos
+    co.rotation_euler = (math.radians(90.0), 0.0, giro)
+    sc.camera = co
+    sc.render.resolution_x, sc.render.resolution_y = w_, h_
+    sc.render.resolution_percentage = 100
+    sc.render.filepath = f"{CARPETA}/render_{k}.png"
+    bpy.ops.render.render(write_still=True)
+    print(f"KERNEL_PROGRESS {(k + 1) / len(M['camaras']):.3f} render", flush=True)

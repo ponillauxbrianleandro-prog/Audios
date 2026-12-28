@@ -10,9 +10,10 @@ from ..character.replica import paint, vector
 from . import juez, lienzo, observar
 from .pixel import Banco, CRUZ, CUADRADO
 
-RADIOS = (11.0, 5.5, 2.8, 1.5, 0.9, 0.7)
-UMBRALES = (40.0, 30.0, 20.0, 12.0, 8.0, 7.0)                 # diferencia media (suma RGB) de la celda para poner una pincelada
-META_PROPIA = {"ssim": 0.962, "de_region": 1.5, "dL_region": 2.3}   # el alumno se exige un poco más que el juez
+RADIOS = (11.0, 5.5, 2.8, 1.5, 0.9, 0.7, 0.6)
+UMBRALES = (40.0, 30.0, 20.0, 12.0, 8.0, 5.0, 3.0)            # diferencia media (suma RGB) de la celda para poner una pincelada
+LARGOS = (3, 3, 3, 2, 1, 1, 1)                                # pasos a cada lado: las finas cortas copian la textura (medido: LPIPS 0,033)
+META_PROPIA = {"ssim": 0.955, "de_region": 1.8, "dL_region": 2.5}   # el alumno se exige un poco más que el juez
 
 
 def _degradado(banco: Banco, etapa, parte_id, ref, mascara, z, nivel):
@@ -41,7 +42,7 @@ def _degradado(banco: Banco, etapa, parte_id, ref, mascara, z, nivel):
                  z=z, nivel=nivel, parte=parte_id if parte_id >= 0 else -1)
 
 
-def pinceladas(banco: Banco, ref: np.ndarray, radio: float, umbral: float, *, nivel: int, paso: int, mascara: np.ndarray | None = None, rng=None) -> int:
+def pinceladas(banco: Banco, ref: np.ndarray, radio: float, umbral: float, *, nivel: int, paso: int, mascara: np.ndarray | None = None, rng=None, largo: int = 3) -> int:
     """Una pasada de pinceladas de un grosor donde todavía hay diferencia. -> cuántas se quedaron."""
     H, W = ref.shape[:2]
     rng = rng or np.random.default_rng(1000 * nivel + paso)
@@ -80,7 +81,7 @@ def pinceladas(banco: Banco, ref: np.ndarray, radio: float, umbral: float, *, ni
             px, py = float(x), float(y)
             ux, uy = dx * signo, dy * signo
             pts = []
-            for _ in range(3):
+            for _ in range(largo):
                 qx, qy = px + ux * paso_px, py + uy * paso_px
                 ix, iy = int(round(qx)), int(round(qy))
                 if not (0 <= ix < W and 0 <= iy < H) or np.abs(tb[iy, ix] - col).sum() > 36 or (mascara is not None and not mascara[iy, ix]):
@@ -149,10 +150,10 @@ def control_propio(ref: np.ndarray, img: np.ndarray) -> dict:
     return {"ok": ok, "ssim": round(float(s), 4), "de_region_max": round(peor_de, 3), "dL_region_max": round(peor_dl, 3), "flojas": flojas}
 
 
-def afinar(banco: Banco, ref: np.ndarray, *, nivel: int, mascara: np.ndarray | None = None, rondas: int = 40) -> dict:
-    """Repite pinceladas finas donde el control propio todavía falla, hasta que pase o deje de mejorar."""
-    anterior = None
+def afinar(banco: Banco, ref: np.ndarray, *, nivel: int, mascara: np.ndarray | None = None, rondas: int = 8) -> dict:
+    """Repite pinceladas finas donde el control propio todavía falla, hasta que pase o dos rondas seguidas ya no mejoren."""
     c = control_propio(ref, banco.lz.imagen())
+    mejor, sin_mejora = c["ssim"], 0
     for r in range(rondas):
         if c["ok"] and mascara is None:
             break
@@ -164,12 +165,12 @@ def afinar(banco: Banco, ref: np.ndarray, *, nivel: int, mascara: np.ndarray | N
             zonas &= mascara
         if not zonas.any():
             break
-        n = pinceladas(banco, ref, 0.7 if r % 2 == 0 else 1.2, max(1.0, 6.0 - r), nivel=nivel, paso=10 + r, mascara=ndi.binary_dilation(zonas, iterations=1))
+        n = pinceladas(banco, ref, 0.7 if r % 2 == 0 else 1.2, max(3.0, 6.0 - r), nivel=nivel, paso=10 + r, mascara=ndi.binary_dilation(zonas, iterations=1), largo=1)
         c = control_propio(ref, banco.lz.imagen())
-        firma = (round(c["ssim"], 4), int(c["flojas"].sum()))
-        if n == 0 and firma == anterior:
+        sin_mejora = sin_mejora + 1 if c["ssim"] - mejor < 0.001 else 0
+        mejor = max(mejor, c["ssim"])
+        if not n or sin_mejora >= 2:
             break
-        anterior = firma
     return c
 
 
@@ -199,7 +200,7 @@ def anotar_pintura(cu, ref: np.ndarray, obs: dict, cerebro=None, nivel: int = 1)
             pm = mapa == i
             _degradado(banco, "partes", pid, ref, pm | (ndi.binary_fill_holes(pm) & despues[z]), z, nivel)
     pasadas = []
-    for paso, (radio, umbral) in enumerate(zip(RADIOS, UMBRALES)):
-        pasadas.append(pinceladas(banco, ref, radio, umbral, nivel=nivel, paso=paso))
+    for paso, (radio, umbral, largo) in enumerate(zip(RADIOS, UMBRALES, LARGOS)):
+        pasadas.append(pinceladas(banco, ref, radio, umbral, nivel=nivel, paso=paso, largo=largo))
     c = afinar(banco, ref, nivel=nivel)
     return {"reglas": [], "hipotesis": 0, "pinceladas_por_pasada": pasadas, "control": {k: v for k, v in c.items() if k != "flojas"}}

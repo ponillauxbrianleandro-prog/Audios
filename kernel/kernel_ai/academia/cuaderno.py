@@ -7,7 +7,7 @@ import json
 import numpy as np
 
 from ..core.errors import UserError
-from ..character.replica import vector
+from ..character.replica import paint, vector
 from . import lienzo
 
 VERSION = 1
@@ -78,11 +78,15 @@ class Cuaderno:
 
     # ----------------------------------------------------------------------------------------------- controles
     def puntual(self) -> float:
-        """Fracción de la imagen anotada con manchas de 1 o 2 píxeles (o pinceladas de un punto)."""
+        """Fracción de la imagen anotada con manchas de 1 o 2 píxeles (o pinceladas de un punto: finas y de 1 px o menos)."""
         w, h = self.size
         chicos = 0
         for n in self.notas:
             op = n["op"]
+            if op[0] == "trazo":
+                if op[7] <= 15 and paint.stroke_length(op[1:7]) <= 1.0:
+                    chicos += 1
+                continue
             if op[0] in ("detalle", "forma"):
                 anillos = op[1] if op[0] == "detalle" else op[2]
                 for r in anillos:
@@ -98,14 +102,21 @@ class Cuaderno:
         except UserError as e:
             problemas.append(str(e))
         p = self.puntual()
-        if self.modo == "pixel" and p > MAX_PUNTUAL_PIXEL:
+        if p > MAX_PUNTUAL_PIXEL:
             problemas.append(f"el {p:.0%} de la imagen está anotado de a un punto: eso es calcar, no dibujar")
         return {"ok": not problemas, "problemas": problemas, "puntual": round(p, 4)}
 
     # ----------------------------------------------------------------------------------------------- guardar
     def a_dict(self) -> dict:
+        """Las pinceladas van como filas de números (son miles); lo demás tal cual. El orden de las notas se conserva."""
+        notas, filas = [], []
+        for n in self.notas:
+            if n["op"][0] == "trazo" and n["etapa"] == "trazos":
+                filas.append([len(notas) + len(filas), n["z"], n["nivel"], *n["op"][1:]])
+            else:
+                notas.append(n)
         return {"version": VERSION, "size": self.size, "modo": self.modo, "paleta": self.paleta, "partes": self.partes, "anclas": self.anclas,
-                "luz": self.luz, "reglas": self.reglas, "notas": self.notas}
+                "luz": self.luz, "reglas": self.reglas, "notas": notas, "pinceladas": filas}
 
     @classmethod
     def de_dict(cls, d: dict) -> "Cuaderno":
@@ -115,7 +126,10 @@ class Cuaderno:
         c.paleta = [list(map(int, x)) for x in d.get("paleta", [])]
         c._indice = {tuple(x): i for i, x in enumerate(c.paleta)}
         c.partes, c.anclas, c.luz, c.reglas = d.get("partes", []), d.get("anclas", {}), d.get("luz", {}), d.get("reglas", [])
-        c.notas = d.get("notas", [])
+        notas = list(d.get("notas", []))
+        for f in sorted(d.get("pinceladas", []), key=lambda f: f[0]):
+            notas.insert(f[0], {"op": ["trazo", *f[3:]], "etapa": "trazos", "z": f[1], "nivel": f[2], "parte": -1})
+        c.notas = notas
         return c
 
     def texto(self) -> str:
