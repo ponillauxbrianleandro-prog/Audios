@@ -1,8 +1,8 @@
 # QA_REPORT (acumulado por `engine verify`; una corrida parcial solo actualiza sus filas)
 
-Última corrida: 2026-12-28 00:23:43Z · Godot: 4.8.stable.official.6b1d9928d
+Última corrida: 2026-12-28 01:01:34Z · Godot: 4.8.stable.official.6b1d9928d
 
-Filas: 47 · OK: 45 · fallan: 1 · omitidas: 1
+Filas: 47 · OK: 46 · fallan: 0 · omitidas: 1
 
 | Herramienta | Comprobación | Resultado | Nota | s | Fecha |
 |---|---|---|---|---|---|
@@ -30,9 +30,9 @@ Filas: 47 · OK: 45 · fallan: 1 · omitidas: 1
 | godot-audio | plantilla de audio: 5 pruebas GdUnit4 (buses, envíos, limitador, sidechain, API) + ducking medido grabando con Movie Maker | ✅ | GdUnit4 5 pruebas ok=True; nivel de la música al hablar la voz: con sidechain -31.4 dB, sin sidechain -0.0 dB; moneda a los 5.977 s (esperad | 9.2 | 2026-12-23 |
 | godot-export-templates | exporta Linux (el binario corre y dibuja), Windows (PE x86_64 válido), Web (corre en Chromium) y Android (APK firmado verificado) | ✅ | Linux 75 MB, ejecutado=True, cubo=0.0141 / Windows 104 MB, PE x86_64=True (NO ejecutado) / Web index.wasm válido y corrido en Chromium=True, | 38.5 | 2026-12-23 |
 | godot-mcp-fulviuus | MCP real: 11 pasos contra Godot 4.8 (info, validar, build, run, árbol, eval, captura, stop) | ✅ | 12 pasos; fallidos=[] | 14.5 | 2026-12-23 |
-| kernel | juego de Godot 2D de punta a punta con el motor real: importa, 20 pruebas unitarias, el robot gana 4/4 niveles y los controles negativos pierden; el ejecutable exportado corre y la versión web arranca en Chromium | ✅ | verificado con 4.8.stable.o: 20 pruebas, 4/4 niveles, controles {'idle': False, 'no_jump': False}, ejecutable corrió, web en Chromium listo  | 79.9 | 2026-12-28 |
-| kernel | rueda de Python: se arma, se instala en un entorno limpio y pasa smoke.py comparada con el código fuente (necesita red para pip) | ✅ | 48/48 comprobaciones (código 0) | 177.7 | 2026-12-28 |
-| kernel | suite rápida de pytest (todo salvo las pruebas lentas con motor real) en el Python del motor: sin fallas | ❌ | 1 failed, 1181 passed, 1 skipped, 45 deselected in 1835.07s (0:30:35) (código 1) | 1836.6 | 2026-12-28 |
+| kernel | juego de Godot 2D de punta a punta con el motor real: importa, 20 pruebas unitarias, el robot gana 4/4 niveles y los controles negativos pierden; el ejecutable exportado corre y la versión web arranca en Chromium | ✅ | verificado con 4.8.stable.o: 20 pruebas, 4/4 niveles, controles {'idle': False, 'no_jump': False}, ejecutable corrió, web en Chromium listo  | 74.7 | 2026-12-28 |
+| kernel | rueda de Python: se arma, se instala en un entorno limpio y pasa smoke.py comparada con el código fuente (necesita red para pip) | ✅ | 48/48 comprobaciones (código 0) | 166.9 | 2026-12-28 |
+| kernel | suite rápida de pytest (todo salvo las pruebas lentas con motor real) en el Python del motor: sin fallas | ✅ | 1183 passed, 1 skipped, 45 deselected in 1817.25s (0:30:17) (código 0) | 1819.1 | 2026-12-28 |
 | material-maker | CLI headless (Vulkan por software): rock.ptex -> albedo/normal/ORM con contenido real; archivo inexistente falla | ✅ | 4.26 s, intentos=1, parche=already; stats(size,std por canal,media)={'albedo': ((256, 256), [12.9, 11.8, 7.2], [102.5, 91.4, 74.1]), 'normal | 18.4 | 2026-12-23 |
 | music-procedural | música procedural: 5 estilos cumplen el perfil music; determinista; en escala y en tempo (con controles negativos); bucle sin costura | ✅ | 5 estilos; fallan=[]; determinista=True; control tonal: en-escala 0.25 (< 0.65) y ritmo -0.88 (< 1.0, tempo declarado x1.2) detectados=True; | 87.6 | 2026-12-23 |
 | performance-engine | mide cuadros reales por perfil (LOW..CINEMATIC), responde a la carga, presupuestos con control negativo y genera PERFORMANCE_REPORT.md | ✅ | perfiles ms/cuadro={'LOW': 31.0, 'MEDIUM': 134.7, 'HIGH': 168.3, 'CINEMATIC': 204.5}; CINEMATIC/LOW=6.6x (>=1.5); carga 1->36 copias: primit | 87.4 | 2026-12-23 |

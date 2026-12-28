@@ -48,4 +48,4 @@ OK   la pintura del paquete es idéntica, byte a byte, a la del código fuente
 OK   el comparador ignora los tiempos y SÍ ve un cambio real (control negativo)
 OK   el juego de Godot del paquete trae exactamente los mismos archivos que el del código fuente (67)
 OK   el juego de Roblox del paquete trae exactamente los mismos archivos que el del código fuente (55)
-Kernel kernel 0.5.0 (datos v4): 48/48 comprobaciones bien en 165 s
+Kernel kernel 0.5.0 (datos v4): 48/48 comprobaciones bien en 156 s
