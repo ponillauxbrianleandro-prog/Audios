@@ -26,6 +26,7 @@ El APK se entrega solo con **coincidencia del 100 %** con las referencias. Esa p
 * La franja de luz y las chorreaduras son **pintura observada** (polígonos), no iluminación simulada.
 * Un número de error más bajo no garantiza que se vea mejor: la ronda intermedia bajó a 18,8 con la piel casi blanca, porque el margen de color se medía desde el valor ya aprendido (corregido; ahora desde lo observado).
 * Primer entrenamiento con colores libres: la cifra bajó (32,8 → 22,1) pero la imagen empeoró en partes (cuello rosado, azulejos verdosos). Por eso los colores quedan acotados alrededor de lo observado y el jurado castiga el cambio de tono.
+* La segunda estimación de la silueta (GrabCut, 0.4) dependía del azar: con 2 de 8 semillas aparecía un desacuerdo chico sin revisar (64 px en la punta del cañón o 27 px en el borde del vestido). La semilla ahora es fija, o sea que la medida es reproducible, no que esos píxeles estén revisados.
 * Vaquera y soldado (0.4): contra el JPEG original difieren en 100 % y 99,8 % de los píxeles (ruido de compresión); el «100 %» de 0.4 es contra la versión limpia.
 * Godot Mobile con Vulkan por software: con más de una luz direccional o su sombra la imagen sale negra; se usan focos. No comprobado en un teléfono.
 * Tiempos y memoria de Godot son de esta máquina sin GPU.

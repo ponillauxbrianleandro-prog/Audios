@@ -68,6 +68,17 @@ def test_la_silueta_se_mide_contra_una_segunda_estimacion_y_el_control_negativo_
     assert rb["sin_revisar_lista"] or rb["defectos_de_la_mascara"] or rb["revisada"]["media_px"] > pintado.GOALS["silueta_distancia_media_px"]
 
 
+@pytest.mark.skipif(silueta.grabcut(np.zeros((8, 8, 3), np.uint8), {"ellipses": [[4, 4, 2, 2]]}) is None, reason="la segunda estimación usa OpenCV (solo PC y CI)")
+def test_la_segunda_estimacion_no_depende_del_azar_previo(mundo):
+    import cv2
+
+    u8, sk, _, _ = mundo
+    cv2.setRNGSeed(5)
+    a = silueta.grabcut(u8, sk)
+    cv2.setRNGSeed(42)
+    assert np.array_equal(a, silueta.grabcut(u8, sk))
+
+
 def test_el_recorte_se_pinta_de_grande_a_fino_y_llega_a_las_metas(recorte):
     img, m, model, hist, _ = recorte
     out = paint.repaint(model)

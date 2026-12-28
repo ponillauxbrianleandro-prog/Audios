@@ -131,6 +131,7 @@ def grabcut(u8: np.ndarray, sketch: dict):
     gc[ndi.binary_dilation(s, iterations=9)] = cv2.GC_PR_BGD
     gc[s] = cv2.GC_PR_FGD
     gc[ndi.binary_erosion(s, iterations=6) | f] = cv2.GC_FGD
+    cv2.setRNGSeed(0)                       # GrabCut arranca con azar: sin esto la medida cambiaba según qué se hubiera ejecutado antes
     cv2.grabCut(cv2.cvtColor(u8, cv2.COLOR_RGB2BGR), gc, None, np.zeros((1, 65)), np.zeros((1, 65)), 10, cv2.GC_INIT_WITH_MASK)
     return (gc == cv2.GC_FGD) | (gc == cv2.GC_PR_FGD)
 
