@@ -1,0 +1,363 @@
+{
+ "nota": "OBSERVADO a mano sobre img2_realista_revolver.jpg (734×408). Lo que el dibujo no muestra no está acá: se infiere de la anatomía.",
+ "imagen": "img2_realista_revolver.jpg",
+ "size": [
+  734,
+  408
+ ],
+ "camara": {
+  "f": 1000.0,
+  "px_por_dm": 41.0
+ },
+ "giro_inicial_rad": -1.9,
+ "pose_inicial": {
+  "neck01": [
+   0,
+   0.3,
+   0
+  ],
+  "neck03": [
+   0,
+   0.3,
+   0
+  ],
+  "head": [
+   0,
+   0.7,
+   0
+  ],
+  "upperarm01.L": [
+   0,
+   0,
+   -0.55
+  ],
+  "upperarm01.R": [
+   0,
+   0,
+   0.55
+  ],
+  "lowerarm01.L": [
+   -2.2,
+   0,
+   0
+  ],
+  "lowerarm01.R": [
+   -2.2,
+   0,
+   0
+  ]
+ },
+ "puntos": {
+  "coronilla": [
+   438,
+   18,
+   1.5
+  ],
+  "ojo_L": [
+   452,
+   66,
+   2.5
+  ],
+  "ojo_R": [
+   423,
+   62,
+   2.5
+  ],
+  "nariz": [
+   436,
+   80,
+   2.0
+  ],
+  "menton": [
+   434,
+   105,
+   2.0
+  ],
+  "nuca": [
+   447,
+   118,
+   0.6
+  ],
+  "hombro_L": [
+   482,
+   142,
+   1.5
+  ],
+  "hombro_R": [
+   430,
+   140,
+   0.4
+  ],
+  "codo_L": [
+   477,
+   250,
+   1.8
+  ],
+  "muneca_L": [
+   409,
+   164,
+   1.8
+  ],
+  "nudillo_L": [
+   386,
+   148,
+   1.0
+  ],
+  "codo_R": [
+   379,
+   252,
+   1.0
+  ],
+  "muneca_R": [
+   384,
+   165,
+   1.0
+  ],
+  "nudillo_R": [
+   371,
+   143,
+   0.6
+  ]
+ },
+ "falda": [
+  [
+   238,
+   424,
+   512
+  ],
+  [
+   262,
+   421,
+   511
+  ],
+  [
+   285,
+   412,
+   516
+  ],
+  [
+   300,
+   408,
+   522
+  ],
+  [
+   330,
+   402,
+   531
+  ],
+  [
+   350,
+   400,
+   533
+  ],
+  [
+   375,
+   398,
+   535
+  ],
+  [
+   408,
+   396,
+   537
+  ],
+  [
+   460,
+   390,
+   545
+  ],
+  [
+   520,
+   386,
+   552
+  ]
+ ],
+ "costuras": [
+  [
+   [
+    462,
+    262
+   ],
+   [
+    467,
+    300
+   ],
+   [
+    469,
+    335
+   ],
+   [
+    462,
+    375
+   ],
+   [
+    456,
+    408
+   ]
+  ]
+ ],
+ "prendedor": {
+  "x": 425,
+  "y": 136,
+  "rx": 6.5,
+  "ry": 9
+ },
+ "revolver": {
+  "boca": [
+   351,
+   46
+  ],
+  "base_canon": [
+   373,
+   87
+  ],
+  "empunadura": [
+   [
+    384,
+    126
+   ],
+   [
+    383,
+    142
+   ],
+   [
+    379,
+    155
+   ],
+   [
+    376,
+    166
+   ]
+  ]
+ },
+ "pared_z": -7.0,
+ "azulejos": {
+  "y0": 303,
+  "x0": 3,
+  "paso_x": 33.6,
+  "paso_y": 33.2
+ },
+ "espejo": {
+  "x": 542,
+  "y": 181,
+  "rx": 54,
+  "ry": 99
+ },
+ "lavabo": {
+  "x": 578,
+  "y": 347,
+  "rx": 50,
+  "canilla": [
+   567,
+   313
+  ]
+ },
+ "grieta": [
+  238,
+  349
+ ],
+ "material": {
+  "piel": "#dce78b",
+  "labio": "#a10000",
+  "ceja": "#6e4f33",
+  "rubor": "#c07866",
+  "esclera": "#bdb6a8",
+  "iris": "#6f7a52",
+  "pestana": "#2b1c12",
+  "pelo": "#647209",
+  "pelo_luz": "#3d1519",
+  "pelo_sombra": "#6b5030",
+  "vestido": "#75a466",
+  "costura": "#2f3428",
+  "cuello": "#72645d",
+  "oro": "#8a6a38",
+  "piedra": "#7e2018",
+  "acero": "#dff2c3",
+  "acero_oscuro": "#3c3d3a",
+  "cacha": "#3a2a20",
+  "pared": "#2f3526",
+  "junta": "#282a22",
+  "azulejo": "#c3f8a1",
+  "moldura": "#20221c",
+  "marco": "#294b32",
+  "espejo": "#3c443c",
+  "loza": "#a4b28e",
+  "canilla": "#7a6a48"
+ },
+ "luz": {
+  "ambiente": 0.8766,
+  "ambiente_color": "#5a6456",
+  "principal": 0.0,
+  "principal_color": "#d6fe0c",
+  "contra": 4447.0,
+  "contra_color": "#cfe8c0",
+  "relleno": 1212.5,
+  "relleno_color": "#ffc4ae",
+  "fondo": 1921.5175,
+  "fondo_color": "#a8e5ce",
+  "haz": {
+   "desde": [
+    -24.5,
+    159.625
+   ],
+   "hasta": [
+    231.58,
+    405.25
+   ],
+   "z": 5,
+   "ancho": 1.8425,
+   "alto": 6.0,
+   "giro": 58.24
+  },
+  "haz_energia": 87.48,
+  "haz_color": "#ffb399",
+  "exposicion": -0.1797
+ },
+ "manos_juntas": true,
+ "rasgos": {
+  "ojo_grande": 0.6,
+  "ojo_abierto": 0.5,
+  "cara_redonda": 0.35,
+  "cara_joven": 0.4,
+  "menton_alto": -0.3,
+  "boca_ancha": -0.25,
+  "nariz_punta": 0.3
+ },
+ "expresion": {
+  "jaw": [
+   0.09,
+   0,
+   0
+  ],
+  "orbicularis03.L": [
+   -0.12,
+   0,
+   0
+  ],
+  "orbicularis03.R": [
+   -0.12,
+   0,
+   0
+  ]
+ },
+ "grado": {
+  "ganancia": [
+   1.0175,
+   0.902,
+   1.0112
+  ],
+  "gamma": [
+   1.0828,
+   1.0,
+   1.1935
+  ],
+  "negro": [
+   0.0045,
+   0.0231,
+   -0.0075
+  ],
+  "vineta": 0.3115
+ },
+ "linea_del_pelo": 0.62,
+ "volumen_pelo": 0.0,
+ "raya_x": 0.525
+}

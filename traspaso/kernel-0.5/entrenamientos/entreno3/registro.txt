@@ -1,0 +1,31 @@
+intento 20 · consultas 34 · error 21.2563 · siempre · 201 s
+intento 40 · consultas 70 · error 21.1875 · siempre · 318 s
+intento 60 · consultas 109 · error 21.1277 · siempre · 444 s
+intento 80 · consultas 146 · error 20.9845 · siempre · 577 s
+intento 100 · consultas 181 · error 20.9593 · siempre · 729 s
+intento 120 · consultas 218 · error 20.956 · siempre · 886 s
+intento 140 · consultas 255 · error 20.9482 · siempre · 1020 s
+intento 160 · consultas 289 · error 20.9118 · siempre · 1156 s
+intento 180 · consultas 326 · error 20.8379 · siempre · 1308 s
+intento 200 · consultas 355 · error 20.6479 · siempre · 1431 s
+intento 220 · consultas 390 · error 20.5452 · siempre · 1572 s
+intento 240 · consultas 426 · error 20.4834 · siempre · 1705 s
+intento 260 · consultas 459 · error 20.459 · siempre · 1855 s
+intento 280 · consultas 487 · error 20.3879 · siempre · 1982 s
+intento 300 · consultas 522 · error 20.3082 · siempre · 2132 s
+intento 320 · consultas 558 · error 20.2347 · siempre · 2274 s
+intento 340 · consultas 594 · error 20.1263 · siempre · 2421 s
+intento 360 · consultas 632 · error 20.0644 · siempre · 2576 s
+intento 380 · consultas 664 · error 19.9696 · siempre · 2694 s
+intento 400 · consultas 698 · error 19.9379 · siempre · 2838 s
+intento 420 · consultas 732 · error 19.8252 · siempre · 2988 s
+intento 440 · consultas 752 · error 19.7089 · cada 3 · 3082 s
+intento 460 · consultas 772 · error 19.6805 · cada 3 · 3178 s
+intento 480 · consultas 792 · error 19.6367 · cada 3 · 3280 s
+intento 500 · consultas 812 · error 19.5308 · cada 6 · 3379 s
+intento 520 · consultas 832 · error 19.468 · cada 6 · 3480 s
+intento 540 · consultas 852 · error 19.4218 · cada 6 · 3574 s
+intento 560 · consultas 872 · error 19.2403 · cada 12 · 3664 s
+intento 580 · consultas 892 · error 18.7636 · cada 12 · 3754 s
+intento 600 · consultas 912 · error 18.7591 · cada 12 · 3842 s
+error 21.4257 -> 18.7591 con 912 consultas
