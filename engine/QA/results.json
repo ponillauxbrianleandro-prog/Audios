@@ -417,33 +417,33 @@
   "kernel::suite rápida de pytest (todo salvo las pruebas lentas con motor real) en el Python del motor: sin fallas": {
    "tool": "kernel",
    "check": "suite rápida de pytest (todo salvo las pruebas lentas con motor real) en el Python del motor: sin fallas",
-   "ok": false,
-   "note": "2 failed, 1209 passed, 4 skipped, 66 deselected in 1730.05s (0:28:50) (código 1)",
-   "seconds": 1731.7,
+   "ok": true,
+   "note": "1221 passed, 4 skipped, 66 deselected in 1611.47s (0:26:51) (código 0)",
+   "seconds": 1612.8,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/kernel/pytest_fast.txt"
    ],
-   "at": "2026-12-30 23:06:51Z"
+   "at": "2026-12-30 23:47:19Z"
   },
   "kernel::rueda de Python: se arma, se instala en un entorno limpio y pasa smoke.py comparada con el código fuente (necesita red para pip)": {
    "tool": "kernel",
    "check": "rueda de Python: se arma, se instala en un entorno limpio y pasa smoke.py comparada con el código fuente (necesita red para pip)",
    "ok": true,
    "note": "48/48 comprobaciones (código 0)",
-   "seconds": 158.6,
+   "seconds": 153.5,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/kernel/wheel_smoke.txt"
    ],
-   "at": "2026-12-30 23:06:51Z"
+   "at": "2026-12-30 23:47:19Z"
   },
   "kernel::juego de Godot 2D de punta a punta con el motor real: importa, 20 pruebas unitarias, el robot gana 4/4 niveles y los controles negativos pierden; el ejecutable exportado corre y la versión web arranca en Chromium": {
    "tool": "kernel",
    "check": "juego de Godot 2D de punta a punta con el motor real: importa, 20 pruebas unitarias, el robot gana 4/4 niveles y los controles negativos pierden; el ejecutable exportado corre y la versión web arranca en Chromium",
    "ok": true,
-   "note": "verificado con 4.8.stable.o: 20 pruebas, 4/4 niveles, controles {'idle': False, 'no_jump': False}, ejecutable corrió, web en Chromium listo en 916 ms y nivel en 1915 ms",
-   "seconds": 68.3,
+   "note": "verificado con 4.8.stable.o: 20 pruebas, 4/4 niveles, controles {'idle': False, 'no_jump': False}, ejecutable corrió, web en Chromium listo en 895 ms y nivel en 1913 ms",
+   "seconds": 69.3,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/kernel/godot_2d_quick.json",
@@ -451,7 +451,7 @@
     "engine/QA/evidence/kernel/godot-2d-nivel1.png",
     "engine/QA/evidence/kernel/godot-2d-web_despues.png"
    ],
-   "at": "2026-12-30 23:06:51Z"
+   "at": "2026-12-30 23:47:19Z"
   },
   "edge-tts::sin conexión se OMITE con el host a la vista, pero un fallo del servicio, de TLS o del código sigue siendo fallo (proxy local que rechaza con 403, puerto cerrado, certificado ajeno y error de código)": {
    "tool": "edge-tts",
@@ -546,5 +546,5 @@
    "at": "2026-12-30 22:03:42Z"
   }
  },
- "updated": "2026-12-30 23:06:51Z"
+ "updated": "2026-12-30 23:47:19Z"
 }

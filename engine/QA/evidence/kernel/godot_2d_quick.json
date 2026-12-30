@@ -13,7 +13,7 @@
    "steps": {
     "import": {
      "status": "pasó",
-     "seconds": 3.0
+     "seconds": 2.9
     },
     "unittest": {
      "status": "pasó",
@@ -23,7 +23,7 @@
     },
     "selftest": {
      "status": "pasó",
-     "seconds": 4.3,
+     "seconds": 4.4,
      "controls_ok": true,
      "levels": 4,
      "levels_won": 4,
@@ -52,16 +52,16 @@
    },
    "windows": {
     "status": "pasó",
-    "seconds": 4.9,
+    "seconds": 2.9,
     "bytes": 106623864
    },
    "web": {
     "status": "pasó",
-    "seconds": 3.1,
+    "seconds": 2.9,
     "bytes": 34557159,
     "browser": {
-     "ready_ms": 916,
-     "level_ms": 1915,
+     "ready_ms": 895,
+     "level_ms": 1913,
      "canvas": true,
      "errors": [],
      "warnings": 5,

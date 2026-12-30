@@ -1,39 +1,22 @@
 comando: pytest -m 'not slow' (cwd=kernel/)
-resumen: 2 failed, 1209 passed, 4 skipped, 66 deselected in 1730.05s (0:28:50)
+resumen: 1221 passed, 4 skipped, 66 deselected in 1611.47s (0:26:51)
 
-y bandeja como hoja inferior
-OK     0.7s  app de Android: ajustes con su tarjeta (versiones, respaldo, registro), sin red local ni comandos de PC
-OK     0.2s  app de Android: «Buscar actualización» ofrece la versión nueva con su huella y abre la descarga en el navegador (no instala nada ni pide permisos)
-OK     0.1s  app de Android: «Cerrar Kernel» pide confirmación y llama al puente (no apaga el servidor por la API)
-OK     1.2s  app de Android: lo compartido desde otra app llega como «?shared=N» (imágenes ya subidas por la app) y se avisa
-OK     0.2s  app de Android: «Agregar imágenes» abre la galería de la app, que sube sola
-OK     0.0s  fuera de la app (navegador común): ajustes sin la tarjeta de Android y con la red local
-OK     0.1s  PC: «Buscar actualización» muestra la versión propia y, si hay una nueva, el enlace a la página de descargas
-OK     0.1s  sin conexión: pantalla clara con «Reintentar»
-OK     0.2s  pide clave: pantalla de acceso y la clave sale de la barra de direcciones
-_____________ test_toda_clave_que_usa_el_codigo_existe_y_no_sobran _____________
-    def test_toda_clave_que_usa_el_codigo_existe_y_no_sobran():
-        literal, dynamic = used_keys()
-        exp = expected_dynamic()
-        dyn_prefixes = {p if p.endswith((".", "_")) else p + "." for p in dynamic}
-        assert dyn_prefixes <= set(exp), f"prefijos dinámicos sin lista esperada en esta prueba: {sorted(dyn_prefixes - set(exp))}"
-        missing = sorted(k for k in literal if k not in ES and k + "_1" not in ES and not any(k.startswith(p) and k[len(p):] == "" for p in exp))
-        # una cadena con forma de clave que no es clave (p. ej. un nombre de archivo o «document.body») se ve acá y se resuelve a mano
-        assert not missing, f"el código usa claves que no existen en es.js: {missing}"
-        needed = set(literal)
-        for prefix in dyn_prefixes:
-            for v in exp[prefix]:
-                key = prefix + v
-                assert key in ES, f"falta traducir «{key}» (el código Python puede producirlo)"
-                needed.add(key)
-        # claves que se usan sin que aparezcan como literal: valores de mapas (KIND, STATUS, SKIP…) cubiertos por las listas esperadas
-        needed |= {k for k in ES for p in exp if k.startswith(p)}
-        unused = sorted(k for k in ES if k not in needed and not (k.endswith("_1") and k[:-2] in needed))
->       assert not unused, f"claves que ningún código usa (borrarlas o usarlas): {unused}"
-E       AssertionError: claves que ningún código usa (borrarlas o usarlas): ['char.unknown_words', 'parse.unparsed']
-E       assert not ['char.unknown_words', 'parse.unparsed']
-tests/test_ui_static.py:154: AssertionError
-=========================== short test summary info ============================
-FAILED tests/test_ui.py::test_interfaz_completa_en_navegador_real - Assertion...
-FAILED tests/test_ui_static.py::test_toda_clave_que_usa_el_codigo_existe_y_no_sobran
-2 failed, 1209 passed, 4 skipped, 66 deselected in 1730.05s (0:28:50)
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 29%]
+........................................................................ [ 35%]
+........................................................................ [ 41%]
+........................................................................ [ 47%]
+..............................................ss........................ [ 52%]
+........................................................................ [ 58%]
+........................................................................ [ 64%]
+................................................s....................... [ 70%]
+........................................................................ [ 76%]
+........................................................................ [ 82%]
+...........................s............................................ [ 88%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+1221 passed, 4 skipped, 66 deselected in 1611.47s (0:26:51)
