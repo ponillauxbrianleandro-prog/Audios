@@ -42,6 +42,23 @@ def _degradado(banco: Banco, etapa, parte_id, ref, mascara, z, nivel):
                  z=z, nivel=nivel, parte=parte_id if parte_id >= 0 else -1)
 
 
+def _celdas_con_error(err: np.ndarray, celda: int, umbral: float, picos: bool) -> list:
+    """(x, y) del peor píxel de cada celda que todavía difiere (en el orden de lectura de las celdas)."""
+    H, W = err.shape
+    ny, nx = -(-H // celda), -(-W // celda)
+    borde = np.full((ny * celda, nx * celda), -1.0, np.float32)          # el error nunca es negativo: −1 = fuera de la imagen
+    borde[:H, :W] = err
+    b = borde.reshape(ny, celda, nx, celda).transpose(0, 2, 1, 3).reshape(ny, nx, celda * celda)
+    dentro = b >= 0
+    media = np.where(dentro, b, 0).sum(-1, dtype=np.float32) / dentro.sum(-1)
+    sirve = media > umbral
+    if picos:
+        sirve |= b.max(-1) > 3 * umbral
+    cy, cx = np.nonzero(sirve)
+    iy, ix = np.divmod(b[cy, cx].argmax(-1), celda)
+    return list(zip((cx * celda + ix).tolist(), (cy * celda + iy).tolist()))
+
+
 def pinceladas(banco: Banco, ref: np.ndarray, radio: float, umbral: float, *, nivel: int, paso: int, mascara: np.ndarray | None = None, rng=None, largo: int = 3) -> int:
     """Una pasada de pinceladas de un grosor donde todavía hay diferencia. -> cuántas se quedaron."""
     H, W = ref.shape[:2]
@@ -53,23 +70,18 @@ def pinceladas(banco: Banco, ref: np.ndarray, radio: float, umbral: float, *, ni
     err = np.abs(canvas - tb).sum(-1)
     if mascara is not None:
         err = err * mascara
-    celda = max(1, int(round(radio * 1.3)))
-    candidatos = []
-    for y0 in range(0, H, celda):
-        for x0 in range(0, W, celda):
-            bloque = err[y0:y0 + celda, x0:x0 + celda]
-            if bloque.mean() > umbral or (radio <= 1.0 and bloque.max() > 3 * umbral):
-                iy, ix = np.unravel_index(int(bloque.argmax()), bloque.shape)
-                candidatos.append((x0 + ix, y0 + iy))
+    candidatos = _celdas_con_error(err, max(1, int(round(radio * 1.3))), umbral, radio <= 1.0)
     orden = rng.permutation(len(candidatos))
     puestas = 0
     paso_px = max(1.0, radio)
+    tbl, gxl, gyl = tb.tolist(), gx.tolist(), gy.tolist()            # recorrer la curva en listas de Python es varias veces más rápido
     for i in orden:
         x, y = candidatos[i]
         col = tb[y, x]
         if np.abs(canvas[y, x] - col).sum() <= 4:
             continue
-        dx, dy = -float(gy[y, x]), float(gx[y, x])
+        dx, dy = -gyl[y][x], gxl[y][x]
+        c0, c1, c2 = tbl[y][x]
         n = (dx * dx + dy * dy) ** 0.5
         if n < 1e-3:
             a = float(rng.random() * np.pi)
@@ -84,10 +96,13 @@ def pinceladas(banco: Banco, ref: np.ndarray, radio: float, umbral: float, *, ni
             for _ in range(largo):
                 qx, qy = px + ux * paso_px, py + uy * paso_px
                 ix, iy = int(round(qx)), int(round(qy))
-                if not (0 <= ix < W and 0 <= iy < H) or np.abs(tb[iy, ix] - col).sum() > 36 or (mascara is not None and not mascara[iy, ix]):
+                if not (0 <= ix < W and 0 <= iy < H):
+                    break
+                q0, q1, q2 = tbl[iy][ix]
+                if abs(q0 - c0) + abs(q1 - c1) + abs(q2 - c2) > 36 or (mascara is not None and not mascara[iy, ix]):
                     break
                 pts.append((qx, qy))
-                nx, ny = -float(gy[iy, ix]), float(gx[iy, ix])
+                nx, ny = -gyl[iy][ix], gxl[iy][ix]
                 nn = (nx * nx + ny * ny) ** 0.5
                 if nn > 1e-3:
                     nx, ny = nx / nn, ny / nn

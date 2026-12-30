@@ -174,6 +174,20 @@ def partes_de_color(rgb: np.ndarray, obs: dict) -> tuple:
     return mapa, nombres
 
 
+def _manchas(k: np.ndarray, figura: np.ndarray) -> np.ndarray:
+    """Un número por cada grupo de píxeles de la figura del mismo color y pegados por un lado (todos los colores de una vez)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    h, w = k.shape
+    i = np.arange(h * w).reshape(h, w)
+    der = figura[:, :-1] & figura[:, 1:] & (k[:, :-1] == k[:, 1:])
+    aba = figura[:-1] & figura[1:] & (k[:-1] == k[1:])
+    de = np.concatenate([i[:, :-1][der], i[:-1][aba]])
+    a = np.concatenate([i[:, 1:][der], i[1:][aba]])
+    g = coo_matrix((np.ones(len(de), np.int8), (de, a)), shape=(h * w, h * w))
+    return connected_components(g, directed=False)[1].reshape(h, w)
+
+
 def mapa_de_partes(rgb: np.ndarray, obs: dict) -> tuple:
     """Cada píxel de la figura queda en exactamente una parte. -> (mapa int (−1 afuera), [(nombre, es)])."""
     figura = obs["figura"]
@@ -194,20 +208,15 @@ def mapa_de_partes(rgb: np.ndarray, obs: dict) -> tuple:
         else:
             lab[sin] = 0
     # cada mancha de un mismo color va entera a la parte que más la cubre (bordes de parte más limpios)
-    k = _claves(rgb)
     areas = np.bincount(lab[lab >= 0].ravel(), minlength=len(partes))
-    for c in np.unique(k[figura]):
-        comp, n = ndi.label(figura & (k == c), structure=CRUZ)
-        if n == 0:
-            continue
-        for j, sl in enumerate(ndi.find_objects(comp), 1):
-            m = comp[sl] == j
-            votos = np.bincount(lab[sl][m].ravel(), minlength=len(partes))
-            gana = int(votos.argmax())
-            tam = int(m.sum())
-            if votos[gana] >= 0.6 * tam and tam <= 0.5 * max(1, areas[gana]):
-                sub = lab[sl]
-                sub[m] = gana
+    mancha = _manchas(_claves(rgb), figura)[figura]
+    if mancha.size:
+        _, mancha = np.unique(mancha, return_inverse=True)
+        n, npartes = int(mancha.max()) + 1, len(partes)
+        votos = np.bincount(mancha * npartes + lab[figura], minlength=n * npartes).reshape(n, npartes)
+        gana, tam = votos.argmax(1), votos.sum(1)
+        va = (votos[np.arange(n), gana] >= 0.6 * tam) & (tam <= 0.5 * np.maximum(1, areas[gana]))
+        lab[figura] = np.where(va[mancha], gana[mancha], lab[figura])
     # partes vacías fuera y renumeradas
     usadas = [i for i in range(len(partes)) if (lab == i).any()]
     nuevo = np.full_like(lab, -1)

@@ -911,5 +911,11 @@ def run_escena(ctx, p):
     return escenas.run_job(ctx, p)
 
 
-RUNNERS = {"escena": run_escena, "replica": run_replica, "replica_extra": run_replica_extra, "blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
+def run_academia(ctx, p):
+    """La Academia: aprender sin calcar, cuerpo completo, 3D, pruebas 2 y 3 (ver server/academia.py)."""
+    from . import academia
+    return academia.run_job(ctx, p)
+
+
+RUNNERS = {"academia": run_academia, "escena": run_escena, "replica": run_replica, "replica_extra": run_replica_extra, "blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
            "research_images": run_research_images, "research_probe": run_research_probe, "produce": run_produce, "b0": run_b0}

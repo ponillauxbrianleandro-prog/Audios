@@ -181,7 +181,7 @@ def _rellenar_huecos(esc: Escena, huecos: np.ndarray) -> list:
         bi, bw = np.concatenate([m.extra["bi"] for m in vecinos])[j], np.concatenate([m.extra["bw"] for m in vecinos])[j]
         parches.append(R.Malla(V, tri, construir._uv(pts, atlas, org, ancho, False), atlas, f"relleno_{k}",
                                {"clase": "piel" if de_piel.sum() >= 3 else "pieza", "es": "relleno", "bi": bi, "bw": bw, "inferida": 1.0,
-                                "area": int(zona.sum()), "relleno": True}))
+                                "area": int(zona.sum()), "relleno": True, **({"vecino": True} if vecinos and vecinos[0].extra.get("vecino") else {})}))
     return parches
 
 
@@ -229,7 +229,8 @@ def vestir(de_quien, con_quien, *, que=("ropa",), nombre: str | None = None, dim
         if "ropa" in que and m.extra.get("clase") not in ("cara", "ojos", "boca") and len(px) >= 6 and tono_a is not None and tono_b is not None \
                 and _es_piel(np.median(px, 0)):
             tex = _retocar_piel(m.tex, tono_a - tono_b)                     # la piel que asoma es la de quien recibe
-        traidas.append(R.Malla(m.V, m.F, m.UV, tex, f"{m.nombre}_de_{b_run.name}", {**m.extra, "traida": True}))
+        nitida = {"vecino": True} if any(x.extra.get("vecino") for x in a.mallas) else {}          # en píxel art, sin mezclar píxeles
+        traidas.append(R.Malla(m.V, m.F, m.UV, tex, f"{m.nombre}_de_{b_run.name}", {**m.extra, **nitida, "traida": True}))
         origen.append(i)
     if not traidas:
         raise UserError(f"{b_run.name} no tiene piezas de {', '.join(que)}")

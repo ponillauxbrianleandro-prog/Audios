@@ -132,23 +132,30 @@ def stamp(rgb: np.ndarray, st: dict, owner: np.ndarray | None = None, sid: int =
     y1 = int(min(H, np.ceil(pts[:, 1].max() + r + 2)))
     if x1 <= x0 or y1 <= y0:
         return None
-    yy, xx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
-    d2 = np.full(xx.shape, 1e9, np.float32)
-    uu = np.zeros(xx.shape, np.float32)
+    xx = np.arange(x0, x1, dtype=np.float32)[None, :]
+    yy = np.arange(y0, y1, dtype=np.float32)[:, None]
     nseg = len(pts) - 1
-    for i in range(nseg):
-        ax, ay = pts[i]
-        vx, vy = pts[i + 1] - pts[i]
-        L2 = max(float(vx * vx + vy * vy), 1e-9)
-        t = np.clip(((xx - ax) * vx + (yy - ay) * vy) / L2, 0.0, 1.0)
-        dd = (xx - (ax + t * vx)) ** 2 + (yy - (ay + t * vy)) ** 2
-        better = dd < d2
-        d2 = np.where(better, dd, d2)
-        uu = np.where(better, (i + t) / nseg, uu)
+    # todos los tramos de la curva a la vez: distancia de cada píxel al más cercano (ante un empate gana el primero)
+    a = pts[:-1]
+    d = pts[1:] - a
+    ax, ay = a[:, 0, None, None], a[:, 1, None, None]
+    vx, vy = d[:, 0, None, None], d[:, 1, None, None]
+    L2 = np.maximum(d[:, 0] * d[:, 0] + d[:, 1] * d[:, 1], np.float32(1e-9))[:, None, None]
+    t = np.clip(((xx - ax) * vx + (yy - ay) * vy) / L2, 0.0, 1.0)
+    dd = (xx - (ax + t * vx)) ** 2 + (yy - (ay + t * vy)) ** 2
+    if "k2" in st:                                                  # solo el degradado necesita saber en qué punto de la curva cae cada píxel
+        cual = dd.argmin(0).ravel()
+        fila = np.arange(cual.size)
+        forma = dd.shape[1:]
+        d2 = dd.reshape(nseg, -1)[cual, fila].reshape(forma)
+        uu = ((cual.astype(np.float32) + t.reshape(nseg, -1)[cual, fila]) / np.float32(nseg)).reshape(forma)
+    else:
+        d2 = dd.min(0)
     cov = np.clip(r + 0.5 - np.sqrt(d2), 0.0, 1.0) * (st.get("al", 100) / 100.0)
     tx = st.get("tx", 0)
     if tx:
-        cov = cov * (1.0 - (tx / 100.0) * _hash01(xx.astype(np.int64), yy.astype(np.int64), (int(st["p"][0]) * 73856093) ^ (int(st["p"][1]) * 19349663)))
+        gx_, gy_ = np.broadcast_to(xx, cov.shape).astype(np.int64), np.broadcast_to(yy, cov.shape).astype(np.int64)
+        cov = cov * (1.0 - (tx / 100.0) * _hash01(gx_, gy_, (int(st["p"][0]) * 73856093) ^ (int(st["p"][1]) * 19349663)))
     c = st["k"]
     col = np.array([(c >> 16) & 255, (c >> 8) & 255, c & 255], np.float32)
     reg = rgb[y0:y1, x0:x1]

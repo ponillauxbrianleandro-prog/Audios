@@ -349,6 +349,114 @@ def _paredes(cam: R.Camara, pts: np.ndarray, tri: np.ndarray, zf: np.ndarray, zb
     return V, UV, F, np.concatenate([borde, borde])
 
 
+def _hundir(cam: R.Camara, V: np.ndarray, n: int, limite: np.ndarray, piso: np.ndarray) -> np.ndarray:
+    """El frente que en `limite` (por píxel) estorba a la pieza dueña pasa detrás de ella, sobre el mismo rayo: de frente no cambia nada. La espalda
+    no se mueve y el frente no la atraviesa (así no salen púas al girar); en sus píxeles propios no pasa detrás de `piso` (lo que hay debajo).
+    V = [frente (n), espalda (n), borde del frente (m), borde de atrás (m)]."""
+    # a cada esquina (y, x) de la grilla le tocan los píxeles [y−1, y] × [x−1, x]
+    lim = ndi.minimum_filter(np.pad(ndi.minimum_filter(limite, size=3), ((0, 1), (0, 1)), constant_values=np.inf), size=2)
+    pis = ndi.maximum_filter(np.pad(piso, ((0, 1), (0, 1)), constant_values=-np.inf), size=2)
+    m = (len(V) - 2 * n) // 2
+    frente, par = np.r_[0:n, 2 * n:2 * n + m], np.r_[n:2 * n, 2 * n + m:2 * n + 2 * m]
+    px, _ = cam.proyectar(V[frente])
+    x = np.clip(np.rint(px[:, 0]).astype(int), 0, lim.shape[1] - 1)
+    y = np.clip(np.rint(px[:, 1]).astype(int), 0, lim.shape[0] - 1)
+    z = V[frente, 2]
+    nuevo = np.maximum(np.minimum(z, lim[y, x]), np.minimum(z, np.maximum(V[par, 2] + 0.02, pis[y, x])))
+    mueve = nuevo < z
+    V = V.copy()
+    V[frente[mueve]] = cam.desproyectar(px[mueve], nuevo[mueve])
+    return V
+
+
+def _cerrar_espaldas(cam: R.Camara, img: np.ndarray, mapa: np.ndarray, piezas: list, por_pieza: dict, zonas: np.ndarray, color_pelo, paso: int) -> list:
+    """Una prenda abierta adelante (se ve lo de abajo) también tiene espalda: una hoja por detrás cierra el hueco. De frente no se ve."""
+    atras_todo = None
+    for i, (malla, n) in por_pieza.items():
+        if np.isin(zonas[mapa == i], (2, 3)).mean() >= 0.5:                 # los brazos cuelgan aparte: no llevan la espalda hacia atrás
+            continue
+        _f, a = profundidades(malla.V, malla.F, cam)
+        atras_todo = a if atras_todo is None else np.fmin(atras_todo, a)
+    if atras_todo is None:
+        return []
+    out = []
+    ids = set(_tronco(por_pieza, piezas, mapa, zonas))
+    for p in piezas:
+        if p["id"] not in ids:
+            continue
+        mask = mapa == p["id"]
+        if mask.sum() < 0.03 * (mapa >= 0).sum():                                    # retazos, no
+            continue
+        hueco = np.zeros_like(mask)
+        filas = np.nonzero(mask.any(1))[0]
+        for y in range(filas.min(), filas.max() + 1):                # las filas tapadas por el cinturón toman el ancho de la más cercana
+            xs = np.nonzero(mask[filas[np.abs(filas - y).argmin()]])[0]
+            hueco[y, xs.min():xs.max() + 1] = True
+        hueco &= ~mask & (mapa >= 0)
+        if hueco.sum() < 0.03 * mask.sum():
+            continue
+        panel = ndi.binary_dilation(hueco, iterations=2) & (mapa >= 0)
+        pts, tri, _b = malla_de_silueta(panel, paso=paso)
+        if not len(tri):
+            continue
+        malla, n = por_pieza[p["id"]]
+        atras = profundidades(malla.V, malla.F, cam)[1]
+        z = np.fmin(_llenar(np.nan_to_num(atras), ~np.isnan(atras)), np.where(np.isnan(atras_todo), np.inf, atras_todo)) - 0.02
+        zv = ndi.map_coordinates(z, [pts[:, 1] - 0.5, pts[:, 0] - 0.5], order=1, mode="nearest")
+        atlas, org, ancho = _atlas(_extender(img, mask), panel, "torso", color_pelo)
+        m = len(pts)
+        V = np.concatenate([cam.desproyectar(pts, zv), cam.desproyectar(pts, zv - 0.03)])
+        UV = np.concatenate([_uv(pts, atlas, org, ancho, True), _uv(pts, atlas, org, ancho, True)])
+        F = np.concatenate([tri, tri[:, ::-1] + m])
+        suyos = cam.proyectar(malla.V[:n])[0]                                  # se mueve como la prenda que la rodea
+        cerca = cKDTree(suyos).query(pts)[1]
+        bi, bw = malla.extra["bi"][cerca], malla.extra["bw"][cerca]
+        out.append(R.Malla(V, F, UV, atlas, f"espalda_{p['id']}", {"clase": p["clase"], "es": p["es"], "bi": np.concatenate([bi, bi]),
+                                                                  "bw": np.concatenate([bw, bw]), "inferida": 1.0, "area": int(panel.sum()),
+                                                                  "solo_atras": True}))
+    return out
+
+
+def _tronco(por_pieza: dict, piezas: list, mapa: np.ndarray, zonas: np.ndarray) -> list:
+    """Las prendas que envuelven el tronco (abrigo, vestido, capa); las mangas cuelgan aparte."""
+    return [p["id"] for p in piezas if p["clase"] in ("torso", "vestido", "capa") and p["id"] in por_pieza
+            and np.isin(zonas[mapa == p["id"]], (2, 3)).mean() < 0.5]
+
+
+def _adentro_de_la_ropa(cam: R.Camara, por_pieza: dict, piezas: list, mapa: np.ndarray, zonas: np.ndarray) -> None:
+    """Lo tapado de las piernas queda dentro de la prenda: no más hondo que su espalda ni más grueso que su borde (así no asoma al girar)."""
+    ids = _tronco(por_pieza, piezas, mapa, zonas)
+    if not ids:
+        return
+    h = mapa.shape[0]
+    frente_borde, atras_borde = np.full(h, np.inf), np.full(h, -np.inf)
+    for i in ids:
+        malla, n = por_pieza[i]
+        px, _ = cam.proyectar(malla.V[:n])
+        fila = np.clip(np.floor(px[:, 1]).astype(int), 0, h - 1)
+        for y in np.unique(fila):
+            k = np.nonzero(fila == y)[0]
+            x = px[k, 0]
+            borde = k[(x <= x.min() + 1.5) | (x >= x.max() - 1.5)]
+            frente_borde[y] = min(frente_borde[y], float(malla.V[borde, 2].max()))
+            atras_borde[y] = max(atras_borde[y], float(malla.V[borde + n, 2].min()))
+    frente_borde = ndi.minimum_filter1d(np.where(np.isfinite(frente_borde), frente_borde, np.inf), 3)
+    atras_borde = ndi.maximum_filter1d(np.where(np.isfinite(atras_borde), atras_borde, -np.inf), 3)
+    tapa = np.isin(mapa, ids)
+    for p in piezas:
+        if p["clase"] != "pierna" or p["id"] not in por_pieza:
+            continue
+        malla, _n = por_pieza[p["id"]]
+        px, _ = cam.proyectar(malla.V)
+        x = np.clip(np.floor(px[:, 0]).astype(int), 0, mapa.shape[1] - 1)
+        y = np.clip(np.floor(px[:, 1]).astype(int), 0, h - 1)
+        k = np.nonzero(tapa[y, x] & (frente_borde[y] - atras_borde[y] > 0.06) & np.isfinite(frente_borde[y]) & np.isfinite(atras_borde[y]))[0]
+        nuevo = np.clip(malla.V[k, 2], atras_borde[y[k]] + 0.02, frente_borde[y[k]] - 0.02)
+        V = malla.V.copy()
+        V[k] = cam.desproyectar(px[k], nuevo)
+        malla.V = V
+
+
 # ---------------------------------------------------------------------------------------------- texturas
 def _extender(img: np.ndarray, mask: np.ndarray) -> np.ndarray:
     """Fuera de la silueta, el color del píxel propio más cercano (sin sangrado del fondo)."""
@@ -372,14 +480,22 @@ def _inferido(frente: np.ndarray, mask: np.ndarray, clase: str, color_pelo) -> n
     return np.clip((liso * brillo + grano * (brillo if brillo < 1 else 0.4)), 0, 255).astype(np.uint8)
 
 
-def _atlas(img: np.ndarray, mask: np.ndarray, clase: str, color_pelo, alfa_frente: np.ndarray | None = None) -> tuple:
-    """Textura [frente | atrás] de una pieza. -> (RGBA, (x0, y0), ancho del recorte)."""
+def _atlas(img: np.ndarray, mask: np.ndarray, clase: str, color_pelo, alfa_frente: np.ndarray | None = None,
+           propio: np.ndarray | None = None) -> tuple:
+    """Textura [frente | atrás] de una pieza. -> (RGBA, (x0, y0), ancho del recorte). La espalda y los costados salen solo de sus colores
+    (`propio`): ni de la pieza vecina ni del fondo."""
     ys, xs = np.nonzero(mask)
     x0, y0 = max(0, xs.min() - 3), max(0, ys.min() - 3)
     x1, y1 = min(mask.shape[1], xs.max() + 4), min(mask.shape[0], ys.max() + 4)
     sub, msub = img[y0:y1, x0:x1], mask[y0:y1, x0:x1]
     frente = _extender(sub, msub)
-    atras = _inferido(frente, msub, clase, color_pelo)[:, ::-1]                 # mismo sistema de coordenadas que el frente
+    fuente = frente
+    if propio is not None:
+        suyo = ndi.binary_erosion(propio[y0:y1, x0:x1] & msub, structure=CRUZ)
+        suyo = suyo if suyo.any() else propio[y0:y1, x0:x1] & msub
+        if suyo.any():
+            fuente = _extender(sub, suyo)
+    atras = _inferido(fuente, msub, clase, color_pelo)[:, ::-1]                 # mismo sistema de coordenadas que el frente
     ancho = x1 - x0
     rgb = np.concatenate([frente, atras], 1)
     alfa = np.full(rgb.shape[:2], 255, np.uint8)
@@ -522,7 +638,86 @@ def _casco(mask: np.ndarray) -> np.ndarray:
     return (tri.find_simplex(np.stack([xx.ravel(), yy.ravel()], 1)) >= 0).reshape(mask.shape)
 
 
-def _separar_mangas(mapa: np.ndarray, piezas: list, zonas: np.ndarray, hombro_y: dict, codo_y: dict) -> tuple:
+def _ancho_parejo(P: np.ndarray, Q: np.ndarray, d: np.ndarray, hombro, codo, muneca, centro_x: float) -> np.ndarray:
+    """La manga es un tubo: su borde de afuera (contra el fondo) es confiable; el de adentro puede comerse abrigo del mismo color (al doblar el brazo
+    colgaba como una aleta). -> máscara de lo que NO pasa del ancho de afuera, medido el desvío del eje donde los dos bordes se ven (antebrazo)."""
+    lado, avance, de_antebrazo = np.zeros(len(P)), np.zeros(len(P)), np.zeros(len(P), bool)
+    largo_b, largo_a = np.linalg.norm(codo - hombro), np.linalg.norm(muneca - codo)
+    en_b = np.linalg.norm(Q - (hombro + np.clip(((Q - hombro) @ (codo - hombro)) / max(largo_b ** 2, 1e-9), 0, 1)[:, None] * (codo - hombro)), axis=1) < 1e-6
+    for q, a, b, base in ((en_b, hombro, codo, 0.0), (~en_b, codo, muneca, largo_b)):
+        u = (b - a) / max(np.linalg.norm(b - a), 1e-9)
+        n = np.array([u[1], -u[0]])
+        if n[0] * ((a[0] + b[0]) / 2 - centro_x) < 0:                       # que apunte hacia afuera del cuerpo
+            n = -n
+        lado[q] = (P[q] - Q[q]) @ n
+        avance[q] = base + (Q[q] - a) @ u
+        de_antebrazo[q] = base > 0
+    paso = 4.0
+    k = np.floor(np.maximum(avance, 0) / paso).astype(int)
+    nk = int(k.max()) + 1
+    afuera = np.full(nk, np.nan)
+    adentro = np.full(nk, np.nan)
+    for i in range(nk):
+        q = k == i
+        if (q & (lado > 0)).any() and (q & (lado <= 0)).any():
+            afuera[i], adentro[i] = d[q & (lado > 0)].max(), d[q & (lado <= 0)].max()
+    lejos = (np.arange(nk) * paso >= largo_b + 0.3 * largo_a) & np.isfinite(afuera)
+    if lejos.sum() < 2:
+        return np.ones(len(P), bool)
+    desvio = float(np.median((afuera[lejos] - adentro[lejos]) / 2))
+    suave = np.array([np.nanmedian(afuera[max(0, i - 1):i + 2]) if np.isfinite(afuera[max(0, i - 1):i + 2]).any() else np.inf for i in range(nk)])
+    limite = suave[k] - 2 * desvio + 1.5
+    return (lado > 0) | (avance < 0.3 * largo_b) | (d <= limite)
+
+
+def _junto_al_brazo(manga: np.ndarray, ejes: list, radio: float | None = None, centro_x: float | None = None) -> np.ndarray:
+    """Lo de la manga que está pegado al eje del brazo (hombro–codo–muñeca): las tiras del costado del abrigo no son manga.
+    Con `centro_x` (el medio del cuerpo) además no pasa del ancho que tiene del lado de afuera."""
+    radio = radio or float(ndi.distance_transform_edt(np.pad(manga, 1)).max())
+    yy, xx = np.nonzero(manga)
+    P = np.stack([xx, yy], 1).astype(float)
+    d = np.full(len(P), np.inf)
+    hombro, codo, muneca = [np.asarray(q, float) for q in ejes]
+    fin = muneca + (muneca - codo) * min(1.0, 0.6 * radio / max(np.linalg.norm(muneca - codo), 1e-6))     # el puño pasa un poco la muñeca
+    Q = np.zeros_like(P)
+    for a_, b_ in ((hombro, codo), (codo, fin)):
+        ab = b_ - a_
+        t = np.clip((P - a_) @ ab / max(float(ab @ ab), 1e-9), 0, 1)
+        cerca = a_ + t[:, None] * ab
+        dd = np.linalg.norm(P - cerca, axis=1)
+        Q[dd < d] = cerca[dd < d]
+        d = np.minimum(d, dd)
+    pasada = (P - muneca) @ (muneca - codo) / max(np.linalg.norm(muneca - codo), 1e-6) > 1.0 * radio      # el puño cuelga un poco
+    # yendo del eje al píxel no se cruza un hueco (una tira del costado queda separada de la manga por otra cosa)
+    pasos = int(np.ceil(d.max())) + 1 if len(d) else 1
+    s_ = np.linspace(0.0, 1.0, max(2, pasos))[None, :, None]
+    camino = Q[:, None, :] + (P - Q)[:, None, :] * s_
+    cx = np.clip(np.rint(camino[..., 0]).astype(int), 0, manga.shape[1] - 1)
+    cy = np.clip(np.rint(camino[..., 1]).astype(int), 0, manga.shape[0] - 1)
+    dentro = manga[cy, cx]
+    hueco = (np.maximum.accumulate(dentro, axis=1) & ~dentro).any(1)
+    dentro_del_tubo = (d <= 1.45 * radio + 1.0) & ~pasada & ~hueco
+    if centro_x is not None and dentro_del_tubo.any():
+        idx = np.nonzero(dentro_del_tubo)[0]
+        dentro_del_tubo[idx[~_ancho_parejo(P[idx], Q[idx], d[idx], hombro, codo, muneca, centro_x)]] = False
+    out = np.zeros_like(manga)
+    out[yy, xx] = dentro_del_tubo
+    # solo el cuerpo principal: lo unido por un hilo de uno o dos píxeles tampoco es manga
+    abierta = ndi.binary_opening(out, structure=np.ones((3, 3), bool))
+    comp, n = ndi.label(abierta)
+    if not n:
+        return out
+    principal = comp == 1 + int(np.argmax(ndi.sum(abierta, comp, range(1, n + 1))))
+    return out & ndi.binary_dilation(principal, iterations=1)
+
+
+def _medio(mapa: np.ndarray) -> float:
+    """Columna central del personaje."""
+    xx = np.nonzero(mapa >= 0)[1]
+    return float(np.median(xx)) if len(xx) else mapa.shape[1] / 2
+
+
+def _separar_mangas(mapa: np.ndarray, piezas: list, zonas: np.ndarray, hombro_y: dict, codo_y: dict, ejes: dict) -> tuple:
     """Un abrigo visto como una sola pieza: la parte que es manga (nace en el hombro y pasa el codo) es una pieza aparte, para que siga al brazo
     y detrás quede el tronco. -> (mapa, piezas)."""
     limpio = ndi.median_filter(zonas, 7)
@@ -532,6 +727,8 @@ def _separar_mangas(mapa: np.ndarray, piezas: list, zonas: np.ndarray, hombro_y:
         for z_ in (2, 3):
             m = mapa == p["id"]
             manga = m & (limpio == z_)
+            if manga.sum() >= 30:
+                manga = _junto_al_brazo(manga, ejes[z_], centro_x=_medio(mapa))
             if manga.sum() < 30 or manga.sum() >= 0.6 * m.sum():                # nada, o ya es toda una manga
                 continue
             ys = np.nonzero(manga)[0]
@@ -546,16 +743,41 @@ def _separar_mangas(mapa: np.ndarray, piezas: list, zonas: np.ndarray, hombro_y:
     return mapa, piezas
 
 
-def _unir_prendas(mapa: np.ndarray, piezas: list, zonas: np.ndarray) -> tuple:
+def _sin_manchitas(mapa: np.ndarray, piezas: list) -> np.ndarray:
+    """Un fragmento suelto de una prenda (unos pocos píxeles lejos de su cuerpo principal) es de la pieza que lo rodea: si quedara como prenda,
+    al moverse sería una astilla."""
+    mapa = mapa.copy()
+    for p in [p for p in piezas if p["clase"] in ("torso", "vestido", "pierna", "capa")]:
+        comp, n = ndi.label(mapa == p["id"], structure=np.ones((3, 3), bool))
+        if n < 2:
+            continue
+        tam = ndi.sum(np.ones_like(mapa), comp, range(1, n + 1))
+        for c in np.nonzero((tam < 30) & (tam < 0.1 * tam.max()))[0] + 1:
+            q = comp == c
+            vecinos = mapa[ndi.binary_dilation(q, structure=np.ones((3, 3), bool)) & ~q]
+            vecinos = vecinos[(vecinos >= 0) & (vecinos != p["id"])]
+            mapa[q] = np.bincount(vecinos).argmax() if len(vecinos) else -1
+    return mapa
+
+
+def _unir_prendas(mapa: np.ndarray, piezas: list, zonas: np.ndarray, ejes: dict) -> tuple:
     """La segmentación parte una prenda en bandas de luz o de dibujo, y al posarse se desgarraba: las partes pegadas de la misma prenda
     (el tronco; cada manga; cada pierna; cada pie) son una sola malla, con el dibujo en su textura. -> (mapa, piezas)."""
+    radios = {}                                                     # el grosor de cada manga (su parte más ancha)
+    for z_ in (2, 3):
+        brazo = np.isin(mapa, [p["id"] for p in piezas if p["clase"] in ("torso", "vestido")]) & (zonas == z_)
+        radios[z_] = float(ndi.distance_transform_edt(np.pad(brazo, 1)).max()) if brazo.any() else 0.0
+
     def grupo(p):
         m = mapa == p["id"]
         if not m.any() or p["clase"] not in ("torso", "vestido", "pierna", "calzado"):
             return None
         z = np.bincount(zonas[m].astype(int) + 1, minlength=7)[1:]
         if p["clase"] in ("torso", "vestido"):
-            return f"brazo{int(np.argmax(z[2:4]))}" if z[2:4].sum() >= 0.5 * z.sum() else "tronco"
+            z_ = 2 + int(np.argmax(z[2:4]))
+            if z[2:4].sum() >= 0.5 * z.sum() and _junto_al_brazo(m, ejes[z_], radios[z_] or None).sum() >= 0.7 * m.sum():
+                return f"brazo{z_}"
+            return "tronco"
         return f"{p['clase']}{int(np.argmax(z[4:6]))}"
 
     grupos: dict = {}
@@ -580,6 +802,24 @@ def _unir_prendas(mapa: np.ndarray, piezas: list, zonas: np.ndarray) -> tuple:
                 mayor["bbox"] = [int(cajas[:, 0].min()), int(cajas[:, 1].min()), int(cajas[:, 2].max()), int(cajas[:, 3].max())]
                 mayor["colores"] = [p["color"] for p in juntas]
             quedan.append(mayor)
+    # lo de cada manga que no está pegado al brazo (tiras del costado) vuelve al tronco
+    tronco = [p for p in quedan if p["clase"] in ("torso", "vestido") and not str(grupo(p)).startswith("brazo")]
+    if tronco:
+        del_tronco = np.isin(mapa, [p["id"] for p in tronco])
+        _, (iy, ix) = ndi.distance_transform_edt(~del_tronco, return_indices=True)
+        for p in quedan:
+            g = str(grupo(p))
+            if g.startswith("brazo"):
+                z_ = int(g[-1])
+                m = mapa == p["id"]
+                fuera = m & ~_junto_al_brazo(m, ejes[z_], radios[z_] or None, _medio(mapa))
+                comp, n = ndi.label(fuera, structure=np.ones((3, 3), bool))
+                for c in range(1, n + 1):                        # una manchita suelta no vale como parte del tronco
+                    q = comp == c
+                    if q.sum() >= 30:
+                        mapa[q] = mapa[iy[q], ix[q]]
+                if n:
+                    p["area"] = int((mapa == p["id"]).sum())
     return mapa, quedan
 
 
@@ -600,6 +840,10 @@ def _lo_tapado(mapa: np.ndarray, piezas: list, zonas: np.ndarray, hombro_y: floa
         esperado = ndi.binary_dilation(zonas == 0, iterations=max(1, int(0.2 * s))) | ndi.binary_closing(t, iterations=max(1, int(0.5 * s))) \
             | _casco(t)                                                     # de los hombros al ruedo, el borde del abrigo pasa por detrás
         llenar = brazos & esperado & (yy >= hombro_y) & (yy <= np.nonzero(t.any(1))[0].max())
+        manos = de([p for p in piezas if p["clase"] in ("mano", "guante")])
+        if manos.any():                                                     # detrás de una mano solo si hay prenda a los dos lados
+            entre = np.maximum.accumulate(t, axis=1) & np.maximum.accumulate(t[:, ::-1], axis=1)[:, ::-1]
+            llenar &= ~ndi.binary_dilation(manos, iterations=2) | entre
         dist, (iy, ix) = ndi.distance_transform_edt(~t, return_indices=True)
         llenar &= dist <= 1.5 * s
         dueno = mapa[iy, ix]
@@ -756,7 +1000,7 @@ def _sin_huecos(img: np.ndarray, figura: np.ndarray) -> tuple:
 
 
 def _fondo(img: np.ndarray, figura: np.ndarray, fondo_limpio: np.ndarray | None, cam: R.Camara, z_pared: float, s: float,
-           huecos: np.ndarray | None = None, y_piso: float | None = None) -> list:
+           huecos: np.ndarray | None = None, y_piso: float | None = None, pixel: bool = False) -> list:
     """Pared y piso: la imagen de fondo proyectada (lo tapado por el personaje es inferido), con margen para poder girar la cámara.
     El piso es un plano horizontal bajo los pies (`y_piso`): así nunca tapa al personaje, ni desde la referencia ni al girar."""
     h, w = figura.shape
@@ -764,6 +1008,8 @@ def _fondo(img: np.ndarray, figura: np.ndarray, fondo_limpio: np.ndarray | None,
     if huecos is not None:
         tapado &= ~huecos                                       # lo que se ve a través es fondo de verdad: se conserva
     limpio = rellenar_por_filas(img, tapado)
+    if pixel:                                                   # el borde del píxel art es exacto: el anillo de afuera es fondo de verdad
+        limpio = np.where(figura[..., None], limpio, img)
     # la unión del piso y la pared: la fila de abajo donde el color cambia de golpe en las columnas sin personaje
     libres = ~tapado.any(0)
     perfil = limpio[:, libres if libres.sum() > 4 else np.ones(w, bool)].astype(float).mean(1)
@@ -775,6 +1021,13 @@ def _fondo(img: np.ndarray, figura: np.ndarray, fondo_limpio: np.ndarray | None,
     grande = np.pad(limpio, ((margen, margen), (margen, margen), (0, 0)), mode="reflect")
     tex = np.dstack([grande, np.full(grande.shape[:2], 255, np.uint8)])
     Hh, Ww = grande.shape[:2]
+
+    # el piso, más abajo del borde de la imagen, repite piso (espejado): el relleno por reflejo traería la pared
+    tex_piso = tex
+    if h - v_union >= 2:
+        banda = tex[margen + v_union: margen + h]
+        tex_piso = tex.copy()
+        tex_piso[margen + v_union:] = np.pad(banda, ((0, Hh - (margen + h)), (0, 0), (0, 0)), mode="symmetric")
 
     def quad(uv_img, Z, nombre, n=(1, 1)):
         """Rectángulo en la vista, subdividido en 3D: cada vértice se proyecta a su píxel exacto (una sola cara grande deformaría la textura)."""
@@ -790,7 +1043,7 @@ def _fondo(img: np.ndarray, figura: np.ndarray, fondo_limpio: np.ndarray | None,
             for i in range(n[0]):
                 k = j * (n[0] + 1) + i
                 F += [[k, k + 1, k + n[0] + 2], [k, k + n[0] + 2, k + n[0] + 1]]
-        return R.Malla(V, np.array(F), UV, tex, nombre, {"clase": "fondo", "inferida": float(tapado.mean())})
+        return R.Malla(V, np.array(F), UV, tex_piso if nombre == "piso" else tex, nombre, {"clase": "fondo", "inferida": float(tapado.mean())})
 
     X0, X1 = -margen * 0.98, w + margen * 0.98
     cerca = min(cam.dist * 0.6, 12.0)
@@ -806,7 +1059,7 @@ def _fondo(img: np.ndarray, figura: np.ndarray, fondo_limpio: np.ndarray | None,
     filas_piso = horizonte + (v_pie - horizonte) * np.geomspace(1.0, max(1.001, (h + margen * 0.98 - horizonte) / (v_pie - horizonte)), 65)
     V, F = [], []
     for v in filas_piso:
-        z = min(hondo(v), cerca)
+        z = min(hondo(v), max(cerca, 0.75 * cam.dist))                  # horizontal hasta bien cerca de la cámara (si no, quedaba una pared)
         V.append(cam.desproyectar(np.stack([np.linspace(X0, X1, 25), np.full(25, v)], 1), np.full(25, z)))
     V = np.concatenate(V)
     for j in range(len(filas_piso) - 1):
@@ -815,12 +1068,13 @@ def _fondo(img: np.ndarray, figura: np.ndarray, fondo_limpio: np.ndarray | None,
             F += [[k, k + 1, k + 26], [k, k + 26, k + 25]]
     pant, _ = cam.proyectar(V)
     UV = np.stack([(pant[:, 0] + margen) / Ww, (pant[:, 1] + margen) / Hh], 1)
-    piso = R.Malla(V, np.array(F), UV, tex, "piso", {"clase": "fondo", "inferida": float(tapado.mean())})
+    piso = R.Malla(V, np.array(F), UV, tex_piso, "piso", {"clase": "fondo", "inferida": float(tapado.mean())})
     return [pared, piso]
 
 
 def construir(img: np.ndarray, figura: np.ndarray, puntos: dict, *, vistas: list | None = None, fondo_limpio: np.ndarray | None = None,
-              mapa: np.ndarray | None = None, usar_sam: bool = True, paso_malla: int = 1, cuerpo: Cuerpo | None = None) -> Escena:
+              mapa: np.ndarray | None = None, usar_sam: bool = True, paso_malla: int = 1, cuerpo: Cuerpo | None = None,
+              modo: str = "pintado") -> Escena:
     """`img`: el dibujo del alumno. `vistas`: partes que vieron los ojos [(nombre_en, es, máscara)]. `cuerpo`: el ya ajustado de otro
     personaje, para vestirlo con lo de `img` (mismas proporciones y pose). -> Escena."""
     img = np.asarray(img, np.uint8)[..., :3]
@@ -847,10 +1101,12 @@ def construir(img: np.ndarray, figura: np.ndarray, puntos: dict, *, vistas: list
     zonas = _mapa_de_zonas(cuerpo, caras, (w, h))
     codo_y = {z_: float(cam.proyectar(cuerpo.cabeza[a["index"]["lowerarm01" + lado]][None])[0][0, 1]) for z_, lado in ((2, ".L"), (3, ".R"))}
     hombro_y = {z_: float(cam.proyectar(cuerpo.cabeza[a["index"]["upperarm01" + lado]][None])[0][0, 1]) for z_, lado in ((2, ".L"), (3, ".R"))}
+    ejes = {z_: cam.proyectar(cuerpo.cabeza[[a["index"][b + lado] for b in ("upperarm01", "lowerarm01", "wrist")]])[0] for z_, lado in ((2, ".L"), (3, ".R"))}
     ids_c = np.unique(caras)
     uv_cuerpo = uv_c[ids_c]
     color_pelo = next((p["color"] for p in piezas if p["clase"] == "pelo"), None) or next((p["color"] for p in piezas if p["clase"] == "sombrero"), None)
     frente_hecho = np.full((h, w), np.nan)
+    fr_cabeza = frente_hecho.copy()
     mallas: list = []
 
     def orden(p):
@@ -864,14 +1120,21 @@ def construir(img: np.ndarray, figura: np.ndarray, puntos: dict, *, vistas: list
     if mascara_cara.sum() > 20:
         mallas += _cabeza(cuerpo, img, mascara_cara, puntos, color_pelo, frente_hecho)
         piezas = [p for p in piezas if not (p["clase"] in cabeza_clases or (p["clase"] == "piel" and p["bbox"][3] < h * 0.35))]
+    fr_cabeza = frente_hecho.copy()
     z_dueno = np.where(mascara_cara, frente_hecho, np.nan)          # profundidad de la dueña de cada píxel (para el anillo prestado)
     anillos: list = []
+    por_pieza: dict = {}
     cadera_y = float(cam.proyectar(np.array([cuerpo.cabeza[a["index"][b]] for b in ("upperleg01.L", "upperleg01.R")]))[0][:, 1].mean())
-    mapa, piezas = _separar_mangas(mapa, piezas, zonas, hombro_y, codo_y)
-    mapa, piezas = _unir_prendas(mapa, piezas, zonas)
+    mapa, piezas = _separar_mangas(mapa, piezas, zonas, hombro_y, codo_y, ejes)
+    mapa, piezas = _unir_prendas(mapa, piezas, zonas, ejes)
+    mapa = _sin_manchitas(mapa, piezas)
     tapado = _lo_tapado(mapa, piezas, zonas, float(np.mean(list(hombro_y.values()))), cadera_y, s)
     z_cuerpo = _llenar(np.nan_to_num(z_f), ~np.isnan(z_f))
-    for p in sorted(piezas, key=orden):
+    en_orden = sorted(piezas, key=orden)                                 # lo que se arma después va encima
+    turno = np.where(mascara_cara, len(en_orden), -1)
+    for i, q in enumerate(en_orden):
+        turno[mapa == q["id"]] = i
+    for i, p in enumerate(en_orden):
         mask = mapa == p["id"]
         clase = p["clase"]
         mask = mask | (ndi.binary_dilation(mask, structure=np.ones((3, 3), bool)) & (mapa >= 0))      # montan 1 px: sin costuras
@@ -879,6 +1142,8 @@ def construir(img: np.ndarray, figura: np.ndarray, puntos: dict, *, vistas: list
         if oculto is not None:                                              # borde liso: lo inferido no hereda los dientes de lo que lo tapa
             suave = ndi.gaussian_filter((mask | oculto).astype(np.float64), 1.5) > 0.5
             oculto = suave & (ndi.binary_dilation(oculto, iterations=2)) & (mapa >= 0) & ~mask
+            ancho_ = ndi.binary_opening(mask | oculto, structure=np.ones((3, 3), bool), iterations=2)   # sin hilos sueltos
+            oculto = oculto & (ancho_ | ndi.binary_dilation(mask, iterations=1))
             mask = mask | oculto
         if clase in ENVUELVEN:                                              # lo que se apoya encima no deja un agujero debajo
             encima = np.zeros_like(mask)
@@ -917,12 +1182,15 @@ def construir(img: np.ndarray, figura: np.ndarray, puntos: dict, *, vistas: list
         if oculto is not None:                                              # lo agregado, por detrás de lo que lo tapa
             z_tapa = np.where(np.isnan(frente_hecho), z_cuerpo, np.minimum(z_cuerpo, np.nan_to_num(frente_hecho)))
             margen = 0.02 if clase == "pierna" else 0.15                    # reflejado: entre píxeles, el cruce cae justo en el borde
-            campo_f = np.where(oculto, np.minimum(campo_f, z_tapa - np.maximum(margen, campo_f - z_tapa)), campo_f)
+            hondo = np.maximum(margen, campo_f - z_tapa)
+            hondo = np.where(ndi.distance_transform_edt(oculto) > 2.0, np.minimum(hondo, 0.3), np.minimum(hondo, 0.8))   # sin púas hacia atrás
+            piso = np.where(np.isnan(frente_hecho), campo_f - 0.6, -np.inf)   # si quien lo tapa se arma después, lo hunde _hundir con su profundidad
+            campo_f = np.where(oculto, np.minimum(campo_f, np.maximum(z_tapa - hondo, piso)), campo_f)
             campo_b = np.where(oculto, np.minimum(campo_b, campo_f - 0.02), campo_b)
         coords = [pts[:, 1] - 0.5, pts[:, 0] - 0.5]
         zf = ndi.map_coordinates(campo_f, coords, order=1, mode="nearest")
         zb = np.minimum(ndi.map_coordinates(campo_b, coords, order=1, mode="nearest"), zf - 0.02)
-        atlas, org, ancho = _atlas(base_img, mask, clase, color_pelo)
+        atlas, org, ancho = _atlas(base_img, mask, clase, color_pelo, propio=mapa == p["id"])
         n = len(pts)
         Vp, UVp, Fp, de = _paredes(cam, pts, tri, zf, zb, mask, s, atlas, org, ancho)
         V = np.concatenate([cam.desproyectar(pts, zf), cam.desproyectar(pts, zb), Vp])
@@ -939,15 +1207,38 @@ def construir(img: np.ndarray, figura: np.ndarray, puntos: dict, *, vistas: list
                                                         "nucleo": _nucleo(mask & (mapa == p["id"]), atlas, org, ancho)}))
         fr, _ = profundidades(V, F, cam)
         z_dueno = np.where(mapa == p["id"], fr, z_dueno)
-        anillos.append((mallas[-1], prestado, fr, atlas, org, ancho))
+        adentro = ~ndi.binary_dilation(mapa == p["id"], structure=np.ones((3, 3), bool), iterations=2)     # lejos de lo propio que se ve
+        debajo_de_otra = (mapa >= 0) & (mapa != p["id"]) & (adentro | (turno > i))         # ahí la dueña es la que va delante
+        anillos.append((mallas[-1], prestado, debajo_de_otra, fr, atlas, org, ancho, n))
+        por_pieza[p["id"]] = (mallas[-1], n)
         frente_hecho = np.where(~np.isnan(fr) & (np.isnan(frente_hecho) | (fr > np.nan_to_num(frente_hecho, nan=-1e9))), fr, frente_hecho)
-    for malla, prestado, fr, atlas, org, ancho in anillos:    # transparente solo donde taparía a la dueña; detrás, opaco: no deja agujeros
+    mas_cerca, cual = np.where(np.isnan(fr_cabeza), -np.inf, fr_cabeza), np.full((h, w), -1)     # las dos superficies más cercanas por píxel
+    segunda = np.full((h, w), -np.inf)
+    for k, (_m, _p, _d, fr, *_resto) in enumerate(anillos):
+        f_ = np.where(np.isnan(fr), -np.inf, fr)
+        antes = f_ > mas_cerca
+        segunda = np.where(antes, mas_cerca, np.maximum(segunda, f_))
+        cual = np.where(antes, k, cual)
+        mas_cerca = np.maximum(mas_cerca, f_)
+    for k, (malla, prestado, debajo_de_otra, fr, atlas, org, ancho, n) in enumerate(anillos):
+        # donde una pieza de abajo quedó delante de la dueña se la empuja detrás (al girar no deja agujeros); si no, ese borde va transparente
+        estorba = debajo_de_otra & ~np.isnan(z_dueno) & (np.nan_to_num(fr, nan=-1e9) > np.nan_to_num(z_dueno) - 0.01)
+        if estorba.any():
+            propios = ~np.isnan(fr) & ~debajo_de_otra
+            piso = np.where(propios, np.where(cual == k, segunda, mas_cerca) + 0.02, -np.inf)
+            malla.V = _hundir(cam, malla.V, n, np.where(estorba, np.nan_to_num(z_dueno) - 0.03, np.inf), piso)
+            fr = profundidades(malla.V, malla.F, cam)[0]
         delante = np.isnan(z_dueno) | (np.nan_to_num(fr, nan=-1e9) >= np.nan_to_num(z_dueno) - 0.01)
         malla.extra["prestado"] = _recorte(prestado & delante, atlas, org, ancho)
+    _adentro_de_la_ropa(cam, por_pieza, piezas, mapa, zonas)
+    mallas += _cerrar_espaldas(cam, img, mapa, piezas, por_pieza, zonas, color_pelo, paso_malla)
     marcas = _marcas_de_la_cara(cam, puntos, frente_hecho) if mascara_cara.sum() > 20 else {}
     z_pared = float(np.nanmin(z_b)) - 3.0 if not np.isnan(z_b).all() else -6.0
     y_piso = min((float(np.percentile(m.V[:, 1], 0.1)) for m in mallas if "bi" in m.extra), default=None)
-    mallas = _fondo(img, figura, fondo_limpio, cam, z_pared, s, huecos, y_piso) + mallas
+    mallas = _fondo(img, figura, fondo_limpio, cam, z_pared, s, huecos, y_piso, pixel=modo == "pixel") + mallas
+    if modo == "pixel":                                         # cada píxel del dibujo se ve tal cual, sin mezclar con sus vecinos
+        for m in mallas:
+            m.extra["vecino"] = True
     huesos = {"nombres": a["bones"], "padre": [int(v) for v in a["parent"]], "cabeza": cuerpo.cabeza, "cola": cuerpo.cola}
     informe = {"px_por_dm": round(float(s), 3), "ajuste_px": cuerpo.error_px, "marcas": marcas,
                "piezas": [{"nombre": m.nombre, "clase": m.extra["clase"], "triangulos": int(len(m.F))} for m in mallas],
@@ -1038,11 +1329,15 @@ def _cabeza(cuerpo: Cuerpo, img: np.ndarray, mask: np.ndarray, puntos: dict, col
     atras = (N[:, 2] < -0.15) & (V[:, 2] < np.percentile(V[:, 2], 30))    # las cuencas y la nariz miran hacia atrás pero son frente
     UVf = _uv(uv, atlas, org, ancho, False)
     UVa = _uv(uv, atlas, org, ancho, True)
-    UV = np.where(atras[:, None], UVa, UVf)
     bi, bw = a["bi"][usados].astype(np.int32), a["bw"][usados].astype(np.float32)
     nucleo = _nucleo(mask, atlas, org, ancho)
-    cabeza_real = R.Malla(V, tri, UV, atlas, "cabeza", {"clase": "cara", "es": "cabeza", "bi": bi, "bw": bw, "inferida": float(atras.mean()), "area": int(mask.sum()),
-                                                        "nucleo": nucleo})
+    # la textura de atrás solo en triángulos enteros que miran hacia atrás: mezclada en uno solo, muestrea cualquier cosa del atlas
+    de_atras = atras[tri].all(1) & (N[tri][:, :, 2].mean(1) < 0)
+    n_cab = len(V)
+    F_cab = np.where(de_atras[:, None], tri + n_cab, tri)
+    cabeza_real = R.Malla(np.concatenate([V, V]), F_cab, np.concatenate([UVf, UVa]), atlas, "cabeza",
+                          {"clase": "cara", "es": "cabeza", "bi": np.concatenate([bi, bi]), "bw": np.concatenate([bw, bw]), "inferida": float(atras.mean()),
+                           "area": int(mask.sum()), "nucleo": nucleo})
     frente, atras_z = profundidades(V, tri, cam)
     hay = ~np.isnan(frente)
     frente_hecho[hay] = frente[hay]

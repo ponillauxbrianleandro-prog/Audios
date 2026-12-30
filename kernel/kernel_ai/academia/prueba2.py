@@ -16,7 +16,7 @@ from scipy import ndimage as ndi
 from .. import aislado
 from ..core.errors import UserError
 from ..core.jsonio import read_json, write_json
-from . import juez, posar
+from . import juez, posar, suelo
 from .tresde import escena as E
 from .tresde import raster as R
 
@@ -192,9 +192,9 @@ def prueba2(corrida, *, pose: str | None = None, posiciones: dict | None = None,
     return informe
 
 
-def vista_con_partes(esc, cam, *, ss: int = 3) -> tuple:
-    """(imagen, figura, partes, profundidad) de la escena: lo que hace falta para pintarla en 2D."""
-    img, buf = R.dibujar(esc.mallas, cam, ss=ss, fondo=FONDO, buffers=True)
+def vista_con_partes(esc, cam, *, ss: int = 3, sombra: dict | None = None) -> tuple:
+    """(imagen, figura, partes, profundidad) de la escena: lo que hace falta para pintarla en 2D. `sombra`: la de contacto sigue a los pies."""
+    img, buf = suelo.dibujar(esc.mallas, cam, sombra, esc, ss=ss, fondo=FONDO)
     propias = [i for i, m in enumerate(esc.mallas) if "bi" in m.extra]
     figura = np.isin(buf["pieza"], propias)
     partes = [(esc.mallas[i].nombre, esc.mallas[i].extra.get("es", esc.mallas[i].nombre), buf["pieza"] == i) for i in propias if (buf["pieza"] == i).any()]
@@ -207,7 +207,8 @@ def _dibujar(run: Path, posada, cam, M, salida: Path, dimensiones, avisar) -> di
     from .tresde.construir import bordes_limpios
     # al moverse, el anillo de un píxel que cada pieza tiene de su vecina quedaría a la vista como una línea de otro color
     limpia = posar.Escena(posada.cam, bordes_limpios(posada.mallas), posada.huesos, posada.informe)
-    img, figura, partes, z = vista_con_partes(limpia, cam, ss=1 if modo == "pixel" else 3)
+    sombra = suelo.preparar(E.cargar(run / "3d" / "escena"))                  # la sombra de contacto acompaña a los pies
+    img, figura, partes, z = vista_con_partes(limpia, cam, ss=1 if modo == "pixel" else 3, sombra=sombra)
     Image.fromarray(img).save(salida / "3d2d.png")
     out["3d2d"] = str(salida / "3d2d.png")
     if "2d" in dimensiones:
@@ -229,7 +230,8 @@ def _dibujar(run: Path, posada, cam, M, salida: Path, dimensiones, avisar) -> di
             esc3 = E.cargar(run / "3d" / "escena_3d")
             posada3 = posar.relajar(esc3, posar.aplicar(esc3, M))
             luz = read_json(run / "3d" / "informe_3d.json")["variantes"]["3d"].get("luz")
-            render = pbr.renderizar(construir.bordes_limpios(posada3.mallas), [cam], luz, salida / "pbr", muestras=64)[0]
+            mallas3 = suelo.poner(suelo.preparar(esc3), construir.bordes_limpios(posada3.mallas))     # la sombra la calcula la luz
+            render = pbr.renderizar(mallas3, [cam], luz, salida / "pbr", muestras=64)[0]
             Image.fromarray(render).save(salida / "3d.png")
             out["3d"] = str(salida / "3d.png")
     return out

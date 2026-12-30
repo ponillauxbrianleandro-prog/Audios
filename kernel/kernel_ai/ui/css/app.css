@@ -394,10 +394,20 @@ figure.view.wide { width: 100%; }
   dialog { width: calc(100vw - 16px); }
 }
 @media (max-width: 420px) {
-  .nav a { font-size: .66rem; padding: 6px 1px; }
+  .nav { padding-inline: 2px; }
+  .nav a { flex: 1 1 auto; font-size: .64rem; padding: 6px 1px; letter-spacing: -.01em; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
 .scene-media { max-width: 100%; height: auto; border-radius: 8px; }
+
+/* Academia */
+.ac-run { text-align: left; cursor: pointer; font-family: inherit; color: var(--ink); }
+.ac-run:hover { border-color: var(--accent); }
+.ac-strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0 8px; align-items: flex-start; }
+.ac-fig { margin: 0; flex: 0 0 auto; max-width: 220px; }
+.ac-fig img { display: block; max-width: 100%; max-height: 360px; height: auto; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); }
+.ac-fig figcaption { overflow-wrap: anywhere; }
+.ac-video { flex: 0 0 auto; max-height: 360px; max-width: min(320px, 100%); border-radius: 8px; }

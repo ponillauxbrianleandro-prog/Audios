@@ -7,7 +7,10 @@ from __future__ import annotations
 
 import math
 
+import os
+
 import numpy as np
+from scipy import ndimage as ndi
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
@@ -190,7 +193,9 @@ def ajustar_a_posiciones(esc: Escena, posiciones: dict, *, cam: R.Camara | None 
     P = np.einsum("nij,nj->ni", M[hueso_de, :, :3], P0) + M[hueso_de, :, 3]
     uv, _ = c.proyectar(P)
     err = {n: round(float(np.linalg.norm(uv[i] - obs[i])), 2) for i, n in enumerate(nombres)}
-    return {"M": M, "cam": c, "error_px": err, "max_px": round(max(err.values()), 2)}
+    x = mejor.x
+    return {"M": M, "cam": c, "error_px": err, "max_px": round(max(err.values()), 2),
+            "pose": {b: x[7 + 3 * i:10 + 3 * i].copy() for i, b in enumerate(huesos)}, "raiz_giro": x[:3].copy(), "raiz_t": x[3:6].copy()}
 
 
 # ------------------------------------------------------------------------------------------------ sin telarañas al doblar
@@ -199,49 +204,195 @@ def _aristas(F: np.ndarray) -> np.ndarray:
     return np.unique(np.sort(e, 1), axis=0)
 
 
-def _relajar_malla(V0: np.ndarray, F: np.ndarray, V1: np.ndarray, rigidez: np.ndarray, vueltas: int) -> np.ndarray:
-    """Lo más rígida posible (ARAP): conserva los largos de las aristas de la referencia sin salirse de la pose pedida (V1)."""
+def _rotaciones(S: np.ndarray) -> np.ndarray:
+    """La rotación más cercana a cada matriz 3×3 (con autovectores de SᵀS: igual que con SVD, bastante más rápido)."""
+    _w, V = np.linalg.eigh(np.swapaxes(S, 1, 2) @ S)                        # autovalores de menor a mayor
+    v1, v2 = V[:, :, 2], V[:, :, 1]
+    u1 = np.einsum("nij,nj->ni", S, v1)
+    u1 /= np.maximum(np.linalg.norm(u1, axis=1, keepdims=True), 1e-12)
+    u2 = np.einsum("nij,nj->ni", S, v2)
+    u2 -= u1 * np.sum(u1 * u2, 1, keepdims=True)
+    largo = np.linalg.norm(u2, axis=1, keepdims=True)
+    u2 = np.where(largo > 1e-12, u2 / np.maximum(largo, 1e-12), 0.0)
+    plano = largo[:, 0] <= 1e-12                                            # aristas en una sola línea: cualquier perpendicular
+    if plano.any():
+        otro = np.where(np.abs(u1[plano, :1]) < 0.9, [1.0, 0.0, 0.0], [0.0, 1.0, 0.0])
+        q = np.cross(u1[plano], otro)
+        u2[plano] = q / np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-12)
+    U = np.stack([u1, u2, np.cross(u1, u2)], 2)                              # las dos bases son derechas: nunca sale un espejo
+    Vd = np.stack([v1, v2, np.cross(v1, v2)], 2)
+    return Vd @ np.swapaxes(U, 1, 2)
+
+
+def _sumar(i: np.ndarray, valores: np.ndarray, n: int) -> np.ndarray:
+    return np.stack([np.bincount(i, weights=valores[:, k], minlength=n) for k in range(valores.shape[1])], 1)
+
+
+def _preparar_arap(V0: np.ndarray, F: np.ndarray, rigidez: np.ndarray) -> tuple:
     from scipy import sparse
     from scipy.sparse.linalg import factorized
     n = len(V0)
     e = _aristas(F)
     i = np.concatenate([e[:, 0], e[:, 1]])
     j = np.concatenate([e[:, 1], e[:, 0]])
-    e0 = V0[i] - V0[j]
     grado = np.bincount(i, minlength=n).astype(float)
     A_ = sparse.coo_matrix((-np.ones(len(i)), (i, j)), shape=(n, n)).tocsr() + sparse.diags(grado + rigidez)
-    resolver = factorized(A_.tocsc())
+    return i, j, V0[i] - V0[j], factorized(A_.tocsc())
+
+
+def _relajar_malla(V0: np.ndarray, F: np.ndarray, V1: np.ndarray, rigidez: np.ndarray, vueltas: int, listo: tuple | None = None) -> np.ndarray:
+    """Lo más rígida posible (ARAP): conserva los largos de las aristas de la referencia sin salirse de la pose pedida (V1)."""
+    n = len(V0)
+    i, j, e0, resolver = listo or _preparar_arap(V0, F, rigidez)
     P = V1.copy()
     for _ in range(vueltas):
-        S = np.zeros((n, 3, 3))
-        np.add.at(S, i, e0[:, :, None] * (P[i] - P[j])[:, None, :])
-        U, _s, Vt = np.linalg.svd(S)
-        Rm = Vt.transpose(0, 2, 1) @ U.transpose(0, 2, 1)
-        giro = np.linalg.det(Rm) < 0
-        if giro.any():
-            U[giro, :, 2] *= -1
-            Rm[giro] = Vt[giro].transpose(0, 2, 1) @ U[giro].transpose(0, 2, 1)
-        b = np.zeros((n, 3))
-        np.add.at(b, i, 0.5 * np.einsum("nij,nj->ni", Rm[i] + Rm[j], e0))
-        b += rigidez[:, None] * V1
+        e = P[i] - P[j]
+        S = _sumar(i, (e0[:, :, None] * e[:, None, :]).reshape(-1, 9), n).reshape(n, 3, 3)
+        Rm = _rotaciones(S)
+        b = _sumar(i, 0.5 * np.einsum("nij,nj->ni", Rm[i] + Rm[j], e0), n) + rigidez[:, None] * V1
         P = np.stack([resolver(b[:, k]) for k in range(3)], 1)
     return P
 
 
+def _un_solo_hueso(m) -> bool:
+    """Toda la pieza pegada a un mismo hueso: ya quedó rígida y exacta, no hay nada que relajar."""
+    mayor = m.extra["bw"].max(1)
+    if mayor.min() < 0.999:
+        return False
+    return len(np.unique(m.extra["bi"][np.arange(len(mayor)), m.extra["bw"].argmax(1)])) == 1
+
+
 def relajar(ref: Escena, posada: Escena, vueltas: int = 12) -> Escena:
     """Suaviza los pliegues de cada pieza: donde sigue a un solo hueso queda en su lugar (< 0,5 % del ancho de hombros); donde mezcla
-    huesos recupera los largos de la referencia."""
-    mallas = []
-    for m0, m in zip(ref.mallas, posada.mallas):
-        if "bi" not in m.extra or len(m.F) < 4 or np.abs(m.V - m0.V).max() < 1e-6:
-            mallas.append(m)
-            continue
+    huesos recupera los largos de la referencia. Las piezas se relajan en paralelo y lo que no depende de la pose se calcula una vez."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def una(par):
+        m0, m = par
+        if "bi" not in m.extra or len(m.F) < 4 or np.abs(m.V - m0.V).max() < 1e-6 or _un_solo_hueso(m):
+            return m
         mayor = m.extra["bw"].max(1)
         rigidez = 0.005 + 0.3 * np.clip((mayor - 0.95) / 0.05, 0.0, 1.0) ** 2
-        V = _relajar_malla(m0.V, m.F, m.V, rigidez, vueltas)
-        mallas.append(R.Malla(V, m.F, m.UV, m.tex, m.nombre, m.extra))
+        clave = (id(m0.V), id(m0.F), hash(rigidez.tobytes()))
+        listo = getattr(m0, "_arap", None)
+        if listo is None or listo[0] != clave:
+            listo = (clave, _preparar_arap(m0.V, m0.F, rigidez))
+            m0._arap = listo
+        V = _relajar_malla(m0.V, m.F, m.V, rigidez, vueltas, listo[1])
+        return R.Malla(V, m.F, m.UV, m.tex, m.nombre, m.extra)
+
+    pares = list(zip(ref.mallas, posada.mallas))
+    with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as equipo:
+        mallas = list(equipo.map(una, pares))
     mallas += posada.mallas[len(ref.mallas):]
-    return Escena(posada.cam, mallas, posada.huesos, posada.informe)
+    return Escena(posada.cam, respetar_capas(ref, mallas), posada.huesos, posada.informe)
+
+
+DE_ADENTRO = ("pierna", "calzado")
+DE_AFUERA = ("torso", "vestido", "capa")
+
+
+def _mapa_z(P: np.ndarray, origen: np.ndarray, forma: tuple, celda: float) -> tuple:
+    """Máximo y mínimo de z de los puntos en una grilla de frente (x, y)."""
+    ij = np.clip(((P[:, :2] - origen) / celda).astype(int), 0, np.array(forma) - 1)
+    plano = ij[:, 0] * forma[1] + ij[:, 1]
+    hi, lo = np.full(forma[0] * forma[1], -np.inf), np.full(forma[0] * forma[1], np.inf)
+    np.maximum.at(hi, plano, P[:, 2])
+    np.minimum.at(lo, plano, P[:, 2])
+    hi, lo = hi.reshape(forma), lo.reshape(forma)
+    return ndi.maximum_filter(hi, 5), ndi.minimum_filter(lo, 5)
+
+
+def _es_manga(ref: Escena, m) -> bool:
+    nombres = ref.huesos["nombres"]
+    brazo = np.array([("arm" in b) or b.startswith(("wrist", "finger", "metacarpal")) for b in nombres])
+    return float(brazo[m.extra["bi"][np.arange(len(m.V)), m.extra["bw"].argmax(1)]].mean()) >= 0.6
+
+
+def _rampa(e: np.ndarray, i: np.ndarray, j: np.ndarray, largo: np.ndarray, pendiente: float = 0.5, vueltas: int = 60) -> np.ndarray:
+    for _ in range(vueltas):
+        nuevo = e.copy()
+        np.maximum.at(nuevo, i, e[j] - pendiente * largo)
+        if np.abs(nuevo - e).max() < 1e-4:
+            break
+        e = nuevo
+    return e
+
+
+def cara_de_afuera(m0, celda: float = 0.15) -> np.ndarray:
+    """Qué puntos de una prenda (en reposo) son su frente: los de la mitad de adelante de su propio grosor."""
+    origen = m0.V[:, :2].min(0) - celda
+    forma = tuple((np.ceil((m0.V[:, :2].max(0) - origen) / celda).astype(int) + 2).tolist())
+    hi, lo = _mapa_z(m0.V, origen, forma, celda)
+    ij = tuple(np.clip(((m0.V[:, :2] - origen) / celda).astype(int), 0, np.array(forma) - 1).T)
+    return m0.V[:, 2] >= (hi[ij] + lo[ij]) / 2
+
+
+def atraviesan(ref: Escena, posada_: Escena, cam) -> tuple:
+    """Píxeles donde una pierna se ve a través del frente de la ropa. -> (fracción de lo tapado, máscara)."""
+    fuera, dentro = [], []
+    for m0, m in zip(ref.mallas, posada_.mallas):
+        clase = m0.extra.get("clase")
+        if clase in DE_AFUERA and "bi" in m0.extra and len(m.F) and not _es_manga(ref, m0) and not m0.extra.get("solo_atras"):
+            d = cara_de_afuera(m0)
+            F = m.F[d[m.F].all(1)]
+            if len(F):
+                fuera.append(R.Malla(m.V, F, m.UV, m.tex, m.nombre, m.extra))
+        elif clase in DE_ADENTRO and "bi" in m0.extra:
+            dentro.append(m)
+    w, h = cam.size
+    if not fuera or not dentro:
+        return 0.0, np.zeros((h, w), bool)
+    bo = R.dibujar(fuera, cam, ss=1, buffers=True)[1]
+    bi = R.dibujar(dentro, cam, ss=1, buffers=True)[1]
+    base = ndi.binary_erosion(bo["pieza"] >= 0, iterations=max(1, h // 200)) & (bi["pieza"] >= 0)
+    mal = base & (bi["z"] < bo["z"] - 0.15)
+    return float(mal.sum() / max(1, base.sum())), mal
+
+
+def respetar_capas(ref: Escena, mallas: list, *, celda: float = 0.15, tope: float = 1.6) -> list:
+    """La ropa de afuera no se deja atravesar por las piernas: su frente sigue delante de ellas y su espalda detrás. Si la pierna se va muy
+    lejos (sentado), la tela no la persigue: el empuje se apaga."""
+    dentro = [i for i, m in enumerate(ref.mallas) if m.extra.get("clase") in DE_ADENTRO and "bi" in m.extra]
+    fuera = [i for i, m in enumerate(ref.mallas) if m.extra.get("clase") in DE_AFUERA and "bi" in m.extra and len(m.F)
+             and not _es_manga(ref, m)]
+    if not dentro or not fuera or all(mallas[i] is ref.mallas[i] for i in dentro):
+        return mallas
+    Q0 = np.concatenate([ref.mallas[i].V for i in dentro])
+    Q = np.concatenate([mallas[i].V for i in dentro])
+    todo = np.concatenate([Q0, Q] + [ref.mallas[i].V for i in fuera])
+    origen = todo[:, :2].min(0) - celda
+    forma = tuple((np.ceil((todo[:, :2].max(0) - origen) / celda).astype(int) + 2).tolist())
+    hi0, lo0 = _mapa_z(Q0, origen, forma, celda)
+    hi, lo = _mapa_z(Q, origen, forma, celda)
+    en_celda = lambda P: tuple(np.clip(((P[:, :2] - origen) / celda).astype(int), 0, np.array(forma) - 1).T)           # noqa: E731
+    out = list(mallas)
+    for i in fuera:
+        m0, m = ref.mallas[i], mallas[i]
+        a0, a1 = en_celda(m0.V), en_celda(m.V)
+        delante = np.zeros(len(m0.V), bool) if m0.extra.get("solo_atras") else cara_de_afuera(m0, celda)     # la hoja de la espalda, detrás
+        # el margen en reposo nunca pasa lo que ya había (la vista de la referencia queda igual)
+        margen_f = np.where(np.isfinite(hi0[a0]), np.minimum(0.12, m0.V[:, 2] - hi0[a0]), 0.12)
+        margen_b = np.where(np.isfinite(lo0[a0]), np.minimum(0.12, lo0[a0] - m0.V[:, 2]), 0.12)
+        techo, piso = hi[a1], lo[a1]
+        empuje = np.zeros(len(m.V))
+        f = delante & np.isfinite(techo)
+        empuje[f] = np.maximum(0.0, techo[f] + margen_f[f] - m.V[f, 2])
+        b = ~delante & np.isfinite(piso)
+        empuje[b] = -np.maximum(0.0, m.V[b, 2] - (piso[b] - margen_b[b]))
+        grande = np.abs(empuje) > tope
+        empuje[grande] *= np.clip(2.0 - np.abs(empuje[grande]) / tope, 0.0, 1.0)
+        if not np.abs(empuje).max() > 1e-6:
+            continue
+        # sin abolladuras: el empuje baja en rampa suave por la malla (así no se estiran aristas de golpe)
+        e = _aristas(m0.F)
+        ii, jj = np.concatenate([e[:, 0], e[:, 1]]), np.concatenate([e[:, 1], e[:, 0]])
+        largo = np.linalg.norm(m0.V[ii] - m0.V[jj], axis=1)
+        empuje = _rampa(np.maximum(empuje, 0.0), ii, jj, largo) - _rampa(np.maximum(-empuje, 0.0), ii, jj, largo)
+        V = m.V.copy()
+        V[:, 2] += empuje
+        out[i] = R.Malla(V, m.F, m.UV, m.tex, m.nombre, m.extra)
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ otras formas de seguir a los huesos

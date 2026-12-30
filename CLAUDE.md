@@ -2,7 +2,7 @@
 
 Alcance: este archivo rige para `engine/`, `kernel/` y `demo/`. `extra/` (canal «Extra»: tiene su propio `extra/CLAUDE.md` y herramientas de IA de imágenes propias en `extra/herramientas_ia/`), `voice_ai/` y `video_toolkit/` son otros trabajos del repo con sus reglas: lo de abajo (por ejemplo «nada de IA generativa de imágenes») no se les aplica.
 
-Rama de trabajo: `claude/sweet-knuth-32qz5u` (0.4); el trabajo de 0.5 va en `claude/exciting-hamilton-ib6z2g` y se retoma leyendo `traspaso/KERNEL_0.5.md`. No crear PR si no lo piden. Commits con los trailers que indique el sistema.
+Rama de trabajo: `claude/sweet-knuth-32qz5u` (0.4); el trabajo de 0.5 y 0.6 va en `claude/exciting-hamilton-ib6z2g`; **0.6 se retoma leyendo `traspaso/KERNEL_0.6.md`** (y el pedido nuevo que ahí se indica). No crear PR si no lo piden. Commits con los trailers que indique el sistema.
 Idioma con el usuario: español rioplatense. Es perfeccionista: el resultado tiene que ser **final**, no demo.
 **Entrega del APK:** el APK se manda **una sola vez, al final del último mensaje**, completo y terminado (con `SendUserFile`, después de CI en verde y de verificar su huella). **Nunca a mitad del trabajo**, ni «para que lo vayas probando»: el usuario ya lo pidió explícitamente. Los avances intermedios van como texto/imágenes, sin el APK. Cada empuje que toque `kernel/**` o los flujos de `.github/` republica `kernel-latest` (uno solo de documentos fuera de `kernel/`, como `traspaso/`, corre apenas el CI del PR): empujar solo en puertas probadas.
 

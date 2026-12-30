@@ -1,4 +1,4 @@
-// Arranque de la interfaz: idioma, tema, rutas (#/characters, #/produce, #/train, #/research, #/settings), bandeja de trabajos, avisos y estados «sin conexión» / «pide clave».
+// Arranque de la interfaz: idioma, tema, rutas (#/characters, #/academia, #/produce, #/train, #/research, #/settings), bandeja de trabajos, avisos y estados «sin conexión» / «pide clave».
 import { bus, cancelJob, enc, errText, isTerminal, jobs, post, startJobs, uploadImage } from "./api.js";
 import { $, bar, chip, clear, h, icon, toast } from "./dom.js";
 import { applyStatic, initLang, lang, onLang, setLang, t } from "./i18n.js";
@@ -6,6 +6,7 @@ import { S, applyTheme, loadDatasets, loadItems, mem, refreshAll } from "./store
 
 const VIEWS = {
   characters: { icon: "person", load: () => import("./views/characters.js") },
+  academia: { icon: "cap", load: () => import("./views/academia.js") },
   produce: { icon: "brush", load: () => import("./views/produce.js") },
   scenes: { icon: "layers", load: () => import("./views/scenes.js"), hidden: true },   // se llega desde Producción: la barra del celular no admite una sexta
   train: { icon: "layers", load: () => import("./views/train.js") },

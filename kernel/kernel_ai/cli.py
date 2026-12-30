@@ -956,6 +956,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("modo", choices=["nuevo", "poses", "solido"]); p.add_argument("image"); p.add_argument("--model", help="réplica (.replica.json[.gz]) para «poses»"); p.add_argument("--out")
     p.add_argument("--blender", action="store_true", help="en «solido»: también renderiza con Blender"); p.add_argument("--json", action="store_true")
     p = add("b0", cmd_b0, "benchmark B0 (10 comprobaciones)"); p.add_argument("rest", nargs=argparse.REMAINDER)
+    from .academia import ordenes
+    ordenes.registrar(add)
     add("mcp", cmd_mcp, "servidor MCP por stdio (para que Claude se conecte)")
     return ap
 

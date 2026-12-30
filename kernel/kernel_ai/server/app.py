@@ -31,7 +31,7 @@ from starlette.routing import Route
 from .. import __version__
 from ..core import paths
 from ..core.errors import UserError
-from . import characters, ops, platforms, updates
+from . import academia, characters, ops, platforms, updates
 from .jobs import JobError, Jobs
 from .workspace import NAME_RX, Workspace, WorkspaceError
 
@@ -369,6 +369,34 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         inline = ctype.startswith("image/")
         return FileResponse(f, media_type=ctype, headers={"Content-Disposition": f'{"inline" if inline else "attachment"}; filename="{f.name}"', "Cache-Control": "private, max-age=60"})
 
+    # ------------------------------------------------------------------ Academia
+    async def academia_list(request):
+        return _json(await run_in_threadpool(academia.listar))
+
+    async def academia_get(request):
+        return _json(await run_in_threadpool(academia.detalle, request.path_params["corrida"]))
+
+    async def academia_subir(request):
+        from urllib.parse import unquote
+        limite = ws.settings()["max_upload_mb"] * 1024 * 1024
+        datos = bytearray()
+        async for chunk in request.stream():
+            datos += chunk
+            if len(datos) > limite:
+                return _err(f"la imagen pesa más de {ws.settings()['max_upload_mb']} MB", 413)
+        return _json(await run_in_threadpool(academia.subir, bytes(datos), unquote(request.headers.get("x-filename", ""))), 201)
+
+    async def academia_archivo(request):
+        ruta, tipo = await run_in_threadpool(academia.archivo, request.path_params["corrida"], request.path_params["path"])
+        adjunto = request.query_params.get("download") == "1" or not tipo.startswith(("image/", "video/", "application/json", "text/"))
+        return FileResponse(ruta, media_type=tipo, headers={"Content-Disposition": f'{"attachment" if adjunto else "inline"}; filename="{ruta.name}"',
+                                                            "Cache-Control": "private, max-age=60"})
+
+    async def academia_zip(request):
+        corrida = request.path_params["corrida"]
+        datos = await run_in_threadpool(academia.empaquetar, corrida)
+        return Response(datos, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{corrida}.zip"'})
+
     async def parse_req(request):
         body = await _body_json(request)
         return _json(await run_in_threadpool(ops.parse_request, ws, body.get("text", ""), body.get("dataset", "default")))
@@ -579,6 +607,9 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         Route("/api/projects", G(projects_list), methods=["GET"]), Route("/api/projects", G(projects_create), methods=["POST"]),
         Route("/api/projects/{pid}", G(project_get), methods=["GET"]), Route("/api/projects/{pid}", G(project_put), methods=["PUT"]), Route("/api/projects/{pid}", G(project_delete), methods=["DELETE"]),
         Route("/api/projects/{pid}/outputs/{name}", G(output_get)),
+        Route("/api/academia", G(academia_list)), Route("/api/academia/referencia", G(academia_subir), methods=["POST"]),
+        Route("/api/academia/{corrida}", G(academia_get)), Route("/api/academia/{corrida}/zip", G(academia_zip)),
+        Route("/api/academia/{corrida}/archivo/{path:path}", G(academia_archivo)),
         Route("/api/parse", G(parse_req), methods=["POST"]), Route("/api/orders", G(order_parse), methods=["POST"]),
         Route("/api/characters", G(characters_list), methods=["GET"]), Route("/api/characters", G(characters_create), methods=["POST"]),
         Route("/api/characters/{cid}", G(character_get), methods=["GET"]), Route("/api/characters/{cid}", G(character_put), methods=["PUT"]),

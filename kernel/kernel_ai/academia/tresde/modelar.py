@@ -103,7 +103,7 @@ def _armar(run, salida, dib, obs, vistas, fondo, visor, informe, variantes, modo
     esc = None
     for i, ajustes in enumerate(({"usar_sam": True}, {"usar_sam": False})):
         avisar(f"3D: armando el modelo (intento {i + 1})")
-        esc_i = C.construir(dib, obs["figura"], obs["puntos"], vistas=vistas, fondo_limpio=fondo, **ajustes)
+        esc_i = C.construir(dib, obs["figura"], obs["puntos"], vistas=vistas, fondo_limpio=fondo, modo=modo, **ajustes)
         img = R.dibujar(esc_i.mallas, esc_i.cam, ss=ss)
         v = visor.juzgar(recorte(img))
         informe["intentos"].append({**ajustes, "verde": v["verde"], "parecido_pct": v["parecido_pct"],

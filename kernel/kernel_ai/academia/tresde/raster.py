@@ -107,9 +107,11 @@ def _fragmentos(tri: np.ndarray, W: int, H: int):
     return np.concatenate(out_p), np.concatenate(out_t), np.concatenate(out_b)
 
 
-def _muestrear(tex: np.ndarray, uv: np.ndarray) -> np.ndarray:
-    """Muestreo bilineal (n,2) en [0,1] de una textura RGBA."""
+def _muestrear(tex: np.ndarray, uv: np.ndarray, vecino: bool = False) -> np.ndarray:
+    """Muestreo (n,2) en [0,1] de una textura RGBA: bilineal, o al píxel más cercano (píxel art: nítido y exacto)."""
     h, w = tex.shape[:2]
+    if vecino:
+        return tex[np.clip(np.floor(uv[:, 1] * h + 1e-6).astype(int), 0, h - 1), np.clip(np.floor(uv[:, 0] * w + 1e-6).astype(int), 0, w - 1)].astype(np.float32)
     x = np.clip(uv[:, 0] * w - 0.5, 0, w - 1)
     y = np.clip(uv[:, 1] * h - 0.5, 0, h - 1)
     x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
@@ -159,7 +161,7 @@ def dibujar(mallas: list, cam: Camara, *, fondo=(0, 0, 0), ss: int = 3, luz: tup
         zf = 1.0 / inv
         persp = (b / zt[t]) * zf[:, None]
         uv = (persp[:, :, None] * m.UV[m.F[t]]).sum(1)
-        col = _muestrear(m.tex, uv)
+        col = _muestrear(m.tex, uv, m.extra.get("vecino", False))
         opaco = col[:, 3] >= 127.5
         p, t, zf, uv, col = p[opaco], t[opaco], zf[opaco], uv[opaco], col[opaco]
         if not len(p):

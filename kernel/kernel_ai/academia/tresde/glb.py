@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy.spatial.transform import Rotation
 
 from . import raster as R
 
@@ -44,9 +45,39 @@ def _png(img: np.ndarray) -> bytes:
     return buf.getvalue()
 
 
-def exportar(escena, ruta, *, sin_luces: bool = True, animaciones: list | None = None, fondo: bool = True) -> dict:
+def animacion_de(esc, escenas: list, nombre: str, fps: float, *, interpolacion: str = "LINEAR", aplastes: list | None = None) -> dict:
+    """La animación de escenas ya posadas (`posar.aplicar` guarda sus matrices en `informe["M"]`): giros locales por hueso y desplazamiento de la raíz."""
+    padre = np.asarray(esc.huesos["padre"])
+    n = len(padre)
+    r = int(np.nonzero(padre < 0)[0][0])
+    h = np.asarray(esc.huesos["cabeza"], float)[r]
+    giros, raiz = np.zeros((len(escenas), n, 4)), np.zeros((len(escenas), 3))
+    for k, p in enumerate(escenas):
+        M = np.asarray(p.informe["M"], float)
+        G = M[:, :, :3]
+        local = np.stack([G[i] if padre[i] < 0 else G[padre[i]].T @ G[i] for i in range(n)])
+        q = Rotation.from_matrix(local).as_quat()
+        if k:                                                               # mismo lado de la esfera: la interpolación va por el camino corto
+            q *= np.where((q * giros[k - 1]).sum(1) < 0, -1.0, 1.0)[:, None]
+        giros[k] = q
+        raiz[k] = G[r] @ h + M[r, :, 3] - h
+    an = {"nombre": nombre, "fps": float(fps), "giros": giros, "raiz": raiz, "interpolacion": interpolacion}
+    if aplastes is not None:                                                 # aplastar y estirar desde los pies, conservando el volumen
+        esc_, centro = np.ones((len(escenas), 3)), np.zeros((len(escenas), 3))
+        for k, p in enumerate(escenas):
+            cuerpo = np.concatenate([m.V for m in p.mallas if "bi" in m.extra])
+            f = float(aplastes[k])
+            esc_[k] = (1 / np.sqrt(f), f, 1 / np.sqrt(f))
+            centro[k] = (cuerpo[:, 0].mean(), np.percentile(cuerpo[:, 1], 0.2), cuerpo[:, 2].mean())
+        an["escala"], an["centro"] = esc_, centro
+    return an
+
+
+def exportar(escena, ruta, *, sin_luces: bool = True, animaciones: list | None = None, fondo: bool = True, enchufes: list | None = None,
+             extras: dict | None = None) -> dict:
     """`sin_luces`: materiales «unlit» (3D+2D: el pincelado ya trae su luz); si no, PBR. `animaciones`: [{"nombre", "fps", "giros": (cuadros, huesos, 4),
-    "raiz": (cuadros, 3)}] en cuaterniones (x, y, z, w) locales. -> {"bytes", "triangulos", "huesos", "piezas"}."""
+    "raiz": (cuadros, 3)}] en cuaterniones (x, y, z, w) locales (ver `animacion_de`). `enchufes`: [{"nombre", "hueso", "posicion"}] como nodos hijos
+    de su hueso. `extras`: datos del proyecto en la escena. -> {"bytes", "triangulos", "huesos", "piezas", "animaciones", "enchufes"}."""
     b = _Bin()
     n = len(escena.huesos["nombres"])
     cabeza = escena.huesos["cabeza"] * ESCALA
@@ -60,12 +91,27 @@ def exportar(escena, ruta, *, sin_luces: bool = True, animaciones: list | None =
         if p >= 0:
             nodes[p].setdefault("children", []).append(i)
     raices = [i for i, p in enumerate(padre) if p < 0]
+    indice = {nombre: i for i, nombre in enumerate(escena.huesos["nombres"])}
+    puestos = []
+    for en in enchufes or []:
+        i = indice.get(en["hueso"])
+        if i is None:
+            continue
+        t = np.asarray(en["posicion"], float) * ESCALA - cabeza[i]
+        nodes.append({"name": en["nombre"], "translation": [float(v) for v in t]})
+        nodes[i].setdefault("children", []).append(len(nodes) - 1)
+        puestos.append(en["nombre"])
     ibm = np.tile(np.eye(4, dtype=np.float32), (n, 1, 1))
     ibm[:, 3, :3] = -cabeza.astype(np.float32)                                    # por columnas: la traslación va en la última fila del arreglo
     skin = {"joints": list(range(n)), "inverseBindMatrices": b.accessor(ibm.reshape(n, 16), "MAT4")}
     images, textures, materials, meshes, hechas = [], [], [], [], {}
     triangulos = 0
     escena_nodos = list(raices)
+    base_nodo = None
+    if any("escala" in an for an in animaciones or []):                              # un nodo sobre la raíz para aplastar y estirar desde los pies
+        nodes.append({"name": "base", "children": list(raices)})
+        base_nodo = len(nodes) - 1
+        escena_nodos = [base_nodo]
     for m in escena.mallas:
         es_fondo = m.extra.get("clase") == "fondo"
         if es_fondo and not fondo:
@@ -115,6 +161,13 @@ def exportar(escena, ruta, *, sin_luces: bool = True, animaciones: list | None =
             base = np.asarray(nodes[r]["translation"], np.float32)
             muestras.append({"input": t_acc, "output": b.accessor(raiz + base, "VEC3"), "interpolation": interp})
             canales.append({"sampler": len(muestras) - 1, "target": {"node": r, "path": "translation"}})
+        if "escala" in an and base_nodo is not None:
+            S_ = np.asarray(an["escala"], np.float32)
+            c = np.asarray(an["centro"], np.float32) * ESCALA
+            muestras.append({"input": t_acc, "output": b.accessor(S_, "VEC3"), "interpolation": interp})
+            canales.append({"sampler": len(muestras) - 1, "target": {"node": base_nodo, "path": "scale"}})
+            muestras.append({"input": t_acc, "output": b.accessor((c - S_ * c).astype(np.float32), "VEC3"), "interpolation": interp})
+            canales.append({"sampler": len(muestras) - 1, "target": {"node": base_nodo, "path": "translation"}})
         if canales:
             anims.append({"name": an["nombre"], "channels": canales, "samplers": muestras})
     while len(b.data) % 4:
@@ -127,6 +180,8 @@ def exportar(escena, ruta, *, sin_luces: bool = True, animaciones: list | None =
         doc["animations"] = anims
     if any("extensions" in m for m in materials):
         doc["extensionsUsed"] = ["KHR_materials_unlit"]
+    if extras:
+        doc["scenes"][0]["extras"] = extras
     js = json.dumps(doc, separators=(",", ":")).encode("utf-8")
     js += b" " * (-len(js) % 4)
     total = 12 + 8 + len(js) + 8 + len(b.data)
@@ -138,4 +193,4 @@ def exportar(escena, ruta, *, sin_luces: bool = True, animaciones: list | None =
         fh.write(js)
         fh.write(struct.pack("<I4s", len(b.data), b"BIN\x00"))
         fh.write(bytes(b.data))
-    return {"bytes": total, "triangulos": int(triangulos), "huesos": n, "piezas": len(meshes), "animaciones": [a["name"] for a in anims]}
+    return {"bytes": total, "triangulos": int(triangulos), "huesos": n, "piezas": len(meshes), "animaciones": [a["name"] for a in anims], "enchufes": puestos}
