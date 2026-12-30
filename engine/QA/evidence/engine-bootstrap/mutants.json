@@ -4,9 +4,9 @@
    "escenario": "núcleo",
    "detectado": true,
    "problemas": [
-    "godot arrancó 0.56 s antes de que terminara apt",
-    "ucupaint arrancó 0.00 s antes de que terminara apt",
-    "ucupaint arrancó 0.10 s antes de que terminara blender"
+    "godot arrancó 0.58 s antes de que terminara apt",
+    "ucupaint arrancó 0.01 s antes de que terminara apt",
+    "ucupaint arrancó 0.08 s antes de que terminara blender"
    ]
   },
   "un paso blando caído rompe la instalación": {

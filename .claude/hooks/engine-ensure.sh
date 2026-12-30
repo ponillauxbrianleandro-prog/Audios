@@ -10,4 +10,16 @@ set -uo pipefail
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 [ -x engine/bin/engine ] || exit 0
 engine/bin/engine ensure --background 2>&1 | tail -n 1
+# Las dos redes de visión de Kernel viven dentro del repo pero fuera de git: un contenedor nuevo no las trae y sin ellas fallan ~50 pruebas. Se bajan en
+# segundo plano (huella fija en kernel/tools/fetch_models.py).
+if [ -f kernel/packaging/fetch_models.sh ] && { [ ! -f kernel/kernel_ai/models/u2netp.npz ] || [ ! -f kernel/kernel_ai/models/movenet_lightning.npz ]; }; then
+  nohup bash kernel/packaging/fetch_models.sh python3 >"${TMPDIR:-/tmp}/kernel-redes.log" 2>&1 &
+  echo "kernel: bajando las redes de visión en segundo plano (registro en ${TMPDIR:-/tmp}/kernel-redes.log)"
+fi
+# El diccionario de fábrica de Kernel (más de 100 MB, fuera de git): se arma en segundo plano desde fuentes abiertas.
+if [ -f kernel/tools/fetch_dict.py ] && [ ! -f kernel/kernel_ai/data/lengua.sqlite ]; then
+  # WordNet: el sitio oficial no está en la lista de red del entorno; Debian distribuye el mismo archivo (fetch_dict usa /usr/share/wordnet si está)
+  nohup sh -c '[ -f /usr/share/wordnet/data.noun ] || apt-get install -y -qq wordnet-base; nice -n 10 python3 kernel/tools/fetch_dict.py' >"${TMPDIR:-/tmp}/kernel-diccionario.log" 2>&1 &
+  echo "kernel: armando el diccionario en segundo plano (registro en ${TMPDIR:-/tmp}/kernel-diccionario.log)"
+fi
 exit 0

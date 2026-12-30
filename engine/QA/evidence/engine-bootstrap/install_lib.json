@@ -38,9 +38,9 @@
   "marca ausente": false,
   "sin marca y sin autoinstalar": true,
   "marca presente": true,
-  "ensure con marca (s)": 0.03,
+  "ensure con marca (s)": 0.02,
   "corriendo": true,
-  "espera a la instalación (s)": 2.1,
+  "espera a la instalación (s)": 2.0,
   "libre después": false,
   "tiempo agotado": true
  },

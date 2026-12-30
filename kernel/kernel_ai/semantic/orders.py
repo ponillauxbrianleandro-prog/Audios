@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from ..lengua import entender as E
 from .fuzzy import closest
 
 PART_GROUPS = {            # palabra -> piezas (sin lado)
@@ -114,7 +115,7 @@ def _lookup(word: str):
         for cat, table in _TABLES:
             if f in table:
                 return cat, table[f], f
-    if word in STOPWORDS:
+    if word in STOPWORDS or E.existe(word):                 # una palabra de verdad no se convierte en otra parecida
         return None
     key = closest(word, _VOCAB, long_len=9, same_initial=False)
     if key is None:
@@ -125,7 +126,7 @@ def _lookup(word: str):
 def parse(text: str) -> dict:
     """-> {type, pose, action, expression, materials, states, quality, kind, time, weather, view, blender, understood, unparsed, raw}."""
     out = {"type": None, "pose": None, "action": None, "expression": None, "materials": {}, "states": [], "quality": None, "kind": None,
-           "time": None, "weather": None, "view": None, "blender": False, "understood": [], "unparsed": [], "raw": (text or "").strip()[:500]}
+           "time": None, "weather": None, "view": None, "blender": False, "understood": [], "unparsed": [], "entendidas": [], "raw": (text or "").strip()[:500]}
     if not out["raw"]:
         return out
     t = _norm(out["raw"])
@@ -202,6 +203,8 @@ def parse(text: str) -> dict:
     _materials(seen, out)
     if out["kind"]:
         understood.append({"environment": "es un escenario", "character": "es un personaje", "both": "personaje y escenario"}[out["kind"]])
+    escritas = {_norm(w): w for w in re.findall(r"[^\W\d_]+", out["raw"].lower())}     # «guadana» vuelve a ser «guadaña»: se informa como se escribió
+    out["entendidas"], out["unparsed"] = E.explicar([escritas.get(w, w) for w in out["unparsed"]], out["raw"])
     return out
 
 

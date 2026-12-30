@@ -4,6 +4,7 @@ import { bar, chip, clear, debounce, fmtBytes, h, icon, promptDialog, safeHex, s
 import { lang, t } from "../i18n.js";
 import { S, hasNamedSets, capsule, loadCapsules, loadProjects, mem, setCapsule, setProject } from "../store.js";
 import { refsPanel } from "./refs.js";
+import { wordsReport } from "../words.js";
 
 const EXAMPLES = ["produce.ex1", "produce.ex2", "produce.ex3"];
 const KIND = { humanoid: "kind.humanoid", creature: "kind.creature", blob: "kind.blob", prop: "kind.prop" };
@@ -106,7 +107,7 @@ export function mount(root) {
     for (const n of r.unresolved_refs || []) parseEl.append(h("p", { class: "note bad" }, t("parse.unresolved", { n })));
     for (const n of r.unused_refs || []) parseEl.append(h("p", { class: "note warn" }, t("parse.unused", { n })));
     if (!r.assets.length && !r.env) parseEl.append(h("p", { class: "note warn" }, t("parse.nothing")));
-    if (r.unparsed?.length) parseEl.append(h("p", { class: "small muted" }, t("parse.unparsed", { words: r.unparsed.slice(0, 12).join(", ") })));
+    parseEl.append(wordsReport(r));
     if (r.corrected?.length) parseEl.append(h("p", { class: "small muted" }, t("parse.corrected", { words: r.corrected.map(([a, b]) => `${a} → ${b}`).join(", ") })));
   }
 

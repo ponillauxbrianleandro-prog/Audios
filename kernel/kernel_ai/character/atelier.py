@@ -381,7 +381,7 @@ def make(lib: Library, cid: str, settings: dict | None = None, *, progress=None,
     elif pl["mode"] == "otro":
         working, new_decisions = invent.new_character(card0, main.palette, seed=int(s.get("seed") or 0) + len(meta.get("runs", [])) + 1)
     sections.append({"key": "plan", "title": "Qué decidí hacer y por qué", "lines": pl["decisions"] + pl["notes"] + new_decisions,
-                     "understood": pl["understood"], "unparsed": pl["unparsed"]})
+                     "understood": pl["understood"], "unparsed": pl["unparsed"], "entendidas": pl.get("entendidas", [])})
     warnings += pl["notes"]
     # ───────────────────────────────────────────────────────────────────────── 3b · INVESTIGAR (obligatorio y visible en cada corrida)
     t = time.time()

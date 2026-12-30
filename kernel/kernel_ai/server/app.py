@@ -397,6 +397,20 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         datos = await run_in_threadpool(academia.empaquetar, corrida)
         return Response(datos, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{corrida}.zip"'})
 
+    async def words(request):
+        from ..lengua import servicio as lengua
+
+        try:
+            if request.method == "GET":
+                w = request.query_params.get("w")
+                return _json(await run_in_threadpool(lengua.consultar, w) if w else await run_in_threadpool(lengua.estado))
+            b = await _body_json(request)
+            if request.path_params.get("accion") == "correct":
+                return _json(await run_in_threadpool(lengua.corregir, b.get("word"), b.get("meaning"), b.get("lang", "es"), b.get("class", "")))
+            return _json(await run_in_threadpool(lengua.aprender, b.get("words"), b.get("lang", "es")))
+        except ValueError as e:
+            return _err(str(e), 400)
+
     async def parse_req(request):
         body = await _body_json(request)
         return _json(await run_in_threadpool(ops.parse_request, ws, body.get("text", ""), body.get("dataset", "default")))
@@ -610,7 +624,8 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         Route("/api/academia", G(academia_list)), Route("/api/academia/referencia", G(academia_subir), methods=["POST"]),
         Route("/api/academia/{corrida}", G(academia_get)), Route("/api/academia/{corrida}/zip", G(academia_zip)),
         Route("/api/academia/{corrida}/archivo/{path:path}", G(academia_archivo)),
-        Route("/api/parse", G(parse_req), methods=["POST"]), Route("/api/orders", G(order_parse), methods=["POST"]),
+        Route("/api/parse", G(parse_req), methods=["POST"]), Route("/api/words", G(words), methods=["GET"]),
+        Route("/api/words/{accion:str}", G(words), methods=["POST"]), Route("/api/orders", G(order_parse), methods=["POST"]),
         Route("/api/characters", G(characters_list), methods=["GET"]), Route("/api/characters", G(characters_create), methods=["POST"]),
         Route("/api/characters/{cid}", G(character_get), methods=["GET"]), Route("/api/characters/{cid}", G(character_put), methods=["PUT"]),
         Route("/api/characters/{cid}", G(character_delete), methods=["DELETE"]),

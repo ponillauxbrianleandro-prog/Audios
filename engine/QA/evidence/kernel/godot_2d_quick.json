@@ -13,17 +13,17 @@
    "steps": {
     "import": {
      "status": "pasó",
-     "seconds": 3.6
+     "seconds": 3.0
     },
     "unittest": {
      "status": "pasó",
-     "seconds": 0.3,
+     "seconds": 0.2,
      "checks": 20,
      "failed": 0
     },
     "selftest": {
      "status": "pasó",
-     "seconds": 5.0,
+     "seconds": 4.3,
      "controls_ok": true,
      "levels": 4,
      "levels_won": 4,
@@ -42,26 +42,26 @@
   "builds": {
    "linux": {
     "status": "pasó",
-    "seconds": 3.4,
+    "seconds": 2.9,
     "bytes": 77907064,
     "run": {
      "status": "pasó",
-     "seconds": 1.1,
+     "seconds": 0.9,
      "levels_won": 1
     }
    },
    "windows": {
     "status": "pasó",
-    "seconds": 3.4,
+    "seconds": 4.9,
     "bytes": 106623864
    },
    "web": {
     "status": "pasó",
-    "seconds": 3.8,
+    "seconds": 3.1,
     "bytes": 34557159,
     "browser": {
-     "ready_ms": 1101,
-     "level_ms": 2169,
+     "ready_ms": 916,
+     "level_ms": 1915,
      "canvas": true,
      "errors": [],
      "warnings": 5,

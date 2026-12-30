@@ -7,6 +7,7 @@ import { t } from "../i18n.js";
 import { isImage, nativePicker, pickNative, uploadFiles } from "../pick.js";
 import { mem } from "../store.js";
 import { mountRun, runType } from "./run.js";
+import { wordsReport } from "../words.js";
 
 export function mount(root) {
   const [, cid, sub, rid] = location.hash.replace(/^#\//, "").split("/");
@@ -147,7 +148,7 @@ function mountDetail(root, cid) {
   // ── 2. entrenar
   const brief = h("textarea", { id: "brief-train", maxlength: 500, rows: 3 });
   const examples = h("div", { class: "chips" });
-  const preview = h("p", { class: "note", hidden: true, role: "status" });
+  const preview = h("div", { class: "note", hidden: true, role: "status" });
   const modeBox = h("fieldset", { class: "q" }, h("legend", null, t("char.mode_label")));
   const modeHint = h("p", { class: "hint" });
   const typeBox = h("fieldset", { class: "q" }, h("legend", null, t("char.type_label")));
@@ -189,10 +190,9 @@ function mountDetail(root, cid) {
       if (brief.value.trim() !== text) return;
       const parts = [];
       if (o.understood.length) parts.push(t("char.understood", { x: o.understood.join(" · ") }));
-      if (o.unparsed.length) parts.push(t("char.unknown_words", { words: o.unparsed.join(", ") }));
       if (o.notes?.length) parts.push(o.notes.join(" "));
-      preview.textContent = parts.join(" — ");
-      preview.hidden = !parts.length;
+      preview.replaceChildren(parts.join(" — "), wordsReport(o));
+      preview.hidden = !parts.length && !o.unparsed.length && !o.entendidas?.length;
     } catch { preview.hidden = true; }
   }, 350);
   brief.addEventListener("input", parsePreview);

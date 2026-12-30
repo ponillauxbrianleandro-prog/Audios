@@ -43,7 +43,7 @@ def test_environment_and_platform():
 
 def test_unknown_words_are_reported_not_invented():
     r = P.parse("un caballero con zapatillas flurbinosas")
-    assert r.assets and "flurbinosas" in r.unparsed and "zapatillas" in r.unparsed
+    assert r.assets and "flurbinosas" in r.unparsed and "zapatillas" in r.unparsed + [e["palabra"] for e in r.entendidas]
     assert not r.assets[0].params.get("outfit") == "flurbinosas"
 
 

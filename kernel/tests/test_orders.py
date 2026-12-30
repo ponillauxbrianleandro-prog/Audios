@@ -29,9 +29,10 @@ def test_materiales_por_parte(texto, materiales):
 
 
 def test_errores_de_tipeo_negaciones_y_lo_que_no_entiende():
-    o = orders.parse("trasnpirado, corrinedo, sin suciedad, con zarandajas")
+    o = orders.parse("trasnpirado, corrinedo, sin suciedad, con zarandajas y florpitz")
     assert o["states"] == ["transpirado"] and o["action"] == "correr" and "sucio" not in o["states"]
-    assert o["unparsed"] == ["zarandajas"]                                            # control: no se inventa nada con lo desconocido
+    # control: no se inventa nada. «florpitz» no existe (desconocida); «zarandajas» existe: según haya diccionario queda entendida o desconocida, nunca aplicada
+    assert "florpitz" in o["unparsed"] and "zarandajas" in o["unparsed"] + [e["palabra"] for e in o["entendidas"]]
 
 
 @pytest.mark.parametrize("texto,pide", [("en 3D realista, con render de Blender", True), ("renderizalo en blender", True),
@@ -56,7 +57,7 @@ def test_el_parser_corrige_el_tipeo_y_lo_dice():
 @pytest.mark.parametrize("palabra", ["caballo", "carro", "torre"])
 def test_una_palabra_de_verdad_no_se_convierte_en_otra(palabra):
     r = P.parse(f"un {palabra} verde")
-    assert not r.corrected and palabra in r.unparsed
+    assert not r.corrected and palabra in r.unparsed + [e["palabra"] for e in r.entendidas]
 
 
 def test_sin_quita_lo_que_el_tipo_trae():

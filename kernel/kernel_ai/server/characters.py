@@ -278,7 +278,7 @@ def parse_order(body) -> dict:
         from ..character.mannequin import card as C
 
         pl = planner.plan(text, C.default_card())
-        return {"understood": pl["understood"], "unparsed": pl["unparsed"], "mode": pl["mode"], "notes": pl["notes"], "action": pl["action"], "clip": pl["clip"]}
+        return {"understood": pl["understood"], "unparsed": pl["unparsed"], "entendidas": pl["entendidas"], "mode": pl["mode"], "notes": pl["notes"], "action": pl["action"], "clip": pl["clip"]}
     return orders.parse(text)
 
 

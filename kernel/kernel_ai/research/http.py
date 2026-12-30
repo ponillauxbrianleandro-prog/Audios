@@ -27,7 +27,9 @@ RETRY_MAX_WAIT = 5.0        # s: la espera más larga que se acepta para un úni
 # hosts está escrito para rastreadores de páginas web y desaconseja `/w/` completo, lo que dejaría afuera hasta a los clientes oficiales de la propia API.
 # Se usan SOLO cuando una persona pide una búsqueda, con la identificación honesta de Kernel (nada de disfraces) y la misma pausa entre pedidos.
 # Nada fuera de esta lista salta robots.txt: las páginas web, los hosts de imágenes y cualquier API que prohíba su endpoint (Openverse: `Disallow: /v1/images/`) siguen sujetos a él.
-DOCUMENTED_APIS = {"commons.wikimedia.org": ("/w/api.php",)}
+DOCUMENTED_APIS = {"commons.wikimedia.org": ("/w/api.php",),
+                   # la misma API de MediaWiki, para buscar qué significa una palabra que el diccionario no trae (`lengua/aprender.py`)
+                   **{f"{i}.{p}.org": ("/w/api.php",) for i in ("es", "en") for p in ("wiktionary", "wikipedia")}}
 
 
 def retry_after_seconds(headers: dict) -> float | None:

@@ -4,6 +4,7 @@ import { bar, chip, clear, dialog, fmtDate, h, icon, toast } from "../dom.js";
 import { t } from "../i18n.js";
 import { mountViewer } from "../glb.js";
 import { openProcedure } from "../procedure.js";
+import { wordsReport } from "../words.js";
 
 /** Etiqueta del tipo de un resultado: «obra nueva» o el tipo del estudio (2D, 3D…). */
 export const runType = (type) => (type === "obra" ? t("char.mode.obra") : t("char.type." + type));
@@ -106,7 +107,7 @@ export function mountRun(root, cid, rid) {
   /** Secciones de texto (qué decidió Kernel, informe de la corrida). */
   function textSection(run, sec) {
     return h("div", { class: "col" }, h("ul", { class: "lines" }, sec.lines.map((x) => h("li", null, x))),
-      sec.unparsed?.length ? h("p", { class: "hint" }, t("char.unknown_words", { words: sec.unparsed.join(", ") })) : null,
+      sec.unparsed?.length || sec.entendidas?.length ? wordsReport(sec) : null,
       sec.report ? h("div", { class: "row" }, download(run, "report.json", t("run.report_download"))) : null);
   }
 

@@ -131,4 +131,4 @@ def plan(text: str, card: dict, *, n_images: int = 1, style_kind: str = "pixel")
     if n_images > 1:
         decisions.append(f"Hay {n_images} imágenes: aprendo el estilo de todas, rehago cada personaje desde cero y recién después creo lo pedido.")
     return {"mode": mode, "clip": clip, "action": action, "edits": edits, "variants": 5 if mode != "otro" else 3, "notes": notes, "understood": understood,
-            "unparsed": unparsed, "decisions": decisions, "text": text}
+            "unparsed": unparsed, "entendidas": [e for e in o.get("entendidas") or [] if e["palabra"] not in unparsed], "decisions": decisions, "text": text}
