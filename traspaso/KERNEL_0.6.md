@@ -16,7 +16,7 @@
 
 ## Hecho en 0.6 (código en `kernel/`)
 - **Academia 2D** (`kernel_ai/academia/`): escalera de 8 niveles sin calcar; solo el proceso `visor.py` abre la imagen; el cuaderno acepta instrucciones de dibujo, no píxeles; la final se repite sin la referencia (`sello.py`); cerebro con patrones.
-- **3D y 3D+2D desde su propio dibujo** (`academia/tresde/`): 3D+2D de píxel 100,0 % (0 píxeles distintos); pintado en verde. Espalda de abrigos cerrada y sin perforaciones al girar (vistas 0, ±35, ±90, 180).
+- **3D y 3D+2D desde su propio dibujo** (`academia/tresde/`): 3D+2D de píxel 100,0 % (0 píxeles distintos); pintado en verde en la vista de la referencia. Se cerró la espalda de los abrigos, pero al girar todavía hay defectos (ver abajo).
 - **Cuerpo completo** (`cuerpo.py`), **prueba 2** (`prueba2.py`), **cambio de ropa o rasgos** (`vestir.py`), **hoja** (`hoja.py`).
 - **Prueba 3** (`animar.py`, `prueba3.py`, `suelo.py`, `kernel_ai/produccion/{sprites,fisica,godot_juego}.py` + GdUnit4 `produccion/godot_prueba/test_personaje.gd`): corrida completa en verde (respirar, saludar, caminar; Godot 10/10; GLB 146 068 triángulos, 163 huesos, 3 animaciones, 8 enchufes; malla con huesos contra los cuadros: media 0,06 cm, p99 1,11 cm).
 - **Comando:** `kernel academia {aprender,ver,niveles,cuerpo,3d,hoja,prueba2,vestir,prueba3}` y `kernel ojos {estado,descargar}` (`academia/ordenes.py`).
@@ -29,6 +29,12 @@
 - Antes fallaban 16: mi `functools` en el pintor (lo rechaza el sello, bien), un video de referencia que estiraba los huesos 4 % (promediaba matrices; ahora suaviza giros) y una prueba de sombra con el personaje fuera de cuadro.
 - **No corrí:** pruebas `slow`, `engine verify`, `ui_smoke`, CI ni el APK.
 
+## Defectos a la vista que las compuertas NO detectan (vistos en las imágenes el 2026-12-30, con el código de esta rama)
+- **Sentada** (`academia prueba2 CORRIDA --pose sentado --giro -30`): abrigo roto en la cadera y los costados, cinturón partido, manos sueltas de las mangas. Las cinco compuertas dan verde.
+- **Al girar** (`3d/giros_3d2d.png`, primera vista): agujero en el abrigo a la altura del hombro (asoma la camisa). En los giros y al caminar las manos se ven separadas de las mangas.
+- **Hoja de personaje** (`academia hoja`): de perfil hay un bulto en el pecho y el cinturón sobresale como un aro; de espaldas se repite la abertura delantera del abrigo. Además escribe mal «ñ», «ó» y «·» (la fuente por defecto de Pillow) y corta los rótulos.
+- Hacen falta compuertas que los vean (agujeros por vista, mano unida a la manga, cinturón entero, espalda coherente). Con las de hoy, «en verde» no prueba que se vea bien: **las pruebas 2 y 3 todavía no cumplen el 100 %** que pide el usuario.
+
 ## Cuidado
 - No correr las pruebas de la Academia con `-n 3`: cada una abre procesos propios y se quedó sin memoria (16 errores `EOFError`). En serie.
 - `character/replica/paint.py` no puede importar nada fuera de su lista (lo revisa `verify`): un `functools` mío rompió 11 pruebas; ya está sacado.
@@ -38,7 +44,7 @@
 ## Falta (del plan aprobado)
 1. `MATRIZ.md`: cada sección y punto → módulo → estado → prueba (ahora también para 04–09).
 2. Paso `ojos` en `engine/bootstrap.sh` + `versions.lock.json`; dependencias opcionales en `pyproject.toml`.
-3. Mandarle al usuario los clips y la hoja de sprites de la prueba 3 y las hojas de la prueba 2 (no se enviaron).
+3. Arreglar los defectos de arriba y volver a mandarle al usuario los clips, la hoja de sprites y las hojas (los actuales se le mandaron el 2026-12-30, avisando los defectos).
 4. Sistemas de producción de 01/02 en `kernel_ai/produccion/` (perfiles de calidad, auditoría de equipo, medición, ficha de 14 campos, carpetas, esquemas, identidad, palabras clave, pedido, técnicas, memorias, herramientas, 17 módulos, exportar `.ora`/`.pxo`/`.sifz`, matriz visual, QA, informe de brechas).
 5. Escalera 2D en Android.
 6. Aprender el estilo de las tres capturas y crear originales en ese estilo.
