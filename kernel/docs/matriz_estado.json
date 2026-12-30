@@ -1,0 +1,66 @@
+[
+ {
+  "doc": "03_PEDIDO_2026-12-30.md",
+  "desde": 1,
+  "hasta": 5,
+  "modulo": "traspaso entre chats",
+  "estado": "título o contexto"
+ },
+ {
+  "doc": "03_PEDIDO_2026-12-30.md",
+  "desde": 7,
+  "hasta": 7,
+  "contiene": "mejorar el sistema de búsqueda",
+  "modulo": "kernel_ai/lengua",
+  "estado": "en curso"
+ },
+ {
+  "doc": "03_PEDIDO_2026-12-30.md",
+  "desde": 7,
+  "hasta": 7,
+  "contiene": "Directamente las ignora",
+  "modulo": "kernel_ai/lengua",
+  "estado": "hecho",
+  "prueba": "tests/test_lengua.py::test_el_pedido_no_pierde_ni_cambia_palabras"
+ },
+ {
+  "doc": "03_PEDIDO_2026-12-30.md",
+  "desde": 7,
+  "hasta": 7,
+  "contiene": "diccionario ya desde el inicio",
+  "modulo": "kernel_ai/lengua",
+  "estado": "en curso"
+ },
+ {
+  "doc": "03_PEDIDO_2026-12-30.md",
+  "desde": 7,
+  "hasta": 7,
+  "contiene": "Ya desde el inicio tiene que tener",
+  "modulo": "kernel_ai/lengua",
+  "estado": "en curso"
+ },
+ {
+  "doc": "03_PEDIDO_2026-12-30.md",
+  "desde": 7,
+  "hasta": 7,
+  "contiene": "puede aprender muchas más",
+  "modulo": "kernel_ai/lengua",
+  "estado": "en curso"
+ },
+ {
+  "doc": "03_PEDIDO_2026-12-30.md",
+  "desde": 7,
+  "hasta": 7,
+  "contiene": "Lo aprende en ese momento",
+  "modulo": "kernel_ai/lengua",
+  "estado": "en curso"
+ },
+ {
+  "doc": "03_PEDIDO_2026-12-30.md",
+  "desde": 7,
+  "hasta": 7,
+  "contiene": "reconocer qué información",
+  "modulo": "kernel_ai/lengua",
+  "estado": "en curso"
+ }
+]
