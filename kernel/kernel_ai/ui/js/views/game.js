@@ -1,5 +1,5 @@
 // Juego: el proyecto persistente. Se describe (por secciones o todo junto), se ve lo que Kernel entendió, se corrige y se sigue cuando sea.
-import { api, enc, errText, get, post } from "../api.js";
+import { api, enc, errText, finished, get, post, submitJob } from "../api.js";
 import { chip, clear, h, promptDialog, toast } from "../dom.js";
 import { lang, t } from "../i18n.js";
 import { mem } from "../store.js";
@@ -122,6 +122,26 @@ export function mount(root) {
     return card;
   }
 
+  function build(g) {
+    const card = h("section", { class: "card col" }, h("h2", null, t("game.build")), h("p", { class: "hint" }, t("game.build_hint")));
+    const go = h("button", { type: "button", class: "btn primary", id: "game-create", onClick: async () => {
+      go.disabled = true;
+      go.textContent = t("game.building");
+      try {
+        const job = await submitJob("game_create", { game: gid }, t("game.build"));
+        const end = await finished(job.id);
+        if (end.status !== "done") toast(end.error || t("game.failed"), "bad");
+        if (alive) show();
+      } catch (e) { fail(e); go.disabled = false; go.textContent = t("game.build_button"); }
+    } }, t("game.build_button"));
+    card.append(h("div", { class: "row" }, go));
+    if (g.juego) {
+      card.append(h("p", { class: `note ${g.juego.pasa ? "ok" : "warn"}` }, t(g.juego.pasa ? "game.passed" : g.juego.probado ? "game.not_passed" : "game.not_tested")),
+        h("div", { class: "row" }, h("a", { class: "btn", href: `/api/games/${enc(gid)}/download/${g.juego.revision}`, download: "" }, t("game.download"))));
+    }
+    return card;
+  }
+
   function sections(g) {
     return h("section", { class: "card col" }, h("h2", null, t("game.questions")), h("p", { class: "hint" }, t("game.questions_hint")),
       ...g.secciones.map((s) => h("details", { dataset: { section: s.id } },
@@ -147,7 +167,7 @@ export function mount(root) {
       page.append(s);
       for (const d of s.querySelectorAll("details[data-section]")) if (openOnes.includes(d.dataset.section)) d.open = true;
     }
-    page.append(understood(g), work(g));
+    page.append(understood(g), build(g), work(g));
   }
 
   show();

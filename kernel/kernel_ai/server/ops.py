@@ -911,11 +911,20 @@ def run_escena(ctx, p):
     return escenas.run_job(ctx, p)
 
 
+def run_game_create(ctx, p):
+    """El juego de un proyecto (juegos/crear.py): diseñar, escribir en Godot, jugarlo con el robot y anotar la evidencia."""
+    from ..juegos import crear
+    from ..proyecto.memoria import Proyecto
+
+    res = crear.crear(Proyecto.abrir(str(p.get("game") or "")), progress=ctx.progress, quick=bool(p.get("quick")))
+    return {"game": p.get("game"), "levels": res["niveles"], "mechanics": res["mecanicas"], "tested": res["probado"], "passed": res["pasa"], "zip": res["zip"]}
+
+
 def run_academia(ctx, p):
     """La Academia: aprender sin calcar, cuerpo completo, 3D, pruebas 2 y 3 (ver server/academia.py)."""
     from . import academia
     return academia.run_job(ctx, p)
 
 
-RUNNERS = {"academia": run_academia, "escena": run_escena, "replica": run_replica, "replica_extra": run_replica_extra, "blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
+RUNNERS = {"game_create": run_game_create, "academia": run_academia, "escena": run_escena, "replica": run_replica, "replica_extra": run_replica_extra, "blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
            "research_images": run_research_images, "research_probe": run_research_probe, "produce": run_produce, "b0": run_b0}

@@ -37,6 +37,7 @@ class Tramos(L._Builder):
         self.y = y - 4 * T
         self.flat(6)
         self.y = y                                              # del otro lado se baja dejándose caer
+        self.flat(4)                                            # lugar para aterrizar antes de lo que venga
         self._obj("doble_salto")
 
     def impulso(self):
@@ -71,6 +72,7 @@ class Tramos(L._Builder):
         self.y = y - 6 * T
         self.flat(6)
         self.y = y
+        self.flat(5)                                            # lugar para aterrizar antes de lo que venga
 
     def llave(self):
         self.flat(4)
@@ -110,14 +112,14 @@ class Tramos(L._Builder):
         self.flat(5)
 
 
-# id -> (nombre es, nombre en, raíces que la piden en un requisito, acción de entrada extra)
+# id -> (nombre es, nombre en, expresión que la pide en un requisito, acción de entrada extra)
 MECANICAS = {
-    "doble_salto": ("Doble salto", "Double jump", ("doble salto", "double jump", "salta dos veces", "jump twice"), ""),
-    "impulso": ("Impulso", "Dash", ("impuls", "dash", "esquiv", "dodge", "embest"), "dash"),
-    "planear": ("Planear", "Glide", ("plane", "glide", "volar", "vuela", "alas", "wing", "paracaid", "fly"), ""),
-    "trepar": ("Trepar", "Climb", ("trep", "escal", "climb", "enredadera", "vine", "soga", "rope", "escalera", "ladder"), ""),
-    "llave": ("Llaves y puertas", "Keys and doors", ("llave", "puerta", "key", "door", "cerradura", "lock"), ""),
-    "palanca": ("Palancas y puentes", "Levers and bridges", ("palanca", "puente", "interruptor", "lever", "bridge", "switch", "mecanismo"), ""),
-    "nadar": ("Nadar", "Swim", ("nad", "swim", "agua", "water", "buce", "dive", "río", "lago", "mar ", "ocean"), ""),
-    "farol": ("Farol que hace real", "Lantern of truth", ("farol", "linterna", "lámpara", "lantern", "lamp", "luz revela", "invisible", "oculto", "hidden"), "act"),
+    "doble_salto": ("Doble salto", "Double jump", r"doble salto|double[ -]jump|salt(?:a|ar) dos veces|jump twice", ""),
+    "impulso": ("Impulso", "Dash", r"impuls\w*|dash\w*|esquiv\w*|dodg\w*|embest\w*", "dash"),
+    "planear": ("Planear", "Glide", r"plane(?:a|ar|ando|o)\b|glid\w*|vol(?:ar|ando)|vuela\w*|alas|wings?|paracaídas|fly(?:ing)?", ""),
+    "trepar": ("Trepar", "Climb", r"trep\w*|escal(?:a|ar|ando|ada)\b|climb\w*|enredaderas?|vines?|sogas?|ropes?|escaleras?|ladders?", ""),
+    "llave": ("Llaves y puertas", "Keys and doors", r"llaves?|puertas?|cerraduras?|keys?|doors?|locks?", ""),
+    "palanca": ("Palancas y puentes", "Levers and bridges", r"palancas?|puentes?|interruptor\w*|levers?|bridges?|switch(?:es)?|mecanismos?", ""),
+    "nadar": ("Nadar", "Swim", r"nad(?:a|ar|ando)\b(?! de| que| más)|swim\w*|bucea\w*|bucear|div(?:e|ing)\b|agua|water|ríos?|lagos?|mar|océano|ocean|inundad\w*|marea\w*", ""),
+    "farol": ("Farol que hace real", "Lantern of truth", r"farol\w*|linternas?|lámparas?|lantern\w*|lamps?|invisibles?|ocult\w*|hidden", "act"),
 }

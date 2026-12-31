@@ -264,11 +264,11 @@ class Proyecto:
             self._escribir("tareas", tareas)
         return t
 
-    def decidir(self, que: str, porque: str, propuesta: bool = True) -> dict:
+    def decidir(self, que: str, porque: str, propuesta: bool = True, mecanica: str = "") -> dict:
         """Una decisión de Kernel nace como propuesta; pasa a aceptada o rechazada solo cuando la persona lo dice."""
         with _candado:
             d = self.leer("decisiones")
-            x = {"id": f"DEC-{len(d) + 1:03d}", "que": que, "porque": porque, "estado": "propuesta" if propuesta else "aceptada", "cuando": _ahora()}
+            x = {"id": f"DEC-{len(d) + 1:03d}", "que": que, "porque": porque, "estado": "propuesta" if propuesta else "aceptada", "cuando": _ahora(), "mecanica": mecanica}
             d.append(x)
             self._escribir("decisiones", d)
         return x

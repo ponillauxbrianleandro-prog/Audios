@@ -1,0 +1,69 @@
+"""Crea el juego de un proyecto: diseña, escribe el Godot, lo juega el robot y, solo si pasa, anota la evidencia en el proyecto."""
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+from ..core import jsonio
+from ..game import godot_project as GP
+from ..game.spec import GameSpec
+from ..proyecto.memoria import Proyecto
+from . import disenar as D
+from .componer import escribir
+from .tramos import MECANICAS
+
+INTENTOS = 3
+
+
+def crear(p: Proyecto, *, progress=None, probar: bool = True, quick: bool = False) -> dict:
+    P = progress or (lambda f, m: None)
+    man = p.leer("manifest")
+    textos = [r["texto"] for r in p.leer("requisitos") if r["estado"] == "vigente"]
+    if not textos:
+        raise ValueError("contame primero algo del juego")
+    decisiones = p.leer("decisiones")
+    # la semilla sale solo del pedido: rechazar una propuesta no rehace todo lo demás
+    diseno = D.disenar(textos, rechazadas=[d["mecanica"] for d in decisiones if d.get("mecanica") and d["estado"] == "rechazada"])
+    ya = {d.get("mecanica") for d in decisiones}
+    for mid in diseno["propuestas"]:
+        if mid not in ya:
+            p.decidir(f"Sumar la mecánica «{MECANICAS[mid][0]}»", "no la pediste; hace falta para que el juego tenga variedad. Si la rechazás, rehago el juego sin ella", mecanica=mid)
+    carpeta = p.carpeta / "juego" / f"r{man['revision']}"
+    if carpeta.exists():
+        p.punto_de_control("antes de rehacer el juego")
+        shutil.rmtree(carpeta)
+    carpeta.parent.mkdir(parents=True, exist_ok=True)
+    spec = GameSpec(name=man["titulo"][:60], platform="godot-pc", seed=diseno["semilla"])
+    intentos, v = [], None
+    for intento in range(1, INTENTOS + 1):
+        if carpeta.exists():
+            shutil.rmtree(carpeta)
+        rep = escribir(spec, D.niveles(diseno), carpeta, quick=quick, progress=lambda f, m: P(0.5 * f, m))
+        jsonio.write_json(carpeta / "diseno.json", diseno)
+        if not probar:
+            break
+        P(0.6, f"El robot juega el juego completo (intento {intento})…")
+        v = GP.verify(carpeta, probe_colors=False)
+        jsonio.write_json(carpeta / "verificacion.json", v)
+        informe = (v["steps"].get("selftest") or {}).get("report") or {}
+        fallados = [l["level"] for l in informe.get("levels", []) if not l.get("won")]
+        intentos.append({"intento": intento, "ok": v["ok"], "niveles_fallados": fallados})
+        if v["ok"] is not False or not fallados:          # pasó, no hay con qué probar, o falla algo que rehacer un nivel no arregla
+            break
+        for n in fallados:                                # el motor vuelve al paso del error: se rehace ese nivel
+            diseno["niveles"][int(n) - 1]["variante"] = intento
+    res = {"carpeta": str(carpeta), "diseno": diseno, "niveles": rep["levels"], "mecanicas": rep["mechanics"], "probado": False, "pasa": False, "intentos": intentos}
+    if v is not None:
+        res.update(probado=v["ok"] is not None, pasa=bool(v["ok"]), verificacion={k: s["status"] for k, s in v["steps"].items()})
+        if res["pasa"]:
+            rel = (carpeta / "verificacion.json").relative_to(p.carpeta).as_posix()
+            for c in ("mecanicas", "contenido", "abre_en_godot", "pruebas"):
+                p.criterio(c, rel)
+            for t in p.leer("tareas"):
+                if t["area"] in ("mecanica", "entorno"):
+                    p.avanzar(t["id"], "hecha", rel)
+    zip_ = shutil.make_archive(str(carpeta.parent / f"juego-r{man['revision']}"), "zip", carpeta)
+    res["zip"] = Path(zip_).relative_to(p.carpeta).as_posix()
+    P(1.0, "Listo")
+    return res

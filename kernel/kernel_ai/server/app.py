@@ -422,6 +422,9 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
                 if request.method == "GET":
                     return _json(await run_in_threadpool(juegos.listar))
                 return _json(await run_in_threadpool(juegos.crear, await _body_json(request)), 201)
+            if "revision" in request.path_params:
+                ruta = await run_in_threadpool(juegos.descarga, gid, request.path_params["revision"])
+                return FileResponse(ruta, media_type="application/zip", headers={"Content-Disposition": f'attachment; filename="{ruta.name}"'})
             if "numero" in request.path_params:
                 ruta, tipo = await run_in_threadpool(juegos.archivo, gid, request.path_params["numero"])
                 return FileResponse(ruta, media_type=tipo, headers={"Content-Disposition": f'{"inline" if tipo.startswith("image/") and "svg" not in tipo else "attachment"}; filename="{ruta.name}"'})
@@ -652,7 +655,7 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         Route("/api/academia/{corrida}", G(academia_get)), Route("/api/academia/{corrida}/zip", G(academia_zip)),
         Route("/api/academia/{corrida}/archivo/{path:path}", G(academia_archivo)),
         Route("/api/games", G(juegos_ruta), methods=["GET", "POST"]), Route("/api/games/{gid}", G(juegos_ruta), methods=["GET"]),
-        Route("/api/games/{gid}/files/{numero:int}", G(juegos_ruta), methods=["GET"]), Route("/api/games/{gid}/{accion}", G(juegos_ruta), methods=["POST"]),
+        Route("/api/games/{gid}/files/{numero:int}", G(juegos_ruta), methods=["GET"]), Route("/api/games/{gid}/download/{revision:int}", G(juegos_ruta), methods=["GET"]), Route("/api/games/{gid}/{accion}", G(juegos_ruta), methods=["POST"]),
         Route("/api/parse", G(parse_req), methods=["POST"]), Route("/api/words", G(words), methods=["GET"]),
         Route("/api/words/{accion:str}", G(words), methods=["POST"]), Route("/api/orders", G(order_parse), methods=["POST"]),
         Route("/api/characters", G(characters_list), methods=["GET"]), Route("/api/characters", G(characters_create), methods=["POST"]),

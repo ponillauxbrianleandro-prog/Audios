@@ -4,6 +4,7 @@ from __future__ import annotations
 import mimetypes
 from pathlib import Path
 
+from ..core import jsonio
 from ..proyecto.memoria import Proyecto
 
 
@@ -22,7 +23,13 @@ def crear(body: dict) -> dict:
 
 def ver(gid: str, lang: str) -> dict:
     p = _p(gid)
-    return {**p.resumen(), "secciones": p.secciones(lang), "requisitos": p.leer("requisitos")}
+    res = p.resumen()
+    rev = res["manifest"]["revision"]
+    v = p.carpeta / "juego" / f"r{rev}" / "verificacion.json"
+    juego = None
+    if (p.carpeta / "juego" / f"juego-r{rev}.zip").is_file():
+        juego = {"revision": rev, "probado": v.is_file(), "pasa": bool(v.is_file() and jsonio.read_json(v).get("ok"))}
+    return {**res, "secciones": p.secciones(lang), "requisitos": p.leer("requisitos"), "juego": juego}
 
 
 def actuar(gid: str, accion: str, body: dict) -> dict:
@@ -44,6 +51,13 @@ def actuar(gid: str, accion: str, body: dict) -> dict:
         p.reabrir(str(body.get("why") or "pedido de la persona"))
         return {"ok": True}
     raise ValueError(f"acción desconocida: {accion}")
+
+
+def descarga(gid: str, revision: int) -> Path:
+    ruta = _p(gid).carpeta / "juego" / f"juego-r{int(revision)}.zip"
+    if not ruta.is_file():
+        raise FileNotFoundError(ruta.name)
+    return ruta
 
 
 def adjuntar(gid: str, nombre: str, datos: bytes) -> dict:
