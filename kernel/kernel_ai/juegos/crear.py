@@ -39,7 +39,7 @@ def crear(p: Proyecto, *, progress=None, probar: bool = True, quick: bool = Fals
     for intento in range(1, INTENTOS + 1):
         if carpeta.exists():
             shutil.rmtree(carpeta)
-        rep = escribir(spec, D.niveles(diseno), carpeta, quick=quick, progress=lambda f, m: P(0.5 * f, m))
+        rep = escribir(spec, D.niveles(diseno), carpeta, quick=quick, mundo=diseno["mundo"], progress=lambda f, m: P(0.5 * f, m))
         jsonio.write_json(carpeta / "diseno.json", diseno)
         if not probar:
             break

@@ -64,3 +64,29 @@ def test_rechazar_una_propuesta_la_saca_del_juego():
     fuera = antes["propuestas"][0]
     d = D.disenar(["Puede trepar"], rechazadas=[fuera])
     assert fuera not in d["mecanicas"] and "trepar" in d["mecanicas"] and d["semilla"] == antes["semilla"]
+
+
+def test_el_mundo_del_faro_se_elige_solo_si_no_piden_otro_lugar():
+    from kernel_ai.juegos import faro
+    assert faro.elegir(["una aventura en un faro, de noche"]) == faro.elegir(["que pueda trepar y nadar"]) == faro.ID
+    assert faro.elegir(["una aventura en el desierto"]) == faro.elegir(["a game in a snowy forest"]) == ""          # control: no se impone el mar
+
+
+def test_el_pincel_del_faro_no_corre_los_colores():
+    """El pincel general volvía verde el impermeable amarillo: acá se mide que siga amarillo."""
+    import numpy as np
+    from kernel_ai.juegos import faro
+    im = faro.pintar(faro.heroe()[0][1], 192)
+    opaco = im[..., :3][im[..., 3] > 0.9]
+    amarillo = (opaco[:, 0] > 0.75) & (opaco[:, 1] > 0.55) & (opaco[:, 2] < 0.45)
+    assert amarillo.mean() > 0.2
+    verde = (opaco[:, 1] > opaco[:, 0] + 0.08) & (opaco[:, 1] > opaco[:, 2] + 0.08)
+    assert verde.mean() < 0.03 and np.ptp(im[..., 3]) > 0.9
+
+
+def test_la_musica_del_faro_da_la_vuelta_sin_salto():
+    import numpy as np
+    from kernel_ai.juegos import faro
+    y = faro.musica(3)
+    assert np.abs(y).max() <= 0.75 and np.sqrt(np.mean(y ** 2)) > 0.05
+    assert abs(float(y[0] - y[-1])) < 0.08          # el final empalma con el principio

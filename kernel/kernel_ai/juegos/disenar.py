@@ -5,6 +5,7 @@ import hashlib
 import re
 
 from ..core.rng import rng
+from . import faro
 from .componer import nivel
 from .tramos import MECANICAS, PISTAS
 
@@ -53,7 +54,7 @@ def disenar(textos: list[str], *, semilla: int | None = None, lang: str = "es", 
     for k in range(len(final), 0, -2):
         final.insert(k, _RELLENO[int(r.integers(0, len(_RELLENO)))])
     plan.append({"nombre": NOMBRES["final"][i_lang], "presenta": "", "segmentos": final})
-    return {"semilla": semilla, "pedidas": m["pedidas"], "propuestas": propuestas, "negadas": m["negadas"], "mecanicas": orden, "niveles": plan}
+    return {"semilla": semilla, "mundo": faro.elegir(textos), "pedidas": m["pedidas"], "propuestas": propuestas, "negadas": m["negadas"], "mecanicas": orden, "niveles": plan}
 
 
 def niveles(diseno: dict) -> list[dict]:

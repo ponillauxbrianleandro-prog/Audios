@@ -62,17 +62,21 @@ def _el(tipo: str, seed: int) -> list[tuple]:
     return out
 
 
-def _pintar(tipo: str, cap, seed: int, over: dict, *, px: int, celdas: int, repite: bool) -> np.ndarray:
+def _pintar(tipo: str, cap, seed: int, over: dict, *, px: int, celdas: int, repite: bool, pincel=None) -> np.ndarray:
     pal = A._pal(over)
     base = Scene(palette=pal)
     for nm, shp, role, z, inflate in _el(tipo, seed):
         base.add(nm, shp, role, z=z, inflate=inflate, shade=1.0, alpha=1.0, group="mech")
     if not repite:
+        if pincel:
+            return pincel(base, px, seed=seed)
         return A.paint_rgba(base, cap, size=px, seed=seed, grid=celdas)
     sc = Scene(palette=pal)
     for i in range(3):
         for j in range(3):
             sc.parts.extend(sdf.place(base, s=1 / 3, dx=(i - 1) / 3, dy=(j - 1) / 3, z_offset=0).parts)
+    if pincel:
+        return pincel(sc, px * 3, seed=seed)[px:2 * px, px:2 * px]
     img = A.paint_rgba(sc, cap, size=px * 3, seed=seed, grid=celdas * 3, outline=False, broken=0.25)
     t = img.shape[0] // 3
     return img[t:2 * t, t:2 * t]
@@ -82,17 +86,18 @@ def _pintar(tipo: str, cap, seed: int, over: dict, *, px: int, celdas: int, repi
 PIEZAS = {"rock": (True, 96), "ghost": (True, 48), "vine": (True, 34), "door": (True, 40), "bridge": (True, 64), "water": (True, 128), "key": (False, 48), "lever": (False, 56), "drip": (False, 96)}
 
 
-def pintar(cap, carpeta, *, seed: int = 7, quick: bool = False) -> dict:
-    """Pinta las piezas en `carpeta/art/` y las suma a `data/art.json` (clave «mech»)."""
+def pintar(cap, carpeta, *, seed: int = 7, quick: bool = False, pincel=None) -> dict:
+    """Pinta las piezas en `carpeta/art/` y las suma a `data/art.json` (clave «mech»). `pincel`: el pintado propio de un mundo original."""
     out = Path(carpeta)
     kit = json.loads((out / "data" / "art.json").read_text(encoding="utf-8"))
     over = {k: kit["palette"][k] for k in ("stone", "wood", "metal", "accent", "gold", "gem", "sky", "water", "dark", "white", "leaf", "leaf_dark")}
     pixel = cap.mode == "pixel"
     kit["mech"] = {}
+    pixel = pixel and not pincel
     mezcla = lambda a, b, t: "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02x}" for i in (1, 3, 5))     # noqa: E731
     roca = {**over, "stone": mezcla(over["stone"], "#3b3550", 0.7), "dark": mezcla(over["dark"], "#14111f", 0.7)}       # la cueva se lee como piedra, no como follaje
     for nombre, (repite, ancho) in PIEZAS.items():
-        img = _pintar(nombre, cap, seed + 50, roca if nombre in ("rock", "drip") else over, px=96 if quick else 192, celdas=max(8, round(ancho / A.PS)) if pixel else (20 if quick else 32), repite=repite)
+        img = _pintar(nombre, cap, seed + 50, roca if nombre in ("rock", "drip") else over, px=96 if quick else 192, celdas=max(8, round(ancho / A.PS)) if pixel else (20 if quick else 32), repite=repite, pincel=pincel)
         w, h = A._save(img, out / "art" / f"mech_{nombre}.png")
         kit["mech"][nombre] = {"file": f"art/mech_{nombre}.png", "w": w, "h": h, "scale": ancho / w}
     (out / "data" / "art.json").write_text(json.dumps(kit, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
