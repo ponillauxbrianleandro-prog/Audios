@@ -146,7 +146,7 @@ await step("ruta desconocida vuelve a «Juego» y los enlaces cambian de secció
   await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Investigación");
   ok(page.url().endsWith("#/research"), "la URL refleja la sección");
   await page.goBack();
-  await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Mis personajes");
+  await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Juego");
   await page.goto(`${BASE}/#/produce`);
   await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Producción");
 });

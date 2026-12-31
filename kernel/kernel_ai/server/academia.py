@@ -144,7 +144,10 @@ def run_job(ctx, p: dict) -> dict:
         return {"corrida": c.name, "cuerpo": read_json(c / "estado.json").get("cuerpo")}
     if accion == "3d":
         from ..academia.tresde import modelar
-        variantes = tuple(v for v in (p.get("variantes") or ["3d2d"]) if v in ("3d2d", "3d")) or ("3d2d",)
+        from ..pro3d import blender
+
+        # siempre lo más completo que haya en el equipo (pedido del usuario): con Blender, además del 3D+2D, el 3D realista
+        variantes = ("3d2d", "3d") if blender.find() else ("3d2d",)
         r = modelar.modelar(c, variantes=variantes, aviso=avisar)
         return {"corrida": c.name, "variantes": {k: {x: v.get(x) for x in ("verde", "parecido_pct")} for k, v in r.get("variantes", {}).items()}}
     if accion == "hoja":

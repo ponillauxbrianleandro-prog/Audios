@@ -25,7 +25,6 @@ def registrar(add) -> None:
     p.add_argument("--cambiar", action="append", default=[], metavar="CLAVE=VALOR", help="cuerpo: abajo=falda, calzado=zapatos, color_abajo=#334455…")
     p.add_argument("--aprobar", action="store_true", help="cuerpo: dar por bueno lo inferido")
     p.add_argument("--variantes", default="3d2d", help="3d: 3d2d,3d (el 3D realista usa Blender)")
-    p.add_argument("--sin-godot", action="store_true")
     p.add_argument("--pose", help="prueba2: una pose por nombre (--listar-poses)")
     p.add_argument("--posiciones", help="prueba2: JSON {punto: [x, y]} — sin imagen")
     p.add_argument("--listar-poses", action="store_true")
@@ -121,7 +120,7 @@ def orden_academia(a) -> int:
         return _cuerpo(a)
     if accion == "3d":
         from .tresde import modelar
-        r = modelar.modelar(_corrida(a), variantes=tuple(v.strip() for v in a.variantes.split(",") if v.strip()), ojos=not a.sin_ojos, godot=not a.sin_godot, aviso=_aviso)
+        r = modelar.modelar(_corrida(a), variantes=tuple(v.strip() for v in a.variantes.split(",") if v.strip()), ojos=not a.sin_ojos, godot=True, aviso=_aviso)
         v = r.get("variantes", {})
         ok = all(x.get("verde") for x in v.values()) if v else False
         lineas = [f"{k}: {'en verde' if x.get('verde') else 'no pasa todavía'} (parecido {x.get('parecido_pct')} %)" for k, x in v.items()]

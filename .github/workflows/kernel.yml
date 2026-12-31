@@ -192,6 +192,9 @@ jobs:
           bash packaging/fetch_models.sh python
           python packaging/stamp_build.py
 
+      - name: compilar llama-server (motor del modelo de lenguaje local; va dentro del programa, el modelo no)
+        run: bash packaging/build_llama.sh
+
       - name: armar el ejecutable (PyInstaller)
         id: build
         env:
