@@ -16,6 +16,12 @@ if [ -f kernel/packaging/fetch_models.sh ] && { [ ! -f kernel/kernel_ai/models/u
   nohup bash kernel/packaging/fetch_models.sh python3 >"${TMPDIR:-/tmp}/kernel-redes.log" 2>&1 &
   echo "kernel: bajando las redes de visión en segundo plano (registro en ${TMPDIR:-/tmp}/kernel-redes.log)"
 fi
+# Los modelos de visión de la Academia (~1,7 GB en total, huella fija), en la carpeta del motor: las pruebas usan un KERNEL_HOME temporal y en otro lado no los ven.
+if [ -x /opt/kernel-engine/venv/bin/python ] && [ ! -d /opt/kernel-engine/models/ojos ]; then
+  mkdir -p /opt/kernel-engine/models/ojos
+  (cd kernel && nohup /opt/kernel-engine/venv/bin/python -m kernel_ai.cli ojos descargar >"${TMPDIR:-/tmp}/kernel-ojos.log" 2>&1 &)
+  echo "kernel: bajando los modelos de visión en segundo plano (registro en ${TMPDIR:-/tmp}/kernel-ojos.log)"
+fi
 # El diccionario de fábrica de Kernel (más de 100 MB, fuera de git): se arma en segundo plano desde fuentes abiertas.
 if [ -f kernel/tools/fetch_dict.py ] && [ ! -f kernel/kernel_ai/data/lengua.sqlite ]; then
   # WordNet: el sitio oficial no está en la lista de red del entorno; Debian distribuye el mismo archivo (fetch_dict usa /usr/share/wordnet si está)
