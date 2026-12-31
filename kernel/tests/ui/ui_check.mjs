@@ -543,7 +543,6 @@ await step("repintar antes de haber pintado nada: se repinta la referencia ELEGI
   const valor = await page.locator("#rep option").nth(1).getAttribute("value");
   const numero = /\d+/.exec(await page.locator("#rep option").nth(1).innerText())[0];
   await page.locator("#rep").selectOption(valor);
-  await page.locator("#repq").selectOption({ label: "Rápido (unos 25 s)" });
   await page.getByRole("button", { name: "Rehacer una referencia y compararla" }).click();
   await page.waitForFunction(() => [...document.querySelectorAll("ul.outputs li")].some((li) => /lado-a-lado-imagen\d+/.test(li.innerText)), null, { timeout: 150000 });
   const nombres = await page.locator("ul.outputs li").allInnerTexts();
@@ -564,7 +563,6 @@ await step("pintar: trabajo con progreso, resultado y archivo del proyecto", asy
 
 const pickStyle = (name) => page.locator("ul.styles li", { hasText: name }).locator("input[type=radio]").check();
 const repaint = async () => {
-  await page.locator("#repq").selectOption({ label: "Rápido (unos 25 s)" });
   await page.getByRole("button", { name: "Rehacer una referencia y compararla" }).click();
 };
 const metricsText = () => page.locator(".kv").last().innerText();
@@ -614,7 +612,6 @@ if (process.env.KERNEL_UI_GODOT === "1") {
     await page.locator('input[name="q-dimension"][value="hybrid"]').check();
     const opciones = page.locator("details", { has: page.locator("summary", { hasText: "Opciones" }) });
     if (!(await opciones.evaluate((d) => d.open))) await opciones.locator("summary").click();      // un paso anterior pudo dejarlas abiertas: no alternar a ciegas
-    await page.locator("#quick").check();
     await page.getByRole("button", { name: "Crear imagen y proyecto para la plataforma" }).click();
     await page.waitForFunction(() => /verificado con Godot/.test(document.body.innerText) || /verificación con Godot falló/.test(document.body.innerText), null, { timeout: 900000 });
     const t = await page.locator("main").innerText();

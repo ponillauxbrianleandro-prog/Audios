@@ -274,7 +274,6 @@ try {
   });
 
   await step("Repintar una referencia con el estilo de óleo y comparar", async () => {
-    await page.locator("#repq").selectOption({ label: "Rápido (unos 25 s)" });
     await page.getByRole("button", { name: "Rehacer una referencia y compararla" }).click();
     await page.waitForFunction(() => /SSIM/.test(document.body.innerText), null, { timeout: 300000 });
     const t = await metricsText();

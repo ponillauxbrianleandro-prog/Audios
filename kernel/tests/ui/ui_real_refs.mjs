@@ -295,7 +295,6 @@ try {
   await step("Repintar la referencia 1 (Florencia, Thomas Cole) con el estilo pictórico y ver el antes y el después", async () => {
     await pickStyle("Paisajes de museo");
     await page.locator("#rep").selectOption({ index: 0 });
-    await page.locator("#repq").selectOption({ label: "Normal (unos 90 s)" }).catch(() => {});
     await page.getByRole("button", { name: "Rehacer una referencia y compararla" }).click();
     await page.waitForFunction(() => /SSIM/.test(document.body.innerText), null, { timeout: 400000 });
     facts.repaintOil = (await page.locator(".kv").last().innerText()).replace(/\s+/g, " ").slice(0, 300);
@@ -326,7 +325,6 @@ try {
     if (dimension) { await page.waitForSelector('input[name="q-dimension"]'); await page.locator(`input[name="q-dimension"][value="${dimension}"]`).check(); }
     const opciones = page.locator("details", { has: page.locator("summary", { hasText: "Opciones" }) });
     if (!(await opciones.evaluate((d) => d.open))) await opciones.locator("summary").click();
-    await page.locator("#quick").check();
     const t0 = Date.now();
     await botonProducir().click();
     await page.waitForFunction(() => [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Producir todo")?.disabled === true, null, { timeout: 30000 });

@@ -104,14 +104,12 @@ export function mount(root) {
 
   function actions(c, d) {
     const has3d = d.archivos.some((a) => a.ruta.startsWith("3d/"));
-    const full = h("input", { type: "checkbox", id: "ac-pbr" });
     const pose = h("select", { id: "ac-pose" }, opts.poses.map((p) => h("option", { value: p }, p)));
     const giro = h("input", { type: "number", id: "ac-giro", value: 30, min: -180, max: 180 });
     const other = h("select", { id: "ac-other" }, opts.corridas.filter((r) => r.corrida !== c && r["3d"]).map((r) => h("option", { value: r.corrida }, r.corrida)));
     const style = h("select", { id: "ac-style" }, opts.estilos.map((s) => h("option", { value: s }, t("academia.style_" + s))));
     const moves = opts.movimientos.map((m) => h("label", { class: "check" }, h("input", { type: "checkbox", value: m, checked: true }), t("academia.move_" + m)));
-    const out = [h("section", { class: "card col" }, h("h2", null, "3D"), h("label", { class: "check" }, full, t("academia.pbr")),
-      actBtn(t("academia.build3d"), () => act("3d", { variantes: full.checked ? ["3d2d", "3d"] : ["3d2d"] }, t("academia.build3d")), !has3d))];
+    const out = [h("section", { class: "card col" }, h("h2", null, "3D"), actBtn(t("academia.build3d"), () => act("3d", {}, t("academia.build3d")), !has3d))];
     if (!has3d) return out;
     out.push(h("section", { class: "card col" }, h("h2", null, t("academia.test2")), h("label", { class: "field" }, h("span", null, t("academia.pose")), pose),
       h("label", { class: "field" }, h("span", null, t("academia.turn_cam")), giro),

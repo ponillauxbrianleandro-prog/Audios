@@ -159,8 +159,7 @@ export function mount(root) {
   const sizeSel = h("select", { id: "size" }, ...[256, 384, 512, 768].map((n) => h("option", { value: n, selected: n === 384 }, `${n} px`)));
   const seedIn = h("input", { type: "number", id: "seed", min: 0, max: 2147483647, value: Math.floor(Math.random() * 99999), inputmode: "numeric" });
   const repSel = h("select", { id: "rep", "aria-label": t("produce.repaint_pick") });
-  const quickCb = h("input", { type: "checkbox", id: "quick" });
-  const repQ = h("select", { id: "repq" }, ...[["fast", 25], ["normal", 90], ["detailed", 240]].map(([k, s]) => h("option", { value: s, selected: k === "normal" }, t("produce.q_" + k))));
+  const SEGUNDOS = 240;       // siempre el repintado más detallado (pedido del usuario: lo más potente no es opcional)
   const jobEl = h("div", { class: "col", "aria-live": "polite" });
   const outEl = h("div", { class: "col" });
   const summaryEl = h("dl", { class: "kv" });
@@ -247,7 +246,7 @@ export function mount(root) {
   function repaint() {
     if (!need({ needBrief: false })) return;
     const seq = Number(repSel.value);                              // se lee al tocar el botón: crear el proyecto rehace la pantalla
-    ensureProject().then((pid) => run("repaint", { seq, capsule: S.capsuleId, dataset: S.dataset, size: Number(sizeSel.value), seconds: Number(repQ.value), seed: Number(seedIn.value) || 0, project: pid }, t("produce.repaint"), async (res) => {
+    ensureProject().then((pid) => run("repaint", { seq, capsule: S.capsuleId, dataset: S.dataset, size: Number(sizeSel.value), seconds: SEGUNDOS, seed: Number(seedIn.value) || 0, project: pid }, t("produce.repaint"), async (res) => {
       last = { kind: "repaint", file: res.file, metrics: res.metrics, strokes: res.strokes, grid: res.grid, colors: res.colors, mode: res.style?.mode };
       await refreshProject();
     })).catch((e) => toast(errText(e), "bad"));
@@ -258,7 +257,7 @@ export function mount(root) {
     try {
       const pid = await ensureProject();
       await put(`/api/projects/${enc(pid)}`, { brief, capsule: S.capsuleId, dataset: S.dataset, platform: answers });
-      await run("produce", { project: pid, size: Number(sizeSel.value), seed: Number(seedIn.value) || 0, verify: true, quick: quickCb.checked }, t("produce.produce"), async (res) => {
+      await run("produce", { project: pid, size: Number(sizeSel.value), seed: Number(seedIn.value) || 0, verify: true }, t("produce.produce"), async (res) => {
         last = { kind: "produce", steps: res.steps, skipped: res.skipped, files: res.files, mode: capsule()?.mode };
         await refreshProject();
       });
@@ -334,9 +333,7 @@ export function mount(root) {
           h("div", { class: "row", style: { margin: "12px 0 4px" } }, h("label", { class: "field grow", for: "project" }, t("produce.project"), projSel), h("button", { class: "btn sm", type: "button", onClick: newProject }, icon("plus", "sm"), t("common.new"))),
           h("details", { style: { margin: "6px 0 12px" } }, h("summary", { class: "small" }, t("produce.options")),
             h("div", { class: "grid-2", style: { marginTop: "8px" } }, h("label", { class: "field", for: "size" }, t("produce.size"), sizeSel),
-              h("label", { class: "field", for: "seed" }, t("produce.seed"), seedIn)),
-            h("label", { class: "field", for: "repq", style: { marginTop: "10px" } }, t("produce.repaint_quality"), repQ),
-            h("label", { class: "check", for: "quick", style: { marginTop: "10px" } }, quickCb, h("span", null, t("produce.quick"), h("span", { class: "hint", style: { display: "block" } }, t("produce.quick_hint"))))),
+              h("label", { class: "field", for: "seed" }, t("produce.seed"), seedIn))),
           h("div", { class: "row" }, btnPaint, btnProduce),
           h("div", { class: "row", style: { marginTop: "10px" } }, h("label", { class: "field grow", for: "rep" }, t("produce.repaint_pick"), repSel), btnRepaint),
           h("p", { class: "hint", style: { marginTop: "8px" } }, t("produce.hint_buttons")),

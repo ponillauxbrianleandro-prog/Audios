@@ -5,6 +5,8 @@
   · archivos que el servidor tiene que servir (manifiesto, service worker, íconos) y que el HTML referencia."""
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -112,7 +114,6 @@ def expected_dynamic() -> dict:
         "kind.": {"humanoid", "creature", "blob", "prop"},
         "exporter.": set(platforms.EXPORTERS),
         "plan.st.": {v["status"] for v in platforms.EXPORTERS.values()} | {"unverified", "prepared", "implemented"},
-        "produce.q_": {"fast", "normal", "detailed"},
         "produce.dim_": set(godot_project.DIMENSIONS),          # 2d / 3d / hybrid: cada dimensión del juego de Godot tiene su palabra en los dos idiomas
         # lo que el parser muestra en la vista previa: cada valor de las tablas del léxico (y cada rol de color) tiene que tener palabra en los dos idiomas
         "lex.": lex_ids(lexicon) | {"body", "main"},
@@ -268,3 +269,15 @@ def test_el_tema_automatico_oscuro_es_igual_al_oscuro():
 
 def test_el_contraste_se_puede_reprobar():
     assert ratio("#777777", "#888888") < 4.5 and ratio("#000000", "#ffffff") == pytest.approx(21.0)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="hace falta Node.js")
+def test_todo_el_javascript_de_la_interfaz_se_puede_leer():
+    """Como MÓDULO: `node --check archivo.js` deja pasar errores en módulos (un paréntesis de menos en una vista llegó así hasta el navegador)."""
+    raiz = Path(__file__).resolve().parents[1] / "kernel_ai" / "ui"
+    malos = []
+    for f in sorted(raiz.rglob("*.js")):
+        r = subprocess.run(["node", "--input-type=module", "--check"], input=f.read_text(encoding="utf-8"), capture_output=True, text=True, timeout=60)
+        if r.returncode:
+            malos.append(f"{f.name}: {r.stderr.strip().splitlines()[-3:]}")
+    assert not malos, malos
