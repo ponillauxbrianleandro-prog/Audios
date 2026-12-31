@@ -15,5 +15,13 @@ Las versiones y huellas del motor están en `engine/versions.lock.json` y `engin
 | WordNet | princeton.edu / paquete Debian `wordnet-base` | 3.0 | WordNet 3.0 | diccionario en | archivo fijo | se usa |
 | API de Wiktionary y Wikipedia | *.wiktionary.org, *.wikipedia.org | — | CC BY-SA | buscar palabras nuevas | solo https, sin datos de la persona, una pausa por sitio | se usa |
 | Modelos de visión (`kernel_ai/ojos/catalogo.py`, `tools/fetch_models.py`) | ver catálogo | fija | ver catálogo | ver referencias | huella fija; no generan imágenes | se usa |
-| llama.cpp + modelo de texto | GitHub / Hugging Face | a elegir | a verificar (código y pesos aparte) | lenguaje | solo texto | pendiente (fase 2) |
+| llama.cpp + Qwen3-4B | ver abajo | fijada | MIT y Apache-2.0 | partir pedidos en ideas | solo texto, solo 127.0.0.1 | se usa (PC) |
 | Diffusers, ControlNet, IP-Adapter, ComfyUI, LoRA de imágenes | — | — | — | IA generativa de imágenes | — | **no se usa, por decisión del usuario** |
+
+## Fase 2: lenguaje local (medido el 2026-12-31 en 4 núcleos, 15 GB, sin GPU)
+| Qué | Origen | Versión fijada | Licencia | Medición |
+|---|---|---|---|---|
+| llama.cpp (`llama-server`) | https://github.com/ggml-org/llama.cpp | commit `43f93ee8f1614e5d9b8af3ffa3be8af5c21d8100` | MIT | compila en ~3 min, 21 MB, estático |
+| Qwen3-4B Q4_K_M | https://huggingface.co/Qwen/Qwen3-4B-GGUF (rev. `bc640142`) | SHA-256 `7485fe6f…34fdf5`, 2,5 GB | Apache-2.0 | ~10 tokens/s; 10–21 s por pedido; en 3 pedidos, 0 citas falsas y todo cubierto |
+
+Redactando requisitos libremente el mismo modelo **inventó** mecánicas e imágenes; por eso solo se le permite citar (`lengua/modelo.py`).

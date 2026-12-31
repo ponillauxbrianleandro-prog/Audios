@@ -29,3 +29,4 @@ kernel/kernel_ai/data/build.json
 # diccionario de fábrica: lo arma kernel/tools/fetch_dict.py (pesa más de 100 MB)
 kernel/kernel_ai/data/lengua.sqlite
 kernel/kernel_ai/data/lengua.tmp
+kernel/kernel_ai/bin/
