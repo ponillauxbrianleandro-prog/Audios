@@ -1,6 +1,6 @@
 # ENTRADA — leé solo esto para arrancar (≈ 4,5 mil tokens, medido)
 
-> **Hay trabajo más nuevo (0.6), en la rama `claude/exciting-hamilton-ib6z2g`: leé primero `traspaso/KERNEL_0.6.md`** (0.5 quedó en `traspaso/KERNEL_0.5.md`). Lo de abajo describe 0.4.
+> **Hay trabajo más nuevo (0.6), en la rama `claude/exciting-hamilton-ib6z2g`: leé primero `traspaso/KERNEL_0.6_SIGUE.md`** (y después, si hace falta, `traspaso/KERNEL_0.6.md`) (0.5 quedó en `traspaso/KERNEL_0.5.md`). Lo de abajo describe 0.4.
 
 Rama `claude/sweet-knuth-32qz5u` = todo el trabajo de **los dos chats** de Kernel 0.4 «Réplica» (el ejecutor y el padre) más el motor. **No leas enteros** `ESTADO_0.4.md`, `RONDA2_PADRE.md`, `PLAN_0.4_REPLICA.md` ni los `TRASPASO*.md` de `kernel/docs/`: suman ≈ 92 mil tokens (≈ 37 mil cada diario grande, medido) y un chat nuevo ya nace con ≈ 80 mil. Si necesitás un dato de ellos: `traspaso/INDICE_DOCS.md` da el rango de líneas de cada sección y se lee con `Read` (`offset`/`limit`). Las reglas del usuario están en `CLAUDE.md` (se carga solo). Abrí los chats en el entorno **`audios-motor-kernel`**. **Lo primero que se hace:** `engine/bin/engine status` (→ `core_ready: true`) y `bash traspaso/herramientas/verificar_rama.sh` (lo esperable: `adelante=0 atras=0`; en un chat nuevo `nombre=HEAD` es normal —HEAD suelto— y compara con `claude/sweet-knuth-32qz5u`; si dice `limpio=NO`, mirá qué archivos sueltos hay con `git status --short` antes de empujar).
 
