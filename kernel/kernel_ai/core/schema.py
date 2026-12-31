@@ -69,6 +69,12 @@ def _perfiles(home):
     (home / "profiles").mkdir(exist_ok=True)
 
 
+@migration(5)
+def _proyectos_de_juego(home):
+    """0.6: aparecen `juegos/` (proyectos persistentes) y, al usarse, `lengua.sqlite` y `modelos/`. No toca nada existente."""
+    (home / "juegos").mkdir(exist_ok=True)
+
+
 def current() -> int:
     f = paths.home() / "schema.json"
     return int(jsonio.read_json(f).get("schema_version", 0)) if f.exists() else 0
