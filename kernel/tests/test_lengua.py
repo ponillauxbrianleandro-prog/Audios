@@ -154,3 +154,12 @@ def test_la_app_consulta_aprende_y_recibe_correcciones(dic):
     assert servicio.corregir("blorfo", "un tambor de juguete")["acepciones"][0]["origen"] == "correccion"
     with pytest.raises(ValueError):
         servicio.consultar("../etc")
+
+
+@pytest.mark.skipif(not __import__("os").environ.get("KERNEL_VIVO"), reason="sale a internet: correr con KERNEL_VIVO=1 (CI)")
+@pytest.mark.parametrize("palabra,lang", [("pollera", "es"), ("hoodie", "en")])
+def test_en_vivo_se_lee_una_definicion_real(palabra, lang):
+    r = A.buscar_en_linea(palabra, lang, Polite(min_delay=2.0))
+    if r.motivo == "limite":
+        pytest.skip("el sitio pidió esperar: no se pudo comprobar la lectura")
+    assert r.encontrada and len(r.glosa) > 20 and "wiktionary" in r.fuente, r
