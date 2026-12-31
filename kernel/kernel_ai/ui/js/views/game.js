@@ -140,7 +140,7 @@ export function mount(root) {
     card.append(box, h("div", { class: "row" }, go));
     for (const n of g.hoja) {
       const url = `/api/games/${enc(gid)}/hoja/${n}?t=${Date.now()}`;
-      card.append(h("a", { href: url, target: "_blank", rel: "noopener" }, h("img", { src: url, alt: t("game.sheet"), style: "max-width:100%" })));
+      card.append(h("a", { href: url, target: "_blank", rel: "noopener" }, h("img", { src: url, alt: t("game.sheet") })));
     }
     return card;
   }
