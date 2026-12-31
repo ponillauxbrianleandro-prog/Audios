@@ -45,7 +45,9 @@ func _physics_process(_delta: float) -> void:
 	while mi < marks.size() and x >= float(marks[mi]["x"]) and act.is_empty():
 		var mk: Dictionary = marks[mi]
 		var kind := str(mk.get("do", "jump"))
-		if on_floor or kind == "swim_out":
+		if not on_floor and kind in ["double", "dash", "glide", "climb"]:
+			break                                  # la maniobra espera a tocar el piso; no se saltea
+		if on_floor or kind in ["swim_out", "lamp"]:
 			if kind == "jump":
 				_jump(t, float(mk["hold"]))
 			elif kind == "lamp":

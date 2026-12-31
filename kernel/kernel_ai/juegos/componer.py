@@ -5,9 +5,11 @@ import json
 import shutil
 from pathlib import Path
 
+from ..game import art as A
 from ..game import godot_project as GP
 from ..game import levels as L
 from ..game.spec import GameSpec
+from . import arte
 from .tramos import MECANICAS, T, Tramos
 
 AQUI = Path(__file__).resolve().parent / "godot"
@@ -69,6 +71,7 @@ def nivel(seed: int, index: int, segmentos: list[str], *, nombre: str, prueba: s
 def escribir(spec: GameSpec, niveles: list[dict], out_dir, *, cap=None, quick: bool = False, progress=None, art_from=None) -> dict:
     """Escribe el proyecto de Godot completo con estos niveles."""
     out = Path(out_dir)
+    cap = cap or A.default_capsule(spec.palette_entries() or None, name=spec.style_name or "Kernel")
     rep = GP.export_project(spec, cap, out, quick=quick, progress=progress, art_from=art_from)
     for f in (out / "data").glob("level_*.json"):
         f.unlink()
@@ -82,6 +85,7 @@ def escribir(spec: GameSpec, niveles: list[dict], out_dir, *, cap=None, quick: b
     (out / "scripts" / "mech").mkdir(exist_ok=True)
     for gd in AQUI.glob("*.gd"):
         shutil.copyfile(gd, out / "scripts" / "mech" / gd.name)
+    arte.pintar(cap, out, seed=spec.seed, quick=quick)
     (out / "DESIGN.md").write_text("\n".join([f"# {spec.name}", "", "## Mecánicas", *[f"- {MECANICAS[m][0]}" for m in usadas], "", "## Niveles",
                                               *[f"{i}. {lv['name']} — {', '.join(sorted({m['type'] for m in lv['mech']})) or 'sin mecánicas nuevas'}" for i, lv in enumerate(niveles, 1)], ""]),
                                    encoding="utf-8")
