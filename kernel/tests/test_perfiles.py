@@ -60,7 +60,7 @@ def test_la_migracion_4_no_toca_los_datos_de_antes(tmp_path, monkeypatch):
     (tmp_path / "projects" / "mio.json").write_text('{"a": 1}')
     (tmp_path / "schema.json").write_text('{"schema_version": 3}')
     info = schema.ensure()
-    assert info["from"] == 3 and info["to"] == 4 and info["backup"]
+    assert info["from"] == 3 and info["to"] == schema.current() >= 4 and info["backup"]
     assert (tmp_path / "projects" / "mio.json").read_text() == '{"a": 1}' and (tmp_path / "profiles").is_dir()
 
 
