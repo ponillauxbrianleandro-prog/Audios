@@ -32,7 +32,8 @@ def ver(gid: str, lang: str) -> dict:
     from ..juegos import recetas
     nombre = 1 if lang == "en" else 0
     aprendido = [v[nombre] for e, v in recetas.EFECTOS.items() if recetas.sabida(e)]          # lo que ya aprendió probando (sirve para todos los juegos)
-    return {**res, "secciones": p.secciones(lang), "requisitos": p.leer("requisitos"), "juego": juego, "aprendido": aprendido}
+    hoja = p.carpeta / "hoja"
+    return {**res, "hoja": [n for n in ("hoja.png", "siluetas.png") if (hoja / n).is_file()], "secciones": p.secciones(lang), "requisitos": p.leer("requisitos"), "juego": juego, "aprendido": aprendido}
 
 
 def actuar(gid: str, accion: str, body: dict) -> dict:
@@ -60,6 +61,13 @@ def descarga(gid: str, revision: int) -> Path:
     ruta = _p(gid).carpeta / "juego" / f"juego-r{int(revision)}.zip"
     if not ruta.is_file():
         raise FileNotFoundError(ruta.name)
+    return ruta
+
+
+def imagen_hoja(gid: str, nombre: str) -> Path:
+    ruta = _p(gid).carpeta / "hoja" / nombre
+    if nombre not in ("hoja.png", "siluetas.png") or not ruta.is_file():
+        raise FileNotFoundError(nombre)
     return ruta
 
 

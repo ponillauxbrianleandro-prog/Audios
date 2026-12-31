@@ -958,6 +958,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("b0", cmd_b0, "benchmark B0 (10 comprobaciones)"); p.add_argument("rest", nargs=argparse.REMAINDER)
     from .academia import ordenes
     ordenes.registrar(add)
+    from .dibujo import ordenes as dibujo_ordenes
+    dibujo_ordenes.registrar(add)
     from .lengua import ordenes as lengua_ordenes
     lengua_ordenes.registrar(add)
     add("mcp", cmd_mcp, "servidor MCP por stdio (para que Claude se conecte)")

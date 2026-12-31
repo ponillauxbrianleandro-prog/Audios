@@ -926,5 +926,21 @@ def run_academia(ctx, p):
     return academia.run_job(ctx, p)
 
 
-RUNNERS = {"game_create": run_game_create, "academia": run_academia, "escena": run_escena, "replica": run_replica, "replica_extra": run_replica_extra, "blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
+def run_dibujar(ctx, p):
+    """La hoja del protagonista de un proyecto de juego: lo que dice el pedido del proyecto y lo que se escriba ahora."""
+    from ..dibujo import hoja
+    from ..proyecto.memoria import Proyecto
+    proyecto = Proyecto.abrir(_text(p, "game", required=True))
+    pedido = [r.get("texto", "") for r in proyecto.leer("requisitos") if r.get("area") == "personaje"]
+    texto = ". ".join(pedido + [_text(p, "text", maxlen=3000, default="")]).strip(". ")
+
+    def avance(f, m):
+        ctx.check()
+        ctx.progress(f, m)
+
+    r = hoja.producir(texto, proyecto.carpeta / "hoja", progress=avance)
+    return {"game": p["game"], "nombre": r["ficha"]["nombre"], "archivos": r["archivos"]}
+
+
+RUNNERS = {"dibujar": run_dibujar, "game_create": run_game_create, "academia": run_academia, "escena": run_escena, "replica": run_replica, "replica_extra": run_replica_extra, "blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
            "research_images": run_research_images, "research_probe": run_research_probe, "produce": run_produce, "b0": run_b0}

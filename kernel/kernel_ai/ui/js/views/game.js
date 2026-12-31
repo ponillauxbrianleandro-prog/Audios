@@ -122,6 +122,29 @@ export function mount(root) {
     return card;
   }
 
+  function character(g) {
+    const card = h("section", { class: "card col" }, h("h2", null, t("game.sheet")), h("p", { class: "hint" }, t("game.sheet_hint")));
+    const box = h("textarea", { placeholder: t("game.sheet_ph"), "aria-label": t("game.sheet_ph") });
+    box.value = mem.get(`draft:${gid}:hoja`, "");
+    box.addEventListener("input", () => mem.set(`draft:${gid}:hoja`, box.value));
+    const go = h("button", { type: "button", class: "btn primary", id: "game-sheet", onClick: async () => {
+      go.disabled = true;
+      go.textContent = t("game.sheet_busy");
+      try {
+        const job = await submitJob("dibujar", { game: gid, text: box.value }, t("game.sheet"));
+        const end = await finished(job.id);
+        if (end.status !== "done") toast(end.error || t("game.failed"), "bad");
+        if (alive) show();
+      } catch (e) { fail(e); go.disabled = false; go.textContent = t("game.sheet_button"); }
+    } }, t("game.sheet_button"));
+    card.append(box, h("div", { class: "row" }, go));
+    for (const n of g.hoja) {
+      const url = `/api/games/${enc(gid)}/hoja/${n}?t=${Date.now()}`;
+      card.append(h("a", { href: url, target: "_blank", rel: "noopener" }, h("img", { src: url, alt: t("game.sheet"), style: "max-width:100%" })));
+    }
+    return card;
+  }
+
   function build(g) {
     const card = h("section", { class: "card col" }, h("h2", null, t("game.build")), h("p", { class: "hint" }, t("game.build_hint")));
     const go = h("button", { type: "button", class: "btn primary", id: "game-create", onClick: async () => {
@@ -168,7 +191,7 @@ export function mount(root) {
       page.append(s);
       for (const d of s.querySelectorAll("details[data-section]")) if (openOnes.includes(d.dataset.section)) d.open = true;
     }
-    page.append(understood(g), build(g), work(g));
+    page.append(understood(g), character(g), build(g), work(g));
   }
 
   show();
