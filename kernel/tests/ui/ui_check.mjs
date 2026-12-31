@@ -27,6 +27,7 @@ async function step(name, fn) {
     steps.push({ name, ok: true, ms: Date.now() - t0 });
   } catch (e) {
     steps.push({ name, ok: false, ms: Date.now() - t0, error: String(e && e.message || e).slice(0, 900) });
+    process.stderr.write(`FALLA EN VIVO «${name}»: ${String(e && e.message || e).slice(0, 300)}\n`);      // se ve sin esperar al final
     try { await currentPage?.screenshot({ path: path.join(SHOTS, `FALLA-${String(steps.length).padStart(2, "0")}.png`), fullPage: true }); } catch { /* sin captura */ }
     await recover();
   }

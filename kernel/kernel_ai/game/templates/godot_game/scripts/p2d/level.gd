@@ -83,6 +83,9 @@ func _ready() -> void:
 	Sfx.play_music()
 	_emit_stats()
 	toast.emit(str(data.get("name", "")))
+	var pista := str(data.get("pista", {}).get(Game.lang, ""))
+	if pista != "" and policy == "":
+		get_tree().create_timer(2.6).timeout.connect(func() -> void: toast.emit(pista))
 
 
 # ------------------------------------------------------------------ construcción
@@ -300,6 +303,15 @@ func _build_mechanics() -> void:
 			sp.region_rect = Rect2(0, 0, float(s.w) / k, float(s.h) / k)
 			sp.position = Vector2(float(s.x), float(s.y))
 			add_child(sp)
+		var drip: Dictionary = Game.art.get("mech", {}).get("drip", {})
+		if not drip.is_empty() and float(s.y) < 0.0:                 # es un techo: borde irregular
+			var kd := float(drip["scale"])
+			var ds := _sprite(str(drip["file"]), kd)
+			ds.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+			ds.region_enabled = true
+			ds.region_rect = Rect2(0, 0, float(s.w) / kd, float(drip["h"]))
+			ds.position = Vector2(float(s.x), float(s.y) + float(s.h) - 6.0)
+			add_child(ds)
 	var off := Game.arg("sin").split(",")
 	var seen := {}
 	for d in data.get("mech", []):

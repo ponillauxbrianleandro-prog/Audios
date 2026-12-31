@@ -123,3 +123,15 @@ MECANICAS = {
     "nadar": ("Nadar", "Swim", r"nad(?:a|ar|ando)\b(?! de| que| más)|swim\w*|bucea\w*|bucear|div(?:e|ing)\b|agua|water|ríos?|lagos?|mar|océano|ocean|inundad\w*|marea\w*", ""),
     "farol": ("Farol que hace real", "Lantern of truth", r"farol\w*|linternas?|lámparas?|lantern\w*|lamps?|invisibles?|ocult\w*|hidden", "act"),
 }
+
+# lo que se le dice a quien juega la primera vez que aparece cada mecánica
+PISTAS = {
+    "doble_salto": ("Saltá otra vez en el aire.", "Jump again in mid-air."),
+    "impulso": ("Saltá e impulsate (Shift o ➜) para cruzar.", "Jump and dash (Shift or ➜) to cross."),
+    "planear": ("Mantené el salto al caer para planear.", "Hold jump while falling to glide."),
+    "trepar": ("Mantené el salto sobre la enredadera para subir.", "Hold jump on the vine to climb."),
+    "llave": ("Buscá la llave: abre la puerta.", "Find the key: it opens the door."),
+    "palanca": ("La palanca tiende el puente.", "The lever lays the bridge."),
+    "nadar": ("Nadá y saltá para salir del agua.", "Swim, and jump to get out of the water."),
+    "farol": ("Encendé el farol (E o ✦): lo que ilumina se vuelve real.", "Light the lantern (E or ✦): what it lights becomes real."),
+}

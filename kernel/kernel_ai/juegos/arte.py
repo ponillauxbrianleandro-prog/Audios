@@ -20,7 +20,10 @@ def _el(tipo: str, seed: int) -> list[tuple]:
     """(nombre, forma, color, z, volumen) dentro de una casilla de 1×1."""
     r = rng(seed, "mech", tipo)
     out = []
-    if tipo in ("rock", "ghost"):
+    if tipo == "drip":                                          # borde de abajo de los techos: puntas de piedra de distinto largo
+        for i, (x, w, largo) in enumerate(((0.08, 0.2, 0.55), (0.3, 0.26, 0.9), (0.54, 0.16, 0.45), (0.72, 0.24, 0.75), (0.93, 0.18, 0.5))):
+            out.append((f"punta{i}", {"type": "poly", "pts": [(x - w / 2, 0.0), (x + w / 2, 0.0), (x + float(r.uniform(-0.02, 0.02)), largo)], "round": 0.015}, "stone", i, 0.06))
+    elif tipo in ("rock", "ghost"):
         claro = "stone" if tipo == "rock" else "gem"
         out.append(("fondo", _rb((0.5, 0.5), (1.02, 1.02), 0.0), "dark" if tipo == "rock" else "white", -1, 0.0))
         for i, (x, y, w, h) in enumerate(((0.26, 0.24, 0.48, 0.42), (0.76, 0.22, 0.46, 0.4), (0.18, 0.72, 0.32, 0.46), (0.63, 0.7, 0.56, 0.5), (0.96, 0.66, 0.1, 0.4))):
@@ -76,7 +79,7 @@ def _pintar(tipo: str, cap, seed: int, over: dict, *, px: int, celdas: int, repi
 
 
 # nombre -> (repite como mosaico, ancho en el mundo de una copia)
-PIEZAS = {"rock": (True, 96), "ghost": (True, 48), "vine": (True, 34), "door": (True, 40), "bridge": (True, 64), "water": (True, 128), "key": (False, 48), "lever": (False, 56)}
+PIEZAS = {"rock": (True, 96), "ghost": (True, 48), "vine": (True, 34), "door": (True, 40), "bridge": (True, 64), "water": (True, 128), "key": (False, 48), "lever": (False, 56), "drip": (False, 96)}
 
 
 def pintar(cap, carpeta, *, seed: int = 7, quick: bool = False) -> dict:
@@ -86,8 +89,10 @@ def pintar(cap, carpeta, *, seed: int = 7, quick: bool = False) -> dict:
     over = {k: kit["palette"][k] for k in ("stone", "wood", "metal", "accent", "gold", "gem", "sky", "water", "dark", "white", "leaf", "leaf_dark")}
     pixel = cap.mode == "pixel"
     kit["mech"] = {}
+    mezcla = lambda a, b, t: "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02x}" for i in (1, 3, 5))     # noqa: E731
+    roca = {**over, "stone": mezcla(over["stone"], "#3b3550", 0.7), "dark": mezcla(over["dark"], "#14111f", 0.7)}       # la cueva se lee como piedra, no como follaje
     for nombre, (repite, ancho) in PIEZAS.items():
-        img = _pintar(nombre, cap, seed + 50, over, px=96 if quick else 192, celdas=max(8, round(ancho / A.PS)) if pixel else (20 if quick else 32), repite=repite)
+        img = _pintar(nombre, cap, seed + 50, roca if nombre in ("rock", "drip") else over, px=96 if quick else 192, celdas=max(8, round(ancho / A.PS)) if pixel else (20 if quick else 32), repite=repite)
         w, h = A._save(img, out / "art" / f"mech_{nombre}.png")
         kit["mech"][nombre] = {"file": f"art/mech_{nombre}.png", "w": w, "h": h, "scale": ancho / w}
     (out / "data" / "art.json").write_text(json.dumps(kit, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

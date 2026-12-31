@@ -6,7 +6,7 @@ import re
 
 from ..core.rng import rng
 from .componer import nivel
-from .tramos import MECANICAS
+from .tramos import MECANICAS, PISTAS
 
 NOMBRES = {"doble_salto": ("Los escalones altos", "The high steps"), "impulso": ("El paso bajo", "The low pass"), "planear": ("La cornisa del viento", "The windy ledge"),
            "trepar": ("El pozo de enredaderas", "The vine well"), "llave": ("Las puertas cerradas", "The locked doors"), "palanca": ("Los puentes dormidos", "The sleeping bridges"),
@@ -58,4 +58,10 @@ def disenar(textos: list[str], *, semilla: int | None = None, lang: str = "es", 
 
 def niveles(diseno: dict) -> list[dict]:
     """`variante` de un nivel: se rehace (otras medidas y enemigos, mismos segmentos) cuando el robot no lo pudo terminar."""
-    return [nivel(diseno["semilla"] + 1009 * p.get("variante", 0), i, p["segmentos"], nombre=p["nombre"]) for i, p in enumerate(diseno["niveles"])]
+    out = []
+    for i, p in enumerate(diseno["niveles"]):
+        lv = nivel(diseno["semilla"] + 1009 * p.get("variante", 0), i, p["segmentos"], nombre=p["nombre"])
+        if p["presenta"]:
+            lv["pista"] = dict(zip(("es", "en"), PISTAS[p["presenta"]]))
+        out.append(lv)
+    return out
