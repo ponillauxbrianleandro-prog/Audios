@@ -44,6 +44,9 @@ func _ready() -> void:
 	if Game.has_arg("selftest"):
 		_start_tool("res://scripts/selftest.gd")
 		return
+	if Game.has_arg("mechtest"):
+		_start_tool("res://scripts/mechtest.gd")
+		return
 	if Game.has_arg("shot"):
 		shot_path = Game.arg("shot")
 		shot_after = int(float(Game.arg("run", "1.0")) * 60.0) + 8

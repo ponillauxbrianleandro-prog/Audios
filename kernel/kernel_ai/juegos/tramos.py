@@ -1,0 +1,123 @@
+"""Mecánicas del plataformas y sus tramos de nivel. Cada tramo tiene una geometría que SOLO se cruza con su mecánica (techos bajos para que las otras no sirvan);
+eso se comprueba en Godot jugando el tramo con ella y sin ella (`probar.py`).
+
+Cifras de la física (levels.PHYS): un salto sube 145 px y avanza ~245; con techo bajo (70 px de aire) avanza ~120."""
+from __future__ import annotations
+
+from ..game import levels as L
+
+T = L.T
+TECHO = L.PHYS["h"] + 70.0        # alto libre bajo un techo bajo
+
+
+class Tramos(L._Builder):
+    def __init__(self, seed: int, index: int, spec: dict):
+        super().__init__(seed, index, spec)
+        self.solids: list[dict] = []
+        self.mech: list[dict] = []
+
+    def _solid(self, x: float, y: float, w: float, h: float):
+        self.solids.append({"x": round(x, 1), "y": round(y, 1), "w": round(w, 1), "h": round(h, 1)})
+
+    def _techo(self, x0: float, x1: float):
+        self._solid(x0, -700.0, x1 - x0, self.y - TECHO + 700.0)
+
+    def _mark(self, x: float, do: str, **mas):
+        self.marks.append({"x": round(x, 1), "do": do, "hold": 0.42, **mas})
+
+    def _obj(self, tipo: str, **d):
+        self.mech.append({"type": tipo, **{k: round(v, 1) for k, v in d.items()}})
+
+    # -------------------------------------------------------------- un tramo por mecánica
+    def doble_salto(self):
+        """Un escalón de 4 casillas."""
+        self.flat(5)
+        x, y = self.x, self.y
+        self._mark(x - 110, "double")
+        self.y = y - 4 * T
+        self.flat(6)
+        self.y = y                                              # del otro lado se baja dejándose caer
+        self._obj("doble_salto")
+
+    def impulso(self):
+        """Foso de 5 casillas bajo un techo bajo."""
+        self.flat(5)
+        x = self.x
+        self._techo(x - 2 * T, x + 7 * T)
+        self._mark(x - 6, "dash")
+        self.x += 5 * T
+        self.flat(5)
+        self._obj("impulso")
+
+    def planear(self):
+        """Foso de 11 casillas hacia un suelo 3 casillas más abajo."""
+        self.flat(5)
+        x, y = self.x, self.y
+        self._mark(x - 6, "glide")
+        self.x += 11 * T
+        self.y = y + 3 * T
+        self.flat(7, motes=False)
+        for _ in range(3):                                      # vuelta a la altura de partida, escalón por escalón
+            self.step_up(1.0)
+            self.flat(4, motes=False)
+        self._obj("planear")
+
+    def trepar(self):
+        """Una pared de 6 casillas con enredadera."""
+        self.flat(5)
+        x, y = self.x, self.y
+        self._mark(x - 40, "climb", top=round(y - 6 * T, 1))
+        self._obj("trepar", x=x - 34, y=y - 6 * T - 10, w=34, h=6 * T + 10)
+        self.y = y - 6 * T
+        self.flat(6)
+        self.y = y
+
+    def llave(self):
+        self.flat(4)
+        y = self.y
+        px = self.x + 2 * T
+        self.platforms.append({"x": px, "y": y - 1.75 * T, "w": 3 * T})
+        self._mark(px - 92, "jump")
+        self.flat(9)
+        door = self.x
+        self.flat(4)
+        self._obj("llave", x=door, y=-700.0, w=40, h=y + 700.0, kx=px + 2.0 * T, ky=y - 1.75 * T - 34)
+
+    def palanca(self):
+        self.flat(5)
+        x, y = self.x, self.y
+        self._techo(x, x + 7 * T)
+        self._obj("palanca", x=x, y=y, w=7 * T, lx=x - 2 * T, ly=y)
+        self.x += 7 * T
+        self.flat(5)
+
+    def nadar(self):
+        self.flat(5)
+        x, y = self.x, self.y
+        self._techo(x, x + 7 * T)
+        self._obj("nadar", x=x, y=y + 10, w=7 * T, h=3 * T)
+        self._mark(x + 7 * T - 40, "swim_out")
+        self.x += 7 * T
+        self.flat(6)
+
+    def farol(self):
+        self.flat(5)
+        x, y = self.x, self.y
+        self._techo(x, x + 7 * T)
+        self._mark(x - 2 * T, "lamp")
+        self._obj("farol", x=x, y=y, w=7 * T)
+        self.x += 7 * T
+        self.flat(5)
+
+
+# id -> (nombre es, nombre en, raíces que la piden en un requisito, acción de entrada extra)
+MECANICAS = {
+    "doble_salto": ("Doble salto", "Double jump", ("doble salto", "double jump", "salta dos veces", "jump twice"), ""),
+    "impulso": ("Impulso", "Dash", ("impuls", "dash", "esquiv", "dodge", "embest"), "dash"),
+    "planear": ("Planear", "Glide", ("plane", "glide", "volar", "vuela", "alas", "wing", "paracaid", "fly"), ""),
+    "trepar": ("Trepar", "Climb", ("trep", "escal", "climb", "enredadera", "vine", "soga", "rope", "escalera", "ladder"), ""),
+    "llave": ("Llaves y puertas", "Keys and doors", ("llave", "puerta", "key", "door", "cerradura", "lock"), ""),
+    "palanca": ("Palancas y puentes", "Levers and bridges", ("palanca", "puente", "interruptor", "lever", "bridge", "switch", "mecanismo"), ""),
+    "nadar": ("Nadar", "Swim", ("nad", "swim", "agua", "water", "buce", "dive", "río", "lago", "mar ", "ocean"), ""),
+    "farol": ("Farol que hace real", "Lantern of truth", ("farol", "linterna", "lámpara", "lantern", "lamp", "luz revela", "invisible", "oculto", "hidden"), "act"),
+}

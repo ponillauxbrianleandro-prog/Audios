@@ -40,6 +40,7 @@ var end_result: Dictionary = {}
 var glow_gold: GradientTexture2D
 var camera: Camera2D
 var hint_shown := false
+var mods: Array = []        # mecánicas del nivel (scripts/mech/<tipo>.gd)
 
 
 func setup(i: int, bot_policy: String = "") -> void:
@@ -71,6 +72,7 @@ func _ready() -> void:
 	_build_enemies()
 	_build_flags_goal()
 	_build_player()
+	_build_mechanics()
 	_build_bands(tint)
 	if policy != "":
 		bot = load("res://scripts/p2d/bot.gd").new()
@@ -278,6 +280,48 @@ func _build_player() -> void:
 	camera.make_current()
 
 
+func _build_mechanics() -> void:
+	for s in data.get("solids", []):
+		var body := StaticBody2D.new()
+		body.position = Vector2(float(s.x), float(s.y))
+		var cs := CollisionShape2D.new()
+		var rs := RectangleShape2D.new()
+		rs.size = Vector2(float(s.w), float(s.h))
+		cs.shape = rs
+		cs.position = rs.size / 2.0
+		body.add_child(cs)
+		add_child(body)
+		var rock: Dictionary = Game.art.get("mech", {}).get("rock", {})
+		if not rock.is_empty():
+			var k := float(rock["scale"])
+			var sp := _sprite(str(rock["file"]), k)
+			sp.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+			sp.region_enabled = true
+			sp.region_rect = Rect2(0, 0, float(s.w) / k, float(s.h) / k)
+			sp.position = Vector2(float(s.x), float(s.y))
+			add_child(sp)
+	var off := Game.arg("sin").split(",")
+	var seen := {}
+	for d in data.get("mech", []):
+		var kind := str(d.type)
+		if kind in off or (not d.has("x") and seen.has(kind)):
+			if d.has("x"):                  # apagada: la geometría (puerta, agua) queda, sin su efecto
+				var dead: Node2D = load("res://scripts/mech/%s.gd" % kind).new()
+				dead.level = self
+				dead.d = d
+				add_child(dead)
+				dead.build()
+			continue
+		seen[kind] = true
+		var m: Node2D = load("res://scripts/mech/%s.gd" % kind).new()
+		m.level = self
+		m.d = d
+		add_child(m)
+		m.build()
+		mods.append(m)
+	player.mods = mods
+
+
 # ------------------------------------------------------------------ enemigos (por tiempo: misma fórmula que el generador)
 func enemy_pos(d: Dictionary, tt: float) -> Vector2:
 	var x := float(d.x0) + pingpong(float(d.phase) + float(d.speed) * tt, float(d.x1) - float(d.x0))
@@ -317,6 +361,8 @@ func _physics_process(delta: float) -> void:
 		_enemies_step()
 		_hazards_step()
 		_flags_step()
+		for m in mods:
+			m.step(delta)
 		var pp := player.global_position
 		if pp.y > float(data.kill_y):
 			_fall()
@@ -460,6 +506,8 @@ func _fall() -> void:
 		_lose("dead")
 		return
 	player.respawn(checkpoint)
+	for m in mods:
+		m.reset()
 	if bot != null:
 		bot.rewind_to(checkpoint.x)
 	_emit_stats()

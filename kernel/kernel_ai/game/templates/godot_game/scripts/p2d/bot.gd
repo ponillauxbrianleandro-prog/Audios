@@ -12,6 +12,7 @@ var hold_until := -1.0
 var holding := false
 var trace := false
 var next_trace := 0.0
+var act := {}                    # maniobra en curso: la marca, con su fase y su reloj
 
 
 func _ready() -> void:
@@ -38,10 +39,26 @@ func _physics_process(_delta: float) -> void:
 		return
 	var x := player.global_position.x
 	var on_floor: bool = player.is_on_floor() or player.coyote > 0.0
-	while mi < marks.size() and x >= float(marks[mi]["x"]):
-		if on_floor:
-			_jump(t, float(marks[mi]["hold"]))
+	if not act.is_empty():
+		_maneuver(t)
+		return
+	while mi < marks.size() and x >= float(marks[mi]["x"]) and act.is_empty():
+		var mk: Dictionary = marks[mi]
+		var kind := str(mk.get("do", "jump"))
+		if on_floor or kind == "swim_out":
+			if kind == "jump":
+				_jump(t, float(mk["hold"]))
+			elif kind == "lamp":
+				Input.action_press("act")
+				act = {"do": "lamp", "t0": t}
+			elif kind == "swim_out":
+				act = {"do": "swim_out", "t0": t, "x": float(mk["x"])}
+			else:
+				_jump(t, 9.0)
+				act = {"do": kind, "t0": t, "phase": 0, "top": float(mk.get("top", 0.0))}
 		mi += 1
+	if not act.is_empty():
+		return
 	if player.is_on_floor() and not holding:
 		var pr: Rect2 = player.rect()
 		for i in level.enemies.size():
@@ -55,6 +72,54 @@ func _physics_process(_delta: float) -> void:
 				break
 
 
+func _maneuver(t: float) -> void:
+	var dt: float = t - float(act.t0)
+	var floor_now: bool = player.is_on_floor()
+	match str(act.do):
+		"lamp":
+			if dt > 0.05:
+				Input.action_release("act")
+				act = {}
+		"double":
+			if int(act.phase) == 0 and dt > 0.1 and player.velocity.y > -60.0:
+				Input.action_release("jump")
+				act.phase = 1
+			elif int(act.phase) == 1:
+				_jump(t, 0.42)
+				act = {}
+		"dash":
+			if int(act.phase) == 0 and dt > 0.08:
+				Input.action_press("dash")
+				act.phase = 1
+			elif dt > 0.2:
+				Input.action_release("dash")
+				_stop_jump()
+				act = {}
+		"glide":
+			if dt > 0.3 and floor_now:
+				_stop_jump()
+				act = {}
+		"climb":
+			if player.global_position.y < float(act.top) - 14.0 or dt > 5.0:
+				_stop_jump()
+				act = {}
+		"swim_out":
+			if int(act.phase if act.has("phase") else 0) == 0:
+				Input.action_press("jump")
+				act.phase = 1
+			else:
+				Input.action_release("jump")
+				act.phase = 0
+			if (floor_now and player.global_position.x > float(act.x) + 30.0) or dt > 5.0:
+				_stop_jump()
+				act = {}
+
+
+func _stop_jump() -> void:
+	Input.action_release("jump")
+	holding = false
+
+
 func _jump(t: float, hold: float) -> void:
 	Input.action_press("jump")
 	holding = true
@@ -62,13 +127,15 @@ func _jump(t: float, hold: float) -> void:
 
 
 func _release_all() -> void:
-	for a in ["move_right", "jump"]:
+	for a in ["move_right", "jump", "dash", "act"]:
 		Input.action_release(a)
 	holding = false
+	act = {}
 
 
 func rewind_to(x: float) -> void:
 	## Tras reaparecer en un punto de control, las marcas que quedan atrás ya no cuentan.
+	_release_all()
 	mi = 0
 	while mi < marks.size() and float(marks[mi]["x"]) <= x:
 		mi += 1

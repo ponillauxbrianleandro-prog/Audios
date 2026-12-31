@@ -1,0 +1,60 @@
+"""Las operaciones de los proyectos de juego para la interfaz. Todo error de la persona sale como `ValueError` (400)."""
+from __future__ import annotations
+
+import mimetypes
+from pathlib import Path
+
+from ..proyecto.memoria import Proyecto
+
+
+def _p(gid: str) -> Proyecto:
+    return Proyecto.abrir(gid)
+
+
+def listar() -> dict:
+    return {"juegos": Proyecto.listar()}
+
+
+def crear(body: dict) -> dict:
+    p = Proyecto.crear(str(body.get("title") or ""), str(body.get("mode") or "guiado"))
+    return p.leer("manifest")
+
+
+def ver(gid: str, lang: str) -> dict:
+    p = _p(gid)
+    return {**p.resumen(), "secciones": p.secciones(lang), "requisitos": p.leer("requisitos")}
+
+
+def actuar(gid: str, accion: str, body: dict) -> dict:
+    p = _p(gid)
+    if accion == "say":
+        return p.decir(str(body.get("text") or ""), body.get("section") or None)
+    if accion == "fix":
+        texto = body.get("text")
+        return p.corregir(str(body.get("id")), None if texto is None else str(texto))
+    if accion == "section":
+        p.marcar_seccion(str(body.get("id")), str(body.get("state")))
+        return {"ok": True}
+    if accion == "decision":
+        return p.responder_decision(str(body.get("id")), bool(body.get("accept")))
+    if accion == "complete":
+        p.completar()
+        return {"ok": True}
+    if accion == "reopen":
+        p.reabrir(str(body.get("why") or "pedido de la persona"))
+        return {"ok": True}
+    raise ValueError(f"acción desconocida: {accion}")
+
+
+def adjuntar(gid: str, nombre: str, datos: bytes) -> dict:
+    return _p(gid).adjuntar(nombre, datos)
+
+
+def archivo(gid: str, numero: int) -> tuple[Path, str]:
+    p = _p(gid)
+    r = next((x for x in p.leer("referencias") if x["numero"] == numero and x["archivo"]), None)
+    if r is None:
+        raise FileNotFoundError(numero)
+    ruta = p.carpeta / "adjuntos" / r["archivo"]
+    tipo = mimetypes.guess_type(ruta.name)[0] or "application/octet-stream"
+    return ruta, tipo

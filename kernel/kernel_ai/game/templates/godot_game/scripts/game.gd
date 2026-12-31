@@ -76,6 +76,8 @@ func _setup_input() -> void:
 	_action("move_up", [] if is2d else [KEY_W, KEY_UP], [] if is2d else [JOY_BUTTON_DPAD_UP], [] if is2d else [[JOY_AXIS_LEFT_Y, -1.0]])
 	_action("move_down", [] if is2d else [KEY_S, KEY_DOWN], [] if is2d else [JOY_BUTTON_DPAD_DOWN], [] if is2d else [[JOY_AXIS_LEFT_Y, 1.0]])
 	_action("jump", [KEY_SPACE, KEY_W, KEY_UP, KEY_Z] if is2d else [KEY_SPACE], [JOY_BUTTON_A], [])
+	_action("dash", [KEY_SHIFT, KEY_K], [JOY_BUTTON_X], [])
+	_action("act", [KEY_J, KEY_E] if is2d else [KEY_J], [JOY_BUTTON_Y], [])
 	_action("cam_left", [KEY_Q], [], [[JOY_AXIS_RIGHT_X, -1.0]])
 	_action("cam_right", [KEY_E], [], [[JOY_AXIS_RIGHT_X, 1.0]])
 	_action("pause", [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START], [])

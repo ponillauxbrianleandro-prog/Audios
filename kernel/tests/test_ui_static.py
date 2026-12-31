@@ -75,6 +75,8 @@ def lex_ids(lexicon) -> set:
 
 def expected_dynamic() -> dict:
     """Todos los valores que pueden llegar a cada prefijo dinámico, leídos del código Python que los produce (así, si se agrega uno allá, esta prueba obliga a traducirlo acá)."""
+    from kernel_ai.lengua import modelo
+    from kernel_ai.proyecto import cuestionario, memoria
     from kernel_ai.artistic.capsule import MODES
     from kernel_ai.character import gltf
     from kernel_ai.style import descriptores
@@ -101,6 +103,11 @@ def expected_dynamic() -> dict:
         "job.": terminal | {"queued", "running"},
         "nav.": set(re.findall(r'^\s{2}(\w+): \{ icon:', app_src, re.M)),
         "parse.ref_": {r for r, _ in parser.REF_PAT},
+        # «Juego»: áreas, estados de proyecto, de sección y de tarea salen de las listas del motor
+        "game.area_": set(modelo.AREAS),
+        "game.state_": set(memoria.ESTADOS_PROYECTO),
+        "game.sec_": set(cuestionario.ESTADOS),
+        "game.task_": set(memoria.ESTADOS_TAREA),
         "role.": set(lexicon.ROLE_WORDS.values()) | {"main"},
         "kind.": {"humanoid", "creature", "blob", "prop"},
         "exporter.": set(platforms.EXPORTERS),

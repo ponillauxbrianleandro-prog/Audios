@@ -146,7 +146,7 @@ public class KernelAppTest {
         TestSupport.waitUntil("la pantalla tenga su título", 60_000, () -> TestSupport.jsTrue(a, "!!(document.querySelector('main h1')||{}).textContent"));
         String h1 = TestSupport.js(a, "(document.querySelector('main h1')||{}).textContent");
         Log.i(TestSupport.TAG, "título de la pantalla: " + h1);
-        assertTrue("la app abre en «Mis personajes»: " + h1, h1 != null && h1.contains("Mis personajes"));
+        assertTrue("la app abre en «Juego»: " + h1, h1 != null && h1.contains("Juego"));
         assertTrue("el puente KernelAndroid existe", TestSupport.jsTrue(a, "typeof window.KernelAndroid === 'object'"));
         String info = TestSupport.js(a, "window.KernelAndroid.info()");
         assertTrue("info() del puente: " + info, info.contains("android") && info.contains("3.10"));

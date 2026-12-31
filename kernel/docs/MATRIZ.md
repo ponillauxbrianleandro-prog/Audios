@@ -4,9 +4,9 @@ La genera `tools/matriz.py` a partir del texto de cada documento y de `matriz_es
 
 | Estado | Puntos |
 |---|---|
-| pendiente | 6399 |
-| en curso | 6 |
-| hecho | 1 |
+| pendiente | 6388 |
+| en curso | 10 |
+| hecho | 8 |
 | descartado por decisión del usuario | 0 |
 | título o contexto | 25 |
 | **total** | **6431** |
@@ -3172,18 +3172,18 @@ La genera `tools/matriz.py` a partir del texto de cada documento y de `matriz_es
 | 04-0646 (l. 643) | revision cycles for completed projects. |  | pendiente |  |
 | 04-0647 (l. 644) | Acceptance tests |  | pendiente |  |
 | 04-0648 (l. 645) | Do not consider this update finished until tests demonstrate all of the following: |  | pendiente |  |
-| 04-0649 (l. 646) | In Procedural Mode, the user can inspect the entire questionnaire structure before answering. |  | pendiente |  |
-| 04-0650 (l. 647) | The user can answer several sections in one message. |  | pendiente |  |
-| 04-0651 (l. 648) | The user can upload multiple references and assign each a distinct role. |  | pendiente |  |
-| 04-0652 (l. 649) | The AI starts eligible production tasks before the questionnaire is fully completed. |  | pendiente |  |
-| 04-0653 (l. 650) | After several user/AI exchanges, the AI correctly recalls earlier requirements without asking the user to repeat them. |  | pendiente |  |
-| 04-0654 (l. 651) | A context compaction or session resume does not lose requirements, reference mappings, decisions, or task status. |  | pendiente |  |
-| 04-0655 (l. 652) | A new user correction updates only the affected requirements and dependent work. |  | pendiente |  |
-| 04-0656 (l. 653) | Complete Brief Mode can accept a long natural-language brief and convert it into structured requirements. |  | pendiente |  |
-| 04-0657 (l. 654) | Both modes use the same production and completion pipeline. |  | pendiente |  |
-| 04-0658 (l. 655) | Neither mode marks a project complete merely because the questionnaire or a prototype is finished. |  | pendiente |  |
+| 04-0649 (l. 646) | In Procedural Mode, the user can inspect the entire questionnaire structure before answering. | kernel_ai/proyecto | hecho | tests/test_proyecto.py::test_el_cuestionario_se_ve_entero_desde_el_principio_en_los_dos_idiomas |
+| 04-0650 (l. 647) | The user can answer several sections in one message. | kernel_ai/proyecto | hecho | tests/test_proyecto.py::test_una_respuesta_larga_se_reparte_y_la_produccion_arranca_antes_de_terminar |
+| 04-0651 (l. 648) | The user can upload multiple references and assign each a distinct role. | kernel_ai/proyecto | hecho | tests/test_proyecto.py::test_adjuntos_numerados_y_asociados |
+| 04-0652 (l. 649) | The AI starts eligible production tasks before the questionnaire is fully completed. | kernel_ai/proyecto | en curso |  |
+| 04-0653 (l. 650) | After several user/AI exchanges, the AI correctly recalls earlier requirements without asking the user to repeat them. | kernel_ai/proyecto | hecho | tests/test_proyecto.py::test_no_olvida_al_reabrir_ni_duplica_ni_borra_al_corregir |
+| 04-0654 (l. 651) | A context compaction or session resume does not lose requirements, reference mappings, decisions, or task status. | kernel_ai/proyecto | hecho | tests/test_proyecto.py::test_no_olvida_al_reabrir_ni_duplica_ni_borra_al_corregir |
+| 04-0655 (l. 652) | A new user correction updates only the affected requirements and dependent work. | kernel_ai/proyecto | en curso |  |
+| 04-0656 (l. 653) | Complete Brief Mode can accept a long natural-language brief and convert it into structured requirements. | kernel_ai/proyecto | en curso |  |
+| 04-0657 (l. 654) | Both modes use the same production and completion pipeline. | kernel_ai/proyecto | en curso |  |
+| 04-0658 (l. 655) | Neither mode marks a project complete merely because the questionnaire or a prototype is finished. | kernel_ai/proyecto | hecho | tests/test_proyecto.py::test_no_se_completa_sin_evidencia_y_se_reabre |
 | 04-0659 (l. 656) | A confirmed completion preserves all project files and reusable blocks while closing the active production context. |  | pendiente |  |
-| 04-0660 (l. 657) | A later correction can reopen the project with the relevant prior context loaded. |  | pendiente |  |
+| 04-0660 (l. 657) | A later correction can reopen the project with the relevant prior context loaded. | kernel_ai/proyecto | hecho | tests/test_proyecto.py::test_no_se_completa_sin_evidencia_y_se_reabre |
 | 04-0661 (l. 658) | The AI can discover and evaluate a candidate GitHub tool without automatically installing it. |  | pendiente |  |
 | 04-0662 (l. 659) | Every integrated dependency has a recorded version, purpose, and license/provenance note. |  | pendiente |  |
 | 04-0663 (l. 660) | The AI distinguishes inference, adaptation, and actual model training in its status reports. |  | pendiente |  |

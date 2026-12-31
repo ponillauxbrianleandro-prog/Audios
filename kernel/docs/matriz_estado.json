@@ -62,5 +62,100 @@
   "contiene": "reconocer qué información",
   "modulo": "kernel_ai/lengua",
   "estado": "en curso"
+ },
+ {
+  "doc": "04_DOS_MODOS_Y_MEMORIA.md",
+  "desde": 646,
+  "hasta": 646,
+  "contiene": "inspect the entire questionnaire structure",
+  "modulo": "kernel_ai/proyecto",
+  "estado": "hecho",
+  "prueba": "tests/test_proyecto.py::test_el_cuestionario_se_ve_entero_desde_el_principio_en_los_dos_idiomas"
+ },
+ {
+  "doc": "04_DOS_MODOS_Y_MEMORIA.md",
+  "desde": 647,
+  "hasta": 647,
+  "contiene": "answer several sections in one message",
+  "modulo": "kernel_ai/proyecto",
+  "estado": "hecho",
+  "prueba": "tests/test_proyecto.py::test_una_respuesta_larga_se_reparte_y_la_produccion_arranca_antes_de_terminar"
+ },
+ {
+  "doc": "04_DOS_MODOS_Y_MEMORIA.md",
+  "desde": 648,
+  "hasta": 648,
+  "contiene": "assign each a distinct role",
+  "modulo": "kernel_ai/proyecto",
+  "estado": "hecho",
+  "prueba": "tests/test_proyecto.py::test_adjuntos_numerados_y_asociados"
+ },
+ {
+  "doc": "04_DOS_MODOS_Y_MEMORIA.md",
+  "desde": 649,
+  "hasta": 649,
+  "contiene": "before the questionnaire is fully completed",
+  "modulo": "kernel_ai/proyecto",
+  "estado": "en curso"
+ },
+ {
+  "doc": "04_DOS_MODOS_Y_MEMORIA.md",
+  "desde": 650,
+  "hasta": 650,
+  "contiene": "correctly recalls earlier requirements",
+  "modulo": "kernel_ai/proyecto",
+  "estado": "hecho",
+  "prueba": "tests/test_proyecto.py::test_no_olvida_al_reabrir_ni_duplica_ni_borra_al_corregir"
+ },
+ {
+  "doc": "04_DOS_MODOS_Y_MEMORIA.md",
+  "desde": 651,
+  "hasta": 651,
+  "contiene": "session resume does not lose",
+  "modulo": "kernel_ai/proyecto",
+  "estado": "hecho",
+  "prueba": "tests/test_proyecto.py::test_no_olvida_al_reabrir_ni_duplica_ni_borra_al_corregir"
+ },
+ {
+  "doc": "04_DOS_MODOS_Y_MEMORIA.md",
+  "desde": 652,
+  "hasta": 652,
+  "contiene": "updates only the affected requirements",
+  "modulo": "kernel_ai/proyecto",
+  "estado": "en curso"
+ },
+ {
+  "doc": "04_DOS_MODOS_Y_MEMORIA.md",
+  "desde": 653,
+  "hasta": 653,
+  "contiene": "accept a long natural-language brief",
+  "modulo": "kernel_ai/proyecto",
+  "estado": "en curso"
+ },
+ {
+  "doc": "04_DOS_MODOS_Y_MEMORIA.md",
+  "desde": 654,
+  "hasta": 654,
+  "contiene": "same production and completion pipeline",
+  "modulo": "kernel_ai/proyecto",
+  "estado": "en curso"
+ },
+ {
+  "doc": "04_DOS_MODOS_Y_MEMORIA.md",
+  "desde": 655,
+  "hasta": 655,
+  "contiene": "marks a project complete merely",
+  "modulo": "kernel_ai/proyecto",
+  "estado": "hecho",
+  "prueba": "tests/test_proyecto.py::test_no_se_completa_sin_evidencia_y_se_reabre"
+ },
+ {
+  "doc": "04_DOS_MODOS_Y_MEMORIA.md",
+  "desde": 657,
+  "hasta": 657,
+  "contiene": "can reopen the project",
+  "modulo": "kernel_ai/proyecto",
+  "estado": "hecho",
+  "prueba": "tests/test_proyecto.py::test_no_se_completa_sin_evidencia_y_se_reabre"
  }
 ]

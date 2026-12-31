@@ -12,6 +12,7 @@ var jumping := false
 var control := true
 var face := 1
 var was_floor := false
+var mods: Array = []
 var squash_tw: Tween
 var sq := Vector2.ONE
 signal landed
@@ -83,6 +84,8 @@ func _physics_process(delta: float) -> void:
 	if velocity.y >= 0.0:
 		jumping = false
 	velocity.y = minf(float(P.max_fall), velocity.y + float(P.gravity) * delta)
+	for m in mods:
+		m.player_step(self, delta)
 	move_and_slide()
 	if is_on_floor() and not was_floor:
 		landed.emit()

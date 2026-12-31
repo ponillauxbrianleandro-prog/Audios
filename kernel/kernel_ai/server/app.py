@@ -411,6 +411,33 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         except ValueError as e:
             return _err(str(e), 400)
 
+    async def juegos_ruta(request):
+        from urllib.parse import unquote
+
+        from . import juegos
+
+        gid, accion = request.path_params.get("gid"), request.path_params.get("accion")
+        try:
+            if gid is None:
+                if request.method == "GET":
+                    return _json(await run_in_threadpool(juegos.listar))
+                return _json(await run_in_threadpool(juegos.crear, await _body_json(request)), 201)
+            if "numero" in request.path_params:
+                ruta, tipo = await run_in_threadpool(juegos.archivo, gid, request.path_params["numero"])
+                return FileResponse(ruta, media_type=tipo, headers={"Content-Disposition": f'{"inline" if tipo.startswith("image/") and "svg" not in tipo else "attachment"}; filename="{ruta.name}"'})
+            if accion == "file":
+                datos = bytearray()
+                async for parte in request.stream():
+                    datos += parte
+                    if len(datos) > 64 * 1024 * 1024:
+                        return _err("el archivo pesa más de 64 MB", 413)
+                return _json(await run_in_threadpool(juegos.adjuntar, gid, unquote(request.headers.get("x-filename", "archivo")), bytes(datos)), 201)
+            if accion:
+                return _json(await run_in_threadpool(juegos.actuar, gid, accion, await _body_json(request, 1024 * 1024)))
+            return _json(await run_in_threadpool(juegos.ver, gid, request.query_params.get("lang", "es")))
+        except ValueError as e:
+            return _err(str(e), 400)
+
     async def parse_req(request):
         body = await _body_json(request)
         return _json(await run_in_threadpool(ops.parse_request, ws, body.get("text", ""), body.get("dataset", "default")))
@@ -624,6 +651,8 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         Route("/api/academia", G(academia_list)), Route("/api/academia/referencia", G(academia_subir), methods=["POST"]),
         Route("/api/academia/{corrida}", G(academia_get)), Route("/api/academia/{corrida}/zip", G(academia_zip)),
         Route("/api/academia/{corrida}/archivo/{path:path}", G(academia_archivo)),
+        Route("/api/games", G(juegos_ruta), methods=["GET", "POST"]), Route("/api/games/{gid}", G(juegos_ruta), methods=["GET"]),
+        Route("/api/games/{gid}/files/{numero:int}", G(juegos_ruta), methods=["GET"]), Route("/api/games/{gid}/{accion}", G(juegos_ruta), methods=["POST"]),
         Route("/api/parse", G(parse_req), methods=["POST"]), Route("/api/words", G(words), methods=["GET"]),
         Route("/api/words/{accion:str}", G(words), methods=["POST"]), Route("/api/orders", G(order_parse), methods=["POST"]),
         Route("/api/characters", G(characters_list), methods=["GET"]), Route("/api/characters", G(characters_create), methods=["POST"]),

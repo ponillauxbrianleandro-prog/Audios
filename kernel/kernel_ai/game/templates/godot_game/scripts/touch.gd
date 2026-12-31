@@ -23,6 +23,8 @@ func _ready() -> void:
 		_make("move_left", "◀")
 		_make("move_right", "▶")
 		_make("jump", "▲")
+		for extra in Game.cfg.get("actions", []):
+			_make(str(extra), "➜" if str(extra) == "dash" else "✦")
 	else:
 		_make("move_up", "▲")
 		_make("move_down", "▼")
@@ -68,6 +70,8 @@ func _layout() -> void:
 		_place("move_left", Vector2(m + R, s.y - m - R))
 		_place("move_right", Vector2(m + R * 3.2, s.y - m - R))
 		_place("jump", Vector2(s.x - m - R, s.y - m - R))
+		_place("dash", Vector2(s.x - m - R * 3.2, s.y - m - R))
+		_place("act", Vector2(s.x - m - R, s.y - m - R * 3.2))
 	else:
 		var c := Vector2(m + R * 2.1, s.y - m - R * 2.1)
 		_place("move_up", c + Vector2(0, -R * 1.15))

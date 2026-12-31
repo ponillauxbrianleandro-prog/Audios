@@ -1,20 +1,21 @@
-// Arranque de la interfaz: idioma, tema, rutas (#/characters, #/academia, #/produce, #/train, #/research, #/settings), bandeja de trabajos, avisos y estados «sin conexión» / «pide clave».
+// Arranque de la interfaz: idioma, tema, rutas (#/game, #/characters, #/academia, #/produce, #/train, #/research, #/settings), bandeja de trabajos, avisos y estados «sin conexión» / «pide clave».
 import { bus, cancelJob, enc, errText, isTerminal, jobs, post, startJobs, uploadImage } from "./api.js";
 import { $, bar, chip, clear, h, icon, toast } from "./dom.js";
 import { applyStatic, initLang, lang, onLang, setLang, t } from "./i18n.js";
 import { S, applyTheme, loadDatasets, loadItems, mem, refreshAll } from "./store.js";
 
 const VIEWS = {
+  game: { icon: "play", load: () => import("./views/game.js") },
   characters: { icon: "person", load: () => import("./views/characters.js") },
   academia: { icon: "cap", load: () => import("./views/academia.js") },
-  produce: { icon: "brush", load: () => import("./views/produce.js") },
+  produce: { icon: "brush", load: () => import("./views/produce.js"), hidden: true },   // se llega desde Juego
   scenes: { icon: "layers", load: () => import("./views/scenes.js"), hidden: true },   // se llega desde Producción: la barra del celular no admite una sexta
   train: { icon: "layers", load: () => import("./views/train.js") },
   research: { icon: "search", load: () => import("./views/research.js") },
   settings: { icon: "sliders", load: () => import("./views/settings.js") },
   know: { icon: "info", load: () => import("./views/know.js"), hidden: true },       // se llega desde Personajes y Ajustes; no ocupa lugar en la barra
 };
-const DEFAULT_VIEW = "characters";
+const DEFAULT_VIEW = "game";
 
 let current = null;       // vista montada ({unmount})
 let routing = 0;          // evita que una vista lenta pise a otra si la persona cambia rápido de sección

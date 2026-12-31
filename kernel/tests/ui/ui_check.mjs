@@ -123,9 +123,12 @@ const shot = async (n) => { await clearToasts(page); await page.evaluate(() => w
 const thumbNums = () => page.locator("ul.thumbs button.thumb .num").allInnerTexts();
 const api = async (p) => (await desk.request.get(BASE + p)).json();
 
-await step("carga inicial: marco, 6 secciones, «Mis personajes», idioma y título", async () => {
+await step("carga inicial: abre en «Juego», 6 secciones, «Mis personajes», idioma y título", async () => {
   await page.goto(BASE);
   await page.waitForSelector("#shell:not([hidden])", { timeout: 15000 });
+  ok((await page.locator("#nav a[aria-current=page]").innerText()).includes("Juego"), "abre en «Juego»");
+  await page.goto(`${BASE}/#/characters`);
+  await page.waitForSelector("#new-character");
   ok((await page.locator("#nav a").count()) === 6, "la navegación tiene que tener 6 secciones");
   ok((await page.locator("main h1").innerText()) === "Mis personajes", "el h1 inicial es «Mis personajes»");
   ok((await page.locator("html").getAttribute("lang")) === "es", "html lang=es");
@@ -134,16 +137,16 @@ await step("carga inicial: marco, 6 secciones, «Mis personajes», idioma y tít
   ok(await page.locator("link[rel=manifest]").count() === 1, "manifiesto enlazado");
 });
 
-await step("ruta desconocida vuelve a «Mis personajes» y los enlaces cambian de sección", async () => {
+await step("ruta desconocida vuelve a «Juego» y los enlaces cambian de sección", async () => {
   await page.goto(`${BASE}/#/no-existe`);
-  await page.waitForSelector("main h1");
-  ok((await page.locator("main h1").innerText()) === "Mis personajes", "una ruta inventada cae en «Mis personajes»");
+  await page.waitForSelector("#game-title, main textarea");
+  ok((await page.locator("#game-title").count()) + (await page.locator("main textarea").count()) > 0, "una ruta inventada cae en «Juego»");
   await navTo("Investigación");
   await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Investigación");
   ok(page.url().endsWith("#/research"), "la URL refleja la sección");
   await page.goBack();
   await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Mis personajes");
-  await navTo("Producción");
+  await page.goto(`${BASE}/#/produce`);
   await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Producción");
 });
 
@@ -481,7 +484,7 @@ await step("borrar la mezcla (queda copia) y dejar dos estilos", async () => {
 
 // ── Producción
 await step("producción: el estilo aprendido aparece elegido y se resume", async () => {
-  await navTo("Producción");
+  await page.goto(`${BASE}/#/produce`);
   await page.waitForSelector("ul.styles input[type=radio]");
   ok((await page.locator("ul.styles input[type=radio]").count()) === 2, "los dos estilos aprendidos tienen que poder elegirse");
   ok((await page.locator("ul.styles input[type=radio]:checked").count()) === 1, "tiene que haber exactamente un estilo elegido");
@@ -540,7 +543,7 @@ await step("repintar antes de haber pintado nada: se repinta la referencia ELEGI
   const numero = /\d+/.exec(await page.locator("#rep option").nth(1).innerText())[0];
   await page.locator("#rep").selectOption(valor);
   await page.locator("#repq").selectOption({ label: "Rápido (unos 25 s)" });
-  await page.getByRole("button", { name: "Repintar y comparar" }).click();
+  await page.getByRole("button", { name: "Rehacer una referencia y compararla" }).click();
   await page.waitForFunction(() => [...document.querySelectorAll("ul.outputs li")].some((li) => /lado-a-lado-imagen\d+/.test(li.innerText)), null, { timeout: 150000 });
   const nombres = await page.locator("ul.outputs li").allInnerTexts();
   ok(nombres.some((x) => x.includes(`lado-a-lado-imagen${numero}`)), `se repintó otra referencia en vez de la elegida (imagen ${numero}): ${nombres.join(" | ")}`);
@@ -550,7 +553,7 @@ await step("repintar antes de haber pintado nada: se repinta la referencia ELEGI
 await step("pintar: trabajo con progreso, resultado y archivo del proyecto", async () => {
   await abrirOpciones();
   await page.locator("#size").selectOption("256");
-  await page.getByRole("button", { name: "Pintar", exact: true }).click();
+  await page.getByRole("button", { name: "Crear imagen desde la descripción", exact: true }).click();
   await page.locator(".preview img").waitFor({ timeout: 120000 });
   await page.waitForFunction(() => { const i = document.querySelector(".preview img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 30000 });
   ok((await page.locator("ul.outputs li").count()) >= 1, "el archivo no aparece en la lista del proyecto");
@@ -561,7 +564,7 @@ await step("pintar: trabajo con progreso, resultado y archivo del proyecto", asy
 const pickStyle = (name) => page.locator("ul.styles li", { hasText: name }).locator("input[type=radio]").check();
 const repaint = async () => {
   await page.locator("#repq").selectOption({ label: "Rápido (unos 25 s)" });
-  await page.getByRole("button", { name: "Repintar y comparar" }).click();
+  await page.getByRole("button", { name: "Rehacer una referencia y compararla" }).click();
 };
 const metricsText = () => page.locator(".kv").last().innerText();
 
@@ -590,7 +593,7 @@ await step("producir todo sin haber elegido 2D, 3D o híbrido: lo hecho y lo omi
   await page.locator('input[name="q-platform"][value="steam"]').check();
   await page.waitForSelector('input[name="q-dimension"]');            // al cambiar de plataforma la dimensión queda sin responder a propósito
   ok(await page.locator('input[name="q-dimension"]:checked').count() === 0, "la dimensión no debería venir elegida");
-  await page.getByRole("button", { name: "Producir todo" }).click();
+  await page.getByRole("button", { name: "Crear imagen y proyecto para la plataforma" }).click();
   await page.waitForFunction(() => /Omitido/.test(document.body.innerText), null, { timeout: 150000 });
   const t = await page.locator("main").innerText();
   ok(/Hecho/.test(t) && /Pintura/.test(t), "no muestra la pintura hecha");
@@ -611,7 +614,7 @@ if (process.env.KERNEL_UI_GODOT === "1") {
     const opciones = page.locator("details", { has: page.locator("summary", { hasText: "Opciones" }) });
     if (!(await opciones.evaluate((d) => d.open))) await opciones.locator("summary").click();      // un paso anterior pudo dejarlas abiertas: no alternar a ciegas
     await page.locator("#quick").check();
-    await page.getByRole("button", { name: "Producir todo" }).click();
+    await page.getByRole("button", { name: "Crear imagen y proyecto para la plataforma" }).click();
     await page.waitForFunction(() => /verificado con Godot/.test(document.body.innerText) || /verificación con Godot falló/.test(document.body.innerText), null, { timeout: 900000 });
     const t = await page.locator("main").innerText();
     ok(/verificado con Godot: importa, pasa sus pruebas y un robot lo juega con la física real/.test(t), `no quedó verificado con el motor: ${t.slice(0, 600)}`);
@@ -755,10 +758,10 @@ await step("cambio de idioma: toda la interfaz pasa a inglés y vuelve", async (
   await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Settings", null, { timeout: 8000 });
   ok((await page.locator("html").getAttribute("lang")) === "en", "html lang");
   const nav = (await page.locator("#nav a").allInnerTexts()).map((s) => s.trim());
-  ok(JSON.stringify(nav) === JSON.stringify(["Characters", "Academy", "Production", "Styles", "Research", "Settings"]), `navegación en inglés: ${nav}`);
+  ok(JSON.stringify(nav) === JSON.stringify(["Game", "Characters", "Academy", "Styles", "Research", "Settings"]), `navegación en inglés: ${nav}`);
   ok((await page.locator("#jobs-btn").innerText()).includes("Jobs"), "el botón de trabajos sigue en español");
   ok((await api("/api/settings")).lang === "en", "el idioma no se guardó en el servidor");
-  for (const [name, h1] of [["Characters", "My characters"], ["Production", "Production"], ["Styles", "Styles"], ["Research", "Research"]]) {
+  for (const [name, h1] of [["Characters", "My characters"], ["Styles", "Styles"], ["Research", "Research"]]) {
     await navTo(name);
     await page.waitForFunction((x) => document.querySelector("main h1")?.textContent === x, h1);
     const body = await page.locator("main").innerText();
@@ -776,7 +779,7 @@ await step("bandeja de trabajos: lista lo hecho y se cierra con Esc devolviendo 
   const tray = page.locator("#tray");
   await tray.waitFor({ state: "visible" });
   const t = await tray.innerText();
-  ok(/Listo/.test(t) && /Aprender estilo/.test(t) && /Pintar/.test(t), `la bandeja no lista los trabajos: ${t.slice(0, 200)}`);
+  ok(/Listo/.test(t) && /Aprender estilo/.test(t) && /Crear imagen|Pintar/.test(t), `la bandeja no lista los trabajos: ${t.slice(0, 200)}`);
   ok((await page.locator("#jobs-btn").getAttribute("aria-expanded")) === "true", "aria-expanded");
   await page.keyboard.press("Escape");
   await tray.waitFor({ state: "hidden" });

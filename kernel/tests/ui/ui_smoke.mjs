@@ -157,11 +157,14 @@ try {
   const desk = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, locale: "es-AR" });
   await watch(await desk.newPage(), "pc");
 
-  await step("la aplicación abre en «Mis personajes»: marco, 6 secciones", async () => {
+  await step("la aplicación abre en «Juego»: marco, 6 secciones", async () => {
     await page.goto(START);
     await page.waitForSelector("#shell:not([hidden])", { timeout: 30000 });
     ok(!page.url().includes("token="), `la clave tiene que salir de la barra de direcciones: ${page.url()}`);
     ok((await page.locator("#nav a").count()) === 6, "tiene que haber 6 secciones");
+    ok(await page.locator("#game-title").isVisible(), "abre en «Juego»");
+    await navTo("Personajes");
+    await page.waitForSelector("#new-character");
     ok((await page.locator("main h1").innerText()) === "Mis personajes", "la primera sección es «Mis personajes»");
     ok(await page.locator("#new-character").isVisible(), "tiene que ofrecer «Nuevo personaje»");
     await shot("01-inicio");
@@ -228,7 +231,8 @@ try {
   });
 
   await step("«Probar con imágenes de ejemplo»: entran las 4 (óleos y pixel art, CC0) numeradas", async () => {
-    await navTo("Producción");
+    await navTo("Juego");
+    await page.click("#open-images");
     await page.locator("#examples-insert").waitFor({ timeout: 30000 });
     await page.click("#examples-insert");
     await toast(/Se agregaron 4 imágenes de ejemplo/).waitFor({ timeout: 30000 });
@@ -256,13 +260,14 @@ try {
   });
 
   await step("Producción: pintar un sujeto nuevo con el estilo de óleo", async () => {
-    await navTo("Producción");
+    await navTo("Juego");
+    await page.click("#open-images");
     await page.waitForSelector("ul.styles input[type=radio]");
     await pickStyle("Óleos de museo");
     await page.locator("#brief").fill("un caballero con capa roja en un bosque de noche");
     await page.locator("summary", { hasText: "Opciones" }).click();
     await page.locator("#size").selectOption("256");
-    await page.getByRole("button", { name: "Pintar", exact: true }).click();
+    await page.getByRole("button", { name: "Crear imagen desde la descripción", exact: true }).click();
     await page.locator(".preview img").waitFor({ timeout: 300000 });
     await page.waitForFunction(() => { const i = document.querySelector(".preview img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 30000 });
     await shot("05-pintura-nueva");
@@ -270,7 +275,7 @@ try {
 
   await step("Repintar una referencia con el estilo de óleo y comparar", async () => {
     await page.locator("#repq").selectOption({ label: "Rápido (unos 25 s)" });
-    await page.getByRole("button", { name: "Repintar y comparar" }).click();
+    await page.getByRole("button", { name: "Rehacer una referencia y compararla" }).click();
     await page.waitForFunction(() => /SSIM/.test(document.body.innerText), null, { timeout: 300000 });
     const t = await metricsText();
     ok(/SSIM/.test(t) && !/Rejilla de píxeles/.test(t), `el repintado pictórico no tiene que mostrar una rejilla de píxeles: ${t.slice(0, 200)}`);
@@ -280,7 +285,7 @@ try {
   await step("Repintar una referencia con el estilo de píxel: se ve la rejilla", async () => {
     await pickStyle("Pixel de mazmorra");
     await page.locator("#rep").selectOption({ index: 3 }).catch(() => {});        // la escena de pixel art, si la lista lo permite
-    await page.getByRole("button", { name: "Repintar y comparar" }).click();
+    await page.getByRole("button", { name: "Rehacer una referencia y compararla" }).click();
     await page.waitForFunction(() => /Rejilla de píxeles/.test(document.body.innerText), null, { timeout: 300000 });
     const t = await metricsText();
     const colores = Number((/Colores usados[^0-9]*(\d+)/.exec(t) || [])[1]);
@@ -292,7 +297,7 @@ try {
     await page.locator('input[name="q-platform"][value="roblox"]').check();
     await page.waitForFunction(() => /Se puede producir/.test(document.body.innerText), null, { timeout: 30000 });
     await pickStyle("Óleos de museo");
-    await page.getByRole("button", { name: "Producir todo" }).click();
+    await page.getByRole("button", { name: "Crear imagen y proyecto para la plataforma" }).click();
     await page.waitForFunction(() => /Hecho/.test(document.body.innerText) && /Roblox/.test(document.body.innerText) && !!document.querySelector("a[download$='.zip']"), null, { timeout: 600000 });
     const zips = await page.locator("a[download$='.zip']").evaluateAll((l) => l.map((a) => a.getAttribute("download")));
     ok(zips.some((z) => /rojo|roblox/i.test(z)), `no hay un zip del juego de Roblox (Rojo) para descargar: ${zips}`);
@@ -326,7 +331,8 @@ try {
     await phoneShots("10b-celular-resultado", 3);
   });
   await step("celular: Producción con referencias, sin desborde horizontal", async () => {
-    await navTo("Producción");
+    await navTo("Juego");
+    await page.click("#open-images");
     await loaded();
     await phoneShots("10-celular-produccion", 3);
     const w = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
@@ -338,7 +344,7 @@ try {
     const opciones = page.locator("details", { has: page.locator("summary", { hasText: "Opciones" }) });
     if (!(await opciones.evaluate((d) => d.open))) await opciones.locator("summary").click();
     await page.locator("#size").selectOption("256");
-    await page.getByRole("button", { name: "Pintar", exact: true }).tap();
+    await page.getByRole("button", { name: "Crear imagen desde la descripción", exact: true }).tap();
     await page.locator(".preview img").waitFor({ timeout: 300000 });
     await page.waitForFunction(() => { const i = document.querySelector(".preview img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 30000 });
     await page.locator(".preview img").scrollIntoViewIfNeeded();

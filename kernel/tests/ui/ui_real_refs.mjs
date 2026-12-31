@@ -216,7 +216,8 @@ try {
   });
 
   await step("Producción: las obras quedan numeradas «imagen 1…» y se ven", async () => {
-    await navTo("Producción");
+    await navTo("Juego");
+    await page.click("#open-images");
     await loaded();
     const nums = await page.locator("ul.thumbs button.thumb .num").allInnerTexts();
     ok(JSON.stringify(nums) === JSON.stringify(oil.map((_, i) => String(i + 1))), `números ${nums}`);
@@ -233,7 +234,8 @@ try {
   });
 
   await step("Producción: pixel art real de OpenGameArt (CC0) pegando el enlace de cada página en «Agregar desde un enlace»", async () => {
-    await navTo("Producción");
+    await navTo("Juego");
+    await page.click("#open-images");
     const before = (await items()).length;
     for (const u of PIXEL_PAGES) await addLink("insert", u);
     const got = (await items()).slice(before);
@@ -270,7 +272,8 @@ try {
   });
 
   const paint = async (style, brief, shotName, size = "384") => {
-    await navTo("Producción");
+    await navTo("Juego");
+    await page.click("#open-images");
     await page.waitForSelector("ul.styles input[type=radio]");
     await pickStyle(style);
     await page.locator("#brief").fill(brief);
@@ -278,7 +281,7 @@ try {
     if (!(await opciones.evaluate((d) => d.open))) await opciones.locator("summary").click();
     await page.locator("#size").selectOption(size);
     const antes = await page.locator(".preview img").first().getAttribute("src").catch(() => null);      // la pintura anterior sigue a la vista hasta que llega la nueva
-    await page.getByRole("button", { name: "Pintar", exact: true }).click();
+    await page.getByRole("button", { name: "Crear imagen desde la descripción", exact: true }).click();
     await page.waitForFunction((prev) => { const i = document.querySelector(".preview img"); return i && i.getAttribute("src") !== prev && i.complete && i.naturalWidth > 0; }, antes, { timeout: 300000 });
     await shot(shotName);
   };
@@ -293,7 +296,7 @@ try {
     await pickStyle("Paisajes de museo");
     await page.locator("#rep").selectOption({ index: 0 });
     await page.locator("#repq").selectOption({ label: "Normal (unos 90 s)" }).catch(() => {});
-    await page.getByRole("button", { name: "Repintar y comparar" }).click();
+    await page.getByRole("button", { name: "Rehacer una referencia y compararla" }).click();
     await page.waitForFunction(() => /SSIM/.test(document.body.innerText), null, { timeout: 400000 });
     facts.repaintOil = (await page.locator(".kv").last().innerText()).replace(/\s+/g, " ").slice(0, 300);
     await shot("D12-repintado-pictorico");
@@ -302,7 +305,7 @@ try {
     await pickStyle("Pixel de OpenGameArt");
     await page.locator("#rep").selectOption({ index: 4 });
     const antes = await page.locator(".kv").last().innerText();
-    await page.getByRole("button", { name: "Repintar y comparar" }).click();
+    await page.getByRole("button", { name: "Rehacer una referencia y compararla" }).click();
     await page.waitForFunction((prev) => { const k = [...document.querySelectorAll(".kv")].pop(); return k && k.innerText !== prev && /Rejilla de píxeles/.test(k.innerText); }, antes, { timeout: 400000 });
     facts.repaintPixel = (await page.locator(".kv").last().innerText()).replace(/\s+/g, " ").slice(0, 300);
     await shot("D13-repintado-pixel");
@@ -313,7 +316,8 @@ try {
   const botonProducir = () => page.locator("button", { hasText: /^\s*Producir todo\s*$/ });
   const juego = async ({ clave, estilo, plataforma, destino, dimension, shotName }) => {
     if (page.url() === "about:blank") { await page.goto(BASE); await page.waitForSelector("#shell:not([hidden])", { timeout: 30000 }); }      // en --solo-juegos no hubo un paso anterior que abra la pantalla
-    await navTo("Producción");
+    await navTo("Juego");
+    await page.click("#open-images");
     await page.waitForSelector("ul.styles input[type=radio]");
     await pickStyle(estilo);
     await page.locator("#brief").fill("un caballero con capa roja y espada, y dos slimes verdes, en un bosque de noche");      // sin descripción «Producir todo» omite la pintura
