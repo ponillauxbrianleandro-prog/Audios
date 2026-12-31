@@ -59,6 +59,25 @@ def _el(tipo: str, seed: int) -> list[tuple]:
         out.append(("masa", _rb((0.5, 0.56), (1.04, 0.96), 0.0), "water", 0, 0.02))
         for i, (x, y) in enumerate(((0.22, 0.1), (0.72, 0.09), (0.47, 0.34), (0.9, 0.55), (0.18, 0.66), (0.62, 0.8))):
             out.append((f"ola{i}", {"type": "ellipse", "c": (x, y), "r": (0.16, 0.035)}, "white" if i < 2 else "sky", 1, 0.03))
+    elif tipo == "pad":
+        out += [("base", _rb((0.5, 0.86), (0.92, 0.24), 0.06), "metal", 0, 0.08), ("resorte1", _rb((0.5, 0.62), (0.6, 0.1), 0.05), "stone", 1, 0.05),
+                ("resorte2", _rb((0.5, 0.48), (0.66, 0.1), 0.05), "stone", 2, 0.05), ("tapa", _rb((0.5, 0.24), (0.96, 0.26), 0.11), "accent", 3, 0.11)]
+    elif tipo == "wind":
+        for i, (x, y, w) in enumerate(((0.3, 0.1, 0.4), (0.68, 0.24, 0.3), (0.45, 0.42, 0.46), (0.2, 0.62, 0.28), (0.72, 0.7, 0.4), (0.4, 0.88, 0.34))):
+            out.append((f"soplo{i}", {"type": "bezier_ribbon", "ctrl": [(x - w / 2, y + 0.07), (x - w / 6, y - 0.03), (x + w / 6, y + 0.05), (x + w / 2, y - 0.07)], "widths": [0.004, 0.03, 0.03, 0.004]},
+                        "white" if i % 2 else "sky", i, 0.02))
+    elif tipo == "moon":
+        for i, (x, y, k) in enumerate(((0.18, 0.2, 0.05), (0.66, 0.12, 0.03), (0.84, 0.46, 0.06), (0.34, 0.55, 0.035), (0.58, 0.78, 0.05), (0.14, 0.86, 0.03))):
+            out.append((f"polvo{i}", {"type": "poly", "pts": [(x, y - k * 1.8), (x + k * 0.45, y - k * 0.45), (x + k * 1.8, y), (x + k * 0.45, y + k * 0.45), (x, y + k * 1.8), (x - k * 0.45, y + k * 0.45),
+                                                              (x - k * 1.8, y), (x - k * 0.45, y - k * 0.45)], "round": 0.008}, "gold" if i % 2 else "white", i, 0.02))
+    elif tipo == "boost":
+        out.append(("chapa", _rb((0.5, 0.5), (1.04, 0.9), 0.06), "metal", 0, 0.1))
+        for i, x in enumerate((0.14, 0.46, 0.78)):
+            out.append((f"flecha{i}", {"type": "poly", "pts": [(x - 0.08, 0.15), (x + 0.16, 0.5), (x - 0.08, 0.85), (x + 0.02, 0.5)], "round": 0.02}, "gold", 1 + i, 0.08))
+    elif tipo == "portal":
+        out += [("marco", {"type": "ellipse", "c": (0.5, 0.5), "r": (0.46, 0.49)}, "stone", 0, 0.16), ("hueco", {"type": "ellipse", "c": (0.5, 0.5), "r": (0.33, 0.39)}, "dark", 1, 0.02),
+                ("giro1", {"type": "ellipse", "c": (0.5, 0.5), "r": (0.25, 0.31)}, "gem", 2, 0.12), ("giro2", {"type": "ellipse", "c": (0.53, 0.47), "r": (0.14, 0.18)}, "sky", 3, 0.09),
+                ("nucleo", {"type": "circle", "c": (0.5, 0.5), "r": 0.065}, "white", 4, 0.05)]
     return out
 
 
@@ -83,7 +102,8 @@ def _pintar(tipo: str, cap, seed: int, over: dict, *, px: int, celdas: int, repi
 
 
 # nombre -> (repite como mosaico, ancho en el mundo de una copia)
-PIEZAS = {"rock": (True, 96), "ghost": (True, 48), "vine": (True, 34), "door": (True, 40), "bridge": (True, 64), "water": (True, 128), "key": (False, 48), "lever": (False, 56), "drip": (False, 96)}
+PIEZAS = {"rock": (True, 96), "ghost": (True, 48), "vine": (True, 34), "door": (True, 40), "bridge": (True, 64), "water": (True, 128), "key": (False, 48), "lever": (False, 56), "drip": (False, 96),
+          "pad": (False, 64), "wind": (True, 192), "moon": (True, 192), "boost": (True, 96), "portal": (False, 80)}
 
 
 def pintar(cap, carpeta, *, seed: int = 7, quick: bool = False, pincel=None) -> dict:

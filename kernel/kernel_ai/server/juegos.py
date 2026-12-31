@@ -29,7 +29,10 @@ def ver(gid: str, lang: str) -> dict:
     juego = None
     if (p.carpeta / "juego" / f"juego-r{rev}.zip").is_file():
         juego = {"revision": rev, "probado": v.is_file(), "pasa": bool(v.is_file() and jsonio.read_json(v).get("ok"))}
-    return {**res, "secciones": p.secciones(lang), "requisitos": p.leer("requisitos"), "juego": juego}
+    from ..juegos import recetas
+    nombre = 1 if lang == "en" else 0
+    aprendido = [v[nombre] for e, v in recetas.EFECTOS.items() if recetas.sabida(e)]          # lo que ya aprendió probando (sirve para todos los juegos)
+    return {**res, "secciones": p.secciones(lang), "requisitos": p.leer("requisitos"), "juego": juego, "aprendido": aprendido}
 
 
 def actuar(gid: str, accion: str, body: dict) -> dict:

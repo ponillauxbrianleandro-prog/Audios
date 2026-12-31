@@ -5,13 +5,15 @@ import hashlib
 import re
 
 from ..core.rng import rng
-from . import faro
+from . import faro, recetas
 from .componer import nivel
 from .tramos import MECANICAS, PISTAS
 
 NOMBRES = {"doble_salto": ("Los escalones altos", "The high steps"), "impulso": ("El paso bajo", "The low pass"), "planear": ("La cornisa del viento", "The windy ledge"),
            "trepar": ("El pozo de enredaderas", "The vine well"), "llave": ("Las puertas cerradas", "The locked doors"), "palanca": ("Los puentes dormidos", "The sleeping bridges"),
-           "nadar": ("La marea", "The tide"), "farol": ("La cueva del farol", "The lantern cave"), "final": ("El último faro", "The last lighthouse")}
+           "nadar": ("La marea", "The tide"), "farol": ("La cueva del farol", "The lantern cave"), "final": ("El último faro", "The last lighthouse"),
+           "trampolin": ("Los saltos imposibles", "The impossible leaps"), "viento": ("El paso de los vientos", "The pass of winds"), "gravedad": ("La orilla sin peso", "The weightless shore"),
+           "turbo": ("La carrera del muelle", "The pier sprint"), "portal": ("Las puertas de luz", "The doors of light"), "plataforma": ("La balsa", "The raft")}
 _NIEGA = r"(?:sin|no quiero|no hay|nada de|no puede|without|no)\s+(?:\w+\s+){0,2}"
 _RELLENO = ("walker", "gap", "chain", "spikes", "flyer")
 
@@ -29,15 +31,17 @@ def mecanicas_pedidas(textos: list[str]) -> dict:
     return {"pedidas": {k: v for k, v in pedidas.items() if k not in negadas}, "negadas": sorted(negadas)}
 
 
-def disenar(textos: list[str], *, semilla: int | None = None, lang: str = "es", minimo: int = 5, rechazadas=()) -> dict:
+def disenar(textos: list[str], *, semilla: int | None = None, lang: str = "es", minimo: int = 5, rechazadas=(), imposibles=()) -> dict:
     """El diseño: cada nivel presenta una mecánica, la combina con las ya aprendidas y el último las junta todas. Lo que no se pidió y hace falta para que
     el juego sea completo queda marcado como propuesto por Kernel (la persona puede sacarlo)."""
     m = mecanicas_pedidas(textos)
     m["negadas"] = sorted(set(m["negadas"]) | {x for x in rechazadas if x not in m["pedidas"]})
+    m["pedidas"] = {k: v for k, v in m["pedidas"].items() if k not in imposibles}       # pedidas pero que no se pudieron aprender
+    m["negadas"] = sorted(set(m["negadas"]) | set(imposibles))
     semilla = semilla if semilla is not None else int(hashlib.sha256("\n".join(textos).encode()).hexdigest()[:8], 16) % 100000
     r = rng(semilla, "diseno")
     orden = [k for k in MECANICAS if k in m["pedidas"]]
-    libres = [str(k) for k in r.permutation([k for k in MECANICAS if k not in m["pedidas"] and k not in m["negadas"]])]
+    libres = [str(k) for k in r.permutation([k for k in MECANICAS if k not in m["pedidas"] and k not in m["negadas"] and k not in recetas.EFECTOS])]
     propuestas = libres[:max(0, minimo - len(orden))]
     orden += propuestas
     if not orden:

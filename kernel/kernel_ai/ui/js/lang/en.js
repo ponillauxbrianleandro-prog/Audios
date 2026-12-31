@@ -33,6 +33,7 @@ export default {
   "game.new": "New game",
   "game.title_label": "Name (a working title is fine)",
   "game.create": "Start",
+  "game.learned": "Mechanics I learned by testing them: {list}",
   "game.yours": "Your games",
   "game.mode_guided": "Guided",
   "game.mode_guided_hint": "see every question and answer at your pace, by section",

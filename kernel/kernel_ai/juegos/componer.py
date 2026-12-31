@@ -9,7 +9,7 @@ from ..game import art as A
 from ..game import godot_project as GP
 from ..game import levels as L
 from ..game.spec import GameSpec
-from . import arte, faro
+from . import arte, faro, recetas
 from .tramos import MECANICAS, T, Tramos
 
 AQUI = Path(__file__).resolve().parent / "godot"
@@ -17,10 +17,16 @@ BASE_SPEC = dict(tiles=400, max_gap=2.6, rounds=1, walkers=0, flyers=0, spikes=0
 TINTES = ("meadow", "caves", "peaks", "isles")
 
 
-def nivel(seed: int, index: int, segmentos: list[str], *, nombre: str, prueba: str = "", activas: list[str] | None = None) -> dict:
+def nivel(seed: int, index: int, segmentos: list[str], *, nombre: str, prueba: str = "", activas: list[str] | None = None, valores: dict | None = None) -> dict:
     """Un nivel con estos segmentos en orden (ids de mecánica, o walker, flyer, gap, spikes, chain)."""
     b = Tramos(seed, index, {**BASE_SPEC, "tint": TINTES[index % 4]})
     r = b.r
+    for e in recetas.EFECTOS:
+        if e in segmentos:
+            v = (valores or {}).get(e) or (recetas.sabida(e) or {}).get("valor")
+            if v is None:
+                raise recetas.NoAprendida(f"«{MECANICAS[e][0]}» todavía no está aprendida")
+            b.valores[e] = v
     b.flat(7)
     largo = 0.0
     for kind in segmentos:

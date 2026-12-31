@@ -5,6 +5,7 @@ Cifras de la física (levels.PHYS): un salto sube 145 px y avanza ~245; con tech
 from __future__ import annotations
 
 from ..game import levels as L
+from .recetas import EFECTOS
 
 T = L.T
 TECHO = L.PHYS["h"] + 70.0        # alto libre bajo un techo bajo
@@ -15,6 +16,7 @@ class Tramos(L._Builder):
         super().__init__(seed, index, spec)
         self.solids: list[dict] = []
         self.mech: list[dict] = []
+        self.valores: dict = {}          # lo aprendido de cada mecánica de receta (recetas.py)
 
     def _solid(self, x: float, y: float, w: float, h: float):
         self.solids.append({"x": round(x, 1), "y": round(y, 1), "w": round(w, 1), "h": round(h, 1)})
@@ -112,6 +114,56 @@ class Tramos(L._Builder):
         self.flat(5)
 
 
+    # -------------------------------------------------------------- tramos de las mecánicas que Kernel aprende (su fuerza sale de `valores`)
+    def trampolin(self):
+        self.flat(6)
+        x, y = self.x, self.y
+        self._obj("trampolin", x=x - 190, y=y, valor=self.valores["trampolin"])
+        self.y = y - 5 * T
+        self.flat(6)
+        self.y = y
+        self.flat(5)
+
+    def _foso_con_zona(self, tipo: str, casillas: int, **zona):
+        self.flat(5)
+        x, y = self.x, self.y
+        self._mark(x - 6, "jump", hold=2.0)
+        self._obj(tipo, valor=self.valores[tipo], **{"x": x - T, "y": y - 6 * T, "w": (casillas + 1) * T, "h": 9 * T, **zona})
+        self.x += casillas * T
+        self.flat(6)
+
+    def viento(self):
+        self._foso_con_zona("viento", 10)
+
+    def gravedad(self):
+        self._foso_con_zona("gravedad", 8)
+
+    def turbo(self):
+        self.flat(7)
+        x, y = self.x, self.y
+        self._mark(x - 6, "jump")
+        self._obj("turbo", x=x - 5 * T, y=y, w=5 * T, valor=self.valores["turbo"])
+        self.x += 7 * T
+        self.flat(7)
+
+    def portal(self):
+        self.flat(6)
+        x, y = self.x, self.y
+        self._obj("portal", x=x - 3 * T, y=y, tx=x + 2 * T, ty=y - 7 * T, valor=self.valores["portal"])
+        self.y = y - 7 * T
+        self.flat(6)
+        self.y = y
+        self.flat(5)
+
+    def plataforma(self):
+        self.flat(5)
+        x, y = self.x, self.y
+        self._mark(x - 60, "ride", fin=round(x + 10 * T, 1))
+        self._obj("plataforma", x=x, y=y, w=10 * T, valor=self.valores["plataforma"])
+        self.x += 10 * T
+        self.flat(6)
+
+
 # id -> (nombre es, nombre en, expresión que la pide en un requisito, acción de entrada extra)
 MECANICAS = {
     "doble_salto": ("Doble salto", "Double jump", r"doble salto|double[ -]jump|salt(?:a|ar) dos veces|jump twice", ""),
@@ -135,3 +187,7 @@ PISTAS = {
     "nadar": ("Nadá y saltá para salir del agua.", "Swim, and jump to get out of the water."),
     "farol": ("Encendé el farol (E o ✦): lo que ilumina se vuelve real.", "Light the lantern (E or ✦): what it lights becomes real."),
 }
+
+for _e, _v in EFECTOS.items():                  # las aprendidas se piden igual que las demás; su fuerza se aprende la primera vez
+    MECANICAS[_e] = (_v[0], _v[1], _v[2], "")
+    PISTAS[_e] = (_v[5], _v[6])

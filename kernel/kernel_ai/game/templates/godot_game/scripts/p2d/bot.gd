@@ -34,7 +34,8 @@ func _physics_process(_delta: float) -> void:
 		holding = false
 	if policy == "idle":
 		return
-	Input.action_press("move_right")
+	if not (str(act.get("do", "")) == "ride" and int(act.get("phase", 0)) in [0, 2]):
+		Input.action_press("move_right")
 	if policy == "no_jump":
 		return
 	var x := player.global_position.x
@@ -45,7 +46,7 @@ func _physics_process(_delta: float) -> void:
 	while mi < marks.size() and x >= float(marks[mi]["x"]) and act.is_empty():
 		var mk: Dictionary = marks[mi]
 		var kind := str(mk.get("do", "jump"))
-		if not on_floor and kind in ["double", "dash", "glide", "climb"]:
+		if not on_floor and kind in ["double", "dash", "glide", "climb", "ride"]:
 			break                                  # la maniobra espera a tocar el piso; no se saltea
 		if on_floor or kind in ["swim_out", "lamp"]:
 			if kind == "jump":
@@ -53,6 +54,8 @@ func _physics_process(_delta: float) -> void:
 			elif kind == "lamp":
 				Input.action_press("act")
 				act = {"do": "lamp", "t0": t}
+			elif kind == "ride":
+				act = {"do": "ride", "t0": t, "x": float(mk["x"]), "fin": float(mk["fin"]), "phase": 0}
 			elif kind == "swim_out":
 				act = {"do": "swim_out", "t0": t, "x": float(mk["x"])}
 			else:
@@ -105,6 +108,8 @@ func _maneuver(t: float) -> void:
 			if player.global_position.y < float(act.top) - 14.0 or dt > 5.0:
 				_stop_jump()
 				act = {}
+		"ride":
+			_ride(dt)
 		"swim_out":
 			if int(act.phase if act.has("phase") else 0) == 0:
 				Input.action_press("jump")
@@ -115,6 +120,43 @@ func _maneuver(t: float) -> void:
 			if (floor_now and player.global_position.x > float(act.x) + 30.0) or dt > 5.0:
 				_stop_jump()
 				act = {}
+
+
+func _ride(dt: float) -> void:
+	## Esperar la plataforma en la orilla, subirse, quedarse quieto y bajar del otro lado.
+	var balsa: Node2D = null
+	for m in level.mods:
+		if m.has_method("izquierda") and m.reloj > 0.0 and float(m.d.x) >= float(act.x) and float(m.d.x) < float(act.x) + 120.0:
+			balsa = m
+	if balsa == null:                       # sin la mecánica no hay en qué subirse: seguir y caer
+		if dt > 8.0:
+			act = {}
+		return
+	var x := player.global_position.x
+	var izq: float = balsa.izquierda()
+	match int(act.phase):
+		0:
+			Input.action_release("move_right")
+			if izq <= float(balsa.d.x) + 10.0 and player.is_on_floor():
+				act.phase = 1
+		1:
+			if x > izq + 96.0:
+				Input.action_release("move_right")
+				act.phase = 2
+		2:
+			if x < izq + 70.0:
+				Input.action_press("move_right")
+			elif x > izq + 120.0:
+				Input.action_release("move_right")
+			else:
+				Input.action_release("move_right")
+			if izq + 192.0 >= float(act.fin) - 8.0:
+				act.phase = 3
+		3:
+			if x > float(act.fin) + 40.0:
+				act = {}
+	if dt > 20.0:
+		act = {}
 
 
 func _stop_jump() -> void:

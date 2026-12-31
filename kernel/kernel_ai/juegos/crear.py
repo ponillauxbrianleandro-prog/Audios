@@ -10,6 +10,7 @@ from ..game import godot_project as GP
 from ..game.spec import GameSpec
 from ..proyecto.memoria import Proyecto
 from . import disenar as D
+from . import recetas
 from .componer import escribir
 from .tramos import MECANICAS
 
@@ -24,7 +25,19 @@ def crear(p: Proyecto, *, progress=None, probar: bool = True, quick: bool = Fals
         raise ValueError("contame primero algo del juego")
     decisiones = p.leer("decisiones")
     # la semilla sale solo del pedido: rechazar una propuesta no rehace todo lo demás
-    diseno = D.disenar(textos, rechazadas=[d["mecanica"] for d in decisiones if d.get("mecanica") and d["estado"] == "rechazada"])
+    rechazadas = [d["mecanica"] for d in decisiones if d.get("mecanica") and d["estado"] == "rechazada"]
+    diseno = D.disenar(textos, rechazadas=rechazadas)
+    aprendidas, sin_aprender = [], {}
+    for mid in [m for m in diseno["mecanicas"] if m in recetas.EFECTOS]:          # lo que todavía no sabe hacer, lo aprende antes de diseñar
+        if recetas.sabida(mid):
+            continue
+        try:
+            recetas.aprender(mid, progress=lambda f, m: P(0.02, m), palabra=diseno["pedidas"].get(mid, ""))
+            aprendidas.append(mid)
+        except recetas.NoAprendida as e:
+            sin_aprender[mid] = str(e)
+    if sin_aprender:                                                              # se dice, y el juego se arma sin lo que no pudo aprender
+        diseno = D.disenar(textos, rechazadas=rechazadas, imposibles=list(sin_aprender))
     ya = {d.get("mecanica") for d in decisiones}
     for mid in diseno["propuestas"]:
         if mid not in ya:
@@ -53,7 +66,7 @@ def crear(p: Proyecto, *, progress=None, probar: bool = True, quick: bool = Fals
             break
         for n in fallados:                                # el motor vuelve al paso del error: se rehace ese nivel
             diseno["niveles"][int(n) - 1]["variante"] = intento
-    res = {"carpeta": str(carpeta), "diseno": diseno, "niveles": rep["levels"], "mecanicas": rep["mechanics"], "probado": False, "pasa": False, "intentos": intentos}
+    res = {"aprendidas": aprendidas, "sin_aprender": sin_aprender, "carpeta": str(carpeta), "diseno": diseno, "niveles": rep["levels"], "mecanicas": rep["mechanics"], "probado": False, "pasa": False, "intentos": intentos}
     if v is not None:
         res.update(probado=v["ok"] is not None, pasa=bool(v["ok"]), verificacion={k: s["status"] for k, s in v["steps"].items()})
         if res["pasa"]:

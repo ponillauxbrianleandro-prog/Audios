@@ -135,6 +135,7 @@ export function mount(root) {
       } catch (e) { fail(e); go.disabled = false; go.textContent = t("game.build_button"); }
     } }, t("game.build_button"));
     card.append(h("div", { class: "row" }, go));
+    if (g.aprendido.length) card.append(h("p", { class: "hint" }, t("game.learned", { list: g.aprendido.join(", ") })));
     if (g.juego) {
       card.append(h("p", { class: `note ${g.juego.pasa ? "ok" : "warn"}` }, t(g.juego.pasa ? "game.passed" : g.juego.probado ? "game.not_passed" : "game.not_tested")),
         h("div", { class: "row" }, h("a", { class: "btn", href: `/api/games/${enc(gid)}/download/${g.juego.revision}`, download: "" }, t("game.download"))));

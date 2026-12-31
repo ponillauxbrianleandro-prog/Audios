@@ -41,7 +41,9 @@ def test_en_godot_cada_mecanica_se_pasa_con_ella_y_no_sin_ella(tmp_path):
     from kernel_ai.juegos import probar
 
     r = probar.probar(probar.proyecto_de_prueba(tmp_path / "p"))
-    assert r["ok"] and set(r["mecanicas"]) == set(MECANICAS), r
+    from kernel_ai.juegos import recetas
+
+    assert r["ok"] and set(r["mecanicas"]) == set(MECANICAS) - set(recetas.EFECTOS), r
 
 
 @pytest.mark.slow
@@ -90,3 +92,35 @@ def test_la_musica_del_faro_da_la_vuelta_sin_salto():
     y = faro.musica(3)
     assert np.abs(y).max() <= 0.75 and np.sqrt(np.mean(y ** 2)) > 0.05
     assert abs(float(y[0] - y[-1])) < 0.08          # el final empalma con el principio
+
+
+def test_reconoce_lo_que_se_puede_aprender_con_las_palabras_de_la_gente():
+    from kernel_ai.juegos import recetas
+    assert recetas.reconocer("géiseres y camas elásticas con resortes") == ["trampolin", "viento"]
+    assert recetas.reconocer("que use portales y una balsa") == ["portal", "plataforma"]
+    assert recetas.reconocer("un bosque tranquilo con un puente") == []                # control
+
+
+def test_aprender_elige_la_fuerza_que_funciona_con_margen_y_no_inventa(monkeypatch, tmp_path):
+    import pytest
+    from kernel_ai.juegos import componer, recetas
+    monkeypatch.setenv("KERNEL_HOME", str(tmp_path))
+    monkeypatch.setattr(componer, "escribir", lambda *a, **k: {})
+    ensayo = lambda pasa: (lambda _: {"probado": True, "ensayos": [{"con": {"won": p}, "sin": {"won": False}} for p in pasa]})   # noqa: E731
+    with pytest.raises(recetas.NoAprendida):
+        recetas.aprender("viento", probar=ensayo([False] * 5))
+    with pytest.raises(recetas.NoAprendida):          # pasar también SIN la mecánica no prueba nada
+        recetas.aprender("viento", probar=lambda _: {"probado": True, "ensayos": [{"con": {"won": True}, "sin": {"won": True}}] * 5})
+    assert recetas.sabida("viento") is None
+    assert recetas.aprender("viento", probar=ensayo([False, True, True, True, True]))["valor"] == 2300.0
+    assert recetas.sabida("viento")["valor"] == 2300.0 and len(recetas.sabida("viento")["ensayos"]) == 5
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not godot.find(), reason="sin Godot")
+def test_kernel_aprende_las_seis_en_godot(monkeypatch, tmp_path):
+    from kernel_ai.juegos import recetas
+    monkeypatch.setenv("KERNEL_HOME", str(tmp_path))
+    for e in recetas.EFECTOS:
+        ficha = recetas.aprender(e)
+        assert any(x["con"] and not x["sin"] and x["valor"] == ficha["valor"] for x in ficha["ensayos"]), (e, ficha)
