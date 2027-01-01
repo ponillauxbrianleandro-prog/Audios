@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import dataclasses
 
-import cv2
 import numpy as np
 from scipy import ndimage as ndi
 
 from ..artistic import brush as B
+from . import contornos as CT
 from . import medios
 from ..pro3d import anatomia as A
 from . import pelo as P
@@ -148,11 +148,10 @@ class Pintor:
 
     def linea(self, m: np.ndarray, color: np.ndarray, grosor: float, alpha: float = 0.95) -> None:
         """Contorno de color a trazos, de grosor irregular, con algún trazo de lápiz que se sale."""
-        cont, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
-        for c in cont:
+        for c in CT.contornos(m):
             if len(c) < 12:
                 continue
-            p = c[:, 0].astype(float)
+            p = c.astype(float)
             p = ndi.gaussian_filter1d(p, 1.6, axis=0, mode="wrap")
             i = 0
             while i < len(p):
@@ -168,10 +167,9 @@ class Pintor:
 
     def costura(self, m: np.ndarray, base: np.ndarray, adentro: float) -> None:
         nucleo = ndi.binary_erosion(m, iterations=max(2, int(adentro * self.k)))
-        cont, _ = cv2.findContours(nucleo.astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
         paso = max(4, int(9 * self.k))
-        for c in cont:
-            p = c[:, 0].astype(float)
+        for c in CT.contornos(nucleo):
+            p = c.astype(float)
             for i in range(0, len(p) - paso, paso):
                 self.trazo([p[i], p[i + paso // 2]], 1.3 * self.k, 1.3 * self.k, base * 0.55, 0.75, "round_hard")
                 self.trazo([p[i] + 1.3, p[i + paso // 2] + 1.3], 1.0 * self.k, 1.0 * self.k, base * 1.3, 0.45, "round_hard")
@@ -247,9 +245,7 @@ class Pintor:
             h_sup = float((p_sup[1:-1, 1] - medio[1]).min())
             h_inf = float((p_inf[1:-1, 1] - medio[1]).max())
             p_sup, p_inf = curva(h_sup * 1.35), curva(h_inf * 1.3)
-            forma = np.zeros(ojos_m.shape, np.uint8)
-            cv2.fillPoly(forma, [np.concatenate([p_sup, p_inf[::-1]]).astype(np.int32)], 1)
-            forma = forma.astype(bool) & (ojos_m | (self.buf["id"] == nombres.index("piel")))
+            forma = CT.rellenar(ojos_m.shape, np.concatenate([p_sup, p_inf[::-1]])) & (ojos_m | (self.buf["id"] == nombres.index("piel")))
             self.lienzo.img[forma] = (0.66, 0.59, 0.56)
             self.lienzo.clip = forma.astype(np.float32)
             iris = self.v.proyectar(np.array([centro + (0, 0, 0.17)]))[0][0]
@@ -288,8 +284,7 @@ class Pintor:
                    ls + (cl - ls) * 0.45 + (0, -alto * 0.15), cl, medio + (cl - medio) * 0.4, medio, medio + (cr - medio) * 0.4]
             inf = [cr, medio + (cr - medio) * 0.4, medio, medio + (cl - medio) * 0.4, cl, li + (cl - li) * 0.45, li, li + (cr - li) * 0.45]
             for pts, col, al in ((sup, labio * 0.86, 0.9), (inf, labio * 1.08, 0.85)):
-                forma = np.zeros(ojos_m.shape, np.uint8)
-                cv2.fillPoly(forma, [np.array(pts).astype(np.int32)], 1)
+                forma = CT.rellenar(ojos_m.shape, pts)
                 suave = ndi.gaussian_filter(forma.astype(np.float32), 1.0 * k)[..., None] * al
                 self.lienzo.img[:] = self.lienzo.img * (1 - suave) + col.astype(np.float32) * suave
             self.trazo([cr, medio + (0, 1.2 * k), cl], 2.4 * k, 2.0 * k, labio * 0.38, 0.95, "ink_pen")

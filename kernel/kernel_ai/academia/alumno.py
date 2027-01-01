@@ -7,6 +7,7 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from ..character.replica import vector
+from ..vision.imageio import area_resize
 from . import diagnostico, juez, lienzo, mejora, observar, pintura, pixel
 from .niveles import mosaico
 
@@ -120,8 +121,7 @@ class Alumno:
         return {"miradas": miradas, "zonas_dudosas": int(dudosas), "zonas": len(ventanas), "corregidos": int(corregidos)}
 
     def _vistazo(self, chico: np.ndarray, cu) -> dict:
-        import cv2
-        mio = cv2.resize(cu.dibujar(), (chico.shape[1], chico.shape[0]), interpolation=cv2.INTER_AREA)
+        mio = np.rint(area_resize(cu.dibujar(), (chico.shape[1], chico.shape[0]))).astype(np.uint8)
         dif = np.abs(mio.astype(np.int16) - chico.astype(np.int16)).max(-1)
         mal = dif > 24
         w, h = cu.size

@@ -85,9 +85,9 @@ class Visor:
             raise UserError("el vistazo es uno solo")
         self.usadas += 1
         self._anotar("vistazo", None)
-        import cv2
+        from ..vision.imageio import area_resize
         f = LADO_VISTAZO / max(self.w, self.h)
-        return cv2.resize(self._ref, (max(1, int(round(self.w * f))), max(1, int(round(self.h * f)))), interpolation=cv2.INTER_AREA)
+        return np.rint(area_resize(self._ref, (max(1, int(round(self.w * f))), max(1, int(round(self.h * f)))))).astype(np.uint8)
 
     def posiciones(self) -> dict:
         if not niveles.nivel(self.nivel).get("posiciones"):

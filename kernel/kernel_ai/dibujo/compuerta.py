@@ -12,6 +12,7 @@ from scipy import ndimage as ndi
 from scipy.optimize import minimize
 
 from ..core.errors import UserError
+from . import contornos as CT
 
 PRIMITIVAS = frozenset({"circle", "ellipse", "capsule", "box", "rbox", "tri", "triangle", "cylinder", "cone", "sphere", "torus"})
 UMBRAL = 0.955              # IoU con la figura ajustada a partir de la cual la silueta ES esa figura
@@ -102,16 +103,12 @@ def _caja(m: np.ndarray) -> float:
 
 def _poligono(m: np.ndarray, lados: int = 7) -> float:
     """El polígono de a lo sumo `lados` lados que sale de simplificar el contorno."""
-    import cv2
-    cont, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    c = max(cont, key=cv2.contourArea)
-    peri = cv2.arcLength(c, True)
+    c = max(CT.contornos(m, agujeros=False), key=CT.area)
+    peri = CT.perimetro(c)
     for k in np.linspace(0.004, 0.08, 40):
-        p = cv2.approxPolyDP(c, k * peri, True)
+        p = CT.simplificar(c, k * peri)
         if len(p) <= lados:
-            lienzo = np.zeros(m.shape, np.uint8)
-            cv2.fillPoly(lienzo, [p], 1)
-            return _iou(m, lienzo > 0)
+            return _iou(m, CT.rellenar(m.shape, p))
     return 0.0
 
 
