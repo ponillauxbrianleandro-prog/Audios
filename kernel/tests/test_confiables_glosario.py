@@ -95,3 +95,29 @@ def test_aprender_anota_con_procedencia_descarta_copias_y_no_repite(tmp_path):
     assert all(f["url"].startswith("https://www.artic.edu/") and f["licencia"] for f in r["nuevas"])
     otra = A.aprender(tmp_path, "quiero cuero gastado", client=cliente, fuentes=("artic",), consultas=1)
     assert otra["en_la_libreta"] == 2 and not [f for f in otra["nuevas"] if f["titulo"] != "Obra 2"]
+
+
+def test_el_visor_anota_rasgos_sin_guardar_el_cuadro_y_solo_de_sitios_seguros(tmp_path):
+    import io
+
+    import numpy as np
+    from PIL import Image
+
+    from kernel_ai import android
+    from kernel_ai.research import aprender, visor
+
+    def png(a):
+        b = io.BytesIO()
+        Image.fromarray(a).save(b, "PNG")
+        return b.getvalue()
+
+    cuadro = png(np.random.default_rng(3).integers(0, 255, (90, 160, 3), np.uint8))
+    url = "https://www.youtube.com/watch?v=abc"
+    r = visor.anotar(tmp_path, url, cuadro)
+    assert r["nueva"] and r["ficha"]["paleta"] and r["ficha"]["url"] == url
+    assert not visor.anotar(tmp_path, url, cuadro)["nueva"]                                          # el mismo cuadro no se anota dos veces
+    assert "protegido" in visor.anotar(tmp_path, url, png(np.zeros((90, 160, 3), np.uint8)))["motivo"]
+    assert len(aprender.libreta(tmp_path)["fichas"]) == 1 and not list(tmp_path.rglob("*.png"))
+    with pytest.raises(Exception):
+        visor.anotar(tmp_path, "https://youtube.com.videos-gratis.example/", cuadro)
+    assert android.sitio_permitido(url) and not android.sitio_permitido("https://paginarara.example/")

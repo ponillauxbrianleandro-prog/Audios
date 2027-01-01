@@ -259,6 +259,13 @@ export function mount(root) {
     learnBtn.disabled = false;
   }
 
+  // ───────────────────────── visor de video (solo dentro de la app de Android)
+  const visorIn = h("input", { type: "url", id: "visor-url", inputmode: "url", autocomplete: "off", maxlength: 300, value: "https://www.youtube.com/", "aria-label": t("train.visor_title") });
+  const visorCard = window.KernelAndroid && window.KernelAndroid.openVisor
+    ? h("section", { class: "card" }, h("header", null, h("h2", null, t("train.visor_title"))), h("p", { class: "hint" }, t("train.visor_hint")), visorIn,
+        h("div", { class: "row" }, h("button", { class: "btn sm primary", type: "button", onClick: () => window.KernelAndroid.openVisor(visorIn.value.trim()) }, t("train.visor_do"))))
+    : null;
+
   // ───────────────────────── estilos medidos en tus réplicas (qué lo hace icónico)
   const medidosEl = h("div", { class: "stack", id: "styles-measured" });
   async function renderMedidos() {
@@ -294,6 +301,7 @@ export function mount(root) {
         card(t("train.import_title"), h("p", { class: "hint", id: "paste-hint" }, t("train.import_hint")), pasteIn,
           h("div", { class: "row", style: { marginTop: "10px" } }, h("label", { class: "btn sm", for: "style-file" }, icon("file", "sm"), t("train.import_file"), fileIn), h("button", { class: "btn sm primary", type: "button", onClick: importStyle }, icon("check", "sm"), t("train.import_do")))),
         card(t("train.learn_title"), h("p", { class: "hint" }, t("train.learn_hint")), learnIn, h("div", { class: "row" }, learnBtn), learnJobEl, learnOut),
+        visorCard,
         card(t("train.git_title"), h("p", { class: "hint", id: "git-hint" }, t("train.git_hint")),
           h("label", { class: "field", for: "git-url" }, t("train.git_url"), gitUrl),
           h("div", { class: "grid-2" }, h("label", { class: "field", for: "git-ref" }, t("train.git_ref"), gitRef), h("label", { class: "field", for: "git-path" }, t("train.git_path"), gitPath)),

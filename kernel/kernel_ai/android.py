@@ -269,3 +269,20 @@ def log_text(header: str = "", max_bytes: int = 200_000) -> str:
     except OSError:
         tok = ""
     return text.replace(tok, "<clave>") if len(tok) >= 20 else text
+
+
+# ======================================================================================= visor de video (VisorActivity)
+def sitio_permitido(url: str) -> bool:
+    """¿Se puede abrir esta dirección en el visor? La misma lista de sitios seguros que usa el buscador."""
+    from .research import visor
+    return visor.permitido(str(url), _S.get("home") or os.environ.get("KERNEL_HOME"))
+
+
+def visor_cuadro(url: str, imagen) -> str:
+    """Un cuadro tomado de la pantalla del visor: se miden sus rasgos y se descarta. Devuelve JSON {nueva, motivo} o {error}."""
+    from .research import visor
+    try:
+        r = visor.anotar(_S.get("home") or os.environ.get("KERNEL_HOME"), str(url), bytes(imagen))
+    except Exception as e:      # noqa: BLE001 — se le muestra a la persona
+        return json.dumps({"error": f"{e}"[:200]}, ensure_ascii=False)
+    return json.dumps({"nueva": r["nueva"], "motivo": r["motivo"]}, ensure_ascii=False)

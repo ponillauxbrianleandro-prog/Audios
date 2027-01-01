@@ -51,6 +51,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Visor de video: solo sitios de la lista de confianza; no lo puede abrir otra app. -->
+        <activity
+            android:name=".VisorActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden"
+            android:exported="false" />
+
         <!-- El servidor de Kernel vive en este servicio en primer plano: sigue trabajando si cambiás de app (con aviso en la barra de notificaciones). No es accesible desde otras apps. -->
         <service
             android:name=".KernelService"

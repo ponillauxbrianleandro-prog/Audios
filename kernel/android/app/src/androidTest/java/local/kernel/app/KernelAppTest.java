@@ -161,6 +161,14 @@ public class KernelAppTest {
     }
 
     @Test
+    public void t03b_elVisorSoloAbreSitiosSeguros() throws Exception {
+        TestSupport.waitReady(BOOT_MS);
+        assertTrue(VisorActivity.permitido(Uri.parse("https://www.youtube.com/watch?v=x")));
+        assertFalse(VisorActivity.permitido(Uri.parse("https://youtube.com.videos-gratis.example/")));
+        assertFalse(VisorActivity.permitido(Uri.parse("http://www.youtube.com/")));
+    }
+
+    @Test
     public void t04_elDiagnosticoDiceLaVerdadDelTelefono() throws Exception {
         KernelState.Snapshot s = TestSupport.waitReady(BOOT_MS);
         JSONObject d = TestSupport.get(s, "/api/doctor", true).json();

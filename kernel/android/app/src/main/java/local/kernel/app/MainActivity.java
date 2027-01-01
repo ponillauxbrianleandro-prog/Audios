@@ -966,6 +966,12 @@ public class MainActivity extends Activity {
             ui.post(MainActivity.this::openDownload);
         }
 
+        /** Abre el visor de video en una dirección de un sitio seguro (las demás no se abren). */
+        @JavascriptInterface
+        public void openVisor(String url) {
+            ui.post(() -> startActivity(new Intent(MainActivity.this, VisorActivity.class).putExtra(VisorActivity.EXTRA_URL, url)));
+        }
+
         @JavascriptInterface
         public void backup() {
             ui.post(MainActivity.this::backup);
