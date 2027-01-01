@@ -50,13 +50,13 @@ racimo de píxeles | pixel cluster | grupo legible
 línea dentada | jaggies | escalones irregulares
 paleta indexada | indexed palette | colores por índice
 sombreado en almohada | pillow shading | error: sombrear desde el borde
-acuarela | watercolor | transparencias sobre papel
+acuarela | watercolor, a la acuarela | transparencias sobre papel | medio=acuarela; acabado=2d
 gouache | gouache | témpera opaca y mate
-óleo | oil painting | pintura lenta y mezclable
+óleo | oil painting, al óleo | pintura lenta y mezclable | medio=óleo; acabado=2d
 acrílico | acrylic | secado rápido
-tinta china | india ink | negro denso
-carbonilla | charcoal | negro blando para valores
-lápiz de grafito | graphite pencil | línea y sombra grises
+tinta china | india ink, a tinta | negro denso | medio=tinta; acabado=2d
+carbonilla | charcoal, a la carbonilla, carboncillo | negro blando para valores | medio=carbonilla; acabado=2d
+lápiz de grafito | graphite pencil, a lápiz, dibujo a lápiz | línea y sombra grises | medio=lápiz; acabado=2d
 pincel seco | dry brush | textura rota
 aerógrafo | airbrush | degradado suave
 pincel de cerdas | bristle brush | deja surcos

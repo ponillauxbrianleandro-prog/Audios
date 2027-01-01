@@ -9,6 +9,7 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from ..artistic import brush as B
+from . import medios
 from ..pro3d import anatomia as A
 from . import pelo as P
 from .luz import direccion
@@ -391,4 +392,7 @@ class Pintor:
         self.rostro()
         self.pintar_pelo(ids == len(self.piezas) - 1, sombra)
         self.linea((ids >= 0) & (ids != len(self.piezas) - 1), TINTA, 2.6, 0.8)
+        if self.f.get("medio"):
+            fino = np.isin(ids, [n for n, p in enumerate(self.piezas) if p.material in ("piel", "ojo")])
+            return medios.repintar(self.lienzo.image(), ids >= 0, self.f["medio"], self.k, self.f["semilla"], fino)
         return self.lienzo.image()

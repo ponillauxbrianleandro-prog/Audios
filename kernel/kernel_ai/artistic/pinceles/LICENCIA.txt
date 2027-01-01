@@ -1,0 +1,5 @@
+Ajustes de pinceles del proyecto MyPaint (https://github.com/mypaint/mypaint-brushes, carpeta brushes/classic,
+commit 08da4a48a4b63f2e0f3303942d7c21da8479ea9f), publicados en dominio público (CC0 1.0), según su Licenses.dep5:
+«By policy, MyPaint's brush settings are released into the public domain».
+https://creativecommons.org/publicdomain/zero/1.0/
+No se copió código de MyPaint: Kernel solo lee estos archivos de ajustes.
