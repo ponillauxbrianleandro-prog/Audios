@@ -157,11 +157,11 @@ try {
   const desk = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, locale: "es-AR" });
   await watch(await desk.newPage(), "pc");
 
-  await step("la aplicación abre en «Juego»: marco, 6 secciones", async () => {
+  await step("la aplicación abre en «Juego»: marco, 7 secciones", async () => {
     await page.goto(START);
     await page.waitForSelector("#shell:not([hidden])", { timeout: 30000 });
     ok(!page.url().includes("token="), `la clave tiene que salir de la barra de direcciones: ${page.url()}`);
-    ok((await page.locator("#nav a").count()) === 6, "tiene que haber 6 secciones");
+    ok((await page.locator("#nav a").count()) === 7, "tiene que haber 7 secciones");
     ok(await page.locator("#game-title").isVisible(), "abre en «Juego»");
     await navTo("Personajes");
     await page.waitForSelector("#new-character");
@@ -209,6 +209,7 @@ try {
   await step("Mis personajes: «Obra nueva» (lo normal) dibuja desde la ficha, con procedimiento, animación y variantes", async () => {
     await page.goto(START);
     await page.waitForSelector("#shell:not([hidden])", { timeout: 30000 });
+    await navTo("Personajes");
     await page.locator(".char-card").first().click();
     await page.waitForSelector("#train-btn", { timeout: 30000 });
     await page.locator('input[name="train-mode"][value="obra"]').check();
@@ -315,6 +316,7 @@ try {
   await step("celular: la ficha y el resultado del personaje, sin desborde", async () => {
     await page.goto(START);
     await page.waitForSelector("#shell:not([hidden])", { timeout: 30000 });
+    await page.locator("#nav a", { hasText: "Personajes" }).tap();
     await page.locator(".char-card").first().tap();
     await page.waitForSelector("#train-btn", { timeout: 30000 });
     await loaded();
