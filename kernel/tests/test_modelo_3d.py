@@ -16,7 +16,7 @@ def test_el_glb_tiene_esqueleto_pesos_y_animaciones_que_mueven(tmp_path):
     largo = struct.unpack("<I", datos[12:16])[0]
     d = json.loads(datos[20:20 + largo])
     binario = datos[28 + largo:]
-    assert len(d["skins"][0]["joints"]) == 17 and {a["name"] for a in d["animations"]} == {"reposo", "caminar", "correr", "saltar"}
+    assert len(d["skins"][0]["joints"]) == len(modelo.HUESOS) == 21 and {a["name"] for a in d["animations"]} == {"reposo", "caminar", "correr", "saltar"}
 
     def leer(i, tipo, ancho):
         a = d["accessors"][i]
@@ -25,7 +25,11 @@ def test_el_glb_tiene_esqueleto_pesos_y_animaciones_que_mueven(tmp_path):
 
     for prim in d["meshes"][0]["primitives"]:
         w = leer(prim["attributes"]["WEIGHTS_0"], np.float32, 4)
-        assert np.allclose(w.sum(1), 1, atol=1e-4) and leer(prim["attributes"]["JOINTS_0"], np.uint16, 4).max() < 17
+        assert np.allclose(w.sum(1), 1, atol=1e-4) and leer(prim["attributes"]["JOINTS_0"], np.uint16, 4).max() < len(modelo.HUESOS)
+        assert "NORMAL" in prim["attributes"]
+    con_relieve = [m for m in d["materials"] if "normalTexture" in m]
+    assert len(con_relieve) >= 6 and all("TEXCOORD_0" in p["attributes"] for p in d["meshes"][0]["primitives"] if "normalTexture" in d["materials"][p["material"]])
+    assert any(m.get("alphaMode") == "MASK" for m in d["materials"])
     muslo = d["skins"][0]["joints"][modelo.HUESOS.index("muslo_L")]
     giros = {}
     for a in d["animations"]:

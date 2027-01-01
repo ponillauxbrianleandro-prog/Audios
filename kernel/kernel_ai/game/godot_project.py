@@ -143,7 +143,7 @@ def project_godot(title: str, desc: str, art_info: dict, mode: str, bg_hex: str,
         lines += ["anti_aliasing/quality/msaa_3d=2" if rich else "anti_aliasing/quality/msaa_3d=1",
                   "lights_and_shadows/directional_shadow/size=4096" if rich else "lights_and_shadows/directional_shadow/size=2048"]
         if rp["desktop"] == "forward_plus":
-            lines.append("anti_aliasing/quality/use_taa=true")
+            lines += ["anti_aliasing/quality/use_taa=true", "anti_aliasing/quality/use_taa.web=false", "anti_aliasing/quality/use_taa.mobile=false"]
     lines.append("")
     return "\n".join(lines)
 

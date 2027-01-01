@@ -106,9 +106,61 @@ func _make_hero() -> void:
 	hero = (load(HERO) as PackedScene).instantiate()
 	visual.add_child(hero)
 	anim = hero.find_children("*", "AnimationPlayer", true, false)[0]
+	_hero_materials()
+	_hero_springs()
 	for n in ["reposo", "caminar", "correr"]:
 		anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	anim.play("reposo")
+
+
+func _hero_materials() -> void:
+	## Lo que el GLB no puede decir: la piel deja pasar la luz, el pelo tiene brillo alargado y los ojos una córnea brillante.
+	for mi in hero.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			if m == null:
+				continue
+			m.vertex_color_use_as_albedo = true
+			var nombre := m.resource_name
+			if nombre == "piel":
+				m.subsurf_scatter_enabled = true
+				m.subsurf_scatter_strength = 0.35
+				m.subsurf_scatter_skin_mode = true
+				m.rim_enabled = true
+				m.rim = 0.15
+			elif nombre == "pelo":
+				m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				m.alpha_scissor_threshold = 0.42
+				m.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED
+				m.backlight_enabled = true
+				m.backlight = Color(0.25, 0.18, 0.12)
+			elif nombre.begins_with("iris") or nombre.begins_with("esclera"):
+				m.clearcoat_enabled = true
+				m.clearcoat_roughness = 0.05
+			else:
+				m.rim_enabled = true
+				m.rim = 0.25
+				m.rim_tint = 0.6
+
+
+func _hero_springs() -> void:
+	## La melena y el vuelo del abrigo se mueven con física de resorte al correr, girar y saltar.
+	var esq := hero.find_children("*", "Skeleton3D", true, false)
+	if esq.is_empty() or esq[0].find_bone("melena_a") < 0:
+		return
+	var sim := SpringBoneSimulator3D.new()
+	esq[0].add_child(sim)
+	var cadenas := [["melena_a", "melena_b", 1.6, 0.35], ["faldon_a", "faldon_b", 2.4, 0.45]]
+	sim.setting_count = cadenas.size()
+	for i in cadenas.size():
+		sim.set_root_bone_name(i, cadenas[i][0])
+		sim.set_end_bone_name(i, cadenas[i][1])
+		sim.set_extend_end_bone(i, true)
+		sim.set_end_bone_length(i, 0.18)
+		sim.set_stiffness(i, cadenas[i][2])
+		sim.set_drag(i, cadenas[i][3])
+		sim.set_gravity(i, 0.4)
 
 
 func _animate_hero(sp: float, air: bool) -> void:

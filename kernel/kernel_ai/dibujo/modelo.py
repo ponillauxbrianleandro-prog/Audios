@@ -16,6 +16,7 @@ from ..pro3d import anatomia as A
 from . import hoja
 from . import pelo as P
 from . import render as R
+from . import texturas as TX
 from .malla import normales_de_vertice
 from .pintor import rgb
 
@@ -23,6 +24,10 @@ HUESOS = ["cadera", "columna", "pecho", "cuello", "cabeza"] + [f"{n}_{l}" for l 
 PADRE = {"columna": "cadera", "pecho": "columna", "cuello": "pecho", "cabeza": "cuello",
          **{f"{n}_{l}": (f"{p}_{l}" if p not in ("pecho", "cadera") else p) for l in "LR"
             for n, p in (("brazo", "pecho"), ("antebrazo", "brazo"), ("mano", "antebrazo"), ("muslo", "cadera"), ("pierna", "muslo"), ("pie", "pierna"))}}
+# huesos con resorte (los mueve la física en el juego, no las animaciones): la melena y el vuelo de atrás del abrigo
+SUELTOS = ["melena_a", "melena_b", "faldon_a", "faldon_b"]
+HUESOS += SUELTOS
+PADRE.update({"melena_a": "cabeza", "melena_b": "melena_a", "faldon_a": "cadera", "faldon_b": "faldon_a"})
 DE_ANATOMIA = {"root": "cadera", "spine04": "columna", "spine02": "pecho", "neck01": "cuello", "head": "cabeza",
                **{f"{de}.{l}": f"{a}_{l}" for l in "LR" for de, a in (("upperarm01", "brazo"), ("lowerarm01", "antebrazo"), ("wrist", "mano"), ("upperleg01", "muslo"),
                                                                      ("lowerleg01", "pierna"), ("foot", "pie"))}}
@@ -88,7 +93,7 @@ def _alisar(V: np.ndarray, F: np.ndarray, w: np.ndarray, vueltas: int) -> np.nda
 
 
 def piezas_3d(f: dict) -> tuple:
-    """-> (cuerpo, [(nombre, V, F, color lineal por vértice, rugosidad, pesos)])."""
+    """-> (cuerpo, [(nombre, V, F, color lineal por vértice, rugosidad, pesos, clase de material, uv de mechas o None)])."""
     c, piezas, mech = hoja.armar(f)
     W = _juego_de_pesos(c)
     arbol = cKDTree(c.V)
@@ -110,13 +115,18 @@ def piezas_3d(f: dict) -> tuple:
         if nombre == "faldón":                          # el vuelo del abrigo sigue a la cadera más que a las piernas
             w = w * 0.35
             w[:, HUESOS.index("cadera")] += 0.65
+            atras = np.clip(-V[:, 2] / 0.5, 0, 1)
+            a = (atras * np.clip((c.y["cadera"] + 0.4 - V[:, 1]) / 1.0, 0, 1))[:, None]
+            b = np.clip((c.y["cadera"] - 1.2 - V[:, 1]) / 1.0, 0, 1)[:, None]
+            uno = np.eye(len(HUESOS))
+            w = w * (1 - a) + (uno[HUESOS.index("faldon_a")] * (1 - b) + uno[HUESOS.index("faldon_b")] * b) * a
         return w
 
     # la piel que queda a la vista (cabeza, cuello, manos y antebrazos): lo demás lo tapa la ropa y al moverse la atravesaría
     visibles = [HUESOS.index(h) for h in ("cabeza", "cuello", "mano_L", "mano_R", "antebrazo_L", "antebrazo_R")]
     piel = W[:, visibles].sum(1) > 0.5
     F = c.F[piel[c.F].all(1)]
-    out.append(("piel", c.V, F, R._lineal(np.clip(R.color_de_piel(c, f), 0, 1)), 0.6, W))
+    out.append(("piel", c.V, F, R._lineal(np.clip(R.color_de_piel(c, f), 0, 1)), 0.48, W, "piel", None))
     for p in piezas:
         if p.material in ("piel", "ojo"):
             continue
@@ -125,29 +135,41 @@ def piezas_3d(f: dict) -> tuple:
         col = np.tile(base, (len(p.V), 1)) * ruido
         if "suela" in p.extra:
             col[p.V[:, 1] < p.extra["suela"]] *= 0.4
-        out.append((p.nombre, p.V, p.F, R._lineal(np.clip(col, 0, 1)), 0.5 if p.material == "cuero" else 0.9, pesos(p.V, p.nombre, p.F)))
+        out.append((p.nombre, p.V, p.F, R._lineal(np.clip(col, 0, 1)), 0.48 if p.material == "cuero" else 0.9, pesos(p.V, p.nombre, p.F), p.material, None))
     for lado in "LR":
         for clase in ("esclera", "iris"):
             V = ojos[f"{clase}_{lado}_V"]
             w = np.zeros((len(V), len(HUESOS)))
             w[:, HUESOS.index("cabeza")] = 1
-            out.append((f"{clase}_{lado}", V, ojos[f"{clase}_{lado}_F"], np.clip(ojos[f"{clase}_{lado}_C"], 0, 1), 0.25, w))
+            out.append((f"{clase}_{lado}", V, ojos[f"{clase}_{lado}_F"], np.clip(ojos[f"{clase}_{lado}_C"], 0, 1), 0.08, w, "ojo", None))
     raiz, punta = rgb(f["pelo"]["raiz"]).astype(float), rgb(f["pelo"]["puntas"]).astype(float)
     V0, F0 = P.casquete(c)
-    tiras = [P.cintas(mech, g) for g in (0, 90)]                  # cruzadas: el pelo tiene cuerpo desde cualquier lado
-    V = np.concatenate([V0] + [t[0] for t in tiras])
-    F = np.concatenate([F0, tiras[0][1] + len(V0), tiras[1][1] + len(V0) + len(tiras[0][0])])
-    s = np.clip((c.y["ojo"] - V[:, 1]) / 2.2, 0, 1)[:, None]
-    col = (raiz + (punta - raiz) * s) * azar.uniform(0.8, 1.2, (len(V), 1))
-    w = pesos(V, "pelo")
-    w[V[:, 1] > c.y["cuello"]] = np.eye(len(HUESOS))[HUESOS.index("cabeza")]
-    out.append(("pelo", V, F, R._lineal(np.clip(col, 0, 1)), 0.45, w))
+
+    def color_pelo(V):
+        s = np.clip((c.y["ojo"] - V[:, 1]) / 2.2, 0, 1)[:, None]
+        return R._lineal(np.clip((raiz + (punta - raiz) * s) * azar.uniform(0.85, 1.18, (len(V), 1)), 0, 1))
+
+    def pesos_pelo(V):
+        uno = np.eye(len(HUESOS))
+        a = np.clip((c.y["menton"] + 0.7 - V[:, 1]) / 0.9, 0, 1)[:, None]            # de la sien para abajo el pelo se mueve solo
+        b = np.clip((c.y["cuello"] - V[:, 1]) / 0.8, 0, 1)[:, None]
+        w = uno[HUESOS.index("cabeza")] * (1 - a) + uno[HUESOS.index("melena_a")] * a
+        return w * (1 - b) + uno[HUESOS.index("melena_b")] * b
+
+    out.append(("cuero cabelludo", V0, F0, color_pelo(V0), 0.5, pesos_pelo(V0), "lana", None))
+    tiras = [P.cintas(mech, g) for g in (0, 90, 45)]               # cruzadas: el pelo tiene cuerpo desde cualquier lado
+    uv1 = np.concatenate([np.concatenate([np.stack([np.full(len(m["puntos"]), u), np.linspace(0, 1, len(m["puntos"]))], 1) for u in (0.0, 1.0)]) for m in mech])
+    V = np.concatenate([t_[0] for t_ in tiras])
+    centros = np.concatenate([np.tile(m["puntos"], (2, 1)) for m in mech])
+    V = np.tile(centros, (3, 1)) + (V - np.tile(centros, (3, 1))) * 1.7          # más anchas: la textura les come el borde
+    F = np.concatenate([t_[1] + i * len(tiras[0][0]) for i, t_ in enumerate(tiras)])
+    out.append(("pelo", V, F, color_pelo(V), 0.38, pesos_pelo(V), "pelo", np.tile(uv1, (3, 1)).astype(np.float32)))
     finos = R.cejas_y_pestanas(c, f)
     for prefijo in ("cejas", "pestanas"):
         V, F, col = _cintas_de_curvas(finos, prefijo)
         w = np.zeros((len(V), len(HUESOS)))
         w[:, HUESOS.index("cabeza")] = 1
-        out.append((prefijo, V, F, np.clip(col, 0, 1), 0.7, w))
+        out.append((prefijo, V, F, np.clip(col, 0, 1), 0.7, w, "fino", None))
     return c, out
 
 
@@ -200,23 +222,61 @@ def exportar(f: dict, ruta) -> dict:
     for de, a in DE_ANATOMIA.items():
         i = c.a["index"][de]
         juntas[a] = m(c.M[i][:, :3] @ c.a["head"][i] + c.M[i][:, 3])
+    for nombre, punto in (("melena_a", (0.0, c.y["ojo"] - 0.2, -0.7)), ("melena_b", (0.0, c.y["cuello"] - 0.1, -0.8)),
+                          ("faldon_a", (0.0, c.y["cadera"] + 0.3, -0.9)), ("faldon_b", (0.0, c.y["cadera"] - 1.3, -1.1))):
+        juntas[nombre] = m(np.array(punto))
     b = _Bin()
     materiales, prims, tris = [], [], 0
-    for nombre, V, F, col, rugoso, w in partes:
+    imagenes, texturas, hechas = [], [], {}
+
+    def textura(png: bytes) -> int:
+        imagenes.append({"bufferView": b.view(png), "mimeType": "image/png"})
+        texturas.append({"source": len(imagenes) - 1, "sampler": 0})
+        return len(texturas) - 1
+
+    def de_material(clase: str):
+        if clase not in hechas:
+            color, normal, baldosa = TX.material(clase, f["semilla"])
+            hechas[clase] = (textura(color), textura(normal), baldosa)
+        return hechas[clase]
+
+    for nombre, V, F, col, rugoso, w, clase, uv in partes:
         usados, F = np.unique(F, return_inverse=True)
         F = F.reshape(-1, 3)
-        V, col, w = m(V[usados]), col[usados], w[usados]
+        V, col, w = V[usados], col[usados], w[usados]
+        uv = None if uv is None else uv[usados]
+        extra = {}
+        if clase in ("piel", "punto", "sarga", "lona", "cuero"):
+            color_t, normal_t, baldosa = de_material(clase)
+            idx, F, uv = TX.caja(V, F, baldosa)
+            V, col, w = V[idx], col[idx], w[idx]
+            extra = {"base": color_t, "normal": normal_t}
+        elif clase == "pelo":
+            if "pelo" not in hechas:
+                hechas["pelo"] = textura(TX.hebras(f["semilla"] + 11))
+            extra = {"base": hechas["pelo"], "recorte": True}
+        V = m(V)
         orden = np.argsort(-w, axis=1)[:, :4]
         pw = np.take_along_axis(w, orden, 1)
         pw = (pw / pw.sum(1, keepdims=True)).astype(np.float32)
         orden = np.where(pw > 0, orden, 0)
-        materiales.append({"name": nombre, "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0.0, "roughnessFactor": rugoso}})
+        mat = {"name": nombre, "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [1, 1, 1, 1], "metallicFactor": 0.0, "roughnessFactor": rugoso},
+               "extras": {"clase": clase}}
+        if "base" in extra:
+            mat["pbrMetallicRoughness"]["baseColorTexture"] = {"index": extra["base"]}
+        if "normal" in extra:
+            mat["normalTexture"] = {"index": extra["normal"], "scale": 0.9}
+        if extra.get("recorte"):
+            mat.update(alphaMode="MASK", alphaCutoff=0.42)
+        materiales.append(mat)
         prims.append({"attributes": {"POSITION": b.accessor(V.astype(np.float32), "VEC3", 34962, minmax=True),
                                      "NORMAL": b.accessor(normales_de_vertice(V, F).astype(np.float32), "VEC3", 34962),
                                      "COLOR_0": b.accessor(col[:, :3].astype(np.float32), "VEC3", 34962),
                                      "JOINTS_0": b.accessor(orden.astype(np.uint16), "VEC4", 34962),
                                      "WEIGHTS_0": b.accessor(pw, "VEC4", 34962)},
                       "indices": b.accessor(F.astype(np.uint32).reshape(-1), "SCALAR", 34963), "material": len(materiales) - 1})
+        if uv is not None:
+            prims[-1]["attributes"]["TEXCOORD_0"] = b.accessor(uv.astype(np.float32), "VEC2", 34962)
         tris += len(F)
     # nodos: 0 = malla; 1.. = huesos
     nodos = [{"name": f.get("nombre", "personaje"), "mesh": 0, "skin": 0}]
@@ -250,7 +310,8 @@ def exportar(f: dict, ruta) -> dict:
         b.data.append(0)
     doc = {"asset": {"version": "2.0", "generator": "Kernel"}, "scene": 0, "scenes": [{"nodes": [0, idx["cadera"]]}], "nodes": nodos, "skins": [piel],
            "meshes": [{"name": "personaje", "primitives": prims}], "materials": materiales, "accessors": b.accessors, "bufferViews": b.views,
-           "buffers": [{"byteLength": len(b.data)}], "animations": animaciones}
+           "buffers": [{"byteLength": len(b.data)}], "animations": animaciones,
+           "images": imagenes, "textures": texturas, "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}]}
     js = json.dumps(doc, separators=(",", ":")).encode("utf-8")
     js += b" " * (-len(js) % 4)
     total = 28 + len(js) + len(b.data)
