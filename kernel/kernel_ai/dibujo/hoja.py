@@ -1,4 +1,6 @@
-"""La hoja del personaje: frente, tres cuartos, perfil y espalda pintados, la sombra exterior, las siluetas internas y los pasos por capas."""
+"""La hoja del personaje: frente, tres cuartos, perfil y espalda, la sombra exterior y las siluetas internas.
+
+Tres acabados: «2d» (pinceladas), «3d» (render con Cycles; necesita Blender) e «hibrido» (pincel y línea encima del render). «auto» elige 3d si hay Blender."""
 from __future__ import annotations
 
 import math
@@ -7,9 +9,12 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+from scipy import ndimage as ndi
 
+from ..core.errors import UserError
 from ..core.jsonio import write_json
-from . import compuerta, cuerpo, pelo, ropa
+from ..pro3d import blender as BL
+from . import compuerta, cuerpo, pelo, render, ropa
 from .ficha import desde_texto
 from .malla import Pieza, Vista, triangulos
 from .pintor import Pintor, rgb
@@ -63,33 +68,94 @@ def _plano(p: Pintor) -> tuple:
     return exterior, colores[ids]
 
 
-def producir(texto: str, salida, *, progress=None) -> dict:
+ACABADOS = {"2d": "pintada a pincel", "3d": "modelo 3D renderizado", "hibrido": "modelo 3D con pincel encima"}
+
+
+def _sobre_fondo(ruta: Path) -> np.ndarray:
+    a = np.asarray(Image.open(ruta).convert("RGBA"), np.float32) / 255.0
+    yy = np.linspace(0, 1, a.shape[0], dtype=np.float32)[:, None, None]
+    fondo = (1 - yy) * np.array([0.70, 0.68, 0.65], np.float32) + yy * np.array([0.50, 0.48, 0.47], np.float32)
+    return a[..., :3] * a[..., 3:] + fondo * (1 - a[..., 3:])
+
+
+def pincelar_encima(p: Pintor, base: np.ndarray) -> np.ndarray:
+    """Acabado híbrido: sobre el render, trazos que siguen el volumen y línea de color en cada capa. El pelo y la piel casi no se tocan."""
+    p.lienzo.img[:] = base
+    ids = p.buf["id"]
+    for n, q in enumerate(p.piezas):
+        m = ids == n
+        if m.any() and q.material not in ("pelo", "piel", "ojo"):
+            p.lienzo.clip = m.astype(np.float32)
+            p.pincelada_de_volumen(m, 7, 15, 6, 0.45, 0.07)
+            p.lienzo.clip = None
+    for n, q in enumerate(p.piezas):
+        m = ids == n
+        if m.sum() > 60 and q.material not in ("pelo", "ojo", "piel"):
+            p.linea(m, rgb(q.color) * 0.25, 2.0, 0.8)
+    # donde hay pelo manda el render: la línea de la ropa no puede cruzar los mechones
+    pelo = ndi.binary_dilation(ids == len(p.piezas) - 1, iterations=4)[..., None]
+    return np.where(pelo, base, p.lienzo.image())
+
+
+def _renderizados(c, f, piezas, mech, salida: Path, acabado: str, avisar, muestras: int) -> tuple:
+    """-> (vistas en imagen, retrato)."""
+    vistas, pedidos = [], []
+    for i, (nombre, giro) in enumerate(VISTAS):
+        v = vista(c, giro)
+        v.k, v.size = v.k / 2, (v.size[0] // 2, v.size[1] // 2)
+        vistas.append(v)
+        pedidos.append({"giro": giro, "cx": 0.0, "cy": v.y_arriba - v.size[1] / (2 * v.k), "k": v.k, "size": list(v.size), "salida": str(salida / f"_render_{i}.png")})
+    pedidos.append({"giro": 12.0, "cx": 0.0, "cy": c.y["ojo"] - 0.75, "k": 230.0, "size": [900, 1100], "salida": str(salida / "_retrato.png")})
+    avisar(0.1, "Armando la escena y renderizando (varios minutos sin placa de video)…")
+    render.renderizar(c, f, piezas, mech, pedidos, muestras=muestras)
+    ims = []
+    for i, (v, pedido) in enumerate(zip(vistas, pedidos)):
+        a = _sobre_fondo(Path(pedido["salida"]))
+        if acabado == "hibrido":
+            avisar(0.7 + 0.05 * i, f"Pincel encima: {VISTAS[i][0]}…")
+            a = pincelar_encima(Pintor(c, f, piezas, mech, v), a)
+        ims.append(_img(a, 600))
+    retrato = _img(_sobre_fondo(salida / "_retrato.png"), 900)
+    for p in pedidos:
+        Path(p["salida"]).unlink()
+    return ims, retrato
+
+
+def producir(texto: str, salida, *, progress=None, acabado: str = "auto", muestras: int = 48) -> dict:
     """Del pedido a la hoja. Deja `hoja.png`, `siluetas.png`, una imagen por vista, `ficha.json` y `informe.json`."""
     t0 = time.time()
     salida = Path(salida)
     salida.mkdir(parents=True, exist_ok=True)
     avisar = progress or (lambda *_: None)
+    if acabado == "auto":
+        acabado = "3d" if BL.find() else "2d"
+    if acabado not in ACABADOS:
+        raise UserError(f"Acabado desconocido: {acabado}. Hay: {', '.join(ACABADOS)}.")
     f = desde_texto(texto)
     write_json(salida / "ficha.json", f)
     avisar(0.02, "Construyendo el cuerpo, la ropa y los mechones…")
     c, piezas, mech = armar(f)
     pintadas, exteriores, internas, puertas = [], [], [], {}
     for i, (nombre, giro) in enumerate(VISTAS):
-        avisar(0.08 + 0.2 * i, f"Pintando: {nombre}…")
+        avisar(0.04 + 0.01 * i if acabado != "2d" else 0.08 + 0.2 * i, f"Siluetas: {nombre}…" if acabado != "2d" else f"Pintando: {nombre}…")
         p = Pintor(c, f, piezas, mech, vista(c, giro))
         capas = [{"nombre": k, "mascara": m} for k, m in p.buf["enteras"].items() if k != "ojos"]
         puertas[nombre] = compuerta.exigir(capas)
-        a = p.pintar()
-        pintadas.append(_img(a, 600))
-        pintadas[-1].save(salida / f"vista_{i + 1}_{nombre.replace(' ', '_')}.png")
+        if acabado == "2d":
+            pintadas.append(_img(p.pintar(), 600))
         ext, intr = _plano(p)
         exteriores.append(_img(ext, 300))
         internas.append(_img(intr, 300))
+    if acabado != "2d":
+        pintadas, retrato = _renderizados(c, f, piezas, mech, salida, acabado, avisar, muestras)
+        retrato.save(salida / "retrato.png")
+    for i, (im, (nombre, _)) in enumerate(zip(pintadas, VISTAS)):
+        im.save(salida / f"vista_{i + 1}_{nombre.replace(' ', '_')}.png")
     w, h = pintadas[0].size
     hoja = Image.new("RGB", (w * 4, h + 120), (178, 173, 167))
     d = ImageDraw.Draw(hoja)
     d.rectangle((0, 0, w * 4, 69), fill=(38, 34, 33))
-    d.text((24, 18), f"{f['nombre']} · {f['edad']} años · hoja de personaje — dibujada por Kernel desde la ficha, sin imágenes de referencia", font=_fuente(30), fill=(235, 228, 216))
+    d.text((24, 18), f"{f['nombre']} · {f['edad']} años · hoja de personaje — {ACABADOS[acabado]} por Kernel desde la ficha, sin imágenes de referencia", font=_fuente(30), fill=(235, 228, 216))
     for i, (im, (nombre, _)) in enumerate(zip(pintadas, VISTAS)):
         hoja.paste(im, (i * w, 70))
         d.text((i * w + 20, h + 82), nombre, font=_fuente(26), fill=(50, 40, 36))
@@ -102,7 +168,7 @@ def producir(texto: str, salida, *, progress=None) -> dict:
     d.text((16, 12), "1 · sombra exterior (cada mechón)", font=_fuente(24), fill=(40, 30, 28))
     d.text((sw * 4 + 16, 12), "2 · siluetas internas (cuerpo, pelo, ropa, equipo)", font=_fuente(24), fill=(40, 30, 28))
     sil.save(salida / "siluetas.png")
-    informe = {"texto": texto, "ficha": f, "piezas": [p.nombre for p in piezas], "mechones": len(mech), "compuerta": puertas, "segundos": round(time.time() - t0, 1),
+    informe = {"acabado": acabado, "texto": texto, "ficha": f, "piezas": [p.nombre for p in piezas], "mechones": len(mech), "compuerta": puertas, "segundos": round(time.time() - t0, 1),
                "inferido": "todo: no hubo imagen de referencia", "archivos": sorted(p.name for p in salida.glob("*.png"))}
     write_json(salida / "informe.json", informe)
     avisar(1.0, "Hoja lista.")

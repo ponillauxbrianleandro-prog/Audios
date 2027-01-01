@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..academia.tresde.raster import normales_de_vertice
 from ..pro3d import anatomia as A
 from .cuerpo import Cuerpo
 from .malla import Pieza, recortar
@@ -27,9 +28,10 @@ def _pliegues(c: Cuerpo, V: np.ndarray, centros: list) -> np.ndarray:
     return total
 
 
-def tensa(c: Cuerpo, vueltas: int) -> np.ndarray:
+def tensa(c: Cuerpo, vueltas: int, base: np.ndarray | None = None, N: np.ndarray | None = None) -> np.ndarray:
     """El cuerpo como lo toca una tela: estirada, salta los huecos en vez de calcarlos (solo mueve hacia afuera, así nunca se mete en la piel)."""
-    V = c.V.copy()
+    N = c.N if N is None else N
+    V = (c.V if base is None else base).copy()
     E = np.concatenate([c.F[:, [0, 1]], c.F[:, [1, 2]], c.F[:, [2, 0]]])
     grado = np.bincount(E.ravel(), minlength=len(V))[:, None]
     for _ in range(vueltas):
@@ -37,12 +39,43 @@ def tensa(c: Cuerpo, vueltas: int) -> np.ndarray:
         np.add.at(S, E[:, 0], V[E[:, 1]])
         np.add.at(S, E[:, 1], V[E[:, 0]])
         d = np.where(grado > 0, S / np.maximum(grado, 1) - V, 0)
-        V = V + c.N * np.maximum((d * c.N).sum(1), 0)[:, None]
+        V = V + N * np.maximum((d * N).sum(1), 0)[:, None]
     return V
 
 
-def _prenda(c: Cuerpo, s: np.ndarray, holgura, *, seed: int, pliegues: list = (), arruga: float = 0.04, tension: int = 8) -> tuple:
-    body = tensa(c, tension) + c.N * (np.asarray(holgura) + arruga * _ruido(c.V, seed, 3.2) + _pliegues(c, c.V, list(pliegues)))[:, None]
+def bajo_la_ropa(c: Cuerpo, vueltas: int = 220) -> np.ndarray:
+    """El cuerpo que viste la ropa de arriba: el pecho alisado del todo, así la tela no calca la anatomía."""
+    V = c.V.copy()
+    E = np.concatenate([c.F[:, [0, 1]], c.F[:, [1, 2]], c.F[:, [2, 0]]])
+    E = np.concatenate([E, E[:, ::-1]])
+    grado = np.maximum(np.bincount(E[:, 0], minlength=len(V)), 1)[:, None]
+    y = c.V[:, 1]
+    peso = np.clip(1 - np.abs(y - (c.y["pecho"] - 0.2)) / 2.0, 0, 1) * (c.grupo == "torso") * np.clip(c.V[:, 2] * 2, 0, 1)
+    peso = np.clip(peso * 2, 0, 1)[:, None]
+    for _ in range(vueltas):
+        S = np.zeros_like(V)
+        np.add.at(S, E[:, 0], V[E[:, 1]])
+        V = V + (S / grado - V) * peso
+    return V + c.N * 0.06 * peso
+
+
+def horma(c: Cuerpo, lado: str, vueltas: int = 500) -> np.ndarray:
+    """El pie como lo envuelve un calzado: la puntera lisa, sin dedos."""
+    V = c.V.copy()
+    E = np.concatenate([c.F[:, [0, 1]], c.F[:, [1, 2]], c.F[:, [2, 0]]])
+    E = np.concatenate([E, E[:, ::-1]])
+    grado = np.maximum(np.bincount(E[:, 0], minlength=len(V)), 1)[:, None]
+    peso = ((c.grupo == "pie." + lado) & (c.V[:, 1] < c.y["tobillo"] + 0.25))[:, None].astype(float)
+    for _ in range(vueltas):
+        S = np.zeros_like(V)
+        np.add.at(S, E[:, 0], V[E[:, 1]])
+        V = V + (S / grado - V) * peso
+    return V
+
+
+def _prenda(c: Cuerpo, s: np.ndarray, holgura, *, seed: int, pliegues: list = (), arruga: float = 0.04, tension: int = 8, base: np.ndarray | None = None) -> tuple:
+    N = c.N if base is None else normales_de_vertice(base, c.F)          # normales lisas: las de la piel dibujan aros al inflarse
+    body = tensa(c, tension, base, N) + N * (np.asarray(holgura) + arruga * _ruido(c.V, seed, 3.2) + _pliegues(c, c.V, list(pliegues)))[:, None]
     return recortar(body, c.F, s)
 
 
@@ -75,11 +108,12 @@ def botas(c: Cuerpo, f: dict) -> list:
     out = []
     for x in "LR":
         g = _es(c, "pierna." + x, "pie." + x)
-        holg = 0.20 + 0.10 * np.exp(-((y - alto) / 0.25) ** 2) + 0.08 * (y < c.y["tobillo"])
-        base = c.V + c.N * (holg + 0.03 * _ruido(c.V, f["semilla"] + 2, 4.0) + _pliegues(c, c.V, [(_j(c, "foot." + x) + (0, 0.5, 0.4), 0.7, 11.0, 0.05)]))[:, None]
+        holg = 0.20 + 0.10 * np.exp(-((y - alto) / 0.25) ** 2) + 0.20 * np.clip((c.y["tobillo"] + 0.3 - y) / 0.5, 0, 1)
+        forma = horma(c, x)
+        base = forma + normales_de_vertice(forma, c.F) * (holg + 0.03 * _ruido(c.V, f["semilla"] + 2, 4.0) + _pliegues(c, c.V, [(_j(c, "foot." + x) + (0, 0.5, 0.4), 0.7, 11.0, 0.05)]))[:, None]
         base[:, 1] = np.maximum(base[:, 1], c.y["piso"] - 0.12)
         V, F = recortar(base, c.F, _donde(g, alto - y))
-        out.append(Pieza("bota " + ("izquierda" if x == "L" else "derecha"), V, F, f["ropa"]["botas"], "cuero", {"adelante": 0.01, "suela": c.y["piso"] + 0.26}))
+        out.append(Pieza("bota " + ("izquierda" if x == "L" else "derecha"), V, F, f["ropa"]["botas"], "cuero", {"adelante": 0.01, "suela": c.y["piso"] + 0.16}))
     return out
 
 
@@ -89,7 +123,7 @@ def remera(c: Cuerpo, f: dict) -> Pieza:
     s = _donde(_es(c, "torso", "brazo.L", "brazo.R"), np.minimum(escote - y, y - (c.y["cintura"] - 0.35)))
     hombro = np.abs(_j(c, "upperarm01.L")[0])
     s = np.minimum(s, hombro + 0.75 - np.abs(x))
-    V, F = _prenda(c, s, 0.09, seed=f["semilla"] + 3, pliegues=[((0, c.y["cintura"] + 0.3, 0.8), 1.2, 7.0, 0.05)], arruga=0.03)
+    V, F = _prenda(c, s, 0.09, seed=f["semilla"] + 3, pliegues=[((0, c.y["cintura"] + 0.3, 0.8), 1.2, 7.0, 0.05)], arruga=0.03, base=bajo_la_ropa(c))
     return Pieza("remera", V, F, f["ropa"]["remera"], "punto")
 
 
@@ -114,7 +148,7 @@ def campera(c: Cuerpo, f: dict) -> list:
         t = (c.V - muneca) @ d
         manga_fin = np.where(c.grupo == "brazo." + lado, -t - 0.15, manga_fin)
     s = _donde(_es(c, "torso", "brazo.L", "brazo.R"), np.minimum.reduce([frente, c.y["cuello"] + 0.05 - y, y - (c.y["cadera"] + 0.35), manga_fin]))
-    V, F = _prenda(c, s, holg, seed=f["semilla"] + 4, pliegues=pl, arruga=0.05, tension=45)
+    V, F = _prenda(c, s, holg, seed=f["semilla"] + 4, pliegues=pl, arruga=0.05, tension=45, base=bajo_la_ropa(c))
     out.append(Pieza("campera", V, F, f["ropa"]["campera"], "lona", {"adelante": 0.02}))
     out.append(_faldon(c, f, {"cadera": 0.6, "muslo": 2.3, "rodilla": 4.0}[f["ropa"]["largo_campera"]]))
     out.append(_cuello(c, f))
@@ -161,8 +195,9 @@ def _cuello(c: Cuerpo, f: dict) -> Pieza:
     abre = np.abs(np.cos(t / 2))                   # 1 en las puntas de adelante, 0 en la nuca
     V = []
     for u in np.linspace(0, 1, 5):
-        radio = 0.74 + u * (0.20 + 0.45 * abre)
-        y = base[1] + 0.35 - 0.50 * u - (0.20 + 1.25 * u) * abre ** 2 + 0.05 * np.sin(5 * t)
+        muesca = np.exp(-((abre - 0.62) / 0.07) ** 2)          # el corte entre cuello y solapa
+        radio = 0.74 + u * (0.20 + 0.45 * abre) - 0.30 * u ** 2 * muesca + 0.07 * u * np.sin(7 * t)
+        y = base[1] + 0.35 - 0.50 * u - (0.20 + 1.25 * u) * abre ** 2 + 0.05 * np.sin(5 * t) + 0.22 * u * muesca + 0.09 * u * np.cos(11 * t)
         V.append(np.stack([radio * np.sin(t), y, base[2] + 0.05 + radio * 0.95 * np.cos(t) + 0.15 * u * abre], 1))
     V = np.concatenate(V)
     F = []
@@ -201,7 +236,7 @@ def equipo(c: Cuerpo, f: dict, puestas: dict) -> list:
     frente = V[:, 2] > 0
     V[:, 1] -= 0.26 * np.exp(-((V[:, 0] - 0.55) / 0.9) ** 2) * frente + 0.05 * np.sin(2.6 * V[:, 0]) * frente       # cuero usado: cuelga y se ondula
     hv, hf = _hebilla(V)
-    out.append(Pieza("cinturón", np.concatenate([V, hv]), np.concatenate([F, hf + len(V)]), ropa["cinturon"], "cuero", {"adelante": 0.05}))
+    out.append(Pieza("cinturón", np.concatenate([V, hv]), np.concatenate([F, hf + len(V)]), ropa["cinturon"], "cuero", {"adelante": 0.05, "metal_desde": len(F)}))
     hombro = _j(c, "upperarm01.R")
     bajo = np.array([2.0, c.y["cadera"] + 0.6, 0.0])
     alto = np.array([hombro[0] * 0.55, c.y["cuello"] - 0.3, 0.0])
@@ -265,20 +300,20 @@ def _morral(f: dict, p: np.ndarray) -> list:
 def _panuelo(c: Cuerpo, f: dict) -> Pieza:
     base = _j(c, "neck01")
     n = 56
-    t = np.linspace(0, 2 * np.pi, n)
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
     V = []
-    for u in np.linspace(0, 1, 7):
+    for u in np.linspace(0, 1, 19):
         pico = np.clip(np.cos(t), 0, 1) ** 6       # la punta que cuelga adelante
-        radio = 0.60 + 0.24 * np.sin(u * np.pi) + 0.20 * u + 0.05 * np.sin(5 * t + 6 * u)
-        y = base[1] + 0.40 - 0.62 * u - 0.85 * u ** 1.5 * pico + 0.07 * np.sin(3 * t + 4 * u)
+        radio = 0.60 + 0.24 * np.sin(u * np.pi) + 0.20 * u + 0.05 * np.sin(5 * t + 6 * u) + 0.05 * np.sin(23 * u + 3 * t)
+        y = base[1] + 0.40 - 0.62 * u - 0.85 * u ** 1.5 * pico + 0.07 * np.sin(3 * t + 4 * u) + 0.055 * np.sin(17 * u + 2 * np.sin(2 * t))
         V.append(np.stack([radio * np.sin(t) * (1 - 0.3 * u * pico), y, base[2] + 0.12 + radio * np.cos(t) + 0.25 * u * pico], 1))
     V = np.concatenate(V)
     F = []
-    for j in range(6):
-        for i in range(n - 1):
-            a, b = j * n + i, j * n + i + 1
+    for j in range(18):
+        for i in range(n):                                     # la vuelta cierra: sin costura al frente
+            a, b = j * n + i, j * n + (i + 1) % n
             F += [[a, a + n, b], [b, a + n, b + n]]
-    return Pieza("pañuelo", V, np.asarray(F), f["ropa"]["panuelo"], "punto", {"adelante": 0.5})
+    return Pieza("pañuelo", V, np.asarray(F), f["ropa"]["panuelo"], "sarga", {"adelante": 0.5})
 
 
 def vestir(c: Cuerpo, f: dict) -> list:

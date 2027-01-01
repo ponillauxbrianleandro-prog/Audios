@@ -1,0 +1,364 @@
+"""Se ejecuta DENTRO de Blender: `blender -b --factory-startup -P render.bpy -- datos.npz escena.json`.
+
+Arma el personaje con lo que construyó el dibujante (mallas, hebras, ojos) y lo renderiza con Cycles. No abre ninguna imagen: los materiales son procedurales.
+Mundo de entrada: decímetros, Y arriba, Z hacia la cámara. En Blender: (x, -z, y)."""
+import json
+import math
+import sys
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+argv = sys.argv[sys.argv.index("--") + 1:]
+D = np.load(argv[0])
+S = json.load(open(argv[1], encoding="utf-8"))
+
+bpy.ops.wm.read_factory_settings(use_empty=True)
+escena = bpy.context.scene
+
+
+def B(p):
+    p = np.asarray(p, float)
+    return np.stack([p[..., 0], -p[..., 2], p[..., 1]], -1)
+
+
+def lin(c):
+    v = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in v)
+
+
+# ------------------------------------------------------------------------------------------------ materiales
+class Nodos:
+    def __init__(self, nombre):
+        self.m = bpy.data.materials.new(nombre)
+        self.m.use_nodes = True
+        self.t = self.m.node_tree
+        self.bsdf = self.t.nodes["Principled BSDF"]
+        self.pos = self.n("ShaderNodeNewGeometry").outputs["Position"]
+
+    def n(self, tipo, **props):
+        nodo = self.t.nodes.new(tipo)
+        for k, v in props.items():
+            setattr(nodo, k, v)
+        return nodo
+
+    def une(self, a, b):
+        self.t.links.new(a, b)
+
+    def mat(self, op, a, b=None):
+        nodo = self.n("ShaderNodeMath", operation=op)
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                nodo.inputs[i].default_value = v
+            else:
+                self.une(v, nodo.inputs[i])
+        return nodo.outputs[0]
+
+    def rango(self, v, de, a, hacia, hasta):
+        nodo = self.n("ShaderNodeMapRange")
+        nodo.inputs["From Min"].default_value, nodo.inputs["From Max"].default_value = de, a
+        nodo.inputs["To Min"].default_value, nodo.inputs["To Max"].default_value = hacia, hasta
+        self.une(v, nodo.inputs["Value"])
+        return nodo.outputs["Result"]
+
+    def ruido(self, escala, detalle=6.0, aspereza=0.6, estira=(1, 1, 1)):
+        v = self.n("ShaderNodeVectorMath", operation="MULTIPLY")
+        self.une(self.pos, v.inputs[0])
+        v.inputs[1].default_value = estira
+        t = self.n("ShaderNodeTexNoise")
+        t.inputs["Scale"].default_value, t.inputs["Detail"].default_value, t.inputs["Roughness"].default_value = escala, detalle, aspereza
+        self.une(v.outputs[0], t.inputs["Vector"])
+        return t.outputs["Fac"]
+
+    def onda(self, eje, periodo):
+        """Seno a lo largo de la dirección `eje` (para tramas de tela)."""
+        d = self.n("ShaderNodeVectorMath", operation="DOT_PRODUCT")
+        self.une(self.pos, d.inputs[0])
+        d.inputs[1].default_value = Vector(eje).normalized()
+        return self.mat("SINE", self.mat("MULTIPLY", d.outputs["Value"], 2 * math.pi / periodo))
+
+    def color(self, base, factor=None):
+        if factor is None:
+            self.une(base, self.bsdf.inputs["Base Color"])
+            return
+        m = self.n("ShaderNodeVectorMath", operation="SCALE")
+        self.une(base, m.inputs[0])
+        self.une(factor, m.inputs["Scale"])
+        self.une(m.outputs[0], self.bsdf.inputs["Base Color"])
+
+    def rgb(self, c):
+        nodo = self.n("ShaderNodeRGB")
+        nodo.outputs[0].default_value = (*c, 1.0)
+        return nodo.outputs[0]
+
+    def atributo(self, nombre="col"):
+        return self.n("ShaderNodeAttribute", attribute_name=nombre).outputs["Color"]
+
+    def relieve(self, alturas):
+        """`alturas`: [(salida, fuerza_en_dm)] sumadas en un solo relieve."""
+        total = None
+        for v, h in alturas:
+            parte = self.mat("MULTIPLY", v, h)
+            total = parte if total is None else self.mat("ADD", total, parte)
+        bp = self.n("ShaderNodeBump")
+        bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = 1.0, 1.0
+        self.une(total, bp.inputs["Height"])
+        self.une(bp.outputs["Normal"], self.bsdf.inputs["Normal"])
+
+    def pon(self, **valores):
+        for k, v in valores.items():
+            self.bsdf.inputs[k.replace("_", " ")].default_value = v
+
+
+def tela(nombre, color, tipo, suela=None):
+    N = Nodos(nombre)
+    base = lin(color)
+    N.pon(Roughness=0.86 if tipo != "cuero" else 0.46)
+    N.bsdf.inputs["Specular IOR Level"].default_value = 0.2 if tipo != "cuero" else 0.45
+    manchas = N.rango(N.ruido(1.1, 5, 0.65), 0.3, 0.7, 0.74, 1.18)       # desteñido y suciedad a lo grande
+    grano = N.rango(N.ruido(14, 3), 0.3, 0.7, 0.90, 1.10)
+    factor = N.mat("MULTIPLY", manchas, grano)
+    arrugas = N.ruido(2.4, 4, 0.55, (1, 1, 2.2))
+    if tipo == "lana":
+        N.relieve([(N.ruido(22, 3), 0.01)])
+    elif tipo == "punto":
+        trama = N.onda((1, 0.6, 0.0), 0.055)
+        vueltas = N.onda((0, 0, 1), 0.035)
+        N.relieve([(trama, 0.004), (vueltas, 0.0015), (arrugas, 0.05)])
+        factor = N.mat("MULTIPLY", factor, N.rango(trama, -1, 1, 0.92, 1.05))
+    elif tipo == "sarga":
+        trama = N.onda((1, 1, 1.3), 0.028)
+        N.relieve([(trama, 0.0018), (N.ruido(30, 2), 0.005), (arrugas, 0.07)])
+        factor = N.mat("MULTIPLY", factor, N.rango(trama, -1, 1, 0.90, 1.08))
+    elif tipo == "lona":
+        u, v = N.onda((1, 1, 0), 0.028), N.onda((0, 0, 1), 0.028)
+        trama = N.mat("MULTIPLY", u, v)
+        N.relieve([(trama, 0.0022), (N.ruido(24, 2), 0.009), (arrugas, 0.08)])
+        factor = N.mat("MULTIPLY", factor, N.rango(trama, -1, 1, 0.92, 1.07))
+    else:                                                                  # cuero: grano celular, grietas y roce claro
+        vo = N.n("ShaderNodeTexVoronoi", feature="DISTANCE_TO_EDGE")
+        vo.inputs["Scale"].default_value = 34.0
+        torcido = N.n("ShaderNodeVectorMath", operation="ADD")
+        N.une(N.pos, torcido.inputs[0])
+        N.une(N.ruido(9, 3), torcido.inputs[1])
+        N.une(torcido.outputs[0], vo.inputs["Vector"])
+        grieta = N.rango(vo.outputs["Distance"], 0.0, 0.12, 0.0, 1.0)
+        roce = N.rango(N.ruido(2.2, 8, 0.75), 0.54, 0.68, 0.0, 1.0)
+        N.relieve([(grieta, 0.0018), (arrugas, 0.045), (N.ruido(8, 5), 0.02)])
+        factor = N.mat("MULTIPLY", factor, N.rango(grieta, 0, 1, 0.90, 1.02))
+        factor = N.mat("ADD", factor, N.mat("MULTIPLY", roce, 0.75))
+        N.une(N.rango(roce, 0, 1, 0.42, 0.72), N.bsdf.inputs["Roughness"])
+    if suela is not None:                                                  # la suela: por debajo de su altura, goma oscura, con un corte recto
+        sep = N.n("ShaderNodeSeparateXYZ")
+        N.une(N.pos, sep.inputs[0])
+        factor = N.mat("MULTIPLY", factor, N.rango(sep.outputs["Z"], suela - 0.005, suela + 0.005, 0.22, 1.0))
+    N.color(N.rgb(base), factor)
+    return N.m
+
+
+def metal(nombre="metal"):
+    N = Nodos(nombre)
+    N.pon(Metallic=1.0)
+    N.une(N.rango(N.ruido(9, 6, 0.7), 0.35, 0.65, 0.22, 0.55), N.bsdf.inputs["Roughness"])
+    N.color(N.rgb((0.42, 0.33, 0.2)), N.rango(N.ruido(5, 6), 0.35, 0.65, 0.45, 1.2))
+    return N.m
+
+
+def piel():
+    N = Nodos("piel")
+    N.pon(Subsurface_Weight=1.0, Subsurface_Scale=0.045)
+    N.bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.45, 0.25)
+    N.bsdf.inputs["Specular IOR Level"].default_value = 0.42
+    N.une(N.rango(N.ruido(3.2, 5), 0.35, 0.65, 0.36, 0.58), N.bsdf.inputs["Roughness"])
+    poros = N.n("ShaderNodeTexVoronoi")
+    poros.inputs["Scale"].default_value = 55.0
+    N.une(N.pos, poros.inputs["Vector"])
+    N.relieve([(poros.outputs["Distance"], 0.0035), (N.ruido(11, 4), 0.006)])
+    vari = N.rango(N.ruido(7, 6, 0.7), 0.35, 0.65, 0.91, 1.08)
+    pecas = N.rango(N.ruido(19, 2, 0.4), 0.63, 0.70, 1.0, 0.78)
+    N.color(N.atributo(), N.mat("MULTIPLY", vari, pecas))
+    return N.m
+
+
+def de_color_por_vertice(nombre, rough, spec=0.5):
+    N = Nodos(nombre)
+    N.pon(Roughness=rough)
+    N.bsdf.inputs["Specular IOR Level"].default_value = spec
+    N.color(N.atributo())
+    return N.m
+
+
+def cornea():
+    m = bpy.data.materials.new("cornea")
+    m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+    sal = t.nodes.new("ShaderNodeOutputMaterial")
+    claro, brillo, mezcla, fr = (t.nodes.new(x) for x in ("ShaderNodeBsdfTransparent", "ShaderNodeBsdfGlossy", "ShaderNodeMixShader", "ShaderNodeFresnel"))
+    brillo.inputs["Roughness"].default_value = 0.02
+    fr.inputs["IOR"].default_value = 1.38
+    t.links.new(fr.outputs[0], mezcla.inputs[0])
+    t.links.new(claro.outputs[0], mezcla.inputs[1])
+    t.links.new(brillo.outputs[0], mezcla.inputs[2])
+    t.links.new(mezcla.outputs[0], sal.inputs["Surface"])
+    return m
+
+
+# ------------------------------------------------------------------------------------------------ objetos
+def objeto(nombre, V, F, mat, *, col=None, subsurf=0, grosor=0.0, mats=None, indices=None):
+    me = bpy.data.meshes.new(nombre)
+    me.from_pydata(B(V).tolist(), [], F.tolist())
+    me.update()
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    if col is not None:
+        a = me.color_attributes.new("col", "FLOAT_COLOR", "POINT")
+        a.data.foreach_set("color", np.concatenate([col, np.ones((len(col), 1))], 1).ravel())
+    for m in (mats or [mat]):
+        me.materials.append(m)
+    if indices is not None:
+        me.polygons.foreach_set("material_index", indices.astype(np.int32))
+    ob = bpy.data.objects.new(nombre, me)
+    escena.collection.objects.link(ob)
+    if grosor:
+        s = ob.modifiers.new("grosor", "SOLIDIFY")
+        s.thickness, s.offset, s.use_even_offset = grosor, 0.0, False
+    if subsurf:
+        s = ob.modifiers.new("suave", "SUBSURF")
+        s.levels = s.render_levels = subsurf
+    return ob
+
+
+def tubo(nombre, lazos, radio, mat):
+    cu = bpy.data.curves.new(nombre, "CURVE")
+    cu.dimensions, cu.bevel_depth, cu.bevel_resolution = "3D", radio, 2
+    for pts in lazos:
+        sp = cu.splines.new("POLY")
+        sp.points.add(len(pts) - 1)
+        for i, p in enumerate(B(pts)):
+            sp.points[i].co = (*p, 1.0)
+    ob = bpy.data.objects.new(nombre, cu)
+    escena.collection.objects.link(ob)
+    cu.materials.append(mat)
+    return ob
+
+
+def hebras(nombre, prefijo, mat):
+    puntos, tam = D[prefijo + "_p"], D[prefijo + "_n"]
+    hc = bpy.data.hair_curves.new(nombre)
+    hc.add_curves([int(n) for n in tam])
+    hc.position_data.foreach_set("vector", B(puntos).astype(np.float32).ravel())
+    r = hc.attributes.get("radius") or hc.attributes.new("radius", "FLOAT", "POINT")
+    r.data.foreach_set("value", D[prefijo + "_r"].astype(np.float32))
+    c = hc.attributes.new("col", "FLOAT_COLOR", "POINT")
+    c.data.foreach_set("color", np.concatenate([D[prefijo + "_c"], np.ones((len(puntos), 1))], 1).astype(np.float32).ravel())
+    hc.materials.append(mat)
+    ob = bpy.data.objects.new(nombre, hc)
+    escena.collection.objects.link(ob)
+    return ob
+
+
+def material_pelo():
+    m = bpy.data.materials.new("pelo")
+    m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+    sal, h, a = (t.nodes.new(x) for x in ("ShaderNodeOutputMaterial", "ShaderNodeBsdfHairPrincipled", "ShaderNodeAttribute"))
+    a.attribute_name = "col"
+    h.parametrization = "COLOR"
+    h.inputs["Roughness"].default_value = 0.28
+    h.inputs["Radial Roughness"].default_value = 0.4
+    t.links.new(a.outputs["Color"], h.inputs["Color"])
+    t.links.new(h.outputs[0], sal.inputs["Surface"])
+    return m
+
+
+M_piel, M_metal = piel(), metal()
+for i, p in enumerate(S["piezas"]):
+    V, F = D[f"V{i}"], D[f"F{i}"]
+    if p["material"] == "piel":
+        objeto("piel", V, F, M_piel, col=D["col_piel"], subsurf=2)
+        continue
+    m = tela(f"m{i}", p["color"], p["material"], p.get("suela"))
+    indices = None
+    mats = None
+    if f"metal{i}" in D:
+        indices, mats = D[f"metal{i}"], [m, M_metal]
+    mats_todos = mats or [m]
+    objeto(p["nombre"], V, F, m, subsurf=1, grosor=p["grosor"], mats=mats_todos, indices=indices)
+    if f"borde{i}_n" in D:                                             # dobladillos y vivos: la tela tiene canto y costura
+        cortes = np.cumsum(D[f"borde{i}_n"])[:-1]
+        lazos = np.split(D[f"borde{i}_p"], cortes)
+        oscuro = tela(f"v{i}", p["vivo"], "cuero" if p["material"] == "cuero" else "sarga")
+        tubo("borde", lazos, p["radio_vivo"], oscuro)
+
+if "casco_V" in D:
+    objeto("casco", D["casco_V"], D["casco_F"], tela("casco", S["raiz"], "lana"), subsurf=1)
+
+M_pelo = material_pelo()
+for prefijo in ("pelo", "cejas", "pestanas"):
+    hebras(prefijo, prefijo, M_pelo)
+
+for nombre, rough in (("esclera", 0.22), ("iris", 0.35)):
+    for lado in "LR":
+        k = f"{nombre}_{lado}"
+        objeto(k, D[k + "_V"], D[k + "_F"], de_color_por_vertice(k, rough), col=D[k + "_C"])
+for lado in "LR":
+    objeto("cornea_" + lado, D[f"cornea_{lado}_V"], D[f"cornea_{lado}_F"], cornea())
+
+# ------------------------------------------------------------------------------------------------ luz, cámara y render
+mundo = bpy.data.worlds.new("mundo")
+escena.world = mundo
+mundo.use_nodes = True
+fondo = mundo.node_tree.nodes["Background"]
+fondo.inputs["Color"].default_value = (0.20, 0.22, 0.26, 1)
+fondo.inputs["Strength"].default_value = 0.9
+
+escena.render.engine = "CYCLES"
+escena.cycles.samples = S["muestras"]
+escena.cycles.use_denoising = True
+escena.cycles.use_adaptive_sampling = True
+escena.cycles.adaptive_threshold = 0.02
+escena.cycles_curves.shape = "RIBBONS"
+escena.render.film_transparent = True
+escena.render.image_settings.file_format = "PNG"
+escena.render.image_settings.color_mode = "RGBA"
+escena.view_settings.view_transform = "AgX"
+escena.view_settings.look = "AgX - Medium High Contrast"
+escena.view_settings.exposure = 0.15
+
+cam = bpy.data.cameras.new("camara")
+cam.type = "ORTHO"
+camara = bpy.data.objects.new("camara", cam)
+escena.collection.objects.link(camara)
+escena.camera = camara
+
+luces = []
+# (nombre, dirección en ejes de la cámara: derecha, arriba, hacia quien mira; intensidad; color; ángulo)
+for nombre, dire, fuerza, color, angulo in (("principal", (-0.75, 0.55, 0.55), 4.2, (1.0, 0.90, 0.78), 12), ("relleno", (0.8, 0.1, 0.6), 0.75, (0.70, 0.80, 1.0), 60),
+                                            ("contorno", (0.55, 0.45, -0.7), 5.0, (0.80, 0.86, 1.0), 6), ("cenital", (0.0, 1.0, 0.15), 0.9, (1.0, 0.96, 0.9), 30)):
+    luz = bpy.data.lights.new(nombre, "SUN")
+    luz.energy, luz.color, luz.angle = fuerza, color, math.radians(angulo)
+    ob = bpy.data.objects.new(nombre, luz)
+    escena.collection.objects.link(ob)
+    luces.append((ob, Vector(dire).normalized()))
+
+for v in S["vistas"]:
+    g = math.radians(v["giro"])
+    hacia = Vector((math.sin(g), -math.cos(g), 0.0))
+    derecha = Vector((math.cos(g), math.sin(g), 0.0))
+    arriba = Vector((0, 0, 1))
+    centro = derecha * v["cx"] + arriba * v["cy"]
+    camara.location = centro + hacia * 60
+    camara.rotation_euler = (-hacia).to_track_quat("-Z", "Y").to_euler()
+    for ob, d in luces:
+        direccion = derecha * d.x + arriba * d.y + hacia * d.z
+        ob.rotation_euler = (-direccion).to_track_quat("-Z", "Y").to_euler()
+    ancho, alto = v["size"]
+    cam.ortho_scale = max(ancho, alto) / v["k"]
+    escena.render.resolution_x, escena.render.resolution_y = ancho, alto
+    escena.render.filepath = v["salida"]
+    bpy.ops.render.render(write_still=True)
+    print("KERNEL_VISTA", v["salida"], flush=True)

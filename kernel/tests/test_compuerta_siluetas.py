@@ -73,3 +73,22 @@ def test_la_hoja_se_dibuja_desde_el_texto_y_cada_pieza_pasa_la_compuerta():
     assert C.revisar([{"nombre": n, "mascara": m} for n, m in p.buf["enteras"].items() if n != "ojos"])["pasa"]
     img = p.pintar()
     assert img.shape == (v.size[1], v.size[0], 3) and img.std() > 0.1
+
+
+def test_la_escena_3d_tiene_ojos_pelo_y_cejas_sin_abrir_blender():
+    from kernel_ai.dibujo import hoja, render
+    from kernel_ai.dibujo.ficha import desde_texto
+    f = desde_texto("Vera")
+    c, piezas, mech = hoja.armar(f)
+    datos, desc = render.escena(c, f, piezas, mech)
+    assert len(datos["pelo_n"]) > 10000 and len(datos["cejas_n"]) > 500 and "iris_L_V" in datos and "cornea_R_V" in datos
+    assert datos["pelo_n"].sum() == len(datos["pelo_p"]) == len(datos["pelo_r"]) == len(datos["pelo_c"])
+    assert all(np.isfinite(v).all() for k, v in datos.items() if v.dtype.kind == "f")
+    assert {d["material"] for d in desc} >= {"piel", "cuero", "lona", "sarga", "punto"}
+
+
+def test_un_acabado_inventado_se_rechaza(tmp_path):
+    from kernel_ai.core.errors import UserError
+    from kernel_ai.dibujo import hoja
+    with pytest.raises(UserError):
+        hoja.producir("Vera", tmp_path, acabado="acuarela-magica")

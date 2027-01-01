@@ -1,0 +1,331 @@
+"""Acabado 3D: del personaje que construyó el dibujante a una escena de Blender (piel, ojos en capas, pelo hebra por hebra, telas y cuero con relieve).
+
+Todo sale de la construcción y de reglas; no se abre ninguna imagen. Necesita Blender (PC); sin él queda el acabado 2D."""
+from __future__ import annotations
+
+import json
+import math
+import subprocess
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+from ..core.errors import UserError
+from ..pro3d import anatomia as A
+from ..pro3d import blender as BL
+from . import pelo as P
+from .cuerpo import Cuerpo
+from .pintor import rgb
+
+GUION = Path(__file__).with_name("render.bpy")
+GROSOR = {"campera": 0.035, "faldón": 0.045, "cuello": 0.06, "pañuelo": 0.03, "cinturón": 0.05, "correa": 0.045, "tapa del morral": 0.05, "remera": 0.02,
+          "bota izquierda": 0.04, "bota derecha": 0.04}
+
+
+def _lineal(c: np.ndarray) -> np.ndarray:
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def _mancha(col, V, centro, radios, color, fuerza):
+    d = np.sqrt((((V - centro) / radios) ** 2).sum(1))
+    a = np.clip(1.4 * (1.0 - d), 0, 1)[:, None] * fuerza
+    col += (color - col) * a
+
+
+def color_de_piel(c: Cuerpo, f: dict) -> np.ndarray:
+    """Color por vértice (sRGB): labios, rubor, nariz, cuencas, orejas y nudillos."""
+    V, ojo = c.V, c.ojo
+    base = rgb(f["piel"]).astype(float)
+    col = np.tile(base, (len(V), 1))
+    cara = A.puntos_de_la_cara(c.a)
+    p = {n: V[i] for n, i in cara.items()}
+    rojo = base * np.array([1.02, 0.80, 0.78])
+    labio = np.array([0.66, 0.36, 0.34])
+    ancho = np.linalg.norm(p["comisura_L"] - p["comisura_R"]) / 2
+    medio = (p["labio_sup"] + p["labio_inf"]) / 2
+    alto = max(0.07, (p["labio_sup"][1] - p["labio_inf"][1]) / 2)
+    _mancha(col, V, medio + (0, 0, -0.08), np.array([ancho * 1.05, alto * 1.45, 0.4]), labio, 1.0)
+    _mancha(col, V, medio + (0, 0.005, -0.03), np.array([ancho * 1.0, 0.028, 0.35]), labio * 0.55, 0.9)
+    _mancha(col, V, p["nariz"], np.array([0.22, 0.2, 0.22]), rojo, 0.55)
+    for s in (-1.0, 1.0):
+        _mancha(col, V, ojo + (s * 0.46, -0.46, 0.02), np.array([0.38, 0.30, 0.55]), rojo, 0.55)
+        _mancha(col, V, ojo + (s * 0.31, 0.03, 0.12), np.array([0.25, 0.17, 0.3]), base * np.array([0.80, 0.70, 0.70]), 0.55)
+        _mancha(col, V, ojo + (s * 0.30, -0.17, 0.25), np.array([0.20, 0.08, 0.3]), base * np.array([0.84, 0.76, 0.78]), 0.45)
+        _mancha(col, V, ojo + (s * 0.76, -0.08, -0.85), np.array([0.2, 0.35, 0.35]), rojo, 0.6)
+    for lado in "LR":
+        for dedo in (2, 3, 4, 5):
+            for art in (1, 2):
+                h = f"finger{dedo}-{art}.{lado}"
+                if h in c.a["index"]:
+                    _mancha(col, V, A.punta(c.a, c.M, h), np.array([0.09, 0.09, 0.09]), rojo, 0.6)
+    return np.clip(col, 0, 1)
+
+
+# ------------------------------------------------------------------ ojos
+def _marco(mira: np.ndarray) -> tuple:
+    m = mira / np.linalg.norm(mira)
+    u = np.cross([0.0, 1.0, 0.0], m)
+    u /= np.linalg.norm(u)
+    return u, np.cross(m, u), m
+
+
+def _casquete_esferico(centro, radio, mira, desde, hasta, anillos, n=72) -> tuple:
+    """Zona de una esfera entre dos ángulos desde el eje de la mirada -> (V, F, ángulo por vértice, vuelta por vértice)."""
+    u, v, m = _marco(mira)
+    ang = np.linspace(desde, hasta, anillos)
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    aa, tt = np.meshgrid(ang, t, indexing="ij")
+    V = centro + radio * (np.sin(aa)[..., None] * (np.cos(tt)[..., None] * u + np.sin(tt)[..., None] * v) + np.cos(aa)[..., None] * m)
+    F = []
+    for j in range(anillos - 1):
+        for i in range(n):
+            a, b = j * n + i, j * n + (i + 1) % n
+            F += [[a, a + n, b], [b, a + n, b + n]]
+    return V.reshape(-1, 3), np.asarray(F), aa.ravel(), tt.ravel()
+
+
+def ojos(c: Cuerpo, f: dict, mira: np.ndarray) -> dict:
+    """Esclerótica, iris con fibras y anillo, pupila hundida y córnea abombada, por ojo."""
+    out = {}
+    r = np.random.default_rng(f["semilla"] + 31)
+    color = rgb(f["ojos"]).astype(float)
+    for lado, hueso in (("L", "eye.L"), ("R", "eye.R")):
+        centro = A.punta(c.a, c.M, hueso)
+        ids = np.unique(c.a[f"f_eye_{hueso[-1].lower()}"])
+        radio = float(np.median(np.linalg.norm(c.V[ids] - centro, axis=1)))
+        abre = 0.50                                                     # radio angular del iris
+        V, F, ang, t = _casquete_esferico(centro, radio, mira, abre * 0.96, np.pi * 0.72, 22)
+        blanco = np.tile([0.80, 0.76, 0.73], (len(V), 1))
+        k = np.clip((ang - 0.7) / 1.1, 0, 1)[:, None]
+        blanco += (np.array([0.66, 0.45, 0.42]) - blanco) * k
+        blanco *= (1 - 0.35 * np.exp(-((ang - abre) / 0.07) ** 2))[:, None]          # limbo
+        venas = (np.sin(11 * t + 9 * np.sin(3 * ang)) > 0.93) & (ang > 0.75)
+        blanco[venas] *= np.array([0.96, 0.82, 0.82])
+        out.update({f"esclera_{lado}_V": V, f"esclera_{lado}_F": F, f"esclera_{lado}_C": _lineal(blanco)})
+        V, F, ang, t = _casquete_esferico(centro, radio * 0.975, mira, 0.001, abre, 26)
+        s = ang / abre
+        fibras = sum(a * np.sin(k_ * t + r.uniform(0, 6.28) + 3 * s) for k_, a in ((23, 0.10), (41, 0.08), (67, 0.05)))
+        ci = color * (1.0 + fibras[:, None]) * (0.75 + 0.75 * np.exp(-((s - 0.62) / 0.25) ** 2))[:, None]
+        ci += (np.array([0.62, 0.45, 0.18]) - ci) * (np.exp(-((s - 0.40) / 0.10) ** 2) * 0.65)[:, None]      # collarete ámbar
+        ci *= (1 - 0.75 * np.clip((s - 0.82) / 0.18, 0, 1))[:, None]
+        ci[s < 0.34] = 0.004
+        ci *= (0.72 + 0.28 * np.clip(0.5 - np.sin(t) * 0.7, 0, 1))[:, None]          # la parte de arriba queda en sombra del párpado
+        out.update({f"iris_{lado}_V": V, f"iris_{lado}_F": F, f"iris_{lado}_C": _lineal(np.clip(ci, 0, 1))})
+        u, v, m = _marco(mira)
+        V, F, ang, _ = _casquete_esferico(centro, radio * 1.005, mira, 0.001, 1.1, 24)
+        V = V + m * (radio * 0.07 * np.clip(1 - (ang / abre) ** 2, 0, 1))[:, None]
+        out.update({f"cornea_{lado}_V": V, f"cornea_{lado}_F": F})
+    return out
+
+
+# ------------------------------------------------------------------ hebras
+def _suavizar(p: np.ndarray, n: int) -> np.ndarray:
+    """Catmull-Rom: n puntos a lo largo de la guía."""
+    q = np.concatenate([2 * p[:1] - p[1:2], p, 2 * p[-1:] - p[-2:-1]])
+    t = np.linspace(0, len(p) - 1, n)
+    i = np.minimum(t.astype(int), len(p) - 2)
+    u = (t - i)[:, None]
+    p0, p1, p2, p3 = q[i], q[i + 1], q[i + 2], q[i + 3]
+    return 0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u ** 2 + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3)
+
+
+def _juntar(prefijo: str, curvas: list) -> dict:
+    return {f"{prefijo}_p": np.concatenate([c[0] for c in curvas]), f"{prefijo}_n": np.array([len(c[0]) for c in curvas]),
+            f"{prefijo}_r": np.concatenate([c[1] for c in curvas]), f"{prefijo}_c": _lineal(np.concatenate([c[2] for c in curvas]))}
+
+
+def cabello(mech: list, f: dict, por_guia: int = 110) -> dict:
+    """Cada guía se abre en muchas hebras que se agrupan hacia las puntas (mechones dentro del mechón), con algunas sueltas."""
+    r = np.random.default_rng(f["semilla"] + 41)
+    raiz, punta = rgb(f["pelo"]["raiz"]).astype(float), rgb(f["pelo"]["puntas"]).astype(float)
+    curvas = []
+    for m in mech:
+        g = _suavizar(m["puntos"], 28)
+        s = np.linspace(0, 1, len(g))
+        ancho = np.interp(s, np.linspace(0, 1, len(m["ancho"])), m["ancho"])
+        tang = np.gradient(g, axis=0)
+        tang /= np.maximum(np.linalg.norm(tang, axis=1, keepdims=True), 1e-9)
+        lado = np.cross(tang, [0.0, 0.0, 1.0])
+        lado /= np.maximum(np.linalg.norm(lado, axis=1, keepdims=True), 1e-9)
+        fondo = np.cross(tang, lado)
+        hijas = 6 if m["suelto"] else por_guia
+        grupos = r.uniform(-0.5, 0.5, (5, 2))
+        claro = r.uniform(-0.18, 0.18)
+        for _ in range(hijas):
+            base = r.normal(0, 0.27, 2)
+            gr = grupos[r.integers(5)]
+            mezcla = (s ** 1.3)[:, None] * r.uniform(0.5, 0.95)
+            off = base * (1 - mezcla) + gr * 0.55 * mezcla
+            abre = np.maximum(ancho, 0.05)
+            p = g + lado * (off[:, 0] * abre * 1.25)[:, None] + fondo * (off[:, 1] * abre * 0.55)[:, None]
+            fr = r.uniform(5, 11)
+            p = p + (lado * np.sin(fr * s * 3 + r.uniform(0, 6.28))[:, None] + fondo * np.cos(fr * s * 2.3 + r.uniform(0, 6.28))[:, None]) * (0.012 * s)[:, None]
+            if r.random() < 0.035:                                      # pelo que se escapa
+                p = p + r.normal(0, 0.16, 3) * (s ** 2)[:, None]
+            fin = r.integers(22, 29)
+            mix = np.clip((s - 0.15 - claro - r.normal(0, 0.05)) / 0.72, 0, 1)[:, None]
+            col = (raiz + (punta - raiz) * mix ** 1.2) * r.uniform(0.82, 1.18)
+            radio = 0.0042 * (1 - 0.85 * s ** 3)
+            curvas.append((p[:fin], radio[:fin], np.clip(col[:fin], 0, 1)))
+    return curvas
+
+
+def nacimiento(c: Cuerpo, f: dict, cuantos: int = 11000) -> list:
+    """Pelos cortos que nacen en todo el cuero cabelludo y siguen la caída: tapan el cráneo y la raya."""
+    r = np.random.default_rng(f["semilla"] + 43)
+    V, F = P.casquete(c)
+    raiz = rgb(f["pelo"]["raiz"]).astype(float)
+    centro = V.mean(0)
+    a, b, d = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+    area = np.linalg.norm(np.cross(b - a, d - a), axis=1)
+    idx = r.choice(len(F), cuantos, p=area / area.sum())
+    u, v = r.random(cuantos), r.random(cuantos)
+    gira = u + v > 1
+    u[gira], v[gira] = 1 - u[gira], 1 - v[gira]
+    inicio = a[idx] + (b - a)[idx] * u[:, None] + (d - a)[idx] * v[:, None]
+    curvas = []
+    for p in inicio:
+        n = p - centro
+        n /= np.linalg.norm(n)
+        lado = 1.0 if p[0] > 0.32 else -1.0
+        cae = np.array([lado * 0.8, -0.5, -0.35]) + r.normal(0, 0.12, 3)
+        cae -= n * (cae @ n)
+        cae /= np.linalg.norm(cae) + 1e-9
+        largo = r.uniform(0.25, 0.6)
+        s = np.linspace(0, 1, 7)[:, None]
+        q = p + cae * s * largo + n * (0.09 * np.sin(s * 2.2) - 0.16 * s ** 2 * largo)
+        curvas.append((q, 0.0036 * (1 - 0.8 * s[:, 0]), np.tile(raiz * r.uniform(0.85, 1.35), (7, 1))))
+    return curvas
+
+
+def _frente_de(V: np.ndarray, x: float, y: float) -> float:
+    """La z de la piel de la cara en (x, y)."""
+    d = (V[:, 0] - x) ** 2 + (V[:, 1] - y) ** 2
+    cerca = np.argsort(d)[:12]
+    return float(V[cerca, 2].max())
+
+
+def cejas_y_pestanas(c: Cuerpo, f: dict) -> dict:
+    r = np.random.default_rng(f["semilla"] + 51)
+    ojo = c.ojo
+    cab = c.V[np.unique(c.F[(c.grupo[c.F] == "cabeza").all(1)])]
+    cab = cab[cab[:, 2] > ojo[2] - 0.4]
+    color = rgb(f["pelo"]["raiz"]).astype(float) * 1.05
+    cejas = []
+    for s in (-1.0, 1.0):
+        for _ in range(420):
+            t = r.beta(1.2, 1.5)
+            x = s * (0.12 + 0.46 * t)
+            y = ojo[1] + 0.205 + 0.055 * math.sin(math.pi * min(1.0, t * 0.8)) - 0.075 * t ** 3 + r.normal(0, 0.017 * (1 - 0.6 * t))
+            p0 = np.array([x, y, _frente_de(cab, x, y) + 0.004])
+            ang = 1.25 - 1.6 * t + r.normal(0, 0.18)                       # junto al entrecejo suben, hacia la cola se acuestan
+            d = np.array([s * math.cos(ang), math.sin(ang), 0.0]) * r.uniform(0.045, 0.085)
+            p2 = p0 + d
+            p2[2] = _frente_de(cab, p2[0], p2[1]) + 0.012
+            p1 = (p0 + p2) / 2 + (0, 0, 0.012)
+            cejas.append((np.stack([p0, p1, p2]), np.array([0.0022, 0.0018, 0.0004]), np.tile(color * r.uniform(0.85, 1.15), (3, 1))))
+    pest = []
+    borde = A.bordes_de_parpado(c.a)
+    for lado in "LR":
+        centro = A.punta(c.a, c.M, "eye." + lado)
+        for nombre, n, largo, curva, grosor in (("sup_", 190, 0.052, 0.024, 0.0013), ("inf_", 45, 0.022, -0.010, 0.0007)):
+            pts = c.V[borde[nombre + lado]]
+            e0, e1, dentro = pts[0], pts[-1], pts[1:-1]                  # comisura, punto medio y comisura: un solo arco (los vértices sueltos serpentean)
+            medio = (e0 + e1) / 2
+            alto = np.max(dentro[:, 1] - medio[1]) if nombre == "sup_" else np.min(dentro[:, 1] - medio[1])
+            medio = np.array([medio[0], medio[1] + alto, np.median(dentro[:, 2]) + 0.025])
+            control = 2 * medio - (e0 + e1) / 2
+            t_ = np.linspace(0, 1, 40)[:, None]
+            linea = (1 - t_) ** 2 * e0 + 2 * t_ * (1 - t_) * control + t_ ** 2 * e1
+            for _ in range(n):
+                t = r.uniform(0.03, 0.97)
+                i = min(int(t * 39), 38)
+                p0 = linea[i] + (linea[i + 1] - linea[i]) * (t * 39 - i)
+                afuera = p0 - centro
+                afuera /= np.linalg.norm(afuera)
+                ll = largo * (0.55 + 0.6 * math.sin(math.pi * t)) * r.uniform(0.8, 1.15)
+                frente = afuera * 0.5 + np.array([0.0, -0.15 if nombre == "sup_" else -0.25, 0.75])
+                frente /= np.linalg.norm(frente)
+                p1 = p0 + frente * ll * 0.6 + r.normal(0, 0.002, 3)
+                p2 = p0 + frente * ll + (0, curva * r.uniform(0.6, 1.2), 0)
+                pest.append((np.stack([p0, p1, p2]), np.array([grosor, grosor * 0.7, 0.0003]), np.tile([0.05, 0.035, 0.03], (3, 1))))
+            pest.append((linea, np.full(len(linea), 0.0068 if nombre == "sup_" else 0.0022), np.tile([0.11, 0.06, 0.05], (len(linea), 1))))
+    return {**_juntar("cejas", cejas), **_juntar("pestanas", pest)}
+
+
+# ------------------------------------------------------------------ la tela
+def bordes(V: np.ndarray, F: np.ndarray, minimo: float = 0.8) -> list:
+    """Los cantos abiertos de una malla, como líneas (para los dobladillos)."""
+    E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+    _, inv, n = np.unique(np.sort(E, 1), axis=0, return_inverse=True, return_counts=True)
+    libres = E[n[inv] == 1]
+    sig: dict = {}
+    for a, b in libres:
+        sig.setdefault(int(a), []).append(int(b))
+    lazos = []
+    while sig:
+        a = next(iter(sig))
+        camino = [a]
+        while camino[-1] in sig:
+            u = camino[-1]
+            v = sig[u].pop()
+            if not sig[u]:
+                del sig[u]
+            camino.append(v)
+        if len(camino) > 3:
+            p = V[camino]
+            q = p.copy()
+            for _ in range(3):
+                q[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4
+            if np.linalg.norm(np.diff(q, axis=0), axis=1).sum() > minimo:
+                lazos.append(q)
+    return lazos
+
+
+def escena(c: Cuerpo, f: dict, piezas: list, mech: list, giro_mirada: float = 0.0) -> tuple:
+    """-> (arreglos para Blender, descripción de las piezas)."""
+    datos: dict = {}
+    desc = []
+    for i, p in enumerate(q for q in piezas if q.nombre != "ojos"):
+        datos[f"V{i}"], datos[f"F{i}"] = p.V, p.F
+        vivo = "#{:02x}{:02x}{:02x}".format(*(int(x * 0.72 * 255) for x in rgb(p.color)))
+        desc.append({"nombre": p.nombre, "color": p.color, "material": p.material, "grosor": GROSOR.get(p.nombre, 0.0), "vivo": vivo,
+                     "radio_vivo": 0.022 if p.material == "cuero" else 0.028})
+        if "metal_desde" in p.extra:
+            datos[f"metal{i}"] = (np.arange(len(p.F)) >= p.extra["metal_desde"]).astype(np.int32)
+        if "suela" in p.extra:
+            desc[-1]["suela"] = float(p.extra["suela"])
+        if p.material != "piel" and p.nombre not in ("cinturón", "correa"):
+            lz = bordes(p.V, p.F)
+            if lz:
+                datos[f"borde{i}_p"] = np.concatenate(lz)
+                datos[f"borde{i}_n"] = np.array([len(x) for x in lz])
+    datos["col_piel"] = _lineal(color_de_piel(c, f))
+    V, F = P.casquete(c)
+    datos["casco_V"], datos["casco_F"] = V - (V - V.mean(0)) * 0.03, F
+    mira = np.array([math.sin(giro_mirada), 0.0, math.cos(giro_mirada)])
+    datos.update(ojos(c, f, mira))
+    datos.update(_juntar("pelo", cabello(mech, f) + nacimiento(c, f)))
+    datos.update(cejas_y_pestanas(c, f))
+    return datos, desc
+
+
+def renderizar(c: Cuerpo, f: dict, piezas: list, mech: list, vistas: list, *, muestras: int = 64, progress=None, exe: str | None = None, timeout: float = 3600) -> None:
+    """`vistas`: [{"giro" grados, "cx", "cy" (dm, en ejes de la cámara), "k" px/dm, "size" (ancho, alto), "salida" png}]."""
+    exe = exe or BL.find()
+    if not exe:
+        raise UserError("El acabado 3D necesita Blender. Instalalo (o definí KERNEL_BLENDER) o usá el acabado 2D.")
+    datos, desc = escena(c, f, piezas, mech)
+    with tempfile.TemporaryDirectory(prefix="kernel-dibujo-") as tmp:
+        tmp = Path(tmp)
+        np.savez(tmp / "datos.npz", **datos)
+        (tmp / "escena.json").write_text(json.dumps({"piezas": desc, "vistas": vistas, "muestras": muestras, "raiz": f["pelo"]["raiz"]}), encoding="utf-8")
+        (tmp / "render.py").write_text(GUION.read_text(encoding="utf-8"), encoding="utf-8")
+        log = tmp / "blender.log"
+        with log.open("w") as out:
+            r = subprocess.run([exe, "-b", "--factory-startup", "--python-exit-code", "1", "-P", str(tmp / "render.py"), "--", str(tmp / "datos.npz"), str(tmp / "escena.json")],
+                               stdout=out, stderr=subprocess.STDOUT, timeout=timeout)
+        faltan = [v["salida"] for v in vistas if not Path(v["salida"]).is_file()]
+        if r.returncode or faltan:
+            raise UserError("Blender no pudo renderizar el personaje:\n" + log.read_text(errors="replace")[-1500:])

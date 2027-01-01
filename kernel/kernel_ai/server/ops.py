@@ -938,7 +938,7 @@ def run_dibujar(ctx, p):
         ctx.check()
         ctx.progress(f, m)
 
-    r = hoja.producir(texto, proyecto.carpeta / "hoja", progress=avance)
+    r = hoja.producir(texto, proyecto.carpeta / "hoja", progress=avance, acabado=_text(p, "finish", maxlen=10, default="auto"))
     return {"game": p["game"], "nombre": r["ficha"]["nombre"], "archivos": r["archivos"]}
 
 

@@ -25,7 +25,7 @@ kernel = "kernel_ai.cli:main"
 include = ["kernel_ai*"]
 
 [tool.setuptools.package-data]
-kernel_ai = ["data/*.json", "data/*.sqlite", "data/**/*.json", "data/examples/*", "game/templates/**/*", "ui/**/*", "models/*.npz", "models/*.json", "models/*.txt", "pro3d/*.bpy", "pro3d/data/*.npz", "pro3d/data/*.txt", "pro3d/godot/*", "pro3d/escenas/*.json", "academia/tresde/*.bpy", "academia/tresde/godot/*", "produccion/godot_prueba/*"]
+kernel_ai = ["data/*.json", "data/*.sqlite", "data/**/*.json", "data/examples/*", "game/templates/**/*", "ui/**/*", "models/*.npz", "models/*.json", "models/*.txt", "pro3d/*.bpy", "dibujo/*.bpy", "pro3d/data/*.npz", "pro3d/data/*.txt", "pro3d/godot/*", "pro3d/escenas/*.json", "academia/tresde/*.bpy", "academia/tresde/godot/*", "produccion/godot_prueba/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
