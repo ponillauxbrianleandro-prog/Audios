@@ -157,12 +157,16 @@ def piezas_3d(f: dict) -> tuple:
         return w * (1 - b) + uno[HUESOS.index("melena_b")] * b
 
     out.append(("cuero cabelludo", V0, F0, color_pelo(V0), 0.5, pesos_pelo(V0), "lana", None))
+    mech = [_suave(x) for x in mech]                              # sin quiebres: una cinta quebrada se ve como placas
     tiras = [P.cintas(mech, g) for g in (0, 90, 45)]               # cruzadas: el pelo tiene cuerpo desde cualquier lado
     uv1 = np.concatenate([np.concatenate([np.stack([np.full(len(m["puntos"]), u), np.linspace(0, 1, len(m["puntos"]))], 1) for u in (0.0, 1.0)]) for m in mech])
     V = np.concatenate([t_[0] for t_ in tiras])
     centros = np.concatenate([np.tile(m["puntos"], (2, 1)) for m in mech])
     nace = np.concatenate([np.tile(np.clip(np.linspace(0, 1, len(m["puntos"])) / 0.22, 0, 1), 2) for m in mech])
-    ancho = np.tile(0.3 + 1.4 * nace, 3)[:, None]                                 # finas en la raíz; más anchas después (la textura les come el borde)
+    muere = np.concatenate([np.tile(np.clip((1.0 - np.linspace(0, 1, len(m["puntos"]))) / 0.4, 0.08, 1), 2) for m in mech])
+    ancho = (0.25 + 0.95 * nace) * muere
+    alto = (centros[:, 1] > c.y["ojo"]) & (centros[:, 2] > 0)                          # sobre la frente, más finas: ahí se ven de plano
+    ancho = np.tile(ancho, 3)[:, None] * np.where(np.tile(alto, 3), 0.65, 1.0)[:, None]
     V = np.tile(centros, (3, 1)) + (V - np.tile(centros, (3, 1))) * ancho
     F = np.concatenate([t_[1] + i * len(tiras[0][0]) for i, t_ in enumerate(tiras)])
     out.append(("pelo", V, F, color_pelo(V), 0.55, pesos_pelo(V), "pelo", np.tile(uv1, (3, 1)).astype(np.float32)))
@@ -210,6 +214,18 @@ def _pose(nombre: str, t: float) -> tuple:
 
 
 ANIMACIONES = {"reposo": (2.4, 24), "caminar": (1.0, 20), "correr": (0.66, 16), "saltar": (0.5, 2)}
+
+
+def _suave(m: dict, vueltas: int = 1) -> dict:
+    """Redondea el recorrido de un mechón (Chaikin) sin mover su raíz ni su punta."""
+    p, w = np.asarray(m["puntos"], float), np.broadcast_to(np.asarray(m["ancho"], float), len(m["puntos"]))
+    datos = np.concatenate([p, w[:, None]], 1)
+    for _ in range(vueltas):
+        q = np.empty((2 * (len(datos) - 1), 4))
+        q[0::2] = 0.75 * datos[:-1] + 0.25 * datos[1:]
+        q[1::2] = 0.25 * datos[:-1] + 0.75 * datos[1:]
+        datos = np.concatenate([datos[:1], q[1:-1], datos[-1:]])
+    return {**m, "puntos": datos[:, :3], "ancho": datos[:, 3]}
 
 
 def _pelo_hacia_afuera(V: np.ndarray, F: np.ndarray, centro: np.ndarray) -> tuple:

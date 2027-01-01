@@ -6,24 +6,24 @@
   "mode": "platformer2d",
   "quick": true,
   "levels": 4,
-  "files": 67,
+  "files": 68,
   "verify": {
    "ok": true,
    "godot": "4.8.stable.official.6b1d9928d",
    "steps": {
     "import": {
      "status": "pasó",
-     "seconds": 2.9
+     "seconds": 3.1
     },
     "unittest": {
      "status": "pasó",
-     "seconds": 0.2,
+     "seconds": 0.3,
      "checks": 20,
      "failed": 0
     },
     "selftest": {
      "status": "pasó",
-     "seconds": 4.4,
+     "seconds": 4.5,
      "controls_ok": true,
      "levels": 4,
      "levels_won": 4,
@@ -43,7 +43,7 @@
    "linux": {
     "status": "pasó",
     "seconds": 2.9,
-    "bytes": 77907064,
+    "bytes": 77914088,
     "run": {
      "status": "pasó",
      "seconds": 0.9,
@@ -52,16 +52,16 @@
    },
    "windows": {
     "status": "pasó",
-    "seconds": 2.9,
-    "bytes": 106623864
+    "seconds": 3.2,
+    "bytes": 106630888
    },
    "web": {
     "status": "pasó",
-    "seconds": 2.9,
-    "bytes": 34557159,
+    "seconds": 3.0,
+    "bytes": 34564183,
     "browser": {
-     "ready_ms": 895,
-     "level_ms": 1913,
+     "ready_ms": 928,
+     "level_ms": 1924,
      "canvas": true,
      "errors": [],
      "warnings": 5,
