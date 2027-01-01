@@ -7,15 +7,16 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from ..character.replica import vector
-from . import diagnostico, juez, lienzo, observar, pintura, pixel
+from . import diagnostico, juez, lienzo, mejora, observar, pintura, pixel
 from .niveles import mosaico
 
 MEMORIA_POR_VENTANA = 120.0             # capacidad declarada del alumno: hasta tantos vértices anotados en una ventana los recuerda sin mirar
 
 
 class Alumno:
-    def __init__(self, cerebro=None, *, ojos: bool = True):
+    def __init__(self, cerebro=None, *, ojos: bool = True, pasadas: tuple | None = None):
         self.cerebro = cerebro
+        self.pasadas = tuple(pasadas) if pasadas else mejora.PASADAS       # las afina la mejora continua; se leen antes del examen
         self.ojos = ojos
         self.dudas: list = []           # cajas donde alguna vez se equivocó: las mira primero
 
@@ -57,7 +58,7 @@ class Alumno:
             return pixel.arreglar(cu, ref, nivel=nivel, mascara=mascara)
         banco = pixel.Banco(cu)
         total = 0
-        for paso, (radio, largo) in enumerate(((2.8, 2), (1.5, 2), (0.9, 1), (0.7, 1), (0.6, 1))):
+        for paso, (radio, largo) in enumerate(self.pasadas):
             total += pintura.pinceladas(banco, ref, radio, 4.0, nivel=nivel, paso=50 + paso, mascara=mascara, largo=largo)
         pintura.afinar(banco, ref, nivel=nivel, mascara=mascara)
         return total

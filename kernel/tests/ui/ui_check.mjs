@@ -124,13 +124,13 @@ const shot = async (n) => { await clearToasts(page); await page.evaluate(() => w
 const thumbNums = () => page.locator("ul.thumbs button.thumb .num").allInnerTexts();
 const api = async (p) => (await desk.request.get(BASE + p)).json();
 
-await step("carga inicial: abre en «Juego», 6 secciones, «Mis personajes», idioma y título", async () => {
+await step("carga inicial: abre en «Juego», 7 secciones, «Mis personajes», idioma y título", async () => {
   await page.goto(BASE);
   await page.waitForSelector("#shell:not([hidden])", { timeout: 15000 });
   ok((await page.locator("#nav a[aria-current=page]").innerText()).includes("Juego"), "abre en «Juego»");
   await page.goto(`${BASE}/#/characters`);
   await page.waitForSelector("#new-character");
-  ok((await page.locator("#nav a").count()) === 6, "la navegación tiene que tener 6 secciones");
+  ok((await page.locator("#nav a").count()) === 7, "la navegación tiene que tener 7 secciones");
   ok((await page.locator("main h1").innerText()) === "Mis personajes", "el h1 inicial es «Mis personajes»");
   ok((await page.locator("html").getAttribute("lang")) === "es", "html lang=es");
   ok(/Personajes · Kernel/.test(await page.title()), "título de la pestaña");
@@ -756,7 +756,7 @@ await step("cambio de idioma: toda la interfaz pasa a inglés y vuelve", async (
   await page.waitForFunction(() => document.querySelector("main h1")?.textContent === "Settings", null, { timeout: 8000 });
   ok((await page.locator("html").getAttribute("lang")) === "en", "html lang");
   const nav = (await page.locator("#nav a").allInnerTexts()).map((s) => s.trim());
-  ok(JSON.stringify(nav) === JSON.stringify(["Game", "Characters", "Academy", "Styles", "Research", "Settings"]), `navegación en inglés: ${nav}`);
+  ok(JSON.stringify(nav) === JSON.stringify(["Game", "Characters", "Academy", "System", "Styles", "Research", "Settings"]), `navegación en inglés: ${nav}`);
   ok((await page.locator("#jobs-btn").innerText()).includes("Jobs"), "el botón de trabajos sigue en español");
   ok((await api("/api/settings")).lang === "en", "el idioma no se guardó en el servidor");
   for (const [name, h1] of [["Characters", "My characters"], ["Styles", "Styles"], ["Research", "Research"]]) {

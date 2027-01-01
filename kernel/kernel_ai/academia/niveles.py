@@ -13,6 +13,9 @@ NIVELES = (
 )
 FINAL = NIVELES[-1]["n"]
 VENTANA_MIN = 24
+# Los cinco pasos del pedido: al lado → botón → pocas miradas chicas → vistazo → a ciegas (la referencia recién se ve al entregar).
+PASOS_CINCO = (1, 2, 5, 6, FINAL)
+NOMBRE_PASO = ("La referencia al lado", "Solo mientras se aprieta el botón", "Pocas miradas chicas", "Un solo vistazo", "A ciegas: se compara al entregar")
 
 
 def nivel(n: int) -> dict:

@@ -4,14 +4,14 @@ La genera `tools/matriz.py` a partir del texto de cada documento y de `matriz_es
 
 | Estado | Puntos |
 |---|---|
-| pendiente | 9609 |
+| pendiente | 9620 |
 | en curso | 10 |
 | hecho sin verificar | 0 |
 | hecho | 8 |
 | bloqueado | 0 |
 | descartado por decisión del usuario | 0 |
 | título o contexto | 25 |
-| **total** | **9652** |
+| **total** | **9663** |
 
 ## 00_PEDIDO.md
 
@@ -9739,3 +9739,19 @@ La genera `tools/matriz.py` a partir del texto de cada documento y de `matriz_es
 | 14-0006 (l. 3) | Expande y mejora todo eso de forma técnica básicamente, palabras, promts, coding de palabras y frases, instalaciones de mas herramientas para su cerebro y mucho mas para potenciar todas sus capacidades, veras como ese personaje con cara y ojos planos y ropa sin texturas parece producción de capcom. |  | pendiente |  |
 | 14-0007 (l. 3) | Todo depende de que lenguaje usamos, solo usaremos lenguaje técnico artístico y mecánico y de videojuegos. |  | pendiente |  |
 | 14-0008 (l. 3) | Aunque también de series animadas para potenciar aun mas las capacidades en ambitos mas en animación. » |  | pendiente |  |
+
+## 15_PEDIDO_2027-01-01b.md
+
+| ID | Punto | Módulo | Estado | Prueba |
+|---|---|---|---|---|
+| 15-0001 (l. 1) | # Pedido del 01/01/2027, segundo (palabras del usuario, sin tocar) |  | pendiente |  |
+| 15-0002 (l. 3) | Si, mejora absolutamente todo hasta que el estilo sea como la referencia, ese es nuestro verificador de calidad, subí todo a la rama, continúa todo en el nuevo chat con la aplicación y pedile todas las mejoras necesarias y de mas y que pida permiso pocas veces asi directamente hacemos todo bien y rápido mejorando calidad, belleza y realismo, busca Todo lo necesario, técnicas de videojuegos avanzados y de mas y de arte tecnicos y busca referencias para que el mundo también se vea vivo y realista. |  | pendiente |  |
+| 15-0003 (l. 6) | Por cierto, decile que agregue en el entrenamiento de modelos divisiones, podes elegir si va a ser aprender a hacer personajes con todo lo que tiene el personaje que pusiste, aprender completamente el estilo buscando el 100% de parecido usando los 5 pasos que te dije, cada uno impidiéndole ver cada vez menos la referencia hasta el último que solo lo puede ver cuando termina, si no se parece vuelve pasos atrás en donde cree que estuvieron los errores, los corrige y vuelve al paso 5 hasta que le salga. |  | pendiente |  |
+| 15-0004 (l. 6) | Que pueda recordar cada detalle, cada agregado cada cosa técnica y después haga algo parecido con los otros dos resultados, con el mismo personaje en poses completamente diferentes y difierente iluminación y después con una animación cortita pero de calidad. |  | pendiente |  |
+| 15-0005 (l. 6) | Al nivel del personaje y todo. |  | pendiente |  |
+| 15-0006 (l. 6) | Que pueda buscar por su cuenta constantemente como mejorar su propio sistema y de más con procedimientos técnicos que no usen render o almenos no demasiado, solo cuando el resultado ya es perfecto. |  | pendiente |  |
+| 15-0007 (l. 6) | Y que en el cuestionatorio puedas elegir una palabra clave como "mecánica" "vestimenta" "personaje" "objetos" y todo lo necesario para el juego y que después reconozca que queres recuperar diciendoselo y que en cada bloque de texto eligas la cantidad de imágenes para eso y una cantidad de palabras posibles grande(miles de palabras) y asi poder explicarle bien todo. |  | pendiente |  |
+| 15-0008 (l. 8) | Y que pueda buscar en un apartado de "sistema", que pueda buscar y entender mecanicas de diferentes juegos y también le puedas explicar que recuperar y que agregar, o que incluso puedas poner promts o codigo técnico y lo utilice para hacer un sistema con todo eso avanzado. |  | pendiente |  |
+| 15-0009 (l. 10) | Y en el modo "todo en uno" directamente que todo se pueda poner en un bloque de texto sin limite de texto(casi). |  | pendiente |  |
+| 15-0010 (l. 11) | Activa el modo plan en el chat nuevo y que haga todo. |  | pendiente |  |
+| 15-0011 (l. 13) | Primero subi todo tu progreso a la rama y pasarselo completo. |  | pendiente |  |

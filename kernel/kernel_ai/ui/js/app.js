@@ -10,6 +10,7 @@ const VIEWS = {
   academia: { icon: "cap", load: () => import("./views/academia.js") },
   produce: { icon: "brush", load: () => import("./views/produce.js"), hidden: true },   // se llega desde Juego
   scenes: { icon: "layers", load: () => import("./views/scenes.js"), hidden: true },   // se llega desde Producción: la barra del celular no admite una sexta
+  sistema: { icon: "sliders", load: () => import("./views/sistema.js") },
   train: { icon: "layers", load: () => import("./views/train.js") },
   research: { icon: "search", load: () => import("./views/research.js") },
   settings: { icon: "sliders", load: () => import("./views/settings.js") },

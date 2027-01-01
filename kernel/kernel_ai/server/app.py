@@ -142,6 +142,9 @@ async def _raw_json(send, status, message):
     await send({"type": "http.response.body", "body": body})
 
 
+MAX_TEXTO_JSON = 12 * 1024 * 1024       # un pedido «todo en uno» de cientos de miles de palabras
+
+
 async def _body_json(request: Request, limit=MAX_JSON):
     raw = bytearray()
     async for chunk in request.stream():
@@ -370,6 +373,15 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         return FileResponse(f, media_type=ctype, headers={"Content-Disposition": f'{"inline" if inline else "attachment"}; filename="{f.name}"', "Cache-Control": "private, max-age=60"})
 
     # ------------------------------------------------------------------ Academia
+    async def academia_memoria(request):
+        return _json(await run_in_threadpool(academia.memoria, request.query_params.get("q", "")))
+
+    async def academia_mejora(request):
+        cambios = await _body_json(request) if request.method == "POST" else None
+        if cambios is not None and not isinstance(cambios, dict):
+            raise WorkspaceError("se esperaba un objeto")
+        return _json(await run_in_threadpool(academia.mejora_estado, cambios))
+
     async def academia_list(request):
         return _json(await run_in_threadpool(academia.listar))
 
@@ -438,10 +450,16 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
                         return _err("el archivo pesa más de 64 MB", 413)
                 return _json(await run_in_threadpool(juegos.adjuntar, gid, unquote(request.headers.get("x-filename", "archivo")), bytes(datos)), 201)
             if accion:
-                return _json(await run_in_threadpool(juegos.actuar, gid, accion, await _body_json(request, 1024 * 1024)))
+                return _json(await run_in_threadpool(juegos.actuar, gid, accion, await _body_json(request, MAX_TEXTO_JSON if accion in ("say", "block", "all") else 1024 * 1024)))
             return _json(await run_in_threadpool(juegos.ver, gid, request.query_params.get("lang", "es")))
         except ValueError as e:
             return _err(str(e), 400)
+
+    async def sistema_ruta(request):
+        from . import sistema
+        if request.method == "GET":
+            return _json(await run_in_threadpool(sistema.listar))
+        return _json(await run_in_threadpool(sistema.actuar, request.path_params["accion"], await _body_json(request, MAX_TEXTO_JSON)))
 
     async def parse_req(request):
         body = await _body_json(request)
@@ -654,10 +672,12 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
         Route("/api/projects/{pid}", G(project_get), methods=["GET"]), Route("/api/projects/{pid}", G(project_put), methods=["PUT"]), Route("/api/projects/{pid}", G(project_delete), methods=["DELETE"]),
         Route("/api/projects/{pid}/outputs/{name}", G(output_get)),
         Route("/api/academia", G(academia_list)), Route("/api/academia/referencia", G(academia_subir), methods=["POST"]),
+        Route("/api/academia/memoria", G(academia_memoria)), Route("/api/academia/mejora", G(academia_mejora), methods=["GET", "POST"]),
         Route("/api/academia/{corrida}", G(academia_get)), Route("/api/academia/{corrida}/zip", G(academia_zip)),
         Route("/api/academia/{corrida}/archivo/{path:path}", G(academia_archivo)),
         Route("/api/games", G(juegos_ruta), methods=["GET", "POST"]), Route("/api/games/{gid}", G(juegos_ruta), methods=["GET"]),
         Route("/api/games/{gid}/files/{numero:int}", G(juegos_ruta), methods=["GET"]), Route("/api/games/{gid}/hoja/{imagen}", G(juegos_ruta), methods=["GET"]), Route("/api/games/{gid}/download/{revision:int}", G(juegos_ruta), methods=["GET"]), Route("/api/games/{gid}/{accion}", G(juegos_ruta), methods=["POST"]),
+        Route("/api/system", G(sistema_ruta), methods=["GET"]), Route("/api/system/{accion}", G(sistema_ruta), methods=["POST"]),
         Route("/api/parse", G(parse_req), methods=["POST"]), Route("/api/words", G(words), methods=["GET"]),
         Route("/api/words/{accion:str}", G(words), methods=["POST"]), Route("/api/orders", G(order_parse), methods=["POST"]),
         Route("/api/characters", G(characters_list), methods=["GET"]), Route("/api/characters", G(characters_create), methods=["POST"]),
@@ -683,10 +703,14 @@ def create_app(ws: Workspace | None = None, jobs: Jobs | None = None, *, lan: bo
 
     @asynccontextmanager
     async def lifespan(app):
+        from ..academia.mejora import Continua
+        continua = Continua(lambda: bool(jobs.list(1, "running") or jobs.list(1, "queued")))
         jobs.start()
+        continua.empezar()
         try:
             yield
         finally:
+            continua.parar()
             jobs.stop()
 
     app = Starlette(routes=routes, lifespan=lifespan)

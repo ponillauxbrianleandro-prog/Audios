@@ -33,11 +33,18 @@ def ver(gid: str, lang: str) -> dict:
     nombre = 1 if lang == "en" else 0
     aprendido = [v[nombre] for e, v in recetas.EFECTOS.items() if recetas.sabida(e)]          # lo que ya aprendió probando (sirve para todos los juegos)
     hoja = p.carpeta / "hoja"
-    return {**res, "hoja": [n for n in ("hoja.png", "siluetas.png", "retrato.png") if (hoja / n).is_file()], "secciones": p.secciones(lang), "requisitos": p.leer("requisitos"), "juego": juego, "aprendido": aprendido}
+    from ..proyecto import bloques
+    return {**res, "palabras": bloques.vista(lang), "recuperar": p.recuperar()[-100:], "hoja": [n for n in ("hoja.png", "siluetas.png", "retrato.png") if (hoja / n).is_file()], "secciones": p.secciones(lang), "requisitos": p.leer("requisitos"), "juego": juego, "aprendido": aprendido}
 
 
 def actuar(gid: str, accion: str, body: dict) -> dict:
     p = _p(gid)
+    if accion == "block":
+        return p.bloque(str(body.get("word") or ""), str(body.get("text") or ""), body.get("images") or [])
+    if accion == "all":
+        return p.todo(str(body.get("text") or ""))
+    if accion == "ref":
+        return p.corregir_referencia(int(body.get("number") or 0), body)
     if accion == "say":
         return p.decir(str(body.get("text") or ""), body.get("section") or None)
     if accion == "fix":

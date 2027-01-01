@@ -15,7 +15,7 @@ import numpy as np
 from .. import aislado
 from ..core import paths
 from ..core.jsonio import read_json, write_json
-from . import cuerpo, diagnostico, niveles, observar, sello
+from . import cuerpo, diagnostico, mejora, niveles, observar, sello
 from .alumno import Alumno
 from .cerebro import Cerebro
 from .cuaderno import Cuaderno
@@ -36,7 +36,10 @@ def _guardar_png(ruta: Path, img: np.ndarray) -> str:
 class Escalera:
     def __init__(self, referencia, *, carpeta=None, cerebro: Cerebro | None = None, ojos: bool = True, aparte: bool | None = None,
                  alumno: Alumno | None = None, aviso=None, limpiar: bool = True, texto: str = "", idioma: str = "es", buscar: bool = True,
-                 elecciones: dict | None = None):
+                 elecciones: dict | None = None, pasos: tuple | None = None):
+        self.pasos = tuple(pasos) if pasos else tuple(range(1, niveles.FINAL + 1))
+        if self.pasos != tuple(sorted(set(self.pasos))) or self.pasos[-1] != niveles.FINAL or self.pasos[0] < 1:
+            raise ValueError("los pasos van de menor a mayor y terminan siempre a ciegas")
         origen = Path(referencia)
         datos = origen.read_bytes()
         self.firma_ref = hashlib.sha256(datos).hexdigest()
@@ -48,7 +51,7 @@ class Escalera:
             destino.chmod(0o444)                                   # el original del usuario no se toca; esta copia tampoco
         self.ref = destino
         self.cerebro = cerebro if cerebro is not None else Cerebro()
-        self.alumno = alumno or Alumno(self.cerebro, ojos=ojos)
+        self.alumno = alumno or Alumno(self.cerebro, ojos=ojos, pasadas=mejora.pasadas())
         self.ojos, self.aparte, self.limpiar = ojos, aparte, limpiar
         self.texto, self.idioma, self.buscar, self.elecciones = texto, idioma, buscar, dict(elecciones or {})
         self.aviso = aviso or (lambda *_: None)
@@ -66,7 +69,7 @@ class Escalera:
             estado = read_json(ep)
             if estado.get("firma_ref") == self.firma_ref and estado.get("version") == VERSION:
                 return estado, Cuaderno.de_dict(read_json(cp))
-        estado = {"version": VERSION, "firma_ref": self.firma_ref, "estado": "en curso", "nivel": 1, "vuelta": 0, "historia": [], "modo": info["modo"],
+        estado = {"version": VERSION, "firma_ref": self.firma_ref, "estado": "en curso", "nivel": self.pasos[0], "pasos": list(self.pasos), "vuelta": 0, "historia": [], "modo": info["modo"],
                   "size": info["size"]}
         return estado, Cuaderno(info["size"], info["modo"])
 
@@ -83,6 +86,9 @@ class Escalera:
             if estado["estado"] == "aprobado":
                 return estado
             estado["estado"] = "en curso"
+            estado["pasos"] = list(self.pasos)
+            if estado["nivel"] not in self.pasos:
+                estado["nivel"] = max((p for p in self.pasos if p <= estado["nivel"]), default=self.pasos[0])
             repetidos: dict = {}
             while estado["nivel"] <= hasta:
                 self._vuelta(visor, estado, cu, repetidos)
@@ -126,7 +132,7 @@ class Escalera:
             if nivel >= niveles.FINAL:
                 estado["estado"] = "aprobado"
                 return
-            estado["nivel"] = nivel + 1
+            estado["nivel"] = self.pasos[self.pasos.index(nivel) + 1]
             return
         # no pasó: reconocer errores (la referencia se muestra solo para eso)
         ref = visor.revelar()
@@ -141,8 +147,9 @@ class Escalera:
             falta = visor.faltan(cajas)
         mal = diagnostico.error_mask(ref, dibujo, cu.modo)
         origen = diagnostico.origen(cu, mal, nivel)
-        if nivel >= niveles.FINAL:
-            origen = min(origen, niveles.FINAL - 1)          # a ciegas no hay nada que mirar: vuelve atrás
+        if nivel >= niveles.FINAL and len(self.pasos) > 1:
+            origen = min(origen, self.pasos[-2])             # a ciegas no hay nada que mirar: vuelve atrás
+        origen = max((p for p in self.pasos if p <= origen), default=self.pasos[0])
         corregidos = self.alumno.corregir(cu, ref, nivel=origen)
         entrada["errores"] = {"cajas": len(cajas), "pixeles": int(mal.sum()), "sin_reconocer_al_principio": int(falta_primera), "sin_reconocer": int(falta),
                               "origen": origen, "corregidos": int(corregidos)}

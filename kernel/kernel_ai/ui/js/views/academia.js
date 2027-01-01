@@ -13,6 +13,14 @@ export function mount(root) {
   const textIn = h("textarea", { id: "ac-text", rows: 2, maxlength: 2000, placeholder: t("academia.text_ph") });
   const netIn = h("input", { type: "checkbox", id: "ac-net", checked: true });
   const startBtn = h("button", { class: "btn primary", type: "button", onClick: () => learn() }, icon("brush"), t("academia.learn"));
+  const division = (k, checked) => h("label", { class: "check" }, h("input", { type: "radio", name: "ac-div", value: k, checked }),
+    h("span", null, h("strong", null, t("academia.div_" + k)), h("span", { class: "small muted" }, " — " + t("academia.div_" + k + "_help"))));
+  const divisionBox = h("fieldset", { class: "col" }, h("legend", null, t("academia.division")), division("estilo", true), division("personaje", false));
+  const memoryIn = h("input", { type: "search", id: "ac-mem", placeholder: t("academia.memory_ph"), onInput: () => { clearTimeout(memTimer); memTimer = setTimeout(memory, 300); } });
+  const memoryOut = h("div", { class: "col" });
+  const improveIn = h("input", { type: "checkbox", id: "ac-improve", onChange: (e) => improve({ continua: e.target.checked }) });
+  const improveOut = h("div", { class: "col" });
+  let memTimer = null;
   let opts = { poses: [], movimientos: [], estilos: [], corridas: [] };
   let current = null;
   let busy = false;
@@ -49,11 +57,60 @@ export function mount(root) {
     if (!f) { toast(t("academia.pick_file"), "warn"); return; }
     try {
       const up = await api("POST", "/api/academia/referencia", { body: f, headers: { "X-Filename": enc(f.name), "Content-Type": f.type || "application/octet-stream" } });
-      const fin = await runJob({ accion: "aprender", referencia: up.referencia, texto: textIn.value, idioma: document.documentElement.lang || "es", buscar: netIn.checked },
+      const div = divisionBox.querySelector("input:checked").value;
+      const fin = await runJob({ accion: "entrenar", division: div, referencia: up.referencia, texto: textIn.value, idioma: document.documentElement.lang || "es", buscar: netIn.checked },
         t("academia.learning"));
       await load();
       if (fin?.result?.corrida) await open(fin.result.corrida);
     } catch (e) { toast(errText(e), "bad"); }
+  }
+
+  async function memory() {
+    try {
+      const r = await get(`/api/academia/memoria?q=${enc(memoryIn.value)}`);
+      clear(memoryOut);
+      for (const e of r.entradas) {
+        const f = e.ficha || {};
+        memoryOut.append(h("details", null, h("summary", null, `${e.cuando} · ${e.corrida} · ${t("academia.div_" + e.division)} · ${e.parecido_pct ?? "?"} %`),
+          h("ul", { class: "small" }, ...(f.pasos || []).map((p) => h("li", null, t("academia.turn", { v: p.vuelta, n: p.nivel, p: p.parecido_pct ?? "?" })
+            + (p.verde ? " ✓" : p.error?.origen ? " → " + t("academia.back_to", { n: p.error.origen }) : "")))),
+          f.partes?.length ? h("p", { class: "small" }, t("academia.parts", { x: [...new Set(f.partes)].join(", ") })) : null,
+          f.personaje?.piezas?.length ? h("p", { class: "small" }, t("academia.pieces", { x: [...new Set(f.personaje.piezas.map((p) => p.es))].join(", ") })) : null,
+          f.instrucciones ? h("p", { class: "small muted" }, t("academia.instructions", { n: f.instrucciones })) : null,
+          h("button", { class: "btn", type: "button", onClick: () => open(e.corrida) }, t("academia.open_run"))));
+      }
+      if (!r.entradas.length) memoryOut.append(h("p", { class: "hint" }, t("academia.memory_empty")));
+    } catch (e) { toast(errText(e), "bad"); }
+  }
+
+  async function improve(cambios) {
+    try {
+      const r = cambios ? await api("POST", "/api/academia/mejora", { body: JSON.stringify(cambios), headers: { "Content-Type": "application/json" } })
+        : await get("/api/academia/mejora");
+      improveIn.checked = r.continua;
+      clear(improveOut);
+      improveOut.append(...[h("p", { class: "small muted" }, t("academia.improve_state", { r: r.rondas, c: r.cambios })),
+        h("div", { class: "row" },
+          actBtn(t("academia.improve_now"), async () => { await runJob({ accion: "mejorar", rondas: 3, buscar: netIn.checked }, t("academia.improve_now")); await improve(); }),
+          r.cambios ? actBtn(t("academia.improve_undo"), () => improve({ deshacer: true })) : null),
+        r.lecturas.length ? h("details", null, h("summary", null, t("academia.readings")),
+          h("ul", { class: "small" }, ...r.lecturas.map((x) => h("li", null, h("a", { href: x.url, target: "_blank", rel: "noopener noreferrer" }, x.nombre), ` · ${x.licencia}`)))) : null].filter(Boolean));
+    } catch (e) { toast(errText(e), "bad"); }
+  }
+
+  function trained(c, d) {
+    const v = d.division;
+    if (!v) return null;
+    const res = v.resultados || {};
+    const block = (k, ...kids) => res[k] ? h("div", { class: "col" }, h("h3", null, t("academia.res_" + k), " ", chip(res[k].ok ? "✓" : "✗", res[k].ok ? "ok" : "warn")),
+      res[k].falta ? h("p", { class: "note warn" }, res[k].falta) : null, ...kids) : null;
+    const poses = (res["2_poses_y_luz"]?.poses || []).map((p) => h("figure", { class: "ac-fig" },
+      ...Object.values(p.imagenes || {}).map((r) => h("img", { src: fileUrl(c, r), alt: p.pose, loading: "lazy" })),
+      h("figcaption", { class: "small muted" }, `${p.pose} · ${p.luz} ${p.ok ? "✓" : "✗"}` + (p.puertas ? " " + Object.entries(p.puertas).filter(([, ok]) => !ok).map(([k]) => k).join(", ") : ""))));
+    return h("section", { class: "card col" }, h("h2", null, t("academia.div_" + v.division)),
+      h("ol", { class: "small" }, ...v.nombres_de_pasos.map((n) => h("li", null, n))),
+      block("1_reconstruccion"), block("hoja", res.hoja?.ok ? thumb(c, res.hoja.imagen, t("academia.sheet")) : null),
+      block("2_poses_y_luz", h("div", { class: "ac-strip" }, ...poses)), block("3_animacion"));
   }
 
   async function act(accion, extra, title) {
@@ -144,6 +201,8 @@ export function mount(root) {
         h("div", { class: "row" }, chip(t("academia.state_" + e.estado.replace(/ /g, "_")), ok ? "ok" : e.estado === "en curso" ? "warn" : "info"), chip(t("academia.level", { n: e.nivel }))),
         e.motivo ? h("p", { class: "note bad" }, e.motivo) : null,
         ok ? thumb(c, "entrega/resultado.png", t("academia.delivered")) : h("p", { class: "note" }, t("academia.not_delivered"))));
+      const tr = trained(c, d);
+      if (tr) detail.append(tr);
       detail.append(levels(c, d));
       if (ok) {
         const b = bodyPanel(c, d);
@@ -172,10 +231,13 @@ export function mount(root) {
     h("div", { class: "page-head" }, h("div", null, h("h1", null, t("academia.title")), h("p", null, t("academia.intro")))),
     h("div", { class: "stack" },
       h("section", { class: "card col" }, h("h2", null, t("academia.new")), h("label", { for: "ac-file" }, t("academia.file")), fileIn,
-        h("label", { for: "ac-text" }, t("academia.text")), textIn, h("label", { class: "check" }, netIn, t("academia.net")),
+        divisionBox, h("label", { for: "ac-text" }, t("academia.text")), textIn, h("label", { class: "check" }, netIn, t("academia.net")),
         startBtn, jobBox),
       h("section", { class: "col" }, h("h2", null, t("academia.runs")), list),
-      detail));
-  load();
+      detail,
+      h("section", { class: "card col" }, h("h2", null, t("academia.memory")), h("label", { for: "ac-mem" }, t("academia.memory_help")), memoryIn, memoryOut),
+      h("section", { class: "card col" }, h("h2", null, t("academia.improve")), h("p", { class: "small muted" }, t("academia.improve_help")),
+        h("label", { class: "check" }, improveIn, t("academia.improve_on")), improveOut)));
+  load(); memory(); improve();
   return { unmount() { alive = false; } };
 }

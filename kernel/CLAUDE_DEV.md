@@ -132,6 +132,13 @@ Lo pidió la persona después de ver que 0.2 «desde cero» era una copia al 97 
 - **Mirar siempre las imágenes** (`runs/<id>/obra_vs_original.png`, `anim_*_strip.*`, `variants.png`, `new_vs_original.png`): las auditorías numéricas no juzgan si algo quedó lindo, y los errores de este trabajo (manos separadas, cara de muñeco, pose igual a la original) los vio una persona mirando. `tools/acceptance.py IMG… --out CARPETA` corre las dos corridas (A: sin pedido; B: «otro personaje») y deja `RESUMEN.md` con lo que salió mal.
 - **Límites que hay que decir:** el realismo es el de una ilustración 3D estilizada (no «Resident Evil» en un teléfono); cámara solo 2.5D (no inventa vistas traseras); las poses no doblan la falda con las rodillas (vestido largo ⇒ no se elige agacharse); **no** hay «movimiento desde un video» (figura como «todavía no» en las capacidades); en Android no hay ffmpeg (MP4/MOV no se leen; GIF/WebP animados sí); el código nuevo tiene que andar con Python 3.10 + NumPy 1.23 + SciPy 1.8 + Pillow 11 (el APK) y usar solo NumPy/SciPy/Pillow.
 
+### 3.4 Lo nuevo de 0.6
+- `dibujo/calidad.py`: retrato con el encuadre de la referencia y medidas por zona (control negativo en `tests/test_calidad.py`).
+- Mundo realista: `research/recursos.py` (CC0, manifiesto), `juegos/vegetacion.py` y `juegos/mundo.py`, `game/templates/godot_game_3d/{scripts/p3d/mundo_real.gd,shaders/}`. `KERNEL_SIN_RECURSOS=1` no baja nada.
+- Entrenamiento: `academia/division.py` (personaje / estilo en cinco pasos, memoria técnica), `academia/iluminacion.py`, `academia/mejora.py` (ajusta números en `~/.kernel/cerebro/ajustes.json`; no toca código).
+- Pedidos: `proyecto/bloques.py` (palabra clave, todo en uno, «recuperá»), `sistema/` + `server/sistema.py` + `ui/js/views/sistema.js` (lo pegado se lee, **nunca se ejecuta**).
+- Datos nuevos opcionales (sin migración: si faltan valen vacío): `juegos/<id>/recuperar.json`, carpetas `sistema/`, `academia_referencias/`, `recursos/`.
+
 ## 4. Cómo me conecto a Kernel (Claude)
 
 ```bash

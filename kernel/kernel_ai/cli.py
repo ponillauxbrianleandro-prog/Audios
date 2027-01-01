@@ -912,6 +912,21 @@ def cmd_escena(a) -> int:
     return 0
 
 
+def cmd_sistema(a) -> int:
+    from . import sistema
+    if a.accion == "listar":
+        res = sistema.listar()
+    elif not a.objetivo:
+        raise UserError("decime qué: kernel sistema buscar \"Celeste\"  ·  kernel sistema analizar notas.txt")
+    elif a.accion == "buscar":
+        res = sistema.buscar(a.objetivo)
+    else:
+        f = Path(a.objetivo)
+        res = sistema.analizar(f.read_text(encoding="utf-8", errors="replace")[:sistema.MAX_TEXTO] if f.is_file() else a.objetivo)
+    print(json.dumps(res, ensure_ascii=False, indent=None if a.json else 1))
+    return 0
+
+
 def cmd_mcp(a) -> int:
     from .mcp.server import main as mcp_main
     return mcp_main()
@@ -1011,6 +1026,8 @@ def build_parser() -> argparse.ArgumentParser:
     dibujo_ordenes.registrar(add)
     from .lengua import ordenes as lengua_ordenes
     lengua_ordenes.registrar(add)
+    p = add("sistema", cmd_sistema, "entender mecánicas de juegos, prompts o código (se leen, no se ejecutan)")
+    p.add_argument("accion", choices=["buscar", "analizar", "listar"]); p.add_argument("objetivo", nargs="?"); p.add_argument("--json", action="store_true")
     add("mcp", cmd_mcp, "servidor MCP por stdio (para que Claude se conecte)")
     return ap
 

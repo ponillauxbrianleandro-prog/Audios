@@ -8,7 +8,7 @@ from ..core import paths
 from ..core.errors import UserError
 from ..core.jsonio import read_json, write_json
 
-ACCIONES = ("aprender", "ver", "niveles", "cuerpo", "3d", "hoja", "prueba2", "vestir", "prueba3")
+ACCIONES = ("entrenar", "memoria", "mejorar", "aprender", "ver", "niveles", "cuerpo", "3d", "hoja", "prueba2", "vestir", "prueba3")
 
 
 def registrar(add) -> None:
@@ -16,6 +16,9 @@ def registrar(add) -> None:
     p.add_argument("accion", choices=ACCIONES)
     p.add_argument("objetivo", nargs="?", help="imagen (aprender) o corrida (las demás)")
     p.add_argument("otro", nargs="?", help="vestir: la corrida de la que se toma la ropa o los rasgos")
+    p.add_argument("--division", default="estilo", choices=["personaje", "estilo"], help="entrenar: qué aprender")
+    p.add_argument("--rondas", type=int, default=3, help="mejorar: cuántas rondas")
+    p.add_argument("--deshacer", action="store_true", help="mejorar: volver el último cambio")
     p.add_argument("--texto", default="", help="lo que sabés del personaje (ayuda a investigar su ropa)")
     p.add_argument("--idioma", default="es")
     p.add_argument("--carpeta", help="dónde dejar la corrida")
@@ -88,6 +91,28 @@ def corridas() -> list:
 
 def orden_academia(a) -> int:
     accion = a.accion
+    if accion == "entrenar":
+        from . import division
+        if not a.objetivo or not Path(a.objetivo).is_file():
+            raise UserError("entrenar necesita una imagen: kernel academia entrenar mi_personaje.png --division estilo")
+        r = division.entrenar(a.objetivo, a.division, carpeta=a.carpeta, texto=a.texto, idioma=a.idioma, buscar_red=not a.sin_buscar, ojos=not a.sin_ojos, aviso=_aviso)
+        lineas = [f"Estado: {r['estado']} (nivel {r['nivel']}), parecido {r.get('parecido_pct')} %"]
+        lineas += [f"{k}: {'✓' if v.get('ok') else '✗ ' + str(v.get('falta', ''))}" for k, v in r["resultados"].items()]
+        return _decir(a, {"ok": r["estado"] == "aprobado", **r}, lineas)
+    if accion == "memoria":
+        from . import division
+        entradas = division.buscar(a.objetivo or "")
+        return _decir(a, {"ok": True, "entradas": entradas},
+                      [f"{e['cuando']}  {e['corrida']}  {e['division']}  {e.get('estado')}  {e.get('parecido_pct')} %" for e in entradas] or ["La memoria técnica está vacía."])
+    if accion == "mejorar":
+        from . import mejora
+        if a.deshacer:
+            return _decir(a, {"ok": mejora.deshacer()}, ["Último ajuste deshecho (si había)."])
+        hechas = [mejora.ronda(aviso=_aviso) for _ in range(max(1, a.rondas))]
+        if not a.sin_buscar:
+            mejora.leer_mas()
+        n = sum(bool(x["adoptado"]) for x in hechas)
+        return _decir(a, {"ok": True, "rondas": hechas}, [f"{len(hechas)} rondas, {n} ajustes adoptados (error actual {hechas[-1]['error']} ΔE)"])
     if accion == "aprender":
         from . import escalera, informe, niveles
         if not a.objetivo or not Path(a.objetivo).is_file():

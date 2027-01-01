@@ -12,7 +12,7 @@ from pathlib import Path
 
 from ..core import jsonio, paths
 from ..lengua import modelo
-from . import cuestionario as Q
+from . import cuestionario as Q, bloques
 from . import referencias as R
 
 MODOS = ("guiado", "pedido")
@@ -108,14 +108,17 @@ class Proyecto:
             self._cambio(f"se volvió a {punto}", "persona")
 
     # ---------------------------------------------------------------- lo que dice la persona
-    def decir(self, texto: str, seccion: str | None = None, partir=None) -> dict:
+    def decir(self, texto: str, seccion: str | None = None, partir=None, clave: str | None = None) -> dict:
         """Registra un mensaje entero y lo convierte en requisitos, referencias y tareas. -> qué se entendió."""
         texto = (texto or "").strip()
-        if not texto or len(texto) > 200_000:
-            raise ValueError("el mensaje está vacío o pasa los 200.000 caracteres")
+        if not texto or len(texto) > 2_000_000:
+            raise ValueError("el mensaje está vacío o pasa los 2.000.000 de caracteres")
         if seccion is not None:
             Q.seccion(seccion)
         partido = (partir or modelo.partir)(texto)                      # puede tardar: va fuera del candado
+        if clave is not None:                                            # el bloque dice de qué habla: manda sobre lo deducido
+            area, seccion = bloques.PALABRAS[clave][0], seccion or bloques.PALABRAS[clave][1]
+            partido = {**partido, "ideas": [{**i, "area": area} for i in partido["ideas"]]}
         with _candado:
             man = self.leer("manifest")
             if man["estado"] == "completado":
@@ -134,6 +137,8 @@ class Proyecto:
                 sec = seccion if seccion and idea["area"] in Q.seccion(seccion)["areas"] else Q.seccion_de(idea["area"])
                 r = {"id": f"REQ-{len(reqs) + 1:04d}", "texto": idea["cita"], "area": idea["area"], "seccion": sec, "origen": mid, "estado": "vigente",
                      "interpretado_por": idea["por"], "historia": []}
+                if clave:
+                    r["palabra"] = clave
                 reqs.append(r)
                 nuevos.append(r)
             self._escribir("requisitos", reqs)
@@ -141,7 +146,58 @@ class Proyecto:
             self._responder(seccion, nuevos, mid)
             tareas = self._planear()
             self._cambio(f"{mid}: {len(nuevos)} requisitos nuevos", "persona")
-        return {"mensaje": mid, "requisitos": nuevos, "referencias": refs, "tareas_nuevas": tareas, "via": partido["via"], "aviso": partido["aviso"]}
+        recuperar = bloques.recuperar(texto, clave)
+        if recuperar:
+            with _candado:
+                self._escribir("recuperar", (self.recuperar() + [{**x, "origen": mid} for x in recuperar])[-2000:])
+        return {"mensaje": mid, "recuperar": recuperar, "requisitos": nuevos, "referencias": refs, "tareas_nuevas": tareas, "via": partido["via"], "aviso": partido["aviso"]}
+
+    def recuperar(self) -> list:
+        """Lo que la persona pidió recuperar (los juegos creados antes de 0.6 no tienen el archivo: es lo mismo que vacío)."""
+        f = self.carpeta / "recuperar.json"
+        return jsonio.read_json(f) if f.is_file() else []
+
+    def bloque(self, palabra: str, texto: str, imagenes: list | None = None) -> dict:
+        """Un bloque con palabra clave y las imágenes que se le adjuntaron (por número)."""
+        k = bloques.palabra(palabra)
+        if k is None:
+            raise ValueError(f"palabra clave desconocida: {palabra!r}")
+        nums = [int(n) for n in (imagenes or [])]
+        res = self.decir((texto or "").strip() or f"{bloques.PALABRAS[k][2]}: ver las imágenes.", clave=k)
+        if nums:
+            with _candado:
+                refs = self.leer("referencias")
+                for r in refs:
+                    if r["numero"] in nums:
+                        r["palabra"] = k
+                        r["uso"] = r["uso"] or bloques.PALABRAS[k][2].lower()
+                self._escribir("referencias", refs)
+        return res
+
+    def todo(self, texto: str) -> dict:
+        """Modo todo en uno: un texto larguísimo se reparte solo entre las palabras clave que tenga como títulos."""
+        partes = bloques.repartir(texto)
+        if not partes:
+            raise ValueError("el texto está vacío")
+        total = {"bloques": [], "requisitos": 0, "recuperar": []}
+        for k, trozo in partes:
+            r = self.decir(trozo, clave=k)
+            total["bloques"].append({"palabra": k, "requisitos": len(r["requisitos"]), "caracteres": len(trozo)})
+            total["requisitos"] += len(r["requisitos"])
+            total["recuperar"] += r["recuperar"]
+        return total
+
+    def corregir_referencia(self, numero: int, cambios: dict) -> dict:
+        with _candado:
+            refs = self.leer("referencias")
+            r = next((x for x in refs if x["numero"] == int(numero)), None)
+            if r is None:
+                raise ValueError("no existe esa imagen")
+            for k in ("tomar", "excluir", "uso"):
+                if k in cambios:
+                    r[k] = str(cambios[k]).strip()[:2000]
+            self._escribir("referencias", refs)
+        return r
 
     def corregir(self, rid: str, texto: str | None) -> dict:
         """Cambia (o anula, con `texto=None`) UN requisito; los demás no se tocan y la versión anterior queda en su historia."""

@@ -16,7 +16,7 @@ from scipy import ndimage as ndi
 from .. import aislado
 from ..core.errors import UserError
 from ..core.jsonio import read_json, write_json
-from . import juez, posar, suelo
+from . import iluminacion, juez, posar, suelo
 from .tresde import escena as E
 from .tresde import raster as R
 
@@ -133,7 +133,7 @@ FORMAS = (("como_se_armo", None), ("pesos_suavizados", posar.pesos_suavizados), 
 
 
 def prueba2(corrida, *, pose: str | None = None, posiciones: dict | None = None, giro: float = 0.0, subida: float = 0.0, zoom: float = 1.0,
-            tam: tuple | None = None, dimensiones=("3d2d", "2d"), nombre: str | None = None, aviso=None) -> dict:
+            tam: tuple | None = None, dimensiones=("3d2d", "2d"), nombre: str | None = None, aviso=None, luz: str | None = None) -> dict:
     """`pose`: una de posar.POSES; `posiciones`: {nombre: [x, y]} (sin imagen). -> informe; las imágenes quedan en corrida/prueba2/<nombre>/."""
     run = Path(corrida)
     if not (run / "3d" / "escena" / "escena.json").exists():
@@ -142,7 +142,9 @@ def prueba2(corrida, *, pose: str | None = None, posiciones: dict | None = None,
         raise UserError("pedí una pose por nombre o por posiciones (una de las dos)")
     if pose is not None and pose not in posar.POSES:
         raise UserError(f"pose desconocida: {pose}. Hay: {', '.join(posar.POSES)}")
-    nombre = nombre or (pose or "posiciones") + (f"_g{int(giro)}" if giro else "") + (f"_z{zoom:g}" if zoom != 1 else "")
+    if luz is not None and luz not in iluminacion.LUCES:
+        raise UserError(f"luz desconocida: {luz}. Hay: {', '.join(iluminacion.LUCES)}")
+    nombre = nombre or (pose or "posiciones") + (f"_{luz}" if luz else "") + (f"_g{int(giro)}" if giro else "") + (f"_z{zoom:g}" if zoom != 1 else "")
     salida = run / "prueba2" / nombre
     shutil.rmtree(salida, ignore_errors=True)          # es salida propia de una corrida anterior: al escribir encima la auditoría lo vería abierto
     salida.mkdir(parents=True, exist_ok=True)
@@ -183,7 +185,7 @@ def prueba2(corrida, *, pose: str | None = None, posiciones: dict | None = None,
             if res["ok"]:
                 break
         _, forma, posada, cam, M, res = mejor
-        imagenes = _dibujar(run, posada, cam, M, salida, dimensiones, avisar)
+        imagenes = _dibujar(run, posada, cam, M, salida, dimensiones, avisar, luz)
     trampas = [p for p in abiertos if Path(p) in previos]
     informe.update({"forma": forma, "ok": res["ok"] and not trampas, "puertas": res["puertas"], "cifras": res["cifras"], "imagenes": imagenes,
                     "vio_resultados_anteriores": bool(trampas), "segundos": round(time.time() - t0, 1),
@@ -201,7 +203,7 @@ def vista_con_partes(esc, cam, *, ss: int = 3, sombra: dict | None = None) -> tu
     return img, figura, partes, -np.where(np.isfinite(buf["z"]), buf["z"], 1e9)
 
 
-def _dibujar(run: Path, posada, cam, M, salida: Path, dimensiones, avisar) -> dict:
+def _dibujar(run: Path, posada, cam, M, salida: Path, dimensiones, avisar, luz: str | None = None) -> dict:
     out = {}
     modo = read_json(run / "estado.json").get("modo", "pintado")
     from .tresde.construir import bordes_limpios
@@ -209,6 +211,8 @@ def _dibujar(run: Path, posada, cam, M, salida: Path, dimensiones, avisar) -> di
     limpia = posar.Escena(posada.cam, bordes_limpios(posada.mallas), posada.huesos, posada.informe)
     sombra = suelo.preparar(E.cargar(run / "3d" / "escena"))                  # la sombra de contacto acompaña a los pies
     img, figura, partes, z = vista_con_partes(limpia, cam, ss=1 if modo == "pixel" else 3, sombra=sombra)
+    if luz:
+        img = iluminacion.iluminar(img, figura, luz, FONDO)
     Image.fromarray(img).save(salida / "3d2d.png")
     out["3d2d"] = str(salida / "3d2d.png")
     if "2d" in dimensiones:
@@ -229,9 +233,10 @@ def _dibujar(run: Path, posada, cam, M, salida: Path, dimensiones, avisar) -> di
             avisar("prueba 2: luz física en Blender")
             esc3 = E.cargar(run / "3d" / "escena_3d")
             posada3 = posar.relajar(esc3, posar.aplicar(esc3, M))
-            luz = read_json(run / "3d" / "informe_3d.json")["variantes"]["3d"].get("luz")
+            base_luz = read_json(run / "3d" / "informe_3d.json")["variantes"]["3d"].get("luz")
+            luz3 = dict(base_luz, **iluminacion.LUCES[luz]["blender"]) if luz else base_luz
             mallas3 = suelo.poner(suelo.preparar(esc3), construir.bordes_limpios(posada3.mallas))     # la sombra la calcula la luz
-            render = pbr.renderizar(mallas3, [cam], luz, salida / "pbr", muestras=64)[0]
+            render = pbr.renderizar(mallas3, [cam], luz3, salida / "pbr", muestras=64)[0]
             Image.fromarray(render).save(salida / "3d.png")
             out["3d"] = str(salida / "3d.png")
     return out

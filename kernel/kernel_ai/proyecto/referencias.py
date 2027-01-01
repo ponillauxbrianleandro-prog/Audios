@@ -11,6 +11,7 @@ _ASPECTOS = (("silueta", r"silueta|silhouette|forma(?!\s+de\s+(?:jugar|caminar))
 _SOLO = re.compile(r"\b(?:s[oó]lo|solamente|[uú]nicamente|nada m[aá]s que|only|just)\s+(?:para\s+)?(?:los?\s+|las?\s+|el\s+|the\s+|for\s+(?:the\s+)?)?([^.,;:]+)", re.I)
 _SIN = re.compile(r"\b(?:sin|no\s+(?:copies|uses|tomes|quiero|incluyas)|menos|except|without|not)\s+(?:a\s+|al\s+|el\s+|la\s+|los\s+|las\s+|the\s+)?([^.,;:]+)", re.I)
 _USO = re.compile(r"\b(?:como|para\s+usar(?:lo|la)?\s+(?:como|en)|lo\s+vas\s+a\s+usar\s+(?:como|en)|us[aá]l[oa]\s+(?:como|en)|as|use\s+it\s+(?:as|for))\s+([^.;]+)", re.I)
+_TOMAR = re.compile(r"\b(?:recuper\w+|tom[aá]\w*|copi[aá]\w*|us[aá]|quiero|take|keep)\s+(?:a\s+)?(?:los?\s+|las?\s+|el\s+|the\s+)?([^.,;:]+?)\s+(?:de|of|from)\s+(?:la\s+|the\s+)?(?:imagen|foto|image|referencia|photo)", re.I)
 _SIGUE = re.compile(r"^\s*(?:lo|la|los|las|ese|esa|eso|it|that)\b", re.I)
 
 
@@ -45,6 +46,7 @@ def interpretar(texto: str) -> list[dict]:
 def _sumar(r: dict, oracion: str) -> None:
     resto = re.sub(_NUM, " ", oracion, flags=re.I)
     r["cita"] = f"{r['cita']} {oracion}".strip()
+    r["tomar"] = r["tomar"] or _primero(_TOMAR, oracion)
     excluir = _primero(_SIN, resto)
     sin_exclusion = _SIN.sub(" ", resto)
     solo = _primero(_SOLO, sin_exclusion)

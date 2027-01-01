@@ -69,7 +69,8 @@ def _referencia(ident: str) -> Path:
 
 def listar() -> dict:
     from ..academia import animar, ordenes, posar
-    return {"corridas": ordenes.corridas(), "poses": sorted(posar.POSES), "movimientos": list(animar.MOVIMIENTOS), "estilos": list(animar.ESTILOS)}
+    from ..academia import division
+    return {"divisiones": division.DIVISIONES, "corridas": ordenes.corridas(), "poses": sorted(posar.POSES), "movimientos": list(animar.MOVIMIENTOS), "estilos": list(animar.ESTILOS)}
 
 
 def archivos(c: Path) -> list:
@@ -90,6 +91,8 @@ def detalle(corrida: str) -> dict:
     historia = [{k: h.get(k) for k in ("vuelta", "nivel", "nombre", "parecido_pct", "verde", "miradas", "dibujo", "errores", "segundos")} for h in estado.get("historia", [])]
     out = {"corrida": corrida, "estado": {k: v for k, v in estado.items() if k not in ("historia", "firma_ref", "sello")}, "historia": historia,
            "archivos": archivos(c)}
+    if (c / "division.json").exists():
+        out["division"] = read_json(c / "division.json")
     inf = c / "cuerpo" / "inferencia.json"
     if inf.exists():
         out["inferencia"] = read_json(inf)
@@ -114,6 +117,24 @@ def empaquetar(corrida: str) -> bytes:
     return buf.getvalue()
 
 
+def memoria(consulta: str = "") -> dict:
+    from ..academia import division
+    return {"entradas": division.buscar(consulta[:200])[:60]}
+
+
+def mejora_estado(cambios: dict | None = None) -> dict:
+    """Ver o cambiar la mejora continua: {"continua": bool} o {"deshacer": true}."""
+    from ..academia import mejora
+    if cambios:
+        if "continua" in cambios:
+            mejora.continuar(bool(cambios["continua"]))
+        if cambios.get("deshacer"):
+            mejora.deshacer()
+    d = mejora.estado()
+    return {"continua": bool(d.get("continua")), "rondas": d["rondas"], "cambios": len(d["historial"]), "ultimo": (d["historial"] or [None])[-1],
+            "lecturas": d["lecturas"][-12:]}
+
+
 # ------------------------------------------------------------------------------------------------ trabajos
 def run_job(ctx, p: dict) -> dict:
     """`p.accion`: aprender · cuerpo · 3d · hoja · niveles · prueba2 · vestir · prueba3."""
@@ -122,6 +143,19 @@ def run_job(ctx, p: dict) -> dict:
     def avisar(m, *_):
         ctx.progress(None, str(m))
 
+    if accion == "entrenar":
+        from ..academia import division
+        r = division.entrenar(_referencia(p.get("referencia", "")), str(p.get("division", "estilo")), texto=str(p.get("texto", ""))[:2000],
+                              idioma=str(p.get("idioma", "es"))[:5], buscar_red=bool(p.get("buscar", True)), aviso=avisar)
+        return r
+    if accion == "mejorar":
+        from ..academia import mejora
+        hechas = []
+        for _ in range(max(1, min(int(p.get("rondas") or 3), 50))):
+            hechas.append(mejora.ronda(aviso=avisar, revisar=ctx.check))
+        if p.get("buscar", True):
+            mejora.leer_mas()
+        return {"rondas": len(hechas), "adoptadas": sum(bool(x["adoptado"]) for x in hechas)}
     if accion == "aprender":
         from ..academia import escalera, informe, niveles
         ref = _referencia(p.get("referencia", ""))

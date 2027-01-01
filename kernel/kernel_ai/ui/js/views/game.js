@@ -91,17 +91,77 @@ export function mount(root) {
         h("button", { type: "button", class: "btn small", onClick: () => act(null) }, t("game.drop"))));
   }
 
+  // ───────────────────────── bloques con palabra clave y todo en uno
+  function blocks(g) {
+    const word = h("select", { id: "game-word", "aria-label": t("game.word") }, ...g.palabras.map((p) => h("option", { value: p.id }, p.nombre)));
+    const text = h("textarea", { rows: 6, placeholder: t("game.block_ph"), "aria-label": t("game.block_ph") });
+    const count = h("input", { type: "number", id: "game-count", min: 0, max: 40, value: 0, "aria-label": t("game.count") });
+    const slots = h("div", { class: "col" });
+    const words = h("span", { class: "small muted" });
+    const tally = () => { words.textContent = t("game.words_n", { n: (text.value.match(/\S+/g) || []).length }); };
+    text.value = mem.get(`draft:${gid}:bloque`, "");
+    tally();
+    text.addEventListener("input", () => { mem.set(`draft:${gid}:bloque`, text.value); tally(); });
+    count.addEventListener("input", () => {
+      const n = Math.max(0, Math.min(40, Number(count.value) || 0));
+      while (slots.children.length < n) slots.append(h("label", { class: "field" }, t("game.image_n", { n: slots.children.length + 1 }), h("input", { type: "file", accept: "image/*" })));
+      while (slots.children.length > n) slots.lastChild.remove();
+    });
+    const go = h("button", { type: "button", class: "btn primary", id: "game-block", onClick: async () => {
+      const files = [...slots.querySelectorAll("input")].map((i) => i.files?.[0]).filter(Boolean);
+      if (!text.value.trim() && !files.length) return;
+      go.disabled = true;
+      try {
+        const images = [];
+        for (const f of files) images.push((await api("POST", `/api/games/${enc(gid)}/file`, { body: f, headers: { "X-Filename": encodeURIComponent(f.name) } })).numero);
+        const r = await post(`/api/games/${enc(gid)}/block`, { word: word.value, text: text.value, images });
+        mem.set(`draft:${gid}:bloque`, "");
+        toast(t("game.understood_n", { n: r.requisitos.length }), "ok");
+        show();
+      } catch (e) { fail(e); go.disabled = false; }
+    } }, t("game.send"));
+    return h("section", { class: "card col" }, h("h2", null, t("game.blocks")), h("p", { class: "hint" }, t("game.blocks_hint")),
+      h("label", { class: "field" }, t("game.word"), word), text, words, h("label", { class: "field" }, t("game.count"), count), slots, h("div", { class: "row" }, go));
+  }
+
+  function everything() {
+    const box = h("textarea", { rows: 14, placeholder: t("game.all_ph"), "aria-label": t("game.all_ph"), id: "game-all" });
+    box.value = mem.get(`draft:${gid}:todo`, "");
+    box.addEventListener("input", () => mem.set(`draft:${gid}:todo`, box.value));
+    const go = h("button", { type: "button", class: "btn primary", id: "game-all-send", onClick: async () => {
+      if (!box.value.trim()) return;
+      go.disabled = true;
+      go.textContent = t("game.reading");
+      try {
+        const r = await post(`/api/games/${enc(gid)}/all`, { text: box.value });
+        mem.set(`draft:${gid}:todo`, "");
+        toast(t("game.understood_n", { n: r.requisitos }), "ok");
+        show();
+      } catch (e) { fail(e); go.disabled = false; go.textContent = t("game.send"); }
+    } }, t("game.send"));
+    return h("section", { class: "card col" }, h("h2", null, t("game.all")), h("p", { class: "hint" }, t("game.all_hint")), box, h("div", { class: "row" }, go));
+  }
+
+  function fixRef(r) {
+    return h("button", { type: "button", class: "btn small", onClick: async () => {
+      const v = await promptDialog({ title: t("game.fix_ref"), label: t("game.take"), value: r.tomar || "", confirm: t("game.fix"), maxlength: 2000 });
+      if (v !== null && v !== undefined) post(`/api/games/${enc(gid)}/ref`, { number: r.numero, tomar: v }).then(show).catch(fail);
+    } }, t("game.fix_ref"));
+  }
+
   function understood(g) {
     const card = h("section", { class: "card col" }, h("h2", null, t("game.what")));
     const any = AREAS.filter((a) => g.areas[a]);
     if (!any.length) card.append(h("p", { class: "hint" }, t("game.nothing_yet")));
-    for (const a of any) card.append(h("h3", null, t("game.area_" + a)), h("ul", { class: "col" }, ...g.areas[a].map(requirement)));
+    for (const a of any) card.append(h("h3", null, t("game.area_" + a)), h("ul", { class: "col" }, ...g.areas[a].slice(0, 40).map(requirement)),
+      g.areas[a].length > 40 ? h("details", null, h("summary", null, t("game.more_n", { n: g.areas[a].length - 40 })), h("ul", { class: "col" }, ...g.areas[a].slice(40, 500).map(requirement))) : "");
+    if (g.recuperar.length) card.append(h("h3", null, t("game.recover")), h("ul", { class: "col" }, ...g.recuperar.map((x) => h("li", null, x.que))));
     if (g.referencias.length) {
       card.append(h("h3", null, t("game.refs")), h("ul", { class: "col" }, ...g.referencias.map((r) => h("li", null,
         h("strong", null, t("game.ref_n", { n: r.numero })), r.archivo ? " " : ` (${t("game.ref_missing")}) `,
         r.archivo ? h("a", { href: `/api/games/${enc(gid)}/files/${r.numero}`, target: "_blank", rel: "noopener" }, r.nombre_original) : null,
         r.tomar ? ` · ${t("game.take")}: ${r.tomar}` : "", r.excluir ? ` · ${t("game.skip")}: ${r.excluir}` : "", r.uso ? ` · ${t("game.use")}: ${r.uso}` : "",
-        !r.tomar && !r.excluir && !r.uso ? ` · ${t("game.ref_ask")}` : ""))));
+        !r.tomar && !r.excluir && !r.uso ? ` · ${t("game.ref_ask")}` : "", " ", fixRef(r)))));
     }
     if (g.decisiones.some((d) => d.estado === "propuesta")) {
       card.append(h("h3", null, t("game.proposals")), h("ul", { class: "col" }, ...g.decisiones.filter((d) => d.estado === "propuesta").map((d) => {
@@ -189,7 +249,8 @@ export function mount(root) {
       h("div", { class: "row spread" }, h("h2", null, m.titulo), h("button", { type: "button", class: "btn small", onClick: () => open("") }, t("game.back"))),
       h("div", { class: "chips" }, chip(t("game.state_" + m.estado)), chip(t(m.modo === "guiado" ? "game.mode_guided" : "game.mode_brief")), chip(t("game.revision", { n: m.revision }))),
       attach(),
-      talk(null, t(m.modo === "pedido" && !g.mensajes ? "game.brief_ph" : "game.more_ph"), t("game.send"))));
+      m.modo === "guiado" ? talk(null, t("game.more_ph"), t("game.send")) : null));
+    page.append(m.modo === "guiado" ? blocks(g) : everything(), m.modo === "guiado" ? "" : blocks(g));
     if (m.modo === "guiado") {
       const s = sections(g);
       page.append(s);

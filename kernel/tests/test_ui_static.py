@@ -43,7 +43,7 @@ def test_los_dos_idiomas_tienen_las_mismas_claves_y_marcadores():
         assert holes(ES[k]) == holes(EN[k]), f"{k}: los marcadores difieren ({holes(ES[k])} vs {holes(EN[k])})"
         assert ES[k].strip() and EN[k].strip(), f"{k}: texto vacío"
     # un texto en inglés que es idéntico al español suele ser una traducción olvidada (salvo nombres propios y siglas)
-    same_ok = {"common.error", "fam.social", "mode.pixel", "research.pixel_art", "set.general", "lex.slime", "academia.style_natural"}      # palabras que se escriben igual en los dos idiomas
+    same_ok = {"common.error", "fam.social", "mode.pixel", "research.pixel_art", "set.general", "lex.slime", "academia.style_natural", "sys.game_ph"}      # palabras que se escriben igual en los dos idiomas
     same = sorted(k for k in ES if ES[k] == EN[k] and re.search(r"[a-záéíóú]{4,}", ES[k]) and not k.startswith(("plat.", "research.src_")) and k not in same_ok)
     assert not same, f"sin traducir: {same}"
 
@@ -138,6 +138,8 @@ def expected_dynamic() -> dict:
         "scenes.profile_": {"pc", "celular", "compatibilidad", "data"},
         "scenes.kind_": set(perfiles.TIPOS),
         "academia.style_": set(animar.ESTILOS),
+        "academia.div_": {"estilo", "personaje", "estilo_help", "personaje_help"},
+        "academia.res_": {"1_reconstruccion", "hoja", "2_poses_y_luz", "3_animacion"},
         "academia.move_": set(animar.MOVIMIENTOS),
         "academia.garment_": {"abajo", "calzado"},
         "academia.state_": {"aprobado", "en_curso", "atascado", "rechazado", "trampa"},          # los estados que escribe la escalera
