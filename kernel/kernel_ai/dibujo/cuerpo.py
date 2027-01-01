@@ -13,6 +13,13 @@ from .malla import triangulos
 
 POSE_HOJA = {"upperarm01.L": (0, 0, -0.50), "upperarm01.R": (0, 0, 0.50), "lowerarm01.L": (-0.10, 0, -0.05), "lowerarm01.R": (-0.10, 0, 0.05)}
 
+# poses que se piden por texto: giros por hueso (eje-ángulo, ejes del mundo) que se suman a la de la hoja
+POSES = {
+    "contraposto": {"spine05": (0, 0, 0.07), "spine02": (0, 0, -0.10), "neck01": (0, 0, 0.04), "upperleg01.L": (0, 0, -0.07), "upperleg01.R": (-0.16, 0, -0.10), "lowerleg01.R": (0.22, 0, 0)},
+    "caminando": {"upperleg01.L": (-0.38, 0, 0), "lowerleg01.L": (0.14, 0, 0), "upperleg01.R": (0.24, 0, 0), "lowerleg01.R": (0.42, 0, 0),
+                  "upperarm01.L": (0.28, 0, -0.62), "upperarm01.R": (-0.28, 0, 0.62), "spine02": (0.05, 0, 0)},
+}
+
 
 @dataclass
 class Cuerpo:
@@ -74,7 +81,7 @@ def armar(ficha: dict) -> Cuerpo:
     V[:, 0] = np.where(tronco, V[:, 0] * kx, V[:, 0] + np.sign(V[:, 0]) * 2.4 * (kx - 1))
     a = {**a, "V": V}
     relajadas = {k: (np.asarray(v) * 0.4).tolist() for k, v in cerrar_manos(a, {}).items()}
-    M = A.matrices(a, {**relajadas, **POSE_HOJA})
+    M = A.matrices(a, {**relajadas, **POSE_HOJA, **POSES.get(ficha.get("pose") or "", {})})
     P = gesticular(a, A.deformar(a, M), M, ficha.get("expresion", "serena"))
     F = triangulos(a["f_body"])
     dom = a["bi"][np.arange(len(P)), a["bw"].argmax(1)]

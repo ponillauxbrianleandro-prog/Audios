@@ -11,7 +11,7 @@ asentamiento | settle | último ajuste
 arrastre | drag | lo blando llega tarde
 rebote | bounce, overshoot | se pasa y vuelve
 línea de acción | line of action | curva que manda la pose
-contraposto | contrapposto | peso en una pierna, cadera y hombros opuestos
+contraposto | contrapposto | peso en una pierna, cadera y hombros opuestos | pose=contraposto
 contrapeso | counterpose | equilibra el gesto
 pose clave | key pose | momento que cuenta
 pose de paso | passing pose, breakdown | mitad del movimiento
@@ -41,3 +41,4 @@ deformación elástica | squash stretch rig | estirar huesos
 animación por huesos 2D | cutout animation, skeletal 2d | piezas articuladas
 animación cuadro a cuadro | frame by frame, traditional animation | cada cuadro dibujado
 sincronía con música | musical timing, beat sync | acciones en el tiempo
+pose caminando | walking pose, caminando, dando un paso | a media zancada | pose=caminando

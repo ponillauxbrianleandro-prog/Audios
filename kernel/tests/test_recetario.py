@@ -2,7 +2,7 @@
 import pytest
 
 from kernel_ai.dibujo import luz, medios
-from kernel_ai.dibujo.cuerpo import EXPRESIONES
+from kernel_ai.dibujo.cuerpo import EXPRESIONES, POSES
 from kernel_ai.dibujo.ficha import desde_texto
 from kernel_ai.dibujo.hoja import ACABADOS
 from kernel_ai.lengua import glosario as G
@@ -17,7 +17,7 @@ def test_el_recetario_es_grande_y_cada_efecto_es_valido():
     assert len({G.plano(d["es"]) for d in t}) == len(t)
     rasgos = {k[6:].rsplit("_", 2)[0] for k in A.cargar() if k.startswith("morph_")}
     validos = {"luz": set(luz.ESQUEMAS), "acabado": set(ACABADOS), "grado": GRADOS, "expresion": set(EXPRESIONES), "camara.encuadre": set(luz.ENCUADRES),
-               "pelo.largo": {"corto", "hombros", "largo"}, "medio": set(medios.MEDIOS), "ropa.largo_campera": {"cadera", "muslo", "rodilla"}}
+               "pelo.largo": {"corto", "hombros", "largo"}, "medio": set(medios.MEDIOS), "pose": set(POSES), "ropa.largo_campera": {"cadera", "muslo", "rodilla"}}
     numericos = {"camara.elevacion", "camara.giro", "camara.focal", "linea.grosor", "cel.bandas", "pecas", "desgaste", "pelo.onda", "pelo.volumen"}
     colores = {"piel", "ojos", "pelo.raiz", "pelo.puntas"} | {f"ropa.{p}" for p in desde_texto("")["ropa"]}
     for d in t:

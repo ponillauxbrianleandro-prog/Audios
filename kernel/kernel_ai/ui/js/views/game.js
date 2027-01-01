@@ -127,17 +127,21 @@ export function mount(root) {
     const box = h("textarea", { placeholder: t("game.sheet_ph"), "aria-label": t("game.sheet_ph") });
     box.value = mem.get(`draft:${gid}:hoja`, "");
     box.addEventListener("input", () => mem.set(`draft:${gid}:hoja`, box.value));
+    const finish = h("select", { id: "game-finish", "aria-label": t("game.finish") },
+      ...["auto", "3d", "hibrido", "cel", "2d"].map((v) => h("option", { value: v }, t("game.finish_" + v))));
+    finish.value = mem.get(`draft:${gid}:acabado`, "auto");
+    finish.addEventListener("change", () => mem.set(`draft:${gid}:acabado`, finish.value));
     const go = h("button", { type: "button", class: "btn primary", id: "game-sheet", onClick: async () => {
       go.disabled = true;
       go.textContent = t("game.sheet_busy");
       try {
-        const job = await submitJob("dibujar", { game: gid, text: box.value }, t("game.sheet"));
+        const job = await submitJob("dibujar", { game: gid, text: box.value, finish: finish.value }, t("game.sheet"));
         const end = await finished(job.id);
         if (end.status !== "done") toast(end.error || t("game.failed"), "bad");
         if (alive) show();
       } catch (e) { fail(e); go.disabled = false; go.textContent = t("game.sheet_button"); }
     } }, t("game.sheet_button"));
-    card.append(box, h("div", { class: "row" }, go));
+    card.append(box, h("label", { class: "row" }, t("game.finish"), finish), h("div", { class: "row" }, go));
     for (const n of g.hoja) {
       const url = `/api/games/${enc(gid)}/hoja/${n}?t=${Date.now()}`;
       card.append(h("a", { href: url, target: "_blank", rel: "noopener" }, h("img", { src: url, alt: t("game.sheet") })));
