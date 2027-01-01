@@ -21,7 +21,7 @@ from .cuerpo import EXPRESIONES, Cuerpo
 from .pintor import rgb
 
 GUION = Path(__file__).with_name("render.bpy")
-GROSOR = {"campera": 0.035, "faldón": 0.045, "cuello": 0.06, "pañuelo": 0.03, "cinturón": 0.05, "correa": 0.045, "tapa del morral": 0.05, "remera": 0.02,
+GROSOR = {"campera": 0.035, "faldón": 0.045, "cuello": 0.06, "pañuelo": 0.03, "cinturón": 0.05, "correa": 0.045, "tapa del morral": 0.05, "remera": 0.02, "faja": 0.045,
           "bota izquierda": 0.04, "bota derecha": 0.04}
 
 
@@ -61,7 +61,28 @@ def color_de_piel(c: Cuerpo, f: dict) -> np.ndarray:
                 h = f"finger{dedo}-{art}.{lado}"
                 if h in c.a["index"]:
                     _mancha(col, V, A.punta(c.a, c.M, h), np.array([0.09, 0.09, 0.09]), rojo, 0.6)
+    if f.get("humedad"):                                           # piel cansada: párpados y ojeras más cargados, nariz y pómulos encendidos
+        for s in (-1.0, 1.0):
+            _mancha(col, V, ojo + (s * 0.31, 0.07, 0.15), np.array([0.28, 0.12, 0.3]), base * np.array([0.62, 0.46, 0.45]), 0.6)
+            _mancha(col, V, ojo + (s * 0.30, -0.15, 0.2), np.array([0.25, 0.09, 0.3]), base * np.array([0.72, 0.55, 0.58]), 0.6)
+            _mancha(col, V, ojo + (s * 0.45, -0.52, 0.0), np.array([0.42, 0.32, 0.55]), base * np.array([0.95, 0.76, 0.72]), 0.3)
+        _mancha(col, V, p["nariz"] + (0, 0.03, 0), np.array([0.26, 0.24, 0.3]), base * np.array([0.94, 0.74, 0.70]), 0.45)
     return np.clip(col, 0, 1)
+
+
+def brillo_de_piel(c: Cuerpo, f: dict) -> np.ndarray:
+    """Por vértice, 0..1: dónde la piel está húmeda (frente, nariz, labios, mentón, pómulos, cuello)."""
+    V, ojo = c.V, c.ojo
+    cara = A.puntos_de_la_cara(c.a)
+    p = {n: V[i] for n, i in cara.items()}
+    w = np.zeros(len(V))
+    zonas = [(ojo + (0, 0.55, 0.1), (0.75, 0.40, 0.8), 1.0), (p["nariz"] + (0, 0.14, -0.05), (0.13, 0.45, 0.4), 1.0), ((p["labio_inf"]), (0.28, 0.10, 0.3), 1.0),
+             (ojo + (0.48, -0.36, -0.1), (0.25, 0.18, 0.5), 0.8), (ojo + (-0.48, -0.36, -0.1), (0.25, 0.18, 0.5), 0.8), (p["labio_inf"] + (0, -0.35, -0.1), (0.3, 0.18, 0.4), 0.7),
+             ((0.0, c.y["cuello"] + 0.25, 0.4), (0.6, 0.8, 0.9), 0.55)]
+    for centro, radios, k in zonas:
+        d = np.sqrt((((V - np.asarray(centro)) / np.asarray(radios)) ** 2).sum(1))
+        w = np.maximum(w, np.clip(1.5 * (1 - d), 0, 1) * k)
+    return (w * float(f.get("humedad", 0.0))).astype(np.float32)
 
 
 # ------------------------------------------------------------------ ojos
@@ -140,6 +161,7 @@ def _juntar(prefijo: str, curvas: list) -> dict:
 def cabello(mech: list, f: dict, por_guia: int = 110) -> dict:
     """Cada guía se abre en muchas hebras que se agrupan hacia las puntas (mechones dentro del mechón), con algunas sueltas."""
     r = np.random.default_rng(f["semilla"] + 41)
+    revuelto = float(f["pelo"].get("despeinado", 0.0))
     raiz, punta = rgb(f["pelo"]["raiz"]).astype(float), rgb(f["pelo"]["puntas"]).astype(float)
     curvas = []
     for m in mech:
@@ -152,21 +174,21 @@ def cabello(mech: list, f: dict, por_guia: int = 110) -> dict:
         lado /= np.maximum(np.linalg.norm(lado, axis=1, keepdims=True), 1e-9)
         fondo = np.cross(tang, lado)
         hijas = 6 if m["suelto"] else por_guia
-        grupos = r.uniform(-0.5, 0.5, (5, 2))
+        grupos = r.uniform(-0.5, 0.5, (5, 2)) * (1 + 0.8 * revuelto)
         claro = r.uniform(-0.18, 0.18)
         for _ in range(hijas):
             base = r.normal(0, 0.27, 2)
             gr = grupos[r.integers(5)]
-            mezcla = (s ** 1.3)[:, None] * r.uniform(0.5, 0.95)
+            mezcla = (s ** (1.3 - 0.6 * revuelto))[:, None] * r.uniform(0.5 + 0.3 * revuelto, 0.95)
             off = base * (1 - mezcla) + gr * 0.55 * mezcla
             abre = np.maximum(ancho, 0.05)
             p = g + lado * (off[:, 0] * abre * 1.25)[:, None] + fondo * (off[:, 1] * abre * 0.55)[:, None]
             fr = r.uniform(5, 11)
             p = p + (lado * np.sin(fr * s * 3 + r.uniform(0, 6.28))[:, None] + fondo * np.cos(fr * s * 2.3 + r.uniform(0, 6.28))[:, None]) * (0.012 * s)[:, None]
-            if r.random() < 0.02:                                       # pelo que se escapa
-                p = p + r.normal(0, 0.10, 3) * (s ** 2)[:, None]
-            fin = r.integers(22, 29)
-            mix = np.clip((s - 0.15 - claro - r.normal(0, 0.05)) / 0.72, 0, 1)[:, None]
+            if r.random() < 0.02 + 0.05 * revuelto:                     # pelo que se escapa
+                p = p + r.normal(0, 0.10 + 0.09 * revuelto, 3) * (s ** (2 - revuelto))[:, None]
+            fin = r.integers(22 - int(7 * revuelto), 29 - int(2 * revuelto))
+            mix = np.clip((s - 0.15 - 0.25 * revuelto - claro - r.normal(0, 0.05 + 0.08 * revuelto)) / (0.72 - 0.20 * revuelto), 0, 1)[:, None]
             col = (raiz + (punta - raiz) * mix ** 1.2) * r.uniform(0.82, 1.18)
             radio = 0.0042 * (1 - 0.85 * s ** 3)
             curvas.append((p[:fin], radio[:fin], np.clip(col[:fin], 0, 1)))
@@ -252,7 +274,7 @@ def cejas_y_pestanas(c: Cuerpo, f: dict) -> dict:
     color = rgb(f["pelo"]["raiz"]).astype(float) * 1.05
     cejas = []
     for s in (-1.0, 1.0):
-        for _ in range(420):
+        for _ in range(int(420 * f.get("cejas", 1.0))):
             t = r.beta(1.2, 1.5)
             x = s * (0.12 + 0.46 * t)
             gesto = EXPRESIONES.get(f.get("expresion", "serena"), EXPRESIONES["serena"])
@@ -346,9 +368,11 @@ def escena(c: Cuerpo, f: dict, piezas: list, mech: list, giro_mirada: float = 0.
                 datos[f"borde{i}_p"] = np.concatenate(lz)
                 datos[f"borde{i}_n"] = np.array([len(x) for x in lz])
     datos["col_piel"] = _lineal(color_de_piel(c, f))
+    datos["brillo_piel"] = brillo_de_piel(c, f)
     V, F = P.casquete(c)
     datos["casco_V"], datos["casco_F"] = V - (V - V.mean(0)) * 0.03, F
-    mira = np.array([math.sin(giro_mirada), 0.0, math.cos(giro_mirada)])
+    mira = np.array([math.sin(giro_mirada), float(f.get("mirada_alta", 0.0)), math.cos(giro_mirada)])
+    mira /= np.linalg.norm(mira)
     datos.update(ojos(c, f, mira))
     datos.update(_juntar("pelo", cabello(mech, f) + nacimiento(c, f)))
     datos.update(cejas_y_pestanas(c, f))
@@ -366,7 +390,7 @@ def renderizar(c: Cuerpo, f: dict, piezas: list, mech: list, vistas: list, *, mu
     with tempfile.TemporaryDirectory(prefix="kernel-dibujo-") as tmp:
         tmp = Path(tmp)
         np.savez(tmp / "datos.npz", **datos)
-        (tmp / "escena.json").write_text(json.dumps({"piezas": desc, "vistas": vistas, "muestras": muestras, "raiz": f["pelo"]["raiz"], "pecas": f.get("pecas", 0.0), "desgaste": f.get("desgaste", 0.0), "luz": LZ.esquema(f)}), encoding="utf-8")
+        (tmp / "escena.json").write_text(json.dumps({"piezas": desc, "vistas": vistas, "muestras": muestras, "raiz": f["pelo"]["raiz"], "pecas": f.get("pecas", 0.0), "desgaste": f.get("desgaste", 0.0), "manchas": f.get("manchas", 0.0), "humedad": f.get("humedad", 0.0), "cuello_y": float(c.y["cuello"]), "luz": LZ.esquema(f)}), encoding="utf-8")
         (tmp / "render.py").write_text(GUION.read_text(encoding="utf-8"), encoding="utf-8")
         log = tmp / "blender.log"
         with log.open("w") as out:

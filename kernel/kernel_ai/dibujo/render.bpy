@@ -97,6 +97,9 @@ class Nodos:
     def atributo(self, nombre="col"):
         return self.n("ShaderNodeAttribute", attribute_name=nombre).outputs["Color"]
 
+    def atributo_valor(self, nombre):
+        return self.n("ShaderNodeAttribute", attribute_name=nombre).outputs["Fac"]
+
     def relieve(self, alturas):
         """`alturas`: [(salida, fuerza_en_dm)] sumadas en un solo relieve."""
         total = None
@@ -114,7 +117,7 @@ class Nodos:
 
 
 def tela(nombre, color, tipo, suela=None):
-    N = Nodos(nombre)
+    N = Nodos(nombre)  # el nombre decide qué prenda se mancha
     base = lin(color)
     N.pon(Roughness=0.86 if tipo != "cuero" else 0.46)
     N.bsdf.inputs["Specular IOR Level"].default_value = 0.2 if tipo != "cuero" else 0.45
@@ -122,14 +125,14 @@ def tela(nombre, color, tipo, suela=None):
     manchas = N.rango(N.ruido(1.1, 5, 0.65), 0.3, 0.7, 0.74 - 0.3 * usado, 1.18 + 0.25 * usado)       # desteñido y suciedad a lo grande
     grano = N.rango(N.ruido(14, 3), 0.3, 0.7, 0.90, 1.10)
     factor = N.mat("MULTIPLY", manchas, grano)
-    arrugas = N.ruido(2.4, 4, 0.55, (1, 1, 2.2))
+    arrugas = N.ruido(2.4, 4, 0.55, (1, 1, 2.2) if tipo != "punto" else (1.4, 1.4, 1.1))
     if tipo == "lana":
         N.relieve([(N.ruido(22, 3), 0.01)])
     elif tipo == "punto":
-        trama = N.onda((1, 0.6, 0.0), 0.055)
+        trama = N.onda((1, 0.25, 0.0), 0.075)
         vueltas = N.onda((0, 0, 1), 0.035)
-        N.relieve([(trama, 0.004), (vueltas, 0.0015), (arrugas, 0.05)])
-        factor = N.mat("MULTIPLY", factor, N.rango(trama, -1, 1, 0.92, 1.05))
+        N.relieve([(trama, 0.0050), (vueltas, 0.0006), (N.ruido(26, 3), 0.006), (arrugas, 0.085)])
+        factor = N.mat("MULTIPLY", factor, N.rango(trama, -1, 1, 0.90, 1.05))
     elif tipo == "sarga":
         trama = N.onda((1, 1, 1.3), 0.028)
         N.relieve([(trama, 0.0018), (N.ruido(30, 2), 0.005), (arrugas, 0.07)])
@@ -156,6 +159,23 @@ def tela(nombre, color, tipo, suela=None):
         sep = N.n("ShaderNodeSeparateXYZ")
         N.une(N.pos, sep.inputs[0])
         factor = N.mat("MULTIPLY", factor, N.rango(sep.outputs["Z"], suela - 0.005, suela + 0.005, 0.22, 1.0))
+    sangre = S.get("manchas", 0.0)
+    if sangre and tipo == "punto":                                        # manchas viejas, rojo oscuro, sobre el pecho y más cargadas en la faja
+        sep = N.n("ShaderNodeSeparateXYZ")
+        N.une(N.pos, sep.inputs[0])
+        pecho = S["cuello_y"] - 1.25
+        cerca = N.rango(N.mat("ABSOLUTE", N.mat("SUBTRACT", sep.outputs["Z"], pecho)), 0.5, 2.0, 1.0, 0.0)
+        manchado = N.ruido(1.5, 9, 0.72)
+        corte = 0.50 if nombre.endswith("faja") else 0.57
+        m = N.mat("MULTIPLY", N.rango(manchado, corte - 0.03, corte + 0.07, 0.0, 1.0), cerca)
+        m = N.mat("MULTIPLY", m, N.rango(N.ruido(18, 3), 0.35, 0.65, 0.55, 1.0))
+        mezcla = N.n("ShaderNodeMix", data_type="RGBA")
+        N.une(m, mezcla.inputs["Factor"])
+        mezcla.inputs["A"].default_value = (*base, 1.0)
+        mezcla.inputs["B"].default_value = (0.062, 0.011, 0.008, 1.0)
+        base_col = mezcla.outputs["Result"]
+        N.color(base_col, factor)
+        return N.m
     N.color(N.rgb(base), factor)
     return N.m
 
@@ -182,6 +202,18 @@ def piel():
     fuertes = S.get("pecas", 0.0)
     pecas = N.rango(N.ruido(19, 2, 0.4), 0.63 - 0.07 * fuertes, 0.70 - 0.07 * fuertes, 1.0, 0.78 - 0.2 * fuertes)
     N.color(N.atributo(), N.mat("MULTIPLY", vari, pecas))
+    if S.get("humedad", 0.0):                                              # sudor: película brillante en parches y gotitas sueltas
+        humedo = N.atributo_valor("brillo")
+        parche = N.mat("MULTIPLY", humedo, N.rango(N.ruido(5.5, 6, 0.7), 0.38, 0.62, 0.25, 1.0))
+        aspero = N.rango(N.ruido(3.2, 5), 0.35, 0.65, 0.34, 0.52)
+        N.une(N.mat("SUBTRACT", aspero, N.mat("MULTIPLY", parche, 0.24)), N.bsdf.inputs["Roughness"])
+        gotas = N.n("ShaderNodeTexVoronoi")
+        gotas.inputs["Scale"].default_value = 17.0
+        N.une(N.pos, gotas.inputs["Vector"])
+        gota = N.mat("MULTIPLY", N.rango(gotas.outputs["Distance"], 0.05, 0.16, 1.0, 0.0), N.rango(humedo, 0.3, 0.8, 0.0, 1.0))
+        N.une(N.mat("MINIMUM", N.mat("ADD", N.mat("MULTIPLY", parche, 0.85), gota), 1.0), N.bsdf.inputs["Coat Weight"])
+        N.bsdf.inputs["Coat Roughness"].default_value = 0.11
+        N.relieve([(poros.outputs["Distance"], 0.0022), (N.ruido(11, 4), 0.004), (gota, 0.012), (N.ruido(3.0, 3, 0.5, (1, 1, 3.5)), 0.012)])
     return N.m
 
 
@@ -281,9 +313,10 @@ M_piel, M_metal = piel(), metal()
 for i, p in enumerate(S["piezas"]):
     V, F = D[f"V{i}"], D[f"F{i}"]
     if p["material"] == "piel":
-        objeto("piel", V, F, M_piel, col=D["col_piel"], subsurf=2)
+        ob = objeto("piel", V, F, M_piel, col=D["col_piel"], subsurf=2)
+        ob.data.attributes.new("brillo", "FLOAT", "POINT").data.foreach_set("value", D["brillo_piel"])
         continue
-    m = tela(f"m{i}", p["color"], p["material"], p.get("suela"))
+    m = tela(f"m{i}_{p['nombre']}", p["color"], p["material"], p.get("suela"))
     indices = None
     mats = None
     if f"metal{i}" in D:

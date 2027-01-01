@@ -361,6 +361,39 @@ def _panuelo(c: Cuerpo, f: dict) -> Pieza:
     return Pieza("pañuelo", V, np.asarray(F), f["ropa"]["panuelo"], "sarga", {"adelante": 0.5})
 
 
+def linea_del_escote(c: Cuerpo) -> np.ndarray:
+    """A qué altura corta el escote en cada vértice."""
+    x, z = c.V[:, 0], c.V[:, 2]
+    return c.y["cuello"] - 0.02 - 0.72 * np.clip(1 - (x / 1.0) ** 2, 0, 1) * (z > -0.1)
+
+
+def remera_escotada(c: Cuerpo, f: dict) -> Pieza:
+    """La remera de punto sola: cuello redondo y amplio, que deja ver el cuello y el nacimiento de las clavículas."""
+    x, y, z = c.V.T
+    escote = linea_del_escote(c)
+    s = _donde(_es(c, "torso", "brazo.L", "brazo.R"), np.minimum(escote - y, y - (c.y["cintura"] - 0.35)))
+    hombro = np.abs(_j(c, "upperarm01.L")[0])
+    s = np.minimum(s, hombro + 1.6 - np.abs(x))
+    V, F = _prenda(c, s, 0.11, seed=f["semilla"] + 3, pliegues=[((0, c.y["pecho"] - 0.4, 0.9), 1.1, 6.0, 0.05), ((0.9, c.y["cuello"] - 1.3, 0.6), 0.8, 9.0, 0.035),
+                                                                ((-0.9, c.y["cuello"] - 1.5, 0.6), 0.8, 8.0, 0.035), ((0, c.y["cintura"] + 0.3, 0.8), 1.2, 7.0, 0.05)],
+                   arruga=0.045, tension=25, base=bajo_la_ropa(c))
+    return Pieza("remera", V, F, f["ropa"]["remera"], "punto")
+
+
+def faja(c: Cuerpo, f: dict, remera: Pieza) -> Pieza:
+    """Un paño cruzado desde el hombro, apoyado sobre la remera (una capa más, con su propio grosor y sus manchas)."""
+    alto = np.array([1.05, c.y["cuello"] - 0.05, 0.0])
+    bajo = np.array([-0.40, c.y["cuello"] - 1.40, 0.0])
+    eje = bajo - alto
+    V, F = _banda(c, (alto + bajo) / 2, np.array([-eje[1], eje[0], 0.0]), 0.72, 0.07, [remera], lambda V: np.minimum(V[:, 2] + 0.05, 1.9 - np.abs(V[:, 0])))
+    V[:, 2] += 0.035 * np.sin(6.0 * (V[:, 1] + 0.7 * V[:, 0])) + 0.025 * _ruido(V, f["semilla"] + 12, 4.0)
+    return Pieza("faja", V, F, f["ropa"].get("faja_color", "#b7a895"), "punto", {"adelante": 0.2})
+
+
 def vestir(c: Cuerpo, f: dict) -> list:
+    if f["ropa"].get("conjunto") == "remera":                  # sin abrigo ni equipo
+        r = remera_escotada(c, f)
+        piezas = [pantalon(c, f), r] + botas(c, f)
+        return piezas + ([faja(c, f, r)] if f["ropa"].get("faja") else [])
     base = [pantalon(c, f), remera(c, f)] + botas(c, f) + campera(c, f)
     return base + equipo(c, f, {p.nombre: p for p in base})

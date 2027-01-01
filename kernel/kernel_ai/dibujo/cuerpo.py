@@ -15,6 +15,7 @@ POSE_HOJA = {"upperarm01.L": (0, 0, -0.50), "upperarm01.R": (0, 0, 0.50), "lower
 
 # poses que se piden por texto: giros por hueso (eje-ángulo, ejes del mundo) que se suman a la de la hoja
 POSES = {
+    "cabeza inclinada": {"neck01": (0.13, 0, 0), "head": (0.07, 0, -0.03)},
     "contraposto": {"spine05": (0, 0, 0.07), "spine02": (0, 0, -0.10), "neck01": (0, 0, 0.04), "upperleg01.L": (0, 0, -0.07), "upperleg01.R": (-0.16, 0, -0.10), "lowerleg01.R": (0.22, 0, 0)},
     "caminando": {"upperleg01.L": (-0.38, 0, 0), "lowerleg01.L": (0.14, 0, 0), "upperleg01.R": (0.24, 0, 0), "lowerleg01.R": (0.42, 0, 0),
                   "upperarm01.L": (0.28, 0, -0.62), "upperarm01.R": (-0.28, 0, 0.62), "spine02": (0.05, 0, 0)},

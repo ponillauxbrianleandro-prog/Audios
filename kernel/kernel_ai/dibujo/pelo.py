@@ -34,12 +34,14 @@ def mechones(c: Cuerpo, f: dict) -> list:
     final = {"corto": c.y["menton"] + 0.2, "hombros": c.y["cuello"] - 0.25, "largo": c.y["pecho"] - 0.6}[pelo["largo"]]
     raya = 0.32                                     # la raya, corrida hacia un lado
     ojo = c.ojo
+    revuelto = float(pelo.get("despeinado", 0.0))
+    onda_base = pelo["onda"] * (1 - 0.6 * revuelto)
     out = []
     suelto = 0
     for n, i in enumerate(elegidas * 2):
         fino = n >= len(elegidas)                   # segunda pasada: pelos sueltos que se ven en el contorno
         if fino:
-            if r.random() > 0.25:
+            if r.random() > 0.25 + 0.5 * revuelto:
                 continue
             suelto += 1
         normal_raiz = c.N[cuero[i]]
@@ -47,11 +49,11 @@ def mechones(c: Cuerpo, f: dict) -> list:
         lado = 1.0 if raiz[0] > raya + r.normal(0, 0.08) else -1.0          # raya despareja, no un corte a regla
         x, y, z = raiz - ojo
         flequillo = z > -0.2
-        mechon_cara = flequillo and not fino and r.random() < 0.22 and raiz[0] < raya     # unos mechones cruzan la frente
-        tope = final + r.uniform(-0.3, 0.25) + (0.35 if flequillo else 0.0)
+        mechon_cara = flequillo and not fino and r.random() < 0.22 - 0.14 * revuelto and raiz[0] < raya     # unos mechones cruzan la frente
+        tope = final + r.uniform(-0.3, 0.25) + (0.35 if flequillo else 0.0) + revuelto * r.uniform(-0.45, 0.6)   # puntas desparejas
         paso = 0.16
         pts = [raiz]
-        direc = np.array([lado * (1.2 if mechon_cara else 0.9 if flequillo else 0.35), -0.45, -0.55 if flequillo else -0.25])
+        direc = np.array([lado * (1.2 if mechon_cara else 0.9 if flequillo else 0.35) * (1 - 0.5 * revuelto), -0.45 - 0.45 * revuelto * flequillo, (-0.55 if flequillo else -0.25)])
         direc -= normal_raiz * (direc @ normal_raiz)
         direc /= np.linalg.norm(direc) + 1e-9
         fase, frec = r.uniform(0, 6.28), r.uniform(3.8, 5.4)                  # una onda cada 12–16 cm
@@ -59,7 +61,7 @@ def mechones(c: Cuerpo, f: dict) -> list:
         capa = (0.07 + 0.22 * r.random() ** 1.5) * pelo["volumen"] + (0.12 if fino else 0.0)
         for _ in range(90):
             suelto_ya = np.clip((ojo[1] + 0.2 - pts[-1][1]) / 1.4, 0, 1)            # debajo de la sien cae libre
-            direc = direc * 0.75 + np.array([lado * 0.02, -0.34, -0.02]) + r.standard_normal(3) * (0.05 if fino else 0.012)
+            direc = direc * 0.75 + np.array([lado * (0.02 + 0.025 * revuelto * (recorrido > 1.2)), -0.34, -0.02]) + r.standard_normal(3) * ((0.05 if fino else 0.012) + 0.015 * revuelto)
             direc /= np.linalg.norm(direc)
             p = pts[-1] + direc * paso
             holgura = capa * min(1.0, 0.25 + recorrido / 1.2) + 0.22 * np.clip((c.y["cuello"] + 0.4 - p[1]) / 0.6, 0, 1)
@@ -85,7 +87,7 @@ def mechones(c: Cuerpo, f: dict) -> list:
         lado_v = np.cross(np.gradient(pts, axis=0), np.array([0.0, 0.0, 1.0]))
         lado_v /= np.maximum(np.linalg.norm(lado_v, axis=1, keepdims=True), 1e-9)
         largo = s * recorrido
-        onda = pelo["onda"] * 0.27 * np.clip((s - 0.12) * 1.8, 0, 1) * np.sin(frec * largo + fase)
+        onda = onda_base * 0.27 * np.clip((s - 0.12) * 1.8, 0, 1) * np.sin(frec * largo + fase)
         pts = pts + lado_v * onda[:, None]
         hondo = np.cross(np.gradient(pts, axis=0), lado_v)                   # la onda es un bucle, no un zigzag en un plano
         hondo /= np.maximum(np.linalg.norm(hondo, axis=1, keepdims=True), 1e-9)

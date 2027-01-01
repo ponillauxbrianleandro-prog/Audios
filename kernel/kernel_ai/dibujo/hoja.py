@@ -31,6 +31,11 @@ def armar(ficha: dict) -> tuple:
     c = cuerpo.armar(ficha)
     # de la piel solo existe lo que se ve: cabeza, cuello, escote y manos (lo que la ropa cubre no puede asomar)
     visible = np.isin(c.grupo, ["cabeza", "mano.L", "mano.R"]) | ((c.grupo == "torso") & (c.V[:, 1] > c.y["cuello"] - 1.2))
+    if ficha["ropa"].get("conjunto") == "remera":                  # la piel termina justo debajo del escote: la tela alisada no la deja asomar
+        visible &= ~np.isin(c.grupo, ["torso", "brazo.L", "brazo.R"]) | (c.V[:, 1] > ropa.linea_del_escote(c) - 0.34) | (np.linalg.norm(c.V - c.punto("muneca_L"), axis=1) < 0.9) \
+            | (np.linalg.norm(c.V - c.punto("muneca_R"), axis=1) < 0.9)
+        visible |= np.isin(c.grupo, ["brazo.L", "brazo.R"]) & (c.V[:, 1] > ropa.linea_del_escote(c) - 0.34) & (np.abs(c.V[:, 0]) < 1.9)
+        visible |= (c.V[:, 1] > c.y["cuello"] - 0.45) & (np.abs(c.V[:, 0]) < 1.9)
     for lado in "LR":
         visible |= (c.grupo == "brazo." + lado) & (np.linalg.norm(c.V - c.punto("muneca_" + lado), axis=1) < 0.9)
     piel = Pieza("piel", c.V, c.F[visible[c.F].all(1)], ficha["piel"], "piel")

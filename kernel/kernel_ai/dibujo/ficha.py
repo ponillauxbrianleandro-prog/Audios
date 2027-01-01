@@ -17,7 +17,7 @@ PREDETERMINADA = {
              "panuelo": "#8f4637", "bolso": "#7a5a37"},
 }
 MINIMO_EDAD = 21
-COLORES = {"negro": "#1f1a19", "castaño": "#5a3a24", "castano": "#5a3a24", "marron": "#5a3b28", "rubio": "#c9a878", "rojo": "#8f3a30", "pelirrojo": "#a3502b",
+COLORES = {"rosado": "#8a7670", "negro": "#1f1a19", "castaño": "#5a3a24", "castano": "#5a3a24", "marron": "#5a3b28", "rubio": "#c9a878", "rojo": "#8f3a30", "pelirrojo": "#a3502b",
            "gris": "#77777a", "blanco": "#e8e3da", "verde": "#4f5b47", "oliva": "#66683f", "azul": "#3d5570", "violeta": "#5b466b", "amarillo": "#c99b35",
            "naranja": "#b9672c", "beige": "#c9bda8", "crema": "#d9cfb8"}
 PRENDAS = {"campera": "campera", "chaqueta": "campera", "abrigo": "campera", "remera": "remera", "camisa": "remera", "pantalon": "pantalon", "botas": "botas",
@@ -57,5 +57,21 @@ def desde_texto(texto: str) -> dict:
         f["pelo"]["onda"] = 0.05
     if re.search(r"pelo (?:\w+ )?(?:ondulado|enrulado|rizado)", t):
         f["pelo"]["onda"] = 0.75
+    if re.search(r"\b(?:sin (?:campera|abrigo|chaqueta)|solo (?:una )?remera)\b", t):
+        f["ropa"]["conjunto"] = "remera"
+    if re.search(r"\b(?:faja|pano cruzado|tela cruzada)\b", t):
+        f["ropa"]["faja"] = True
+    if re.search(r"\bmanchad[ao]s? de (?:sangre|rojo)\b", t):
+        f["manchas"] = 1.0
+    if re.search(r"\b(?:despeinad[ao]|revuelto|desmechado)\b", t):
+        f["pelo"]["despeinado"] = 1.0
+        f["pelo"]["raiz"] = "#{:02x}{:02x}{:02x}".format(*(int(int(f["pelo"]["raiz"][i:i + 2], 16) * 0.55) for i in (1, 3, 5)))
+    if re.search(r"\b(?:sudad[ao]|transpirad[ao]|piel humeda|mojad[ao])\b", t):
+        f["humedad"] = 1.0
+    if re.search(r"\b(?:mirada (?:cansada|intensa)|ojos entrecerrados)\b", t):
+        f.setdefault("rasgos", {}).update({"ojo_abierto": -0.45, "ojo_grande": -0.05})
+        f["mirada_alta"], f["cejas"] = 0.04, 0.55
+    if re.search(r"\bgastad[ao]|percudid[ao]|sucia?\b", t):
+        f["desgaste"] = 1.0
     f["terminos"] = glosario.aplicar(f, texto or "")
     return f
