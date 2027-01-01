@@ -122,4 +122,16 @@ def casquete(c: Cuerpo) -> tuple:
     dentro[_cuero_cabelludo(c)] = True
     F = c.F[dentro[c.F].all(1)]
     usados, F = np.unique(F, return_inverse=True)
-    return c.V[usados] + c.N[usados] * 0.06, F.reshape(-1, 3)
+    F = F.reshape(-1, 3)
+    V = c.V[usados] + c.N[usados] * 0.06
+    # el borde sigue los triángulos de la malla y queda dentado: se suaviza a lo largo del contorno
+    lados = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
+    unicos, veces = np.unique(lados, axis=0, return_counts=True)
+    borde = unicos[veces == 1]
+    for _ in range(12):
+        suma, n = np.zeros_like(V), np.zeros(len(V))
+        for a, b in ((borde[:, 0], borde[:, 1]), (borde[:, 1], borde[:, 0])):
+            np.add.at(suma, a, V[b])
+            np.add.at(n, a, 1)
+        V = np.where((n > 0)[:, None], 0.5 * V + 0.5 * suma / np.maximum(n, 1)[:, None], V)
+    return V, F

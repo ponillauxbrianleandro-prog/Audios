@@ -88,8 +88,9 @@ def hebras(semilla: int = 11) -> bytes:
         t = r.uniform(0.62, 1.0)
         tono = np.where(a > alfa, t, tono)
         alfa = np.maximum(alfa, a.astype(np.float32))
-    nucleo = np.clip(1.25 - np.abs(u - 0.5) * 2.4, 0, 1) * np.clip((0.55 - v) / 0.3, 0, 1)          # junto a la raíz la mecha es maciza
+    nucleo = np.clip(1.25 - np.abs(u - 0.5) * 3.4, 0, 1) * np.clip((0.32 - v) / 0.22, 0, 1)         # junto a la raíz la mecha es maciza
     alfa = np.maximum(alfa, nucleo.astype(np.float32))
+    alfa *= np.clip(v / 0.09, 0, 1) ** 0.7                                                          # la raíz nace de a poco: sin canto recto
     return _png(np.concatenate([_gris(tono), alfa[..., None]], 2))
 
 

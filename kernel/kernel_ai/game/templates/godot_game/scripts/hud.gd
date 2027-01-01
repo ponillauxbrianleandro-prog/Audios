@@ -67,7 +67,7 @@ func _ready() -> void:
 		pb.custom_minimum_size = Vector2(64, 56)
 		pb.pressed.connect(func() -> void: Input.action_press("pause"); Input.action_release("pause"))
 		row.add_child(pb)
-	toast_l = Ui.label("", 40, Ui.text_color(), HORIZONTAL_ALIGNMENT_CENTER)
+	toast_l = Ui.label("", 26, Ui.text_color(), HORIZONTAL_ALIGNMENT_CENTER)
 	toast_l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	toast_l.anchor_left = 0.0
 	toast_l.anchor_right = 1.0
@@ -75,7 +75,7 @@ func _ready() -> void:
 	toast_l.offset_left = 48                                           # con márgenes y corte de línea: un aviso largo (los controles) no se sale de la pantalla en celulares ni en ventanas angostas
 	toast_l.offset_right = -48
 	toast_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	toast_l.add_theme_constant_override("outline_size", 10)
+	toast_l.add_theme_constant_override("outline_size", 7)
 	toast_l.modulate.a = 0.0
 	toast_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(toast_l)

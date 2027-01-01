@@ -119,11 +119,22 @@ func _build_motes() -> void:
 		mote_pos[i] = Vector3(x, ground(x, z) + MOTE_LIFT, z)
 	var mesh: Mesh
 	var mat: Material
+	var realista := not hybrid and MundoReal.disponible()     # cuentas de oro pulido con un halo chico, no discos planos
 	if hybrid and not Ui.sprite_info("coin").is_empty():
 		var q := QuadMesh.new()
 		q.size = Vector2(0.62, 0.62)
 		mesh = q
 		mat = Island.sprite_material("coin", BaseMaterial3D.BILLBOARD_ENABLED)
+	elif realista:
+		mesh = Props3D.sphere_mesh(0.12, 20, 10)
+		var om := StandardMaterial3D.new()
+		om.albedo_color = gold
+		om.metallic = 0.9
+		om.roughness = 0.25
+		om.emission_enabled = true
+		om.emission = gold
+		om.emission_energy_multiplier = 0.6
+		mat = om
 	else:
 		mesh = Props3D.sphere_mesh(0.23, 12, 7)
 		var sm := StandardMaterial3D.new()
@@ -141,7 +152,7 @@ func _build_motes() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	var gq := QuadMesh.new()
-	gq.size = Vector2(1.5, 1.5)
+	gq.size = Vector2(0.5, 0.5) if realista else Vector2(1.5, 1.5)
 	var gm := StandardMaterial3D.new()
 	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	gm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
@@ -149,6 +160,8 @@ func _build_motes() -> void:
 	gm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 	gm.billboard_keep_scale = true
 	gm.albedo_texture = Props3D.glow_tex(gold)
+	if realista:
+		gm.albedo_color = Color(1, 1, 1, 0.45)
 	gm.disable_receive_shadows = true
 	glow_mm = MultiMesh.new()
 	glow_mm.transform_format = MultiMesh.TRANSFORM_3D

@@ -144,6 +144,7 @@ def project_godot(title: str, desc: str, art_info: dict, mode: str, bg_hex: str,
                   "lights_and_shadows/directional_shadow/size=4096" if rich else "lights_and_shadows/directional_shadow/size=2048"]
         if rp["desktop"] == "forward_plus":
             lines += ["anti_aliasing/quality/use_taa=true", "anti_aliasing/quality/use_taa.web=false", "anti_aliasing/quality/use_taa.mobile=false"]
+        lines += ["", "[shader_globals]", "", 'pisada={\n"type": "vec3",\n"value": Vector3(0, -99, 0)\n}']
     lines.append("")
     return "\n".join(lines)
 

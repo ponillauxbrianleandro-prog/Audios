@@ -29,6 +29,7 @@ def crear_3d(p: Proyecto, textos: list[str], *, progress, probar: bool = True, q
     """Aventura 3D en tercera persona: la isla que Kernel ya genera y prueba, con el protagonista dibujado y con esqueleto."""
     from ..dibujo import modelo
     from ..dibujo.ficha import desde_texto
+    from . import mundo
 
     man = p.leer("manifest")
     carpeta = p.carpeta / "juego" / f"r{man['revision']}"
@@ -43,6 +44,10 @@ def crear_3d(p: Proyecto, textos: list[str], *, progress, probar: bool = True, q
     semilla = int(hashlib.sha256(" ".join(textos).encode("utf-8")).hexdigest()[:6], 16)
     spec = GameSpec(name=man["titulo"][:60], platform="godot-pc", seed=semilla)
     rep = GP.export_project(spec, None, carpeta, mode="explore3d", dimension="3d", quick=quick, progress=lambda f, m: progress(0.6 * f, m))
+    escenario = None
+    if not mundo.pide_dibujo_animado(textos):
+        progress(0.6, "Sembrando el mundo: árboles, pasto, rocas, cielo…")
+        escenario = mundo.vestir(carpeta, textos, semilla=semilla % 1000, progress=lambda f, m: progress(0.6 + 0.02 * f, m))
     progress(0.62, "Armando al protagonista con esqueleto y animaciones…")
     heroe = modelo.exportar(ficha, carpeta / "art" / "hero.glb")
     v = None
@@ -51,7 +56,7 @@ def crear_3d(p: Proyecto, textos: list[str], *, progress, probar: bool = True, q
         v = GP.verify(carpeta, probe_colors=False)
         jsonio.write_json(carpeta / "verificacion.json", v)
     res = {"aprendidas": [], "sin_aprender": {}, "carpeta": str(carpeta), "diseno": {"dimension": "3d", "semilla": semilla}, "niveles": rep["levels"], "mecanicas": [],
-           "heroe": heroe, "probado": False, "pasa": False, "intentos": []}
+           "heroe": heroe, "mundo": escenario, "probado": False, "pasa": False, "intentos": []}
     if v is not None:
         res.update(probado=v["ok"] is not None, pasa=bool(v["ok"]), verificacion={k: s["status"] for k, s in v["steps"].items()})
         if res["pasa"]:

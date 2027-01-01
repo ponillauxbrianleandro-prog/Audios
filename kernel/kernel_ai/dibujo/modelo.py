@@ -161,9 +161,11 @@ def piezas_3d(f: dict) -> tuple:
     uv1 = np.concatenate([np.concatenate([np.stack([np.full(len(m["puntos"]), u), np.linspace(0, 1, len(m["puntos"]))], 1) for u in (0.0, 1.0)]) for m in mech])
     V = np.concatenate([t_[0] for t_ in tiras])
     centros = np.concatenate([np.tile(m["puntos"], (2, 1)) for m in mech])
-    V = np.tile(centros, (3, 1)) + (V - np.tile(centros, (3, 1))) * 1.7          # más anchas: la textura les come el borde
+    nace = np.concatenate([np.tile(np.clip(np.linspace(0, 1, len(m["puntos"])) / 0.22, 0, 1), 2) for m in mech])
+    ancho = np.tile(0.3 + 1.4 * nace, 3)[:, None]                                 # finas en la raíz; más anchas después (la textura les come el borde)
+    V = np.tile(centros, (3, 1)) + (V - np.tile(centros, (3, 1))) * ancho
     F = np.concatenate([t_[1] + i * len(tiras[0][0]) for i, t_ in enumerate(tiras)])
-    out.append(("pelo", V, F, color_pelo(V), 0.38, pesos_pelo(V), "pelo", np.tile(uv1, (3, 1)).astype(np.float32)))
+    out.append(("pelo", V, F, color_pelo(V), 0.55, pesos_pelo(V), "pelo", np.tile(uv1, (3, 1)).astype(np.float32)))
     finos = R.cejas_y_pestanas(c, f)
     for prefijo in ("cejas", "pestanas"):
         V, F, col = _cintas_de_curvas(finos, prefijo)
@@ -208,6 +210,18 @@ def _pose(nombre: str, t: float) -> tuple:
 
 
 ANIMACIONES = {"reposo": (2.4, 24), "caminar": (1.0, 20), "correr": (0.66, 16), "saltar": (0.5, 2)}
+
+
+def _pelo_hacia_afuera(V: np.ndarray, F: np.ndarray, centro: np.ndarray) -> tuple:
+    """Las mechas se iluminan como un volumen: caras orientadas y normales hacia afuera de la cabeza (si no, cada cinta brilla suelta)."""
+    N = V - centro
+    N[:, 1] *= np.where(N[:, 1] < 0, 0.25, 1.0)                 # por debajo de los ojos la melena mira hacia los costados
+    N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+    cara = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    al_reves = (cara * N[F].sum(1)).sum(1) < 0
+    F = F.copy()
+    F[al_reves] = F[al_reves][:, [0, 2, 1]]
+    return F, N
 
 
 def exportar(f: dict, ruta) -> dict:
@@ -256,6 +270,10 @@ def exportar(f: dict, ruta) -> dict:
                 hechas["pelo"] = textura(TX.hebras(f["semilla"] + 11))
             extra = {"base": hechas["pelo"], "recorte": True}
         V = m(V)
+        if clase == "pelo":
+            F, N = _pelo_hacia_afuera(V, F, m(np.array([[0.0, c.y["ojo"], -0.2]]))[0])
+        else:
+            N = normales_de_vertice(V, F)
         orden = np.argsort(-w, axis=1)[:, :4]
         pw = np.take_along_axis(w, orden, 1)
         pw = (pw / pw.sum(1, keepdims=True)).astype(np.float32)
@@ -270,7 +288,7 @@ def exportar(f: dict, ruta) -> dict:
             mat.update(alphaMode="MASK", alphaCutoff=0.42)
         materiales.append(mat)
         prims.append({"attributes": {"POSITION": b.accessor(V.astype(np.float32), "VEC3", 34962, minmax=True),
-                                     "NORMAL": b.accessor(normales_de_vertice(V, F).astype(np.float32), "VEC3", 34962),
+                                     "NORMAL": b.accessor(N.astype(np.float32), "VEC3", 34962),
                                      "COLOR_0": b.accessor(col[:, :3].astype(np.float32), "VEC3", 34962),
                                      "JOINTS_0": b.accessor(orden.astype(np.uint16), "VEC4", 34962),
                                      "WEIGHTS_0": b.accessor(pw, "VEC4", 34962)},

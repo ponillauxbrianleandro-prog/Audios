@@ -2,8 +2,6 @@
 from __future__ import annotations
 
 import numpy as np
-from scipy.sparse import coo_matrix
-from scipy.sparse.csgraph import connected_components
 
 from ..academia.tresde.raster import normales_de_vertice
 from ..pro3d import anatomia as A
@@ -258,14 +256,44 @@ def _banda(c: Cuerpo, centro: np.ndarray, normal: np.ndarray, ancho: float, holg
     return V + radial * holgura, F
 
 
-def _sin_retazos(V: np.ndarray, F: np.ndarray, minimo: int = 100) -> np.ndarray:
-    """Quita las islitas de pocas caras que deja un corte (quedaban flotando al moverse el personaje)."""
-    _, uno = np.unique(np.round(V, 2), axis=0, return_inverse=True)
-    G = uno.ravel()[F]
-    n = int(uno.max()) + 1
-    union = coo_matrix((np.ones(2 * len(G)), (np.r_[G[:, 0], G[:, 1]], np.r_[G[:, 1], G[:, 2]])), shape=(n, n))
-    isla = connected_components(union, directed=False)[1][G[:, 0]]
-    return F[np.bincount(isla)[isla] >= minimo]
+def _aro(y0: float, ancho: float, holgura: float, sobre: list, medio: float, torso: np.ndarray) -> tuple:
+    """Un cinturón de una sola pieza: en cada ángulo va por fuera de la prenda más salida, así no se cruza con las capas de abajo."""
+    todo = np.concatenate([p.V for p in sobre])
+    todo = todo[np.abs(todo[:, 0]) < medio]
+    z0 = -0.1
+    n, filas = 96, 5
+    ang = np.linspace(-np.pi, np.pi, n, endpoint=False)
+    # el cuero usado cuelga un poco y se ondula por delante
+    x_ref = 1.1 * np.sin(ang)
+    frente = np.cos(ang) > 0
+    alto = y0 - 0.26 * np.exp(-((x_ref - 0.55) / 0.9) ** 2) * frente + 0.04 * np.sin(2.6 * x_ref) * frente
+    a = np.arctan2(todo[:, 0], todo[:, 2] - z0)
+    r = np.hypot(todo[:, 0], todo[:, 2] - z0)
+    radio = np.zeros(n)
+    for k in range(n):
+        cerca = (np.abs(np.angle(np.exp(1j * (a - ang[k])))) < 0.09) & (np.abs(todo[:, 1] - alto[k]) < ancho * 0.75)
+        radio[k] = r[cerca].max() if cerca.any() else 0.0
+    hay = radio > 0
+    radio = np.interp(ang, ang[hay], radio[hay], period=2 * np.pi)
+    # el torso manda: lo que sobresalga mucho de él son mangas, no cintura
+    ta, tr = np.arctan2(torso[:, 0], torso[:, 2] - z0), np.hypot(torso[:, 0], torso[:, 2] - z0)
+    cuerpo = np.array([tr[np.abs(np.angle(np.exp(1j * (ta - u)))) < 0.2].max(initial=0.0) for u in ang])
+    cuerpo = np.interp(ang, ang[cuerpo > 0], cuerpo[cuerpo > 0], period=2 * np.pi)
+    radio = np.clip(radio, cuerpo + 0.08, cuerpo + 0.32)
+    liso = radio.copy()
+    for _ in range(6):                                   # tensado: cubre los huecos sin hundirse en ningún lado
+        liso = np.maximum(radio, (np.roll(liso, 1) + 2 * liso + np.roll(liso, -1)) / 4)
+    V = []
+    for i, u in enumerate(np.linspace(-0.5, 0.5, filas)):
+        borde = holgura - 0.045 * (abs(u) * 2) ** 4        # canto redondeado
+        V.append(np.stack([(liso + borde) * np.sin(ang), alto + u * ancho, z0 + (liso + borde) * np.cos(ang)], 1))
+    V = np.concatenate(V)
+    F = []
+    for i in range(filas - 1):
+        for k in range(n):
+            p, q = i * n + k, i * n + (k + 1) % n
+            F += [[p, q, p + n], [q, q + n, p + n]]
+    return V, np.asarray(F)
 
 
 def equipo(c: Cuerpo, f: dict, puestas: dict) -> list:
@@ -275,11 +303,7 @@ def equipo(c: Cuerpo, f: dict, puestas: dict) -> list:
     # hasta donde llega el torso a la altura de la cintura: sin esto el cinturón también corta las mangas y queda pegado a las muñecas
     talle = c.V[(c.grupo == "torso") & (np.abs(c.V[:, 1] - c.y["cintura"]) < 0.6)]
     medio = min(2.2, float(np.abs(talle[:, 0]).max()) + 0.35)
-    tronco = lambda V: medio - np.abs(V[:, 0])     # noqa: E731
-    V, F = _banda(c, np.array([0, c.y["cintura"] - 0.15, 0]), np.array([0.04, 1.0, 0]), 0.42, 0.07, [puestas["campera"], puestas["faldón"], puestas["remera"], puestas["pantalón"]], tronco)
-    F = _sin_retazos(V, F)
-    frente = V[:, 2] > 0
-    V[:, 1] -= 0.26 * np.exp(-((V[:, 0] - 0.55) / 0.9) ** 2) * frente + 0.05 * np.sin(2.6 * V[:, 0]) * frente       # cuero usado: cuelga y se ondula
+    V, F = _aro(c.y["cintura"] - 0.15, 0.42, 0.09, [puestas["campera"], puestas["faldón"], puestas["remera"], puestas["pantalón"]], medio, talle)
     hv, hf = _hebilla(V)
     out.append(Pieza("cinturón", np.concatenate([V, hv]), np.concatenate([F, hf + len(V)]), ropa["cinturon"], "cuero", {"adelante": 0.05, "metal_desde": len(F)}))
     hombro = _j(c, "upperarm01.R")

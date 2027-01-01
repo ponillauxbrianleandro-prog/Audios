@@ -265,6 +265,18 @@ static func orb(hybrid: bool) -> Node3D:
 		s.offset = Vector2(0, -s.texture.get_height() / 2.0) if s.texture != null else Vector2.ZERO
 		s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		n.add_child(s)
+	elif MundoReal.disponible():
+		# en el mundo realista el orbe es una cuenta de oro pulido con un halo chico, no un disco plano
+		var m := StandardMaterial3D.new()
+		m.albedo_color = gold
+		m.metallic = 0.9
+		m.roughness = 0.22
+		m.emission_enabled = true
+		m.emission = gold
+		m.emission_energy_multiplier = 0.55
+		n.add_child(mesh_node(sphere_mesh(0.15, 24, 12), m))
+		n.add_child(glow(gold, 0.55))
+		return n
 	else:
 		n.add_child(mesh_node(sphere_mesh(0.26, 10, 6), toon(gold.lightened(0.1), 0.9, true)))
 	n.add_child(glow(gold, 1.15))

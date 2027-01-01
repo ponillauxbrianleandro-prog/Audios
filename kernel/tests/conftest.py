@@ -76,3 +76,8 @@ def make_scene(side=160, seed=0):
 @pytest.fixture(scope="session")
 def scene_img():
     return make_scene()
+
+
+# el mundo realista no baja nada de internet durante las pruebas
+import os
+os.environ.setdefault("KERNEL_SIN_RECURSOS", "1")

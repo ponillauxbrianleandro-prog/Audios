@@ -135,6 +135,8 @@ func _hero_materials() -> void:
 				m.cull_mode = BaseMaterial3D.CULL_DISABLED
 				m.backlight_enabled = true
 				m.backlight = Color(0.25, 0.18, 0.12)
+				m.roughness = 0.62                 # sin este freno la coronilla refleja el cielo como plástico
+				m.metallic_specular = 0.22
 			elif nombre.begins_with("iris") or nombre.begins_with("esclera"):
 				m.clearcoat_enabled = true
 				m.clearcoat_roughness = 0.05
@@ -230,6 +232,7 @@ func _animate(delta: float, hv: Vector3) -> void:
 	phase += sp * delta * 1.7
 	var air := not is_on_floor()
 	if hero != null:
+		RenderingServer.global_shader_parameter_set("pisada", global_position)
 		_animate_hero(sp, air)
 	if model != null:
 		model.rotation.y = face

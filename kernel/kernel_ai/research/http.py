@@ -30,7 +30,8 @@ RETRY_MAX_WAIT = 5.0        # s: la espera más larga que se acepta para un úni
 # Se usan SOLO cuando una persona pide una búsqueda, con la identificación honesta de Kernel (nada de disfraces) y la misma pausa entre pedidos.
 # Nada fuera de esta lista salta robots.txt: las páginas web, los hosts de imágenes y cualquier API que prohíba su endpoint (Openverse: `Disallow: /v1/images/`) siguen sujetos a él.
 DOCUMENTED_APIS = {"commons.wikimedia.org": ("/w/api.php",),
-                   "api.github.com": ("/search/repositories",), "api.polyhaven.com": ("/assets",), "ambientcg.com": ("/api/v2/full_json",),
+                   "api.github.com": ("/search/repositories",), "api.polyhaven.com": ("/assets", "/files/"), "dl.polyhaven.org": ("/file/",),   # las descargas que esa API entrega
+                   "ambientcg.com": ("/api/v2/full_json",),
                    # la misma API de MediaWiki, para buscar qué significa una palabra que el diccionario no trae (`lengua/aprender.py`)
                    **{f"{i}.{p}.org": ("/w/api.php",) for i in ("es", "en") for p in ("wiktionary", "wikipedia")}}
 
@@ -192,7 +193,7 @@ class Polite:
             r = confiables.revisar(url, self.home)
             if not r["ok"] or r["modo"] != "api":
                 raise FetchError("untrusted", r["motivo"] if not r["ok"] else f"{r['sitio']} solo se mira en el visor")
-        documented = any(p.path == path for path in DOCUMENTED_APIS.get((p.hostname or "").lower(), ()))
+        documented = any(p.path == path or (path.endswith("/") and p.path.startswith(path)) for path in DOCUMENTED_APIS.get((p.hostname or "").lower(), ()))
         if self.respect_robots and not documented and not self._allowed(url):
             raise FetchError("robots", f"robots.txt de {p.netloc} no permite este pedido (o no pudo leerse)")
         t0 = self.now()

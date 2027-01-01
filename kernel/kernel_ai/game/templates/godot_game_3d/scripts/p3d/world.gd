@@ -12,6 +12,8 @@ static func tint_of(data: Dictionary) -> Color:
 
 
 static func build(root: Node3D, data: Dictionary, hybrid: bool) -> Dictionary:
+	if not hybrid and MundoReal.disponible():
+		return MundoReal.build(root, data)
 	var tint := tint_of(data)
 	environment(root, tint)
 	var textures := {}
