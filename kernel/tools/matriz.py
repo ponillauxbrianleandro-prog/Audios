@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MATRIZ de cumplimiento: CADA punto de los documentos 00–09 → módulo → estado → prueba.
+"""MATRIZ de cumplimiento: CADA punto de los documentos 00–14 → módulo → estado → prueba.
 
 Los puntos se sacan solos del texto (cada línea con contenido; las líneas largas, por oración), así no se puede perder ni resumir ninguno. El estado lo ponen las
 reglas de `docs/matriz_estado.json` por documento, rango de líneas y, si hace falta, un texto que el punto contiene; lo que ninguna regla cubre queda «pendiente». «hecho» exige una prueba que exista.
@@ -17,7 +17,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 ESPEC = RAIZ / "docs" / "especificaciones"
 REGLAS = RAIZ / "docs" / "matriz_estado.json"
 SALIDA = RAIZ / "docs" / "MATRIZ.md"
-ESTADOS = ("pendiente", "en curso", "hecho", "descartado por decisión del usuario", "título o contexto")
+ESTADOS = ("pendiente", "en curso", "hecho sin verificar", "hecho", "bloqueado", "descartado por decisión del usuario", "título o contexto")
 LARGA = 400
 
 
@@ -58,7 +58,7 @@ def revisar_reglas(rs: list[dict]) -> list[str]:
 
 def generar(rs: list[dict]) -> str:
     filas, total = [], {e: 0 for e in ESTADOS}
-    for doc in sorted(ESPEC.glob("0*.md")):
+    for doc in sorted(ESPEC.glob("[01]*.md")):
         filas += [f"\n## {doc.name}\n", "| ID | Punto | Módulo | Estado | Prueba |", "|---|---|---|---|---|"]
         for k, (n, seccion, p) in enumerate(puntos(doc.read_text(encoding="utf-8")), 1):
             modulo, estado, prueba = "", "pendiente", ""
@@ -68,7 +68,7 @@ def generar(rs: list[dict]) -> str:
             total[estado] += 1
             celda = p.replace("|", "\\|")
             filas.append(f"| {doc.name[:2]}-{k:04d} (l. {n}) | {celda} | {modulo} | {estado} | {prueba} |")
-    cabeza = ["# MATRIZ de cumplimiento (00–09)", "",
+    cabeza = ["# MATRIZ de cumplimiento (00–14)", "",
               "La genera `tools/matriz.py` a partir del texto de cada documento y de `matriz_estado.json`. No se edita a mano.", "",
               "| Estado | Puntos |", "|---|---|", *[f"| {e} | {n} |" for e, n in total.items()], f"| **total** | **{sum(total.values())}** |"]
     return "\n".join(cabeza + filas) + "\n"

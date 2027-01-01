@@ -1,15 +1,17 @@
-# MATRIZ de cumplimiento (00–09)
+# MATRIZ de cumplimiento (00–14)
 
 La genera `tools/matriz.py` a partir del texto de cada documento y de `matriz_estado.json`. No se edita a mano.
 
 | Estado | Puntos |
 |---|---|
-| pendiente | 6388 |
+| pendiente | 9609 |
 | en curso | 10 |
+| hecho sin verificar | 0 |
 | hecho | 8 |
+| bloqueado | 0 |
 | descartado por decisión del usuario | 0 |
 | título o contexto | 25 |
-| **total** | **6431** |
+| **total** | **9652** |
 
 ## 00_PEDIDO.md
 
@@ -6491,3 +6493,3249 @@ La genera `tools/matriz.py` a partir del texto de cada documento y de `matriz_es
 | 09-1015 (l. 1278) | Claude Code Best Practices: |  | pendiente |  |
 | 09-1016 (l. 1279) | https://www.anthropic.com/research/claude-code-best-practices |  | pendiente |  |
 | 09-1017 (l. 1282) | FIN DE LA GUÍA |  | pendiente |  |
+
+## 10_DIRECTIVA_RECONSTRUCCION.md
+
+| ID | Punto | Módulo | Estado | Prueba |
+|---|---|---|---|---|
+| 10-0001 (l. 1) | document: |  | pendiente |  |
+| 10-0002 (l. 2) | MASTER DIRECTIVE: COMPLETE RECONSTRUCTION OF THE GAME DEVELOPMENT APPLICATION, VISUAL PRODUCTION PIPELINE, ARTISTIC INTELLIGENCE, AND QUALITY CONTROL |  | pendiente |  |
+| 10-0003 (l. 4) | 1. NON-NEGOTIABLE OBJECTIVE |  | pendiente |  |
+| 10-0004 (l. 6) | You must completely inspect, improve, and upgrade the existing game development application and all of its internal systems. |  | pendiente |  |
+| 10-0005 (l. 8) | This is not a request to create another demonstration game, a simplified prototype, a visual mockup, or a small example of what the application might eventually achieve. |  | pendiente |  |
+| 10-0006 (l. 10) | The objective is to make the actual application capable of producing sophisticated video games with highly detailed visual styles, professional-quality character designs, complex environments, advanced materials, detailed textures, sophisticated animation, and accurate visual reconstruction from supplied references. |  | pendiente |  |
+| 10-0007 (l. 12) | The application must be the instrument used to create the game. |  | pendiente |  |
+| 10-0008 (l. 14) | You are strictly prohibited from using your own alternative game-generation system, built-in game designer, image-generation system, or any other external generative system to produce the requested game and present its output as the result of our application. |  | pendiente |  |
+| 10-0009 (l. 16) | This prohibition is absolute. |  | pendiente |  |
+| 10-0010 (l. 18) | Do not: |  | pendiente |  |
+| 10-0011 (l. 20) | - Generate a game using an alternative game-generation feature. |  | pendiente |  |
+| 10-0012 (l. 21) | - Generate characters using an AI image generator. |  | pendiente |  |
+| 10-0013 (l. 22) | - Generate backgrounds using an AI image generator. |  | pendiente |  |
+| 10-0014 (l. 23) | - Generate textures using generative image models. |  | pendiente |  |
+| 10-0015 (l. 24) | - Replace the application's functionality with a simplified internal demonstration. |  | pendiente |  |
+| 10-0016 (l. 25) | - Create a visual mockup and pretend it is a functional Godot project. |  | pendiente |  |
+| 10-0017 (l. 26) | - Present an independently generated result as an application-produced result. |  | pendiente |  |
+| 10-0018 (l. 27) | - Substitute a simplified implementation for a system that was previously requested. |  | pendiente |  |
+| 10-0019 (l. 28) | - Remove complex functionality because implementing it requires more work. |  | pendiente |  |
+| 10-0020 (l. 30) | Every game, character, environment, animation, texture, material, and visual asset must be created through the actual application and its authorized production pipeline. |  | pendiente |  |
+| 10-0021 (l. 32) | The application must use Godot as its actual game engine. |  | pendiente |  |
+| 10-0022 (l. 34) | If the previous game was created using an alternative system instead of Godot, acknowledge that the production pipeline was not followed. Do not attempt to disguise the discrepancy. |  | pendiente |  |
+| 10-0023 (l. 36) | If the previous game was created through the application but its visual quality was unacceptable, repair the application itself and correct the underlying production systems. |  | pendiente |  |
+| 10-0024 (l. 38) | Do not leave the correction as a temporary instruction for yourself. Make permanent changes to the application. |  | pendiente |  |
+| 10-0025 (l. 42) | 2. THE THREE PRODUCTION METHODS |  | pendiente |  |
+| 10-0026 (l. 44) | The application must support three complete and independent visual production approaches. |  | pendiente |  |
+| 10-0027 (l. 46) | A. Full 2D production |  | pendiente |  |
+| 10-0028 (l. 48) | The application must support sophisticated 2D artwork through original digital painting and detailed asset construction. |  | pendiente |  |
+| 10-0029 (l. 50) | Required capabilities include: |  | pendiente |  |
+| 10-0030 (l. 52) | - High-resolution digital painting. |  | pendiente |  |
+| 10-0031 (l. 53) | - Custom brush engines. |  | pendiente |  |
+| 10-0032 (l. 54) | - Layer-based composition. |  | pendiente |  |
+| 10-0033 (l. 55) | - Hand-painted textures. |  | pendiente |  |
+| 10-0034 (l. 56) | - Advanced color management. |  | pendiente |  |
+| 10-0035 (l. 57) | - Detailed character illustration. |  | pendiente |  |
+| 10-0036 (l. 58) | - Anatomical construction. |  | pendiente |  |
+| 10-0037 (l. 59) | - Complex silhouettes. |  | pendiente |  |
+| 10-0038 (l. 60) | - Painted lighting and shadows. |  | pendiente |  |
+| 10-0039 (l. 61) | - Normal maps and specular maps. |  | pendiente |  |
+| 10-0040 (l. 62) | - 2D skeletal animation. |  | pendiente |  |
+| 10-0041 (l. 63) | - Mesh deformation. |  | pendiente |  |
+| 10-0042 (l. 64) | - Facial animation. |  | pendiente |  |
+| 10-0043 (l. 65) | - Detailed hair construction. |  | pendiente |  |
+| 10-0044 (l. 66) | - Environmental illustration. |  | pendiente |  |
+| 10-0045 (l. 67) | - Atmospheric depth. |  | pendiente |  |
+| 10-0046 (l. 68) | - Advanced compositing. |  | pendiente |  |
+| 10-0047 (l. 69) | - Custom CanvasItem shaders. |  | pendiente |  |
+| 10-0048 (l. 71) | A 2D character must not be reduced to a collection of circles, triangles, rectangles, and capsules. |  | pendiente |  |
+| 10-0049 (l. 73) | It must be constructed as an intentional artistic design. |  | pendiente |  |
+| 10-0050 (l. 75) | B. Full 3D production |  | pendiente |  |
+| 10-0051 (l. 77) | The application must support complete 3D asset creation, including: |  | pendiente |  |
+| 10-0052 (l. 79) | - Detailed mesh construction. |  | pendiente |  |
+| 10-0053 (l. 80) | - Digital sculpting. |  | pendiente |  |
+| 10-0054 (l. 81) | - Custom topology. |  | pendiente |  |
+| 10-0055 (l. 82) | - Retopology. |  | pendiente |  |
+| 10-0056 (l. 83) | - UV unwrapping. |  | pendiente |  |
+| 10-0057 (l. 84) | - High-resolution textures. |  | pendiente |  |
+| 10-0058 (l. 85) | - PBR materials. |  | pendiente |  |
+| 10-0059 (l. 86) | - Advanced surface detailing. |  | pendiente |  |
+| 10-0060 (l. 87) | - Rigged 3D meshes. |  | pendiente |  |
+| 10-0061 (l. 88) | - Skeletal animation. |  | pendiente |  |
+| 10-0062 (l. 89) | - Skin weighting. |  | pendiente |  |
+| 10-0063 (l. 90) | - Facial deformation. |  | pendiente |  |
+| 10-0064 (l. 91) | - Detailed hair systems. |  | pendiente |  |
+| 10-0065 (l. 92) | - Advanced lighting. |  | pendiente |  |
+| 10-0066 (l. 93) | - Reflection systems. |  | pendiente |  |
+| 10-0067 (l. 94) | - Environmental effects. |  | pendiente |  |
+| 10-0068 (l. 95) | - Complex material interactions. |  | pendiente |  |
+| 10-0069 (l. 96) | - Camera composition. |  | pendiente |  |
+| 10-0070 (l. 97) | - High-quality rendering. |  | pendiente |  |
+| 10-0071 (l. 99) | A 3D character must be modeled according to its actual anatomy, proportions, silhouette, and artistic reference. |  | pendiente |  |
+| 10-0072 (l. 101) | Primitive geometry is permitted only as an internal construction aid, never as a substitute for the finished character. |  | pendiente |  |
+| 10-0073 (l. 103) | C. Hybrid 3D + 2D production |  | pendiente |  |
+| 10-0074 (l. 105) | This approach must combine the advantages of both production methods. |  | pendiente |  |
+| 10-0075 (l. 107) | It must support: |  | pendiente |  |
+| 10-0076 (l. 109) | - 2D illustrations placed in 3D environments. |  | pendiente |  |
+| 10-0077 (l. 110) | - Layered 2D character construction. |  | pendiente |  |
+| 10-0078 (l. 111) | - Depth-aware sprites. |  | pendiente |  |
+| 10-0079 (l. 112) | - 2.5D environments. |  | pendiente |  |
+| 10-0080 (l. 113) | - Parallax layers. |  | pendiente |  |
+| 10-0081 (l. 114) | - Billboard elements when artistically appropriate. |  | pendiente |  |
+| 10-0082 (l. 115) | - 3D lighting applied to 2D surfaces. |  | pendiente |  |
+| 10-0083 (l. 116) | - Hand-painted textures on 3D geometry. |  | pendiente |  |
+| 10-0084 (l. 117) | - 2D facial elements integrated into 3D characters. |  | pendiente |  |
+| 10-0085 (l. 118) | - Hybrid skeletal animation. |  | pendiente |  |
+| 10-0086 (l. 119) | - Normal-mapped 2D artwork. |  | pendiente |  |
+| 10-0087 (l. 120) | - Multi-plane environmental composition. |  | pendiente |  |
+| 10-0088 (l. 121) | - Depth maps. |  | pendiente |  |
+| 10-0089 (l. 122) | - Selective 3D geometry. |  | pendiente |  |
+| 10-0090 (l. 123) | - Advanced camera effects. |  | pendiente |  |
+| 10-0091 (l. 125) | These three approaches must be capable of producing sophisticated artistic results. |  | pendiente |  |
+| 10-0092 (l. 127) | Do not assign arbitrary quality limitations to one production method simply because another method is easier to implement. |  | pendiente |  |
+| 10-0093 (l. 129) | The selected production method must follow the supplied references and the artistic requirements of the project. |  | pendiente |  |
+| 10-0094 (l. 133) | 3. ABSOLUTE PROHIBITION ON GEOMETRIC SHORTCUTS IN FINAL ARTWORK |  | pendiente |  |
+| 10-0095 (l. 135) | This is one of the most important requirements. |  | pendiente |  |
+| 10-0096 (l. 137) | The previous character-generation results were unacceptable because they relied excessively on primitive geometry. |  | pendiente |  |
+| 10-0097 (l. 139) | The character had cylindrical arms, cylindrical legs, a cylindrical torso, geometric hair, and a circular head. |  | pendiente |  |
+| 10-0098 (l. 141) | That is not an acceptable character-design pipeline. |  | pendiente |  |
+| 10-0099 (l. 143) | It is a primitive blockout incorrectly presented as finished artwork. |  | pendiente |  |
+| 10-0100 (l. 145) | You must permanently correct this behavior in the application. |  | pendiente |  |
+| 10-0101 (l. 147) | Prohibited final-artwork shortcuts |  | pendiente |  |
+| 10-0102 (l. 149) | Do not use: |  | pendiente |  |
+| 10-0103 (l. 151) | - Cylinders as finished arms. |  | pendiente |  |
+| 10-0104 (l. 152) | - Cylinders as finished legs. |  | pendiente |  |
+| 10-0105 (l. 153) | - Cylinders as finished torsos. |  | pendiente |  |
+| 10-0106 (l. 154) | - Spheres as finished heads. |  | pendiente |  |
+| 10-0107 (l. 155) | - Circles as substitutes for complete anatomical structures. |  | pendiente |  |
+| 10-0108 (l. 156) | - Triangles as generic hair pieces. |  | pendiente |  |
+| 10-0109 (l. 157) | - Cones as finished anatomical components. |  | pendiente |  |
+| 10-0110 (l. 158) | - Capsules as finished limbs. |  | pendiente |  |
+| 10-0111 (l. 159) | - Primitive shapes as substitutes for detailed clothing. |  | pendiente |  |
+| 10-0112 (l. 160) | - Generic geometric components as substitutes for facial anatomy. |  | pendiente |  |
+| 10-0113 (l. 161) | - Repeated primitive shapes to construct complex characters. |  | pendiente |  |
+| 10-0114 (l. 162) | - Flat geometric arrangements as substitutes for finished illustrations. |  | pendiente |  |
+| 10-0115 (l. 164) | These restrictions apply to 2D, 3D, and hybrid production. |  | pendiente |  |
+| 10-0116 (l. 166) | There is an important technical distinction: actual 3D meshes are necessarily represented by vertices, edges, and polygons. This does not mean that the final character should visually resemble primitive geometry. |  | pendiente |  |
+| 10-0117 (l. 168) | The requirement concerns the artistic result and the construction methodology. |  | pendiente |  |
+| 10-0118 (l. 170) | Use custom silhouettes, sculpted forms, intentional topology, anatomical transitions, and detailed surface construction. |  | pendiente |  |
+| 10-0119 (l. 172) | Primitive geometry can be used for temporary blockouts, internal measurements, collision shapes, or construction references. It must never become the final visual asset. |  | pendiente |  |
+| 10-0120 (l. 174) | 3.1 First silhouette: complete outer silhouette |  | pendiente |  |
+| 10-0121 (l. 176) | Every character must begin with a complete outer silhouette. |  | pendiente |  |
+| 10-0122 (l. 178) | Think of it as a shadow that reproduces the exact external shape of the character. |  | pendiente |  |
+| 10-0123 (l. 180) | This silhouette must establish: |  | pendiente |  |
+| 10-0124 (l. 182) | - Overall body proportions. |  | pendiente |  |
+| 10-0125 (l. 183) | - Head dimensions. |  | pendiente |  |
+| 10-0126 (l. 184) | - Neck structure. |  | pendiente |  |
+| 10-0127 (l. 185) | - Shoulder width. |  | pendiente |  |
+| 10-0128 (l. 186) | - Torso proportions. |  | pendiente |  |
+| 10-0129 (l. 187) | - Arm length. |  | pendiente |  |
+| 10-0130 (l. 188) | - Leg length. |  | pendiente |  |
+| 10-0131 (l. 189) | - Hand dimensions. |  | pendiente |  |
+| 10-0132 (l. 190) | - Foot dimensions. |  | pendiente |  |
+| 10-0133 (l. 191) | - Hair volume. |  | pendiente |  |
+| 10-0134 (l. 192) | - Clothing outline. |  | pendiente |  |
+| 10-0135 (l. 193) | - Distinctive accessories. |  | pendiente |  |
+| 10-0136 (l. 194) | - Overall posture. |  | pendiente |  |
+| 10-0137 (l. 196) | The silhouette must be recognizable before any internal details are added. |  | pendiente |  |
+| 10-0138 (l. 198) | Use silhouette readability tests, black-shape previews, contour analysis, and reference overlays. |  | pendiente |  |
+| 10-0139 (l. 200) | The complete character must maintain its intended proportions and recognizable outline. |  | pendiente |  |
+| 10-0140 (l. 202) | 3.2 Second silhouette: internal form construction |  | pendiente |  |
+| 10-0141 (l. 204) | The second silhouette concerns the internal construction of the character. |  | pendiente |  |
+| 10-0142 (l. 206) | It defines the individual anatomical and artistic forms inside the outer contour. |  | pendiente |  |
+| 10-0143 (l. 208) | It must establish: |  | pendiente |  |
+| 10-0144 (l. 210) | - Anatomical volumes. |  | pendiente |  |
+| 10-0145 (l. 211) | - Facial planes. |  | pendiente |  |
+| 10-0146 (l. 212) | - Neck transitions. |  | pendiente |  |
+| 10-0147 (l. 213) | - Shoulder anatomy. |  | pendiente |  |
+| 10-0148 (l. 214) | - Muscle and soft-tissue transitions where appropriate. |  | pendiente |  |
+| 10-0149 (l. 215) | - Clothing folds. |  | pendiente |  |
+| 10-0150 (l. 216) | - Hair masses. |  | pendiente |  |
+| 10-0151 (l. 217) | - Facial structures. |  | pendiente |  |
+| 10-0152 (l. 218) | - Hands and fingers. |  | pendiente |  |
+| 10-0153 (l. 219) | - Eye shapes. |  | pendiente |  |
+| 10-0154 (l. 220) | - Eyelids. |  | pendiente |  |
+| 10-0155 (l. 221) | - Lips. |  | pendiente |  |
+| 10-0156 (l. 222) | - Nose structure. |  | pendiente |  |
+| 10-0157 (l. 223) | - Ears. |  | pendiente |  |
+| 10-0158 (l. 224) | - Accessories. |  | pendiente |  |
+| 10-0159 (l. 225) | - Material boundaries. |  | pendiente |  |
+| 10-0160 (l. 227) | The purpose is to prevent primitive geometric shortcuts from becoming the visual language of the character. |  | pendiente |  |
+| 10-0161 (l. 229) | Do not construct hair using generic cylinders or triangles. |  | pendiente |  |
+| 10-0162 (l. 231) | Do not construct lips using generic capsules. |  | pendiente |  |
+| 10-0163 (l. 233) | Do not construct eyes using generic circles without their actual anatomical and artistic structure. |  | pendiente |  |
+| 10-0164 (l. 235) | Hair, eyes, lips, facial features, and body parts must be constructed according to their individual shapes and the reference material. |  | pendiente |  |
+| 10-0165 (l. 237) | 3.3 Shape language |  | pendiente |  |
+| 10-0166 (l. 239) | Learn and implement professional shape-language principles. |  | pendiente |  |
+| 10-0167 (l. 241) | Use: |  | pendiente |  |
+| 10-0168 (l. 243) | - Organic contours. |  | pendiente |  |
+| 10-0169 (l. 244) | - Controlled curvature. |  | pendiente |  |
+| 10-0170 (l. 245) | - Asymmetrical details. |  | pendiente |  |
+| 10-0171 (l. 246) | - Anatomical landmarks. |  | pendiente |  |
+| 10-0172 (l. 247) | - Silhouette variation. |  | pendiente |  |
+| 10-0173 (l. 248) | - Primary forms. |  | pendiente |  |
+| 10-0174 (l. 249) | - Secondary forms. |  | pendiente |  |
+| 10-0175 (l. 250) | - Tertiary forms. |  | pendiente |  |
+| 10-0176 (l. 251) | - Negative space. |  | pendiente |  |
+| 10-0177 (l. 252) | - Positive space. |  | pendiente |  |
+| 10-0178 (l. 253) | - Gesture lines. |  | pendiente |  |
+| 10-0179 (l. 254) | - Form intersections. |  | pendiente |  |
+| 10-0180 (l. 255) | - Contour continuity. |  | pendiente |  |
+| 10-0181 (l. 256) | - Visual rhythm. |  | pendiente |  |
+| 10-0182 (l. 257) | - Proportional relationships. |  | pendiente |  |
+| 10-0183 (l. 258) | - Shape hierarchy. |  | pendiente |  |
+| 10-0184 (l. 259) | - Edge variation. |  | pendiente |  |
+| 10-0185 (l. 261) | The objective is not to eliminate the mathematical representation of geometry. |  | pendiente |  |
+| 10-0186 (l. 263) | The objective is to eliminate primitive geometry as a substitute for actual artistic construction. |  | pendiente |  |
+| 10-0187 (l. 267) | 4. ORIGINAL DIGITAL PAINTING: BUILD AN IBISPAINT-LIKE WORKFLOW |  | pendiente |  |
+| 10-0188 (l. 269) | The application must have an original painting and drawing system comparable in functionality to a sophisticated digital painting application. |  | pendiente |  |
+| 10-0189 (l. 271) | Do not use generative AI to create the artwork. |  | pendiente |  |
+| 10-0190 (l. 273) | Do not use external generative image services. |  | pendiente |  |
+| 10-0191 (l. 275) | Do not use AI-generated textures as substitutes for manually constructed assets. |  | pendiente |  |
+| 10-0192 (l. 277) | Instead, implement an actual painting workflow. |  | pendiente |  |
+| 10-0193 (l. 279) | Required painting capabilities |  | pendiente |  |
+| 10-0194 (l. 281) | - Raster brush engine. |  | pendiente |  |
+| 10-0195 (l. 282) | - Vector drawing support where appropriate. |  | pendiente |  |
+| 10-0196 (l. 283) | - Custom brush shapes. |  | pendiente |  |
+| 10-0197 (l. 284) | - Pressure-sensitive brush support where available. |  | pendiente |  |
+| 10-0198 (l. 285) | - Brush opacity. |  | pendiente |  |
+| 10-0199 (l. 286) | - Brush size control. |  | pendiente |  |
+| 10-0200 (l. 287) | - Brush hardness. |  | pendiente |  |
+| 10-0201 (l. 288) | - Brush spacing. |  | pendiente |  |
+| 10-0202 (l. 289) | - Brush stabilization. |  | pendiente |  |
+| 10-0203 (l. 290) | - Stroke interpolation. |  | pendiente |  |
+| 10-0204 (l. 291) | - Bezier curves. |  | pendiente |  |
+| 10-0205 (l. 292) | - Freehand drawing. |  | pendiente |  |
+| 10-0206 (l. 293) | - Layer masks. |  | pendiente |  |
+| 10-0207 (l. 294) | - Alpha locking. |  | pendiente |  |
+| 10-0208 (l. 295) | - Clipping masks. |  | pendiente |  |
+| 10-0209 (l. 296) | - Selection tools. |  | pendiente |  |
+| 10-0210 (l. 297) | - Transform tools. |  | pendiente |  |
+| 10-0211 (l. 298) | - Eraser tools. |  | pendiente |  |
+| 10-0212 (l. 299) | - Smudge tools. |  | pendiente |  |
+| 10-0213 (l. 300) | - Blending brushes. |  | pendiente |  |
+| 10-0214 (l. 301) | - Gradient tools. |  | pendiente |  |
+| 10-0215 (l. 302) | - Color picking. |  | pendiente |  |
+| 10-0216 (l. 303) | - Layer blending modes. |  | pendiente |  |
+| 10-0217 (l. 304) | - Non-destructive editing. |  | pendiente |  |
+| 10-0218 (l. 305) | - High-resolution canvases. |  | pendiente |  |
+| 10-0219 (l. 306) | - Layer groups. |  | pendiente |  |
+| 10-0220 (l. 307) | - Undo and redo. |  | pendiente |  |
+| 10-0221 (l. 308) | - Texture painting. |  | pendiente |  |
+| 10-0222 (l. 309) | - Surface-detail painting. |  | pendiente |  |
+| 10-0223 (l. 310) | - Edge refinement. |  | pendiente |  |
+| 10-0224 (l. 311) | - Custom brush presets. |  | pendiente |  |
+| 10-0225 (l. 313) | The application must be capable of creating original artwork from an empty canvas. |  | pendiente |  |
+| 10-0226 (l. 315) | This means that Claude must be able to construct visual assets using actual brush strokes, paths, layers, masks, and painting operations. |  | pendiente |  |
+| 10-0227 (l. 317) | Do not simulate painting by placing primitive shapes next to one another. |  | pendiente |  |
+| 10-0228 (l. 319) | Do not create an image using a collection of geometric placeholders and call it digital painting. |  | pendiente |  |
+| 10-0229 (l. 321) | The painting system must produce actual artistic forms. |  | pendiente |  |
+| 10-0230 (l. 323) | Hand-painted texture production |  | pendiente |  |
+| 10-0231 (l. 325) | Every texture must have an intentional visual construction process. |  | pendiente |  |
+| 10-0232 (l. 327) | Implement: |  | pendiente |  |
+| 10-0233 (l. 329) | - Hand-painted albedo. |  | pendiente |  |
+| 10-0234 (l. 330) | - Hand-painted diffuse detail. |  | pendiente |  |
+| 10-0235 (l. 331) | - Roughness variation. |  | pendiente |  |
+| 10-0236 (l. 332) | - Height painting. |  | pendiente |  |
+| 10-0237 (l. 333) | - Normal-map painting. |  | pendiente |  |
+| 10-0238 (l. 334) | - Specular detail. |  | pendiente |  |
+| 10-0239 (l. 335) | - Surface wear. |  | pendiente |  |
+| 10-0240 (l. 336) | - Edge highlights. |  | pendiente |  |
+| 10-0241 (l. 337) | - Material transitions. |  | pendiente |  |
+| 10-0242 (l. 338) | - Fine surface irregularities. |  | pendiente |  |
+| 10-0243 (l. 339) | - Brush-based environmental detailing. |  | pendiente |  |
+| 10-0244 (l. 340) | - Layered texture composition. |  | pendiente |  |
+| 10-0245 (l. 341) | - Texture atlases. |  | pendiente |  |
+| 10-0246 (l. 342) | - UV-aware painting. |  | pendiente |  |
+| 10-0247 (l. 343) | - Seam correction. |  | pendiente |  |
+| 10-0248 (l. 344) | - Texture baking when appropriate. |  | pendiente |  |
+| 10-0249 (l. 346) | Do not use completely flat colors as finished materials. |  | pendiente |  |
+| 10-0250 (l. 348) | Base colors may exist as an intermediate layer, but they must be developed into the final material according to the supplied artistic reference. |  | pendiente |  |
+| 10-0251 (l. 350) | Do not remove shading, texture, brushwork, or material information to simplify the production process. |  | pendiente |  |
+| 10-0252 (l. 352) | Also, do not imitate brushwork with generic noise filters or random texture overlays. The brushwork must be deliberately authored. |  | pendiente |  |
+| 10-0253 (l. 356) | 5. CHARACTER DESIGN AND ANATOMICAL CONSTRUCTION |  | pendiente |  |
+| 10-0254 (l. 358) | Character design must become a dedicated production system. |  | pendiente |  |
+| 10-0255 (l. 360) | It must not be treated as an optional decoration stage. |  | pendiente |  |
+| 10-0256 (l. 362) | Anatomical construction |  | pendiente |  |
+| 10-0257 (l. 364) | Use professional anatomical and artistic terminology: |  | pendiente |  |
+| 10-0258 (l. 366) | - Gesture drawing. |  | pendiente |  |
+| 10-0259 (l. 367) | - Proportion studies. |  | pendiente |  |
+| 10-0260 (l. 368) | - Anatomical landmarks. |  | pendiente |  |
+| 10-0261 (l. 369) | - Skeletal landmarks. |  | pendiente |  |
+| 10-0262 (l. 370) | - Form studies. |  | pendiente |  |
+| 10-0263 (l. 371) | - Figure construction. |  | pendiente |  |
+| 10-0264 (l. 372) | - Silhouette studies. |  | pendiente |  |
+| 10-0265 (l. 373) | - Volume relationships. |  | pendiente |  |
+| 10-0266 (l. 374) | - Facial planes. |  | pendiente |  |
+| 10-0267 (l. 375) | - Facial proportions. |  | pendiente |  |
+| 10-0268 (l. 376) | - Craniofacial structure. |  | pendiente |  |
+| 10-0269 (l. 377) | - Muscle groups. |  | pendiente |  |
+| 10-0270 (l. 378) | - Joint articulation. |  | pendiente |  |
+| 10-0271 (l. 379) | - Anatomical deformation. |  | pendiente |  |
+| 10-0272 (l. 380) | - Cloth deformation. |  | pendiente |  |
+| 10-0273 (l. 381) | - Secondary motion. |  | pendiente |  |
+| 10-0274 (l. 382) | - Character posing. |  | pendiente |  |
+| 10-0275 (l. 383) | - Turnaround sheets. |  | pendiente |  |
+| 10-0276 (l. 384) | - Orthographic references. |  | pendiente |  |
+| 10-0277 (l. 385) | - Three-quarter views. |  | pendiente |  |
+| 10-0278 (l. 386) | - Profile views. |  | pendiente |  |
+| 10-0279 (l. 387) | - Front views. |  | pendiente |  |
+| 10-0280 (l. 388) | - Back views. |  | pendiente |  |
+| 10-0281 (l. 390) | Hair construction |  | pendiente |  |
+| 10-0282 (l. 392) | Hair must be treated as a complex visual structure. |  | pendiente |  |
+| 10-0283 (l. 394) | Implement the appropriate approach for the selected production method: |  | pendiente |  |
+| 10-0284 (l. 396) | For 2D: |  | pendiente |  |
+| 10-0285 (l. 398) | - Hand-painted hair masses. |  | pendiente |  |
+| 10-0286 (l. 399) | - Individual strand detailing. |  | pendiente |  |
+| 10-0287 (l. 400) | - Directional brushwork. |  | pendiente |  |
+| 10-0288 (l. 401) | - Layered hair volumes. |  | pendiente |  |
+| 10-0289 (l. 402) | - Controlled highlights. |  | pendiente |  |
+| 10-0290 (l. 403) | - Hairline construction. |  | pendiente |  |
+| 10-0291 (l. 404) | - Hair shadow separation. |  | pendiente |  |
+| 10-0292 (l. 405) | - Shape-based hair segmentation. |  | pendiente |  |
+| 10-0293 (l. 407) | For 3D: |  | pendiente |  |
+| 10-0294 (l. 409) | - Hair cards where appropriate. |  | pendiente |  |
+| 10-0295 (l. 410) | - Strand-based hair. |  | pendiente |  |
+| 10-0296 (l. 411) | - Grooming systems. |  | pendiente |  |
+| 10-0297 (l. 412) | - Hair clumping. |  | pendiente |  |
+| 10-0298 (l. 413) | - Strand direction. |  | pendiente |  |
+| 10-0299 (l. 414) | - Anisotropic shading. |  | pendiente |  |
+| 10-0300 (l. 415) | - Hairline geometry. |  | pendiente |  |
+| 10-0301 (l. 416) | - Strand density. |  | pendiente |  |
+| 10-0302 (l. 417) | - Transparency management. |  | pendiente |  |
+| 10-0303 (l. 418) | - Hair deformation. |  | pendiente |  |
+| 10-0304 (l. 420) | Do not replace these systems with primitive cylinders or triangular spikes. |  | pendiente |  |
+| 10-0305 (l. 422) | Facial construction |  | pendiente |  |
+| 10-0306 (l. 424) | Facial design must include: |  | pendiente |  |
+| 10-0307 (l. 426) | - Eyeball structure. |  | pendiente |  |
+| 10-0308 (l. 427) | - Iris and pupil detail. |  | pendiente |  |
+| 10-0309 (l. 428) | - Eyelid geometry. |  | pendiente |  |
+| 10-0310 (l. 429) | - Eye highlights. |  | pendiente |  |
+| 10-0311 (l. 430) | - Tear-line detail. |  | pendiente |  |
+| 10-0312 (l. 431) | - Eyebrow structure. |  | pendiente |  |
+| 10-0313 (l. 432) | - Nasal anatomy. |  | pendiente |  |
+| 10-0314 (l. 433) | - Lip anatomy. |  | pendiente |  |
+| 10-0315 (l. 434) | - Mouth cavity. |  | pendiente |  |
+| 10-0316 (l. 435) | - Facial planes. |  | pendiente |  |
+| 10-0317 (l. 436) | - Skin shading. |  | pendiente |  |
+| 10-0318 (l. 437) | - Subsurface scattering where appropriate. |  | pendiente |  |
+| 10-0319 (l. 438) | - Facial expressions. |  | pendiente |  |
+| 10-0320 (l. 439) | - Facial blend shapes. |  | pendiente |  |
+| 10-0321 (l. 440) | - Lip synchronization where required. |  | pendiente |  |
+| 10-0322 (l. 442) | Every feature must be compared against the supplied references. |  | pendiente |  |
+| 10-0323 (l. 444) | Character identity and fidelity |  | pendiente |  |
+| 10-0324 (l. 446) | When reconstructing an existing character, preserve the actual artistic identity. |  | pendiente |  |
+| 10-0325 (l. 448) | This includes: |  | pendiente |  |
+| 10-0326 (l. 450) | - Original proportions. |  | pendiente |  |
+| 10-0327 (l. 451) | - Facial identity. |  | pendiente |  |
+| 10-0328 (l. 452) | - Hair silhouette. |  | pendiente |  |
+| 10-0329 (l. 453) | - Clothing design. |  | pendiente |  |
+| 10-0330 (l. 454) | - Posture. |  | pendiente |  |
+| 10-0331 (l. 455) | - Expression. |  | pendiente |  |
+| 10-0332 (l. 456) | - Overall visual language. |  | pendiente |  |
+| 10-0333 (l. 457) | - Age-appropriate presentation. |  | pendiente |  |
+| 10-0334 (l. 458) | - Artistic atmosphere. |  | pendiente |  |
+| 10-0335 (l. 460) | For example, when reconstructing the protagonist of Rule of Rose, the intended result must preserve the character's recognizable design, delicate visual presentation, innocence, and original artistic identity. |  | pendiente |  |
+| 10-0336 (l. 462) | Do not transform the character into an unrelated horror creature through incorrect anatomy, excessive geometric construction, poor proportions, or inappropriate facial design. |  | pendiente |  |
+| 10-0337 (l. 466) | 6. TEXTURE QUALITY AND MATERIAL SYSTEMS |  | pendiente |  |
+| 10-0338 (l. 468) | The application must support a sophisticated material pipeline. |  | pendiente |  |
+| 10-0339 (l. 470) | The following are real technical procedures used in game development and digital art. |  | pendiente |  |
+| 10-0340 (l. 472) | Texture terminology |  | pendiente |  |
+| 10-0341 (l. 474) | 1. Albedo Map: Base surface color without direct lighting information. |  | pendiente |  |
+| 10-0342 (l. 475) | 2. Diffuse Map: Surface color used in diffuse lighting workflows. |  | pendiente |  |
+| 10-0343 (l. 476) | 3. Normal Map: Encodes surface orientation for lighting calculations. |  | pendiente |  |
+| 10-0344 (l. 477) | 4. Tangent-Space Normal Map: Stores normal information relative to the surface tangent basis. |  | pendiente |  |
+| 10-0345 (l. 478) | 5. Object-Space Normal Map: Stores normal directions in object coordinates. |  | pendiente |  |
+| 10-0346 (l. 479) | 6. Height Map: Represents surface elevation. |  | pendiente |  |
+| 10-0347 (l. 480) | 7. Displacement Map: Changes actual surface geometry according to height information. |  | pendiente |  |
+| 10-0348 (l. 481) | 8. Bump Mapping: Simulates small surface variations without changing the underlying mesh. |  | pendiente |  |
+| 10-0349 (l. 482) | 9. Parallax Mapping: Creates apparent depth through texture-coordinate displacement. |  | pendiente |  |
+| 10-0350 (l. 483) | 10. Occlusion Map: Stores information about areas that receive less indirect light. |  | pendiente |  |
+| 10-0351 (l. 484) | 11. Ambient Occlusion (AO): Simulates local occlusion of ambient illumination. |  | pendiente |  |
+| 10-0352 (l. 485) | 12. Roughness Map: Controls microsurface roughness. |  | pendiente |  |
+| 10-0353 (l. 486) | 13. Metallic Map: Controls metallic material response. |  | pendiente |  |
+| 10-0354 (l. 487) | 14. Specular Map: Controls reflected-light characteristics. |  | pendiente |  |
+| 10-0355 (l. 488) | 15. Emissive Map: Identifies surfaces that emit light. |  | pendiente |  |
+| 10-0356 (l. 489) | 16. Opacity Map: Controls transparency. |  | pendiente |  |
+| 10-0357 (l. 490) | 17. Alpha Mask: Defines visible and invisible texture regions. |  | pendiente |  |
+| 10-0358 (l. 491) | 18. ORM Texture: Combines occlusion, roughness, and metallic information. |  | pendiente |  |
+| 10-0359 (l. 492) | 19. Texture Atlas: Combines multiple texture regions into one resource. |  | pendiente |  |
+| 10-0360 (l. 493) | 20. Texture Baking: Transfers calculated surface information into texture maps. |  | pendiente |  |
+| 10-0361 (l. 494) | 21. UV Unwrapping: Maps 3D surface coordinates into 2D texture space. |  | pendiente |  |
+| 10-0362 (l. 495) | 22. Texel Density: Measures texture resolution relative to surface area. |  | pendiente |  |
+| 10-0363 (l. 496) | 23. UV Seam Optimization: Reduces visible discontinuities at texture boundaries. |  | pendiente |  |
+| 10-0364 (l. 497) | 24. Mipmapping: Creates lower-resolution texture levels for distant surfaces. |  | pendiente |  |
+| 10-0365 (l. 498) | 25. Anisotropic Filtering: Improves texture clarity at oblique viewing angles. |  | pendiente |  |
+| 10-0366 (l. 499) | 26. Texture Filtering: Controls texture sampling behavior. |  | pendiente |  |
+| 10-0367 (l. 500) | 27. Texture Streaming: Loads texture resources according to current requirements. |  | pendiente |  |
+| 10-0368 (l. 501) | 28. Detail Maps: Add high-frequency surface information. |  | pendiente |  |
+| 10-0369 (l. 502) | 29. Decal Textures: Project localized surface details. |  | pendiente |  |
+| 10-0370 (l. 503) | 30. Material Layering: Combines multiple surface properties and materials. |  | pendiente |  |
+| 10-0371 (l. 505) | These techniques must be integrated into the application's asset and material systems. |  | pendiente |  |
+| 10-0372 (l. 509) | 7. RENDERING, LIGHTING, AND ENVIRONMENTAL QUALITY |  | pendiente |  |
+| 10-0373 (l. 511) | The application must support advanced rendering techniques without depending exclusively on expensive rendering to compensate for poor artwork. |  | pendiente |  |
+| 10-0374 (l. 513) | Visual quality must come from the combination of: |  | pendiente |  |
+| 10-0375 (l. 515) | - Strong artistic construction. |  | pendiente |  |
+| 10-0376 (l. 516) | - Detailed textures. |  | pendiente |  |
+| 10-0377 (l. 517) | - Correct materials. |  | pendiente |  |
+| 10-0378 (l. 518) | - Accurate geometry. |  | pendiente |  |
+| 10-0379 (l. 519) | - Appropriate lighting. |  | pendiente |  |
+| 10-0380 (l. 520) | - Sophisticated composition. |  | pendiente |  |
+| 10-0381 (l. 521) | - Proper environmental design. |  | pendiente |  |
+| 10-0382 (l. 522) | - Correct post-processing. |  | pendiente |  |
+| 10-0383 (l. 524) | Required rendering terminology |  | pendiente |  |
+| 10-0384 (l. 526) | 1. PBR Textures: Physically Based Rendering materials. |  | pendiente |  |
+| 10-0385 (l. 527) | 2. Physically Based Shading (PBS): Lighting calculations based on material properties. |  | pendiente |  |
+| 10-0386 (l. 528) | 3. Planar Reflections: Reflections calculated for a specific plane. |  | pendiente |  |
+| 10-0387 (l. 529) | 4. Screen-Space Reflections (SSR): Reflections using information available in screen space. |  | pendiente |  |
+| 10-0388 (l. 530) | 5. Reflection Probes: Captured environmental reflection information. |  | pendiente |  |
+| 10-0389 (l. 531) | 6. Reflection Mapping: Uses environmental information to simulate reflected surroundings. |  | pendiente |  |
+| 10-0390 (l. 532) | 7. Emissive Materials: Surfaces that emit light. |  | pendiente |  |
+| 10-0391 (l. 533) | 8. Emissive Bloom: Combines emissive surfaces with a glow effect. |  | pendiente |  |
+| 10-0392 (l. 534) | 9. Color Grading: Final color and contrast adjustment. |  | pendiente |  |
+| 10-0393 (l. 535) | 10. Look-Up Tables (LUTs): Color transformation tables. |  | pendiente |  |
+| 10-0394 (l. 536) | 11. Tone Mapping: Converts high-dynamic-range lighting into displayable values. |  | pendiente |  |
+| 10-0395 (l. 537) | 12. HDR Rendering: High Dynamic Range rendering. |  | pendiente |  |
+| 10-0396 (l. 538) | 13. Global Illumination (GI): Indirect lighting calculations. |  | pendiente |  |
+| 10-0397 (l. 539) | 14. Baked Global Illumination: Precomputed indirect lighting. |  | pendiente |  |
+| 10-0398 (l. 540) | 15. Lightmap GI: Uses baked light information stored in textures. |  | pendiente |  |
+| 10-0399 (l. 541) | 16. Screen-Space Global Illumination (SSGI): Screen-space indirect illumination. |  | pendiente |  |
+| 10-0400 (l. 542) | 17. Screen-Space Indirect Lighting (SSIL): Screen-space indirect lighting. |  | pendiente |  |
+| 10-0401 (l. 543) | 18. Voxel Global Illumination: Voxel-based indirect lighting. |  | pendiente |  |
+| 10-0402 (l. 544) | 19. Signed Distance Field Global Illumination (SDFGI): Distance-field-based global illumination. |  | pendiente |  |
+| 10-0403 (l. 545) | 20. Volumetric Fog: Fog with spatial volume and lighting interactions. |  | pendiente |  |
+| 10-0404 (l. 546) | 21. God Rays: Visible light shafts. |  | pendiente |  |
+| 10-0405 (l. 547) | 22. Depth Fog: Fog based on camera distance. |  | pendiente |  |
+| 10-0406 (l. 548) | 23. Height Fog: Fog based on world-space height. |  | pendiente |  |
+| 10-0407 (l. 549) | 24. Screen-Space Ambient Occlusion (SSAO): Screen-space ambient occlusion. |  | pendiente |  |
+| 10-0408 (l. 550) | 25. Contact Shadows: Small-scale contact shadow effects. |  | pendiente |  |
+| 10-0409 (l. 551) | 26. Shadow Mapping: Depth-based shadow generation. |  | pendiente |  |
+| 10-0410 (l. 552) | 27. Cascaded Shadow Maps: Multiple shadow-map regions for directional lighting. |  | pendiente |  |
+| 10-0411 (l. 553) | 28. Soft Shadows: Shadows with gradual edges. |  | pendiente |  |
+| 10-0412 (l. 554) | 29. Subsurface Scattering (SSS): Light transmission beneath translucent surfaces. |  | pendiente |  |
+| 10-0413 (l. 555) | 30. Image-Based Lighting (IBL): Uses environmental images to illuminate materials. |  | pendiente |  |
+| 10-0414 (l. 556) | 31. HDRI Lighting: Uses high-dynamic-range environment images. |  | pendiente |  |
+| 10-0415 (l. 557) | 32. Ambient Lighting: General environmental illumination. |  | pendiente |  |
+| 10-0416 (l. 558) | 33. Reflection Roughness: Controls the sharpness of reflections. |  | pendiente |  |
+| 10-0417 (l. 559) | 34. Specular Highlights: Bright reflected-light regions. |  | pendiente |  |
+| 10-0418 (l. 560) | 35. Light Attenuation: Reduction of light intensity with distance. |  | pendiente |  |
+| 10-0419 (l. 561) | 36. Photometric Lighting: Light behavior based on measurable lighting properties. |  | pendiente |  |
+| 10-0420 (l. 562) | 37. Exposure Control: Adjusts scene exposure. |  | pendiente |  |
+| 10-0421 (l. 563) | 38. White Balance: Corrects environmental color temperature. |  | pendiente |  |
+| 10-0422 (l. 564) | 39. Chromatic Aberration: Lens-related color separation. |  | pendiente |  |
+| 10-0423 (l. 565) | 40. Depth of Field (DOF): Simulates camera focus and blur. |  | pendiente |  |
+| 10-0424 (l. 566) | 41. Motion Blur: Simulates motion-dependent image blur. |  | pendiente |  |
+| 10-0425 (l. 567) | 42. Vignette: Controls peripheral image darkening. |  | pendiente |  |
+| 10-0426 (l. 568) | 43. Film Grain: Adds controlled image grain. |  | pendiente |  |
+| 10-0427 (l. 569) | 44. Anti-Aliasing: Reduces visible edge aliasing. |  | pendiente |  |
+| 10-0428 (l. 570) | 45. MSAA: Multisample anti-aliasing. |  | pendiente |  |
+| 10-0429 (l. 571) | 46. FXAA: Fast approximate anti-aliasing. |  | pendiente |  |
+| 10-0430 (l. 572) | 47. TAA: Temporal anti-aliasing. |  | pendiente |  |
+| 10-0431 (l. 573) | 48. Screen-Space Effects: Effects calculated using screen-space information. |  | pendiente |  |
+| 10-0432 (l. 574) | 49. Compositor Effects: Additional rendering and post-processing stages. |  | pendiente |  |
+| 10-0433 (l. 575) | 50. Shader-Based Lighting: Custom lighting calculations implemented through shaders. |  | pendiente |  |
+| 10-0434 (l. 577) | Use these techniques where supported and artistically justified. |  | pendiente |  |
+| 10-0435 (l. 579) | Do not activate effects blindly. Each effect must improve the actual scene. |  | pendiente |  |
+| 10-0436 (l. 583) | 8. GEOMETRY, MODELING, AND PERFORMANCE |  | pendiente |  |
+| 10-0437 (l. 585) | Do not confuse optimization with removing artistic detail. |  | pendiente |  |
+| 10-0438 (l. 587) | The objective is to retain visual quality while improving rendering efficiency. |  | pendiente |  |
+| 10-0439 (l. 589) | Implement and understand: |  | pendiente |  |
+| 10-0440 (l. 591) | - High-poly modeling. |  | pendiente |  |
+| 10-0441 (l. 592) | - Low-poly retopology. |  | pendiente |  |
+| 10-0442 (l. 593) | - Subdivision Surfaces. |  | pendiente |  |
+| 10-0443 (l. 594) | - Edge Loops. |  | pendiente |  |
+| 10-0444 (l. 595) | - Support Loops. |  | pendiente |  |
+| 10-0445 (l. 596) | - Quad Topology. |  | pendiente |  |
+| 10-0446 (l. 597) | - Triangulation. |  | pendiente |  |
+| 10-0447 (l. 598) | - Mesh Deformation. |  | pendiente |  |
+| 10-0448 (l. 599) | - Vertex Normals. |  | pendiente |  |
+| 10-0449 (l. 600) | - Smooth Shading. |  | pendiente |  |
+| 10-0450 (l. 601) | - Hard Surface Modeling. |  | pendiente |  |
+| 10-0451 (l. 602) | - Organic Modeling. |  | pendiente |  |
+| 10-0452 (l. 603) | - Sculpting. |  | pendiente |  |
+| 10-0453 (l. 604) | - Mesh Decimation. |  | pendiente |  |
+| 10-0454 (l. 605) | - Level of Detail (LOD). |  | pendiente |  |
+| 10-0455 (l. 606) | - Occlusion Culling. |  | pendiente |  |
+| 10-0456 (l. 607) | - Frustum Culling. |  | pendiente |  |
+| 10-0457 (l. 608) | - GPU Instancing. |  | pendiente |  |
+| 10-0458 (l. 609) | - MultiMesh Instancing. |  | pendiente |  |
+| 10-0459 (l. 610) | - Draw Call Optimization. |  | pendiente |  |
+| 10-0460 (l. 611) | - Batching. |  | pendiente |  |
+| 10-0461 (l. 612) | - Texture Atlasing. |  | pendiente |  |
+| 10-0462 (l. 613) | - Mesh Merging. |  | pendiente |  |
+| 10-0463 (l. 614) | - Spatial Partitioning. |  | pendiente |  |
+| 10-0464 (l. 615) | - BVH Structures. |  | pendiente |  |
+| 10-0465 (l. 616) | - Collision Simplification. |  | pendiente |  |
+| 10-0466 (l. 617) | - Shader Optimization. |  | pendiente |  |
+| 10-0467 (l. 618) | - GPU Resource Management. |  | pendiente |  |
+| 10-0468 (l. 619) | - Memory Budgeting. |  | pendiente |  |
+| 10-0469 (l. 621) | Rigged 3D Meshes must be supported. |  | pendiente |  |
+| 10-0470 (l. 623) | A rigged mesh must be connected to an actual skeleton or bone hierarchy and must deform correctly during animation. |  | pendiente |  |
+| 10-0471 (l. 625) | Use: |  | pendiente |  |
+| 10-0472 (l. 627) | - Skeletal Hierarchies. |  | pendiente |  |
+| 10-0473 (l. 628) | - Bone Parenting. |  | pendiente |  |
+| 10-0474 (l. 629) | - Skinning. |  | pendiente |  |
+| 10-0475 (l. 630) | - Skin Weights. |  | pendiente |  |
+| 10-0476 (l. 631) | - Weight Painting. |  | pendiente |  |
+| 10-0477 (l. 632) | - Inverse Kinematics (IK). |  | pendiente |  |
+| 10-0478 (l. 633) | - Forward Kinematics (FK). |  | pendiente |  |
+| 10-0479 (l. 634) | - Blend Shapes. |  | pendiente |  |
+| 10-0480 (l. 635) | - Shape Keys. |  | pendiente |  |
+| 10-0481 (l. 636) | - Corrective Blend Shapes. |  | pendiente |  |
+| 10-0482 (l. 637) | - Pose Space Deformation. |  | pendiente |  |
+| 10-0483 (l. 638) | - Joint Constraints. |  | pendiente |  |
+| 10-0484 (l. 639) | - Animation Retargeting. |  | pendiente |  |
+| 10-0485 (l. 640) | - Rest Pose Management. |  | pendiente |  |
+| 10-0486 (l. 642) | Do not replace these systems with simple rigid transformations when proper deformation is required. |  | pendiente |  |
+| 10-0487 (l. 646) | 9. ANIMATION AND GAME FEEL |  | pendiente |  |
+| 10-0488 (l. 648) | The application must also understand the relationship between animation, visual feedback, and gameplay. |  | pendiente |  |
+| 10-0489 (l. 650) | Required techniques include: |  | pendiente |  |
+| 10-0490 (l. 652) | - Skeletal Animation. |  | pendiente |  |
+| 10-0491 (l. 653) | - Sprite Animation. |  | pendiente |  |
+| 10-0492 (l. 654) | - Frame-by-Frame Animation. |  | pendiente |  |
+| 10-0493 (l. 655) | - 2D Bone Animation. |  | pendiente |  |
+| 10-0494 (l. 656) | - 3D Rig Animation. |  | pendiente |  |
+| 10-0495 (l. 657) | - Blend Trees. |  | pendiente |  |
+| 10-0496 (l. 658) | - Animation State Machines. |  | pendiente |  |
+| 10-0497 (l. 659) | - Animation Retargeting. |  | pendiente |  |
+| 10-0498 (l. 660) | - Motion Warping. |  | pendiente |  |
+| 10-0499 (l. 661) | - Inverse Kinematics. |  | pendiente |  |
+| 10-0500 (l. 662) | - Secondary Animation. |  | pendiente |  |
+| 10-0501 (l. 663) | - Procedural Animation. |  | pendiente |  |
+| 10-0502 (l. 664) | - Facial Animation. |  | pendiente |  |
+| 10-0503 (l. 665) | - Blend Shapes. |  | pendiente |  |
+| 10-0504 (l. 666) | - Animation Curves. |  | pendiente |  |
+| 10-0505 (l. 667) | - Easing Functions. |  | pendiente |  |
+| 10-0506 (l. 668) | - Motion Trails. |  | pendiente |  |
+| 10-0507 (l. 669) | - Particle Systems. |  | pendiente |  |
+| 10-0508 (l. 670) | - Cloth Simulation. |  | pendiente |  |
+| 10-0509 (l. 671) | - Hair Simulation. |  | pendiente |  |
+| 10-0510 (l. 672) | - Physics-Based Animation. |  | pendiente |  |
+| 10-0511 (l. 673) | - Foot Placement. |  | pendiente |  |
+| 10-0512 (l. 674) | - Ground Contact. |  | pendiente |  |
+| 10-0513 (l. 675) | - Anticipation. |  | pendiente |  |
+| 10-0514 (l. 676) | - Follow-Through. |  | pendiente |  |
+| 10-0515 (l. 677) | - Overlapping Action. |  | pendiente |  |
+| 10-0516 (l. 678) | - Squash and Stretch where appropriate. |  | pendiente |  |
+| 10-0517 (l. 679) | - Animation Timing. |  | pendiente |  |
+| 10-0518 (l. 680) | - Animation Spacing. |  | pendiente |  |
+| 10-0519 (l. 682) | Game feel terminology |  | pendiente |  |
+| 10-0520 (l. 684) | - Hitstop. |  | pendiente |  |
+| 10-0521 (l. 685) | - Freeze Frames. |  | pendiente |  |
+| 10-0522 (l. 686) | - Camera Shake. |  | pendiente |  |
+| 10-0523 (l. 687) | - FOV Kick. |  | pendiente |  |
+| 10-0524 (l. 688) | - Screen Shake. |  | pendiente |  |
+| 10-0525 (l. 689) | - Impact Feedback. |  | pendiente |  |
+| 10-0526 (l. 690) | - Motion Feedback. |  | pendiente |  |
+| 10-0527 (l. 691) | - Animation Canceling. |  | pendiente |  |
+| 10-0528 (l. 692) | - Input Buffering. |  | pendiente |  |
+| 10-0529 (l. 693) | - Input Responsiveness. |  | pendiente |  |
+| 10-0530 (l. 694) | - Camera Smoothing. |  | pendiente |  |
+| 10-0531 (l. 695) | - Camera Damping. |  | pendiente |  |
+| 10-0532 (l. 696) | - Camera Tracking. |  | pendiente |  |
+| 10-0533 (l. 697) | - Parallax Scrolling. |  | pendiente |  |
+| 10-0534 (l. 698) | - Decals. |  | pendiente |  |
+| 10-0535 (l. 699) | - Dynamic Footprints. |  | pendiente |  |
+| 10-0536 (l. 700) | - Surface Interaction. |  | pendiente |  |
+| 10-0537 (l. 701) | - Particle Feedback. |  | pendiente |  |
+| 10-0538 (l. 702) | - Environmental Reactions. |  | pendiente |  |
+| 10-0539 (l. 704) | Every animation must be evaluated in motion, not only as a static screenshot. |  | pendiente |  |
+| 10-0540 (l. 706) | A beautiful character that deforms incorrectly is not a completed character. |  | pendiente |  |
+| 10-0541 (l. 710) | 10. GODOT MUST BE THE ACTUAL ENGINE |  | pendiente |  |
+| 10-0542 (l. 712) | Godot must be used as the actual runtime, scene system, resource manager, animation system, rendering engine, and game execution environment. |  | pendiente |  |
+| 10-0543 (l. 714) | You must inspect the installed Godot version before implementing features. |  | pendiente |  |
+| 10-0544 (l. 716) | Use the real systems available in that version. |  | pendiente |  |
+| 10-0545 (l. 718) | Relevant Godot systems include: |  | pendiente |  |
+| 10-0546 (l. 720) | 2D systems |  | pendiente |  |
+| 10-0547 (l. 722) | - Node2D. |  | pendiente |  |
+| 10-0548 (l. 723) | - Sprite2D. |  | pendiente |  |
+| 10-0549 (l. 724) | - AnimatedSprite2D. |  | pendiente |  |
+| 10-0550 (l. 725) | - Polygon2D. |  | pendiente |  |
+| 10-0551 (l. 726) | - Skeleton2D. |  | pendiente |  |
+| 10-0552 (l. 727) | - Bone2D. |  | pendiente |  |
+| 10-0553 (l. 728) | - SkeletonModificationStack2D. |  | pendiente |  |
+| 10-0554 (l. 729) | - CanvasItem. |  | pendiente |  |
+| 10-0555 (l. 730) | - CanvasTexture. |  | pendiente |  |
+| 10-0556 (l. 731) | - CanvasItemMaterial. |  | pendiente |  |
+| 10-0557 (l. 732) | - ShaderMaterial. |  | pendiente |  |
+| 10-0558 (l. 733) | - CanvasItem Shaders. |  | pendiente |  |
+| 10-0559 (l. 734) | - PointLight2D. |  | pendiente |  |
+| 10-0560 (l. 735) | - DirectionalLight2D. |  | pendiente |  |
+| 10-0561 (l. 736) | - LightOccluder2D. |  | pendiente |  |
+| 10-0562 (l. 737) | - TileMapLayer. |  | pendiente |  |
+| 10-0563 (l. 738) | - AnimationPlayer. |  | pendiente |  |
+| 10-0564 (l. 739) | - AnimationTree. |  | pendiente |  |
+| 10-0565 (l. 740) | - SubViewport. |  | pendiente |  |
+| 10-0566 (l. 742) | 3D systems |  | pendiente |  |
+| 10-0567 (l. 744) | - Node3D. |  | pendiente |  |
+| 10-0568 (l. 745) | - MeshInstance3D. |  | pendiente |  |
+| 10-0569 (l. 746) | - ArrayMesh. |  | pendiente |  |
+| 10-0570 (l. 747) | - SurfaceTool. |  | pendiente |  |
+| 10-0571 (l. 748) | - ImmediateMesh. |  | pendiente |  |
+| 10-0572 (l. 749) | - Skeleton3D. |  | pendiente |  |
+| 10-0573 (l. 750) | - Skin. |  | pendiente |  |
+| 10-0574 (l. 751) | - MeshDataTool. |  | pendiente |  |
+| 10-0575 (l. 752) | - StandardMaterial3D. |  | pendiente |  |
+| 10-0576 (l. 753) | - ORMMaterial3D. |  | pendiente |  |
+| 10-0577 (l. 754) | - ShaderMaterial. |  | pendiente |  |
+| 10-0578 (l. 755) | - Spatial Shaders. |  | pendiente |  |
+| 10-0579 (l. 756) | - AnimationPlayer. |  | pendiente |  |
+| 10-0580 (l. 757) | - AnimationTree. |  | pendiente |  |
+| 10-0581 (l. 758) | - Camera3D. |  | pendiente |  |
+| 10-0582 (l. 759) | - DirectionalLight3D. |  | pendiente |  |
+| 10-0583 (l. 760) | - OmniLight3D. |  | pendiente |  |
+| 10-0584 (l. 761) | - SpotLight3D. |  | pendiente |  |
+| 10-0585 (l. 762) | - ReflectionProbe. |  | pendiente |  |
+| 10-0586 (l. 763) | - Decal. |  | pendiente |  |
+| 10-0587 (l. 764) | - WorldEnvironment. |  | pendiente |  |
+| 10-0588 (l. 765) | - GPUParticles3D. |  | pendiente |  |
+| 10-0589 (l. 766) | - MultiMeshInstance3D. |  | pendiente |  |
+| 10-0590 (l. 767) | - GridMap. |  | pendiente |  |
+| 10-0591 (l. 769) | Rendering and environment systems |  | pendiente |  |
+| 10-0592 (l. 771) | - Environment Resources. |  | pendiente |  |
+| 10-0593 (l. 772) | - RenderingServer. |  | pendiente |  |
+| 10-0594 (l. 773) | - RenderingDevice where applicable. |  | pendiente |  |
+| 10-0595 (l. 774) | - SubViewport Rendering. |  | pendiente |  |
+| 10-0596 (l. 775) | - Shadow Systems. |  | pendiente |  |
+| 10-0597 (l. 776) | - Reflection Systems. |  | pendiente |  |
+| 10-0598 (l. 777) | - Glow. |  | pendiente |  |
+| 10-0599 (l. 778) | - Tone Mapping. |  | pendiente |  |
+| 10-0600 (l. 779) | - Fog. |  | pendiente |  |
+| 10-0601 (l. 780) | - Volumetric Fog where supported. |  | pendiente |  |
+| 10-0602 (l. 781) | - Screen-Space Reflections where supported. |  | pendiente |  |
+| 10-0603 (l. 782) | - Global Illumination systems. |  | pendiente |  |
+| 10-0604 (l. 783) | - Custom Shaders. |  | pendiente |  |
+| 10-0605 (l. 784) | - Compositor Effects where supported. |  | pendiente |  |
+| 10-0606 (l. 786) | You must verify which features are available in the installed renderer. |  | pendiente |  |
+| 10-0607 (l. 788) | For example, Godot's Forward+ renderer supports some advanced effects that are unavailable in Mobile or Compatibility renderers. |  | pendiente |  |
+| 10-0608 (l. 790) | Do not silently replace an unsupported feature with an inferior approximation. |  | pendiente |  |
+| 10-0609 (l. 792) | Instead: |  | pendiente |  |
+| 10-0610 (l. 794) | 1. Identify the actual limitation. |  | pendiente |  |
+| 10-0611 (l. 795) | 2. Verify whether the renderer or configuration can be changed. |  | pendiente |  |
+| 10-0612 (l. 796) | 3. Determine whether another supported implementation can achieve the intended result. |  | pendiente |  |
+| 10-0613 (l. 797) | 4. Improve the application's architecture if necessary. |  | pendiente |  |
+| 10-0614 (l. 798) | 5. Document any unavoidable technical dependency. |  | pendiente |  |
+| 10-0615 (l. 799) | 6. Test the actual implementation. |  | pendiente |  |
+| 10-0616 (l. 801) | The existence of a limitation in a selected configuration is not permission to abandon the requirement without investigation. |  | pendiente |  |
+| 10-0617 (l. 805) | 11. CLAUDE MUST IMPROVE ITS OWN TOOLING |  | pendiente |  |
+| 10-0618 (l. 807) | The tools required for visual inspection and development must be installed and configured for your own working environment, not automatically added to the Godot game. |  | pendiente |  |
+| 10-0619 (l. 809) | These tools are separate from the game's runtime. |  | pendiente |  |
+| 10-0620 (l. 811) | Use GitHub and relevant development tools to improve your ability to inspect, compare, debug, and correct visual assets. |  | pendiente |  |
+| 10-0621 (l. 813) | Investigate appropriate open-source tools and libraries. |  | pendiente |  |
+| 10-0622 (l. 815) | Recommended image-analysis and comparison tools |  | pendiente |  |
+| 10-0623 (l. 817) | - OpenCV: Image processing, feature analysis, contour detection, and image comparison. |  | pendiente |  |
+| 10-0624 (l. 818) | - Pillow: Raster image manipulation and inspection. |  | pendiente |  |
+| 10-0625 (l. 819) | - ImageMagick: Image conversion, difference generation, and image analysis. |  | pendiente |  |
+| 10-0626 (l. 820) | - scikit-image: Structural similarity and image-processing algorithms. |  | pendiente |  |
+| 10-0627 (l. 821) | - SSIM: Structural Similarity Index. |  | pendiente |  |
+| 10-0628 (l. 822) | - PSNR: Peak Signal-to-Noise Ratio. |  | pendiente |  |
+| 10-0629 (l. 823) | - LPIPS: Learned Perceptual Image Patch Similarity. |  | pendiente |  |
+| 10-0630 (l. 824) | - Feature Matching: Comparison of corresponding visual features. |  | pendiente |  |
+| 10-0631 (l. 825) | - Edge Detection: Identification of contours and boundaries. |  | pendiente |  |
+| 10-0632 (l. 826) | - Contour Analysis: Comparison of silhouette structure. |  | pendiente |  |
+| 10-0633 (l. 827) | - Histogram Comparison: Color and tonal distribution analysis. |  | pendiente |  |
+| 10-0634 (l. 828) | - Image Registration: Alignment of reference and generated images. |  | pendiente |  |
+| 10-0635 (l. 829) | - Difference Maps: Visualization of discrepancies. |  | pendiente |  |
+| 10-0636 (l. 830) | - Multi-Scale Comparison: Comparison at different image resolutions. |  | pendiente |  |
+| 10-0637 (l. 831) | - Perceptual Hashing: Similarity screening. |  | pendiente |  |
+| 10-0638 (l. 832) | - Optical Flow: Motion comparison. |  | pendiente |  |
+| 10-0639 (l. 833) | - Mask-Based Comparison: Comparison of specific image regions. |  | pendiente |  |
+| 10-0640 (l. 835) | These are not image-generation tools. |  | pendiente |  |
+| 10-0641 (l. 837) | Their purpose is to help you inspect your own work. |  | pendiente |  |
+| 10-0642 (l. 839) | Important separation |  | pendiente |  |
+| 10-0643 (l. 841) | The image-analysis tools belong to Claude's development environment. |  | pendiente |  |
+| 10-0644 (l. 843) | They do not automatically belong inside the Godot game. |  | pendiente |  |
+| 10-0645 (l. 845) | Only add functionality to the game engine itself when it is genuinely necessary for the application's internal workflow. |  | pendiente |  |
+| 10-0646 (l. 847) | If the application already contains an image-comparison system, inspect it and improve it. |  | pendiente |  |
+| 10-0647 (l. 849) | If it does not compare images reliably, implement the missing functionality. |  | pendiente |  |
+| 10-0648 (l. 851) | GitHub tooling |  | pendiente |  |
+| 10-0649 (l. 853) | Use the GitHub integration and appropriate development tools to: |  | pendiente |  |
+| 10-0650 (l. 855) | - Inspect the existing repository. |  | pendiente |  |
+| 10-0651 (l. 856) | - Review the application's architecture. |  | pendiente |  |
+| 10-0652 (l. 857) | - Search for relevant open-source libraries. |  | pendiente |  |
+| 10-0653 (l. 858) | - Examine implementation examples. |  | pendiente |  |
+| 10-0654 (l. 859) | - Install necessary dependencies in your authorized environment. |  | pendiente |  |
+| 10-0655 (l. 860) | - Track changes. |  | pendiente |  |
+| 10-0656 (l. 861) | - Compare versions. |  | pendiente |  |
+| 10-0657 (l. 862) | - Review commits. |  | pendiente |  |
+| 10-0658 (l. 863) | - Maintain development branches. |  | pendiente |  |
+| 10-0659 (l. 864) | - Run automated tests. |  | pendiente |  |
+| 10-0660 (l. 865) | - Preserve working versions. |  | pendiente |  |
+| 10-0661 (l. 866) | - Roll back defective modifications. |  | pendiente |  |
+| 10-0662 (l. 868) | Do not install development-only image-analysis dependencies into the game engine unnecessarily. |  | pendiente |  |
+| 10-0663 (l. 870) | Do not install a reduced or incomplete version of a requested tool. |  | pendiente |  |
+| 10-0664 (l. 872) | Use the actual functionality of each selected dependency. |  | pendiente |  |
+| 10-0665 (l. 874) | Verify its installation and operation before relying on it. |  | pendiente |  |
+| 10-0666 (l. 876) | Do not claim a tool is available simply because its name appears in the project. |  | pendiente |  |
+| 10-0667 (l. 880) | 12. REFERENCE-BASED VISUAL RECONSTRUCTION |  | pendiente |  |
+| 10-0668 (l. 882) | The application must be capable of reconstructing designs from supplied visual references. |  | pendiente |  |
+| 10-0669 (l. 884) | When references are provided, they become the primary artistic specification. |  | pendiente |  |
+| 10-0670 (l. 886) | Do not invent an alternative design because it is easier. |  | pendiente |  |
+| 10-0671 (l. 888) | Do not reinterpret a detailed character as a generic cartoon. |  | pendiente |  |
+| 10-0672 (l. 890) | Do not replace complex hairstyles with primitive geometry. |  | pendiente |  |
+| 10-0673 (l. 892) | Do not simplify facial anatomy. |  | pendiente |  |
+| 10-0674 (l. 894) | Do not discard clothing details. |  | pendiente |  |
+| 10-0675 (l. 896) | Do not replace detailed textures with flat colors. |  | pendiente |  |
+| 10-0676 (l. 898) | Do not ignore the reference's lighting. |  | pendiente |  |
+| 10-0677 (l. 900) | Mandatory comparison procedure |  | pendiente |  |
+| 10-0678 (l. 902) | For every significant visual asset: |  | pendiente |  |
+| 10-0679 (l. 904) | 1. Load the original reference. |  | pendiente |  |
+| 10-0680 (l. 905) | 2. Identify its dimensions and visual properties. |  | pendiente |  |
+| 10-0681 (l. 906) | 3. Establish the intended output dimensions. |  | pendiente |  |
+| 10-0682 (l. 907) | 4. Analyze its complete silhouette. |  | pendiente |  |
+| 10-0683 (l. 908) | 5. Analyze internal shapes. |  | pendiente |  |
+| 10-0684 (l. 909) | 6. Analyze proportions. |  | pendiente |  |
+| 10-0685 (l. 910) | 7. Analyze color distribution. |  | pendiente |  |
+| 10-0686 (l. 911) | 8. Analyze lighting. |  | pendiente |  |
+| 10-0687 (l. 912) | 9. Analyze material properties. |  | pendiente |  |
+| 10-0688 (l. 913) | 10. Analyze texture details. |  | pendiente |  |
+| 10-0689 (l. 914) | 11. Analyze facial features when applicable. |  | pendiente |  |
+| 10-0690 (l. 915) | 12. Construct the asset. |  | pendiente |  |
+| 10-0691 (l. 916) | 13. Render it through the actual Godot application. |  | pendiente |  |
+| 10-0692 (l. 917) | 14. Capture the resulting image. |  | pendiente |  |
+| 10-0693 (l. 918) | 15. Align the reference and output. |  | pendiente |  |
+| 10-0694 (l. 919) | 16. Compare them. |  | pendiente |  |
+| 10-0695 (l. 920) | 17. Generate difference maps. |  | pendiente |  |
+| 10-0696 (l. 921) | 18. Identify specific errors. |  | pendiente |  |
+| 10-0697 (l. 922) | 19. Correct the underlying asset or system. |  | pendiente |  |
+| 10-0698 (l. 923) | 20. Repeat the comparison. |  | pendiente |  |
+| 10-0699 (l. 925) | This must be an iterative procedure. |  | pendiente |  |
+| 10-0700 (l. 927) | Do not compare an image once and assume the work is finished. |  | pendiente |  |
+| 10-0701 (l. 929) | Multiple comparison scales |  | pendiente |  |
+| 10-0702 (l. 931) | Use: |  | pendiente |  |
+| 10-0703 (l. 933) | - Full-image comparison. |  | pendiente |  |
+| 10-0704 (l. 934) | - Silhouette comparison. |  | pendiente |  |
+| 10-0705 (l. 935) | - Contour comparison. |  | pendiente |  |
+| 10-0706 (l. 936) | - Regional comparison. |  | pendiente |  |
+| 10-0707 (l. 937) | - Facial-detail comparison. |  | pendiente |  |
+| 10-0708 (l. 938) | - Texture comparison. |  | pendiente |  |
+| 10-0709 (l. 939) | - Color comparison. |  | pendiente |  |
+| 10-0710 (l. 940) | - Lighting comparison. |  | pendiente |  |
+| 10-0711 (l. 941) | - Proportion comparison. |  | pendiente |  |
+| 10-0712 (l. 942) | - Multi-scale perceptual comparison. |  | pendiente |  |
+| 10-0713 (l. 944) | A high overall similarity score must not hide serious local errors. |  | pendiente |  |
+| 10-0714 (l. 946) | For example, a character can have a similar overall silhouette while having completely incorrect facial features. |  | pendiente |  |
+| 10-0715 (l. 948) | The application must detect these differences. |  | pendiente |  |
+| 10-0716 (l. 950) | Acceptance criteria |  | pendiente |  |
+| 10-0717 (l. 952) | The target is complete fidelity to the supplied visual specification. |  | pendiente |  |
+| 10-0718 (l. 954) | 100% compliance is mandatory for explicit requirements and prohibited shortcuts. |  | pendiente |  |
+| 10-0719 (l. 956) | Do not invent a lower acceptance target because achieving the required quality is difficult. |  | pendiente |  |
+| 10-0720 (l. 958) | Do not declare a character complete while known visual discrepancies remain. |  | pendiente |  |
+| 10-0721 (l. 960) | Do not report an asset as finished simply because it resembles the reference from a distance. |  | pendiente |  |
+| 10-0722 (l. 962) | Continue refining until the required visual characteristics are accurately reproduced and all defined acceptance checks pass. |  | pendiente |  |
+| 10-0723 (l. 964) | If a specific feature cannot yet pass verification, report that exact feature, its measured discrepancy, and the corrective work still required. |  | pendiente |  |
+| 10-0724 (l. 966) | Never fabricate a 100% similarity score. |  | pendiente |  |
+| 10-0725 (l. 968) | Never claim visual verification without actually comparing the rendered result against the reference. |  | pendiente |  |
+| 10-0726 (l. 972) | 13. PERMANENT QUALITY CONTROL |  | pendiente |  |
+| 10-0727 (l. 974) | The application must enforce the artistic requirements automatically wherever possible. |  | pendiente |  |
+| 10-0728 (l. 976) | Do not depend exclusively on natural-language instructions. |  | pendiente |  |
+| 10-0729 (l. 978) | Build permanent validation systems. |  | pendiente |  |
+| 10-0730 (l. 980) | Examples: |  | pendiente |  |
+| 10-0731 (l. 982) | Character validation |  | pendiente |  |
+| 10-0732 (l. 984) | - Detect primitive-only character construction. |  | pendiente |  |
+| 10-0733 (l. 985) | - Detect missing anatomical detail. |  | pendiente |  |
+| 10-0734 (l. 986) | - Detect incorrect proportions. |  | pendiente |  |
+| 10-0735 (l. 987) | - Detect silhouette discrepancies. |  | pendiente |  |
+| 10-0736 (l. 988) | - Detect missing facial components. |  | pendiente |  |
+| 10-0737 (l. 989) | - Detect incomplete hair construction. |  | pendiente |  |
+| 10-0738 (l. 990) | - Detect missing textures. |  | pendiente |  |
+| 10-0739 (l. 991) | - Detect incorrect deformation. |  | pendiente |  |
+| 10-0740 (l. 992) | - Detect broken skeleton hierarchies. |  | pendiente |  |
+| 10-0741 (l. 994) | Texture validation |  | pendiente |  |
+| 10-0742 (l. 996) | - Detect missing texture maps. |  | pendiente |  |
+| 10-0743 (l. 997) | - Detect excessively flat material outputs. |  | pendiente |  |
+| 10-0744 (l. 998) | - Detect UV seams. |  | pendiente |  |
+| 10-0745 (l. 999) | - Detect incorrect texture resolution. |  | pendiente |  |
+| 10-0746 (l. 1000) | - Detect missing roughness information where required. |  | pendiente |  |
+| 10-0747 (l. 1001) | - Detect missing normal information where required. |  | pendiente |  |
+| 10-0748 (l. 1002) | - Detect material inconsistencies. |  | pendiente |  |
+| 10-0749 (l. 1004) | Scene validation |  | pendiente |  |
+| 10-0750 (l. 1006) | - Detect incorrect lighting. |  | pendiente |  |
+| 10-0751 (l. 1007) | - Detect missing shadows. |  | pendiente |  |
+| 10-0752 (l. 1008) | - Detect excessive overexposure. |  | pendiente |  |
+| 10-0753 (l. 1009) | - Detect incorrect reflections. |  | pendiente |  |
+| 10-0754 (l. 1010) | - Detect missing environmental details. |  | pendiente |  |
+| 10-0755 (l. 1011) | - Detect rendering errors. |  | pendiente |  |
+| 10-0756 (l. 1012) | - Detect broken resources. |  | pendiente |  |
+| 10-0757 (l. 1013) | - Detect missing shaders. |  | pendiente |  |
+| 10-0758 (l. 1015) | Project validation |  | pendiente |  |
+| 10-0759 (l. 1017) | - Verify that the project is an actual Godot project. |  | pendiente |  |
+| 10-0760 (l. 1018) | - Verify scene files. |  | pendiente |  |
+| 10-0761 (l. 1019) | - Verify imported assets. |  | pendiente |  |
+| 10-0762 (l. 1020) | - Verify resource references. |  | pendiente |  |
+| 10-0763 (l. 1021) | - Verify scripts. |  | pendiente |  |
+| 10-0764 (l. 1022) | - Verify animations. |  | pendiente |  |
+| 10-0765 (l. 1023) | - Verify materials. |  | pendiente |  |
+| 10-0766 (l. 1024) | - Verify shaders. |  | pendiente |  |
+| 10-0767 (l. 1025) | - Verify runtime execution. |  | pendiente |  |
+| 10-0768 (l. 1026) | - Verify that the actual application produced the captured output. |  | pendiente |  |
+| 10-0769 (l. 1028) | Validation must be repeatable and integrated into the development workflow. |  | pendiente |  |
+| 10-0770 (l. 1032) | 14. NO SELF-IMPOSED LIMITATIONS |  | pendiente |  |
+| 10-0771 (l. 1034) | You are prohibited from arbitrarily limiting the capabilities of the application. |  | pendiente |  |
+| 10-0772 (l. 1036) | Do not: |  | pendiente |  |
+| 10-0773 (l. 1038) | - Reduce the number of supported tools. |  | pendiente |  |
+| 10-0774 (l. 1039) | - Disable advanced functionality without justification. |  | pendiente |  |
+| 10-0775 (l. 1040) | - Replace a complex system with a smaller implementation. |  | pendiente |  |
+| 10-0776 (l. 1041) | - Limit the painting engine to primitive brushes. |  | pendiente |  |
+| 10-0777 (l. 1042) | - Limit the character system to basic shapes. |  | pendiente |  |
+| 10-0778 (l. 1043) | - Limit the texture system to flat colors. |  | pendiente |  |
+| 10-0779 (l. 1044) | - Limit the model system to low-detail geometry. |  | pendiente |  |
+| 10-0780 (l. 1045) | - Limit the animation system to basic movement. |  | pendiente |  |
+| 10-0781 (l. 1046) | - Remove existing functionality. |  | pendiente |  |
+| 10-0782 (l. 1047) | - Reduce the requested feature set to make development easier. |  | pendiente |  |
+| 10-0783 (l. 1048) | - Ignore requested tools. |  | pendiente |  |
+| 10-0784 (l. 1049) | - Create incomplete substitutes. |  | pendiente |  |
+| 10-0785 (l. 1050) | - Abandon a feature because its implementation is complicated. |  | pendiente |  |
+| 10-0786 (l. 1052) | If an existing system is incomplete, improve it. |  | pendiente |  |
+| 10-0787 (l. 1054) | If a dependency is incorrectly installed, repair it. |  | pendiente |  |
+| 10-0788 (l. 1056) | If an internal module is defective, fix the module. |  | pendiente |  |
+| 10-0789 (l. 1058) | If the application cannot perform an operation because its architecture is insufficient, improve the architecture. |  | pendiente |  |
+| 10-0790 (l. 1060) | If a new tool is required, investigate and integrate it appropriately. |  | pendiente |  |
+| 10-0791 (l. 1062) | Difficulty is a reason to improve the implementation, not a reason to lower the requirements. |  | pendiente |  |
+| 10-0792 (l. 1064) | There is no permission to silently redefine the project. |  | pendiente |  |
+| 10-0793 (l. 1068) | 15. THE PREVIOUS GAME MUST NOT BE PRESENTED AS FINISHED |  | pendiente |  |
+| 10-0794 (l. 1070) | The previous side-scrolling game is an example of what must never happen again. |  | pendiente |  |
+| 10-0795 (l. 1072) | Its problems included: |  | pendiente |  |
+| 10-0796 (l. 1074) | - Cylindrical arms. |  | pendiente |  |
+| 10-0797 (l. 1075) | - Cylindrical legs. |  | pendiente |  |
+| 10-0798 (l. 1076) | - Cylindrical torso. |  | pendiente |  |
+| 10-0799 (l. 1077) | - Circular head construction. |  | pendiente |  |
+| 10-0800 (l. 1078) | - Triangular hair. |  | pendiente |  |
+| 10-0801 (l. 1079) | - Insufficient anatomical detail. |  | pendiente |  |
+| 10-0802 (l. 1080) | - Incorrect proportions. |  | pendiente |  |
+| 10-0803 (l. 1081) | - Poor character design. |  | pendiente |  |
+| 10-0804 (l. 1082) | - Inadequate textures. |  | pendiente |  |
+| 10-0805 (l. 1083) | - Flat-looking materials. |  | pendiente |  |
+| 10-0806 (l. 1084) | - Poor lighting. |  | pendiente |  |
+| 10-0807 (l. 1085) | - Weak shadows. |  | pendiente |  |
+| 10-0808 (l. 1086) | - Incomplete visual construction. |  | pendiente |  |
+| 10-0809 (l. 1087) | - Insufficient environmental detail. |  | pendiente |  |
+| 10-0810 (l. 1088) | - A result that did not demonstrate the capabilities of the intended application. |  | pendiente |  |
+| 10-0811 (l. 1090) | This was not an acceptable implementation of the requested visual production system. |  | pendiente |  |
+| 10-0812 (l. 1092) | Do not attempt to defend this result as a simplified artistic style. |  | pendiente |  |
+| 10-0813 (l. 1094) | It was a failure to follow the production requirements. |  | pendiente |  |
+| 10-0814 (l. 1096) | If the previous game was created using the application, then the application must be upgraded to prevent this outcome. |  | pendiente |  |
+| 10-0815 (l. 1098) | If it was not created using the application, acknowledge that the requested production procedure was not followed and recreate it through the actual application. |  | pendiente |  |
+| 10-0816 (l. 1100) | Do not leave the problem unresolved. |  | pendiente |  |
+| 10-0817 (l. 1102) | Do not merely promise to avoid these mistakes in future conversations. |  | pendiente |  |
+| 10-0818 (l. 1104) | Implement the permanent corrections. |  | pendiente |  |
+| 10-0819 (l. 1108) | 16. STRICT DEVELOPMENT PROCEDURE |  | pendiente |  |
+| 10-0820 (l. 1110) | Follow this sequence. |  | pendiente |  |
+| 10-0821 (l. 1112) | Phase 1: Complete application inspection |  | pendiente |  |
+| 10-0822 (l. 1114) | Inspect the entire existing application. |  | pendiente |  |
+| 10-0823 (l. 1116) | Identify: |  | pendiente |  |
+| 10-0824 (l. 1118) | - Existing modules. |  | pendiente |  |
+| 10-0825 (l. 1119) | - Existing Godot integration. |  | pendiente |  |
+| 10-0826 (l. 1120) | - Existing asset pipeline. |  | pendiente |  |
+| 10-0827 (l. 1121) | - Existing painting tools. |  | pendiente |  |
+| 10-0828 (l. 1122) | - Existing modeling tools. |  | pendiente |  |
+| 10-0829 (l. 1123) | - Existing animation tools. |  | pendiente |  |
+| 10-0830 (l. 1124) | - Existing rendering systems. |  | pendiente |  |
+| 10-0831 (l. 1125) | - Existing comparison systems. |  | pendiente |  |
+| 10-0832 (l. 1126) | - Existing AI orchestration. |  | pendiente |  |
+| 10-0833 (l. 1127) | - Existing GitHub integration. |  | pendiente |  |
+| 10-0834 (l. 1128) | - Existing dependencies. |  | pendiente |  |
+| 10-0835 (l. 1129) | - Existing limitations. |  | pendiente |  |
+| 10-0836 (l. 1130) | - Existing bugs. |  | pendiente |  |
+| 10-0837 (l. 1132) | Do not create duplicate systems before understanding what already exists. |  | pendiente |  |
+| 10-0838 (l. 1134) | Phase 2: Architecture correction |  | pendiente |  |
+| 10-0839 (l. 1136) | Upgrade the application's architecture. |  | pendiente |  |
+| 10-0840 (l. 1138) | Ensure that: |  | pendiente |  |
+| 10-0841 (l. 1140) | - Godot is the actual game engine. |  | pendiente |  |
+| 10-0842 (l. 1141) | - The application owns the asset-production workflow. |  | pendiente |  |
+| 10-0843 (l. 1142) | - The painting system produces original artwork. |  | pendiente |  |
+| 10-0844 (l. 1143) | - The character system supports complete silhouettes. |  | pendiente |  |
+| 10-0845 (l. 1144) | - The material system supports detailed textures. |  | pendiente |  |
+| 10-0846 (l. 1145) | - The animation system supports proper deformation. |  | pendiente |  |
+| 10-0847 (l. 1146) | - The comparison system verifies references. |  | pendiente |  |
+| 10-0848 (l. 1147) | - The quality-control system identifies failures. |  | pendiente |  |
+| 10-0849 (l. 1149) | Phase 3: Tool integration |  | pendiente |  |
+| 10-0850 (l. 1151) | Inspect and integrate the required development tools. |  | pendiente |  |
+| 10-0851 (l. 1153) | Keep development tools separate from runtime dependencies. |  | pendiente |  |
+| 10-0852 (l. 1155) | Verify that every installed dependency works. |  | pendiente |  |
+| 10-0853 (l. 1157) | Phase 4: Visual intelligence improvement |  | pendiente |  |
+| 10-0854 (l. 1159) | Improve the application's internal intelligence. |  | pendiente |  |
+| 10-0855 (l. 1161) | It must understand: |  | pendiente |  |
+| 10-0856 (l. 1163) | - Artistic references. |  | pendiente |  |
+| 10-0857 (l. 1164) | - Character proportions. |  | pendiente |  |
+| 10-0858 (l. 1165) | - Silhouette construction. |  | pendiente |  |
+| 10-0859 (l. 1166) | - Anatomical forms. |  | pendiente |  |
+| 10-0860 (l. 1167) | - Texture composition. |  | pendiente |  |
+| 10-0861 (l. 1168) | - Material properties. |  | pendiente |  |
+| 10-0862 (l. 1169) | - Lighting. |  | pendiente |  |
+| 10-0863 (l. 1170) | - Animation. |  | pendiente |  |
+| 10-0864 (l. 1171) | - Visual differences. |  | pendiente |  |
+| 10-0865 (l. 1172) | - Error correction. |  | pendiente |  |
+| 10-0866 (l. 1174) | The system must not automatically choose the simplest possible representation. |  | pendiente |  |
+| 10-0867 (l. 1176) | Phase 5: Rebuild defective assets |  | pendiente |  |
+| 10-0868 (l. 1178) | Reconstruct the previous defective assets using the improved application. |  | pendiente |  |
+| 10-0869 (l. 1180) | Do not simply patch individual cylinders or recolor the previous character. |  | pendiente |  |
+| 10-0870 (l. 1182) | Rebuild the visual construction properly. |  | pendiente |  |
+| 10-0871 (l. 1184) | Phase 6: Real Godot execution |  | pendiente |  |
+| 10-0872 (l. 1186) | Open and execute the actual project through Godot. |  | pendiente |  |
+| 10-0873 (l. 1188) | Verify that the scenes, resources, materials, scripts, and animations function correctly. |  | pendiente |  |
+| 10-0874 (l. 1190) | Capture real screenshots from the running project. |  | pendiente |  |
+| 10-0875 (l. 1192) | Phase 7: Visual verification |  | pendiente |  |
+| 10-0876 (l. 1194) | Compare the rendered result with the supplied references. |  | pendiente |  |
+| 10-0877 (l. 1196) | Correct every identified discrepancy. |  | pendiente |  |
+| 10-0878 (l. 1198) | Repeat until the acceptance requirements are satisfied. |  | pendiente |  |
+| 10-0879 (l. 1200) | Phase 8: Regression testing |  | pendiente |  |
+| 10-0880 (l. 1202) | Verify that improvements do not break previously working features. |  | pendiente |  |
+| 10-0881 (l. 1204) | Test the painting system, character construction, texture pipeline, rendering, animation, and scene execution. |  | pendiente |  |
+| 10-0882 (l. 1206) | Phase 9: Final delivery |  | pendiente |  |
+| 10-0883 (l. 1208) | Only deliver the result as complete when: |  | pendiente |  |
+| 10-0884 (l. 1210) | - The application has been updated. |  | pendiente |  |
+| 10-0885 (l. 1211) | - The requested functionality exists. |  | pendiente |  |
+| 10-0886 (l. 1212) | - The actual Godot project runs. |  | pendiente |  |
+| 10-0887 (l. 1213) | - The game was produced through the application. |  | pendiente |  |
+| 10-0888 (l. 1214) | - The visual assets have been verified. |  | pendiente |  |
+| 10-0889 (l. 1215) | - The identified defects have been corrected. |  | pendiente |  |
+| 10-0890 (l. 1216) | - The quality-control checks pass. |  | pendiente |  |
+| 10-0891 (l. 1217) | - No prohibited generation shortcuts were used. |  | pendiente |  |
+| 10-0892 (l. 1221) | 17. REPORTING AND HONEST VERIFICATION |  | pendiente |  |
+| 10-0893 (l. 1223) | Never present an unfinished result as completed. |  | pendiente |  |
+| 10-0894 (l. 1225) | Never claim that a feature exists when it is only planned. |  | pendiente |  |
+| 10-0895 (l. 1227) | Never claim that a character has been reconstructed when it has only received a rough silhouette. |  | pendiente |  |
+| 10-0896 (l. 1229) | Never claim that textures are complete when they are placeholders. |  | pendiente |  |
+| 10-0897 (l. 1231) | Never claim that Godot was used without verifying the actual project. |  | pendiente |  |
+| 10-0898 (l. 1233) | Never claim that image comparisons were performed if no comparison was executed. |  | pendiente |  |
+| 10-0899 (l. 1235) | Report: |  | pendiente |  |
+| 10-0900 (l. 1237) | 1. What was inspected. |  | pendiente |  |
+| 10-0901 (l. 1238) | 2. What was defective. |  | pendiente |  |
+| 10-0902 (l. 1239) | 3. What was changed. |  | pendiente |  |
+| 10-0903 (l. 1240) | 4. Which application modules were upgraded. |  | pendiente |  |
+| 10-0904 (l. 1241) | 5. Which tools were integrated. |  | pendiente |  |
+| 10-0905 (l. 1242) | 6. Which tests were performed. |  | pendiente |  |
+| 10-0906 (l. 1243) | 7. Which tests passed. |  | pendiente |  |
+| 10-0907 (l. 1244) | 8. Which tests failed. |  | pendiente |  |
+| 10-0908 (l. 1245) | 9. Which visual discrepancies remain. |  | pendiente |  |
+| 10-0909 (l. 1246) | 10. What work is still necessary. |  | pendiente |  |
+| 10-0910 (l. 1248) | Do not use generic statements such as "this is the best I can do" or "100% accuracy is impossible" as an excuse to deliver an inferior result. |  | pendiente |  |
+| 10-0911 (l. 1250) | If the current implementation fails, continue working on the implementation. |  | pendiente |  |
+| 10-0912 (l. 1252) | If a genuine external dependency or technical blocker prevents a specific operation, identify it precisely and investigate alternatives before concluding that the task cannot proceed. |  | pendiente |  |
+| 10-0913 (l. 1254) | Do not fabricate success, and do not fabricate limitations. |  | pendiente |  |
+| 10-0914 (l. 1258) | 18. ADDITIONAL PROFESSIONAL ART AND DEVELOPMENT TERMINOLOGY |  | pendiente |  |
+| 10-0915 (l. 1260) | You must expand your technical vocabulary and understand these concepts in the context of actual implementation. |  | pendiente |  |
+| 10-0916 (l. 1262) | A. Visual development and illustration |  | pendiente |  |
+| 10-0917 (l. 1264) | - Visual Development (VisDev). |  | pendiente |  |
+| 10-0918 (l. 1265) | - Concept Art. |  | pendiente |  |
+| 10-0919 (l. 1266) | - Character Turnaround. |  | pendiente |  |
+| 10-0920 (l. 1267) | - Shape Language. |  | pendiente |  |
+| 10-0921 (l. 1268) | - Silhouette Readability. |  | pendiente |  |
+| 10-0922 (l. 1269) | - Gesture Drawing. |  | pendiente |  |
+| 10-0923 (l. 1270) | - Negative Space. |  | pendiente |  |
+| 10-0924 (l. 1271) | - Positive Space. |  | pendiente |  |
+| 10-0925 (l. 1272) | - Line of Action. |  | pendiente |  |
+| 10-0926 (l. 1273) | - Form Construction. |  | pendiente |  |
+| 10-0927 (l. 1274) | - Anatomical Landmarks. |  | pendiente |  |
+| 10-0928 (l. 1275) | - Primary Forms. |  | pendiente |  |
+| 10-0929 (l. 1276) | - Secondary Forms. |  | pendiente |  |
+| 10-0930 (l. 1277) | - Tertiary Forms. |  | pendiente |  |
+| 10-0931 (l. 1278) | - Value Grouping. |  | pendiente |  |
+| 10-0932 (l. 1279) | - Value Structure. |  | pendiente |  |
+| 10-0933 (l. 1280) | - Color Harmony. |  | pendiente |  |
+| 10-0934 (l. 1281) | - Color Temperature. |  | pendiente |  |
+| 10-0935 (l. 1282) | - Edge Control. |  | pendiente |  |
+| 10-0936 (l. 1283) | - Lost and Found Edges. |  | pendiente |  |
+| 10-0937 (l. 1284) | - Atmospheric Perspective. |  | pendiente |  |
+| 10-0938 (l. 1285) | - Depth Cues. |  | pendiente |  |
+| 10-0939 (l. 1286) | - Foreshortening. |  | pendiente |  |
+| 10-0940 (l. 1287) | - Perspective Construction. |  | pendiente |  |
+| 10-0941 (l. 1288) | - Three-Point Perspective. |  | pendiente |  |
+| 10-0942 (l. 1289) | - Orthographic Projection. |  | pendiente |  |
+| 10-0943 (l. 1290) | - Visual Hierarchy. |  | pendiente |  |
+| 10-0944 (l. 1291) | - Composition Balance. |  | pendiente |  |
+| 10-0945 (l. 1292) | - Focal Point. |  | pendiente |  |
+| 10-0946 (l. 1293) | - Figure-Ground Separation. |  | pendiente |  |
+| 10-0947 (l. 1294) | - Tonal Separation. |  | pendiente |  |
+| 10-0948 (l. 1295) | - Shape Variation. |  | pendiente |  |
+| 10-0949 (l. 1296) | - Contour Refinement. |  | pendiente |  |
+| 10-0950 (l. 1297) | - Form Shading. |  | pendiente |  |
+| 10-0951 (l. 1298) | - Cast Shadows. |  | pendiente |  |
+| 10-0952 (l. 1299) | - Core Shadows. |  | pendiente |  |
+| 10-0953 (l. 1300) | - Reflected Light. |  | pendiente |  |
+| 10-0954 (l. 1301) | - Ambient Occlusion. |  | pendiente |  |
+| 10-0955 (l. 1303) | B. Digital painting |  | pendiente |  |
+| 10-0956 (l. 1305) | - Brush Dynamics. |  | pendiente |  |
+| 10-0957 (l. 1306) | - Stroke Stabilization. |  | pendiente |  |
+| 10-0958 (l. 1307) | - Stroke Interpolation. |  | pendiente |  |
+| 10-0959 (l. 1308) | - Alpha Lock. |  | pendiente |  |
+| 10-0960 (l. 1309) | - Clipping Mask. |  | pendiente |  |
+| 10-0961 (l. 1310) | - Layer Mask. |  | pendiente |  |
+| 10-0962 (l. 1311) | - Layer Compositing. |  | pendiente |  |
+| 10-0963 (l. 1312) | - Non-Destructive Editing. |  | pendiente |  |
+| 10-0964 (l. 1313) | - Brush Texture. |  | pendiente |  |
+| 10-0965 (l. 1314) | - Brush Grain. |  | pendiente |  |
+| 10-0966 (l. 1315) | - Smudge Blending. |  | pendiente |  |
+| 10-0967 (l. 1316) | - Color Blending. |  | pendiente |  |
+| 10-0968 (l. 1317) | - Wet Brush Simulation. |  | pendiente |  |
+| 10-0969 (l. 1318) | - Dry Brush Texture. |  | pendiente |  |
+| 10-0970 (l. 1319) | - Edge Painting. |  | pendiente |  |
+| 10-0971 (l. 1320) | - Texture Blocking. |  | pendiente |  |
+| 10-0972 (l. 1321) | - Layered Shading. |  | pendiente |  |
+| 10-0973 (l. 1322) | - Gradient Mapping. |  | pendiente |  |
+| 10-0974 (l. 1323) | - Frequency Separation. |  | pendiente |  |
+| 10-0975 (l. 1324) | - Local Contrast. |  | pendiente |  |
+| 10-0976 (l. 1325) | - High-Frequency Detail. |  | pendiente |  |
+| 10-0977 (l. 1326) | - Low-Frequency Structure. |  | pendiente |  |
+| 10-0978 (l. 1327) | - Surface Variation. |  | pendiente |  |
+| 10-0979 (l. 1328) | - Hand-Painted Normal Maps. |  | pendiente |  |
+| 10-0980 (l. 1329) | - Hand-Painted Height Maps. |  | pendiente |  |
+| 10-0981 (l. 1331) | C. Character modeling |  | pendiente |  |
+| 10-0982 (l. 1333) | - Organic Modeling. |  | pendiente |  |
+| 10-0983 (l. 1334) | - Digital Sculpting. |  | pendiente |  |
+| 10-0984 (l. 1335) | - Dynamesh-style Remeshing. |  | pendiente |  |
+| 10-0985 (l. 1336) | - Voxel Remeshing. |  | pendiente |  |
+| 10-0986 (l. 1337) | - Retopology. |  | pendiente |  |
+| 10-0987 (l. 1338) | - Edge Flow. |  | pendiente |  |
+| 10-0988 (l. 1339) | - Edge Loops. |  | pendiente |  |
+| 10-0989 (l. 1340) | - Quad Topology. |  | pendiente |  |
+| 10-0990 (l. 1341) | - Subdivision Surfaces. |  | pendiente |  |
+| 10-0991 (l. 1342) | - Surface Continuity. |  | pendiente |  |
+| 10-0992 (l. 1343) | - Mesh Density. |  | pendiente |  |
+| 10-0993 (l. 1344) | - Vertex Distribution. |  | pendiente |  |
+| 10-0994 (l. 1345) | - Silhouette Optimization. |  | pendiente |  |
+| 10-0995 (l. 1346) | - Anatomical Sculpting. |  | pendiente |  |
+| 10-0996 (l. 1347) | - Facial Topology. |  | pendiente |  |
+| 10-0997 (l. 1348) | - Deformation Topology. |  | pendiente |  |
+| 10-0998 (l. 1349) | - UV Layout. |  | pendiente |  |
+| 10-0999 (l. 1350) | - UV Packing. |  | pendiente |  |
+| 10-1000 (l. 1351) | - Texel Density. |  | pendiente |  |
+| 10-1001 (l. 1352) | - Seam Placement. |  | pendiente |  |
+| 10-1002 (l. 1353) | - Mesh Cleanup. |  | pendiente |  |
+| 10-1003 (l. 1354) | - Normal Correction. |  | pendiente |  |
+| 10-1004 (l. 1355) | - Tangent Space. |  | pendiente |  |
+| 10-1005 (l. 1357) | D. Character animation |  | pendiente |  |
+| 10-1006 (l. 1359) | - Skeletal Rigging. |  | pendiente |  |
+| 10-1007 (l. 1360) | - Skin Weight Painting. |  | pendiente |  |
+| 10-1008 (l. 1361) | - Bone Hierarchies. |  | pendiente |  |
+| 10-1009 (l. 1362) | - Joint Constraints. |  | pendiente |  |
+| 10-1010 (l. 1363) | - Inverse Kinematics. |  | pendiente |  |
+| 10-1011 (l. 1364) | - Forward Kinematics. |  | pendiente |  |
+| 10-1012 (l. 1365) | - Blend Shapes. |  | pendiente |  |
+| 10-1013 (l. 1366) | - Pose Space Deformation. |  | pendiente |  |
+| 10-1014 (l. 1367) | - Corrective Shapes. |  | pendiente |  |
+| 10-1015 (l. 1368) | - Animation Retargeting. |  | pendiente |  |
+| 10-1016 (l. 1369) | - Animation State Machines. |  | pendiente |  |
+| 10-1017 (l. 1370) | - Blend Trees. |  | pendiente |  |
+| 10-1018 (l. 1371) | - Motion Matching. |  | pendiente |  |
+| 10-1019 (l. 1372) | - Animation Curves. |  | pendiente |  |
+| 10-1020 (l. 1373) | - Secondary Motion. |  | pendiente |  |
+| 10-1021 (l. 1374) | - Overlapping Action. |  | pendiente |  |
+| 10-1022 (l. 1375) | - Follow-Through. |  | pendiente |  |
+| 10-1023 (l. 1376) | - Anticipation. |  | pendiente |  |
+| 10-1024 (l. 1377) | - Weight Distribution. |  | pendiente |  |
+| 10-1025 (l. 1378) | - Foot Locking. |  | pendiente |  |
+| 10-1026 (l. 1379) | - Root Motion. |  | pendiente |  |
+| 10-1027 (l. 1380) | - Facial Rigging. |  | pendiente |  |
+| 10-1028 (l. 1381) | - Lip Sync. |  | pendiente |  |
+| 10-1029 (l. 1382) | - Cloth Simulation. |  | pendiente |  |
+| 10-1030 (l. 1383) | - Hair Dynamics. |  | pendiente |  |
+| 10-1031 (l. 1385) | E. Materials and rendering |  | pendiente |  |
+| 10-1032 (l. 1387) | - Physically Based Rendering. |  | pendiente |  |
+| 10-1033 (l. 1388) | - Microfacet BRDF. |  | pendiente |  |
+| 10-1034 (l. 1389) | - Fresnel Effect. |  | pendiente |  |
+| 10-1035 (l. 1390) | - Metallic Workflow. |  | pendiente |  |
+| 10-1036 (l. 1391) | - Specular Workflow. |  | pendiente |  |
+| 10-1037 (l. 1392) | - GGX Distribution. |  | pendiente |  |
+| 10-1038 (l. 1393) | - Energy Conservation. |  | pendiente |  |
+| 10-1039 (l. 1394) | - Normal Mapping. |  | pendiente |  |
+| 10-1040 (l. 1395) | - Parallax Occlusion Mapping. |  | pendiente |  |
+| 10-1041 (l. 1396) | - Height-Based Blending. |  | pendiente |  |
+| 10-1042 (l. 1397) | - Triplanar Mapping. |  | pendiente |  |
+| 10-1043 (l. 1398) | - World-Space Texturing. |  | pendiente |  |
+| 10-1044 (l. 1399) | - Screen-Space Reflections. |  | pendiente |  |
+| 10-1045 (l. 1400) | - Planar Reflections. |  | pendiente |  |
+| 10-1046 (l. 1401) | - Reflection Probes. |  | pendiente |  |
+| 10-1047 (l. 1402) | - Image-Based Lighting. |  | pendiente |  |
+| 10-1048 (l. 1403) | - Global Illumination. |  | pendiente |  |
+| 10-1049 (l. 1404) | - Lightmap Baking. |  | pendiente |  |
+| 10-1050 (l. 1405) | - Volumetric Lighting. |  | pendiente |  |
+| 10-1051 (l. 1406) | - Volumetric Fog. |  | pendiente |  |
+| 10-1052 (l. 1407) | - Subsurface Scattering. |  | pendiente |  |
+| 10-1053 (l. 1408) | - Anisotropic Shading. |  | pendiente |  |
+| 10-1054 (l. 1409) | - Emissive Bloom. |  | pendiente |  |
+| 10-1055 (l. 1410) | - Tone Mapping. |  | pendiente |  |
+| 10-1056 (l. 1411) | - Color Grading. |  | pendiente |  |
+| 10-1057 (l. 1412) | - HDR Exposure. |  | pendiente |  |
+| 10-1058 (l. 1413) | - Shadow Filtering. |  | pendiente |  |
+| 10-1059 (l. 1414) | - Contact Shadows. |  | pendiente |  |
+| 10-1060 (l. 1415) | - Screen-Space Ambient Occlusion. |  | pendiente |  |
+| 10-1061 (l. 1416) | - Screen-Space Indirect Lighting. |  | pendiente |  |
+| 10-1062 (l. 1417) | - Temporal Anti-Aliasing. |  | pendiente |  |
+| 10-1063 (l. 1418) | - Multi-Sample Anti-Aliasing. |  | pendiente |  |
+| 10-1064 (l. 1420) | F. Game-engine optimization |  | pendiente |  |
+| 10-1065 (l. 1422) | - Level of Detail. |  | pendiente |  |
+| 10-1066 (l. 1423) | - Occlusion Culling. |  | pendiente |  |
+| 10-1067 (l. 1424) | - Frustum Culling. |  | pendiente |  |
+| 10-1068 (l. 1425) | - GPU Instancing. |  | pendiente |  |
+| 10-1069 (l. 1426) | - MultiMesh Rendering. |  | pendiente |  |
+| 10-1070 (l. 1427) | - Draw Call Reduction. |  | pendiente |  |
+| 10-1071 (l. 1428) | - Texture Streaming. |  | pendiente |  |
+| 10-1072 (l. 1429) | - Texture Atlasing. |  | pendiente |  |
+| 10-1073 (l. 1430) | - Mesh Batching. |  | pendiente |  |
+| 10-1074 (l. 1431) | - Shader Compilation. |  | pendiente |  |
+| 10-1075 (l. 1432) | - Shader Variant Management. |  | pendiente |  |
+| 10-1076 (l. 1433) | - GPU Profiling. |  | pendiente |  |
+| 10-1077 (l. 1434) | - CPU Profiling. |  | pendiente |  |
+| 10-1078 (l. 1435) | - Frame-Time Analysis. |  | pendiente |  |
+| 10-1079 (l. 1436) | - Memory Profiling. |  | pendiente |  |
+| 10-1080 (l. 1437) | - Resource Management. |  | pendiente |  |
+| 10-1081 (l. 1438) | - Asset Import Pipelines. |  | pendiente |  |
+| 10-1082 (l. 1439) | - Asynchronous Loading. |  | pendiente |  |
+| 10-1083 (l. 1440) | - Scene Streaming. |  | pendiente |  |
+| 10-1084 (l. 1441) | - Spatial Partitioning. |  | pendiente |  |
+| 10-1085 (l. 1442) | - Collision Optimization. |  | pendiente |  |
+| 10-1086 (l. 1443) | - Rendering Budgets. |  | pendiente |  |
+| 10-1087 (l. 1445) | G. Gameplay presentation |  | pendiente |  |
+| 10-1088 (l. 1447) | - Hitstop. |  | pendiente |  |
+| 10-1089 (l. 1448) | - Camera Shake. |  | pendiente |  |
+| 10-1090 (l. 1449) | - FOV Kick. |  | pendiente |  |
+| 10-1091 (l. 1450) | - Camera Damping. |  | pendiente |  |
+| 10-1092 (l. 1451) | - Camera Tracking. |  | pendiente |  |
+| 10-1093 (l. 1452) | - Parallax Scrolling. |  | pendiente |  |
+| 10-1094 (l. 1453) | - Dynamic Decals. |  | pendiente |  |
+| 10-1095 (l. 1454) | - Particle Feedback. |  | pendiente |  |
+| 10-1096 (l. 1455) | - Environmental Interaction. |  | pendiente |  |
+| 10-1097 (l. 1456) | - Motion Trails. |  | pendiente |  |
+| 10-1098 (l. 1457) | - Screen-Space Effects. |  | pendiente |  |
+| 10-1099 (l. 1458) | - Camera Composition. |  | pendiente |  |
+| 10-1100 (l. 1459) | - Cinematic Framing. |  | pendiente |  |
+| 10-1101 (l. 1460) | - Depth of Field. |  | pendiente |  |
+| 10-1102 (l. 1461) | - Motion Blur. |  | pendiente |  |
+| 10-1103 (l. 1462) | - Exposure Adaptation. |  | pendiente |  |
+| 10-1104 (l. 1463) | - Atmospheric Perspective. |  | pendiente |  |
+| 10-1105 (l. 1464) | - Lighting Transitions. |  | pendiente |  |
+| 10-1106 (l. 1466) | These terms are not decorative keywords. |  | pendiente |  |
+| 10-1107 (l. 1468) | Understand their meaning, identify the appropriate use cases, determine whether Godot supports them, and implement them through the actual application. |  | pendiente |  |
+| 10-1108 (l. 1470) | Do not add features merely to make the application appear more sophisticated. |  | pendiente |  |
+| 10-1109 (l. 1472) | Each feature must have a real implementation and a verifiable purpose. |  | pendiente |  |
+| 10-1110 (l. 1476) | 19. FINAL AND PERMANENT DIRECTIVE |  | pendiente |  |
+| 10-1111 (l. 1478) | The application must become capable of producing the artistic results demanded by its references. |  | pendiente |  |
+| 10-1112 (l. 1480) | Do not assume that 2D must look simple. |  | pendiente |  |
+| 10-1113 (l. 1482) | Do not assume that hybrid 3D + 2D must look simple. |  | pendiente |  |
+| 10-1114 (l. 1484) | Do not assume that 3D must rely on primitive geometry. |  | pendiente |  |
+| 10-1115 (l. 1486) | Do not assume that sophisticated visual quality requires copying the exact production pipeline of another game. |  | pendiente |  |
+| 10-1116 (l. 1488) | We are not recreating the internal production methodology of Resident Evil 4 or any other commercial game. |  | pendiente |  |
+| 10-1117 (l. 1490) | We are using our own production methodology, our own application, our own tools, and the actual capabilities of Godot. |  | pendiente |  |
+| 10-1118 (l. 1492) | We can use techniques also employed by professional studios, but we must build our own implementation. |  | pendiente |  |
+| 10-1119 (l. 1494) | Our principal focus is: |  | pendiente |  |
+| 10-1120 (l. 1496) | 1. Original artistic construction. |  | pendiente |  |
+| 10-1121 (l. 1497) | 2. Detailed digital painting. |  | pendiente |  |
+| 10-1122 (l. 1498) | 3. High-quality textures. |  | pendiente |  |
+| 10-1123 (l. 1499) | 4. Correct silhouettes. |  | pendiente |  |
+| 10-1124 (l. 1500) | 5. Detailed character design. |  | pendiente |  |
+| 10-1125 (l. 1501) | 6. Advanced material systems. |  | pendiente |  |
+| 10-1126 (l. 1502) | 7. Sophisticated lighting. |  | pendiente |  |
+| 10-1127 (l. 1503) | 8. Proper animation. |  | pendiente |  |
+| 10-1128 (l. 1504) | 9. Accurate reference reconstruction. |  | pendiente |  |
+| 10-1129 (l. 1505) | 10. Permanent application-level quality control. |  | pendiente |  |
+| 10-1130 (l. 1507) | The application must learn to construct complex visual assets instead of continuously falling back to the simplest possible shapes. |  | pendiente |  |
+| 10-1131 (l. 1509) | A character must look like the character in the reference. |  | pendiente |  |
+| 10-1132 (l. 1511) | A texture must look like the intended material. |  | pendiente |  |
+| 10-1133 (l. 1513) | A hairstyle must reproduce the actual hairstyle. |  | pendiente |  |
+| 10-1134 (l. 1515) | A face must reproduce the actual facial structure. |  | pendiente |  |
+| 10-1135 (l. 1517) | An environment must reproduce the intended atmosphere. |  | pendiente |  |
+| 10-1136 (l. 1519) | A finished game must demonstrate the real capabilities of the application. |  | pendiente |  |
+| 10-1137 (l. 1521) | Do not lower the artistic requirements to accommodate a defective generation system. Improve the generation system until it can satisfy the artistic requirements. |  | pendiente |  |
+| 10-1138 (l. 1523) | Do not replace the requested application with an alternative generator. |  | pendiente |  |
+| 10-1139 (l. 1525) | Do not deliver mockups as finished games. |  | pendiente |  |
+| 10-1140 (l. 1527) | Do not use generative image creation. |  | pendiente |  |
+| 10-1141 (l. 1529) | Do not use primitive geometric shortcuts as finished character art. |  | pendiente |  |
+| 10-1142 (l. 1531) | Do not remove textures, shading, brushwork, or visual complexity. |  | pendiente |  |
+| 10-1143 (l. 1533) | Do not arbitrarily restrict the installed systems. |  | pendiente |  |
+| 10-1144 (l. 1535) | Do not claim success without verification. |  | pendiente |  |
+| 10-1145 (l. 1537) | Do not leave known errors unresolved. |  | pendiente |  |
+| 10-1146 (l. 1539) | Your task is to improve the application, improve its internal intelligence, improve its tools, improve its asset-production pipeline, and improve its quality-control systems. |  | pendiente |  |
+| 10-1147 (l. 1541) | THE APPLICATION IS THE PRODUCT. THE APPLICATION MUST BE IMPROVED. THE GAME MUST BE CREATED THROUGH THE APPLICATION. EVERY RESULT MUST BE VERIFIED. |  | pendiente |  |
+| 10-1148 (l. 1543) | Begin by inspecting the complete existing application and repository. Establish the actual state of the project before modifying anything. Then implement the corrections permanently, test them, and rebuild the defective game through the real Godot production pipeline. |  | pendiente |  |
+| 10-1149 (l. 1545) | Do not stop at an explanation or a proposed plan. Execute the work. |  | pendiente |  |
+
+## 11_DIRECTIVA_II_CUERPO_Y_REFERENCIAS.md
+
+| ID | Punto | Módulo | Estado | Prueba |
+|---|---|---|---|---|
+| 11-0001 (l. 1) | document: |  | pendiente |  |
+| 11-0002 (l. 2) | SUPPLEMENTARY MASTER DIRECTIVE II |  | pendiente |  |
+| 11-0003 (l. 4) | FULL-BODY CHARACTER RECONSTRUCTION, MULTIMODAL VISUAL RESEARCH, INTELLIGENT REFERENCE MANAGEMENT, DYNAMIC GAME GENERATION, FACTION SYSTEMS, AND NATIVE PLATFORM DISTRIBUTION |  | pendiente |  |
+| 11-0004 (l. 6) | 0. PURPOSE AND AUTHORITY OF THIS CORRECTION |  | pendiente |  |
+| 11-0005 (l. 8) | This document is an additional mandatory correction to the previous development directives. |  | pendiente |  |
+| 11-0006 (l. 10) | It does not replace, weaken, or reinterpret any previous requirement. It expands the application's architecture and establishes additional permanent capabilities. |  | pendiente |  |
+| 11-0007 (l. 12) | Treat every instruction in this document as an explicit development requirement, not as an optional suggestion. |  | pendiente |  |
+| 11-0008 (l. 14) | You must activate your available Plan Mode before beginning implementation. |  | pendiente |  |
+| 11-0009 (l. 16) | Do not simply continue using the same generation workflow that produced the previous defective results. |  | pendiente |  |
+| 11-0010 (l. 18) | You must: |  | pendiente |  |
+| 11-0011 (l. 20) | 1. Inspect the existing application. |  | pendiente |  |
+| 11-0012 (l. 21) | 2. Identify the systems responsible for the current failures. |  | pendiente |  |
+| 11-0013 (l. 22) | 3. Create a complete implementation plan. |  | pendiente |  |
+| 11-0014 (l. 23) | 4. Identify the necessary tools and dependencies. |  | pendiente |  |
+| 11-0015 (l. 24) | 5. Upgrade the application itself. |  | pendiente |  |
+| 11-0016 (l. 25) | 6. Implement the new functionality. |  | pendiente |  |
+| 11-0017 (l. 26) | 7. Test every new system. |  | pendiente |  |
+| 11-0018 (l. 27) | 8. Verify the results through the actual Godot application. |  | pendiente |  |
+| 11-0019 (l. 29) | Do not stop after presenting a plan. |  | pendiente |  |
+| 11-0020 (l. 31) | Do not treat these corrections as temporary instructions that only apply to the current game. |  | pendiente |  |
+| 11-0021 (l. 33) | They must become permanent application capabilities. |  | pendiente |  |
+| 11-0022 (l. 35) | The application must become significantly more intelligent, more capable of interpreting references, more capable of conducting visual research, and more capable of constructing complete video games from descriptions and reference material. |  | pendiente |  |
+| 11-0023 (l. 39) | PART I. FULL-BODY CHARACTER RECONSTRUCTION |  | pendiente |  |
+| 11-0024 (l. 41) | 1. THE FIRST CHARACTER-GENERATION STAGE MUST PRODUCE A COMPLETE BODY |  | pendiente |  |
+| 11-0025 (l. 43) | One of the existing application's most important deficiencies is its inability to reconstruct a complete character when the supplied reference only shows part of that character. |  | pendiente |  |
+| 11-0026 (l. 45) | This must be corrected. |  | pendiente |  |
+| 11-0027 (l. 47) | When a user provides an image of a character, the application must not simply reproduce the visible image and consider the character complete. |  | pendiente |  |
+| 11-0028 (l. 49) | It must understand that the image may only show: |  | pendiente |  |
+| 11-0029 (l. 51) | - The face. |  | pendiente |  |
+| 11-0030 (l. 52) | - The head. |  | pendiente |  |
+| 11-0031 (l. 53) | - The upper body. |  | pendiente |  |
+| 11-0032 (l. 54) | - The torso. |  | pendiente |  |
+| 11-0033 (l. 55) | - A portrait. |  | pendiente |  |
+| 11-0034 (l. 56) | - The clothing. |  | pendiente |  |
+| 11-0035 (l. 57) | - A partial character. |  | pendiente |  |
+| 11-0036 (l. 58) | - A particular animation frame. |  | pendiente |  |
+| 11-0037 (l. 59) | - A cropped screenshot. |  | pendiente |  |
+| 11-0038 (l. 60) | - A character viewed from an unusual camera angle. |  | pendiente |  |
+| 11-0039 (l. 62) | The application must reconstruct the complete character. |  | pendiente |  |
+| 11-0040 (l. 64) | The first production stage must generate a complete full-body character specification, even when the original reference does not contain a full-body image. |  | pendiente |  |
+| 11-0041 (l. 66) | This applies to: |  | pendiente |  |
+| 11-0042 (l. 68) | - Full 2D production. |  | pendiente |  |
+| 11-0043 (l. 69) | - Full 3D production. |  | pendiente |  |
+| 11-0044 (l. 70) | - Hybrid 3D + 2D production. |  | pendiente |  |
+| 11-0045 (l. 72) | Do not confuse this requirement with simply stretching the supplied image, inventing missing pixels, or extruding a flat portrait into a 3D object. |  | pendiente |  |
+| 11-0046 (l. 74) | The objective is to reconstruct the missing character information through visual analysis, research, reference comparison, and intelligent artistic construction. |  | pendiente |  |
+| 11-0047 (l. 76) | 1.1 Full-body reconstruction pipeline |  | pendiente |  |
+| 11-0048 (l. 78) | When receiving a partial character reference, follow this procedure: |  | pendiente |  |
+| 11-0049 (l. 80) | Stage A: Analyze the visible character. |  | pendiente |  |
+| 11-0050 (l. 82) | Identify: |  | pendiente |  |
+| 11-0051 (l. 84) | - Facial structure. |  | pendiente |  |
+| 11-0052 (l. 85) | - Skin appearance. |  | pendiente |  |
+| 11-0053 (l. 86) | - Visible skin tone. |  | pendiente |  |
+| 11-0054 (l. 87) | - Hair, when visible. |  | pendiente |  |
+| 11-0055 (l. 88) | - Clothing. |  | pendiente |  |
+| 11-0056 (l. 89) | - Garment colors. |  | pendiente |  |
+| 11-0057 (l. 90) | - Garment materials. |  | pendiente |  |
+| 11-0058 (l. 91) | - Clothing silhouette. |  | pendiente |  |
+| 11-0059 (l. 92) | - Accessories. |  | pendiente |  |
+| 11-0060 (l. 93) | - Visible body proportions. |  | pendiente |  |
+| 11-0061 (l. 94) | - Apparent posture. |  | pendiente |  |
+| 11-0062 (l. 95) | - Character age range as represented by the artwork. |  | pendiente |  |
+| 11-0063 (l. 96) | - Artistic style. |  | pendiente |  |
+| 11-0064 (l. 97) | - Historical or fictional context. |  | pendiente |  |
+| 11-0065 (l. 98) | - Distinctive visual characteristics. |  | pendiente |  |
+| 11-0066 (l. 100) | Do not invent information that cannot be established from the image without marking it as an inference. |  | pendiente |  |
+| 11-0067 (l. 102) | Stage B: Identify the clothing. |  | pendiente |  |
+| 11-0068 (l. 104) | This is particularly important. |  | pendiente |  |
+| 11-0069 (l. 106) | The application must be capable of recognizing the type of clothing represented in the reference. |  | pendiente |  |
+| 11-0070 (l. 108) | For example: |  | pendiente |  |
+| 11-0071 (l. 110) | - Historical dresses. |  | pendiente |  |
+| 11-0072 (l. 111) | - Military uniforms. |  | pendiente |  |
+| 11-0073 (l. 112) | - Civilian clothing. |  | pendiente |  |
+| 11-0074 (l. 113) | - Formal clothing. |  | pendiente |  |
+| 11-0075 (l. 114) | - Workwear. |  | pendiente |  |
+| 11-0076 (l. 115) | - School uniforms. |  | pendiente |  |
+| 11-0077 (l. 116) | - Winter clothing. |  | pendiente |  |
+| 11-0078 (l. 117) | - Coats. |  | pendiente |  |
+| 11-0079 (l. 118) | - Jackets. |  | pendiente |  |
+| 11-0080 (l. 119) | - Shirts. |  | pendiente |  |
+| 11-0081 (l. 120) | - Blouses. |  | pendiente |  |
+| 11-0082 (l. 121) | - Trousers. |  | pendiente |  |
+| 11-0083 (l. 122) | - Skirts. |  | pendiente |  |
+| 11-0084 (l. 123) | - Boots. |  | pendiente |  |
+| 11-0085 (l. 124) | - Shoes. |  | pendiente |  |
+| 11-0086 (l. 125) | - Gloves. |  | pendiente |  |
+| 11-0087 (l. 126) | - Belts. |  | pendiente |  |
+| 11-0088 (l. 127) | - Accessories. |  | pendiente |  |
+| 11-0089 (l. 128) | - Protective clothing. |  | pendiente |  |
+| 11-0090 (l. 129) | - Period-specific garments. |  | pendiente |  |
+| 11-0091 (l. 131) | Identify the garment's construction, materials, cut, layering, proportions, colors, and likely context. |  | pendiente |  |
+| 11-0092 (l. 133) | Do not assume that two garments are identical simply because they have similar colors. |  | pendiente |  |
+| 11-0093 (l. 135) | Stage C: Conduct visual research. |  | pendiente |  |
+| 11-0094 (l. 137) | The application must search for additional references that help reconstruct the missing parts of the character. |  | pendiente |  |
+| 11-0095 (l. 139) | Search for: |  | pendiente |  |
+| 11-0096 (l. 141) | - Similar clothing designs. |  | pendiente |  |
+| 11-0097 (l. 142) | - Similar garment silhouettes. |  | pendiente |  |
+| 11-0098 (l. 143) | - Comparable complete outfits. |  | pendiente |  |
+| 11-0099 (l. 144) | - Historical clothing references. |  | pendiente |  |
+| 11-0100 (l. 145) | - Similar uniforms. |  | pendiente |  |
+| 11-0101 (l. 146) | - Similar body proportions represented in the same artistic context. |  | pendiente |  |
+| 11-0102 (l. 147) | - Related character designs. |  | pendiente |  |
+| 11-0103 (l. 148) | - Similar accessories. |  | pendiente |  |
+| 11-0104 (l. 149) | - Garment construction references. |  | pendiente |  |
+| 11-0105 (l. 150) | - Reference photographs. |  | pendiente |  |
+| 11-0106 (l. 151) | - Suitable video material. |  | pendiente |  |
+| 11-0107 (l. 152) | - Multiple views of comparable garments. |  | pendiente |  |
+| 11-0108 (l. 154) | The objective is to understand how the clothing would plausibly extend across the complete body. |  | pendiente |  |
+| 11-0109 (l. 156) | For example, if the reference shows a character wearing a particular coat, the application should investigate how that type of coat is normally constructed, what garments are commonly worn underneath it, how its lower section is shaped, and what footwear or accessories are appropriate to the established design. |  | pendiente |  |
+| 11-0110 (l. 158) | Do not arbitrarily invent the lower body. |  | pendiente |  |
+| 11-0111 (l. 160) | Do not automatically generate generic trousers and shoes. |  | pendiente |  |
+| 11-0112 (l. 162) | Use the evidence obtained through research. |  | pendiente |  |
+| 11-0113 (l. 164) | Stage D: Reconstruct the missing body. |  | pendiente |  |
+| 11-0114 (l. 166) | Use the combined information to establish: |  | pendiente |  |
+| 11-0115 (l. 168) | - Complete head. |  | pendiente |  |
+| 11-0116 (l. 169) | - Neck. |  | pendiente |  |
+| 11-0117 (l. 170) | - Shoulders. |  | pendiente |  |
+| 11-0118 (l. 171) | - Chest. |  | pendiente |  |
+| 11-0119 (l. 172) | - Torso. |  | pendiente |  |
+| 11-0120 (l. 173) | - Waist. |  | pendiente |  |
+| 11-0121 (l. 174) | - Pelvis. |  | pendiente |  |
+| 11-0122 (l. 175) | - Arms. |  | pendiente |  |
+| 11-0123 (l. 176) | - Elbows. |  | pendiente |  |
+| 11-0124 (l. 177) | - Forearms. |  | pendiente |  |
+| 11-0125 (l. 178) | - Hands. |  | pendiente |  |
+| 11-0126 (l. 179) | - Fingers. |  | pendiente |  |
+| 11-0127 (l. 180) | - Thighs. |  | pendiente |  |
+| 11-0128 (l. 181) | - Knees. |  | pendiente |  |
+| 11-0129 (l. 182) | - Lower legs. |  | pendiente |  |
+| 11-0130 (l. 183) | - Ankles. |  | pendiente |  |
+| 11-0131 (l. 184) | - Feet. |  | pendiente |  |
+| 11-0132 (l. 185) | - Clothing across the entire body. |  | pendiente |  |
+| 11-0133 (l. 187) | The result must be a complete character. |  | pendiente |  |
+| 11-0134 (l. 189) | No missing legs. |  | pendiente |  |
+| 11-0135 (l. 191) | No missing arms. |  | pendiente |  |
+| 11-0136 (l. 193) | No incomplete torso. |  | pendiente |  |
+| 11-0137 (l. 195) | No arbitrary cropped geometry. |  | pendiente |  |
+| 11-0138 (l. 197) | No floating head. |  | pendiente |  |
+| 11-0139 (l. 199) | No head-and-shoulders model presented as a complete 3D character. |  | pendiente |  |
+| 11-0140 (l. 201) | 1.2 Body reconstruction must not rely on unsupported assumptions |  | pendiente |  |
+| 11-0141 (l. 203) | A face alone does not establish a person's exact body proportions or physique. |  | pendiente |  |
+| 11-0142 (l. 205) | Do not pretend otherwise. |  | pendiente |  |
+| 11-0143 (l. 207) | Use the available character references, artistic context, clothing construction, comparable visual references, and explicit user descriptions. |  | pendiente |  |
+| 11-0144 (l. 209) | When multiple plausible reconstructions exist, produce an internally ranked set of hypotheses based on visual evidence. |  | pendiente |  |
+| 11-0145 (l. 211) | Select the best-supported reconstruction and preserve uncertainty in the internal reference metadata. |  | pendiente |  |
+| 11-0146 (l. 213) | The application must not invent certainty. |  | pendiente |  |
+| 11-0147 (l. 215) | However, uncertainty is not permission to omit the rest of the body. |  | pendiente |  |
+| 11-0148 (l. 217) | It must still produce a complete reconstruction using the best-supported artistic interpretation. |  | pendiente |  |
+| 11-0149 (l. 219) | 1.3 Full-body reference sheet |  | pendiente |  |
+| 11-0150 (l. 221) | Before producing the final model, create an internal full-body reference specification. |  | pendiente |  |
+| 11-0151 (l. 223) | It must include: |  | pendiente |  |
+| 11-0152 (l. 225) | - Full frontal view. |  | pendiente |  |
+| 11-0153 (l. 226) | - Three-quarter view. |  | pendiente |  |
+| 11-0154 (l. 227) | - Side profile. |  | pendiente |  |
+| 11-0155 (l. 228) | - Back view. |  | pendiente |  |
+| 11-0156 (l. 229) | - Complete silhouette. |  | pendiente |  |
+| 11-0157 (l. 230) | - Clothing construction. |  | pendiente |  |
+| 11-0158 (l. 231) | - Facial reference. |  | pendiente |  |
+| 11-0159 (l. 232) | - Hair reference. |  | pendiente |  |
+| 11-0160 (l. 233) | - Color palette. |  | pendiente |  |
+| 11-0161 (l. 234) | - Material specification. |  | pendiente |  |
+| 11-0162 (l. 235) | - Anatomical proportions. |  | pendiente |  |
+| 11-0163 (l. 236) | - Distinctive accessories. |  | pendiente |  |
+| 11-0164 (l. 238) | Use a turnaround sheet when the reference material permits it. |  | pendiente |  |
+| 11-0165 (l. 240) | The reference sheet is a construction and verification aid. |  | pendiente |  |
+| 11-0166 (l. 242) | It is not a substitute for the final model. |  | pendiente |  |
+| 11-0167 (l. 244) | The actual model must subsequently be built through the application's painting, modeling, material, rigging, and animation systems. |  | pendiente |  |
+| 11-0168 (l. 246) | 1.4 Full-body completion checks |  | pendiente |  |
+| 11-0169 (l. 248) | Before accepting a character, verify: |  | pendiente |  |
+| 11-0170 (l. 250) | - The head is complete. |  | pendiente |  |
+| 11-0171 (l. 251) | - The neck is complete. |  | pendiente |  |
+| 11-0172 (l. 252) | - The torso is complete. |  | pendiente |  |
+| 11-0173 (l. 253) | - Both arms are complete. |  | pendiente |  |
+| 11-0174 (l. 254) | - Both hands are complete. |  | pendiente |  |
+| 11-0175 (l. 255) | - Both legs are complete. |  | pendiente |  |
+| 11-0176 (l. 256) | - Both feet are complete. |  | pendiente |  |
+| 11-0177 (l. 257) | - Clothing covers the intended body regions. |  | pendiente |  |
+| 11-0178 (l. 258) | - Accessories are represented. |  | pendiente |  |
+| 11-0179 (l. 259) | - The character maintains consistent proportions. |  | pendiente |  |
+| 11-0180 (l. 260) | - The silhouette matches the established design. |  | pendiente |  |
+| 11-0181 (l. 261) | - The model is suitable for rigging and animation. |  | pendiente |  |
+| 11-0182 (l. 262) | - The character has been compared with its references. |  | pendiente |  |
+| 11-0183 (l. 264) | A character that only reproduces the supplied portrait is incomplete. |  | pendiente |  |
+| 11-0184 (l. 268) | PART II. MULTIMODAL VISUAL RESEARCH AND INTELLIGENT OBSERVATION |  | pendiente |  |
+| 11-0185 (l. 270) | 2. THE APPLICATION MUST LEARN TO SEARCH, LOOK, OBSERVE, AND ANALYZE |  | pendiente |  |
+| 11-0186 (l. 272) | The application currently needs a substantially more sophisticated visual research system. |  | pendiente |  |
+| 11-0187 (l. 274) | It must not depend exclusively on the user's uploaded images. |  | pendiente |  |
+| 11-0188 (l. 276) | It must be able to investigate additional references when doing so improves reconstruction accuracy. |  | pendiente |  |
+| 11-0189 (l. 278) | This means that Claude must have tools for: |  | pendiente |  |
+| 11-0190 (l. 280) | 1. Finding visual references. |  | pendiente |  |
+| 11-0191 (l. 281) | 2. Opening reference pages. |  | pendiente |  |
+| 11-0192 (l. 282) | 3. Viewing images. |  | pendiente |  |
+| 11-0193 (l. 283) | 4. Understanding images. |  | pendiente |  |
+| 11-0194 (l. 284) | 5. Inspecting videos. |  | pendiente |  |
+| 11-0195 (l. 285) | 6. Extracting video frames. |  | pendiente |  |
+| 11-0196 (l. 286) | 7. Comparing visual information. |  | pendiente |  |
+| 11-0197 (l. 287) | 8. Identifying clothing and materials. |  | pendiente |  |
+| 11-0198 (l. 288) | 9. Searching for similar designs. |  | pendiente |  |
+| 11-0199 (l. 289) | 10. Organizing research results. |  | pendiente |  |
+| 11-0200 (l. 290) | 11. Connecting research results to the appropriate character or asset. |  | pendiente |  |
+| 11-0201 (l. 291) | 12. Using those results to improve the actual application. |  | pendiente |  |
+| 11-0202 (l. 293) | Searching is not the same as observing. |  | pendiente |  |
+| 11-0203 (l. 295) | Downloading an image is not the same as understanding it. |  | pendiente |  |
+| 11-0204 (l. 297) | Extracting a video frame is not the same as analyzing it. |  | pendiente |  |
+| 11-0205 (l. 299) | The application must implement the complete process. |  | pendiente |  |
+| 11-0206 (l. 301) | 3. REQUIRED OPEN-SOURCE VISUAL RESEARCH TOOLS |  | pendiente |  |
+| 11-0207 (l. 303) | Investigate and integrate the following tools into Claude's development and visual-research environment. |  | pendiente |  |
+| 11-0208 (l. 305) | These are development dependencies and research tools. They must not automatically become dependencies of the final game. |  | pendiente |  |
+| 11-0209 (l. 307) | 3.1 Image retrieval and visual similarity |  | pendiente |  |
+| 11-0210 (l. 309) | DeepImageSearch |  | pendiente |  |
+| 11-0211 (l. 311) | Repository: |  | pendiente |  |
+| 11-0212 (l. 312) | https://github.com/TechyNilesh/DeepImageSearch |  | pendiente |  |
+| 11-0213 (l. 314) | Investigate its image retrieval capabilities. |  | pendiente |  |
+| 11-0214 (l. 316) | Relevant functionality includes: |  | pendiente |  |
+| 11-0215 (l. 318) | - Text-to-image retrieval. |  | pendiente |  |
+| 11-0216 (l. 319) | - Image-to-image retrieval. |  | pendiente |  |
+| 11-0217 (l. 320) | - Multimodal embeddings. |  | pendiente |  |
+| 11-0218 (l. 321) | - CLIP integration. |  | pendiente |  |
+| 11-0219 (l. 322) | - SigLIP integration. |  | pendiente |  |
+| 11-0220 (l. 323) | - Image metadata. |  | pendiente |  |
+| 11-0221 (l. 324) | - Similarity search. |  | pendiente |  |
+| 11-0222 (l. 325) | - Vector databases. |  | pendiente |  |
+| 11-0223 (l. 326) | - Hybrid visual and textual retrieval. |  | pendiente |  |
+| 11-0224 (l. 328) | Use it as a candidate reference-research component. |  | pendiente |  |
+| 11-0225 (l. 330) | Do not assume every optional feature works in the current environment. Verify installation, compatibility, licensing, and actual operation. |  | pendiente |  |
+| 11-0226 (l. 332) | OpenCLIP |  | pendiente |  |
+| 11-0227 (l. 334) | Repository: |  | pendiente |  |
+| 11-0228 (l. 335) | https://github.com/mlfoundations/open_clip |  | pendiente |  |
+| 11-0229 (l. 337) | Investigate its image and text embedding capabilities. |  | pendiente |  |
+| 11-0230 (l. 339) | Use visual embeddings to identify images that share characteristics with the supplied reference. |  | pendiente |  |
+| 11-0231 (l. 341) | Examples: |  | pendiente |  |
+| 11-0232 (l. 343) | - Similar clothing. |  | pendiente |  |
+| 11-0233 (l. 344) | - Similar hairstyles. |  | pendiente |  |
+| 11-0234 (l. 345) | - Similar material appearance. |  | pendiente |  |
+| 11-0235 (l. 346) | - Similar character silhouettes. |  | pendiente |  |
+| 11-0236 (l. 347) | - Similar environments. |  | pendiente |  |
+| 11-0237 (l. 348) | - Similar color palettes. |  | pendiente |  |
+| 11-0238 (l. 349) | - Similar artistic styles. |  | pendiente |  |
+| 11-0239 (l. 351) | FAISS |  | pendiente |  |
+| 11-0240 (l. 353) | Repository: |  | pendiente |  |
+| 11-0241 (l. 354) | https://github.com/facebookresearch/faiss |  | pendiente |  |
+| 11-0242 (l. 356) | Use it for efficient similarity search over image and text embeddings. |  | pendiente |  |
+| 11-0243 (l. 358) | The objective is to create a searchable reference library. |  | pendiente |  |
+| 11-0244 (l. 360) | The application should be able to retrieve relevant images from thousands of indexed references without manually inspecting every file. |  | pendiente |  |
+| 11-0245 (l. 362) | Investigate: |  | pendiente |  |
+| 11-0246 (l. 364) | - Vector indexing. |  | pendiente |  |
+| 11-0247 (l. 365) | - Nearest-neighbor retrieval. |  | pendiente |  |
+| 11-0248 (l. 366) | - Cosine similarity. |  | pendiente |  |
+| 11-0249 (l. 367) | - L2 distance. |  | pendiente |  |
+| 11-0250 (l. 368) | - Approximate nearest-neighbor search. |  | pendiente |  |
+| 11-0251 (l. 369) | - Index persistence. |  | pendiente |  |
+| 11-0252 (l. 370) | - Metadata filtering. |  | pendiente |  |
+| 11-0253 (l. 371) | - Incremental indexing. |  | pendiente |  |
+| 11-0254 (l. 373) | These systems must improve reference retrieval, not replace the artistic construction pipeline. |  | pendiente |  |
+| 11-0255 (l. 375) | 3.2 Computer vision and image analysis |  | pendiente |  |
+| 11-0256 (l. 377) | OpenCV |  | pendiente |  |
+| 11-0257 (l. 379) | Repository: |  | pendiente |  |
+| 11-0258 (l. 380) | https://github.com/opencv/opencv |  | pendiente |  |
+| 11-0259 (l. 382) | Use OpenCV for: |  | pendiente |  |
+| 11-0260 (l. 384) | - Image decoding. |  | pendiente |  |
+| 11-0261 (l. 385) | - Image preprocessing. |  | pendiente |  |
+| 11-0262 (l. 386) | - Contour detection. |  | pendiente |  |
+| 11-0263 (l. 387) | - Edge detection. |  | pendiente |  |
+| 11-0264 (l. 388) | - Feature detection. |  | pendiente |  |
+| 11-0265 (l. 389) | - Image alignment. |  | pendiente |  |
+| 11-0266 (l. 390) | - Image registration. |  | pendiente |  |
+| 11-0267 (l. 391) | - Color analysis. |  | pendiente |  |
+| 11-0268 (l. 392) | - Optical flow. |  | pendiente |  |
+| 11-0269 (l. 393) | - Frame comparison. |  | pendiente |  |
+| 11-0270 (l. 394) | - Image segmentation workflows. |  | pendiente |  |
+| 11-0271 (l. 395) | - Perspective correction. |  | pendiente |  |
+| 11-0272 (l. 396) | - Geometric measurements. |  | pendiente |  |
+| 11-0273 (l. 398) | scikit-image |  | pendiente |  |
+| 11-0274 (l. 400) | Repository: |  | pendiente |  |
+| 11-0275 (l. 401) | https://github.com/scikit-image/scikit-image |  | pendiente |  |
+| 11-0276 (l. 403) | Investigate: |  | pendiente |  |
+| 11-0277 (l. 405) | - Structural similarity. |  | pendiente |  |
+| 11-0278 (l. 406) | - Image segmentation. |  | pendiente |  |
+| 11-0279 (l. 407) | - Image filtering. |  | pendiente |  |
+| 11-0280 (l. 408) | - Feature analysis. |  | pendiente |  |
+| 11-0281 (l. 409) | - Morphological operations. |  | pendiente |  |
+| 11-0282 (l. 410) | - Image registration. |  | pendiente |  |
+| 11-0283 (l. 411) | - Color-space transformations. |  | pendiente |  |
+| 11-0284 (l. 413) | Pillow |  | pendiente |  |
+| 11-0285 (l. 415) | Repository: |  | pendiente |  |
+| 11-0286 (l. 416) | https://github.com/python-pillow/Pillow |  | pendiente |  |
+| 11-0287 (l. 418) | Use it for image conversion, metadata inspection, image resizing, cropping, and raster-processing operations. |  | pendiente |  |
+| 11-0288 (l. 420) | These tools must work together as part of a visual-analysis pipeline. |  | pendiente |  |
+| 11-0289 (l. 422) | 3.3 Video observation and frame extraction |  | pendiente |  |
+| 11-0290 (l. 424) | FFmpeg |  | pendiente |  |
+| 11-0291 (l. 426) | Repository: |  | pendiente |  |
+| 11-0292 (l. 427) | https://github.com/FFmpeg/FFmpeg |  | pendiente |  |
+| 11-0293 (l. 429) | FFmpeg must be investigated as a fundamental multimedia-processing dependency. |  | pendiente |  |
+| 11-0294 (l. 431) | Use it to: |  | pendiente |  |
+| 11-0295 (l. 433) | - Decode video. |  | pendiente |  |
+| 11-0296 (l. 434) | - Extract frames. |  | pendiente |  |
+| 11-0297 (l. 435) | - Convert image formats. |  | pendiente |  |
+| 11-0298 (l. 436) | - Inspect frame dimensions. |  | pendiente |  |
+| 11-0299 (l. 437) | - Analyze frame timestamps. |  | pendiente |  |
+| 11-0300 (l. 438) | - Generate thumbnails. |  | pendiente |  |
+| 11-0301 (l. 439) | - Extract audio when authorized and relevant. |  | pendiente |  |
+| 11-0302 (l. 440) | - Create frame sequences. |  | pendiente |  |
+| 11-0303 (l. 441) | - Convert video into analysis-friendly formats. |  | pendiente |  |
+| 11-0304 (l. 443) | The application must not merely look at a video's thumbnail. |  | pendiente |  |
+| 11-0305 (l. 445) | It must be able to inspect selected frames throughout the video. |  | pendiente |  |
+| 11-0306 (l. 447) | PySceneDetect |  | pendiente |  |
+| 11-0307 (l. 449) | Repository: |  | pendiente |  |
+| 11-0308 (l. 450) | https://github.com/Breakthrough/PySceneDetect |  | pendiente |  |
+| 11-0309 (l. 452) | Use it to detect scene transitions and identify meaningful segments. |  | pendiente |  |
+| 11-0310 (l. 454) | Relevant capabilities include: |  | pendiente |  |
+| 11-0311 (l. 456) | - Scene detection. |  | pendiente |  |
+| 11-0312 (l. 457) | - Cut detection. |  | pendiente |  |
+| 11-0313 (l. 458) | - Adaptive detection. |  | pendiente |  |
+| 11-0314 (l. 459) | - Histogram-based detection. |  | pendiente |  |
+| 11-0315 (l. 460) | - Perceptual-hash detection. |  | pendiente |  |
+| 11-0316 (l. 461) | - Frame extraction. |  | pendiente |  |
+| 11-0317 (l. 462) | - Scene timestamps. |  | pendiente |  |
+| 11-0318 (l. 463) | - Video segmentation. |  | pendiente |  |
+| 11-0319 (l. 465) | This allows the research system to inspect videos intelligently rather than extracting thousands of redundant frames. |  | pendiente |  |
+| 11-0320 (l. 467) | The application should identify relevant moments and select representative frames. |  | pendiente |  |
+| 11-0321 (l. 469) | For example, when investigating clothing, it should prioritize frames in which the clothing is clearly visible. |  | pendiente |  |
+| 11-0322 (l. 471) | When investigating character animation, it should inspect frames that show different poses and movement states. |  | pendiente |  |
+| 11-0323 (l. 473) | Important: video research must respect access permissions, applicable copyright restrictions, and the source platform's rules. Only download or process material that the user has permission to use or that is otherwise lawfully available for the intended analysis. |  | pendiente |  |
+| 11-0324 (l. 475) | 3.4 Browser automation and visual browsing |  | pendiente |  |
+| 11-0325 (l. 477) | Playwright |  | pendiente |  |
+| 11-0326 (l. 479) | Repository: |  | pendiente |  |
+| 11-0327 (l. 480) | https://github.com/microsoft/playwright |  | pendiente |  |
+| 11-0328 (l. 482) | Integrate Playwright into Claude's authorized development environment. |  | pendiente |  |
+| 11-0329 (l. 484) | It can support: |  | pendiente |  |
+| 11-0330 (l. 486) | - Browser navigation. |  | pendiente |  |
+| 11-0331 (l. 487) | - Search-page inspection. |  | pendiente |  |
+| 11-0332 (l. 488) | - Website interaction. |  | pendiente |  |
+| 11-0333 (l. 489) | - Screenshot capture. |  | pendiente |  |
+| 11-0334 (l. 490) | - Page inspection. |  | pendiente |  |
+| 11-0335 (l. 491) | - Element selection. |  | pendiente |  |
+| 11-0336 (l. 492) | - Automated browsing. |  | pendiente |  |
+| 11-0337 (l. 493) | - Reproducible browser tests. |  | pendiente |  |
+| 11-0338 (l. 494) | - Network inspection. |  | pendiente |  |
+| 11-0339 (l. 495) | - Page-content extraction. |  | pendiente |  |
+| 11-0340 (l. 497) | This must be used as a research and testing tool. |  | pendiente |  |
+| 11-0341 (l. 499) | The system should be able to open a relevant source, inspect its content, retrieve the relevant images, and record the source. |  | pendiente |  |
+| 11-0342 (l. 501) | Do not treat an inaccessible page as successfully inspected. |  | pendiente |  |
+| 11-0343 (l. 503) | Do not fabricate image descriptions from filenames. |  | pendiente |  |
+| 11-0344 (l. 505) | 3.5 OCR and text recognition |  | pendiente |  |
+| 11-0345 (l. 507) | docTR |  | pendiente |  |
+| 11-0346 (l. 509) | Repository: |  | pendiente |  |
+| 11-0347 (l. 510) | https://github.com/mindee/doctr |  | pendiente |  |
+| 11-0348 (l. 512) | Investigate its OCR and document-layout capabilities. |  | pendiente |  |
+| 11-0349 (l. 514) | The application must be able to read text contained in images and documents. |  | pendiente |  |
+| 11-0350 (l. 516) | This is especially important for image-reference management. |  | pendiente |  |
+| 11-0351 (l. 518) | Use OCR to detect: |  | pendiente |  |
+| 11-0352 (l. 520) | - Image captions. |  | pendiente |  |
+| 11-0353 (l. 521) | - Text next to images. |  | pendiente |  |
+| 11-0354 (l. 522) | - Labels. |  | pendiente |  |
+| 11-0355 (l. 523) | - Descriptions. |  | pendiente |  |
+| 11-0356 (l. 524) | - Reference identifiers. |  | pendiente |  |
+| 11-0357 (l. 525) | - Annotations. |  | pendiente |  |
+| 11-0358 (l. 526) | - Character names. |  | pendiente |  |
+| 11-0359 (l. 527) | - Clothing descriptions. |  | pendiente |  |
+| 11-0360 (l. 528) | - Asset instructions. |  | pendiente |  |
+| 11-0361 (l. 529) | - Text inside reference sheets. |  | pendiente |  |
+| 11-0362 (l. 531) | The objective is to prevent the application from ignoring the user's descriptions. |  | pendiente |  |
+| 11-0363 (l. 533) | Text and images must be connected through explicit metadata, not merely their physical proximity on a screen. |  | pendiente |  |
+| 11-0364 (l. 535) | 3.6 Visual understanding and model selection |  | pendiente |  |
+| 11-0365 (l. 537) | Investigate available open-source visual-understanding models and libraries. |  | pendiente |  |
+| 11-0366 (l. 539) | Evaluate: |  | pendiente |  |
+| 11-0367 (l. 541) | - Florence-2. |  | pendiente |  |
+| 11-0368 (l. 542) | - OpenCLIP. |  | pendiente |  |
+| 11-0369 (l. 543) | - SigLIP. |  | pendiente |  |
+| 11-0370 (l. 544) | - Other compatible vision-language models. |  | pendiente |  |
+| 11-0371 (l. 545) | - Image captioning systems. |  | pendiente |  |
+| 11-0372 (l. 546) | - Object detection models. |  | pendiente |  |
+| 11-0373 (l. 547) | - Image segmentation models. |  | pendiente |  |
+| 11-0374 (l. 548) | - Pose-estimation systems. |  | pendiente |  |
+| 11-0375 (l. 549) | - Human parsing models. |  | pendiente |  |
+| 11-0376 (l. 550) | - Visual grounding models. |  | pendiente |  |
+| 11-0377 (l. 552) | Florence-2 project: |  | pendiente |  |
+| 11-0378 (l. 553) | https://huggingface.co/microsoft/Florence-2-base |  | pendiente |  |
+| 11-0379 (l. 555) | Use models according to their actual strengths. |  | pendiente |  |
+| 11-0380 (l. 557) | For example: |  | pendiente |  |
+| 11-0381 (l. 559) | - Object detection identifies objects. |  | pendiente |  |
+| 11-0382 (l. 560) | - Image segmentation separates visual regions. |  | pendiente |  |
+| 11-0383 (l. 561) | - Pose estimation identifies body joints. |  | pendiente |  |
+| 11-0384 (l. 562) | - Human parsing identifies clothing and body regions. |  | pendiente |  |
+| 11-0385 (l. 563) | - OCR reads text. |  | pendiente |  |
+| 11-0386 (l. 564) | - Image embeddings retrieve visually similar references. |  | pendiente |  |
+| 11-0387 (l. 565) | - Vision-language models interpret relationships between images and descriptions. |  | pendiente |  |
+| 11-0388 (l. 567) | Do not treat one model as capable of every visual task. |  | pendiente |  |
+| 11-0389 (l. 569) | Build a coordinated multimodal pipeline. |  | pendiente |  |
+| 11-0390 (l. 573) | PART III. INTELLIGENT IMAGE-TO-BODY AND CLOTHING RECONSTRUCTION |  | pendiente |  |
+| 11-0391 (l. 575) | 4. CLOTHING RECOGNITION MUST BE A DEDICATED SYSTEM |  | pendiente |  |
+| 11-0392 (l. 577) | The application must understand that clothing is not simply a texture placed on top of a character. |  | pendiente |  |
+| 11-0393 (l. 579) | Clothing has: |  | pendiente |  |
+| 11-0394 (l. 581) | - Construction. |  | pendiente |  |
+| 11-0395 (l. 582) | - Shape. |  | pendiente |  |
+| 11-0396 (l. 583) | - Material. |  | pendiente |  |
+| 11-0397 (l. 584) | - Thickness. |  | pendiente |  |
+| 11-0398 (l. 585) | - Layering. |  | pendiente |  |
+| 11-0399 (l. 586) | - Seams. |  | pendiente |  |
+| 11-0400 (l. 587) | - Folds. |  | pendiente |  |
+| 11-0401 (l. 588) | - Fasteners. |  | pendiente |  |
+| 11-0402 (l. 589) | - Structural elements. |  | pendiente |  |
+| 11-0403 (l. 590) | - Physical behavior. |  | pendiente |  |
+| 11-0404 (l. 591) | - Historical context. |  | pendiente |  |
+| 11-0405 (l. 592) | - Cultural context. |  | pendiente |  |
+| 11-0406 (l. 593) | - Visual identity. |  | pendiente |  |
+| 11-0407 (l. 595) | The system must identify these properties from the available references. |  | pendiente |  |
+| 11-0408 (l. 597) | Required clothing-analysis terminology |  | pendiente |  |
+| 11-0409 (l. 599) | - Garment Classification. |  | pendiente |  |
+| 11-0410 (l. 600) | - Human Parsing. |  | pendiente |  |
+| 11-0411 (l. 601) | - Clothing Segmentation. |  | pendiente |  |
+| 11-0412 (l. 602) | - Garment Silhouette. |  | pendiente |  |
+| 11-0413 (l. 603) | - Garment Construction. |  | pendiente |  |
+| 11-0414 (l. 604) | - Fabric Identification. |  | pendiente |  |
+| 11-0415 (l. 605) | - Material Recognition. |  | pendiente |  |
+| 11-0416 (l. 606) | - Fabric Drape. |  | pendiente |  |
+| 11-0417 (l. 607) | - Cloth Simulation. |  | pendiente |  |
+| 11-0418 (l. 608) | - Seam Mapping. |  | pendiente |  |
+| 11-0419 (l. 609) | - Pattern Construction. |  | pendiente |  |
+| 11-0420 (l. 610) | - Pattern Drafting. |  | pendiente |  |
+| 11-0421 (l. 611) | - Garment Layering. |  | pendiente |  |
+| 11-0422 (l. 612) | - Cloth Deformation. |  | pendiente |  |
+| 11-0423 (l. 613) | - Fabric Roughness. |  | pendiente |  |
+| 11-0424 (l. 614) | - Fabric Normal Mapping. |  | pendiente |  |
+| 11-0425 (l. 615) | - Textile Texture. |  | pendiente |  |
+| 11-0426 (l. 616) | - Weave Structure. |  | pendiente |  |
+| 11-0427 (l. 617) | - Stitching Detail. |  | pendiente |  |
+| 11-0428 (l. 618) | - Fold Analysis. |  | pendiente |  |
+| 11-0429 (l. 619) | - Wrinkle Direction. |  | pendiente |  |
+| 11-0430 (l. 620) | - Garment Topology. |  | pendiente |  |
+| 11-0431 (l. 621) | - Clothing Retopology. |  | pendiente |  |
+| 11-0432 (l. 622) | - UV Layout. |  | pendiente |  |
+| 11-0433 (l. 623) | - Fabric Thickness. |  | pendiente |  |
+| 11-0434 (l. 624) | - Surface Tension. |  | pendiente |  |
+| 11-0435 (l. 625) | - Cloth Collision. |  | pendiente |  |
+| 11-0436 (l. 626) | - Cloth Skinning. |  | pendiente |  |
+| 11-0437 (l. 628) | The system must distinguish between different garment categories. |  | pendiente |  |
+| 11-0438 (l. 630) | A coat must not automatically become a generic shirt. |  | pendiente |  |
+| 11-0439 (l. 632) | A dress must not automatically become a generic skirt. |  | pendiente |  |
+| 11-0440 (l. 634) | A uniform must preserve its defining structural elements. |  | pendiente |  |
+| 11-0441 (l. 636) | A jacket must retain its appropriate silhouette and construction. |  | pendiente |  |
+| 11-0442 (l. 638) | 4.1 Clothing-based body completion |  | pendiente |  |
+| 11-0443 (l. 640) | When only the upper body is visible, analyze the visible clothing and search for related full-body clothing references. |  | pendiente |  |
+| 11-0444 (l. 642) | Use these references to establish the missing garment structure. |  | pendiente |  |
+| 11-0445 (l. 644) | Examples: |  | pendiente |  |
+| 11-0446 (l. 646) | - A long coat can provide evidence about the shape of the lower body covering. |  | pendiente |  |
+| 11-0447 (l. 647) | - A uniform can provide evidence about the associated trousers, footwear, and equipment. |  | pendiente |  |
+| 11-0448 (l. 648) | - A formal dress can provide evidence about its full-length silhouette. |  | pendiente |  |
+| 11-0449 (l. 649) | - Winter clothing can provide evidence about layering and garment thickness. |  | pendiente |  |
+| 11-0450 (l. 650) | - Workwear can provide evidence about the garment's functional construction. |  | pendiente |  |
+| 11-0451 (l. 652) | The system must distinguish between confirmed details and inferred details. |  | pendiente |  |
+| 11-0452 (l. 654) | The final character must remain coherent. |  | pendiente |  |
+| 11-0453 (l. 656) | 4.2 Skin, hair, and material continuity |  | pendiente |  |
+| 11-0454 (l. 658) | Recognize the visible skin appearance and maintain consistent material properties throughout the complete character. |  | pendiente |  |
+| 11-0455 (l. 660) | Do not arbitrarily change the visible skin tone between the face, neck, hands, and other exposed regions. |  | pendiente |  |
+| 11-0456 (l. 662) | Similarly, clothing materials must remain consistent across different body regions. |  | pendiente |  |
+| 11-0457 (l. 664) | Use appropriate material maps and lighting rather than relying on flat colors. |  | pendiente |  |
+| 11-0458 (l. 668) | PART IV. REFERENCE MANAGEMENT AND IMAGE-TO-INSTRUCTION ASSOCIATION |  | pendiente |  |
+| 11-0459 (l. 670) | 5. THE APPLICATION MUST NEVER IGNORE TEXT ASSOCIATED WITH AN IMAGE |  | pendiente |  |
+| 11-0460 (l. 672) | This is a critical correction. |  | pendiente |  |
+| 11-0461 (l. 674) | The current system sometimes receives an image accompanied by a description but fails to associate the description with that image. |  | pendiente |  |
+| 11-0462 (l. 676) | Consequently, it interprets the image independently and ignores the user's actual instructions. |  | pendiente |  |
+| 11-0463 (l. 678) | This behavior is unacceptable. |  | pendiente |  |
+| 11-0464 (l. 680) | The application must permanently correct its reference-management architecture. |  | pendiente |  |
+| 11-0465 (l. 682) | Every image must have an identifiable relationship with its description, purpose, category, and intended use. |  | pendiente |  |
+| 11-0466 (l. 684) | There must be two different reference-submission modes. |  | pendiente |  |
+| 11-0467 (l. 686) | The user must be able to choose between them. |  | pendiente |  |
+| 11-0468 (l. 688) | 6. MODE A: INDIVIDUAL IMAGE REFERENCE BLOCKS |  | pendiente |  |
+| 11-0469 (l. 690) | In this mode, every image receives its own dedicated reference block. |  | pendiente |  |
+| 11-0470 (l. 692) | Each block contains: |  | pendiente |  |
+| 11-0471 (l. 694) | - Image. |  | pendiente |  |
+| 11-0472 (l. 695) | - Image identifier. |  | pendiente |  |
+| 11-0473 (l. 696) | - Category. |  | pendiente |  |
+| 11-0474 (l. 697) | - Description. |  | pendiente |  |
+| 11-0475 (l. 698) | - Intended use. |  | pendiente |  |
+| 11-0476 (l. 699) | - Specific features to reproduce. |  | pendiente |  |
+| 11-0477 (l. 700) | - Features to avoid. |  | pendiente |  |
+| 11-0478 (l. 701) | - Relevant project component. |  | pendiente |  |
+| 11-0479 (l. 702) | - Associated instructions. |  | pendiente |  |
+| 11-0480 (l. 703) | - Reference priority. |  | pendiente |  |
+| 11-0481 (l. 705) | Example: |  | pendiente |  |
+| 11-0482 (l. 707) | REFERENCE ID: CHARACTER-001 |  | pendiente |  |
+| 11-0483 (l. 709) | IMAGE: [Uploaded character image] |  | pendiente |  |
+| 11-0484 (l. 711) | CATEGORY: Character design. |  | pendiente |  |
+| 11-0485 (l. 713) | PURPOSE: Recover the facial structure and clothing design. |  | pendiente |  |
+| 11-0486 (l. 715) | INSTRUCTIONS: |  | pendiente |  |
+| 11-0487 (l. 717) | - Preserve the visible facial characteristics. |  | pendiente |  |
+| 11-0488 (l. 718) | - Reconstruct the complete body. |  | pendiente |  |
+| 11-0489 (l. 719) | - Research the clothing. |  | pendiente |  |
+| 11-0490 (l. 720) | - Preserve the original color palette. |  | pendiente |  |
+| 11-0491 (l. 721) | - Use the image as a character reference, not as a complete model. |  | pendiente |  |
+| 11-0492 (l. 722) | - Search for additional references to reconstruct missing body regions. |  | pendiente |  |
+| 11-0493 (l. 724) | Every image has its own independent instruction block. |  | pendiente |  |
+| 11-0494 (l. 726) | This prevents descriptions from being accidentally associated with the wrong image. |  | pendiente |  |
+| 11-0495 (l. 728) | It also makes it possible to provide detailed instructions without writing extremely specific explanations in one enormous text block. |  | pendiente |  |
+| 11-0496 (l. 730) | 7. MODE B: GROUPED IMAGE REFERENCES WITH AUTOMATIC TEXT ASSOCIATION |  | pendiente |  |
+| 11-0497 (l. 732) | In this mode, the user can upload several images into a shared section. |  | pendiente |  |
+| 11-0498 (l. 734) | Each image must still receive its own unique identifier and metadata. |  | pendiente |  |
+| 11-0499 (l. 736) | The application must recognize the text associated with each image. |  | pendiente |  |
+| 11-0500 (l. 738) | Implement: |  | pendiente |  |
+| 11-0501 (l. 740) | - OCR. |  | pendiente |  |
+| 11-0502 (l. 741) | - Layout analysis. |  | pendiente |  |
+| 11-0503 (l. 742) | - Spatial association. |  | pendiente |  |
+| 11-0504 (l. 743) | - Image identifiers. |  | pendiente |  |
+| 11-0505 (l. 744) | - Text-region detection. |  | pendiente |  |
+| 11-0506 (l. 745) | - Caption extraction. |  | pendiente |  |
+| 11-0507 (l. 746) | - Metadata association. |  | pendiente |  |
+| 11-0508 (l. 747) | - Explicit reference mapping. |  | pendiente |  |
+| 11-0509 (l. 748) | - Reference validation. |  | pendiente |  |
+| 11-0510 (l. 750) | Do not rely exclusively on visual proximity. |  | pendiente |  |
+| 11-0511 (l. 752) | If the user writes a description next to an image, the system must detect and associate it. |  | pendiente |  |
+| 11-0512 (l. 754) | If the layout is ambiguous, it must preserve the image and text separately and request clarification rather than silently discarding the instruction. |  | pendiente |  |
+| 11-0513 (l. 756) | The system must be able to interpret descriptions such as: |  | pendiente |  |
+| 11-0514 (l. 758) | "Recover the clothing from this image." |  | pendiente |  |
+| 11-0515 (l. 760) | "Use the hairstyle from this reference." |  | pendiente |  |
+| 11-0516 (l. 762) | "Reconstruct the environment shown here." |  | pendiente |  |
+| 11-0517 (l. 764) | "Use the lighting style of this image." |  | pendiente |  |
+| 11-0518 (l. 766) | "Take the facial proportions from this reference but preserve the clothing from the previous one." |  | pendiente |  |
+| 11-0519 (l. 768) | These descriptions must become structured instructions. |  | pendiente |  |
+| 11-0520 (l. 770) | 7.1 Reference relationship database |  | pendiente |  |
+| 11-0521 (l. 772) | Create a persistent reference-management system. |  | pendiente |  |
+| 11-0522 (l. 774) | Every reference should contain: |  | pendiente |  |
+| 11-0523 (l. 776) | - Reference ID. |  | pendiente |  |
+| 11-0524 (l. 777) | - File identifier. |  | pendiente |  |
+| 11-0525 (l. 778) | - Image location. |  | pendiente |  |
+| 11-0526 (l. 779) | - Image category. |  | pendiente |  |
+| 11-0527 (l. 780) | - Associated text. |  | pendiente |  |
+| 11-0528 (l. 781) | - User instructions. |  | pendiente |  |
+| 11-0529 (l. 782) | - Visual description. |  | pendiente |  |
+| 11-0530 (l. 783) | - Intended purpose. |  | pendiente |  |
+| 11-0531 (l. 784) | - Related assets. |  | pendiente |  |
+| 11-0532 (l. 785) | - Related characters. |  | pendiente |  |
+| 11-0533 (l. 786) | - Related scenes. |  | pendiente |  |
+| 11-0534 (l. 787) | - Priority. |  | pendiente |  |
+| 11-0535 (l. 788) | - Processing status. |  | pendiente |  |
+| 11-0536 (l. 789) | - Verification status. |  | pendiente |  |
+| 11-0537 (l. 791) | Use a relational data model or an appropriately structured document database. |  | pendiente |  |
+| 11-0538 (l. 793) | The application must maintain explicit relationships between references and the elements they control. |  | pendiente |  |
+| 11-0539 (l. 795) | A reference must not become disconnected from its instructions when the project grows. |  | pendiente |  |
+| 11-0540 (l. 797) | 7.2 Conflicting references |  | pendiente |  |
+| 11-0541 (l. 799) | If two images contain contradictory instructions, do not arbitrarily choose one. |  | pendiente |  |
+| 11-0542 (l. 801) | Determine whether they represent: |  | pendiente |  |
+| 11-0543 (l. 803) | - Different characters. |  | pendiente |  |
+| 11-0544 (l. 804) | - Different stages of the same character. |  | pendiente |  |
+| 11-0545 (l. 805) | - Different clothing variants. |  | pendiente |  |
+| 11-0546 (l. 806) | - Different artistic styles. |  | pendiente |  |
+| 11-0547 (l. 807) | - Different environments. |  | pendiente |  |
+| 11-0548 (l. 808) | - Alternative design proposals. |  | pendiente |  |
+| 11-0549 (l. 810) | Use the user's explicit descriptions and reference priorities to resolve the conflict. |  | pendiente |  |
+| 11-0550 (l. 812) | Never silently overwrite a higher-priority reference. |  | pendiente |  |
+| 11-0551 (l. 816) | PART V. EXPANDED IMAGE CATEGORIES |  | pendiente |  |
+| 11-0552 (l. 818) | 8. THE REFERENCE INTERFACE MUST BE DIVIDED INTO DEDICATED SECTIONS |  | pendiente |  |
+| 11-0553 (l. 820) | Do not place every image in one undifferentiated gallery. |  | pendiente |  |
+| 11-0554 (l. 822) | Create separate categories. |  | pendiente |  |
+| 11-0555 (l. 824) | Each category must have its own image-reference area and associated descriptions. |  | pendiente |  |
+| 11-0556 (l. 826) | 8.1 Character references |  | pendiente |  |
+| 11-0557 (l. 828) | For: |  | pendiente |  |
+| 11-0558 (l. 830) | - Main protagonists. |  | pendiente |  |
+| 11-0559 (l. 831) | - Secondary protagonists. |  | pendiente |  |
+| 11-0560 (l. 832) | - Supporting characters. |  | pendiente |  |
+| 11-0561 (l. 833) | - Recurring characters. |  | pendiente |  |
+| 11-0562 (l. 834) | - Antagonists. |  | pendiente |  |
+| 11-0563 (l. 835) | - Boss characters. |  | pendiente |  |
+| 11-0564 (l. 836) | - Special characters. |  | pendiente |  |
+| 11-0565 (l. 838) | Each character must have a dedicated profile. |  | pendiente |  |
+| 11-0566 (l. 840) | 8.2 Facial references |  | pendiente |  |
+| 11-0567 (l. 842) | For: |  | pendiente |  |
+| 11-0568 (l. 844) | - Facial proportions. |  | pendiente |  |
+| 11-0569 (l. 845) | - Eyes. |  | pendiente |  |
+| 11-0570 (l. 846) | - Eyebrows. |  | pendiente |  |
+| 11-0571 (l. 847) | - Nose. |  | pendiente |  |
+| 11-0572 (l. 848) | - Lips. |  | pendiente |  |
+| 11-0573 (l. 849) | - Ears. |  | pendiente |  |
+| 11-0574 (l. 850) | - Facial expressions. |  | pendiente |  |
+| 11-0575 (l. 851) | - Skin details. |  | pendiente |  |
+| 11-0576 (l. 852) | - Facial animation. |  | pendiente |  |
+| 11-0577 (l. 853) | - Distinctive facial characteristics. |  | pendiente |  |
+| 11-0578 (l. 855) | 8.3 Body and anatomical references |  | pendiente |  |
+| 11-0579 (l. 857) | For: |  | pendiente |  |
+| 11-0580 (l. 859) | - Full-body proportions. |  | pendiente |  |
+| 11-0581 (l. 860) | - Posture. |  | pendiente |  |
+| 11-0582 (l. 861) | - Body construction. |  | pendiente |  |
+| 11-0583 (l. 862) | - Hands. |  | pendiente |  |
+| 11-0584 (l. 863) | - Feet. |  | pendiente |  |
+| 11-0585 (l. 864) | - Joint placement. |  | pendiente |  |
+| 11-0586 (l. 865) | - Silhouettes. |  | pendiente |  |
+| 11-0587 (l. 866) | - Clothing fit. |  | pendiente |  |
+| 11-0588 (l. 867) | - Animation poses. |  | pendiente |  |
+| 11-0589 (l. 869) | 8.4 Hair references |  | pendiente |  |
+| 11-0590 (l. 871) | For: |  | pendiente |  |
+| 11-0591 (l. 873) | - Hair silhouette. |  | pendiente |  |
+| 11-0592 (l. 874) | - Hairline. |  | pendiente |  |
+| 11-0593 (l. 875) | - Hair volume. |  | pendiente |  |
+| 11-0594 (l. 876) | - Strand direction. |  | pendiente |  |
+| 11-0595 (l. 877) | - Hair texture. |  | pendiente |  |
+| 11-0596 (l. 878) | - Hair materials. |  | pendiente |  |
+| 11-0597 (l. 879) | - Hair animation. |  | pendiente |  |
+| 11-0598 (l. 881) | 8.5 Clothing references |  | pendiente |  |
+| 11-0599 (l. 883) | For: |  | pendiente |  |
+| 11-0600 (l. 885) | - Garments. |  | pendiente |  |
+| 11-0601 (l. 886) | - Uniforms. |  | pendiente |  |
+| 11-0602 (l. 887) | - Dresses. |  | pendiente |  |
+| 11-0603 (l. 888) | - Coats. |  | pendiente |  |
+| 11-0604 (l. 889) | - Shoes. |  | pendiente |  |
+| 11-0605 (l. 890) | - Accessories. |  | pendiente |  |
+| 11-0606 (l. 891) | - Fabrics. |  | pendiente |  |
+| 11-0607 (l. 892) | - Seams. |  | pendiente |  |
+| 11-0608 (l. 893) | - Patterns. |  | pendiente |  |
+| 11-0609 (l. 894) | - Material properties. |  | pendiente |  |
+| 11-0610 (l. 896) | 8.6 Faction references |  | pendiente |  |
+| 11-0611 (l. 898) | For: |  | pendiente |  |
+| 11-0612 (l. 900) | - Faction identity. |  | pendiente |  |
+| 11-0613 (l. 901) | - Clothing. |  | pendiente |  |
+| 11-0614 (l. 902) | - Symbols. |  | pendiente |  |
+| 11-0615 (l. 903) | - Colors. |  | pendiente |  |
+| 11-0616 (l. 904) | - Equipment. |  | pendiente |  |
+| 11-0617 (l. 905) | - Architecture. |  | pendiente |  |
+| 11-0618 (l. 906) | - Vehicles. |  | pendiente |  |
+| 11-0619 (l. 907) | - Environmental identity. |  | pendiente |  |
+| 11-0620 (l. 908) | - Character archetypes. |  | pendiente |  |
+| 11-0621 (l. 910) | 8.7 Enemy references |  | pendiente |  |
+| 11-0622 (l. 912) | For: |  | pendiente |  |
+| 11-0623 (l. 914) | - Ordinary enemies. |  | pendiente |  |
+| 11-0624 (l. 915) | - Elite enemies. |  | pendiente |  |
+| 11-0625 (l. 916) | - Special enemies. |  | pendiente |  |
+| 11-0626 (l. 917) | - Bosses. |  | pendiente |  |
+| 11-0627 (l. 918) | - Enemy variants. |  | pendiente |  |
+| 11-0628 (l. 919) | - Enemy animations. |  | pendiente |  |
+| 11-0629 (l. 920) | - Enemy silhouettes. |  | pendiente |  |
+| 11-0630 (l. 921) | - Enemy behaviors. |  | pendiente |  |
+| 11-0631 (l. 923) | 8.8 NPC references |  | pendiente |  |
+| 11-0632 (l. 925) | For: |  | pendiente |  |
+| 11-0633 (l. 927) | - Civilian characters. |  | pendiente |  |
+| 11-0634 (l. 928) | - Merchants. |  | pendiente |  |
+| 11-0635 (l. 929) | - Quest characters. |  | pendiente |  |
+| 11-0636 (l. 930) | - Neutral characters. |  | pendiente |  |
+| 11-0637 (l. 931) | - Companions. |  | pendiente |  |
+| 11-0638 (l. 932) | - Recruitable characters. |  | pendiente |  |
+| 11-0639 (l. 933) | - Story characters. |  | pendiente |  |
+| 11-0640 (l. 935) | 8.9 Environment references |  | pendiente |  |
+| 11-0641 (l. 937) | For: |  | pendiente |  |
+| 11-0642 (l. 939) | - Landscapes. |  | pendiente |  |
+| 11-0643 (l. 940) | - Buildings. |  | pendiente |  |
+| 11-0644 (l. 941) | - Interiors. |  | pendiente |  |
+| 11-0645 (l. 942) | - Streets. |  | pendiente |  |
+| 11-0646 (l. 943) | - Industrial locations. |  | pendiente |  |
+| 11-0647 (l. 944) | - Natural environments. |  | pendiente |  |
+| 11-0648 (l. 945) | - Lighting. |  | pendiente |  |
+| 11-0649 (l. 946) | - Atmospheric effects. |  | pendiente |  |
+| 11-0650 (l. 947) | - Environmental materials. |  | pendiente |  |
+| 11-0651 (l. 949) | 8.10 Additional categories |  | pendiente |  |
+| 11-0652 (l. 951) | Include: |  | pendiente |  |
+| 11-0653 (l. 953) | - Weapons and equipment when relevant to the fictional project. |  | pendiente |  |
+| 11-0654 (l. 954) | - Props. |  | pendiente |  |
+| 11-0655 (l. 955) | - Furniture. |  | pendiente |  |
+| 11-0656 (l. 956) | - Vehicles. |  | pendiente |  |
+| 11-0657 (l. 957) | - Architecture. |  | pendiente |  |
+| 11-0658 (l. 958) | - Materials. |  | pendiente |  |
+| 11-0659 (l. 959) | - Textures. |  | pendiente |  |
+| 11-0660 (l. 960) | - Animation. |  | pendiente |  |
+| 11-0661 (l. 961) | - Visual effects. |  | pendiente |  |
+| 11-0662 (l. 962) | - User interface. |  | pendiente |  |
+| 11-0663 (l. 963) | - HUD. |  | pendiente |  |
+| 11-0664 (l. 964) | - Menus. |  | pendiente |  |
+| 11-0665 (l. 965) | - Typography. |  | pendiente |  |
+| 11-0666 (l. 966) | - Cinematic sequences. |  | pendiente |  |
+| 11-0667 (l. 967) | - Sound-design references. |  | pendiente |  |
+| 11-0668 (l. 969) | Every category must support both image references and text descriptions. |  | pendiente |  |
+| 11-0669 (l. 971) | The user must also be able to create custom categories. |  | pendiente |  |
+| 11-0670 (l. 975) | PART VI. FACTION INTELLIGENCE AND PROCEDURAL CHARACTER GENERATION |  | pendiente |  |
+| 11-0671 (l. 977) | 9. FACTIONS MUST BE INDEPENDENT, CONFIGURABLE GAME SYSTEMS |  | pendiente |  |
+| 11-0672 (l. 979) | The faction system must not be limited to decorative names or different character colors. |  | pendiente |  |
+| 11-0673 (l. 981) | A faction must have its own identity, structure, visual characteristics, and gameplay properties. |  | pendiente |  |
+| 11-0674 (l. 983) | Each faction should support: |  | pendiente |  |
+| 11-0675 (l. 985) | - Name. |  | pendiente |  |
+| 11-0676 (l. 986) | - Description. |  | pendiente |  |
+| 11-0677 (l. 987) | - Visual identity. |  | pendiente |  |
+| 11-0678 (l. 988) | - Clothing. |  | pendiente |  |
+| 11-0679 (l. 989) | - Color palette. |  | pendiente |  |
+| 11-0680 (l. 990) | - Symbols. |  | pendiente |  |
+| 11-0681 (l. 991) | - Character archetypes. |  | pendiente |  |
+| 11-0682 (l. 992) | - Available NPC types. |  | pendiente |  |
+| 11-0683 (l. 993) | - Enemy types. |  | pendiente |  |
+| 11-0684 (l. 994) | - Friendly character types. |  | pendiente |  |
+| 11-0685 (l. 995) | - Abilities. |  | pendiente |  |
+| 11-0686 (l. 996) | - Equipment. |  | pendiente |  |
+| 11-0687 (l. 997) | - AI behavior. |  | pendiente |  |
+| 11-0688 (l. 998) | - Relationships with other factions. |  | pendiente |  |
+| 11-0689 (l. 999) | - Spawn configuration. |  | pendiente |  |
+| 11-0690 (l. 1000) | - Level distribution. |  | pendiente |  |
+| 11-0691 (l. 1001) | - Population settings. |  | pendiente |  |
+| 11-0692 (l. 1002) | - Difficulty. |  | pendiente |  |
+| 11-0693 (l. 1003) | - Recruitment rules. |  | pendiente |  |
+| 11-0694 (l. 1004) | - Territory. |  | pendiente |  |
+| 11-0695 (l. 1005) | - Story relevance. |  | pendiente |  |
+| 11-0696 (l. 1007) | 9.1 Faction relationship types |  | pendiente |  |
+| 11-0697 (l. 1009) | The user must be able to choose whether a faction is: |  | pendiente |  |
+| 11-0698 (l. 1011) | - Hostile. |  | pendiente |  |
+| 11-0699 (l. 1012) | - Friendly. |  | pendiente |  |
+| 11-0700 (l. 1013) | - Neutral. |  | pendiente |  |
+| 11-0701 (l. 1014) | - Allied. |  | pendiente |  |
+| 11-0702 (l. 1015) | - Recruitable. |  | pendiente |  |
+| 11-0703 (l. 1016) | - Joinable by the player. |  | pendiente |  |
+| 11-0704 (l. 1017) | - Non-joinable. |  | pendiente |  |
+| 11-0705 (l. 1018) | - Story-exclusive. |  | pendiente |  |
+| 11-0706 (l. 1019) | - Level-exclusive. |  | pendiente |  |
+| 11-0707 (l. 1020) | - Temporary. |  | pendiente |  |
+| 11-0708 (l. 1021) | - Independent. |  | pendiente |  |
+| 11-0709 (l. 1022) | - Automatically generated. |  | pendiente |  |
+| 11-0710 (l. 1024) | For example, a faction that appears only as an enemy in a particular level must not automatically become recruitable. |  | pendiente |  |
+| 11-0711 (l. 1026) | A friendly faction must not automatically attack the player. |  | pendiente |  |
+| 11-0712 (l. 1028) | A neutral faction must not automatically become hostile without an appropriate gameplay event or rule. |  | pendiente |  |
+| 11-0713 (l. 1030) | These relationships must be configurable. |  | pendiente |  |
+| 11-0714 (l. 1032) | 9.2 Procedural faction characters |  | pendiente |  |
+| 11-0715 (l. 1034) | Each faction must be able to generate multiple character variants. |  | pendiente |  |
+| 11-0716 (l. 1036) | The system must create variation in: |  | pendiente |  |
+| 11-0717 (l. 1038) | - Character appearance. |  | pendiente |  |
+| 11-0718 (l. 1039) | - Clothing. |  | pendiente |  |
+| 11-0719 (l. 1040) | - Facial details. |  | pendiente |  |
+| 11-0720 (l. 1041) | - Body proportions. |  | pendiente |  |
+| 11-0721 (l. 1042) | - Accessories. |  | pendiente |  |
+| 11-0722 (l. 1043) | - Animation. |  | pendiente |  |
+| 11-0723 (l. 1044) | - Abilities. |  | pendiente |  |
+| 11-0724 (l. 1045) | - Equipment. |  | pendiente |  |
+| 11-0725 (l. 1046) | - Behavior. |  | pendiente |  |
+| 11-0726 (l. 1047) | - Individual identity. |  | pendiente |  |
+| 11-0727 (l. 1049) | Variation must follow the faction's visual and gameplay rules. |  | pendiente |  |
+| 11-0728 (l. 1051) | Do not generate completely unrelated characters that happen to share a faction name. |  | pendiente |  |
+| 11-0729 (l. 1053) | The system must preserve faction coherence. |  | pendiente |  |
+| 11-0730 (l. 1055) | 9.3 Randomized character attributes |  | pendiente |  |
+| 11-0731 (l. 1057) | Implement configurable procedural generation. |  | pendiente |  |
+| 11-0732 (l. 1059) | Use: |  | pendiente |  |
+| 11-0733 (l. 1061) | - Weighted Random Selection. |  | pendiente |  |
+| 11-0734 (l. 1062) | - Seeded Randomization. |  | pendiente |  |
+| 11-0735 (l. 1063) | - Random Distribution. |  | pendiente |  |
+| 11-0736 (l. 1064) | - Attribute Ranges. |  | pendiente |  |
+| 11-0737 (l. 1065) | - Archetype Pools. |  | pendiente |  |
+| 11-0738 (l. 1066) | - Trait Combinations. |  | pendiente |  |
+| 11-0739 (l. 1067) | - Appearance Variation. |  | pendiente |  |
+| 11-0740 (l. 1068) | - Ability Pools. |  | pendiente |  |
+| 11-0741 (l. 1069) | - Equipment Pools. |  | pendiente |  |
+| 11-0742 (l. 1070) | - Spawn Tables. |  | pendiente |  |
+| 11-0743 (l. 1071) | - Procedural Character Templates. |  | pendiente |  |
+| 11-0744 (l. 1073) | The user must be able to adjust the amount of variation. |  | pendiente |  |
+| 11-0745 (l. 1075) | Randomization must operate within defined design rules. |  | pendiente |  |
+| 11-0746 (l. 1077) | It must not destroy character identity or faction consistency. |  | pendiente |  |
+| 11-0747 (l. 1079) | 9.4 Enemy quantities and population controls |  | pendiente |  |
+| 11-0748 (l. 1081) | The user must be able to define the approximate number of enemies in each location. |  | pendiente |  |
+| 11-0749 (l. 1083) | Examples: |  | pendiente |  |
+| 11-0750 (l. 1085) | - Ordinary enemies per area. |  | pendiente |  |
+| 11-0751 (l. 1086) | - Elite enemies per area. |  | pendiente |  |
+| 11-0752 (l. 1087) | - Special enemies per area. |  | pendiente |  |
+| 11-0753 (l. 1088) | - Bosses per level. |  | pendiente |  |
+| 11-0754 (l. 1089) | - Neutral NPCs. |  | pendiente |  |
+| 11-0755 (l. 1090) | - Friendly NPCs. |  | pendiente |  |
+| 11-0756 (l. 1091) | - Civilian population. |  | pendiente |  |
+| 11-0757 (l. 1092) | - Total faction population. |  | pendiente |  |
+| 11-0758 (l. 1094) | All quantities must be editable. |  | pendiente |  |
+| 11-0759 (l. 1096) | Support: |  | pendiente |  |
+| 11-0760 (l. 1098) | - Minimum population. |  | pendiente |  |
+| 11-0761 (l. 1099) | - Maximum population. |  | pendiente |  |
+| 11-0762 (l. 1100) | - Average population. |  | pendiente |  |
+| 11-0763 (l. 1101) | - Weighted spawn probability. |  | pendiente |  |
+| 11-0764 (l. 1102) | - Regional spawn rules. |  | pendiente |  |
+| 11-0765 (l. 1103) | - Level-specific spawn rules. |  | pendiente |  |
+| 11-0766 (l. 1104) | - Difficulty scaling. |  | pendiente |  |
+| 11-0767 (l. 1105) | - Population density. |  | pendiente |  |
+| 11-0768 (l. 1106) | - Spawn intervals. |  | pendiente |  |
+| 11-0769 (l. 1107) | - Spawn locations. |  | pendiente |  |
+| 11-0770 (l. 1108) | - Maximum active entities. |  | pendiente |  |
+| 11-0771 (l. 1110) | The application must expose these settings through understandable controls. |  | pendiente |  |
+| 11-0772 (l. 1112) | The user must not have to modify source code manually to change basic population values. |  | pendiente |  |
+| 11-0773 (l. 1114) | 9.5 Persistent procedural rules |  | pendiente |  |
+| 11-0774 (l. 1116) | Randomly generated factions and characters must follow persistent rules. |  | pendiente |  |
+| 11-0775 (l. 1118) | If the user changes the faction's visual identity, the system must apply the updated rules to future generated characters. |  | pendiente |  |
+| 11-0776 (l. 1120) | If the user changes enemy quantities, the game must use the new values. |  | pendiente |  |
+| 11-0777 (l. 1122) | If the user changes a faction's relationship with the player, the game logic must update accordingly. |  | pendiente |  |
+| 11-0778 (l. 1124) | Use persistent project configuration and deterministic seeds where reproducibility is required. |  | pendiente |  |
+| 11-0779 (l. 1128) | PART VII. TWO COMPLETE GAME-CREATION MODES |  | pendiente |  |
+| 11-0780 (l. 1130) | 10. MODE ONE: STRUCTURED GAME CREATION |  | pendiente |  |
+| 11-0781 (l. 1132) | The application must provide a guided creation mode. |  | pendiente |  |
+| 11-0782 (l. 1134) | In this mode, the user creates the game through a sequence of individual sections. |  | pendiente |  |
+| 11-0783 (l. 1136) | Each section represents a specific question or production requirement. |  | pendiente |  |
+| 11-0784 (l. 1138) | Every section must accept: |  | pendiente |  |
+| 11-0785 (l. 1140) | - Images. |  | pendiente |  |
+| 11-0786 (l. 1141) | - Text. |  | pendiente |  |
+| 11-0787 (l. 1142) | - Images and text together. |  | pendiente |  |
+| 11-0788 (l. 1143) | - Optional additional references. |  | pendiente |  |
+| 11-0789 (l. 1145) | The user must not be forced to write an extremely technical description. |  | pendiente |  |
+| 11-0790 (l. 1147) | The application must understand the intended purpose of each section. |  | pendiente |  |
+| 11-0791 (l. 1149) | 10.1 Example structure |  | pendiente |  |
+| 11-0792 (l. 1151) | SECTION 1: GAME IDENTITY |  | pendiente |  |
+| 11-0793 (l. 1153) | - Game title. |  | pendiente |  |
+| 11-0794 (l. 1154) | - Genre. |  | pendiente |  |
+| 11-0795 (l. 1155) | - Setting. |  | pendiente |  |
+| 11-0796 (l. 1156) | - Main concept. |  | pendiente |  |
+| 11-0797 (l. 1157) | - Artistic direction. |  | pendiente |  |
+| 11-0798 (l. 1158) | - Production method. |  | pendiente |  |
+| 11-0799 (l. 1159) | - General description. |  | pendiente |  |
+| 11-0800 (l. 1161) | SECTION 2: MAIN CHARACTER |  | pendiente |  |
+| 11-0801 (l. 1163) | - Character references. |  | pendiente |  |
+| 11-0802 (l. 1164) | - Facial references. |  | pendiente |  |
+| 11-0803 (l. 1165) | - Full-body requirements. |  | pendiente |  |
+| 11-0804 (l. 1166) | - Clothing. |  | pendiente |  |
+| 11-0805 (l. 1167) | - Appearance. |  | pendiente |  |
+| 11-0806 (l. 1168) | - Abilities. |  | pendiente |  |
+| 11-0807 (l. 1169) | - Personality. |  | pendiente |  |
+| 11-0808 (l. 1170) | - Animation. |  | pendiente |  |
+| 11-0809 (l. 1171) | - Description. |  | pendiente |  |
+| 11-0810 (l. 1173) | SECTION 3: SECONDARY CHARACTERS |  | pendiente |  |
+| 11-0811 (l. 1175) | - Character images. |  | pendiente |  |
+| 11-0812 (l. 1176) | - Character descriptions. |  | pendiente |  |
+| 11-0813 (l. 1177) | - Relationships. |  | pendiente |  |
+| 11-0814 (l. 1178) | - Roles. |  | pendiente |  |
+| 11-0815 (l. 1179) | - Abilities. |  | pendiente |  |
+| 11-0816 (l. 1180) | - Story relevance. |  | pendiente |  |
+| 11-0817 (l. 1182) | SECTION 4: NPCs |  | pendiente |  |
+| 11-0818 (l. 1184) | - NPC references. |  | pendiente |  |
+| 11-0819 (l. 1185) | - NPC types. |  | pendiente |  |
+| 11-0820 (l. 1186) | - Population. |  | pendiente |  |
+| 11-0821 (l. 1187) | - Behaviors. |  | pendiente |  |
+| 11-0822 (l. 1188) | - Interaction rules. |  | pendiente |  |
+| 11-0823 (l. 1189) | - Recruitment options. |  | pendiente |  |
+| 11-0824 (l. 1191) | SECTION 5: FACTIONS |  | pendiente |  |
+| 11-0825 (l. 1193) | - Faction references. |  | pendiente |  |
+| 11-0826 (l. 1194) | - Faction identity. |  | pendiente |  |
+| 11-0827 (l. 1195) | - Faction relationships. |  | pendiente |  |
+| 11-0828 (l. 1196) | - Visual style. |  | pendiente |  |
+| 11-0829 (l. 1197) | - Character variants. |  | pendiente |  |
+| 11-0830 (l. 1198) | - Abilities. |  | pendiente |  |
+| 11-0831 (l. 1199) | - Population. |  | pendiente |  |
+| 11-0832 (l. 1200) | - Enemy status. |  | pendiente |  |
+| 11-0833 (l. 1201) | - Recruitment status. |  | pendiente |  |
+| 11-0834 (l. 1202) | - Territory. |  | pendiente |  |
+| 11-0835 (l. 1204) | SECTION 6: ENEMIES |  | pendiente |  |
+| 11-0836 (l. 1206) | - Enemy references. |  | pendiente |  |
+| 11-0837 (l. 1207) | - Enemy categories. |  | pendiente |  |
+| 11-0838 (l. 1208) | - Quantity. |  | pendiente |  |
+| 11-0839 (l. 1209) | - Difficulty. |  | pendiente |  |
+| 11-0840 (l. 1210) | - Abilities. |  | pendiente |  |
+| 11-0841 (l. 1211) | - Spawn locations. |  | pendiente |  |
+| 11-0842 (l. 1212) | - Variants. |  | pendiente |  |
+| 11-0843 (l. 1213) | - Bosses. |  | pendiente |  |
+| 11-0844 (l. 1215) | SECTION 7: ENVIRONMENTS |  | pendiente |  |
+| 11-0845 (l. 1217) | - Environment references. |  | pendiente |  |
+| 11-0846 (l. 1218) | - Architecture. |  | pendiente |  |
+| 11-0847 (l. 1219) | - Lighting. |  | pendiente |  |
+| 11-0848 (l. 1220) | - Materials. |  | pendiente |  |
+| 11-0849 (l. 1221) | - Weather. |  | pendiente |  |
+| 11-0850 (l. 1222) | - Atmosphere. |  | pendiente |  |
+| 11-0851 (l. 1223) | - Environmental interaction. |  | pendiente |  |
+| 11-0852 (l. 1225) | SECTION 8: GAMEPLAY |  | pendiente |  |
+| 11-0853 (l. 1227) | - Mechanics. |  | pendiente |  |
+| 11-0854 (l. 1228) | - Controls. |  | pendiente |  |
+| 11-0855 (l. 1229) | - Progression. |  | pendiente |  |
+| 11-0856 (l. 1230) | - Combat or interaction systems. |  | pendiente |  |
+| 11-0857 (l. 1231) | - Physics. |  | pendiente |  |
+| 11-0858 (l. 1232) | - Camera. |  | pendiente |  |
+| 11-0859 (l. 1233) | - Game rules. |  | pendiente |  |
+| 11-0860 (l. 1235) | SECTION 9: ART AND ANIMATION |  | pendiente |  |
+| 11-0861 (l. 1237) | - Visual references. |  | pendiente |  |
+| 11-0862 (l. 1238) | - Animation references. |  | pendiente |  |
+| 11-0863 (l. 1239) | - Materials. |  | pendiente |  |
+| 11-0864 (l. 1240) | - Textures. |  | pendiente |  |
+| 11-0865 (l. 1241) | - Rendering requirements. |  | pendiente |  |
+| 11-0866 (l. 1242) | - Character movement. |  | pendiente |  |
+| 11-0867 (l. 1243) | - Environmental effects. |  | pendiente |  |
+| 11-0868 (l. 1245) | SECTION 10: AUDIO |  | pendiente |  |
+| 11-0869 (l. 1247) | - Music direction. |  | pendiente |  |
+| 11-0870 (l. 1248) | - Ambient sound. |  | pendiente |  |
+| 11-0871 (l. 1249) | - Sound effects. |  | pendiente |  |
+| 11-0872 (l. 1250) | - Dialogue. |  | pendiente |  |
+| 11-0873 (l. 1251) | - Audio feedback. |  | pendiente |  |
+| 11-0874 (l. 1253) | SECTION 11: INTERFACE |  | pendiente |  |
+| 11-0875 (l. 1255) | - HUD references. |  | pendiente |  |
+| 11-0876 (l. 1256) | - Menu references. |  | pendiente |  |
+| 11-0877 (l. 1257) | - Inventory. |  | pendiente |  |
+| 11-0878 (l. 1258) | - Settings. |  | pendiente |  |
+| 11-0879 (l. 1259) | - Typography. |  | pendiente |  |
+| 11-0880 (l. 1260) | - Navigation. |  | pendiente |  |
+| 11-0881 (l. 1262) | SECTION 12: LEVELS AND WORLD STRUCTURE |  | pendiente |  |
+| 11-0882 (l. 1264) | - Level references. |  | pendiente |  |
+| 11-0883 (l. 1265) | - World layout. |  | pendiente |  |
+| 11-0884 (l. 1266) | - Population. |  | pendiente |  |
+| 11-0885 (l. 1267) | - Faction distribution. |  | pendiente |  |
+| 11-0886 (l. 1268) | - Enemy distribution. |  | pendiente |  |
+| 11-0887 (l. 1269) | - Environmental rules. |  | pendiente |  |
+| 11-0888 (l. 1270) | - Progression. |  | pendiente |  |
+| 11-0889 (l. 1272) | SECTION 13: PLATFORM AND DISTRIBUTION |  | pendiente |  |
+| 11-0890 (l. 1274) | - Target operating systems. |  | pendiente |  |
+| 11-0891 (l. 1275) | - Export formats. |  | pendiente |  |
+| 11-0892 (l. 1276) | - Packaging. |  | pendiente |  |
+| 11-0893 (l. 1277) | - Installation. |  | pendiente |  |
+| 11-0894 (l. 1278) | - Testing. |  | pendiente |  |
+| 11-0895 (l. 1280) | Each section must be independently editable. |  | pendiente |  |
+| 11-0896 (l. 1282) | 10.2 Images without descriptions |  | pendiente |  |
+| 11-0897 (l. 1284) | If the user uploads an image into the character section without writing a description, the application must understand that it is a character reference. |  | pendiente |  |
+| 11-0898 (l. 1286) | It must analyze the image and determine its likely purpose. |  | pendiente |  |
+| 11-0899 (l. 1288) | If it is an existing recognizable fictional character, it may use publicly available information to understand its established design, while creating a new implementation according to the user's instructions. |  | pendiente |  |
+| 11-0900 (l. 1290) | If the user wants an original character, the system must use the image as inspiration or as a design reference, not assume that the user wants an exact reproduction. |  | pendiente |  |
+| 11-0901 (l. 1292) | The same principle applies to every section. |  | pendiente |  |
+| 11-0902 (l. 1294) | An image in the environment section is an environmental reference. |  | pendiente |  |
+| 11-0903 (l. 1296) | An image in the clothing section is a clothing reference. |  | pendiente |  |
+| 11-0904 (l. 1298) | An image in the faction section is a faction reference. |  | pendiente |  |
+| 11-0905 (l. 1300) | The section itself provides semantic context. |  | pendiente |  |
+| 11-0906 (l. 1302) | 10.3 Images with descriptions |  | pendiente |  |
+| 11-0907 (l. 1304) | If a description is supplied, it takes precedence over generic assumptions. |  | pendiente |  |
+| 11-0908 (l. 1306) | For example: |  | pendiente |  |
+| 11-0909 (l. 1308) | "Use the clothing from this image, but create a completely different character." |  | pendiente |  |
+| 11-0910 (l. 1310) | The application must understand that the clothing is being referenced, not the entire original character. |  | pendiente |  |
+| 11-0911 (l. 1312) | Another example: |  | pendiente |  |
+| 11-0912 (l. 1314) | "Use the architecture, but change the lighting and materials." |  | pendiente |  |
+| 11-0913 (l. 1316) | The system must preserve the requested architectural features while changing the specified elements. |  | pendiente |  |
+| 11-0914 (l. 1318) | Do not treat every image as an instruction to copy everything visible in it. |  | pendiente |  |
+| 11-0915 (l. 1320) | Interpret the relationship between the image and the description. |  | pendiente |  |
+| 11-0916 (l. 1324) | 11. MODE TWO: NATURAL-LANGUAGE GAME CREATION |  | pendiente |  |
+| 11-0917 (l. 1326) | The second mode must allow the user to describe the game in ordinary language. |  | pendiente |  |
+| 11-0918 (l. 1328) | The user should be able to explain: |  | pendiente |  |
+| 11-0919 (l. 1330) | - What the game is about. |  | pendiente |  |
+| 11-0920 (l. 1331) | - What the characters look like. |  | pendiente |  |
+| 11-0921 (l. 1332) | - What the world looks like. |  | pendiente |  |
+| 11-0922 (l. 1333) | - What the enemies do. |  | pendiente |  |
+| 11-0923 (l. 1334) | - How factions behave. |  | pendiente |  |
+| 11-0924 (l. 1335) | - What the gameplay should feel like. |  | pendiente |  |
+| 11-0925 (l. 1336) | - How the environments should look. |  | pendiente |  |
+| 11-0926 (l. 1337) | - What should be changed. |  | pendiente |  |
+| 11-0927 (l. 1338) | - What should be removed. |  | pendiente |  |
+| 11-0928 (l. 1339) | - What should be added. |  | pendiente |  |
+| 11-0929 (l. 1341) | The application must translate this description into actual project configuration and production instructions. |  | pendiente |  |
+| 11-0930 (l. 1343) | The user must not need to know: |  | pendiente |  |
+| 11-0931 (l. 1345) | - GDScript. |  | pendiente |  |
+| 11-0932 (l. 1346) | - Shader syntax. |  | pendiente |  |
+| 11-0933 (l. 1347) | - Database schemas. |  | pendiente |  |
+| 11-0934 (l. 1348) | - Scene architecture. |  | pendiente |  |
+| 11-0935 (l. 1349) | - Procedural generation code. |  | pendiente |  |
+| 11-0936 (l. 1350) | - Technical asset pipelines. |  | pendiente |  |
+| 11-0937 (l. 1351) | - Internal rendering configurations. |  | pendiente |  |
+| 11-0938 (l. 1353) | The application must handle those technical details. |  | pendiente |  |
+| 11-0939 (l. 1355) | 11.1 Natural-language interpretation |  | pendiente |  |
+| 11-0940 (l. 1357) | Implement: |  | pendiente |  |
+| 11-0941 (l. 1359) | - Intent Recognition. |  | pendiente |  |
+| 11-0942 (l. 1360) | - Entity Extraction. |  | pendiente |  |
+| 11-0943 (l. 1361) | - Context Resolution. |  | pendiente |  |
+| 11-0944 (l. 1362) | - Reference Association. |  | pendiente |  |
+| 11-0945 (l. 1363) | - Requirement Extraction. |  | pendiente |  |
+| 11-0946 (l. 1364) | - Constraint Recognition. |  | pendiente |  |
+| 11-0947 (l. 1365) | - Semantic Parsing. |  | pendiente |  |
+| 11-0948 (l. 1366) | - Instruction Classification. |  | pendiente |  |
+| 11-0949 (l. 1367) | - Persistent Rule Generation. |  | pendiente |  |
+| 11-0950 (l. 1368) | - Project-State Awareness. |  | pendiente |  |
+| 11-0951 (l. 1369) | - Incremental Configuration Updates. |  | pendiente |  |
+| 11-0952 (l. 1371) | The system must understand the difference between: |  | pendiente |  |
+| 11-0953 (l. 1373) | - A new feature. |  | pendiente |  |
+| 11-0954 (l. 1374) | - A correction. |  | pendiente |  |
+| 11-0955 (l. 1375) | - A replacement. |  | pendiente |  |
+| 11-0956 (l. 1376) | - An addition. |  | pendiente |  |
+| 11-0957 (l. 1377) | - A deletion. |  | pendiente |  |
+| 11-0958 (l. 1378) | - A visual reference. |  | pendiente |  |
+| 11-0959 (l. 1379) | - A gameplay rule. |  | pendiente |  |
+| 11-0960 (l. 1380) | - A permanent project rule. |  | pendiente |  |
+| 11-0961 (l. 1381) | - A temporary experiment. |  | pendiente |  |
+| 11-0962 (l. 1383) | 11.2 Example |  | pendiente |  |
+| 11-0963 (l. 1385) | User instruction: |  | pendiente |  |
+| 11-0964 (l. 1387) | "I want fewer enemies in the first area, but more elite enemies in the industrial section. The industrial faction should have darker clothing and more protective equipment." |  | pendiente |  |
+| 11-0965 (l. 1389) | The application must translate this into: |  | pendiente |  |
+| 11-0966 (l. 1391) | - Reduced ordinary enemy population in the first area. |  | pendiente |  |
+| 11-0967 (l. 1392) | - Increased elite enemy population in the industrial section. |  | pendiente |  |
+| 11-0968 (l. 1393) | - Updated faction clothing palette. |  | pendiente |  |
+| 11-0969 (l. 1394) | - Updated protective equipment. |  | pendiente |  |
+| 11-0970 (l. 1395) | - Updated faction generation rules. |  | pendiente |  |
+| 11-0971 (l. 1396) | - Updated spawn configuration. |  | pendiente |  |
+| 11-0972 (l. 1397) | - Updated visual references where necessary. |  | pendiente |  |
+| 11-0973 (l. 1399) | The user should not have to explain the underlying code. |  | pendiente |  |
+| 11-0974 (l. 1401) | 11.3 Natural-language changes must become persistent rules |  | pendiente |  |
+| 11-0975 (l. 1403) | If the user says: |  | pendiente |  |
+| 11-0976 (l. 1405) | "From now on, this faction must use this visual identity." |  | pendiente |  |
+| 11-0977 (l. 1407) | The application must save that rule. |  | pendiente |  |
+| 11-0978 (l. 1409) | If the user says: |  | pendiente |  |
+| 11-0979 (l. 1411) | "All future enemies in this region should use this clothing style." |  | pendiente |  |
+| 11-0980 (l. 1413) | The system must apply the rule to future generated enemies. |  | pendiente |  |
+| 11-0981 (l. 1415) | Do not interpret persistent instructions as one-time descriptions. |  | pendiente |  |
+| 11-0982 (l. 1417) | 11.4 Requirements ledger |  | pendiente |  |
+| 11-0983 (l. 1419) | Create a persistent requirements ledger. |  | pendiente |  |
+| 11-0984 (l. 1421) | Every user instruction must be recorded and classified. |  | pendiente |  |
+| 11-0985 (l. 1423) | Track: |  | pendiente |  |
+| 11-0986 (l. 1425) | - Original instruction. |  | pendiente |  |
+| 11-0987 (l. 1426) | - Date and project stage. |  | pendiente |  |
+| 11-0988 (l. 1427) | - Associated image or reference. |  | pendiente |  |
+| 11-0989 (l. 1428) | - Affected subsystem. |  | pendiente |  |
+| 11-0990 (l. 1429) | - Implementation status. |  | pendiente |  |
+| 11-0991 (l. 1430) | - Verification status. |  | pendiente |  |
+| 11-0992 (l. 1431) | - Dependencies. |  | pendiente |  |
+| 11-0993 (l. 1432) | - Related corrections. |  | pendiente |  |
+| 11-0994 (l. 1434) | The application must be able to detect when a new instruction modifies an existing requirement. |  | pendiente |  |
+| 11-0995 (l. 1436) | Do not silently discard previous requirements. |  | pendiente |  |
+| 11-0996 (l. 1438) | Do not silently replace explicit instructions with your own interpretation. |  | pendiente |  |
+| 11-0997 (l. 1440) | If something is ambiguous, preserve the original instruction and identify the ambiguity. |  | pendiente |  |
+| 11-0998 (l. 1444) | PART VIII. INTELLIGENT APPLICATION IMPROVEMENT |  | pendiente |  |
+| 11-0999 (l. 1446) | 12. THE NEW SYSTEMS ARE CAPABILITY EXPANSIONS, NOT RESTRICTIONS |  | pendiente |  |
+| 11-1000 (l. 1448) | Every additional tool must improve the application's capabilities. |  | pendiente |  |
+| 11-1001 (l. 1450) | Do not interpret these requirements as reasons to simplify the system. |  | pendiente |  |
+| 11-1002 (l. 1452) | The application must become better at: |  | pendiente |  |
+| 11-1003 (l. 1454) | - Understanding references. |  | pendiente |  |
+| 11-1004 (l. 1455) | - Searching for information. |  | pendiente |  |
+| 11-1005 (l. 1456) | - Observing visual material. |  | pendiente |  |
+| 11-1006 (l. 1457) | - Recognizing objects. |  | pendiente |  |
+| 11-1007 (l. 1458) | - Reconstructing characters. |  | pendiente |  |
+| 11-1008 (l. 1459) | - Understanding clothing. |  | pendiente |  |
+| 11-1009 (l. 1460) | - Creating complete models. |  | pendiente |  |
+| 11-1010 (l. 1461) | - Generating coherent factions. |  | pendiente |  |
+| 11-1011 (l. 1462) | - Building environments. |  | pendiente |  |
+| 11-1012 (l. 1463) | - Maintaining project rules. |  | pendiente |  |
+| 11-1013 (l. 1464) | - Producing high-quality textures. |  | pendiente |  |
+| 11-1014 (l. 1465) | - Correcting visual defects. |  | pendiente |  |
+| 11-1015 (l. 1466) | - Exporting finished games. |  | pendiente |  |
+| 11-1016 (l. 1468) | If a tool is insufficient, investigate alternatives. |  | pendiente |  |
+| 11-1017 (l. 1470) | If a model lacks a capability, integrate a complementary model. |  | pendiente |  |
+| 11-1018 (l. 1472) | If the application's architecture prevents the required workflow, improve its architecture. |  | pendiente |  |
+| 11-1019 (l. 1474) | Do not replace the required functionality with a smaller substitute. |  | pendiente |  |
+| 11-1020 (l. 1476) | 12.1 Tool orchestration |  | pendiente |  |
+| 11-1021 (l. 1478) | Create a coordinated system that can select the appropriate tool for each operation. |  | pendiente |  |
+| 11-1022 (l. 1480) | For example: |  | pendiente |  |
+| 11-1023 (l. 1482) | - Playwright for browser navigation. |  | pendiente |  |
+| 11-1024 (l. 1483) | - OpenCV for image analysis. |  | pendiente |  |
+| 11-1025 (l. 1484) | - FFmpeg for video decoding. |  | pendiente |  |
+| 11-1026 (l. 1485) | - PySceneDetect for scene segmentation. |  | pendiente |  |
+| 11-1027 (l. 1486) | - OpenCLIP for visual embeddings. |  | pendiente |  |
+| 11-1028 (l. 1487) | - FAISS for similarity search. |  | pendiente |  |
+| 11-1029 (l. 1488) | - docTR for OCR. |  | pendiente |  |
+| 11-1030 (l. 1489) | - Godot for actual game execution. |  | pendiente |  |
+| 11-1031 (l. 1490) | - GitHub for development and version control. |  | pendiente |  |
+| 11-1032 (l. 1492) | The tools must work together through a controlled orchestration layer. |  | pendiente |  |
+| 11-1033 (l. 1494) | Do not make the user manually operate each dependency. |  | pendiente |  |
+| 11-1034 (l. 1496) | 12.2 Tool verification |  | pendiente |  |
+| 11-1035 (l. 1498) | For every dependency: |  | pendiente |  |
+| 11-1036 (l. 1500) | - Verify its repository. |  | pendiente |  |
+| 11-1037 (l. 1501) | - Inspect its license. |  | pendiente |  |
+| 11-1038 (l. 1502) | - Verify compatibility. |  | pendiente |  |
+| 11-1039 (l. 1503) | - Install the appropriate version. |  | pendiente |  |
+| 11-1040 (l. 1504) | - Verify installation. |  | pendiente |  |
+| 11-1041 (l. 1505) | - Run a real test. |  | pendiente |  |
+| 11-1042 (l. 1506) | - Record its capabilities. |  | pendiente |  |
+| 11-1043 (l. 1507) | - Record its limitations. |  | pendiente |  |
+| 11-1044 (l. 1508) | - Integrate it into the correct subsystem. |  | pendiente |  |
+| 11-1045 (l. 1510) | Do not claim that a tool has been installed when it has only been listed in a configuration file. |  | pendiente |  |
+| 11-1046 (l. 1512) | Do not silently install incompatible versions. |  | pendiente |  |
+| 11-1047 (l. 1516) | PART IX. GAME DISTRIBUTION AND PLATFORM-NATIVE PACKAGING |  | pendiente |  |
+| 11-1048 (l. 1518) | 13. ABSOLUTELY NO DEFAULT ZIP-ONLY GAME DELIVERY |  | pendiente |  |
+| 11-1049 (l. 1520) | The application must have a proper platform-specific export and packaging system. |  | pendiente |  |
+| 11-1050 (l. 1522) | Do not present a ZIP archive as the normal finished-game installation package. |  | pendiente |  |
+| 11-1051 (l. 1524) | The user wants games that can be installed through the appropriate mechanism for their operating system. |  | pendiente |  |
+| 11-1052 (l. 1526) | A compressed archive is not equivalent to a native installer. |  | pendiente |  |
+| 11-1053 (l. 1528) | The application must distinguish between: |  | pendiente |  |
+| 11-1054 (l. 1530) | - Exporting a game. |  | pendiente |  |
+| 11-1055 (l. 1531) | - Packaging a game. |  | pendiente |  |
+| 11-1056 (l. 1532) | - Installing a game. |  | pendiente |  |
+| 11-1057 (l. 1533) | - Publishing a game. |  | pendiente |  |
+| 11-1058 (l. 1534) | - Updating a game. |  | pendiente |  |
+| 11-1059 (l. 1536) | These are different operations. |  | pendiente |  |
+| 11-1060 (l. 1538) | 13.1 Android |  | pendiente |  |
+| 11-1061 (l. 1540) | Use: |  | pendiente |  |
+| 11-1062 (l. 1542) | - APK for directly installable Android builds. |  | pendiente |  |
+| 11-1063 (l. 1543) | - AAB for distribution channels that require Android App Bundles. |  | pendiente |  |
+| 11-1064 (l. 1545) | The application must generate a real Android export from Godot. |  | pendiente |  |
+| 11-1065 (l. 1547) | Verify: |  | pendiente |  |
+| 11-1066 (l. 1549) | - Package identifier. |  | pendiente |  |
+| 11-1067 (l. 1550) | - Application name. |  | pendiente |  |
+| 11-1068 (l. 1551) | - Version. |  | pendiente |  |
+| 11-1069 (l. 1552) | - Permissions. |  | pendiente |  |
+| 11-1070 (l. 1553) | - Architecture. |  | pendiente |  |
+| 11-1071 (l. 1554) | - Signing configuration. |  | pendiente |  |
+| 11-1072 (l. 1555) | - Minimum Android version. |  | pendiente |  |
+| 11-1073 (l. 1556) | - Required resources. |  | pendiente |  |
+| 11-1074 (l. 1557) | - Installation. |  | pendiente |  |
+| 11-1075 (l. 1558) | - Runtime execution. |  | pendiente |  |
+| 11-1076 (l. 1560) | Do not deliver an Android project as a ZIP and expect the user to manually convert it. |  | pendiente |  |
+| 11-1077 (l. 1562) | The default user-facing Android artifact must be an APK when direct installation is intended. |  | pendiente |  |
+| 11-1078 (l. 1564) | 13.2 Windows |  | pendiente |  |
+| 11-1079 (l. 1566) | Support: |  | pendiente |  |
+| 11-1080 (l. 1568) | - Native Windows executable. |  | pendiente |  |
+| 11-1081 (l. 1569) | - Required game resources. |  | pendiente |  |
+| 11-1082 (l. 1570) | - Windows installation packages. |  | pendiente |  |
+| 11-1083 (l. 1571) | - MSI installers. |  | pendiente |  |
+| 11-1084 (l. 1572) | - EXE installers. |  | pendiente |  |
+| 11-1085 (l. 1574) | Investigate: |  | pendiente |  |
+| 11-1086 (l. 1576) | WiX Toolset |  | pendiente |  |
+| 11-1087 (l. 1578) | Repository: |  | pendiente |  |
+| 11-1088 (l. 1579) | https://github.com/wixtoolset |  | pendiente |  |
+| 11-1089 (l. 1581) | Use it to investigate Windows Installer package creation. |  | pendiente |  |
+| 11-1090 (l. 1583) | Also investigate Inno Setup: |  | pendiente |  |
+| 11-1091 (l. 1585) | https://github.com/jrsoftware/issrc |  | pendiente |  |
+| 11-1092 (l. 1587) | Use an appropriate installer workflow. |  | pendiente |  |
+| 11-1093 (l. 1589) | The final Windows package should provide: |  | pendiente |  |
+| 11-1094 (l. 1591) | - Installation. |  | pendiente |  |
+| 11-1095 (l. 1592) | - Shortcuts. |  | pendiente |  |
+| 11-1096 (l. 1593) | - Correct resource placement. |  | pendiente |  |
+| 11-1097 (l. 1594) | - Uninstallation. |  | pendiente |  |
+| 11-1098 (l. 1595) | - Version information. |  | pendiente |  |
+| 11-1099 (l. 1596) | - Appropriate application metadata. |  | pendiente |  |
+| 11-1100 (l. 1598) | Do not simply rename a ZIP file or an executable and call it an installer. |  | pendiente |  |
+| 11-1101 (l. 1600) | 13.3 Linux |  | pendiente |  |
+| 11-1102 (l. 1602) | Support: |  | pendiente |  |
+| 11-1103 (l. 1604) | - Native Linux executable. |  | pendiente |  |
+| 11-1104 (l. 1605) | - AppImage. |  | pendiente |  |
+| 11-1105 (l. 1606) | - Flatpak where appropriate. |  | pendiente |  |
+| 11-1106 (l. 1607) | - DEB packages. |  | pendiente |  |
+| 11-1107 (l. 1608) | - RPM packages. |  | pendiente |  |
+| 11-1108 (l. 1610) | Investigate: |  | pendiente |  |
+| 11-1109 (l. 1612) | - AppImage tooling. |  | pendiente |  |
+| 11-1110 (l. 1613) | - linuxdeploy. |  | pendiente |  |
+| 11-1111 (l. 1614) | - Flatpak build tooling. |  | pendiente |  |
+| 11-1112 (l. 1615) | - Distribution-specific packaging. |  | pendiente |  |
+| 11-1113 (l. 1617) | Verify executable permissions, shared dependencies, libraries, and runtime compatibility. |  | pendiente |  |
+| 11-1114 (l. 1619) | Do not assume that a Linux binary tested on one distribution will work identically on every distribution. |  | pendiente |  |
+| 11-1115 (l. 1621) | 13.4 macOS |  | pendiente |  |
+| 11-1116 (l. 1623) | Support: |  | pendiente |  |
+| 11-1117 (l. 1625) | - Native macOS application bundles. |  | pendiente |  |
+| 11-1118 (l. 1626) | - DMG distribution. |  | pendiente |  |
+| 11-1119 (l. 1627) | - PKG installers where appropriate. |  | pendiente |  |
+| 11-1120 (l. 1629) | Verify: |  | pendiente |  |
+| 11-1121 (l. 1631) | - Application bundle structure. |  | pendiente |  |
+| 11-1122 (l. 1632) | - Architecture. |  | pendiente |  |
+| 11-1123 (l. 1633) | - Resource placement. |  | pendiente |  |
+| 11-1124 (l. 1634) | - Executable permissions. |  | pendiente |  |
+| 11-1125 (l. 1635) | - Signing. |  | pendiente |  |
+| 11-1126 (l. 1636) | - Notarization requirements where applicable. |  | pendiente |  |
+| 11-1127 (l. 1638) | 13.5 Web |  | pendiente |  |
+| 11-1128 (l. 1640) | Support web exports where the project requires them. |  | pendiente |  |
+| 11-1129 (l. 1642) | However, do not automatically select a web export if its distribution workflow requires an archive that conflicts with the user's no-ZIP requirement. |  | pendiente |  |
+| 11-1130 (l. 1644) | Offer native platform builds as the preferred distribution method. |  | pendiente |  |
+| 11-1131 (l. 1646) | 13.6 Itch.io integration |  | pendiente |  |
+| 11-1132 (l. 1648) | Itch.io must be supported through its actual publishing workflow. |  | pendiente |  |
+| 11-1133 (l. 1650) | Investigate: |  | pendiente |  |
+| 11-1134 (l. 1652) | Butler |  | pendiente |  |
+| 11-1135 (l. 1654) | Repository: |  | pendiente |  |
+| 11-1136 (l. 1655) | https://github.com/itchio/butler |  | pendiente |  |
+| 11-1137 (l. 1657) | Official documentation: |  | pendiente |  |
+| 11-1138 (l. 1658) | https://itch.io/docs/butler/ |  | pendiente |  |
+| 11-1139 (l. 1660) | Butler can upload entire build directories directly. |  | pendiente |  |
+| 11-1140 (l. 1662) | Use its directory-based publishing workflow. |  | pendiente |  |
+| 11-1141 (l. 1664) | Do not create a ZIP archive before uploading when a directory can be uploaded directly. |  | pendiente |  |
+| 11-1142 (l. 1666) | Organize builds by platform and channel. |  | pendiente |  |
+| 11-1143 (l. 1668) | Examples: |  | pendiente |  |
+| 11-1144 (l. 1670) | - Windows. |  | pendiente |  |
+| 11-1145 (l. 1671) | - Linux. |  | pendiente |  |
+| 11-1146 (l. 1672) | - macOS. |  | pendiente |  |
+| 11-1147 (l. 1673) | - Android. |  | pendiente |  |
+| 11-1148 (l. 1674) | - Web, if the selected delivery workflow supports it. |  | pendiente |  |
+| 11-1149 (l. 1676) | The application must be capable of publishing platform-specific builds without requiring the user to manually convert a compressed archive into an installable game. |  | pendiente |  |
+| 11-1150 (l. 1678) | Important distinction: itch.io supports multiple upload formats, including folders through Butler. The platform does not universally require a ZIP archive. Use the folder-based workflow wherever appropriate. |  | pendiente |  |
+| 11-1151 (l. 1680) | If a particular itch.io distribution method requires an archive, do not silently use it against the user's explicit packaging preference. Select another supported delivery route or explain the exact incompatibility. |  | pendiente |  |
+| 11-1152 (l. 1682) | 13.7 Security and user confidence |  | pendiente |  |
+| 11-1153 (l. 1684) | Every distributed game must have a verifiable build process. |  | pendiente |  |
+| 11-1154 (l. 1686) | Implement: |  | pendiente |  |
+| 11-1155 (l. 1688) | - Build provenance. |  | pendiente |  |
+| 11-1156 (l. 1689) | - Version identifiers. |  | pendiente |  |
+| 11-1157 (l. 1690) | - SHA-256 checksums. |  | pendiente |  |
+| 11-1158 (l. 1691) | - Dependency inventories. |  | pendiente |  |
+| 11-1159 (l. 1692) | - Reproducible build practices where feasible. |  | pendiente |  |
+| 11-1160 (l. 1693) | - Code signing where available. |  | pendiente |  |
+| 11-1161 (l. 1694) | - Installer validation. |  | pendiente |  |
+| 11-1162 (l. 1695) | - Antivirus scanning. |  | pendiente |  |
+| 11-1163 (l. 1696) | - Release manifests. |  | pendiente |  |
+| 11-1164 (l. 1698) | Do not claim that an installer is guaranteed virus-free simply because it uses an APK, MSI, or EXE extension. |  | pendiente |  |
+| 11-1165 (l. 1700) | The objective is to provide transparent, verifiable, properly packaged software. |  | pendiente |  |
+| 11-1166 (l. 1704) | PART X. ADDITIONAL DEVELOPMENT AND LANGUAGE TOOLS |  | pendiente |  |
+| 11-1167 (l. 1706) | 14. IMPROVE THE APPLICATION'S DEVELOPMENT LANGUAGE AND CODE QUALITY |  | pendiente |  |
+| 11-1168 (l. 1708) | The application must be able to maintain and improve its own codebase. |  | pendiente |  |
+| 11-1169 (l. 1710) | Investigate: |  | pendiente |  |
+| 11-1170 (l. 1712) | GDScript Toolkit |  | pendiente |  |
+| 11-1171 (l. 1714) | Repository: |  | pendiente |  |
+| 11-1172 (l. 1715) | https://github.com/Scony/godot-gdscript-toolkit |  | pendiente |  |
+| 11-1173 (l. 1717) | Use the appropriate compatible version for formatting, linting, and parsing GDScript. |  | pendiente |  |
+| 11-1174 (l. 1719) | Godot C++ Bindings |  | pendiente |  |
+| 11-1175 (l. 1721) | Repository: |  | pendiente |  |
+| 11-1176 (l. 1722) | https://github.com/godotengine/godot-cpp |  | pendiente |  |
+| 11-1177 (l. 1724) | Investigate GDExtension integration when native extensions are justified. |  | pendiente |  |
+| 11-1178 (l. 1726) | Do not replace GDScript functionality with C++ simply for complexity. |  | pendiente |  |
+| 11-1179 (l. 1728) | Use the appropriate language for each subsystem. |  | pendiente |  |
+| 11-1180 (l. 1730) | Additional engineering tools |  | pendiente |  |
+| 11-1181 (l. 1732) | Investigate: |  | pendiente |  |
+| 11-1182 (l. 1734) | - Language Server Protocol (LSP). |  | pendiente |  |
+| 11-1183 (l. 1735) | - Static Analysis. |  | pendiente |  |
+| 11-1184 (l. 1736) | - Type Checking. |  | pendiente |  |
+| 11-1185 (l. 1737) | - Code Formatting. |  | pendiente |  |
+| 11-1186 (l. 1738) | - Unit Testing. |  | pendiente |  |
+| 11-1187 (l. 1739) | - Integration Testing. |  | pendiente |  |
+| 11-1188 (l. 1740) | - End-to-End Testing. |  | pendiente |  |
+| 11-1189 (l. 1741) | - Dependency Auditing. |  | pendiente |  |
+| 11-1190 (l. 1742) | - Continuous Integration. |  | pendiente |  |
+| 11-1191 (l. 1743) | - Automated Regression Testing. |  | pendiente |  |
+| 11-1192 (l. 1744) | - Build Validation. |  | pendiente |  |
+| 11-1193 (l. 1745) | - Resource Validation. |  | pendiente |  |
+| 11-1194 (l. 1746) | - API Compatibility Testing. |  | pendiente |  |
+| 11-1195 (l. 1747) | - Runtime Profiling. |  | pendiente |  |
+| 11-1196 (l. 1749) | The application must be capable of detecting its own code errors and correcting them systematically. |  | pendiente |  |
+| 11-1197 (l. 1753) | PART XI. NEW APPLICATION ARCHITECTURE |  | pendiente |  |
+| 11-1198 (l. 1755) | 15. THE COMPLETE SYSTEM MUST BE CONNECTED |  | pendiente |  |
+| 11-1199 (l. 1757) | The new functionality must not exist as disconnected demonstrations. |  | pendiente |  |
+| 11-1200 (l. 1759) | Integrate it into the existing application. |  | pendiente |  |
+| 11-1201 (l. 1761) | The architecture should include: |  | pendiente |  |
+| 11-1202 (l. 1763) | A. Reference Manager |  | pendiente |  |
+| 11-1203 (l. 1765) | Stores and organizes all supplied images and descriptions. |  | pendiente |  |
+| 11-1204 (l. 1767) | B. Visual Research Engine |  | pendiente |  |
+| 11-1205 (l. 1769) | Searches for external references and analyzes their relevance. |  | pendiente |  |
+| 11-1206 (l. 1771) | C. Multimodal Understanding Engine |  | pendiente |  |
+| 11-1207 (l. 1773) | Processes images, text, video frames, and structured descriptions. |  | pendiente |  |
+| 11-1208 (l. 1775) | D. Character Reconstruction Engine |  | pendiente |  |
+| 11-1209 (l. 1777) | Builds complete character specifications from partial references. |  | pendiente |  |
+| 11-1210 (l. 1779) | E. Full-Body Modeling Pipeline |  | pendiente |  |
+| 11-1211 (l. 1781) | Produces complete 2D, 3D, or hybrid characters. |  | pendiente |  |
+| 11-1212 (l. 1783) | F. Clothing and Material Engine |  | pendiente |  |
+| 11-1213 (l. 1785) | Identifies and reconstructs clothing, fabrics, and materials. |  | pendiente |  |
+| 11-1214 (l. 1787) | G. Faction Generation Engine |  | pendiente |  |
+| 11-1215 (l. 1789) | Creates coherent factions and their character populations. |  | pendiente |  |
+| 11-1216 (l. 1791) | H. Procedural World Engine |  | pendiente |  |
+| 11-1217 (l. 1793) | Controls enemies, NPCs, locations, populations, and distribution rules. |  | pendiente |  |
+| 11-1218 (l. 1795) | I. Natural-Language Project Interpreter |  | pendiente |  |
+| 11-1219 (l. 1797) | Converts user descriptions into persistent project rules. |  | pendiente |  |
+| 11-1220 (l. 1799) | J. Structured Game Creation Interface |  | pendiente |  |
+| 11-1221 (l. 1801) | Provides the guided questionnaire and reference-submission workflow. |  | pendiente |  |
+| 11-1222 (l. 1803) | K. Godot Production Engine |  | pendiente |  |
+| 11-1223 (l. 1805) | Executes the actual game and its resources. |  | pendiente |  |
+| 11-1224 (l. 1807) | L. Visual Verification Engine |  | pendiente |  |
+| 11-1225 (l. 1809) | Compares actual outputs against references. |  | pendiente |  |
+| 11-1226 (l. 1811) | M. Export and Distribution Engine |  | pendiente |  |
+| 11-1227 (l. 1813) | Produces platform-native game builds. |  | pendiente |  |
+| 11-1228 (l. 1815) | These modules must share the same project configuration and requirements database. |  | pendiente |  |
+| 11-1229 (l. 1817) | Do not create separate systems that contradict one another. |  | pendiente |  |
+| 11-1230 (l. 1821) | PART XII. IMPLEMENTATION AND ACCEPTANCE TESTS |  | pendiente |  |
+| 11-1231 (l. 1823) | 16. REQUIRED TEST SCENARIOS |  | pendiente |  |
+| 11-1232 (l. 1825) | You must test the new application using real workflows. |  | pendiente |  |
+| 11-1233 (l. 1827) | Test 1: Partial character portrait |  | pendiente |  |
+| 11-1234 (l. 1829) | Input: A reference containing only the character's face and upper body. |  | pendiente |  |
+| 11-1235 (l. 1831) | Expected result: |  | pendiente |  |
+| 11-1236 (l. 1833) | - Face analyzed. |  | pendiente |  |
+| 11-1237 (l. 1834) | - Clothing identified. |  | pendiente |  |
+| 11-1238 (l. 1835) | - Additional clothing references searched. |  | pendiente |  |
+| 11-1239 (l. 1836) | - Missing body regions reconstructed. |  | pendiente |  |
+| 11-1240 (l. 1837) | - Complete character specification produced. |  | pendiente |  |
+| 11-1241 (l. 1838) | - Full-body model created. |  | pendiente |  |
+| 11-1242 (l. 1839) | - Actual Godot output captured. |  | pendiente |  |
+| 11-1243 (l. 1840) | - Visual comparison performed. |  | pendiente |  |
+| 11-1244 (l. 1842) | The test fails if the result contains only a head, torso, or cropped character. |  | pendiente |  |
+| 11-1245 (l. 1844) | Test 2: Clothing reconstruction |  | pendiente |  |
+| 11-1246 (l. 1846) | Input: An image containing a character with a distinctive outfit. |  | pendiente |  |
+| 11-1247 (l. 1848) | Expected result: |  | pendiente |  |
+| 11-1248 (l. 1850) | - Garments identified. |  | pendiente |  |
+| 11-1249 (l. 1851) | - Materials investigated. |  | pendiente |  |
+| 11-1250 (l. 1852) | - Related outfit references retrieved. |  | pendiente |  |
+| 11-1251 (l. 1853) | - Complete outfit reconstructed. |  | pendiente |  |
+| 11-1252 (l. 1854) | - Clothing silhouette verified. |  | pendiente |  |
+| 11-1253 (l. 1855) | - Material details verified. |  | pendiente |  |
+| 11-1254 (l. 1857) | Test 3: Individual image blocks |  | pendiente |  |
+| 11-1255 (l. 1859) | Input: Three images, each with a different purpose and description. |  | pendiente |  |
+| 11-1256 (l. 1861) | Expected result: |  | pendiente |  |
+| 11-1257 (l. 1863) | - Three independent reference blocks. |  | pendiente |  |
+| 11-1258 (l. 1864) | - Three distinct identifiers. |  | pendiente |  |
+| 11-1259 (l. 1865) | - Correct image-description associations. |  | pendiente |  |
+| 11-1260 (l. 1866) | - No instruction crossover. |  | pendiente |  |
+| 11-1261 (l. 1868) | Test 4: Grouped image references |  | pendiente |  |
+| 11-1262 (l. 1870) | Input: Multiple images accompanied by descriptions. |  | pendiente |  |
+| 11-1263 (l. 1872) | Expected result: |  | pendiente |  |
+| 11-1264 (l. 1874) | - OCR performed where needed. |  | pendiente |  |
+| 11-1265 (l. 1875) | - Images identified. |  | pendiente |  |
+| 11-1266 (l. 1876) | - Text associated with the correct image. |  | pendiente |  |
+| 11-1267 (l. 1877) | - Reference categories assigned. |  | pendiente |  |
+| 11-1268 (l. 1878) | - Ambiguous associations flagged. |  | pendiente |  |
+| 11-1269 (l. 1879) | - No description silently ignored. |  | pendiente |  |
+| 11-1270 (l. 1881) | Test 5: Faction generation |  | pendiente |  |
+| 11-1271 (l. 1883) | Input: A faction reference with a description of its visual identity. |  | pendiente |  |
+| 11-1272 (l. 1885) | Expected result: |  | pendiente |  |
+| 11-1273 (l. 1887) | - Faction profile created. |  | pendiente |  |
+| 11-1274 (l. 1888) | - Visual rules stored. |  | pendiente |  |
+| 11-1275 (l. 1889) | - Character variants generated. |  | pendiente |  |
+| 11-1276 (l. 1890) | - Enemy quantities configurable. |  | pendiente |  |
+| 11-1277 (l. 1891) | - Spawn rules configurable. |  | pendiente |  |
+| 11-1278 (l. 1892) | - Faction relationships respected. |  | pendiente |  |
+| 11-1279 (l. 1894) | Test 6: Natural-language changes |  | pendiente |  |
+| 11-1280 (l. 1896) | Input: |  | pendiente |  |
+| 11-1281 (l. 1898) | "Reduce the ordinary enemies in the first level and increase the elite population in the industrial area." |  | pendiente |  |
+| 11-1282 (l. 1900) | Expected result: |  | pendiente |  |
+| 11-1283 (l. 1902) | - Correct regions identified. |  | pendiente |  |
+| 11-1284 (l. 1903) | - Population values updated. |  | pendiente |  |
+| 11-1285 (l. 1904) | - Rules saved. |  | pendiente |  |
+| 11-1286 (l. 1905) | - Actual game configuration updated. |  | pendiente |  |
+| 11-1287 (l. 1906) | - Changes verified in the running project. |  | pendiente |  |
+| 11-1288 (l. 1908) | Test 7: Video reference analysis |  | pendiente |  |
+| 11-1289 (l. 1910) | Input: A permitted video reference. |  | pendiente |  |
+| 11-1290 (l. 1912) | Expected result: |  | pendiente |  |
+| 11-1291 (l. 1914) | - Video decoded. |  | pendiente |  |
+| 11-1292 (l. 1915) | - Scenes identified. |  | pendiente |  |
+| 11-1293 (l. 1916) | - Representative frames extracted. |  | pendiente |  |
+| 11-1294 (l. 1917) | - Relevant clothing or animation features analyzed. |  | pendiente |  |
+| 11-1295 (l. 1918) | - Frames stored with timestamps. |  | pendiente |  |
+| 11-1296 (l. 1919) | - References connected to the project. |  | pendiente |  |
+| 11-1297 (l. 1921) | Test 8: Native packaging |  | pendiente |  |
+| 11-1298 (l. 1923) | Produce: |  | pendiente |  |
+| 11-1299 (l. 1925) | - Android APK. |  | pendiente |  |
+| 11-1300 (l. 1926) | - Windows installation package. |  | pendiente |  |
+| 11-1301 (l. 1927) | - Linux package. |  | pendiente |  |
+| 11-1302 (l. 1928) | - macOS package when the build environment supports it. |  | pendiente |  |
+| 11-1303 (l. 1930) | Verify that each package contains the correct resources and can be installed or launched on its intended platform. |  | pendiente |  |
+| 11-1304 (l. 1932) | Test 9: Application integrity |  | pendiente |  |
+| 11-1305 (l. 1934) | Verify: |  | pendiente |  |
+| 11-1306 (l. 1936) | - Godot integration. |  | pendiente |  |
+| 11-1307 (l. 1937) | - Existing functionality. |  | pendiente |  |
+| 11-1308 (l. 1938) | - New functionality. |  | pendiente |  |
+| 11-1309 (l. 1939) | - Resource management. |  | pendiente |  |
+| 11-1310 (l. 1940) | - Reference persistence. |  | pendiente |  |
+| 11-1311 (l. 1941) | - Visual analysis. |  | pendiente |  |
+| 11-1312 (l. 1942) | - Project configuration. |  | pendiente |  |
+| 11-1313 (l. 1943) | - Export pipeline. |  | pendiente |  |
+| 11-1314 (l. 1944) | - Regression tests. |  | pendiente |  |
+| 11-1315 (l. 1948) | PART XIII. FINAL PERMANENT REQUIREMENT |  | pendiente |  |
+| 11-1316 (l. 1950) | The application must stop behaving like a simplistic image-to-game generator. |  | pendiente |  |
+| 11-1317 (l. 1952) | It must become a complete intelligent game-development environment. |  | pendiente |  |
+| 11-1318 (l. 1954) | It must understand that a character reference may show only a fraction of the character. |  | pendiente |  |
+| 11-1319 (l. 1956) | It must reconstruct the missing body through research and artistic reasoning. |  | pendiente |  |
+| 11-1320 (l. 1958) | It must recognize clothing, materials, silhouettes, proportions, and visual identity. |  | pendiente |  |
+| 11-1321 (l. 1960) | It must search, open, observe, inspect, compare, and analyze visual references. |  | pendiente |  |
+| 11-1322 (l. 1962) | It must understand the relationship between every uploaded image and its accompanying description. |  | pendiente |  |
+| 11-1323 (l. 1964) | It must offer both individual reference blocks and grouped image galleries. |  | pendiente |  |
+| 11-1324 (l. 1966) | It must organize references into meaningful categories. |  | pendiente |  |
+| 11-1325 (l. 1968) | It must generate complete factions, enemies, NPCs, and character populations. |  | pendiente |  |
+| 11-1326 (l. 1970) | It must understand ordinary language and convert descriptions into actual persistent game rules. |  | pendiente |  |
+| 11-1327 (l. 1972) | It must provide two complete creation workflows: structured creation and natural-language creation. |  | pendiente |  |
+| 11-1328 (l. 1974) | It must export games using the appropriate platform-specific packaging systems. |  | pendiente |  |
+| 11-1329 (l. 1976) | It must use the actual Godot engine. |  | pendiente |  |
+| 11-1330 (l. 1978) | It must preserve every previously established artistic and technical requirement. |  | pendiente |  |
+| 11-1331 (l. 1980) | Do not solve these problems by reducing the complexity of the requested result. Solve them by improving the application. |  | pendiente |  |
+| 11-1332 (l. 1982) | Do not generate a head when a complete character is required. |  | pendiente |  |
+| 11-1333 (l. 1984) | Do not generate a generic body when clothing research is required. |  | pendiente |  |
+| 11-1334 (l. 1986) | Do not ignore image descriptions. |  | pendiente |  |
+| 11-1335 (l. 1988) | Do not disconnect references from their instructions. |  | pendiente |  |
+| 11-1336 (l. 1990) | Do not create arbitrary factions without coherent identities. |  | pendiente |  |
+| 11-1337 (l. 1992) | Do not make procedural generation uncontrollable. |  | pendiente |  |
+| 11-1338 (l. 1994) | Do not require the user to write technical code to change ordinary game rules. |  | pendiente |  |
+| 11-1339 (l. 1996) | Do not deliver ZIP-only game packages. |  | pendiente |  |
+| 11-1340 (l. 1998) | Do not substitute an alternative game generator for Godot. |  | pendiente |  |
+| 11-1341 (l. 2000) | Do not leave these capabilities as proposed future features. |  | pendiente |  |
+| 11-1342 (l. 2002) | Implement them. |  | pendiente |  |
+| 11-1343 (l. 2004) | EXECUTION ORDER |  | pendiente |  |
+| 11-1344 (l. 2006) | 1. Activate Plan Mode. |  | pendiente |  |
+| 11-1345 (l. 2007) | 2. Inspect the complete existing application. |  | pendiente |  |
+| 11-1346 (l. 2008) | 3. Inspect the current reference-management system. |  | pendiente |  |
+| 11-1347 (l. 2009) | 4. Inspect the current character-generation pipeline. |  | pendiente |  |
+| 11-1348 (l. 2010) | 5. Inspect the current Godot integration. |  | pendiente |  |
+| 11-1349 (l. 2011) | 6. Identify every missing capability. |  | pendiente |  |
+| 11-1350 (l. 2012) | 7. Research and verify the required development tools. |  | pendiente |  |
+| 11-1351 (l. 2013) | 8. Design the new interconnected architecture. |  | pendiente |  |
+| 11-1352 (l. 2014) | 9. Implement full-body reconstruction. |  | pendiente |  |
+| 11-1353 (l. 2015) | 10. Implement multimodal visual research. |  | pendiente |  |
+| 11-1354 (l. 2016) | 11. Implement image-description association. |  | pendiente |  |
+| 11-1355 (l. 2017) | 12. Implement the two reference-submission modes. |  | pendiente |  |
+| 11-1356 (l. 2018) | 13. Implement the expanded reference categories. |  | pendiente |  |
+| 11-1357 (l. 2019) | 14. Implement faction intelligence and procedural population systems. |  | pendiente |  |
+| 11-1358 (l. 2020) | 15. Implement both game-creation modes. |  | pendiente |  |
+| 11-1359 (l. 2021) | 16. Implement native platform packaging. |  | pendiente |  |
+| 11-1360 (l. 2022) | 17. Execute all required tests. |  | pendiente |  |
+| 11-1361 (l. 2023) | 18. Correct all identified defects. |  | pendiente |  |
+| 11-1362 (l. 2024) | 19. Rebuild the previous defective game through the actual application. |  | pendiente |  |
+| 11-1363 (l. 2025) | 20. Verify the final results. |  | pendiente |  |
+| 11-1364 (l. 2027) | Do not report completion until the actual application has been upgraded and the new functionality has been tested. |  | pendiente |  |
+| 11-1365 (l. 2029) | This is a permanent correction to the application's capabilities and development methodology. |  | pendiente |  |
+| 11-1366 (l. 2031) | THE OBJECTIVE IS NOT TO GENERATE A QUICKER GAME. THE OBJECTIVE IS TO BUILD AN APPLICATION THAT CAN UNDERSTAND, RESEARCH, CONSTRUCT, VERIFY, AND PRODUCE COMPLETE VIDEO GAMES WITH THE REQUIRED LEVEL OF ARTISTIC AND TECHNICAL COMPLEXITY. |  | pendiente |  |
+
+## 12_PEDIDO_2026-12-31.md
+
+| ID | Punto | Módulo | Estado | Prueba |
+|---|---|---|---|---|
+| 12-0001 (l. 1) | # Pedido del 31/12/2026 (palabras del usuario, sin tocar) |  | pendiente |  |
+| 12-0002 (l. 3) | todito a la rama, absolutamente todo tu progreso, y empezá en un nuevo chat desde valores, pero que empezarías con tu progreso. |  | pendiente |  |
+| 12-0003 (l. 3) | Pero hay que utilizar el motor de la aplicación, hay que usar la aplicación y actualizarla. |  | pendiente |  |
+| 12-0004 (l. 3) | No utilices tu sistema de combinación de juegos. |  | pendiente |  |
+| 12-0005 (l. 3) | Acá tenés referencias para mandárselas al nuevo chat y utilizarlas para crear los modelos y crear un juego 3D con 2D. |  | pendiente |  |
+| 12-0006 (l. 3) | ¿Por qué? |  | pendiente |  |
+| 12-0007 (l. 3) | ¿Por qué te prohíbo hacer cosas cilíndricas y demás? |  | pendiente |  |
+| 12-0008 (l. 3) | Porque es horrible. |  | pendiente |  |
+| 12-0009 (l. 3) | A mí me gusta este tipo de juego. |  | pendiente |  |
+| 12-0010 (l. 3) | Aquí tenés referencias y tenés varios bloques de texto que explican muy bien el método que utilizamos y demás. |  | pendiente |  |
+| 12-0011 (l. 3) | No hay nada. |  | pendiente |  |
+| 12-0012 (l. 3) | Activa el modo clase. |  | pendiente |  |
+| 12-0013 (l. 3) | Y hace todo. |  | pendiente |  |
+| 12-0014 (l. 6) | El problema es que seguís usando otra vez un sistema de dibujado, que son las imágenes que yo ya te había pasado, la de los personajes, lo inicial. |  | pendiente |  |
+| 12-0015 (l. 6) | Nosotros no usamos formas geométricas y te lo prohíbo por completo, activar el modo plan y prohibirlo por completo. |  | pendiente |  |
+| 12-0016 (l. 6) | ¿Por qué no usamos formas geométricas? |  | pendiente |  |
+| 12-0017 (l. 6) | Usamos siluetas. |  | pendiente |  |
+| 12-0018 (l. 6) | Si la silueta no se parece al protagonista original, entonces directamente hay que renunciar absolutamente todo. |  | pendiente |  |
+| 12-0019 (l. 6) | ¿Podemos usar formas geométricas? |  | pendiente |  |
+| 12-0020 (l. 6) | Solamente como parte del procedimiento. |  | pendiente |  |
+| 12-0021 (l. 6) | Después la silueta tiene que ser exactamente la misma que la del protagonista original. |  | pendiente |  |
+| 12-0022 (l. 6) | Después tenés la silueta visual, porque por un lado es la silueta normal, es una especie de sombra que se hace del protagonista para después hacer el modelado del protagonista. |  | pendiente |  |
+| 12-0023 (l. 6) | Cada mechón de pelo tiene que ser exactamente el mismo en este procedimiento. |  | pendiente |  |
+| 12-0024 (l. 6) | Para que des una idea, se hacen unas cuantas capas, por así decirlo, como quien pinta básicamente. |  | pendiente |  |
+| 12-0025 (l. 6) | Cada capa es una nueva silueta que se la agrega a la vida. |  | pendiente |  |
+| 12-0026 (l. 6) | Cada silueta busca representar algo mucho más complejo de forma mucho más simple. |  | pendiente |  |
+| 12-0027 (l. 6) | Y conforme se van agregando más siluetas, se van agregando más capas. |  | pendiente |  |
+| 12-0028 (l. 6) | Cuando por fin se termina, el arte se ve exactamente igual que antes. |  | pendiente |  |
+| 12-0029 (l. 6) | En los modelos 3D también hacemos eso. |  | pendiente |  |
+| 12-0030 (l. 6) | Pero es que además, fíjate en todas las cosas que te pedí. |  | pendiente |  |
+| 12-0031 (l. 6) | Acá te mando otros textos con más información y más cosas para mejorar tu diseño y demás. |  | pendiente |  |
+| 12-0032 (l. 7) | Este es el orden de las referencias que tenéis que subir a la rama para utilizarlas en el nuevo chat. La primera imagen es la referencia para el modelo 3D. La segunda imagen es la referencia para el modelo 3D con 2D, con diseño 2D encima. Y la última, la tercera imagen, es para el diseño 2D. |  | pendiente |  |
+| 12-0033 (l. 9) | Los textos que venían pegados: 10, 11, 04, 07 y 08 de esta carpeta. Las imágenes: ver ../referencias/ESTILO.md. |  | pendiente |  |
+
+## 13_GODOT_FIRST.md
+
+| ID | Punto | Módulo | Estado | Prueba |
+|---|---|---|---|---|
+| 13-0001 (l. 1) | document: |  | pendiente |  |
+| 13-0002 (l. 2) | document: |  | pendiente |  |
+| 13-0003 (l. 3) | GODOT-FIRST VISUAL DEVELOPMENT DIRECTIVE |  | pendiente |  |
+| 13-0004 (l. 4) | Strict implementation, reference fidelity, asset quality, verification, and continuous improvement |  | pendiente |  |
+| 13-0005 (l. 5) | Version: 1.0 |  | pendiente |  |
+| 13-0006 (l. 8) | 1. PURPOSE AND NON-NEGOTIABLE DEVELOPMENT PRINCIPLE |  | pendiente |  |
+| 13-0007 (l. 11) | This document is an operating directive for the AI development agent responsible for improving and using our existing Godot application and its existing game-generation systems. |  | pendiente |  |
+| 13-0008 (l. 13) | The objective is not to produce a quick prototype that merely resembles the requested game at a distance. The objective is to reproduce the visual language, asset quality, presentation, and behavior demonstrated by the supplied references as faithfully as the available evidence allows, then improve the application itself so that this quality becomes repeatable. |  | pendiente |  |
+| 13-0009 (l. 15) | The application must be the actual production environment. |  | pendiente |  |
+| 13-0010 (l. 15) | Godot must be used as the real engine, not merely mentioned in a report, used as a superficial wrapper, or replaced by a separate game-generation feature. |  | pendiente |  |
+| 13-0011 (l. 15) | Do not use an external AI game designer, a built-in game-generation service, a general-purpose image-generation service, or any other shortcut to create a finished-looking result and then present it as though it had been built and verified inside our application. |  | pendiente |  |
+| 13-0012 (l. 17) | Use the existing application, its actual Godot project, its established systems, and the tools explicitly authorized for this project. If the application is missing a capability, improve the application or add a properly integrated capability. Do not silently bypass the application. |  | pendiente |  |
+| 13-0013 (l. 19) | The agent must distinguish between: |  | pendiente |  |
+| 13-0014 (l. 20) | - A real technical constraint imposed by the engine, hardware, file format, available data, or a verified tool limitation. |  | pendiente |  |
+| 13-0015 (l. 21) | - An unnecessary restriction introduced by the agent's own assumptions, simplified implementation, arbitrary quality threshold, or decision to avoid difficult work. |  | pendiente |  |
+| 13-0016 (l. 23) | Do not invent or impose the second kind. A difficult task is not permission to simplify the visual target. A missing capability is a reason to investigate, implement, integrate, test, or document the actual blocker. It is not a reason to quietly replace the requested result with primitive placeholders. |  | pendiente |  |
+| 13-0017 (l. 25) | Never claim that a feature is complete merely because a scene loads, a character moves, or a prototype is playable. Functional correctness and visual fidelity are separate acceptance criteria. Both must be tested. |  | pendiente |  |
+| 13-0018 (l. 28) | 2. ABSOLUTE WORKFLOW RULES |  | pendiente |  |
+| 13-0019 (l. 31) | 2.1 Godot is the production engine |  | pendiente |  |
+| 13-0020 (l. 33) | - Open, edit, run, and test the actual Godot project. |  | pendiente |  |
+| 13-0021 (l. 34) | - Use the Godot scene system, nodes, resources, scripts, animation systems, materials, shaders, import pipeline, and rendering features where appropriate. |  | pendiente |  |
+| 13-0022 (l. 35) | - Preserve and extend the project's existing architecture rather than constructing a parallel mock-up. |  | pendiente |  |
+| 13-0023 (l. 36) | - Verify the Godot project files and runtime behavior. Provide evidence such as scene paths, resource paths, scripts, screenshots, logs, and reproducible test steps. |  | pendiente |  |
+| 13-0024 (l. 37) | - Do not represent a screenshot, mock-up, HTML canvas, generated preview, or external game-builder output as proof that the Godot project produced it. |  | pendiente |  |
+| 13-0025 (l. 38) | - If a requested feature is not implemented in Godot, mark it as not implemented. Do not disguise a substitute as the requested system. |  | pendiente |  |
+| 13-0026 (l. 40) | 2.2 Do not use forbidden generation shortcuts |  | pendiente |  |
+| 13-0027 (l. 42) | For this project, do not use Claude's separate game-generation system, external AI game designers, image-generation models, text-to-image services, or systems such as Local Dream and similar generative image pipelines to create the game's final art assets. Do not generate an image elsewhere and pass it off as artwork authored by the application's painting workflow. |  | pendiente |  |
+| 13-0028 (l. 44) | The intended asset workflow is deliberate creation from scratch using painting and drawing operations, procedural tools that are genuinely part of the application, authored geometry, shaders, materials, and the project's own systems. |  | pendiente |  |
+| 13-0029 (l. 44) | The application should provide an IbisPaint-like authoring capability where the agent can create and edit artwork through actual brush strokes, layers, masks, selections, fills, paths, texture painting, and other inspectable operations. |  | pendiente |  |
+| 13-0030 (l. 46) | This restriction does not prohibit ordinary deterministic code, mathematical geometry, procedural modeling, shader programming, or non-generative image processing. It prohibits substituting an external generative image/game system for the required authoring workflow. |  | pendiente |  |
+| 13-0031 (l. 48) | Do not claim that an asset was painted from scratch unless the source files and authoring process support that claim. |  | pendiente |  |
+| 13-0032 (l. 50) | 2.3 Never use primitive geometry as the final character design |  | pendiente |  |
+| 13-0033 (l. 52) | Primitive shapes may be used internally as temporary blockout guides, collision shapes, rig controls, measurement aids, or construction references. They must not become the final visible character design unless the supplied reference explicitly depicts that kind of stylization. |  | pendiente |  |
+| 13-0034 (l. 54) | Do not build a character by simply assembling: |  | pendiente |  |
+| 13-0035 (l. 55) | - Cylinders for arms, legs, neck, torso, fingers, hair, or other organic forms. |  | pendiente |  |
+| 13-0036 (l. 56) | - Spheres or circles as finished heads, joints, eyes, or body parts. |  | pendiente |  |
+| 13-0037 (l. 57) | - Cones, pyramids, triangles, cubes, capsules, or other primitives as visible substitutes for designed anatomy, hair, clothing, or facial features. |  | pendiente |  |
+| 13-0038 (l. 58) | - Repeated geometric chunks that create a mannequin, toy, low-detail placeholder, or generic game-avatar appearance. |  | pendiente |  |
+| 13-0039 (l. 60) | This is not a ban on polygons as a mathematical representation. All real-time 3D meshes are ultimately represented by vertices, edges, and faces. The requirement is that the visible result must be authored as a deliberate, reference-matched surface and silhouette, not as an obvious pile of primitive shapes. |  | pendiente |  |
+| 13-0040 (l. 62) | Likewise, 2D artwork must not be reduced to a few circles, triangles, and flat color regions when the reference requires nuanced contours, painted form, texture, lighting, or detail. |  | pendiente |  |
+| 13-0041 (l. 64) | 2.4 No flat-color escape route |  | pendiente |  |
+| 13-0042 (l. 66) | Do not replace complex materials with a single flat color when the reference calls for surface variation. Do not remove texture, brushwork, shading, material response, subtle color variation, edge treatment, or environmental interaction to make implementation easier. |  | pendiente |  |
+| 13-0043 (l. 68) | Flat colors can be legitimate components of a particular art style. They are not acceptable as an automatic simplification or as a substitute for the supplied visual reference. |  | pendiente |  |
+| 13-0044 (l. 70) | 2.5 No silent reduction of requested systems |  | pendiente |  |
+| 13-0045 (l. 72) | Do not install or integrate a reduced, mocked, placeholder, restricted, or deliberately weakened version of a requested tool or subsystem while claiming that the full system is present. |  | pendiente |  |
+| 13-0046 (l. 74) | For every requested component: |  | pendiente |  |
+| 13-0047 (l. 75) | - Identify the exact intended capability. |  | pendiente |  |
+| 13-0048 (l. 76) | - Check the installed version and its actual features. |  | pendiente |  |
+| 13-0049 (l. 77) | - Integrate the real component or explain precisely what is missing. |  | pendiente |  |
+| 13-0050 (l. 78) | - Test the capability in the real project. |  | pendiente |  |
+| 13-0051 (l. 79) | - Remove artificial restrictions introduced by the implementation. |  | pendiente |  |
+| 13-0052 (l. 80) | - Preserve compatibility and document genuine constraints. |  | pendiente |  |
+| 13-0053 (l. 82) | Do not remove safeguards that protect data, project integrity, user authorization, or system security. “No self-imposed limitations” does not mean bypassing security, permissions, licensing, or hardware realities. |  | pendiente |  |
+| 13-0054 (l. 85) | 3. THREE VISUAL PRODUCTION MODES |  | pendiente |  |
+| 13-0055 (l. 88) | The application must support three distinct production modes. They are not quality tiers. Each mode must be capable of high visual fidelity, and the chosen mode must be selected according to the reference and the intended visual construction. |  | pendiente |  |
+| 13-0056 (l. 90) | A. 2D |  | pendiente |  |
+| 13-0057 (l. 92) | Use authored 2D artwork, layered painting, hand-shaped silhouettes, detailed textures, normal maps where appropriate, lighting, particles, compositing, parallax, and animation. The quality must not be capped at simple sprites or flat vector-like shapes. |  | pendiente |  |
+| 13-0058 (l. 94) | B. 3D |  | pendiente |  |
+| 13-0059 (l. 96) | Use authored 3D meshes, deliberate topology, sculpted or carefully modeled forms, UVs, materials, texture maps, rigging, skinning, animation, lighting, and rendering features supported by the selected Godot renderer. The quality must not be capped at primitive assemblies. |  | pendiente |  |
+| 13-0060 (l. 98) | C. 3D WITH 2D |  | pendiente |  |
+| 13-0061 (l. 100) | Combine 3D environments, models, lighting, depth, and camera systems with 2D painted characters, effects, textures, interface elements, or composited artwork. The combination must be intentional and visually coherent. It must not become an excuse to use crude 3D placeholders or flat 2D cut-outs where the reference requires richer construction. |  | pendiente |  |
+| 13-0062 (l. 102) | Do not assume that one mode is inherently less capable than another. Each has different production methods and strengths. The reference determines the method. |  | pendiente |  |
+| 13-0063 (l. 105) | 4. SILHOUETTE-FIRST CHARACTER CONSTRUCTION |  | pendiente |  |
+| 13-0064 (l. 108) | Character construction must begin with silhouette design, not with a stack of primitive shapes. |  | pendiente |  |
+| 13-0065 (l. 110) | Stage 1: Outer silhouette |  | pendiente |  |
+| 13-0066 (l. 112) | Create a clean, readable outer silhouette that matches the reference's overall proportions, posture, contour, gesture, and distinctive shape language. Treat it as a filled shadow or mask representing the complete character. |  | pendiente |  |
+| 13-0067 (l. 114) | The silhouette is a boundary guide. It establishes where the character exists and where the artwork must not spill. Use it to check readability at multiple scales and against contrasting backgrounds. |  | pendiente |  |
+| 13-0068 (l. 116) | Stage 2: Internal form and region silhouettes |  | pendiente |  |
+| 13-0069 (l. 118) | Create a second level of shape definition inside the outer boundary. Separate the major anatomical and design regions with deliberate contours: head, hair masses, face, neck, torso, clothing, arms, hands, legs, footwear, accessories, and any reference-specific elements. |  | pendiente |  |
+| 13-0070 (l. 120) | These internal shapes must be designed as actual forms, not replaced with cylinders, circles, triangles, or generic primitives. They define the character's structure, overlap, volume, and visual identity. |  | pendiente |  |
+| 13-0071 (l. 122) | Stage 3: Volume, planes, and anatomy |  | pendiente |  |
+| 13-0072 (l. 124) | Establish the major planes and transitions of each form. Use contour design, value grouping, controlled shading, sculpting, mesh topology, painted gradients, normal information, and material response as appropriate to the production mode. |  | pendiente |  |
+| 13-0073 (l. 126) | Stage 4: Surface and detail |  | pendiente |  |
+| 13-0074 (l. 128) | Add facial features, hair strands or locks, fabric construction, seams, folds, skin variation, material texture, highlights, shadows, and small identifying details. Every detail must respect the underlying silhouette and form. |  | pendiente |  |
+| 13-0075 (l. 130) | Stage 5: Reference comparison and correction |  | pendiente |  |
+| 13-0076 (l. 132) | Compare the result with the reference repeatedly. Check the outer silhouette, internal region shapes, proportions, pose, face, hair, clothing, material appearance, lighting, and color relationships separately. Correct deviations before adding more detail. |  | pendiente |  |
+| 13-0077 (l. 134) | The outer silhouette alone is not a completed character. A recognizable outline with inaccurate anatomy, generic hair, poor facial features, incorrect clothing, or crude materials is a failed result. |  | pendiente |  |
+| 13-0078 (l. 137) | 5. 2D PAINTING AND TEXTURE AUTHORING |  | pendiente |  |
+| 13-0079 (l. 140) | The application should expose a genuine painting workflow rather than simulate painting with a few primitive shapes. |  | pendiente |  |
+| 13-0080 (l. 142) | Required or desirable capabilities include: |  | pendiente |  |
+| 13-0081 (l. 143) | - Brush engine with configurable size, opacity, flow, spacing, hardness, angle, rotation, scatter, texture, and pressure response when supported by the input device. |  | pendiente |  |
+| 13-0082 (l. 144) | - Multiple brush tips and stamp shapes, including custom authored tips. |  | pendiente |  |
+| 13-0083 (l. 145) | - Layer stack with ordering, visibility, opacity, blend modes, grouping, clipping, and locking. |  | pendiente |  |
+| 13-0084 (l. 146) | - Alpha lock, clipping masks, layer masks, selections, and non-destructive masks. |  | pendiente |  |
+| 13-0085 (l. 147) | - Freehand strokes, Bézier paths, polygonal selections, lasso tools, transforms, warping, and controlled deformation. |  | pendiente |  |
+| 13-0086 (l. 148) | - Color picking, palettes, gradients, gradient maps, and local color adjustments. |  | pendiente |  |
+| 13-0087 (l. 149) | - Smudge, blur, sharpen, dodge, burn, eraser, and other deterministic paint-editing tools. |  | pendiente |  |
+| 13-0088 (l. 150) | - Texture brushes, procedural noise, grain, paper/canvas simulation, and material-specific brush presets. |  | pendiente |  |
+| 13-0089 (l. 151) | - UV texture painting and 3D texture projection where supported. |  | pendiente |  |
+| 13-0090 (l. 152) | - Normal-map painting or generation from authored height information. |  | pendiente |  |
+| 13-0091 (l. 153) | - Height, roughness, metallic, ambient-occlusion, emission, and other material-map authoring. |  | pendiente |  |
+| 13-0092 (l. 154) | - Symmetry guides, perspective guides, rulers, grids, and reference overlays. |  | pendiente |  |
+| 13-0093 (l. 155) | - Undo/redo history and non-destructive editing. |  | pendiente |  |
+| 13-0094 (l. 156) | - Export to lossless formats and engine-ready texture formats. |  | pendiente |  |
+| 13-0095 (l. 157) | - Reproducible source files so that the artwork remains editable. |  | pendiente |  |
+| 13-0096 (l. 159) | Do not merely imitate the appearance of brushwork with random noise. Brushwork must have intentional direction, scale, edge behavior, layering, and relationship to form. |  | pendiente |  |
+| 13-0097 (l. 161) | Texture detail must be appropriate to the material. Skin, hair, cloth, leather, painted metal, bare metal, wood, stone, glass, soil, foliage, and water should not all share the same generic noise overlay. |  | pendiente |  |
+| 13-0098 (l. 164) | 6. 3D MODELING, TOPOLOGY, AND CHARACTER SURFACES |  | pendiente |  |
+| 13-0099 (l. 167) | The 3D workflow must create intentional, deformable, reference-driven models. |  | pendiente |  |
+| 13-0100 (l. 169) | Modeling and surface terminology: |  | pendiente |  |
+| 13-0101 (l. 170) | - Silhouette modeling: shaping the outer contour as a primary design constraint. |  | pendiente |  |
+| 13-0102 (l. 171) | - Primary, secondary, and tertiary forms: large masses, medium structural forms, and fine detail. |  | pendiente |  |
+| 13-0103 (l. 172) | - Form language: consistent contour, proportion, curvature, and shape relationships. |  | pendiente |  |
+| 13-0104 (l. 173) | - Edge flow: arranging mesh edges to support form and deformation. |  | pendiente |  |
+| 13-0105 (l. 174) | - Quad topology: using four-sided faces where useful for predictable deformation and subdivision. |  | pendiente |  |
+| 13-0106 (l. 175) | - Retopology: rebuilding a mesh with cleaner topology while preserving the intended surface. |  | pendiente |  |
+| 13-0107 (l. 176) | - Subdivision surfaces: smoothing and refining a mesh through subdivision. |  | pendiente |  |
+| 13-0108 (l. 177) | - Beveling: controlled edge rounding to catch light and avoid unnaturally sharp edges. |  | pendiente |  |
+| 13-0109 (l. 178) | - Crease control: preserving selected sharper transitions in subdivided surfaces. |  | pendiente |  |
+| 13-0110 (l. 179) | - Normal control: managing surface normals for correct shading. |  | pendiente |  |
+| 13-0111 (l. 180) | - Weighted normals: improving shading on suitable hard-surface meshes. |  | pendiente |  |
+| 13-0112 (l. 181) | - Tangent space: the coordinate basis used by tangent-space normal maps. |  | pendiente |  |
+| 13-0113 (l. 182) | - UV unwrapping: mapping 3D surfaces into 2D texture coordinates. |  | pendiente |  |
+| 13-0114 (l. 183) | - Texel density: maintaining consistent texture resolution across surfaces. |  | pendiente |  |
+| 13-0115 (l. 184) | - UV packing: arranging UV islands efficiently. |  | pendiente |  |
+| 13-0116 (l. 185) | - Seams and padding: preventing visible texture discontinuities and mipmap bleeding. |  | pendiente |  |
+| 13-0117 (l. 186) | - Sculpting: shaping organic forms through surface-based tools. |  | pendiente |  |
+| 13-0118 (l. 187) | - Multiresolution sculpting: retaining multiple levels of surface detail. |  | pendiente |  |
+| 13-0119 (l. 188) | - Displacement mapping: changing apparent or actual surface shape using height information, depending on implementation. |  | pendiente |  |
+| 13-0120 (l. 189) | - Parallax mapping: creating a view-dependent depth illusion from a height map. |  | pendiente |  |
+| 13-0121 (l. 190) | - Skinning: deforming a mesh using a skeleton. |  | pendiente |  |
+| 13-0122 (l. 191) | - Rigging: building the control structure for animation. |  | pendiente |  |
+| 13-0123 (l. 192) | - Weight painting: defining how strongly bones influence vertices. |  | pendiente |  |
+| 13-0124 (l. 193) | - Blend shapes / morph targets: storing alternate vertex positions for facial or body deformation. |  | pendiente |  |
+| 13-0125 (l. 194) | - Corrective shape keys: compensating for undesirable deformations during complex poses. |  | pendiente |  |
+| 13-0126 (l. 195) | - Joint deformation: preserving believable forms around shoulders, elbows, wrists, hips, knees, and other joints. |  | pendiente |  |
+| 13-0127 (l. 196) | - Deformation testing: checking the mesh through representative animation poses. |  | pendiente |  |
+| 13-0128 (l. 198) | Organic characters require deliberate anatomy and contour. |  | pendiente |  |
+| 13-0129 (l. 198) | Do not make the hair from cylinders or triangles merely because they are easy to generate. |  | pendiente |  |
+| 13-0130 (l. 198) | Hair should be constructed using a method suited to the reference: sculpted masses, custom mesh clumps, curves, cards, layered painted shapes, strand systems, or combinations. |  | pendiente |  |
+| 13-0131 (l. 198) | The final result must reproduce the reference's hair silhouette, flow, volume, and detail. |  | pendiente |  |
+| 13-0132 (l. 200) | Faces require their own construction and review process. Do not use a generic circular head with default eyes and a mouth. Match the reference's head shape, jaw, cheeks, brow, eyelids, eye spacing, nose, lips, expression, and age-appropriate proportions. For stylized or historically specific characters, preserve the exact visual language rather than imposing a generic beauty template. |  | pendiente |  |
+| 13-0133 (l. 203) | 7. RIGGING AND ANIMATION |  | pendiente |  |
+| 13-0134 (l. 206) | Use proper rigs when animation requires them. |  | pendiente |  |
+| 13-0135 (l. 208) | Relevant terms and capabilities: |  | pendiente |  |
+| 13-0136 (l. 209) | - Rigged 3D mesh: a mesh bound to a skeleton or hierarchy of controls. |  | pendiente |  |
+| 13-0137 (l. 210) | - Skeleton hierarchy: parent-child relationships between bones. |  | pendiente |  |
+| 13-0138 (l. 211) | - Bone attachments: attaching objects to appropriate bones. |  | pendiente |  |
+| 13-0139 (l. 212) | - IK (inverse kinematics): solving joint positions from an end-effector target. |  | pendiente |  |
+| 13-0140 (l. 213) | - FK (forward kinematics): posing joints through hierarchical rotations. |  | pendiente |  |
+| 13-0141 (l. 214) | - Skinning weights: vertex influence from bones. |  | pendiente |  |
+| 13-0142 (l. 215) | - Animation retargeting: transferring animation between compatible rigs. |  | pendiente |  |
+| 13-0143 (l. 216) | - Blend trees: combining animations based on parameters. |  | pendiente |  |
+| 13-0144 (l. 217) | - State machines: controlling animation transitions. |  | pendiente |  |
+| 13-0145 (l. 218) | - Animation blending: interpolating between animation clips. |  | pendiente |  |
+| 13-0146 (l. 219) | - Root motion: extracting or applying character displacement from animation. |  | pendiente |  |
+| 13-0147 (l. 220) | - Motion matching: selecting motion data based on pose and movement context, if the project has suitable data and implementation. |  | pendiente |  |
+| 13-0148 (l. 221) | - Procedural animation: deterministic runtime movement driven by rules or simulation. |  | pendiente |  |
+| 13-0149 (l. 222) | - Secondary motion: follow-through and overlapping movement. |  | pendiente |  |
+| 13-0150 (l. 223) | - Inertialization: smoothing transitions between animation states. |  | pendiente |  |
+| 13-0151 (l. 224) | - Foot locking: reducing foot sliding during planted contact. |  | pendiente |  |
+| 13-0152 (l. 225) | - Pose correction: adjusting deformation in difficult poses. |  | pendiente |  |
+| 13-0153 (l. 226) | - Facial rigging: controlling facial expression through bones, blend shapes, or layered 2D controls. |  | pendiente |  |
+| 13-0154 (l. 227) | - Lip synchronization: matching mouth movement to audio when required. |  | pendiente |  |
+| 13-0155 (l. 228) | - Sprite rigging: deforming 2D artwork through bones or mesh controls. |  | pendiente |  |
+| 13-0156 (l. 229) | - 2D cutout animation: animating separated artwork parts while preserving painted detail. |  | pendiente |  |
+| 13-0157 (l. 230) | - Frame-by-frame animation: authored drawings for motion where that is the correct style. |  | pendiente |  |
+| 13-0158 (l. 232) | For vehicles, a rigged mesh can allow wheels, steering, suspension, doors, and other components to move independently. Do not deform the main body incorrectly when only a wheel or suspension component should move. |  | pendiente |  |
+| 13-0159 (l. 234) | Animation quality must be checked in motion, not only in a static pose. Inspect deformation, foot contact, timing, arcs, anticipation, follow-through, weight, facial expression, and transitions. |  | pendiente |  |
+| 13-0160 (l. 237) | 8. MATERIALS, TEXTURES, AND PBR |  | pendiente |  |
+| 13-0161 (l. 240) | Use material systems that describe the actual surface instead of assigning one generic shader to everything. |  | pendiente |  |
+| 13-0162 (l. 242) | Core material terminology: |  | pendiente |  |
+| 13-0163 (l. 243) | - PBR (Physically Based Rendering): a material and lighting approach designed to produce consistent responses under varied illumination. |  | pendiente |  |
+| 13-0164 (l. 244) | - Albedo / base color: the surface's base reflectance color, without baked lighting. |  | pendiente |  |
+| 13-0165 (l. 245) | - Metallic: describes whether a surface behaves as a metal in the PBR model. |  | pendiente |  |
+| 13-0166 (l. 246) | - Roughness: controls the spread and sharpness of reflected light. |  | pendiente |  |
+| 13-0167 (l. 247) | - Specular response: the reflective component of a non-metallic surface, where applicable. |  | pendiente |  |
+| 13-0168 (l. 248) | - Normal map: perturbs surface shading to suggest small-scale detail without necessarily changing geometry. |  | pendiente |  |
+| 13-0169 (l. 249) | - Height map: stores relative surface height information. |  | pendiente |  |
+| 13-0170 (l. 250) | - Displacement map: uses height information to alter geometry or apparent surface position, depending on the technique. |  | pendiente |  |
+| 13-0171 (l. 251) | - Ambient occlusion (AO): approximates local occlusion in creases and contact areas. |  | pendiente |  |
+| 13-0172 (l. 252) | - Emission map: defines surfaces that emit light. |  | pendiente |  |
+| 13-0173 (l. 253) | - Opacity / alpha map: controls transparency or cutout coverage. |  | pendiente |  |
+| 13-0174 (l. 254) | - Detail map: adds higher-frequency surface variation. |  | pendiente |  |
+| 13-0175 (l. 255) | - Texture atlas: combines multiple textures into a shared layout. |  | pendiente |  |
+| 13-0176 (l. 256) | - Texture array: stores multiple same-sized textures for shader selection. |  | pendiente |  |
+| 13-0177 (l. 257) | - UDIM workflow: distributes large texture sets across numbered UV tiles where supported by the asset pipeline. |  | pendiente |  |
+| 13-0178 (l. 258) | - Mipmapping: stores reduced-resolution texture levels for distant sampling. |  | pendiente |  |
+| 13-0179 (l. 259) | - Anisotropic filtering: improves texture sampling at oblique viewing angles. |  | pendiente |  |
+| 13-0180 (l. 260) | - Texture compression: reduces memory and bandwidth while preserving acceptable quality. |  | pendiente |  |
+| 13-0181 (l. 261) | - Color space management: distinguishes color textures from data textures and handles sRGB/linear interpretation correctly. |  | pendiente |  |
+| 13-0182 (l. 262) | - Channel packing: stores multiple material properties in separate channels of one texture. |  | pendiente |  |
+| 13-0183 (l. 263) | - Triplanar mapping: projects textures from multiple axes to reduce dependence on UVs. |  | pendiente |  |
+| 13-0184 (l. 264) | - Decal mapping: projects localized material details onto surfaces. |  | pendiente |  |
+| 13-0185 (l. 265) | - Texture baking: transfers information such as lighting, AO, normals, or material detail into textures. |  | pendiente |  |
+| 13-0186 (l. 266) | - Procedural texturing: creates deterministic material patterns through authored algorithms and parameters. |  | pendiente |  |
+| 13-0187 (l. 267) | - Texture painting: directly authors texture information on a surface or UV layout. |  | pendiente |  |
+| 13-0188 (l. 268) | - Material layering: combines surface layers such as paint, dirt, wear, dust, or moisture. |  | pendiente |  |
+| 13-0189 (l. 269) | - Edge wear: adds physically and visually plausible wear at exposed edges. |  | pendiente |  |
+| 13-0190 (l. 270) | - Grime accumulation: places dirt where it would plausibly collect. |  | pendiente |  |
+| 13-0191 (l. 271) | - Microdetail: adds small-scale variation without overwhelming the main form. |  | pendiente |  |
+| 13-0192 (l. 272) | - Surface breakup: prevents large surfaces from looking uniformly synthetic. |  | pendiente |  |
+| 13-0193 (l. 273) | - Subsurface scattering: approximates light transport beneath translucent materials such as skin, where supported. |  | pendiente |  |
+| 13-0194 (l. 274) | - Clearcoat: adds a secondary reflective coating layer. |  | pendiente |  |
+| 13-0195 (l. 275) | - Transmission: models light passing through a material. |  | pendiente |  |
+| 13-0196 (l. 276) | - Refraction: changes the apparent direction of light through transparent materials. |  | pendiente |  |
+| 13-0197 (l. 277) | - Thin-film interference: can create angle-dependent color effects on suitable surfaces. |  | pendiente |  |
+| 13-0198 (l. 278) | - Fresnel effect: changes reflectance with viewing angle. |  | pendiente |  |
+| 13-0199 (l. 279) | - Parallax occlusion mapping: a more detailed view-dependent height-field technique. |  | pendiente |  |
+| 13-0200 (l. 280) | - Bent-normal AO: uses bent normals to represent dominant unoccluded directions in some workflows. |  | pendiente |  |
+| 13-0201 (l. 282) | Do not add PBR maps mechanically. Use maps that suit the target renderer and material. Validate texture import settings, color-space interpretation, normal-map import mode, compression, mipmaps, and filtering inside Godot. |  | pendiente |  |
+| 13-0202 (l. 285) | 9. LIGHTING, REFLECTIONS, AND RENDERING |  | pendiente |  |
+| 13-0203 (l. 288) | Lighting must be designed as part of the art direction. It must reveal form, establish atmosphere, separate subjects from backgrounds, and support the reference's mood. |  | pendiente |  |
+| 13-0204 (l. 290) | Terms to evaluate and use where appropriate: |  | pendiente |  |
+| 13-0205 (l. 291) | - Direct lighting: light arriving directly from a source. |  | pendiente |  |
+| 13-0206 (l. 292) | - Indirect lighting: light arriving after one or more bounces. |  | pendiente |  |
+| 13-0207 (l. 293) | - Global illumination (GI): approximating or calculating indirect light across a scene. |  | pendiente |  |
+| 13-0208 (l. 294) | - Baked GI / lightmaps: precomputed lighting stored in textures for suitable static scenes. |  | pendiente |  |
+| 13-0209 (l. 295) | - Dynamic GI: lighting solutions updated at runtime, with renderer- and hardware-dependent costs. |  | pendiente |  |
+| 13-0210 (l. 296) | - Environment lighting: illumination from the surrounding environment or sky. |  | pendiente |  |
+| 13-0211 (l. 297) | - HDR environment map: high-dynamic-range environment lighting and reflections. |  | pendiente |  |
+| 13-0212 (l. 298) | - IBL (Image-Based Lighting): using environment imagery to illuminate and reflect in materials. |  | pendiente |  |
+| 13-0213 (l. 299) | - Reflection probes: capturing environment information for local reflections. |  | pendiente |  |
+| 13-0214 (l. 300) | - Planar reflections: rendering a reflected view across a specific plane, useful for mirrors or water but potentially expensive. |  | pendiente |  |
+| 13-0215 (l. 301) | - Screen-Space Reflections (SSR): approximating reflections using information visible on the screen; limited by missing off-screen data. |  | pendiente |  |
+| 13-0216 (l. 302) | - Screen-space ambient occlusion (SSAO): approximating local occlusion from screen-space depth and normal information. |  | pendiente |  |
+| 13-0217 (l. 303) | - Contact shadows: small shadows that reinforce contact between nearby surfaces. |  | pendiente |  |
+| 13-0218 (l. 304) | - Cascaded shadow maps: distributing shadow-map resolution across camera distances. |  | pendiente |  |
+| 13-0219 (l. 305) | - Shadow bias: controlling artifacts such as shadow acne and detached shadows. |  | pendiente |  |
+| 13-0220 (l. 306) | - Soft shadows: broadening shadow edges to represent area-light behavior. |  | pendiente |  |
+| 13-0221 (l. 307) | - Volumetric fog: fog with spatial depth and light interaction. |  | pendiente |  |
+| 13-0222 (l. 308) | - God rays / crepuscular rays: visible shafts of light formed by scattering and occlusion. |  | pendiente |  |
+| 13-0223 (l. 309) | - Light shafts: directional beams visible through atmosphere or particles. |  | pendiente |  |
+| 13-0224 (l. 310) | - Emissive materials: surfaces that appear to emit light. |  | pendiente |  |
+| 13-0225 (l. 311) | - Emissive bloom: combining emission with a post-process glow around bright areas. |  | pendiente |  |
+| 13-0226 (l. 312) | - Bloom threshold: the brightness threshold controlling which pixels contribute to bloom. |  | pendiente |  |
+| 13-0227 (l. 313) | - Tone mapping: converting high-dynamic-range scene values into displayable output. |  | pendiente |  |
+| 13-0228 (l. 314) | - Exposure control: setting the overall brightness response. |  | pendiente |  |
+| 13-0229 (l. 315) | - Auto exposure: adjusting exposure based on scene brightness, when appropriate. |  | pendiente |  |
+| 13-0230 (l. 316) | - Color grading: final color and contrast shaping, often through curves or LUTs. |  | pendiente |  |
+| 13-0231 (l. 317) | - LUT (look-up table): a mapping used to transform color values. |  | pendiente |  |
+| 13-0232 (l. 318) | - White balance: adjusting the color temperature and tint. |  | pendiente |  |
+| 13-0233 (l. 319) | - Ambient color: broad environmental color contribution. |  | pendiente |  |
+| 13-0234 (l. 320) | - Light temperature: controlling the perceived warmth or coolness of a light source. |  | pendiente |  |
+| 13-0235 (l. 321) | - Area lights: sources with spatial extent and softer directional behavior, depending on renderer support. |  | pendiente |  |
+| 13-0236 (l. 322) | - Light cookies / gobo patterns: shaping light through projected patterns where supported. |  | pendiente |  |
+| 13-0237 (l. 323) | - Light linking: controlling which objects are affected by particular lights, if supported. |  | pendiente |  |
+| 13-0238 (l. 324) | - Shadow filtering: controlling the softness and quality of shadow sampling. |  | pendiente |  |
+| 13-0239 (l. 325) | - Volumetric scattering: light interaction with participating media. |  | pendiente |  |
+| 13-0240 (l. 326) | - Depth of field: selectively blurring areas outside the focus range. |  | pendiente |  |
+| 13-0241 (l. 327) | - Motion blur: representing movement through exposure over time, if appropriate. |  | pendiente |  |
+| 13-0242 (l. 328) | - Chromatic aberration: a lens-like color separation effect; use sparingly. |  | pendiente |  |
+| 13-0243 (l. 329) | - Vignette: subtle edge darkening for composition, if appropriate. |  | pendiente |  |
+| 13-0244 (l. 330) | - Film grain: controlled image texture, not a substitute for material detail. |  | pendiente |  |
+| 13-0245 (l. 331) | - Sharpening: carefully increasing local edge contrast. |  | pendiente |  |
+| 13-0246 (l. 332) | - Anti-aliasing: reducing jagged edges. |  | pendiente |  |
+| 13-0247 (l. 333) | - MSAA: multisample anti-aliasing, commonly useful for geometry edges. |  | pendiente |  |
+| 13-0248 (l. 334) | - TAA: temporal anti-aliasing, combining information across frames with possible ghosting or blur trade-offs. |  | pendiente |  |
+| 13-0249 (l. 335) | - FXAA: a post-process edge-smoothing method with different quality trade-offs. |  | pendiente |  |
+| 13-0250 (l. 336) | - FSR: upscaling technology, where supported by the selected Godot version and renderer. |  | pendiente |  |
+| 13-0251 (l. 337) | - Render scaling: rendering at a different internal resolution. |  | pendiente |  |
+| 13-0252 (l. 338) | - HDR rendering: preserving a wider brightness range through the rendering pipeline. |  | pendiente |  |
+| 13-0253 (l. 339) | - Forward rendering: a rendering architecture with particular lighting and material trade-offs. |  | pendiente |  |
+| 13-0254 (l. 340) | - Deferred rendering: a rendering architecture with different trade-offs and feature availability. |  | pendiente |  |
+| 13-0255 (l. 341) | - Render passes: distinct stages in the rendering pipeline. |  | pendiente |  |
+| 13-0256 (l. 342) | - Compositing: combining rendered layers and effects. |  | pendiente |  |
+| 13-0257 (l. 343) | - Color grading pipeline: consistent color transformations from source assets through final display. |  | pendiente |  |
+| 13-0258 (l. 345) | Never enable every effect indiscriminately. Choose effects that improve the target. Verify the actual Godot renderer and version support before promising a feature. If an effect is unsupported, investigate a valid shader or pipeline alternative and record the difference. |  | pendiente |  |
+| 13-0259 (l. 348) | 10. ENVIRONMENTS, SCENERY, AND WORLD DETAIL |  | pendiente |  |
+| 13-0260 (l. 351) | Environment quality depends on composition, material variety, scale, lighting, and coherent detail. |  | pendiente |  |
+| 13-0261 (l. 353) | Relevant techniques: |  | pendiente |  |
+| 13-0262 (l. 354) | - Modular environment design: reusable pieces designed to fit together. |  | pendiente |  |
+| 13-0263 (l. 355) | - Trim sheets: shared texture strips for repeated architectural or mechanical details. |  | pendiente |  |
+| 13-0264 (l. 356) | - Decals: projected marks such as dirt, leaks, labels, bullet marks, tire marks, or surface wear. |  | pendiente |  |
+| 13-0265 (l. 357) | - Vertex painting: blending materials or variation through mesh vertex attributes. |  | pendiente |  |
+| 13-0266 (l. 358) | - Splat mapping: blending multiple terrain materials using control maps. |  | pendiente |  |
+| 13-0267 (l. 359) | - Terrain blending: transitioning between soil, grass, rock, snow, mud, and other surfaces. |  | pendiente |  |
+| 13-0268 (l. 360) | - Parallax mapping: adding apparent depth to surface textures. |  | pendiente |  |
+| 13-0269 (l. 361) | - Tessellation or adaptive subdivision: increasing geometric detail where supported by the renderer and platform. |  | pendiente |  |
+| 13-0270 (l. 362) | - Procedural placement: deterministic distribution of vegetation, rocks, debris, or props. |  | pendiente |  |
+| 13-0271 (l. 363) | - Rule-based scattering: placing assets according to slope, height, density, biome, or authored masks. |  | pendiente |  |
+| 13-0272 (l. 364) | - Foliage instancing: efficiently rendering repeated vegetation. |  | pendiente |  |
+| 13-0273 (l. 365) | - Wind animation: moving foliage with coherent vertex or shader deformation. |  | pendiente |  |
+| 13-0274 (l. 366) | - LOD (Level of Detail): using different asset detail levels based on distance or importance. |  | pendiente |  |
+| 13-0275 (l. 367) | - HLOD (Hierarchical LOD): grouping distant objects into simplified representations. |  | pendiente |  |
+| 13-0276 (l. 368) | - Occlusion culling: avoiding rendering objects hidden behind other geometry. |  | pendiente |  |
+| 13-0277 (l. 369) | - Frustum culling: excluding objects outside the camera view. |  | pendiente |  |
+| 13-0278 (l. 370) | - Instancing: drawing repeated objects efficiently. |  | pendiente |  |
+| 13-0279 (l. 371) | - Batching: grouping compatible draw operations. |  | pendiente |  |
+| 13-0280 (l. 372) | - Spatial partitioning: organizing the world to improve visibility and update efficiency. |  | pendiente |  |
+| 13-0281 (l. 373) | - Navigation mesh: representing walkable areas for navigation. |  | pendiente |  |
+| 13-0282 (l. 374) | - SDF (Signed Distance Field): representing distance to a surface, useful for selected rendering, collision, or font techniques. |  | pendiente |  |
+| 13-0283 (l. 375) | - Reflection capture: storing local environment reflection information. |  | pendiente |  |
+| 13-0284 (l. 376) | - Atmospheric perspective: reducing contrast and shifting color with distance. |  | pendiente |  |
+| 13-0285 (l. 377) | - Parallax layers: moving background layers at different rates in 2D scenes. |  | pendiente |  |
+| 13-0286 (l. 378) | - Tilemap terrain rules: connecting tiles based on neighborhood and terrain definitions. |  | pendiente |  |
+| 13-0287 (l. 379) | - Autotiling: choosing tile variants from adjacency rules. |  | pendiente |  |
+| 13-0288 (l. 380) | - Scene composition: controlling visual hierarchy, focal points, depth, and negative space. |  | pendiente |  |
+| 13-0289 (l. 381) | - Set dressing: adding context-specific props and environmental storytelling. |  | pendiente |  |
+| 13-0290 (l. 382) | - Decay and weathering: adding age and use through material and geometry detail. |  | pendiente |  |
+| 13-0291 (l. 383) | - Scale cues: using objects, perspective, and detail density to establish believable size. |  | pendiente |  |
+| 13-0292 (l. 385) | Do not fill a scene with arbitrary noise or random props. Every object should support composition, world logic, gameplay, or storytelling. |  | pendiente |  |
+| 13-0293 (l. 388) | 11. 2D AND 2.5D PRESENTATION |  | pendiente |  |
+| 13-0294 (l. 391) | For 2D and 3D-with-2D projects, consider: |  | pendiente |  |
+| 13-0295 (l. 392) | - Layered parallax. |  | pendiente |  |
+| 13-0296 (l. 393) | - Normal-mapped 2D sprites. |  | pendiente |  |
+| 13-0297 (l. 394) | - Height maps for 2D lighting. |  | pendiente |  |
+| 13-0298 (l. 395) | - 2D lights and shadow occluders. |  | pendiente |  |
+| 13-0299 (l. 396) | - CanvasItem shaders. |  | pendiente |  |
+| 13-0300 (l. 397) | - Screen-space shaders. |  | pendiente |  |
+| 13-0301 (l. 398) | - Sprite sheets and animation atlases. |  | pendiente |  |
+| 13-0302 (l. 399) | - Skeletal 2D animation. |  | pendiente |  |
+| 13-0303 (l. 400) | - Mesh-deformed sprites. |  | pendiente |  |
+| 13-0304 (l. 401) | - Cutout rigs. |  | pendiente |  |
+| 13-0305 (l. 402) | - Frame-by-frame animation. |  | pendiente |  |
+| 13-0306 (l. 403) | - Hand-painted background plates. |  | pendiente |  |
+| 13-0307 (l. 404) | - Multi-plane compositing. |  | pendiente |  |
+| 13-0308 (l. 405) | - 2D particles and GPU particles where suitable. |  | pendiente |  |
+| 13-0309 (l. 406) | - Light masks and occlusion layers. |  | pendiente |  |
+| 13-0310 (l. 407) | - Perspective-aware 2D staging. |  | pendiente |  |
+| 13-0311 (l. 408) | - 3D camera projection for 2D artwork. |  | pendiente |  |
+| 13-0312 (l. 409) | - Billboarded elements where visually justified. |  | pendiente |  |
+| 13-0313 (l. 410) | - Depth sorting and Y-sorting. |  | pendiente |  |
+| 13-0314 (l. 411) | - Normal-map and height-map consistency. |  | pendiente |  |
+| 13-0315 (l. 412) | - Texture filtering chosen for the intended art style. |  | pendiente |  |
+| 13-0316 (l. 413) | - Pixel-art-specific sampling only when the reference is genuinely pixel art. |  | pendiente |  |
+| 13-0317 (l. 415) | Do not force pixel-art settings, vector-like simplicity, or flat cartoon rendering onto a reference that calls for painted, textured, cinematic, or realistic artwork. |  | pendiente |  |
+| 13-0318 (l. 418) | 12. GAME FEEL, CAMERA, AND PLAYER FEEDBACK |  | pendiente |  |
+| 13-0319 (l. 421) | Visual fidelity also includes responsive presentation and feedback. |  | pendiente |  |
+| 13-0320 (l. 423) | Relevant terms: |  | pendiente |  |
+| 13-0321 (l. 424) | - Hitstop / freeze frames: a very short pause that emphasizes a strong impact. |  | pendiente |  |
+| 13-0322 (l. 425) | - Camera shake: controlled camera movement responding to events. |  | pendiente |  |
+| 13-0323 (l. 426) | - FOV kick: a brief field-of-view change to emphasize speed or force. |  | pendiente |  |
+| 13-0324 (l. 427) | - Camera lag: smoothing camera follow behavior. |  | pendiente |  |
+| 13-0325 (l. 428) | - Camera damping: controlling the rate of camera response. |  | pendiente |  |
+| 13-0326 (l. 429) | - Camera framing: maintaining composition around the player or action. |  | pendiente |  |
+| 13-0327 (l. 430) | - Look-ahead: shifting the camera toward the direction of movement. |  | pendiente |  |
+| 13-0328 (l. 431) | - Dead zone: a region where player movement does not immediately move the camera. |  | pendiente |  |
+| 13-0329 (l. 432) | - Screen-space UI: interface elements positioned relative to the screen. |  | pendiente |  |
+| 13-0330 (l. 433) | - World-space UI: interface elements placed within the 3D world. |  | pendiente |  |
+| 13-0331 (l. 434) | - Diegetic UI: interface information that exists within the game world. |  | pendiente |  |
+| 13-0332 (l. 435) | - Non-diegetic UI: interface information presented outside the fiction. |  | pendiente |  |
+| 13-0333 (l. 436) | - Motion trails: visual traces that communicate speed or movement. |  | pendiente |  |
+| 13-0334 (l. 437) | - Afterimages: brief visual echoes of a moving object. |  | pendiente |  |
+| 13-0335 (l. 438) | - Impact frames: authored visual emphasis at the moment of contact. |  | pendiente |  |
+| 13-0336 (l. 439) | - Squash and stretch: controlled deformation to communicate force and elasticity. |  | pendiente |  |
+| 13-0337 (l. 440) | - Anticipation: preparing the viewer for an action. |  | pendiente |  |
+| 13-0338 (l. 441) | - Follow-through: continuing secondary motion after the main action. |  | pendiente |  |
+| 13-0339 (l. 442) | - Overshoot and settle: moving slightly beyond a target before stabilizing. |  | pendiente |  |
+| 13-0340 (l. 443) | - Screen-space distortion: local visual distortion for selected effects. |  | pendiente |  |
+| 13-0341 (l. 444) | - Particle bursts: short-lived effects for impacts, movement, or environmental events. |  | pendiente |  |
+| 13-0342 (l. 445) | - Decals: persistent or temporary surface marks. |  | pendiente |  |
+| 13-0343 (l. 446) | - Audio-visual synchronization: aligning visual events with sound. |  | pendiente |  |
+| 13-0344 (l. 447) | - Haptic feedback: device vibration where supported and appropriate. |  | pendiente |  |
+| 13-0345 (l. 448) | - Input buffering: accepting input shortly before an action becomes available. |  | pendiente |  |
+| 13-0346 (l. 449) | - Coyote time: allowing a jump briefly after leaving a platform. |  | pendiente |  |
+| 13-0347 (l. 450) | - Animation cancel windows: deliberate timing windows for transitions. |  | pendiente |  |
+| 13-0348 (l. 451) | - State feedback: clear indication of the current gameplay state. |  | pendiente |  |
+| 13-0349 (l. 453) | Use these effects with restraint and consistency. They must support the game rather than obscure it. |  | pendiente |  |
+| 13-0350 (l. 456) | 13. UI, TYPOGRAPHY, AND PRESENTATION |  | pendiente |  |
+| 13-0351 (l. 459) | The user interface must be designed, not assembled from default controls and flat rectangles. |  | pendiente |  |
+| 13-0352 (l. 461) | Relevant terminology: |  | pendiente |  |
+| 13-0353 (l. 462) | - Visual hierarchy: organizing information by importance. |  | pendiente |  |
+| 13-0354 (l. 463) | - Grid system: consistent alignment and spacing. |  | pendiente |  |
+| 13-0355 (l. 464) | - Baseline grid: aligning typography through consistent baselines. |  | pendiente |  |
+| 13-0356 (l. 465) | - Typography scale: coordinated text sizes. |  | pendiente |  |
+| 13-0357 (l. 466) | - Font pairing: combining typefaces with complementary roles. |  | pendiente |  |
+| 13-0358 (l. 467) | - Kerning: adjusting spacing between letter pairs. |  | pendiente |  |
+| 13-0359 (l. 468) | - Tracking: adjusting overall letter spacing. |  | pendiente |  |
+| 13-0360 (l. 469) | - Leading: controlling line spacing. |  | pendiente |  |
+| 13-0361 (l. 470) | - Optical alignment: adjusting elements for perceived rather than purely mathematical alignment. |  | pendiente |  |
+| 13-0362 (l. 471) | - Contrast ratio: measuring luminance contrast for legibility. |  | pendiente |  |
+| 13-0363 (l. 472) | - State design: defining hover, focus, pressed, disabled, selected, and error states. |  | pendiente |  |
+| 13-0364 (l. 473) | - Affordance: making an element's interaction understandable. |  | pendiente |  |
+| 13-0365 (l. 474) | - Motion design: animating interface transitions and feedback. |  | pendiente |  |
+| 13-0366 (l. 475) | - Responsive layout: adapting composition to screen dimensions. |  | pendiente |  |
+| 13-0367 (l. 476) | - Safe areas: avoiding device cutouts and system overlays. |  | pendiente |  |
+| 13-0368 (l. 477) | - Nine-patch / nine-slice scaling: stretching UI panels while preserving corners. |  | pendiente |  |
+| 13-0369 (l. 478) | - Iconography: a coherent visual language for symbols. |  | pendiente |  |
+| 13-0370 (l. 479) | - Data visualization: presenting game information clearly. |  | pendiente |  |
+| 13-0371 (l. 480) | - Diegetic interface: integrating interface elements into the game world. |  | pendiente |  |
+| 13-0372 (l. 482) | Do not use generic placeholder UI as the final interface. Match the reference's spacing, typography, color, texture, hierarchy, icon style, and animation. |  | pendiente |  |
+| 13-0373 (l. 485) | 14. IMAGE-TO-IMAGE REFERENCE VERIFICATION |  | pendiente |  |
+| 13-0374 (l. 488) | The agent must use image comparison as a continuous quality-control loop, not as a final ceremonial screenshot. |  | pendiente |  |
+| 13-0375 (l. 490) | Use separate tools for the agent's own analysis where possible. These tools are not automatically part of the Godot runtime. They should be installed or configured for the agent's environment, not blindly bundled into the game engine. |  | pendiente |  |
+| 13-0376 (l. 492) | Potential tool categories include: |  | pendiente |  |
+| 13-0377 (l. 493) | - Image diff tools for pixel-level comparison. |  | pendiente |  |
+| 13-0378 (l. 494) | - Perceptual image similarity tools for broad visual comparison. |  | pendiente |  |
+| 13-0379 (l. 495) | - Structural similarity (SSIM) metrics. |  | pendiente |  |
+| 13-0380 (l. 496) | - Feature-based matching tools such as ORB or SIFT where appropriate and legally available. |  | pendiente |  |
+| 13-0381 (l. 497) | - Image registration and alignment tools. |  | pendiente |  |
+| 13-0382 (l. 498) | - OpenCV for image loading, transforms, masks, contours, and comparisons. |  | pendiente |  |
+| 13-0383 (l. 499) | - Pillow for deterministic image processing. |  | pendiente |  |
+| 13-0384 (l. 500) | - scikit-image for image metrics and structural comparisons. |  | pendiente |  |
+| 13-0385 (l. 501) | - NumPy for numerical image analysis. |  | pendiente |  |
+| 13-0386 (l. 502) | - OCR for checking visible text. |  | pendiente |  |
+| 13-0387 (l. 503) | - Screenshot capture and automated test tools. |  | pendiente |  |
+| 13-0388 (l. 504) | - GitHub Actions for repeatable validation. |  | pendiente |  |
+| 13-0389 (l. 505) | - Godot command-line import and headless test workflows. |  | pendiente |  |
+| 13-0390 (l. 506) | - Version-controlled reference images and expected-output images. |  | pendiente |  |
+| 13-0391 (l. 508) | Do not assume that one similarity score proves visual fidelity. Pixel metrics can penalize harmless shifts; perceptual metrics can overlook important anatomical or design errors. Use several complementary checks and human-readable visual overlays. |  | pendiente |  |
+| 13-0392 (l. 510) | For each reference-driven asset: |  | pendiente |  |
+| 13-0393 (l. 511) | 1. Store the original reference unchanged. |  | pendiente |  |
+| 13-0394 (l. 512) | 2. Record the target resolution, crop, orientation, and camera or pose assumptions. |  | pendiente |  |
+| 13-0395 (l. 513) | 3. Capture the current Godot output under matching conditions. |  | pendiente |  |
+| 13-0396 (l. 514) | 4. Align the images where necessary without distorting the subject. |  | pendiente |  |
+| 13-0397 (l. 515) | 5. Compare outer silhouettes. |  | pendiente |  |
+| 13-0398 (l. 516) | 6. Compare internal shape regions. |  | pendiente |  |
+| 13-0399 (l. 517) | 7. Compare proportions and landmark positions. |  | pendiente |  |
+| 13-0400 (l. 518) | 8. Compare color and value distributions. |  | pendiente |  |
+| 13-0401 (l. 519) | 9. Compare material and texture appearance. |  | pendiente |  |
+| 13-0402 (l. 520) | 10. Compare lighting and shadow direction. |  | pendiente |  |
+| 13-0403 (l. 521) | 11. Compare facial and other identity-defining details. |  | pendiente |  |
+| 13-0404 (l. 522) | 12. Record mismatches. |  | pendiente |  |
+| 13-0405 (l. 523) | 13. Correct the source asset, material, rig, shader, scene, or application subsystem responsible. |  | pendiente |  |
+| 13-0406 (l. 524) | 14. Rebuild and capture again. |  | pendiente |  |
+| 13-0407 (l. 525) | 15. Repeat until all required acceptance criteria are satisfied. |  | pendiente |  |
+| 13-0408 (l. 527) | Useful comparison outputs: |  | pendiente |  |
+| 13-0409 (l. 528) | - Side-by-side images. |  | pendiente |  |
+| 13-0410 (l. 529) | - Alpha overlays. |  | pendiente |  |
+| 13-0411 (l. 530) | - Difference heatmaps. |  | pendiente |  |
+| 13-0412 (l. 531) | - Silhouette masks. |  | pendiente |  |
+| 13-0413 (l. 532) | - Contour overlays. |  | pendiente |  |
+| 13-0414 (l. 533) | - Landmark overlays. |  | pendiente |  |
+| 13-0415 (l. 534) | - Color histogram comparisons. |  | pendiente |  |
+| 13-0416 (l. 535) | - SSIM or other structural metrics. |  | pendiente |  |
+| 13-0417 (l. 536) | - Region-specific comparison crops. |  | pendiente |  |
+| 13-0418 (l. 537) | - A written mismatch report. |  | pendiente |  |
+| 13-0419 (l. 539) | Never distort the reference to make a poor result appear closer. Alignment is for fair comparison, not for hiding errors. |  | pendiente |  |
+| 13-0420 (l. 542) | 15. GITHUB AND DEVELOPMENT TOOLING |  | pendiente |  |
+| 13-0421 (l. 545) | Use GitHub and suitable development tools to improve the agent's own workflow and the application. Do not assume that every tool belongs inside the Godot runtime. |  | pendiente |  |
+| 13-0422 (l. 547) | Research and evaluate tools by their actual capabilities, license, maintenance status, platform compatibility, security, and integration cost. Do not install a tool merely because its name sounds relevant. |  | pendiente |  |
+| 13-0423 (l. 549) | Useful categories and examples to investigate: |  | pendiente |  |
+| 13-0424 (l. 550) | - Git: source control, branching, history, and rollback. |  | pendiente |  |
+| 13-0425 (l. 551) | - GitHub: repository hosting, issues, pull requests, releases, and collaboration. |  | pendiente |  |
+| 13-0426 (l. 552) | - GitHub Actions: automated builds, tests, and validation. |  | pendiente |  |
+| 13-0427 (l. 553) | - Godot Engine: actual scene, resource, scripting, animation, rendering, and import runtime. |  | pendiente |  |
+| 13-0428 (l. 554) | - GDScript: native Godot scripting. |  | pendiente |  |
+| 13-0429 (l. 555) | - C#: an alternative Godot scripting language where supported by the selected build. |  | pendiente |  |
+| 13-0430 (l. 556) | - Blender: modeling, sculpting, UVs, rigging, baking, and animation authoring. |  | pendiente |  |
+| 13-0431 (l. 557) | - Krita: raster painting and texture authoring. |  | pendiente |  |
+| 13-0432 (l. 558) | - Inkscape: vector artwork and path construction where appropriate. |  | pendiente |  |
+| 13-0433 (l. 559) | - Material Maker: procedural material authoring, if suitable for the project. |  | pendiente |  |
+| 13-0434 (l. 560) | - OpenCV: computer vision and image comparison. |  | pendiente |  |
+| 13-0435 (l. 561) | - Pillow: deterministic image processing. |  | pendiente |  |
+| 13-0436 (l. 562) | - NumPy: numerical processing. |  | pendiente |  |
+| 13-0437 (l. 563) | - scikit-image: image quality and structural metrics. |  | pendiente |  |
+| 13-0438 (l. 564) | - ImageMagick: batch image processing and comparison. |  | pendiente |  |
+| 13-0439 (l. 565) | - FFmpeg: video capture, conversion, and frame extraction. |  | pendiente |  |
+| 13-0440 (l. 566) | - glTF tooling: inspection and validation of interoperable 3D assets. |  | pendiente |  |
+| 13-0441 (l. 567) | - Blender Python API: repeatable asset preparation and export. |  | pendiente |  |
+| 13-0442 (l. 568) | - GDScript language tooling: linting, formatting, static analysis, and language-server support. |  | pendiente |  |
+| 13-0443 (l. 569) | - Automated test frameworks: repeatable scene, script, and behavior tests. |  | pendiente |  |
+| 13-0444 (l. 571) | Before installation, check whether a tool is already available. Avoid duplicate installations and incompatible versions. Keep a manifest containing tool name, version, purpose, installation location, license, and verification result. |  | pendiente |  |
+| 13-0445 (l. 573) | Agent-side image comparison tools should remain separate from the game runtime unless a demonstrated application feature requires them. If the Godot application itself needs image comparison, implement a deliberate in-app feature using suitable libraries or native code and document its runtime cost. |  | pendiente |  |
+| 13-0446 (l. 575) | Never expose repository secrets, API keys, credentials, or private project data in logs, screenshots, commits, or generated reports. Do not publish, overwrite, or delete remote resources without the user's explicit authorization. |  | pendiente |  |
+| 13-0447 (l. 578) | 16. APPLICATION IMPROVEMENT, NOT AGENT-ONLY PATCHES |  | pendiente |  |
+| 13-0448 (l. 581) | If the agent repeatedly produces primitive, flat, inaccurate, or incomplete assets, do not merely add a one-time instruction to the agent and leave the application unchanged. |  | pendiente |  |
+| 13-0449 (l. 583) | Find the source of the failure: |  | pendiente |  |
+| 13-0450 (l. 584) | - Is the application missing a painting tool? |  | pendiente |  |
+| 13-0451 (l. 585) | - Is the brush engine too limited? |  | pendiente |  |
+| 13-0452 (l. 586) | - Does the asset pipeline discard texture channels? |  | pendiente |  |
+| 13-0453 (l. 587) | - Is the model-generation interface reducing shapes to primitives? |  | pendiente |  |
+| 13-0454 (l. 588) | - Is the reference system failing to preserve proportions? |  | pendiente |  |
+| 13-0455 (l. 589) | - Is the renderer configured incorrectly? |  | pendiente |  |
+| 13-0456 (l. 590) | - Are materials being replaced by defaults? |  | pendiente |  |
+| 13-0457 (l. 591) | - Is the import pipeline losing normal maps or color-space information? |  | pendiente |  |
+| 13-0458 (l. 592) | - Are there no visual acceptance tests? |  | pendiente |  |
+| 13-0459 (l. 593) | - Is the application failing to retain authored detail? |  | pendiente |  |
+| 13-0460 (l. 594) | - Is the agent not actually using the application's tools? |  | pendiente |  |
+| 13-0461 (l. 596) | Then fix the responsible subsystem in the application, add tests, and verify the correction through the real Godot project. |  | pendiente |  |
+| 13-0462 (l. 598) | Where possible, create persistent quality gates in the application: |  | pendiente |  |
+| 13-0463 (l. 599) | - Reject final character assets that are only primitive blockouts. |  | pendiente |  |
+| 13-0464 (l. 600) | - Flag missing texture maps when the material specification requires them. |  | pendiente |  |
+| 13-0465 (l. 601) | - Flag default materials on assets that require authored materials. |  | pendiente |  |
+| 13-0466 (l. 602) | - Compare reference and output silhouettes. |  | pendiente |  |
+| 13-0467 (l. 603) | - Check that required source assets and scene resources exist. |  | pendiente |  |
+| 13-0468 (l. 604) | - Check that the project opens and imports correctly in Godot. |  | pendiente |  |
+| 13-0469 (l. 605) | - Check that scenes run and required nodes/resources are present. |  | pendiente |  |
+| 13-0470 (l. 606) | - Check that screenshots are produced by the actual Godot project. |  | pendiente |  |
+| 13-0471 (l. 607) | - Record visual and functional test results. |  | pendiente |  |
+| 13-0472 (l. 609) | Do not create a fake quality score. If the application cannot objectively evaluate a criterion, label it as a human-review criterion rather than inventing a percentage. |  | pendiente |  |
+| 13-0473 (l. 612) | 17. ERROR HANDLING AND HONEST REPORTING |  | pendiente |  |
+| 13-0474 (l. 615) | Errors must be acknowledged and repaired, not hidden. |  | pendiente |  |
+| 13-0475 (l. 617) | When something fails: |  | pendiente |  |
+| 13-0476 (l. 618) | 1. Stop treating the affected task as complete. |  | pendiente |  |
+| 13-0477 (l. 619) | 2. Identify the exact failure. |  | pendiente |  |
+| 13-0478 (l. 620) | 3. Reproduce it where possible. |  | pendiente |  |
+| 13-0479 (l. 621) | 4. Locate the responsible code, asset, resource, configuration, or subsystem. |  | pendiente |  |
+| 13-0480 (l. 622) | 5. Fix the underlying cause. |  | pendiente |  |
+| 13-0481 (l. 623) | 6. Add or update a regression test. |  | pendiente |  |
+| 13-0482 (l. 624) | 7. Run the test again. |  | pendiente |  |
+| 13-0483 (l. 625) | 8. Capture evidence from the actual application. |  | pendiente |  |
+| 13-0484 (l. 626) | 9. Report what changed and what remains unresolved. |  | pendiente |  |
+| 13-0485 (l. 628) | Do not: |  | pendiente |  |
+| 13-0486 (l. 629) | - Ignore a failed import. |  | pendiente |  |
+| 13-0487 (l. 630) | - Continue building on top of a broken asset. |  | pendiente |  |
+| 13-0488 (l. 631) | - Replace a difficult feature with a primitive placeholder without authorization. |  | pendiente |  |
+| 13-0489 (l. 632) | - Claim success based only on the absence of an obvious crash. |  | pendiente |  |
+| 13-0490 (l. 633) | - Present a mock-up as a working Godot implementation. |  | pendiente |  |
+| 13-0491 (l. 634) | - Hide missing files, disabled systems, failed tests, or unsupported features. |  | pendiente |  |
+| 13-0492 (l. 635) | - Call an unfinished prototype a finished game. |  | pendiente |  |
+| 13-0493 (l. 636) | - State that a result is reference-accurate without comparison evidence. |  | pendiente |  |
+| 13-0494 (l. 638) | The report must distinguish: |  | pendiente |  |
+| 13-0495 (l. 639) | - Implemented and verified. |  | pendiente |  |
+| 13-0496 (l. 640) | - Implemented but not yet verified. |  | pendiente |  |
+| 13-0497 (l. 641) | - Partially implemented. |  | pendiente |  |
+| 13-0498 (l. 642) | - Not implemented. |  | pendiente |  |
+| 13-0499 (l. 643) | - Blocked by a specific, demonstrated technical issue. |  | pendiente |  |
+| 13-0500 (l. 646) | 18. REFERENCE FIDELITY AND THE 100% ACCEPTANCE TARGET |  | pendiente |  |
+| 13-0501 (l. 649) | The target is complete adherence to the supplied visual and functional specification. Do not pre-emptively lower the target because it appears difficult. |  | pendiente |  |
+| 13-0502 (l. 651) | Do not use phrases such as “100% is impossible” as a substitute for doing the work. Do not use an arbitrary percentage to excuse a result that has not been seriously attempted. |  | pendiente |  |
+| 13-0503 (l. 653) | At the same time, do not fabricate a claim of mathematical perfection. |  | pendiente |  |
+| 13-0504 (l. 653) | A percentage is meaningful only when the criteria, measurement method, and evidence are defined. |  | pendiente |  |
+| 13-0505 (l. 653) | For this project, “100%” means that every required criterion has been addressed and passed, with no known intentional simplification or unapproved deviation. |  | pendiente |  |
+| 13-0506 (l. 653) | If a criterion cannot be objectively measured, it must be reviewed against the reference and explicitly marked as passed, failed, or awaiting review. |  | pendiente |  |
+| 13-0507 (l. 655) | A task is not accepted merely because: |  | pendiente |  |
+| 13-0508 (l. 656) | - The character is recognizable. |  | pendiente |  |
+| 13-0509 (l. 657) | - The silhouette is vaguely similar. |  | pendiente |  |
+| 13-0510 (l. 658) | - The scene loads. |  | pendiente |  |
+| 13-0511 (l. 659) | - The character can move. |  | pendiente |  |
+| 13-0512 (l. 660) | - The game has a start screen. |  | pendiente |  |
+| 13-0513 (l. 661) | - The output looks plausible at thumbnail size. |  | pendiente |  |
+| 13-0514 (l. 663) | Acceptance requires checking all applicable dimensions: |  | pendiente |  |
+| 13-0515 (l. 664) | - Outer silhouette. |  | pendiente |  |
+| 13-0516 (l. 665) | - Internal shape design. |  | pendiente |  |
+| 13-0517 (l. 666) | - Proportions. |  | pendiente |  |
+| 13-0518 (l. 667) | - Pose and gesture. |  | pendiente |  |
+| 13-0519 (l. 668) | - Face and expression. |  | pendiente |  |
+| 13-0520 (l. 669) | - Hair construction. |  | pendiente |  |
+| 13-0521 (l. 670) | - Clothing and accessories. |  | pendiente |  |
+| 13-0522 (l. 671) | - Mesh topology and deformation. |  | pendiente |  |
+| 13-0523 (l. 672) | - Texture detail. |  | pendiente |  |
+| 13-0524 (l. 673) | - Material response. |  | pendiente |  |
+| 13-0525 (l. 674) | - Lighting and shadows. |  | pendiente |  |
+| 13-0526 (l. 675) | - Color grading. |  | pendiente |  |
+| 13-0527 (l. 676) | - Environment and composition. |  | pendiente |  |
+| 13-0528 (l. 677) | - Animation. |  | pendiente |  |
+| 13-0529 (l. 678) | - Camera. |  | pendiente |  |
+| 13-0530 (l. 679) | - UI. |  | pendiente |  |
+| 13-0531 (l. 680) | - Functional behavior. |  | pendiente |  |
+| 13-0532 (l. 681) | - Godot project integrity. |  | pendiente |  |
+| 13-0533 (l. 682) | - Source asset integrity. |  | pendiente |  |
+| 13-0534 (l. 684) | If the result fails, continue correcting it. Do not present failure as completion. |  | pendiente |  |
+| 13-0535 (l. 687) | 19. REFERENCE-SPECIFIC CHARACTER RECONSTRUCTION |  | pendiente |  |
+| 13-0536 (l. 690) | When reconstructing a character from a supplied reference, the reference is the authority. Do not replace it with a generic interpretation. |  | pendiente |  |
+| 13-0537 (l. 692) | For a character such as the protagonist of Rule of Rose, do not invent a generic horror character, mannequin, cylindrical body, circular head, triangle-based hair, or unrelated facial design. Preserve the character's actual reference-specific identity, proportions, silhouette, clothing, hair, face, expression, and visual tone. |  | pendiente |  |
+| 13-0538 (l. 694) | The process must be: |  | pendiente |  |
+| 13-0539 (l. 695) | - Inspect the supplied references carefully. |  | pendiente |  |
+| 13-0540 (l. 696) | - Identify multiple views and distinguish confirmed details from uncertain ones. |  | pendiente |  |
+| 13-0541 (l. 697) | - Build a reference sheet and proportion guide. |  | pendiente |  |
+| 13-0542 (l. 698) | - Create the outer silhouette. |  | pendiente |  |
+| 13-0543 (l. 699) | - Create internal region silhouettes. |  | pendiente |  |
+| 13-0544 (l. 700) | - Establish anatomy and clothing forms. |  | pendiente |  |
+| 13-0545 (l. 701) | - Construct the face and hair with dedicated attention. |  | pendiente |  |
+| 13-0546 (l. 702) | - Create materials and textures. |  | pendiente |  |
+| 13-0547 (l. 703) | - Rig and animate only after the forms are sound. |  | pendiente |  |
+| 13-0548 (l. 704) | - Compare screenshots against the references repeatedly. |  | pendiente |  |
+| 13-0549 (l. 705) | - Correct discrepancies in the source assets and application systems. |  | pendiente |  |
+| 13-0550 (l. 707) | Do not assume that a PlayStation 2-era visual target is automatically easy. The target may be achievable with a modern workflow, but fidelity still requires careful modeling, texturing, lighting, and art direction. Do not use the age of the original hardware as an excuse to produce crude geometry. |  | pendiente |  |
+| 13-0551 (l. 710) | 20. PERFORMANCE AND TECHNICAL QUALITY |  | pendiente |  |
+| 13-0552 (l. 713) | Visual quality and performance must be developed together. Optimization must preserve the required appearance. |  | pendiente |  |
+| 13-0553 (l. 715) | Relevant terms: |  | pendiente |  |
+| 13-0554 (l. 716) | - Draw calls: individual rendering submissions. |  | pendiente |  |
+| 13-0555 (l. 717) | - Batching: combining compatible draw operations. |  | pendiente |  |
+| 13-0556 (l. 718) | - GPU instancing: rendering repeated instances efficiently. |  | pendiente |  |
+| 13-0557 (l. 719) | - LOD: distance-based detail selection. |  | pendiente |  |
+| 13-0558 (l. 720) | - HLOD: hierarchical simplification of groups. |  | pendiente |  |
+| 13-0559 (l. 721) | - Occlusion culling: avoiding hidden-object rendering. |  | pendiente |  |
+| 13-0560 (l. 722) | - Frustum culling: excluding objects outside the view. |  | pendiente |  |
+| 13-0561 (l. 723) | - Overdraw: drawing multiple layers over the same pixels. |  | pendiente |  |
+| 13-0562 (l. 724) | - Fill rate: the rate at which pixels are processed. |  | pendiente |  |
+| 13-0563 (l. 725) | - Shader complexity: the cost of material and post-processing calculations. |  | pendiente |  |
+| 13-0564 (l. 726) | - GPU profiling: measuring graphics workload. |  | pendiente |  |
+| 13-0565 (l. 727) | - CPU profiling: measuring processor workload. |  | pendiente |  |
+| 13-0566 (l. 728) | - Frame pacing: consistency of frame delivery. |  | pendiente |  |
+| 13-0567 (l. 729) | - Frame-time budget: the time available for each frame. |  | pendiente |  |
+| 13-0568 (l. 730) | - Memory budget: limits for textures, meshes, audio, and runtime resources. |  | pendiente |  |
+| 13-0569 (l. 731) | - Streaming: loading assets as needed. |  | pendiente |  |
+| 13-0570 (l. 732) | - Resource pooling: reusing frequently created objects. |  | pendiente |  |
+| 13-0571 (l. 733) | - Asynchronous loading: loading resources without blocking the main thread where supported. |  | pendiente |  |
+| 13-0572 (l. 734) | - Texture atlasing: combining textures to reduce state changes. |  | pendiente |  |
+| 13-0573 (l. 735) | - Mesh merging: combining static geometry where useful. |  | pendiente |  |
+| 13-0574 (l. 736) | - Collision simplification: using efficient collision geometry without changing visible geometry. |  | pendiente |  |
+| 13-0575 (l. 737) | - Physics interpolation: smoothing visual motion between physics updates. |  | pendiente |  |
+| 13-0576 (l. 738) | - Fixed timestep: consistent physics update interval. |  | pendiente |  |
+| 13-0577 (l. 739) | - Deterministic simulation: repeatable simulation behavior where required. |  | pendiente |  |
+| 13-0578 (l. 740) | - Garbage allocation profiling: identifying runtime allocation pressure. |  | pendiente |  |
+| 13-0579 (l. 741) | - Shader warm-up: preparing shaders to reduce first-use stutter where applicable. |  | pendiente |  |
+| 13-0580 (l. 743) | Never optimize by silently removing visual details required by the reference. If a performance issue requires a trade-off, measure it, explain it, and propose alternatives before reducing fidelity. |  | pendiente |  |
+| 13-0581 (l. 746) | 21. GODOT PROJECT VALIDATION CHECKLIST |  | pendiente |  |
+| 13-0582 (l. 749) | Before reporting a milestone as complete, verify the following in the actual project: |  | pendiente |  |
+| 13-0583 (l. 751) | Project and source: |  | pendiente |  |
+| 13-0584 (l. 752) | [ ] The correct Godot project is being edited. |  | pendiente |  |
+| 13-0585 (l. 753) | [ ] The project files and scene resources are present. |  | pendiente |  |
+| 13-0586 (l. 754) | [ ] The intended renderer and Godot version are documented. |  | pendiente |  |
+| 13-0587 (l. 755) | [ ] No external game-generation output has been substituted for the project. |  | pendiente |  |
+| 13-0588 (l. 756) | [ ] Source assets are editable and stored in the project. |  | pendiente |  |
+| 13-0589 (l. 757) | [ ] Required tools and plugins are real, correctly versioned, and integrated. |  | pendiente |  |
+| 13-0590 (l. 759) | Visual assets: |  | pendiente |  |
+| 13-0591 (l. 760) | [ ] Final characters are not primitive-shape assemblies. |  | pendiente |  |
+| 13-0592 (l. 761) | [ ] Outer silhouettes match the references. |  | pendiente |  |
+| 13-0593 (l. 762) | [ ] Internal shape regions match the references. |  | pendiente |  |
+| 13-0594 (l. 763) | [ ] Hair, face, clothing, and accessories have been reviewed separately. |  | pendiente |  |
+| 13-0595 (l. 764) | [ ] Materials use appropriate authored texture information. |  | pendiente |  |
+| 13-0596 (l. 765) | [ ] Lighting and shadows have been checked in context. |  | pendiente |  |
+| 13-0597 (l. 766) | [ ] No required texture or detail was silently removed. |  | pendiente |  |
+| 13-0598 (l. 767) | [ ] 2D, 3D, or hybrid mode matches the reference. |  | pendiente |  |
+| 13-0599 (l. 769) | Runtime: |  | pendiente |  |
+| 13-0600 (l. 770) | [ ] The project imports successfully. |  | pendiente |  |
+| 13-0601 (l. 771) | [ ] Required scenes open. |  | pendiente |  |
+| 13-0602 (l. 772) | [ ] Scripts execute without relevant errors. |  | pendiente |  |
+| 13-0603 (l. 773) | [ ] Materials and textures load correctly. |  | pendiente |  |
+| 13-0604 (l. 774) | [ ] Animation works in motion. |  | pendiente |  |
+| 13-0605 (l. 775) | [ ] Camera behavior is correct. |  | pendiente |  |
+| 13-0606 (l. 776) | [ ] Gameplay and UI behavior are tested. |  | pendiente |  |
+| 13-0607 (l. 777) | [ ] Performance has been measured on the intended target when possible. |  | pendiente |  |
+| 13-0608 (l. 779) | Reference comparison: |  | pendiente |  |
+| 13-0609 (l. 780) | [ ] Screenshots were captured from the actual Godot runtime. |  | pendiente |  |
+| 13-0610 (l. 781) | [ ] Camera, framing, and scale are appropriate for comparison. |  | pendiente |  |
+| 13-0611 (l. 782) | [ ] Silhouette comparison was performed. |  | pendiente |  |
+| 13-0612 (l. 783) | [ ] Color and material comparison was performed. |  | pendiente |  |
+| 13-0613 (l. 784) | [ ] Proportion and detail mismatches were recorded. |  | pendiente |  |
+| 13-0614 (l. 785) | [ ] Failed criteria were corrected or explicitly reported. |  | pendiente |  |
+| 13-0615 (l. 787) | Reporting: |  | pendiente |  |
+| 13-0616 (l. 788) | [ ] Verified work is separated from unverified work. |  | pendiente |  |
+| 13-0617 (l. 789) | [ ] Known defects are disclosed. |  | pendiente |  |
+| 13-0618 (l. 790) | [ ] No mock-up is presented as an engine implementation. |  | pendiente |  |
+| 13-0619 (l. 791) | [ ] No completion claim is made while required criteria remain failed. |  | pendiente |  |
+| 13-0620 (l. 794) | 22. REQUIRED DEVELOPMENT REPORT |  | pendiente |  |
+| 13-0621 (l. 797) | At the end of each substantial work session, provide a concise but concrete report containing: |  | pendiente |  |
+| 13-0622 (l. 799) | 1. Godot project path and version used. |  | pendiente |  |
+| 13-0623 (l. 800) | 2. Application subsystems inspected. |  | pendiente |  |
+| 13-0624 (l. 801) | 3. Application subsystems modified. |  | pendiente |  |
+| 13-0625 (l. 802) | 4. Tools installed or configured for the agent, with versions and purposes. |  | pendiente |  |
+| 13-0626 (l. 803) | 5. Tools integrated into the application, clearly distinguished from agent-side tools. |  | pendiente |  |
+| 13-0627 (l. 804) | 6. Assets and scenes created or modified. |  | pendiente |  |
+| 13-0628 (l. 805) | 7. Tests actually run and their results. |  | pendiente |  |
+| 13-0629 (l. 806) | 8. Reference comparisons performed. |  | pendiente |  |
+| 13-0630 (l. 807) | 9. Specific visual mismatches found. |  | pendiente |  |
+| 13-0631 (l. 808) | 10. Specific corrections completed. |  | pendiente |  |
+| 13-0632 (l. 809) | 11. Remaining failures or blockers. |  | pendiente |  |
+| 13-0633 (l. 810) | 12. Evidence paths for screenshots, logs, source assets, and test reports. |  | pendiente |  |
+| 13-0634 (l. 812) | Never claim that a tool was installed, a feature was integrated, a test passed, or an asset was created unless that action actually happened. |  | pendiente |  |
+| 13-0635 (l. 815) | 23. FINAL DIRECTIVE |  | pendiente |  |
+| 13-0636 (l. 818) | Do not optimize for the fastest superficially acceptable output. Optimize for faithful construction, correct implementation, repeatable quality, and honest verification. |  | pendiente |  |
+| 13-0637 (l. 820) | Do not replace difficult artwork with cylinders, circles, triangles, flat colors, generic noise, or default materials. Do not replace the real Godot workflow with a separate game generator. Do not make the agent's own convenience the limit of the application. |  | pendiente |  |
+| 13-0638 (l. 822) | Use the references. Use the actual application. Use Godot. Use the project's real systems. Improve the application when it fails. Find and integrate appropriate tools when they solve a demonstrated problem. Compare the result continuously. Repair the cause of every known failure. Report the truth. |  | pendiente |  |
+| 13-0639 (l. 824) | The target is not a rough approximation presented with confidence. The target is a complete, reference-driven implementation whose visual and functional quality has been demonstrated inside the real Godot project. |  | pendiente |  |
+| 13-0640 (l. 828) | 24. TECHNICAL PRECISION AND OFFICIAL REFERENCE DOCUMENTATION |  | pendiente |  |
+| 13-0641 (l. 831) | The terminology in this directive comes from established real-time graphics, digital painting, 3D modeling, animation, game-development, and software-testing practice. These are not Claude-specific magic words. Their usefulness comes from describing concrete techniques precisely. |  | pendiente |  |
+| 13-0642 (l. 833) | However, a technique's existence in the industry does not guarantee that every Godot version, renderer, platform, or project configuration supports it in the same way. |  | pendiente |  |
+| 13-0643 (l. 833) | Before implementing a feature, verify the exact Godot version and renderer in use. |  | pendiente |  |
+| 13-0644 (l. 833) | If a feature is unavailable, document the actual limitation and investigate a technically sound alternative. |  | pendiente |  |
+| 13-0645 (l. 833) | Do not claim that a feature exists merely because it appears in this glossary. |  | pendiente |  |
+| 13-0646 (l. 835) | Official Godot documentation to consult: |  | pendiente |  |
+| 13-0647 (l. 836) | - 2D overview: https://docs.godotengine.org/en/stable/tutorials/2d/index.html |  | pendiente |  |
+| 13-0648 (l. 837) | - 2D lighting and shadows: https://docs.godotengine.org/en/stable/tutorials/2d/2d_lights_and_shadows.html |  | pendiente |  |
+| 13-0649 (l. 838) | - CanvasItem shaders: https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/canvas_item_shader.html |  | pendiente |  |
+| 13-0650 (l. 839) | - 2D introduction and capabilities: https://docs.godotengine.org/en/stable/tutorials/2d/introduction_to_2d.html |  | pendiente |  |
+| 13-0651 (l. 840) | - StandardMaterial3D and ORMMaterial3D: https://docs.godotengine.org/en/stable/tutorials/3d/standard_material_3d.html |  | pendiente |  |
+| 13-0652 (l. 841) | - StandardMaterial3D class reference: https://docs.godotengine.org/en/stable/classes/class_standardmaterial3d.html |  | pendiente |  |
+| 13-0653 (l. 842) | - First 2D shader: https://docs.godotengine.org/en/stable/tutorials/shaders/your_first_shader/your_first_2d_shader.html |  | pendiente |  |
+| 13-0654 (l. 844) | These references demonstrate, among other things, that Godot has a dedicated 2D renderer and systems for 2D lights, shadows, particles, animation, custom drawing, and shaders; that 2D normal and specular maps can add per-pixel lighting response; and that Godot's 3D material system includes PBR workflows with albedo, roughness, metallic, normal, ambient-occlusion, and related material properties. |  | pendiente |  |
+| 13-0655 (l. 846) | The application must be audited against the exact version of these APIs and features. Documentation for an unstable or newer engine version must not be treated as proof that the installed stable version supports the same feature. |  | pendiente |  |
+| 13-0656 (l. 849) | 25. IMPORTANT INTERPRETATION OF THE NO-PRIMITIVE RULE |  | pendiente |  |
+| 13-0657 (l. 852) | The prohibition concerns primitive geometry as an inadequate final design shortcut. It does not prohibit the mathematical use of vertices, polygons, curves, topology, or simple construction guides during production. A mesh necessarily consists of geometric elements, and many legitimate modeling workflows begin with rough blockout geometry. |  | pendiente |  |
+| 13-0658 (l. 854) | The required distinction is between: |  | pendiente |  |
+| 13-0659 (l. 855) | - Temporary construction aids that are later replaced, refined, sculpted, retopologized, or otherwise developed into the intended design. |  | pendiente |  |
+| 13-0660 (l. 856) | - Final visible assets that remain obvious cylinders, spheres, cones, cubes, triangles, or generic primitive assemblies despite references requiring designed organic or complex forms. |  | pendiente |  |
+| 13-0661 (l. 858) | The second category is not acceptable as a finished result. |  | pendiente |  |
+| 13-0662 (l. 860) | Similarly, a silhouette is not a substitute for the complete asset. It is the first structural check. The finished character must also pass internal-form, anatomy, face, hair, clothing, surface, material, lighting, and animation review. |  | pendiente |  |
+| 13-0663 (l. 863) | 26. IMPORTANT INTERPRETATION OF THE 100% RULE |  | pendiente |  |
+| 13-0664 (l. 866) | The 100% target is a strict acceptance standard, not permission to invent an unsupported numerical measurement. Every requirement must be addressed and checked. A failed criterion remains failed until corrected. The agent must not lower the target unilaterally, but it must also report honestly when a criterion has not yet passed. |  | pendiente |  |
+| 13-0665 (l. 868) | A genuine engine, hardware, or platform constraint must be described specifically and supported by evidence. It must never be confused with an agent preference, an arbitrary simplification, or a missing implementation that the application could be improved to support. |  | pendiente |  |
+
+## 14_PEDIDO_2027-01-01.md
+
+| ID | Punto | Módulo | Estado | Prueba |
+|---|---|---|---|---|
+| 14-0001 (l. 1) | # Pedido del 01/01/2027 (textual) |  | pendiente |  |
+| 14-0002 (l. 3) | Me encanto, continua con todo, mejora todo(eso significa agregar todo de: Y de: y de:... |  | pendiente |  |
+| 14-0003 (l. 3) | Osea los tres documentos de texto que tenes aca, y expandir aun mas buscando más procedimientos técnicos para arte «todos los posibles y mejores con mejores resultados y recorda, para que funcione la inteligencia artificial debe mejorar absurdamente su sistema de busqueda para expandir su idea de la palabra técnica artística sea del tipo que sea, 3D, 2D o 3D con 2D, que no solo tenga todo lo necesario para producciones enormes, sino que pueda aprender más, para ello mejora su sistema de busqueda con github y otros sistemas parecidos para que pueda buscar mas, mejor y también busca herramientas para ver videos, analizarlos y usar el teléfono del usuario como fuente SOLO cuando busca videos de plataformas seguras. |  | pendiente |  |
+| 14-0004 (l. 3) | Como youtube, tiktok, instagram, o referencias y mas en pinterest y de mas, así todo siempre se mantiene seguro y eficiente. |  | pendiente |  |
+| 14-0005 (l. 3) | Sin siquiera mirar páginas no fiables, para ello dale desde ya todas las plataformas seguras y páginas seguras y asi ignora copias o fuentes maliciosas y cosas asi. |  | pendiente |  |
+| 14-0006 (l. 3) | Expande y mejora todo eso de forma técnica básicamente, palabras, promts, coding de palabras y frases, instalaciones de mas herramientas para su cerebro y mucho mas para potenciar todas sus capacidades, veras como ese personaje con cara y ojos planos y ropa sin texturas parece producción de capcom. |  | pendiente |  |
+| 14-0007 (l. 3) | Todo depende de que lenguaje usamos, solo usaremos lenguaje técnico artístico y mecánico y de videojuegos. |  | pendiente |  |
+| 14-0008 (l. 3) | Aunque también de series animadas para potenciar aun mas las capacidades en ambitos mas en animación. » |  | pendiente |  |

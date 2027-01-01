@@ -11,7 +11,7 @@ spec.loader.exec_module(M)
 def test_la_matriz_esta_al_dia_y_tiene_cada_punto():
     assert M.main(["--check"]) == 0
     texto = M.SALIDA.read_text(encoding="utf-8")
-    for doc in M.ESPEC.glob("0*.md"):
+    for doc in M.ESPEC.glob("[01]*.md"):
         for _n, _s, p in M.puntos(doc.read_text(encoding="utf-8")):
             assert p.replace("|", "\\|") in texto, (doc.name, p)
 
