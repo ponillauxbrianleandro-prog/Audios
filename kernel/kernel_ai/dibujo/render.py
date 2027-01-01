@@ -15,6 +15,7 @@ from ..core.errors import UserError
 from ..pro3d import anatomia as A
 from ..pro3d import blender as BL
 from . import detalles as DT
+from . import luz as LZ
 from . import pelo as P
 from .cuerpo import EXPRESIONES, Cuerpo
 from .pintor import rgb
@@ -365,7 +366,7 @@ def renderizar(c: Cuerpo, f: dict, piezas: list, mech: list, vistas: list, *, mu
     with tempfile.TemporaryDirectory(prefix="kernel-dibujo-") as tmp:
         tmp = Path(tmp)
         np.savez(tmp / "datos.npz", **datos)
-        (tmp / "escena.json").write_text(json.dumps({"piezas": desc, "vistas": vistas, "muestras": muestras, "raiz": f["pelo"]["raiz"], "pecas": f.get("pecas", 0.0), "desgaste": f.get("desgaste", 0.0)}), encoding="utf-8")
+        (tmp / "escena.json").write_text(json.dumps({"piezas": desc, "vistas": vistas, "muestras": muestras, "raiz": f["pelo"]["raiz"], "pecas": f.get("pecas", 0.0), "desgaste": f.get("desgaste", 0.0), "luz": LZ.esquema(f)}), encoding="utf-8")
         (tmp / "render.py").write_text(GUION.read_text(encoding="utf-8"), encoding="utf-8")
         log = tmp / "blender.log"
         with log.open("w") as out:

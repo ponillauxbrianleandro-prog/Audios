@@ -1,0 +1,53 @@
+bucle principal | core loop | lo que se repite jugando
+metajuego | meta game | progreso entre partidas
+curva de dificultad | difficulty curve | cuánto sube
+enseñanza por diseño | onboarding, tutorialization | se aprende jugando
+ritmo de nivel | level pacing | tensión y descanso
+hito visual | landmark | orienta al jugador
+affordance | affordance | la forma dice qué se puede hacer
+telegrafiado | telegraphing | aviso antes del ataque
+ventana de invulnerabilidad | invincibility frames, i-frames | no recibe daño
+caja de golpe | hitbox | zona que pega
+caja de daño | hurtbox | zona que recibe
+combate con fijado | lock on, targeting | cámara fija al enemigo
+retroceso | knockback | empuje al recibir
+aturdimiento | stagger, hitstun | pierde el control
+cámara orbital | orbit camera | gira alrededor del personaje
+brazo de cámara | spring arm | evita atravesar paredes
+retraso de cámara | camera lag, smoothing | sigue con suavidad
+controlador cinemático | kinematic character controller | movimiento por código
+pendiente máxima | slope limit | hasta dónde sube
+escalón automático | step climbing | sube bordes chicos
+salto variable | variable jump height | según cuánto se mantiene
+doble salto | double jump | segundo salto en el aire
+esquive | dodge roll, dash | evasión rápida
+agarre de bordes | ledge grab | colgarse
+interacción contextual | context action | botón según dónde estés
+diario de misiones | quest log | objetivos anotados
+árbol de diálogo | dialogue tree | respuestas ramificadas
+guardado automático | autosave | progreso solo
+economía del juego | game economy | fuentes y gastos
+botín | loot | premios que caen
+generación procedural | procedural generation | niveles calculados
+inteligencia de enemigos | enemy AI | cómo deciden
+malla de navegación | navmesh baking | por dónde caminan
+volumen de disparo | trigger volume, area trigger | activa al entrar
+máquina de animación | animation state machine | estados y transiciones
+presupuesto de polígonos | polygon budget, polycount | límite por modelo
+llamadas de dibujo | draw calls | costo por objeto
+descarte por frustum | frustum culling | no dibuja lo de fuera
+descarte por oclusión | occlusion culling | ni lo tapado
+cuadros por segundo | frames per second, fps | fluidez
+renderizador forward plus | forward plus | muchas luces en PC
+renderizador móvil | mobile renderer | pensado para celulares
+niebla de juego | depth fog | oculta distancia
+sombreador de agua | water shader | olas y reflejo
+sombreador de viento | wind shader, foliage sway | plantas que se mueven
+pantalla de título | title screen | primera pantalla
+remapeo de controles | input remapping | cambiar botones
+accesibilidad | accessibility | opciones para todos
+subtítulos | subtitles, captions | texto del audio
+respuesta háptica | haptic feedback, vibración | tacto
+audio posicional | spatial audio, 3d audio | suena desde un lugar
+música adaptativa | adaptive music | cambia con la acción
+diseño de sonido | sound design | efectos

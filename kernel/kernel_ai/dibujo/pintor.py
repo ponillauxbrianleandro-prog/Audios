@@ -2,6 +2,8 @@
 color y, encima, el pelo mechón por mechón y el rostro. Cada capa se pinta recortada a su propia silueta (bloqueo de alfa)."""
 from __future__ import annotations
 
+import dataclasses
+
 import cv2
 import numpy as np
 from scipy import ndimage as ndi
@@ -9,6 +11,7 @@ from scipy import ndimage as ndi
 from ..artistic import brush as B
 from ..pro3d import anatomia as A
 from . import pelo as P
+from .luz import direccion
 from .malla import Vista, mirar
 
 LUZ = np.array([-0.42, 0.55, 0.72]) / np.linalg.norm([-0.42, 0.55, 0.72])
@@ -33,6 +36,7 @@ class Pintor:
         from .malla import Pieza
         self.piezas = piezas + [Pieza("pelo", cintas[0], cintas[1], ficha["pelo"]["puntas"], "pelo")]
         self.mechones = mechones
+        self.luz = direccion(ficha)
         self.buf = mirar(self.piezas, vista)
         self.r = np.random.default_rng(ficha["semilla"] * 1000 + int(vista.giro * 100) % 997)
         self.k = vista.k / 100.0                 # escala de los pinceles
@@ -84,7 +88,7 @@ class Pintor:
 
     def tonos(self, base: np.ndarray, m: np.ndarray, sombra: np.ndarray, piel: bool = False) -> None:
         n = self.buf["normal"]
-        luz = np.clip(n @ LUZ, 0, 1)[m][:, None]
+        luz = np.clip(n @ self.luz, 0, 1)[m][:, None]
         frio = np.array([0.72, 0.56, 0.58] if piel else [0.58, 0.53, 0.63], np.float32)
         oscuro, claro = base * frio, base + (np.array([1.0, 0.93, 0.82]) - base) * 0.24
         col = oscuro + (base - oscuro) * _suave(0.18, 0.56, luz)
@@ -298,6 +302,61 @@ class Pintor:
             q, vis_r = self._visible(c.V[[idx]] + (np.array([0.32 if s == "L" else -0.32, 0.12, -0.05])))
             if vis_r[0]:
                 self.trazo([q[0] - (7 * k, 0), q[0] + (7 * k, 0)], 20 * k, 20 * k, np.array([0.80, 0.40, 0.36]), 0.16)
+
+    # ------------------------------------------------------------------ cel / anime (3D con 2D sin render: la forma da las bandas)
+    def cel(self) -> np.ndarray:
+        """Color plano por capa, sombra y brillo en bandas de borde neto según la forma, línea limpia. `ficha["cel"]["bandas"]`: 2 o 3."""
+        W, H = self.v.size
+        yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
+        self.lienzo.img[:] = (1 - yy) * np.array([0.86, 0.87, 0.89], np.float32) + yy * np.array([0.70, 0.72, 0.76], np.float32)
+        # la línea cae donde está el canto de verdad: acá no valen las capas adelantadas de la pintura
+        reales = [dataclasses.replace(q, extra={**q.extra, "adelante": min(q.extra.get("adelante", 0.0), 0.06)}) for q in self.piezas]
+        pintada, self.buf = self.buf, mirar(reales, self.v)
+        ids = self.buf["id"]
+        bandas = int(self.f.get("cel", {}).get("bandas", 2))
+        grosor = float(self.f.get("linea", {}).get("grosor", 1.0))
+        sombra = self.sombra_proyectada()
+        luz = self.buf["normal"] @ self.luz
+        pelo = len(self.piezas) - 1
+        for n, p in enumerate(self.piezas):
+            m = ids == n
+            if not m.any() or n == pelo:
+                continue
+            base = rgb(p.color)
+            frio = np.array([0.80, 0.64, 0.66] if p.material == "piel" else [0.64, 0.58, 0.72], np.float32)
+            col = np.tile(base, (int(m.sum()), 1))
+            peso = ndi.gaussian_filter(m.astype(np.float32), 4 * self.k)                   # las bandas siguen la forma grande, no cada arruga
+            forma = (ndi.gaussian_filter(np.where(m, luz, 0.0).astype(np.float32), 4 * self.k) / np.maximum(peso, 1e-6))[m]
+            en_sombra = (forma < (0.30 if p.material == "piel" else 0.42)) | (sombra[m] > 0.34)
+            col[en_sombra] = base * frio
+            if bandas >= 3:
+                col[(forma > 0.93) & ~en_sombra] = base + (1.0 - base) * 0.18
+                col[forma < 0.08] = base * frio * 0.78
+            self.lienzo.img[m] = col
+            if "suela" in p.extra:
+                self.lienzo.img[m & (self.buf["pos"][..., 1] < p.extra["suela"])] *= 0.5
+        self.lienzo.cover[ids >= 0] = 1
+        for n, p in enumerate(self.piezas):
+            m = ids == n
+            if m.sum() > 30 and n != pelo and p.nombre != "ojos":
+                self.linea(m, rgb(p.color) * 0.22, (1.9 if p.material != "piel" else 1.4) * grosor, 1.0)
+        self.rostro()
+        m = ids == pelo
+        self.pintar_pelo(m, sombra)
+        if m.any():                                                      # el pelo también en planos: tres tonos, según lo pintado
+            img = self.lienzo.img
+            brillo = img[m] @ np.array([0.3, 0.6, 0.1], np.float32)
+            cortes = np.quantile(brillo, [0.42, 0.90])
+            tono = rgb(self.f["pelo"]["raiz"]) * 0.45 + rgb(self.f["pelo"]["puntas"]) * 0.55
+            plano = np.stack([tono * 0.62, tono, tono + (1.0 - tono) * 0.35])
+            mapa = np.zeros(ids.shape, int)
+            mapa[m] = np.digitize(brillo, cortes)
+            mapa = ndi.median_filter(mapa, size=max(3, int(5 * self.k)))
+            img[m] = plano[mapa[m]]
+            self.linea(m, tono * 0.3, 1.8 * grosor, 1.0)
+        self.linea(ids >= 0, TINTA * 0.8, 3.4 * grosor, 1.0)
+        self.buf = pintada
+        return self.lienzo.image()
 
     # ------------------------------------------------------------------ todo
     def pintar(self) -> np.ndarray:

@@ -1,0 +1,86 @@
+modelado poligonal | polygon modeling, box modeling | desde caras y aristas
+superficie de subdivisión | subdivision surface, subsurf | suaviza la malla
+arista de soporte | support loop | mantiene el filo al subdividir
+bucle de aristas | edge loop | anillo de aristas
+polo | pole vertex | vértice con tres o cinco aristas
+n-gono | ngon | cara de más de cuatro lados
+triangulación | triangulation | todo a triángulos
+malla estanca | watertight mesh, manifold | sin agujeros
+normales | surface normals | hacia dónde mira la cara
+normales suaves | smooth shading | interpola normales
+normales personalizadas | custom normals, normal editing | normales editadas a mano
+transferencia de normales | normal transfer | copiar de una forma simple
+biselado | bevel | redondear aristas
+extrusión | extrude | sacar volumen de una cara
+inserción | inset | cara dentro de cara
+booleana | boolean operation | unir o restar volúmenes
+vóxel remesh | voxel remesh | malla pareja para esculpir
+topología dinámica | dyntopo | detalle donde se esculpe
+multirresolución | multiresolution | niveles de esculpido
+decimado | decimation | bajar polígonos
+escultura de primarias | primary forms | masas grandes
+escultura de secundarias | secondary forms | formas medias
+escultura de terciarias | tertiary detail, poros y arrugas | detalle fino
+alfa de esculpido | sculpt alpha | sello de relieve
+mapa de desplazamiento | displacement map | mueve geometría
+mapa de relieve | bump map | finge relieve
+mapa de altura | height map | altura en grises
+mapa de curvatura | curvature map | aristas y huecos
+mapa de cavidad | cavity map | huecos pequeños
+mapa de grosor | thickness map | para la dispersión
+mapa de identificación | ID map | colores por material
+mapa emisivo | emissive map | zonas que brillan
+albedo | base color, albedo map | color sin luz
+textura repetible | seamless texture, tileable | sin costura
+proyección triplanar | triplanar mapping | textura sin UV
+calcomanía | decal | detalle pegado
+hoja de recortes | trim sheet | franjas reutilizables
+atlas de texturas | texture atlas | varias en una
+UDIM | UDIM tiles | varias baldosas UV
+costura UV | UV seam | por dónde se abre
+isla UV | UV island | pieza del despliegue
+pintura de vértices | vertex color, vertex painting | color en la malla
+pintura de textura | texture painting, hand painted texture | pintar sobre el modelo
+BSDF principista | principled BSDF | material físico general
+dieléctrico | dielectric | no metal
+conductor | conductor, metallic surface | metal
+rugosidad | roughness | qué tan borroso refleja
+índice de refracción | IOR, index of refraction | cuánto dobla la luz
+capa transparente | clearcoat, coat | barniz encima
+brillo de tela | sheen | pelusa rasante
+transmisión | transmission | deja pasar la luz
+material procedural | procedural shader | generado por nodos
+nodos de geometría | geometry nodes | modelado procedural
+curvas de pelo | hair curves, curve hair | pelo como curvas
+mechones guía | guide hairs | pocos que dirigen muchos
+agrupado de pelo | hair clumping | puntas que se juntan
+encrespado | frizz | pelos rebeldes
+pelo Principled | principled hair BSDF | material físico de pelo
+córnea | cornea | cúpula brillante del ojo
+cáustica del iris | iris caustic | luz concentrada en el iris
+oclusión del ojo | eye occlusion shell | sombra de párpados
+línea de agua | waterline, tearline | borde húmedo del párpado
+microrrelieve de piel | skin micro detail, pores | poros
+mapa de sangre | blood map, skin tone zones | rojos y amarillos por zona
+pliegues esculpidos | sculpted wrinkles, sculpted folds | arrugas de tela modeladas
+simulación de cuerpo blando | soft body | deforma como masa
+simulación de cuerpo rígido | rigid body | choques de sólidos
+partículas de arrastre | particle system | muchos elementos
+instancias | instancing, instances | copias livianas
+render por trazado | cycles, path tracing render | luz física
+rasterizado en tiempo real | rasterization, eevee | rápido
+muestreo | samples | rayos por píxel
+reducción de ruido | denoising | limpia el grano
+pase de render | render pass, AOV | capas separadas
+composición | compositing | unir pases
+clay render | clay render | material gris para ver formas
+turntable | turntable | giro para mostrar
+esqueleto de deformación | deform bones | huesos que mueven la malla
+controlador de rig | control rig | manijas de animación
+cinemática directa | forward kinematics, FK | rotar de la raíz a la punta
+restricción de hueso | bone constraint | comportamiento automático
+deformación correctiva | corrective shape key | arregla codos y hombros
+rig facial | facial rig | cara animable
+fonemas visuales | visemes | bocas del habla
+FACS | facial action coding system, unidades de acción | músculos de la expresión
+redireccionado | retargeting | pasar animación a otro esqueleto

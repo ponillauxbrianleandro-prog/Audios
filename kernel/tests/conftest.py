@@ -35,7 +35,7 @@ def sin_red_para_investigar(monkeypatch):
     def sin_red(url, headers, timeout, max_bytes):
         raise http.FetchError("network", "red de pruebas: sin conexión")
 
-    monkeypatch.setattr(investigate, "default_client", lambda: http.Polite(transport=sin_red, sleep=lambda s: None))
+    monkeypatch.setattr(investigate, "default_client", lambda home=None: http.Polite(transport=sin_red, sleep=lambda s: None))
 
 
 def make_sprite(seed=1, n=48, ncol=8):

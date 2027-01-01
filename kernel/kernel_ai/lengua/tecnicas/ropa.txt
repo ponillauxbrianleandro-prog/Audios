@@ -1,0 +1,62 @@
+abrigo hasta la rodilla | knee length coat, sobretodo, tapado | faldón largo | ropa.largo_campera=rodilla
+chaqueta hasta el muslo | thigh length jacket, parka | media pierna | ropa.largo_campera=muslo
+chaqueta a la cadera | hip length jacket, bomber | corta | ropa.largo_campera=cadera
+equipo desgastado | distressed gear, equipo de campaña | marcas de uso | desgaste=1.0
+ropa nueva | pristine clothing, ropa impecable | sin desgaste | desgaste=0.0
+campera de cuero marrón | brown leather jacket | campera color cuero | ropa.campera=#6b4327
+campera negra | black jacket | negra | ropa.campera=#25242a
+campera azul marino | navy jacket | azul oscuro | ropa.campera=#27344f
+campera mostaza | mustard jacket | amarillo apagado | ropa.campera=#b08428
+campera bordó | burgundy jacket, campera burdeos | rojo vino | ropa.campera=#5e2430
+campera gris | grey jacket | gris | ropa.campera=#5f6268
+remera negra | black shirt | negra | ropa.remera=#232127
+remera blanca | white shirt | blanca | ropa.remera=#e9e5dc
+remera a rayas marineras | breton stripes | rayas
+pantalón de jean | jeans, blue jeans, denim pants | azul de mezclilla | ropa.pantalon=#3c5a80
+pantalón cargo | cargo pants, military pants | verde militar | ropa.pantalon=#5a5a40
+pantalón negro | black pants | negro | ropa.pantalon=#242328
+botas negras | black boots | negras | ropa.botas=#1f1c1c
+botas de cuero claro | tan boots | tostadas | ropa.botas=#a0703f
+pañuelo azul | blue scarf | azul | ropa.panuelo=#2f5278
+pañuelo amarillo | yellow scarf | amarillo | ropa.panuelo=#c99b35
+bolso negro | black satchel | negro | ropa.bolso=#262220
+molde | sewing pattern | piezas de la prenda
+pinza de costura | dart | pliegue cosido que ajusta
+canesú | yoke | pieza de hombros
+manga raglán | raglan sleeve | costura al cuello
+manga montada | set in sleeve | costura en el hombro
+puño | cuff | terminación de manga
+pretina | waistband | banda de cintura
+cremallera | zipper, cierre | cierre dentado
+broche a presión | snap button | botón metálico
+ojal | buttonhole, eyelet | agujero reforzado
+bolsillo de parche | patch pocket | cosido encima
+bolsillo de fuelle | cargo pocket, bellows pocket | con volumen
+trabilla | belt loop, epaulette | presilla
+forro | lining | tela interior
+entretela | interfacing | da cuerpo
+sesgo | bias cut | corte en diagonal
+caída | drape | cómo cuelga
+pliegue en tubo | pipe fold | columnas de tela
+pliegue en pañal | diaper fold | entre dos apoyos
+pliegue en zigzag | zigzag fold | en codos y rodillas
+pliegue en espiral | spiral fold | manga retorcida
+pliegue inerte | inert fold | tela apoyada
+punto de tensión | tension point | de donde nacen los pliegues
+gramaje | fabric weight | peso de la tela
+ripstop | ripstop | tela antidesgarro
+pana | corduroy | acanalada
+franela | flannel | suave y cálida
+tweed | tweed | lana moteada
+fieltro | felt | prensado
+lino | linen | fresco y arrugable
+charol | patent leather | cuero brillante
+nobuk | nubuck | cuero lijado
+cota de malla | chain mail | anillos
+cuero curtido | tanned leather | rígido
+herrajes | hardware, fittings | piezas de metal
+arnés | harness | correas de carga
+cartuchera | pouch, holster | porta objetos
+hombrera | pauldron, shoulder pad | protege el hombro
+rodillera | knee pad | protege la rodilla
+bandolera | bandolier, cross body strap | correa cruzada

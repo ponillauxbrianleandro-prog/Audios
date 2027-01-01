@@ -330,6 +330,18 @@ def cmd_aprender(a) -> int:
     return EXIT_OK
 
 
+def cmd_tecnicas(a) -> int:
+    res = run_job(_workspace(), "techniques", {"text": a.buscar, "only_effect": a.con_efecto, "n": a.n}, True)
+    if a.json:
+        say(dump(res))
+        return EXIT_OK
+    for d in res["terms"]:
+        efecto = "; ".join(f"{k}={v}" for k, v in (d["efecto"] or {}).items())
+        say(f"{d['es']} ({d['en']}) · {d['area']}" + (f" — {d['que']}" if d["que"] else "") + (f" [cambia: {efecto}]" if efecto else "") + (f" {d['fuente']}" if d["fuente"] else ""))
+    say(f"{res['found']} encontrados · {res['total']} en el recetario · {res['with_effect']} cambian el dibujo")
+    return EXIT_OK
+
+
 def cmd_sitios(a) -> int:
     from .research import confiables
     ws = _workspace()
@@ -929,6 +941,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--json", action="store_true"); p.add_argument("--quiet", action="store_true")
     p = add("aprender-tecnica", cmd_aprender, "buscar y anotar referencias y herramientas de una técnica (solo sitios seguros)"); p.add_argument("texto")
     p.add_argument("--json", action="store_true"); p.add_argument("--quiet", action="store_true")
+    p = add("tecnicas", cmd_tecnicas, "consultar el recetario técnico (2D, 3D, 3D con 2D, animación, juegos, cine…)"); p.add_argument("buscar", nargs="?", default="")
+    p.add_argument("--con-efecto", action="store_true", help="solo las que cambian el dibujo"); p.add_argument("-n", type=int, default=60); p.add_argument("--json", action="store_true")
     p = add("sitios", cmd_sitios, "las páginas en las que Kernel confía: listar, revisar una dirección o agregar un sitio")
     p.add_argument("accion", nargs="?", default="listar", choices=["listar", "revisar", "agregar"]); p.add_argument("direccion", nargs="?", default="")
     p.add_argument("--modo", default="visor", choices=["api", "visor"])

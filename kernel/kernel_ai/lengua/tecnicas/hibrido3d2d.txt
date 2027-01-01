@@ -1,0 +1,25 @@
+3D con 2D | 2.5D, hybrid 2d 3d | mezclar volumen y dibujo | acabado=hibrido
+pincelada sobre render | paint over, paintover | repintar encima del 3D | acabado=hibrido
+render pictórico | painterly rendering, painterly 3d | 3D que parece pintado | acabado=hibrido
+estilo Arcane | painted 3d style, textura pintada al óleo | volumen con pintura a mano | acabado=hibrido; luz=lateral
+estilo Arc System Works | anime fighting game style, guilty gear style | 3D que parece cel | acabado=cel; cel.bandas=2
+fotorrealismo | photorealistic, hiperrealismo | igual a una foto | acabado=3d
+acabado AAA | AAA quality, producción de estudio, acabado Capcom | render con materiales y pelo | acabado=3d; luz=estudio
+casco invertido | inverted hull outline | línea por malla agrandada al revés
+línea por aristas | freestyle lines, edge detection outline | línea calculada
+umbral de sombra | shadow threshold | dónde empieza la banda
+mapa de sombra de cara | face shadow map, SDF face shadow | controla la sombra facial
+rampa de color | color ramp, ramp shading | bandas por degradado
+matcap | matcap | material pintado en una esfera
+sombreado Gooch | Gooch shading | cálido a frío
+capa de brillo pintado | painted highlights | luces dibujadas a mano
+textura de pintura en pantalla | screen space brush texture | papel o trazo fijo a la cámara
+desplazamiento de pincel | brush normal jitter | normales ensuciadas con trazos
+pinceladas instanciadas | brushstroke instancing | trazos como geometría
+animación en pasos | stepped animation, on twos 3d | cambia cada dos cuadros
+deformación para la cámara | camera based deformation, smear rig | forma corregida por vista
+dibujo sobre animación | 2d fx over 3d | efectos dibujados encima
+fondos proyectados | camera projection mapping, matte projection | pintura proyectada sobre volumen
+impostor dibujado | sprite from 3d, prerendered sprites | sprites salidos de un modelo
+multiplano | multiplane, parallax layers | capas a distinta profundidad
+rotoscopio pintado | painted rotoscoping | pintar sobre movimiento real

@@ -1,0 +1,44 @@
+contraluz | rim light, back light, backlight | la luz viene de atrás y recorta la silueta | luz=contraluz
+luz de estudio | studio lighting, three point lighting, iluminación de tres puntos | principal, relleno y recorte | luz=estudio
+atardecer | sunset light, golden hour, hora dorada | sol bajo y cálido con sombras frías | luz=atardecer
+amanecer | sunrise light | sol bajo y cálido del comienzo del día | luz=atardecer
+luz de noche | night lighting, moonlight, luz de luna, de noche, nocturno, nocturna | principal azulada y débil, recorte frío | luz=noche
+alto contraste | low key, claroscuro, chiaroscuro | sombras profundas y poca luz de relleno | luz=alto contraste
+tenebrismo | tenebrism | claroscuro extremo de fondo oscuro | luz=alto contraste
+film noir | noir lighting, cine negro | luz dura lateral y mucha sombra | luz=alto contraste; grado=blanco y negro
+bajo contraste | high key, clave alta, luz alta | luz pareja y clara | luz=suave
+luz difusa | soft light, overcast lighting, luz suave, día nublado | fuente grande que casi no marca sombra | luz=suave
+luz cenital | top light, overhead light | desde arriba, cuencas y mentón en sombra | luz=cenital
+luz lateral | side light, split lighting | parte la cara en mitad luz y mitad sombra | luz=lateral
+luz desde abajo | under lighting, underlight, luz de fogata, firelight | inquietante, desde el suelo | luz=desde abajo
+luz de horror | horror lighting | desde abajo y fría | luz=desde abajo; grado=desaturado
+luz Rembrandt | Rembrandt lighting | triángulo de luz en la mejilla en sombra | luz=lateral
+luz mariposa | butterfly lighting, paramount lighting | principal alta y frontal | luz=suave
+luz de neón | neon lighting | luces saturadas de color | luz=noche; grado=saturado
+luz de bucle | loop lighting | principal a 45 grados con sombra corta de nariz
+luz amplia | broad lighting | se ilumina el lado de la cara visible
+luz corta | short lighting | se ilumina el lado alejado de la cara
+luz práctica | practical light | fuente visible dentro de la escena
+luz motivada | motivated lighting | imita una fuente que existe en la escena
+luz de relleno | fill light | levanta las sombras
+luz principal | key light | la que define el volumen
+luz de recorte | kicker, hair light | separa pelo y hombros del fondo
+luz rebotada | bounce light | devuelta por superficies cercanas
+luz ambiente | ambient light | la que llega de todas partes
+oclusión de contacto | contact shadow | sombra donde dos formas se tocan
+sombra propia | form shadow, core shadow | la de la forma que se aleja de la luz
+sombra proyectada | cast shadow | la que un objeto tira sobre otro
+línea de sombra | terminator | borde entre luz y sombra propia
+penumbra | penumbra | borde blando de una sombra
+reflejo de borde | fresnel reflection | brillo rasante en los contornos
+brillo especular | specular highlight | reflejo de la fuente de luz
+cáustica | caustics | luz concentrada por vidrio o agua
+rayos volumétricos | god rays, crepuscular rays | haces visibles en aire con polvo
+caída de la luz | light falloff, inverse square | la intensidad baja con la distancia
+temperatura de color | color temperature, kelvin | cálida o fría según la fuente
+exposición | exposure | cuánta luz registra la imagen
+rango dinámico | dynamic range, HDR | distancia entre lo más oscuro y lo más claro
+iluminación global | global illumination, GI | rebotes entre superficies
+iluminación horneada | baked lighting, lightmap | luz precalculada en texturas
+sonda de reflejo | reflection probe | captura del entorno para reflejos
+iluminación basada en imagen | image based lighting, IBL | el entorno ilumina como fuente

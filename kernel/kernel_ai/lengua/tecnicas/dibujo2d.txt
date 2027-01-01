@@ -1,0 +1,67 @@
+cel shading | toon shading, cel look, sombreado plano | color plano con sombra en bandas netas | acabado=cel
+anime | anime style, estilo anime, dibujo japonés | línea limpia y planos de color | acabado=cel; rasgos.ojo_grande=0.7; rasgos.ojo_abierto=0.2; rasgos.nariz_ancha=-0.6; rasgos.menton_ancho=-0.5; expresion=serena
+dibujo animado | cartoon, toon style | formas simples y línea marcada | acabado=cel; linea.grosor=1.5
+tres tonos | three tone shading | sombra, base y brillo | acabado=cel; cel.bandas=3
+dos tonos | two tone shading | solo base y sombra | acabado=cel; cel.bandas=2
+cómic | comic book style, historieta | tinta fuerte y planos | acabado=cel; linea.grosor=1.8; cel.bandas=3
+línea clara | ligne claire, clear line | línea pareja y color plano | acabado=cel; linea.grosor=1.0; cel.bandas=2
+línea gruesa | thick outline, bold lines | contorno pesado | linea.grosor=2.0
+línea fina | thin lineart, fine line | contorno delicado | linea.grosor=0.55
+sin línea | lineless art | formas separadas solo por color | linea.grosor=0.0
+entintado | inking | pasar a tinta el boceto
+peso de línea | line weight, line variation | grosor que describe volumen y luz
+línea de contorno | contour line | borde exterior de la forma
+línea cruzada | cross contour | líneas que envuelven el volumen
+rayado | hatching | trama de líneas paralelas
+rayado cruzado | cross hatching | tramas superpuestas
+puntillismo | stippling, pointillism | valor por densidad de puntos
+trama de puntos | halftone, screentone | puntos de imprenta
+boceto | sketch, rough | primera búsqueda
+limpieza | cleanup | línea final sobre el boceto
+gesto | gesture drawing | movimiento general en segundos
+construcción | construction drawing | volúmenes antes del detalle
+silueta | silhouette | forma llena reconocible
+espacio negativo | negative space | la forma de los huecos
+bloqueo de alfa | alpha lock | pintar solo dentro de lo pintado
+máscara de recorte | clipping mask | capa limitada por la de abajo
+capa de sombra | shadow layer | sombras en capa aparte
+bloqueo de color | color blocking, flats | planos base por zona
+borde duro | hard edge | transición neta
+borde blando | soft edge | transición gradual
+borde perdido | lost edge | el contorno se funde
+control de bordes | edge control | jerarquía de nitidez
+punto focal | focal point | donde va el ojo primero
+lectura a distancia | readability | se entiende en miniatura
+exageración de forma | shape language | formas que cuentan carácter
+lenguaje de formas | shape design | círculo amable, triángulo agresivo
+miniaturas | thumbnails | composiciones chicas de prueba
+hoja de expresiones | expression sheet | la cara en varios estados
+hoja de poses | pose sheet | el cuerpo en varias acciones
+hoja de color | color callout | muestras y materiales
+llamada de detalle | callout | ampliación con notas
+arte conceptual | concept art | diseño antes de producir
+arte promocional | key art, splash art | ilustración principal
+fotobashing | photobashing | collage de fotos repintado
+kitbashing | kitbashing | armar con piezas existentes
+pixel art | pixelart | cada píxel colocado
+tramado | dithering | mezcla por patrón
+antialias manual | manual antialiasing | píxeles intermedios a mano
+racimo de píxeles | pixel cluster | grupo legible
+línea dentada | jaggies | escalones irregulares
+paleta indexada | indexed palette | colores por índice
+sombreado en almohada | pillow shading | error: sombrear desde el borde
+acuarela | watercolor | transparencias sobre papel
+gouache | gouache | témpera opaca y mate
+óleo | oil painting | pintura lenta y mezclable
+acrílico | acrylic | secado rápido
+tinta china | india ink | negro denso
+carbonilla | charcoal | negro blando para valores
+lápiz de grafito | graphite pencil | línea y sombra grises
+pincel seco | dry brush | textura rota
+aerógrafo | airbrush | degradado suave
+pincel de cerdas | bristle brush | deja surcos
+espátula | palette knife | planos de pintura
+dinámica de pincel | brush dynamics | presión y velocidad cambian el trazo
+opacidad por presión | pressure opacity | presión que transparenta
+dispersión de pincel | brush scatter | sellos repartidos
+estabilizador de trazo | stroke stabilizer | suaviza la mano

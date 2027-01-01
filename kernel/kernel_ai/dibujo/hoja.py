@@ -17,6 +17,8 @@ from ..core.jsonio import write_json
 from ..pro3d import blender as BL
 from . import compuerta, cuerpo, pelo, render, ropa
 from .ficha import desde_texto
+from .luz import etalonar
+from . import luz as LZ
 from .malla import Pieza, Vista, mirar, triangulos
 from .pintor import Pintor, rgb
 
@@ -69,7 +71,8 @@ def _plano(p: Pintor) -> tuple:
     return exterior, colores[ids]
 
 
-ACABADOS = {"2d": "pintada a pincel", "3d": "modelo 3D renderizado", "hibrido": "modelo 3D con pincel encima"}
+ACABADOS = {"2d": "pintada a pincel", "cel": "dibujo animado en planos (cel shading)", "3d": "modelo 3D renderizado", "hibrido": "modelo 3D con pincel encima"}
+SIN_BLENDER = ("2d", "cel")
 
 
 def _sobre_fondo(ruta: Path) -> np.ndarray:
@@ -108,7 +111,7 @@ def _renderizados(c, f, piezas, mech, salida: Path, acabado: str, avisar, muestr
         v.k, v.size = v.k / 2, (v.size[0] // 2, v.size[1] // 2)
         vistas.append(v)
         pedidos.append({"giro": giro, "cx": 0.0, "cy": v.y_arriba - v.size[1] / (2 * v.k), "k": v.k, "size": list(v.size), "salida": str(salida / f"_render_{i}.png")})
-    pedidos.append({"giro": 12.0, "cx": 0.0, "cy": c.y["ojo"] - 0.75, "k": 230.0, "size": [900, 1100], "salida": str(salida / "_retrato.png")})
+    pedidos.append({**LZ.retrato(f, c.y["ojo"]), "salida": str(salida / "_retrato.png")})
     avisar(0.1, "Armando la escena y renderizando (varios minutos sin placa de video)…")
     render.renderizar(c, f, piezas, mech, pedidos, muestras=muestras)
     ims = []
@@ -133,7 +136,7 @@ def producir(texto: str, salida, *, progress=None, acabado: str = "auto", muestr
     f = desde_texto(texto)
     if acabado == "auto":                                  # lo que diga el pedido («pintado a mano», «realista»…) y, si no dice, 3d cuando hay Blender
         acabado = f.get("acabado") or ("3d" if BL.find() else "2d")
-        if acabado != "2d" and not BL.find():
+        if acabado not in SIN_BLENDER and not BL.find():
             acabado = "2d"
     if acabado not in ACABADOS:
         raise UserError(f"Acabado desconocido: {acabado}. Hay: {', '.join(ACABADOS)}.")
@@ -142,18 +145,19 @@ def producir(texto: str, salida, *, progress=None, acabado: str = "auto", muestr
     c, piezas, mech = armar(f)
     pintadas, exteriores, internas, puertas = [], [], [], {}
     for i, (nombre, giro) in enumerate(VISTAS):
-        avisar(0.04 + 0.01 * i if acabado != "2d" else 0.08 + 0.2 * i, f"Siluetas: {nombre}…" if acabado != "2d" else f"Pintando: {nombre}…")
+        avisar(0.08 + 0.2 * i if acabado in SIN_BLENDER else 0.04 + 0.01 * i, f"Pintando: {nombre}…" if acabado in SIN_BLENDER else f"Siluetas: {nombre}…")
         p = Pintor(c, f, piezas, mech, vista(c, giro))
         capas = [{"nombre": k, "mascara": m} for k, m in p.buf["enteras"].items() if k != "ojos"]
         puertas[nombre] = compuerta.exigir(capas)
-        if acabado == "2d":
-            pintadas.append(_img(p.pintar(), 600))
+        if acabado in SIN_BLENDER:
+            pintadas.append(_img(p.cel() if acabado == "cel" else p.pintar(), 600))
         ext, intr = _plano(p)
         exteriores.append(_img(ext, 300))
         internas.append(_img(intr, 300))
-    if acabado != "2d":
+    if acabado not in SIN_BLENDER:
         pintadas, retrato = _renderizados(c, f, piezas, mech, salida, acabado, avisar, muestras)
-        retrato.save(salida / "retrato.png")
+        etalonar(retrato, f.get("grado")).save(salida / "retrato.png")
+    pintadas = [etalonar(im, f.get("grado")) for im in pintadas]
     for i, (im, (nombre, _)) in enumerate(zip(pintadas, VISTAS)):
         im.save(salida / f"vista_{i + 1}_{nombre.replace(' ', '_')}.png")
     w, h = pintadas[0].size

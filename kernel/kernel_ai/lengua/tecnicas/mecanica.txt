@@ -1,0 +1,27 @@
+tornillo sin fin | worm gear | reduce mucho
+cremallera y piñón | rack and pinion | giro a recta
+cigüeñal | crankshaft | recta a giro
+cardán | universal joint | transmite en ángulo
+trinquete | ratchet | gira en un sentido
+volante de inercia | flywheel | guarda energía
+embrague | clutch | acopla
+rodamiento | ball bearing | giro sin fricción
+eje | axle, shaft | sobre él gira
+manivela | crank | brazo de giro
+actuador lineal | linear actuator | empuja recto
+cilindro hidráulico | hydraulic cylinder | fuerza por líquido
+manguera trenzada | braided hose | conducto flexible
+cableado | cable routing, wiring | recorrido de cables
+rejilla de ventilación | vent, louvers | salida de aire
+escotilla | hatch | tapa de acceso
+línea de panel | panel line | junta entre chapas
+chapa embutida | pressed sheet metal | forma estampada
+mecanizado | machining, CNC | tallado preciso
+fundición | casting | metal colado
+forja | forging | metal golpeado
+óxido y desgaste | rust and wear | corrosión y roce
+pintura saltada | paint chipping | asoma el metal
+mugre acumulada | grime, dirt buildup | en huecos
+lenguaje de diseño mecánico | mecha design, hard surface | superficies duras
+articulación de pistón | piston joint | mueve extremidades
+blindaje por capas | layered armor plating | placas superpuestas

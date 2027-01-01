@@ -1,0 +1,3 @@
+Recetario técnico. Una técnica por línea:  nombre en castellano | inglés, otras formas | qué es | efecto en el dibujante (opcional)
+El efecto es «clave=valor; clave=valor» sobre la ficha (p. ej. luz=contraluz; camara.encuadre=busto). Sin efecto, Kernel la conoce y la busca, pero no cambia el dibujo.
+Las descripciones están escritas para Kernel; las fuentes verificadas (enlaces) van en fuentes.json.

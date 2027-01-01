@@ -1,0 +1,43 @@
+doce principios | twelve principles of animation | base de la animación
+salida lenta | slow out | arranca despacio
+llegada lenta | slow in | frena antes de llegar
+cronometraje | timing | cuántos cuadros dura
+espaciado | spacing | distancia entre cuadros
+atractivo | appeal | diseño que interesa ver
+dibujo sólido | solid drawing | volumen y peso
+exageración | exaggeration | más que lo real para leerse
+recuperación | recovery | vuelta al reposo
+asentamiento | settle | último ajuste
+arrastre | drag | lo blando llega tarde
+rebote | bounce, overshoot | se pasa y vuelve
+línea de acción | line of action | curva que manda la pose
+contraposto | contrapposto | peso en una pierna, cadera y hombros opuestos
+contrapeso | counterpose | equilibra el gesto
+pose clave | key pose | momento que cuenta
+pose de paso | passing pose, breakdown | mitad del movimiento
+pose extrema | extreme pose | punta del recorrido
+ciclo de reposo | idle cycle | respiración y peso
+ciclo de salto | jump cycle | agacharse, subir, caer
+ataque anticipado | attack windup, wind up | carga antes del golpe
+cuadros activos | active frames | cuando el golpe pega
+cuadros de recuperación | recovery frames | después del golpe
+cancelación | animation cancel | cortar por otra acción
+mezcla de animaciones | animation blending, crossfade | pasar sin salto
+capas de animación | animation layers, additive animation | sumar gestos
+animación procedural | procedural animation | calculada en el momento
+huesos de resorte | spring bones, jiggle bones | colas y telas que siguen
+cinemática de pies | foot IK | pies que pisan el terreno
+mirada dirigida | look at, head tracking | la cabeza sigue un objetivo
+parpadeo | blink | cierre breve del ojo
+movimiento sacádico | saccade, eye darts | saltos de la mirada
+respiración | breathing | pecho que sube
+animatic | animatic | guion gráfico con tiempo
+guion gráfico | storyboard | viñetas de planos
+hoja de exposición | x sheet, dope sheet | cuadro por cuadro
+tabla de intercalación | timing chart | dónde van los intermedios
+calco entre cuadros | onion skin, papel cebolla | ver anteriores
+multiplicidad de miembros | multiples | brazos repetidos en un movimiento veloz
+deformación elástica | squash stretch rig | estirar huesos
+animación por huesos 2D | cutout animation, skeletal 2d | piezas articuladas
+animación cuadro a cuadro | frame by frame, traditional animation | cada cuadro dibujado
+sincronía con música | musical timing, beat sync | acciones en el tiempo

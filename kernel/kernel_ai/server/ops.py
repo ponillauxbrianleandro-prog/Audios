@@ -953,5 +953,14 @@ def run_dibujar(ctx, p):
     return {"game": p["game"], "nombre": r["ficha"]["nombre"], "archivos": r["archivos"]}
 
 
-RUNNERS = {"learn": run_learn, "dibujar": run_dibujar, "game_create": run_game_create, "academia": run_academia, "escena": run_escena, "replica": run_replica, "replica_extra": run_replica_extra, "blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
+def run_techniques(ctx, p):
+    """«Consultar el recetario»: términos por palabra; cada uno con lo que es, si cambia el dibujo y dónde leer más."""
+    from ..lengua import glosario
+    hallados = glosario.buscar(_text(p, "text", maxlen=100), con_efecto=bool(_get(p, "only_effect", False)))
+    enlaces = glosario.fuentes()
+    return {"total": len(glosario.terminos()), "with_effect": sum(1 for d in glosario.terminos() if d["efecto"]), "found": len(hallados),
+            "terms": [{**d, "fuente": enlaces.get(d["es"])} for d in hallados[:_int(p, "n", 1, 2000, 60)]]}
+
+
+RUNNERS = {"techniques": run_techniques, "learn": run_learn, "dibujar": run_dibujar, "game_create": run_game_create, "academia": run_academia, "escena": run_escena, "replica": run_replica, "replica_extra": run_replica_extra, "blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
            "research_images": run_research_images, "research_probe": run_research_probe, "produce": run_produce, "b0": run_b0}

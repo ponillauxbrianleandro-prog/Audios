@@ -4,9 +4,11 @@ Sirve para dos cosas y nada más: (1) buscar mejor (el término en inglés y sus
 real. Los que no lo tienen quedan como «solo conocido»: Kernel sabe qué son para buscarlos, no dice que sepa hacerlos."""
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 from functools import lru_cache
+from pathlib import Path
 
 # área: «castellano=inglés|sinónimos…» separados por «;»
 _TERMINOS = {
@@ -62,7 +64,7 @@ EFECTOS = {
     "pelo lacio": {"pelo.onda": 0.05}, "pelo ondulado": {"pelo.onda": 0.75}, "pelo rizado": {"pelo.onda": 1.0, "pelo.volumen": 1.3},
     "pelo corto": {"pelo.largo": "corto"}, "pelo largo": {"pelo.largo": "largo"},
     "campera larga": {"ropa.largo_campera": "rodilla"}, "gabardina": {"ropa.largo_campera": "rodilla"}, "campera corta": {"ropa.largo_campera": "cadera"},
-    "realista": {"acabado": "3d"}, "pintado a mano": {"acabado": "hibrido"}, "pictórico": {"acabado": "hibrido"}, "lineart": {"acabado": "2d"}, "cel shading": {"acabado": "2d"},
+    "realista": {"acabado": "3d"}, "pintado a mano": {"acabado": "hibrido"}, "pictórico": {"acabado": "hibrido"}, "lineart": {"acabado": "2d"}, "cel shading": {"acabado": "cel"},
 }
 
 
@@ -70,15 +72,66 @@ def plano(t: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", (t or "").lower()) if unicodedata.category(c) != "Mn")
 
 
+RECETARIO = Path(__file__).with_name("tecnicas")
+
+
+def _efecto(texto: str) -> dict | None:
+    """«a.b=1; c=palabra» -> {"a.b": 1.0, "c": "palabra"}."""
+    out = {}
+    for par in texto.split(";"):
+        clave, sep, valor = par.partition("=")
+        if sep:
+            try:
+                out[clave.strip()] = float(valor)
+            except ValueError:
+                out[clave.strip()] = valor.strip()
+    return out or None
+
+
+def _recetario():
+    """Las líneas de `tecnicas/*.txt`: nombre | inglés, otras formas | qué es | efecto."""
+    for archivo in sorted(RECETARIO.glob("*.txt")):
+        if archivo.name == "LEEME.txt":
+            continue
+        for linea in archivo.read_text(encoding="utf-8").splitlines():
+            partes = [x.strip() for x in linea.split("|")]
+            if len(partes) >= 3 and partes[0]:
+                yield archivo.stem, partes[0], [x.strip() for x in partes[1].split(",") if x.strip()], partes[2], _efecto(partes[3]) if len(partes) > 3 else None
+
+
 @lru_cache(maxsize=1)
 def terminos() -> tuple:
-    out = []
+    out: dict = {}
     for area, bloque in _TERMINOS.items():
         for item in bloque.split(";"):
             es, _, en = item.strip().partition("=")
             ingles = [x.strip() for x in en.split("|") if x.strip()]
-            out.append({"es": es.strip(), "en": ingles[0], "sinonimos": ingles[1:], "area": area, "efecto": EFECTOS.get(es.strip())})
-    return tuple(out)
+            out[plano(es.strip())] = {"es": es.strip(), "en": ingles[0], "sinonimos": ingles[1:], "area": area, "que": "", "efecto": EFECTOS.get(es.strip())}
+    for area, es, formas, que, efecto in _recetario():
+        d = out.get(plano(es))
+        if d is None:
+            out[plano(es)] = {"es": es, "en": formas[0] if formas else es, "sinonimos": formas[1:], "area": area, "que": que, "efecto": efecto}
+        else:                                                          # ya estaba: se suman las formas, la explicación y el efecto
+            d["sinonimos"] += [x for x in formas if x != d["en"] and x not in d["sinonimos"]]
+            d["que"] = d["que"] or que
+            d["efecto"] = {**(d["efecto"] or {}), **(efecto or {})} or None
+    return tuple(out.values())
+
+
+@lru_cache(maxsize=1)
+def fuentes() -> dict:
+    """término -> artículo para leer más (verificado que existe con tools/verificar_fuentes.py)."""
+    try:
+        return json.loads((RECETARIO / "fuentes.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def buscar(texto: str = "", area: str = "", con_efecto: bool = False) -> list:
+    """Para consultar el recetario: por palabra (en cualquier idioma o en la explicación), por campo o solo lo que cambia el dibujo."""
+    q = plano(texto).strip()
+    return [d for d in terminos() if (not area or d["area"] == area) and (not con_efecto or d["efecto"])
+            and (not q or any(q in plano(x) for x in (d["es"], d["en"], d["que"], *d["sinonimos"])))]
 
 
 def reconocer(texto: str) -> list:

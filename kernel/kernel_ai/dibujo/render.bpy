@@ -314,12 +314,13 @@ for lado in "LR":
     objeto("cornea_" + lado, D[f"cornea_{lado}_V"], D[f"cornea_{lado}_F"], cornea())
 
 # ------------------------------------------------------------------------------------------------ luz, cámara y render
+LUZ = S["luz"]
 mundo = bpy.data.worlds.new("mundo")
 escena.world = mundo
 mundo.use_nodes = True
 fondo = mundo.node_tree.nodes["Background"]
-fondo.inputs["Color"].default_value = (0.20, 0.22, 0.26, 1)
-fondo.inputs["Strength"].default_value = 0.9
+fondo.inputs["Color"].default_value = (*LUZ["mundo"], 1)
+fondo.inputs["Strength"].default_value = LUZ["fuerza_mundo"]
 
 escena.render.engine = "CYCLES"
 escena.cycles.samples = S["muestras"]
@@ -332,7 +333,7 @@ escena.render.image_settings.file_format = "PNG"
 escena.render.image_settings.color_mode = "RGBA"
 escena.view_settings.view_transform = "AgX"
 escena.view_settings.look = "AgX - Medium High Contrast"
-escena.view_settings.exposure = 0.15
+escena.view_settings.exposure = LUZ["exposicion"]
 
 cam = bpy.data.cameras.new("camara")
 cam.type = "ORTHO"
@@ -341,9 +342,7 @@ escena.collection.objects.link(camara)
 escena.camera = camara
 
 luces = []
-# (nombre, dirección en ejes de la cámara: derecha, arriba, hacia quien mira; intensidad; color; ángulo)
-for nombre, dire, fuerza, color, angulo in (("principal", (-0.75, 0.55, 0.55), 4.2, (1.0, 0.90, 0.78), 12), ("relleno", (0.8, 0.1, 0.6), 0.75, (0.70, 0.80, 1.0), 60),
-                                            ("contorno", (0.55, 0.45, -0.7), 5.0, (0.80, 0.86, 1.0), 6), ("cenital", (0.0, 1.0, 0.15), 0.9, (1.0, 0.96, 0.9), 30)):
+for nombre, dire, fuerza, color, angulo in LUZ["luces"]:
     luz = bpy.data.lights.new(nombre, "SUN")
     luz.energy, luz.color, luz.angle = fuerza, color, math.radians(angulo)
     ob = bpy.data.objects.new(nombre, luz)
@@ -356,12 +355,20 @@ for v in S["vistas"]:
     derecha = Vector((math.cos(g), math.sin(g), 0.0))
     arriba = Vector((0, 0, 1))
     centro = derecha * v["cx"] + arriba * v["cy"]
-    camara.location = centro + hacia * 60
-    camara.rotation_euler = (-hacia).to_track_quat("-Z", "Y").to_euler()
+    elev = math.radians(v.get("elevacion", 0.0))                     # >0 picado (se mira desde arriba), <0 contrapicado
+    mira = hacia * math.cos(elev) + arriba * math.sin(elev)
+    ancho, alto = v["size"]
+    focal = v.get("focal", 0.0)
+    if focal:                                                         # con perspectiva: la distancia sale de la focal para encuadrar lo mismo
+        cam.type, cam.lens, cam.sensor_width, cam.sensor_fit = "PERSP", focal, 36.0, "AUTO"
+        distancia = max(ancho, alto) / v["k"] * focal / 36.0
+    else:
+        cam.type, distancia = "ORTHO", 60.0
+    camara.location = centro + mira * distancia
+    camara.rotation_euler = (-mira).to_track_quat("-Z", "Y").to_euler()
     for ob, d in luces:
         direccion = derecha * d.x + arriba * d.y + hacia * d.z
         ob.rotation_euler = (-direccion).to_track_quat("-Z", "Y").to_euler()
-    ancho, alto = v["size"]
     cam.ortho_scale = max(ancho, alto) / v["k"]
     escena.render.resolution_x, escena.render.resolution_y = ancho, alto
     escena.render.filepath = v["salida"]

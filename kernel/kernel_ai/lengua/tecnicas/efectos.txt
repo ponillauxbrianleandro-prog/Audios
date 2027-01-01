@@ -1,0 +1,48 @@
+efectos visuales | visual effects, VFX | lo que no es personaje ni escenario
+partícula de polvo | dust particles, dust motes | puntos suspendidos
+chispas | sparks | fragmentos incandescentes
+humo | smoke simulation | volumen que sube
+fuego | fire simulation | llamas
+explosión | explosion effect | expansión rápida
+salpicadura | splash | agua que salta
+lluvia | rain effect | gotas y charcos
+nieve | snow effect | copos y acumulación
+niebla baja | ground fog, mist | velo a ras del suelo
+rayo | lightning | descarga
+estela de arma | weapon trail, slash effect | arco del golpe
+destello de impacto | hit flash, impact spark | marca el golpe
+onda expansiva | shockwave | anillo que crece
+distorsión de calor | heat haze | aire que tiembla
+disolver | dissolve shader | desaparece por ruido
+holograma | hologram shader | luz translúcida
+contorno resaltado | outline highlight, rim glow | marca objetos
+hojas al viento | falling leaves | ambiente
+luciérnagas | fireflies | puntos de luz
+flipbook | flipbook animation, sprite sheet vfx | cuadros en una textura
+simulación de fluidos | fluid simulation, mantaflow | líquidos y gases
+fractura | fracture, destruction | rompe en trozos
+composición en triángulo | triangular composition | estable
+composición en S | s curve composition | recorrido suave
+composición central | centered composition | frontal y formal
+simetría | symmetry | orden
+asimetría equilibrada | asymmetrical balance | tensión ordenada
+jerarquía visual | visual hierarchy | qué se ve primero
+contraste de tamaño | scale contrast | grande contra chico
+repetición y ritmo | visual rhythm | patrón
+enmarcado | framing within frame | marco dentro del cuadro
+superposición de planos | overlapping planes | da profundidad
+escorzo | foreshortening | forma que viene hacia la cámara
+perspectiva de un punto | one point perspective | una fuga
+perspectiva de dos puntos | two point perspective | dos fugas
+perspectiva de tres puntos | three point perspective | fuga vertical
+línea de horizonte | horizon line | altura de la mirada
+punto de fuga | vanishing point | donde convergen
+isométrico | isometric | sin fugas, a 30 grados
+cabina de referencia | reference board, moodboard | tablero de imágenes
+estudio del natural | life study | dibujar mirando
+estudio de valores | value study | composición en grises
+estudio maestro | master study, master copy | aprender rehaciendo
+iteración de diseño | design iteration | variantes
+legibilidad de silueta | silhouette test | reconocible en negro
+regla 70 20 10 | 70 20 10 rule | dominante, secundario y acento
+color de acento | accent color | toque que atrae

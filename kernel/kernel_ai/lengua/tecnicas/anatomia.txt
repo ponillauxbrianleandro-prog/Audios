@@ -1,0 +1,80 @@
+canon de ocho cabezas | eight heads proportion | figura heroica
+canon de siete cabezas y media | seven and a half heads | adulto común
+línea de los ojos | eye line | mitad de la cabeza
+tercios de la cara | facial thirds | pelo, cejas, nariz, mentón
+método Loomis | Loomis method | cabeza como esfera cortada
+método Reilly | Reilly method | ritmos de la cabeza
+planos de la cabeza | Asaro head, planes of the face | cara facetada
+caja torácica | rib cage | volumen del tronco
+pelvis | pelvis | base del tronco
+columna | spine curve | curva en S
+esternocleidomastoideo | sternocleidomastoid | músculo del cuello
+trapecio | trapezius | de la nuca al hombro
+deltoides | deltoid | hombro
+dorsal ancho | latissimus dorsi | espalda
+cuádriceps | quadriceps | muslo
+gemelos | calf muscles, gastrocnemius | pantorrilla
+arco cigomático | zygomatic arch, pómulo | pómulo
+surco nasolabial | nasolabial fold | línea de la sonrisa
+filtrum | philtrum | surco sobre el labio
+canto del ojo | canthus | esquina
+pliegue del párpado | eyelid crease | doblez superior
+mirada a cámara | eye contact | mira al espectador
+sonrisa | smile, smiling | comisuras arriba | expresion=sonrisa
+alegre | happy, cheerful, contenta, contento | gesto de alegría | expresion=sonrisa
+mirada serena | calm, serene, tranquila, tranquilo | gesto en calma | expresion=serena
+gesto serio | serious, determined, decidida, decidido | boca firme | expresion=seria
+gesto enojado | angry, enojada, enojado, furiosa, furioso | cejas abajo | expresion=enojada
+gesto triste | sad, melancólica, melancólico, triste | comisuras abajo | expresion=triste
+gesto de sorpresa | surprised, asombrada, asombrado, sorprendida | cejas arriba | expresion=sorprendida
+cara neutra | neutral face, inexpresiva | sin gesto | expresion=neutra
+cara llena | full face, mejillas llenas, chubby cheeks | mejillas rellenas | rasgos.cara_llena=0.6
+cara delgada | slim face, gaunt, rostro afilado | mejillas hundidas | rasgos.cara_llena=-0.6
+ojos pequeños | small eyes | ojos chicos | rasgos.ojo_grande=-0.6
+ojos separados | wide set eyes | más distancia | rasgos.ojo_separado=0.6
+ojos juntos | close set eyes | menos distancia | rasgos.ojo_separado=-0.6
+nariz fina | narrow nose, nariz angosta | puente angosto | rasgos.nariz_ancha=-0.7
+nariz larga | long nose | más larga | rasgos.nariz_larga=0.6
+nariz corta | short nose, button nose | más corta | rasgos.nariz_larga=-0.6
+nariz aguileña | aquiline nose, hooked nose | puente curvo | rasgos.nariz_curva=0.7
+boca grande | wide mouth | boca ancha | rasgos.boca_ancha=0.6
+boca chica | small mouth, boca pequeña | boca angosta | rasgos.boca_ancha=-0.6
+mentón fino | pointed chin, mentón en punta | mentón angosto | rasgos.menton_ancho=-0.7
+mentón largo | long chin | mentón alto | rasgos.menton_alto=0.6
+mentón salido | protruding chin, prognathism | hacia adelante | rasgos.menton_salido=0.6
+cabeza chica | small head, proporción heroica | figura más alta | rasgos.cabeza_escala=-0.5
+cabeza grande | big head, chibi | cabeza mayor | rasgos.cabeza_escala=0.8
+rostro juvenil | youthful face | adulta de aspecto joven | rasgos.cara_joven=0.2
+rostro maduro | mature face, weathered face | marcas de los años | rasgos.cara_joven=-0.8; desgaste=0.5
+piel clara | fair skin, piel pálida, pale skin | tono claro | piel=#efc4a8
+piel trigueña | olive skin, tan skin, piel bronceada | tono medio cálido | piel=#c08a62
+piel morena | brown skin | tono oscuro cálido | piel=#9a6244
+piel oscura | dark skin, piel negra | tono profundo | piel=#6b4130
+ojos azules | blue eyes | iris azul | ojos=#4f7fb5
+ojos verdes | green eyes | iris verde | ojos=#5f8a5c
+ojos marrones | brown eyes, ojos castaños | iris marrón | ojos=#6a4328
+ojos grises | grey eyes, gray eyes | iris gris | ojos=#7d8794
+ojos ámbar | amber eyes | iris ámbar | ojos=#b3812f
+ojos miel | hazel eyes | iris avellana | ojos=#8a6a32
+ojos negros | black eyes, dark eyes | iris muy oscuro | ojos=#2a1c14
+ojos violeta | violet eyes | iris violeta | ojos=#6f5a9a
+ojos rojos | red eyes | iris rojo, de fantasía | ojos=#9a2f2a
+pelo rubio platino | platinum blonde hair | casi blanco | pelo.raiz=#b8ac8e; pelo.puntas=#efe6cc
+pelo rubio ceniza | ash blonde hair | rubio frío | pelo.raiz=#6f6250; pelo.puntas=#bfb093
+pelo rubio dorado | golden blonde hair | rubio cálido | pelo.raiz=#7c5a2c; pelo.puntas=#dfb766
+pelo negro azabache | jet black hair | negro profundo | pelo.raiz=#0d0b0c; pelo.puntas=#262022
+pelo canoso | grey hair, silver hair, pelo gris plata | canas | pelo.raiz=#6d6d70; pelo.puntas=#c9c9cc
+pelo blanco | white hair | blanco | pelo.raiz=#bdb8b0; pelo.puntas=#f1eee8
+pelo cobrizo | copper hair, auburn hair, pelo caoba | castaño rojizo | pelo.raiz=#4a1d10; pelo.puntas=#a5502a
+pelo pelirrojo | ginger hair, red hair | rojo anaranjado | pelo.raiz=#7a2d12; pelo.puntas=#d0682c
+pelo azul | blue hair | teñido | pelo.raiz=#18284c; pelo.puntas=#4e7fc0
+pelo rosa | pink hair | teñido | pelo.raiz=#7c3550; pelo.puntas=#e893ad
+pelo violeta | purple hair | teñido | pelo.raiz=#2f1c44; pelo.puntas=#8c64b4
+pelo verde | green hair | teñido | pelo.raiz=#16382a; pelo.puntas=#4f9a6c
+melena abundante | voluminous hair, pelo voluminoso, thick hair | mucho volumen | pelo.volumen=1.6
+pelo fino | thin hair, pelo aplastado, flat hair | poco volumen | pelo.volumen=0.6
+ondas suaves | loose waves, soft waves | onda amplia | pelo.onda=0.45
+rulos cerrados | tight curls, coils | rulo apretado | pelo.onda=1.0; pelo.volumen=1.5
+pelo hasta la cintura | waist length hair | muy largo | pelo.largo=largo
+melena corta | bob cut, corte bob | a la altura del mentón | pelo.largo=corto
+media melena | shoulder length hair, lob | hasta los hombros | pelo.largo=hombros

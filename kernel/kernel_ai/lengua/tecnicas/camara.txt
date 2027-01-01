@@ -1,0 +1,41 @@
+primer plano | close up, close up shot | la cara llena el cuadro | camara.encuadre=primer plano
+plano detalle | extreme close up, insert shot | un detalle llena el cuadro | camara.encuadre=primer plano
+plano busto | bust shot, medium close up, retrato de busto | cabeza y pecho | camara.encuadre=busto
+plano medio | medium shot, waist up | de la cintura para arriba | camara.encuadre=plano medio
+plano americano | cowboy shot, american shot | de las rodillas para arriba | camara.encuadre=plano americano
+plano entero | full shot, full body shot, cuerpo entero | la figura completa | camara.encuadre=plano entero
+contrapicado | low angle, worm eye view, ángulo bajo | la cámara mira desde abajo, agranda | camara.elevacion=-18
+picado | high angle, ángulo alto | la cámara mira desde arriba, empequeñece | camara.elevacion=20
+vista frontal | front view, straight on | de frente | camara.giro=0
+vista tres cuartos | three quarter view, 3/4 view | entre frente y perfil | camara.giro=40
+vista de perfil | profile view, side view | de costado | camara.giro=90
+gran angular | wide angle lens, lente angular | exagera la perspectiva | camara.focal=28
+teleobjetivo | telephoto lens, long lens | comprime la perspectiva | camara.focal=135
+lente de retrato | portrait lens, 85mm | proporciones de cara naturales | camara.focal=85
+lente normal | normal lens, 50mm | parecido al ojo | camara.focal=50
+proyección ortográfica | orthographic projection | sin perspectiva, para hojas de modelo | camara.focal=0
+plano holandés | dutch angle | horizonte inclinado
+sobre el hombro | over the shoulder, OTS | desde detrás de otro personaje
+punto de vista | POV shot | lo que ve el personaje
+plano secuencia | long take, oner | sin cortes
+travelling | tracking shot, dolly | la cámara se desplaza
+efecto vértigo | dolly zoom | se acerca mientras se abre el zoom
+paneo | pan | giro horizontal
+cabeceo de cámara | tilt | giro vertical
+grúa | crane shot, jib | sube o baja la cámara
+cámara en mano | handheld | temblor natural
+regla de los tercios | rule of thirds | puntos fuertes a un tercio
+proporción áurea | golden ratio, fibonacci spiral | reparto 1 a 1,618
+líneas de guía | leading lines | llevan la mirada
+aire de la mirada | lead room, nose room | espacio hacia donde mira
+aire sobre la cabeza | headroom | margen superior
+relación de aspecto | aspect ratio | ancho contra alto
+campo visual | field of view, FOV | cuánto abarca la cámara
+desenfoque de movimiento | motion blur | estela por exposición
+bokeh | bokeh | forma del desenfoque
+destello de lente | lens flare | reflejos internos de la óptica
+aberración cromática | chromatic aberration | franjas de color en bordes
+viñeta | vignetting | bordes oscurecidos
+regla de 180 grados | 180 degree rule | la cámara no cruza el eje
+corte en acción | match cut, cut on action | continuidad entre planos
+fuera de campo | off screen space | lo que ocurre fuera del cuadro

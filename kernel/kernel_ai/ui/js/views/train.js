@@ -259,6 +259,23 @@ export function mount(root) {
     learnBtn.disabled = false;
   }
 
+  // ───────────────────────── recetario técnico
+  const tecIn = h("input", { type: "search", id: "tec-text", maxlength: 100, autocomplete: "off", placeholder: t("train.tec_ph"), "aria-label": t("train.tec_title") });
+  const tecOut = h("div", { class: "col", role: "status", "aria-live": "polite" });
+  async function tecnicas() {
+    try {
+      const job = await submitJob("techniques", { text: tecIn.value.trim(), n: 40 }, t("train.tec_title"));
+      const fin = await finished(job.id);
+      if (fin.status !== "done") { toast(fin.error || t("common.error"), "bad"); return; }
+      const r = fin.result;
+      clear(tecOut);
+      tecOut.append(h("p", { class: "small" }, t("train.tec_summary", { n: r.found, total: r.total, e: r.with_effect })),
+        h("ul", { class: "small" }, r.terms.map((d) => h("li", null, h("strong", null, d.es), ` (${d.en})`, d.que ? ` — ${d.que}` : "", d.efecto ? ` · ${t("train.tec_effect")}` : "",
+          d.fuente ? h("a", { href: d.fuente, target: "_blank", rel: "noopener noreferrer" }, ` ${t("train.tec_more")}`) : null))));
+    } catch (e) { toast(errText(e), "bad"); }
+  }
+  const tecBtn = h("button", { class: "btn sm primary", type: "button", onClick: tecnicas }, t("train.tec_do"));
+
   // ───────────────────────── visor de video (solo dentro de la app de Android)
   const visorIn = h("input", { type: "url", id: "visor-url", inputmode: "url", autocomplete: "off", maxlength: 300, value: "https://www.youtube.com/", "aria-label": t("train.visor_title") });
   const visorCard = window.KernelAndroid && window.KernelAndroid.openVisor
@@ -301,6 +318,7 @@ export function mount(root) {
         card(t("train.import_title"), h("p", { class: "hint", id: "paste-hint" }, t("train.import_hint")), pasteIn,
           h("div", { class: "row", style: { marginTop: "10px" } }, h("label", { class: "btn sm", for: "style-file" }, icon("file", "sm"), t("train.import_file"), fileIn), h("button", { class: "btn sm primary", type: "button", onClick: importStyle }, icon("check", "sm"), t("train.import_do")))),
         card(t("train.learn_title"), h("p", { class: "hint" }, t("train.learn_hint")), learnIn, h("div", { class: "row" }, learnBtn), learnJobEl, learnOut),
+        card(t("train.tec_title"), h("p", { class: "hint" }, t("train.tec_hint")), tecIn, h("div", { class: "row" }, tecBtn), tecOut),
         visorCard,
         card(t("train.git_title"), h("p", { class: "hint", id: "git-hint" }, t("train.git_hint")),
           h("label", { class: "field", for: "git-url" }, t("train.git_url"), gitUrl),

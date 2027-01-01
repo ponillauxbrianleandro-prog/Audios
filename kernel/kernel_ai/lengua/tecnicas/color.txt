@@ -1,0 +1,41 @@
+blanco y negro | black and white, monochrome, monocromo | solo valores | grado=blanco y negro
+sepia | sepia tone | virado pardo antiguo | grado=sepia
+desaturado | desaturated, muted colors, colores apagados | croma baja | grado=desaturado
+colores saturados | saturated colors, vivid colors, colores vivos | croma alta | grado=saturado
+paleta cálida | warm palette, warm grade, tonos cálidos | dominan rojos y amarillos | grado=cálido
+paleta fría | cool palette, cold grade, tonos fríos | dominan azules y verdes | grado=frío
+teal y naranja | teal and orange, orange and teal | sombras verdeazules y luces naranjas | grado=teal and orange
+colores pastel | pastel palette, tonos pastel | claros y poco saturados | grado=pastel
+valor | value, tonal value | claridad de un color
+croma | chroma, saturation, saturación | pureza del color
+matiz | hue | nombre del color
+complementarios | complementary colors | opuestos en el círculo
+análogos | analogous colors | vecinos en el círculo
+tríada | triadic scheme | tres colores equidistantes
+complementarios divididos | split complementary | un color y los vecinos de su opuesto
+color local | local color | el propio del objeto sin luz
+perspectiva aérea | atmospheric perspective, aerial perspective | lo lejano pierde contraste y se enfría
+contraste simultáneo | simultaneous contrast | un color cambia según su vecino
+dominante de color | color cast | tinte general
+guion de color | color script | plan de color de una historia
+paleta limitada | limited palette | pocos colores elegidos
+paleta Zorn | Zorn palette | ocre, bermellón, negro y blanco
+subpintura | underpainting, imprimatura | primera capa de valores
+grisalla | grisaille | pintura en grises para velar encima
+veladura | glaze, glazing | capa transparente sobre seca
+empaste | impasto | pintura espesa con relieve
+frotis | scumbling | capa opaca rota sobre otra
+esfumado | sfumato | transiciones sin bordes
+húmedo sobre húmedo | wet on wet, alla prima | mezcla en el soporte
+espacio lineal | linear color space | cálculo de luz sin curva
+corrección gamma | gamma correction, sRGB | curva de pantalla
+AgX | AgX view transform | mapeo de tonos que cuida las luces
+filmic | filmic tone mapping, ACES | mapeo de tonos de cine
+tabla de consulta | LUT, lookup table | transforma colores
+balance de blancos | white balance | neutraliza la luz
+curvas | tone curves | remapeo de valores
+niveles | levels | puntos negro, blanco y medio
+modo multiplicar | multiply blend mode | oscurece como capa de sombra
+modo pantalla | screen blend mode | aclara
+modo superponer | overlay blend mode | sube contraste
+sobreexposición de color | color dodge | luces intensas
