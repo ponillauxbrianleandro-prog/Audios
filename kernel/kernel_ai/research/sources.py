@@ -103,11 +103,18 @@ def wikimedia(client: Polite, query: str, n: int = 10, thumb_width: int = 768) -
 
 
 def met(client: Polite, query: str, n: int = 10) -> list[Candidate]:
-    q = up.urlencode({"q": query, "hasImages": "true", "isPublicDomain": "true"})
-    base = "https://collectionapi.metmuseum.org/public/collection/v1"
+    q = up.urlencode({"q": query, "hasImages": "true", "limit": n * 2, "offset": 0})
+    base = "https://collectionapi.metmuseum.org/public/collection"
     out = []
-    for oid in (_get_json(client, f"{base}/search?{q}").get("objectIDs") or [])[:n]:
-        a = _get_json(client, f"{base}/objects/{int(oid)}")
+    for oid in (_get_json(client, f"{base}/v1.1/search?{q}").get("objectIDs") or [])[:n * 2]:          # la búsqueda v1 se retiró en 2026
+        if len(out) >= n:
+            break
+        try:
+            a = _get_json(client, f"{base}/v1/objects/{int(oid)}")
+        except FetchError as e:
+            if e.kind != "not_found":                  # un objeto retirado no tumba la búsqueda; cualquier otro fallo sí se informa
+                raise
+            continue
         if not a.get("isPublicDomain") or not a.get("primaryImageSmall"):
             continue
         out.append(Candidate("met", _clean(a.get("title")), _clean(a.get("artistDisplayName")) or "autoría desconocida", "CC0", "https://creativecommons.org/publicdomain/zero/1.0/",
