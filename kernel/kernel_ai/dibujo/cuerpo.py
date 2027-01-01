@@ -38,7 +38,7 @@ def armar(ficha: dict) -> Cuerpo:
     a = A.cargar()
     madura = min(1.0, max(0.0, (ficha["edad"] - 25) / 40))
     a = A.morfar(a, {"cara_joven": -0.15 - 0.6 * madura, "cara_ovalada": 0.3, "labio_sup": 0.15, "labio_inf": 0.15, "ojo_grande": 0.22, "ojo_abierto": -0.18, "nariz_ancha": -0.2,
-                     "menton_ancho": -0.25})
+                     "menton_ancho": -0.25, **ficha.get("rasgos", {})})
     # proporciones de mujer adulta: ancho y fondo según la altura (hombros, cintura, cadera)
     V = a["V"].astype(np.float64)
     h = {b: a["head"][i] for b, i in a["index"].items()}

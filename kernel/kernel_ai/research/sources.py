@@ -102,7 +102,60 @@ def wikimedia(client: Polite, query: str, n: int = 10, thumb_width: int = 768) -
     return out
 
 
-ADAPTERS = {"cleveland": cleveland, "artic": artic, "openverse": openverse, "wikimedia": wikimedia}
+def met(client: Polite, query: str, n: int = 10) -> list[Candidate]:
+    q = up.urlencode({"q": query, "hasImages": "true", "isPublicDomain": "true"})
+    base = "https://collectionapi.metmuseum.org/public/collection/v1"
+    out = []
+    for oid in (_get_json(client, f"{base}/search?{q}").get("objectIDs") or [])[:n]:
+        a = _get_json(client, f"{base}/objects/{int(oid)}")
+        if not a.get("isPublicDomain") or not a.get("primaryImageSmall"):
+            continue
+        out.append(Candidate("met", _clean(a.get("title")), _clean(a.get("artistDisplayName")) or "autoría desconocida", "CC0", "https://creativecommons.org/publicdomain/zero/1.0/",
+                             a.get("objectURL") or "", a["primaryImageSmall"], None, None, _clean(a.get("objectDate"))))
+    return out
+
+
+def polyhaven(client: Polite, query: str, n: int = 10) -> list[Candidate]:
+    """Materiales, modelos y cielos CC0. La API lista todo: se filtra acá por las palabras de la consulta."""
+    palabras = [w for w in query.lower().split() if len(w) > 2]
+    puntuados = []
+    for clave, a in _get_json(client, "https://api.polyhaven.com/assets?t=textures").items():
+        texto = " ".join([clave, str(a.get("name", "")), *a.get("tags", []), *a.get("categories", [])]).lower()
+        k = sum(w in texto for w in palabras)
+        if k:
+            puntuados.append((-k, -int(a.get("download_count") or 0), clave, a))
+    return [Candidate("polyhaven", _clean(a.get("name") or clave), ", ".join(a.get("authors") or {}) or "Poly Haven", "CC0", "https://creativecommons.org/publicdomain/zero/1.0/",
+                      f"https://polyhaven.com/a/{clave}", f"https://cdn.polyhaven.com/asset_img/thumbs/{clave}.png?height=512") for _, _, clave, a in sorted(puntuados)[:n]]
+
+
+def ambientcg(client: Polite, query: str, n: int = 10) -> list[Candidate]:
+    q = up.urlencode({"q": query, "limit": n, "type": "Material", "include": "imageData,displayData"})
+    out = []
+    for a in _get_json(client, f"https://ambientcg.com/api/v2/full_json?{q}").get("foundAssets", []):
+        imgs = a.get("previewImage") or {}
+        url = imgs.get("512-PNG") or imgs.get("512-JPG-FFFFFF") or next(iter(imgs.values()), "")
+        if url:
+            out.append(Candidate("ambientcg", _clean(a.get("displayName") or a.get("assetId")), "ambientCG", "CC0", "https://creativecommons.org/publicdomain/zero/1.0/",
+                                 f"https://ambientcg.com/view?id={a.get('assetId')}", url))
+    return out
+
+
+LICENCIAS_DE_CODIGO = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "Unlicense", "Zlib", "ISC", "MPL-2.0"}
+
+
+def repositorios(client: Polite, query: str, n: int = 10) -> list[dict]:
+    """Herramientas y técnicas en GitHub. Informa la licencia declarada del CÓDIGO; no baja nada ni dice nada sobre los pesos."""
+    q = up.urlencode({"q": query, "sort": "stars", "per_page": n})
+    out = []
+    for r in _get_json(client, f"https://api.github.com/search/repositories?{q}").get("items", []):
+        lic = ((r.get("license") or {}).get("spdx_id") or "")
+        out.append({"nombre": r.get("full_name", ""), "url": r.get("html_url", ""), "que": _clean(r.get("description"))[:240], "estrellas": int(r.get("stargazers_count") or 0),
+                    "licencia": lic or "sin licencia declarada", "usable": lic in LICENCIAS_DE_CODIGO, "actualizado": str(r.get("pushed_at", ""))[:10],
+                    "archivado": bool(r.get("archived"))})
+    return out
+
+
+ADAPTERS = {"cleveland": cleveland, "artic": artic, "openverse": openverse, "wikimedia": wikimedia, "met": met, "polyhaven": polyhaven, "ambientcg": ambientcg}
 
 
 def is_open(c: Candidate, public_domain_only: bool = False) -> bool:

@@ -127,11 +127,13 @@ def producir(texto: str, salida, *, progress=None, acabado: str = "auto", muestr
     salida = Path(salida)
     salida.mkdir(parents=True, exist_ok=True)
     avisar = progress or (lambda *_: None)
-    if acabado == "auto":
-        acabado = "3d" if BL.find() else "2d"
+    f = desde_texto(texto)
+    if acabado == "auto":                                  # lo que diga el pedido («pintado a mano», «realista»…) y, si no dice, 3d cuando hay Blender
+        acabado = f.get("acabado") or ("3d" if BL.find() else "2d")
+        if acabado != "2d" and not BL.find():
+            acabado = "2d"
     if acabado not in ACABADOS:
         raise UserError(f"Acabado desconocido: {acabado}. Hay: {', '.join(ACABADOS)}.")
-    f = desde_texto(texto)
     write_json(salida / "ficha.json", f)
     avisar(0.02, "Construyendo el cuerpo, la ropa y los mechones…")
     c, piezas, mech = armar(f)

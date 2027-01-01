@@ -5,6 +5,8 @@ import copy
 import re
 import unicodedata
 
+from ..lengua import glosario
+
 PREDETERMINADA = {
     "nombre": "Vera", "edad": 31, "semilla": 7,
     "cuerpo": {"cintura": 0.90, "cadera": 1.05, "hombros": 0.95},
@@ -55,4 +57,5 @@ def desde_texto(texto: str) -> dict:
         f["pelo"]["onda"] = 0.05
     if re.search(r"pelo (?:\w+ )?(?:ondulado|enrulado|rizado)", t):
         f["pelo"]["onda"] = 0.75
+    f["terminos"] = glosario.aplicar(f, texto or "")
     return f

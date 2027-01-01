@@ -19,6 +19,8 @@ import urllib.request
 import urllib.robotparser
 from dataclasses import dataclass, field
 
+from . import confiables
+
 UA = "KernelResearch/0.3 (art-reference research tool; low rate; no personal data)"
 MAX_BYTES = 24 * 1024 * 1024
 RETRY_MAX_WAIT = 5.0        # s: la espera más larga que se acepta para un único reintento cortés tras un 429/503
@@ -28,6 +30,7 @@ RETRY_MAX_WAIT = 5.0        # s: la espera más larga que se acepta para un úni
 # Se usan SOLO cuando una persona pide una búsqueda, con la identificación honesta de Kernel (nada de disfraces) y la misma pausa entre pedidos.
 # Nada fuera de esta lista salta robots.txt: las páginas web, los hosts de imágenes y cualquier API que prohíba su endpoint (Openverse: `Disallow: /v1/images/`) siguen sujetos a él.
 DOCUMENTED_APIS = {"commons.wikimedia.org": ("/w/api.php",),
+                   "api.github.com": ("/search/repositories",), "api.polyhaven.com": ("/assets",), "ambientcg.com": ("/api/v2/full_json",),
                    # la misma API de MediaWiki, para buscar qué significa una palabra que el diccionario no trae (`lengua/aprender.py`)
                    **{f"{i}.{p}.org": ("/w/api.php",) for i in ("es", "en") for p in ("wiktionary", "wikipedia")}}
 
@@ -71,9 +74,9 @@ class Response:
         return self.body.decode("utf-8", "replace")
 
 
-def _urllib_transport(url, headers, timeout, max_bytes):
+def _urllib_transport(url, headers, timeout, max_bytes, opener=None):
     req = urllib.request.Request(url, headers=headers, method="GET")
-    opener = urllib.request.build_opener()                      # toma el proxy y el certificado del entorno (HTTPS_PROXY, SSL_CERT_FILE)
+    opener = opener or urllib.request.build_opener()            # toma el proxy y el certificado del entorno (HTTPS_PROXY, SSL_CERT_FILE)
     try:
         with opener.open(req, timeout=timeout) as r:
             body = r.read(max_bytes + 1)
@@ -86,6 +89,20 @@ def _urllib_transport(url, headers, timeout, max_bytes):
         return e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, body, False
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise FetchError("network", f"{type(e).__name__}: {getattr(e, 'reason', e)}") from None
+
+
+def _transporte_confiable(home):
+    """Como el transporte normal, pero una redirección a un sitio fuera de la lista se corta antes de seguirla."""
+    class Vigila(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            r = confiables.revisar(newurl, home)
+            if not r["ok"]:
+                raise FetchError("untrusted", f"redirige afuera de la lista: {r['motivo']}")
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+    def transporte(url, headers, timeout, max_bytes):
+        return _urllib_transport(url, headers, timeout, max_bytes, urllib.request.build_opener(Vigila()))
+    return transporte
 
 
 def is_internal_host(host: str, resolve: bool = False) -> bool:
@@ -121,9 +138,11 @@ class Polite:
     _last: dict = field(default_factory=dict)
     _robots: dict = field(default_factory=dict)
     log: list = field(default_factory=list)                    # (url, estado) de cada pedido: trazabilidad de qué se consultó
+    solo_confiables: bool = False                              # solo los sitios de `confiables` marcados «api»
+    home: object = None                                        # carpeta de datos, para los sitios que sumó la persona
 
     def __post_init__(self):
-        self.transport = self.transport or _urllib_transport
+        self.transport = self.transport or (_transporte_confiable(self.home) if self.solo_confiables else _urllib_transport)
 
     # ------------------------------------------------------------------ robots.txt
     def _pace(self, host):
@@ -169,6 +188,10 @@ class Polite:
         host = (p.hostname or "")
         if is_internal_host(host, resolve=False):
             raise FetchError("internal_host", f"{host} es un host interno")
+        if self.solo_confiables:                                # antes de robots.txt o DNS: a un sitio desconocido no se le pide nada
+            r = confiables.revisar(url, self.home)
+            if not r["ok"] or r["modo"] != "api":
+                raise FetchError("untrusted", r["motivo"] if not r["ok"] else f"{r['sitio']} solo se mira en el visor")
         documented = any(p.path == path for path in DOCUMENTED_APIS.get((p.hostname or "").lower(), ()))
         if self.respect_robots and not documented and not self._allowed(url):
             raise FetchError("robots", f"robots.txt de {p.netloc} no permite este pedido (o no pudo leerse)")

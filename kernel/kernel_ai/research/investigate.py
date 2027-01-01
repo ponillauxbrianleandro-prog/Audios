@@ -20,7 +20,7 @@ from . import images as RI
 from . import sources as S
 from .http import FetchError, Polite
 
-DEFAULT_SOURCES = ("wikimedia", "openverse", "cleveland", "artic")
+DEFAULT_SOURCES = ("wikimedia", "openverse", "cleveland", "artic", "met")
 VIEW_WORDS = ("turnaround", "model sheet", "character sheet", "sprite sheet", "spritesheet", "back view", "side view", "front view", "vista", "sheet", "concept art")
 HAT_WORDS = {"cowboy": "cowboy hat", "hat": "hat", "helmet": "helmet", "cap": "cap", "hood": "hood", "mask": "mask", "gasmask": "gas mask", "beret": "beret"}
 _BAD = re.compile(r"(https?://\S+|www\.\S+|\S+@\S+|[\\/~:][\w./\\-]*)", re.I)
@@ -111,9 +111,9 @@ def relevancia(title: str, query: str) -> float:
     return round(sum(w in t for w in words) / len(words), 3)
 
 
-def default_client() -> Polite:
-    """Cliente cortés estándar (las pruebas lo reemplazan por uno con red falsa)."""
-    return Polite(min_delay=1.0, timeout=15.0)
+def default_client(home=None) -> Polite:
+    """Cliente cortés estándar: solo sitios de la lista de confianza (las pruebas lo reemplazan por uno con red falsa)."""
+    return Polite(min_delay=1.0, timeout=15.0, solo_confiables=True, home=home)
 
 
 def classify(title: str) -> str:
@@ -137,10 +137,11 @@ def investigate(home, queries: list, *, client: Polite | None = None, sources=DE
                 public_domain_only: bool = False, check=None) -> dict:
     """Corre las consultas y arma el informe visible. Nunca lanza: lo que falla queda dicho."""
     t0 = time.time()
-    client = client or default_client()
+    client = client or default_client(home)
     src_state: dict = {s: {"source": s, "label": S_LABEL.get(s, s), "queries": 0, "found": 0, "error": ""} for s in sources}
     findings: list = []
     seen_urls: set = set()
+    seen_obras: set = set()                                      # la misma obra subida en dos sitios: queda una sola vez
     ran: list = []
     today = time.strftime("%Y-%m-%d", time.gmtime())
     rejected = set(cargar_rechazados(home))
@@ -167,6 +168,11 @@ def investigate(home, queries: list, *, client: Polite | None = None, sources=DE
             if c.page_url in seen_urls or c.image_url in seen_urls:
                 continue
             seen_urls.add(c.page_url or c.image_url)
+            obra = (ID.plano(c.title), ID.plano(c.creator))
+            if all(obra) and c.creator != "autoría desconocida":
+                if obra in seen_obras:
+                    continue
+                seen_obras.add(obra)
             if c.page_url and c.page_url in rejected:
                 skipped += 1
                 continue
@@ -214,4 +220,4 @@ def investigate(home, queries: list, *, client: Polite | None = None, sources=DE
             "note": "Las imágenes se analizaron en memoria; no se guardó ningún píxel, solo rasgos y la procedencia (autoría, licencia, enlace)."}
 
 
-S_LABEL = {"wikimedia": "Wikimedia Commons", "openverse": "Openverse", "cleveland": "Cleveland Museum of Art", "artic": "Art Institute of Chicago"}
+S_LABEL = {"wikimedia": "Wikimedia Commons", "openverse": "Openverse", "cleveland": "Cleveland Museum of Art", "artic": "Art Institute of Chicago", "met": "Metropolitan Museum", "polyhaven": "Poly Haven", "ambientcg": "ambientCG"}
