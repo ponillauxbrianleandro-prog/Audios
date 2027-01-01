@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 from ..academia.tresde.raster import normales_de_vertice
 from ..pro3d import anatomia as A
@@ -256,12 +258,26 @@ def _banda(c: Cuerpo, centro: np.ndarray, normal: np.ndarray, ancho: float, holg
     return V + radial * holgura, F
 
 
+def _sin_retazos(V: np.ndarray, F: np.ndarray, minimo: int = 100) -> np.ndarray:
+    """Quita las islitas de pocas caras que deja un corte (quedaban flotando al moverse el personaje)."""
+    _, uno = np.unique(np.round(V, 2), axis=0, return_inverse=True)
+    G = uno.ravel()[F]
+    n = int(uno.max()) + 1
+    union = coo_matrix((np.ones(2 * len(G)), (np.r_[G[:, 0], G[:, 1]], np.r_[G[:, 1], G[:, 2]])), shape=(n, n))
+    isla = connected_components(union, directed=False)[1][G[:, 0]]
+    return F[np.bincount(isla)[isla] >= minimo]
+
+
 def equipo(c: Cuerpo, f: dict, puestas: dict) -> list:
     """Cinturón, pañuelo anudado, correa en bandolera y morral."""
     ropa = f["ropa"]
     out = []
-    tronco = lambda V: 2.2 - np.abs(V[:, 0])       # noqa: E731
+    # hasta donde llega el torso a la altura de la cintura: sin esto el cinturón también corta las mangas y queda pegado a las muñecas
+    talle = c.V[(c.grupo == "torso") & (np.abs(c.V[:, 1] - c.y["cintura"]) < 0.6)]
+    medio = min(2.2, float(np.abs(talle[:, 0]).max()) + 0.35)
+    tronco = lambda V: medio - np.abs(V[:, 0])     # noqa: E731
     V, F = _banda(c, np.array([0, c.y["cintura"] - 0.15, 0]), np.array([0.04, 1.0, 0]), 0.42, 0.07, [puestas["campera"], puestas["faldón"], puestas["remera"], puestas["pantalón"]], tronco)
+    F = _sin_retazos(V, F)
     frente = V[:, 2] > 0
     V[:, 1] -= 0.26 * np.exp(-((V[:, 0] - 0.55) / 0.9) ** 2) * frente + 0.05 * np.sin(2.6 * V[:, 0]) * frente       # cuero usado: cuelga y se ondula
     hv, hf = _hebilla(V)

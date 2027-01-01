@@ -7,6 +7,9 @@ var level: Node
 var visual: Node3D
 var model: Node3D
 var sprite: AnimatedSprite3D
+var hero: Node3D                    # el protagonista dibujado por Kernel (art/hero.glb), con esqueleto y animaciones
+var anim: AnimationPlayer
+const HERO := "res://art/hero.glb"
 var hybrid := false
 var coyote := 0.0
 var buffer := 0.0
@@ -44,7 +47,9 @@ func setup(phys: Dictionary, is_hybrid: bool) -> void:
 	safe_margin = 0.01
 	visual = Node3D.new()
 	add_child(visual)
-	if hybrid and not Ui.sprite_info("hero").is_empty():
+	if ResourceLoader.exists(HERO):
+		_make_hero()
+	elif hybrid and not Ui.sprite_info("hero").is_empty():
 		_make_sprite()
 	else:
 		model = Props3D.hero_model()
@@ -95,6 +100,24 @@ func _make_sprite() -> void:
 	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	visual.add_child(sprite)
 	sprite.play("idle")
+
+
+func _make_hero() -> void:
+	hero = (load(HERO) as PackedScene).instantiate()
+	visual.add_child(hero)
+	anim = hero.find_children("*", "AnimationPlayer", true, false)[0]
+	for n in ["reposo", "caminar", "correr"]:
+		anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+	anim.play("reposo")
+
+
+func _animate_hero(sp: float, air: bool) -> void:
+	hero.rotation.y = face
+	var want := "saltar" if air else ("correr" if sp > float(P.speed) * 0.55 else ("caminar" if sp > 0.35 else "reposo"))
+	if anim.current_animation != want:
+		anim.play(want, 0.18)
+	anim.speed_scale = clampf(sp / float(P.speed), 0.6, 1.2) if want == "correr" else (clampf(sp / 2.2, 0.6, 1.8) if want == "caminar" else 1.0)
+	hero.visible = invuln <= 0.0 or int(Time.get_ticks_msec() / 70) % 2 == 0
 
 
 func _anim(frames: SpriteFrames, name: String, paths: Array, fps: float, loop: bool) -> void:
@@ -154,6 +177,8 @@ func _animate(delta: float, hv: Vector3) -> void:
 	sq = move_toward(sq, 0.0, delta * 6.0)
 	phase += sp * delta * 1.7
 	var air := not is_on_floor()
+	if hero != null:
+		_animate_hero(sp, air)
 	if model != null:
 		model.rotation.y = face
 		Props3D.animate_hero(model, phase, clampf(sp / float(P.speed), 0.0, 1.0), air, sq if not air else -0.4 * clampf(velocity.y / float(P.jump_v), -1.0, 1.0))

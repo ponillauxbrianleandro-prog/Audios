@@ -1,7 +1,9 @@
 """Crea el juego de un proyecto: diseña, escribe el Godot, lo juega el robot y, solo si pasa, anota la evidencia en el proyecto."""
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -11,10 +13,55 @@ from ..game.spec import GameSpec
 from ..proyecto.memoria import Proyecto
 from . import disenar as D
 from . import recetas
+from ..lengua.glosario import plano
 from .componer import escribir
 from .tramos import MECANICAS
 
 INTENTOS = 3
+
+
+def pide_3d(textos: list[str]) -> bool:
+    t = plano(" ".join(textos))
+    return bool(re.search(r"\b(3d|tercera persona|third person)\b", t))
+
+
+def crear_3d(p: Proyecto, textos: list[str], *, progress, probar: bool = True, quick: bool = False) -> dict:
+    """Aventura 3D en tercera persona: la isla que Kernel ya genera y prueba, con el protagonista dibujado y con esqueleto."""
+    from ..dibujo import modelo
+    from ..dibujo.ficha import desde_texto
+
+    man = p.leer("manifest")
+    carpeta = p.carpeta / "juego" / f"r{man['revision']}"
+    if carpeta.exists():
+        p.punto_de_control("antes de rehacer el juego")
+        shutil.rmtree(carpeta)
+    carpeta.parent.mkdir(parents=True, exist_ok=True)
+    pedido = [r.get("texto", "") for r in p.leer("requisitos") if r.get("area") == "personaje" and r.get("estado") == "vigente"]
+    hoja = p.carpeta / "hoja" / "ficha.json"
+    # si ya hay una hoja aprobada, el juego usa exactamente ese personaje
+    ficha = jsonio.read_json(hoja) if hoja.is_file() else desde_texto(". ".join(pedido or textos))
+    semilla = int(hashlib.sha256(" ".join(textos).encode("utf-8")).hexdigest()[:6], 16)
+    spec = GameSpec(name=man["titulo"][:60], platform="godot-pc", seed=semilla)
+    rep = GP.export_project(spec, None, carpeta, mode="explore3d", dimension="3d", quick=quick, progress=lambda f, m: progress(0.6 * f, m))
+    progress(0.62, "Armando al protagonista con esqueleto y animaciones…")
+    heroe = modelo.exportar(ficha, carpeta / "art" / "hero.glb")
+    v = None
+    if probar:
+        progress(0.7, "El robot juega la isla…")
+        v = GP.verify(carpeta, probe_colors=False)
+        jsonio.write_json(carpeta / "verificacion.json", v)
+    res = {"aprendidas": [], "sin_aprender": {}, "carpeta": str(carpeta), "diseno": {"dimension": "3d", "semilla": semilla}, "niveles": rep["levels"], "mecanicas": [],
+           "heroe": heroe, "probado": False, "pasa": False, "intentos": []}
+    if v is not None:
+        res.update(probado=v["ok"] is not None, pasa=bool(v["ok"]), verificacion={k: s["status"] for k, s in v["steps"].items()})
+        if res["pasa"]:
+            rel = (carpeta / "verificacion.json").relative_to(p.carpeta).as_posix()
+            for c in ("contenido", "abre_en_godot", "pruebas"):
+                p.criterio(c, rel)
+    zip_ = shutil.make_archive(str(carpeta.parent / f"juego-r{man['revision']}"), "zip", carpeta)
+    res["zip"] = Path(zip_).relative_to(p.carpeta).as_posix()
+    progress(1.0, "Listo")
+    return res
 
 
 def crear(p: Proyecto, *, progress=None, probar: bool = True, quick: bool = False) -> dict:
@@ -23,6 +70,8 @@ def crear(p: Proyecto, *, progress=None, probar: bool = True, quick: bool = Fals
     textos = [r["texto"] for r in p.leer("requisitos") if r["estado"] == "vigente"]
     if not textos:
         raise ValueError("contame primero algo del juego")
+    if pide_3d(textos):
+        return crear_3d(p, textos, progress=P, probar=probar, quick=quick)
     decisiones = p.leer("decisiones")
     # la semilla sale solo del pedido: rechazar una propuesta no rehace todo lo demás
     rechazadas = [d["mecanica"] for d in decisiones if d.get("mecanica") and d["estado"] == "rechazada"]

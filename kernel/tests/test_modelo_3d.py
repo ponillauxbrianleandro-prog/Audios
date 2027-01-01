@@ -1,0 +1,39 @@
+"""El protagonista como modelo 3D con esqueleto, y el pedido de un juego en tercera persona."""
+import json
+import struct
+
+import numpy as np
+
+from kernel_ai.dibujo import modelo
+from kernel_ai.dibujo.ficha import desde_texto
+from kernel_ai.juegos.crear import pide_3d
+
+
+def test_el_glb_tiene_esqueleto_pesos_y_animaciones_que_mueven(tmp_path):
+    r = modelo.exportar(desde_texto("Vera, exploradora de 31 años, campera verde oliva y botas"), tmp_path / "h.glb")
+    datos = (tmp_path / "h.glb").read_bytes()
+    assert datos[:4] == b"glTF" and len(datos) == r["bytes"]
+    largo = struct.unpack("<I", datos[12:16])[0]
+    d = json.loads(datos[20:20 + largo])
+    binario = datos[28 + largo:]
+    assert len(d["skins"][0]["joints"]) == 17 and {a["name"] for a in d["animations"]} == {"reposo", "caminar", "correr", "saltar"}
+
+    def leer(i, tipo, ancho):
+        a = d["accessors"][i]
+        v = d["bufferViews"][a["bufferView"]]
+        return np.frombuffer(binario, tipo, a["count"] * ancho, v["byteOffset"]).reshape(-1, ancho)
+
+    for prim in d["meshes"][0]["primitives"]:
+        w = leer(prim["attributes"]["WEIGHTS_0"], np.float32, 4)
+        assert np.allclose(w.sum(1), 1, atol=1e-4) and leer(prim["attributes"]["JOINTS_0"], np.uint16, 4).max() < 17
+    muslo = d["skins"][0]["joints"][modelo.HUESOS.index("muslo_L")]
+    giros = {}
+    for a in d["animations"]:
+        c = next(c for c in a["channels"] if c["target"] == {"node": muslo, "path": "rotation"})
+        giros[a["name"]] = np.ptp(leer(a["samplers"][c["sampler"]]["output"], np.float32, 4), axis=0).max()
+    assert giros["correr"] > giros["caminar"] > 0.1 > giros["reposo"]              # quieto no mueve las piernas
+
+
+def test_solo_un_pedido_en_3d_arma_el_juego_en_3d():
+    assert pide_3d(["una aventura en tercera persona"]) and pide_3d(["juego 3D de ruinas"])
+    assert not pide_3d(["un juego de plataformas con doble salto"])

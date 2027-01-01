@@ -241,7 +241,11 @@ func _build_player() -> void:
 	player.face = spawn_yaw
 	cam = load("res://scripts/p3d/camrig.gd").new()
 	add_child(cam)
-	cam.setup(player, spawn_yaw + PI)
+	if player.hero != null:                        # protagonista modelado: cámara de aventura, más cerca y más baja
+		cam.pitch = -0.24
+		cam.setup(player, spawn_yaw + PI, 4.6, 58.0)
+	else:
+		cam.setup(player, spawn_yaw + PI)
 	if Game.has_arg("aerial"):
 		cam.arm.spring_length = float(Game.arg("aerial", "110"))
 		cam.pitch = -1.0
