@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baja las fuentes abiertas y arma `kernel_ai/data/lengua.sqlite` (el diccionario de fábrica). Solo usa la biblioteca estándar.
+"""Baja las fuentes abiertas y arma `kernel_ai/data/lengua.sqlite` (el diccionario de fábrica). Solo usa la biblioteca estándar (y `zstandard` si hay que recurrir al respaldo de WordNet).
 
     python tools/fetch_dict.py              # baja y construye si falta o está mal (--force: siempre)
     python tools/fetch_dict.py --check      # ¿está y sabe lo mínimo?
@@ -8,6 +8,8 @@ kaikki.org vuelve a generar sus extractos cada semana, así que no se puede fija
 se exige un mínimo de entradas y que estén las palabras testigo. WordNet 3.0 sí es un archivo fijo."""
 from __future__ import annotations
 
+import hashlib
+import io
 import os
 import shutil
 import sqlite3
@@ -24,6 +26,10 @@ DESTINO = RAIZ / "kernel_ai" / "data" / "lengua.sqlite"
 WIKCIONARIO_ES = "https://kaikki.org/eswiktionary/raw-wiktextract-data.jsonl.gz"
 WIKTIONARY_EN = "https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz"
 WORDNET = "https://wordnetcode.princeton.edu/3.0/WNdb-3.0.tar.gz"
+# Respaldo si Princeton no responde (el 01/01/2027 presentaba el certificado de otro nombre): el mismo WordNet 3.0 empaquetado por Ubuntu. La huella es la del índice
+# firmado de paquetes, así que da igual que el archivo viaje por http: si no coincide, no se usa.
+WORDNET_UBUNTU = "http://archive.ubuntu.com/ubuntu/pool/universe/w/wordnet/wordnet-base_3.0-37_all.deb"
+WORDNET_UBUNTU_SHA256 = "00942cd2709406378682be3eba4d8ec9b1d1bd9a9035461fa4c6ffb3ae16403a"
 UA = "KernelBuild/0.6 (dictionary build; no personal data)"
 
 MINIMOS = {"es": 150_000, "en": 180_000}
@@ -54,12 +60,47 @@ def bajar(url: str, destino: Path) -> Path:
     return destino
 
 
+def _miembro_ar(deb: bytes, prefijo: str) -> tuple[str, bytes]:
+    """Un .deb es un archivo `ar`: -> (nombre, contenido) del primer miembro que empieza con `prefijo`."""
+    if deb[:8] != b"!<arch>\n":
+        raise ValueError("no es un paquete .deb")
+    i = 8
+    while i + 60 <= len(deb):
+        nombre, largo = deb[i:i + 16].decode("ascii").strip().rstrip("/"), int(deb[i + 48:i + 58])
+        if nombre.startswith(prefijo):
+            return nombre, deb[i + 60:i + 60 + largo]
+        i += 60 + largo + (largo & 1)
+    raise ValueError(f"el paquete no trae {prefijo}")
+
+
+def wordnet_de_paquete(deb: Path, destino: Path, huella: str = WORDNET_UBUNTU_SHA256) -> Path:
+    datos = deb.read_bytes()
+    if hashlib.sha256(datos).hexdigest() != huella:
+        raise ValueError("la huella del paquete de WordNet no coincide: no se usa")
+    _, comprimido = _miembro_ar(datos, "data.tar")
+    destino.mkdir()
+    if comprimido[:4] == b"\x28\xb5\x2f\xfd":                                    # zstd, como empaqueta Ubuntu (la biblioteca estándar no lo lee antes de Python 3.14)
+        import zstandard                                                          # solo para armar paquetes; lo instala packaging/fetch_models.sh
+        comprimido = zstandard.ZstdDecompressor().stream_reader(io.BytesIO(comprimido)).read()
+    with tarfile.open(fileobj=io.BytesIO(comprimido)) as t:
+        for m in t.getmembers():
+            ruta = m.name.lstrip("./")
+            if m.isfile() and ruta.startswith("usr/share/wordnet/") and "/" not in ruta[18:] and ".." not in ruta:
+                (destino / ruta[18:]).write_bytes(t.extractfile(m).read())
+    return destino
+
+
 def dir_wordnet(tmp: Path) -> Path:
     """El de la máquina si lo hay (KERNEL_WORDNET o el paquete del sistema); si no, el archivo oficial de Princeton."""
     for c in (os.environ.get("KERNEL_WORDNET"), "/usr/share/wordnet"):
         if c and (Path(c) / "data.noun").is_file():
             return Path(c)
-    with tarfile.open(bajar(WORDNET, tmp / "wn.tar.gz")) as t:
+    try:
+        oficial = bajar(WORDNET, tmp / "wn.tar.gz")
+    except OSError as e:                                                          # URLError (certificado, red) es un OSError
+        print(f"Princeton no responde bien ({e}); uso el paquete de Ubuntu, con su huella", flush=True)
+        return wordnet_de_paquete(bajar(WORDNET_UBUNTU, tmp / "wn.deb"), tmp / "wn")
+    with tarfile.open(oficial) as t:
         miembros = [m for m in t.getmembers() if m.isfile() and m.name.startswith("dict/") and ".." not in m.name and "/" not in m.name[5:]]
         (tmp / "wn").mkdir()
         for m in miembros:

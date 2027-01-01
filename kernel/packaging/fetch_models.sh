@@ -9,7 +9,7 @@ trap 'rm -rf "$TMP"' EXIT
 "$PY" -m venv "$TMP/v"
 V="$TMP/v/bin/python"
 [ -x "$V" ] || V="$TMP/v/Scripts/python.exe"      # Windows
-"$V" -m pip install --quiet onnx numpy
+"$V" -m pip install --quiet onnx numpy zstandard
 "$V" tools/fetch_models.py
 "$V" tools/fetch_models.py --check
 "$V" tools/fetch_dict.py          # el diccionario de fábrica (es/en), también fuera de git
