@@ -14,8 +14,9 @@ import numpy as np
 from ..core.errors import UserError
 from ..pro3d import anatomia as A
 from ..pro3d import blender as BL
+from . import detalles as DT
 from . import pelo as P
-from .cuerpo import Cuerpo
+from .cuerpo import EXPRESIONES, Cuerpo
 from .pintor import rgb
 
 GUION = Path(__file__).with_name("render.bpy")
@@ -41,7 +42,7 @@ def color_de_piel(c: Cuerpo, f: dict) -> np.ndarray:
     cara = A.puntos_de_la_cara(c.a)
     p = {n: V[i] for n, i in cara.items()}
     rojo = base * np.array([1.02, 0.80, 0.78])
-    labio = np.array([0.66, 0.36, 0.34])
+    labio = np.array([0.68, 0.34, 0.33])
     ancho = np.linalg.norm(p["comisura_L"] - p["comisura_R"]) / 2
     medio = (p["labio_sup"] + p["labio_inf"]) / 2
     alto = max(0.07, (p["labio_sup"][1] - p["labio_inf"][1]) / 2)
@@ -161,8 +162,8 @@ def cabello(mech: list, f: dict, por_guia: int = 110) -> dict:
             p = g + lado * (off[:, 0] * abre * 1.25)[:, None] + fondo * (off[:, 1] * abre * 0.55)[:, None]
             fr = r.uniform(5, 11)
             p = p + (lado * np.sin(fr * s * 3 + r.uniform(0, 6.28))[:, None] + fondo * np.cos(fr * s * 2.3 + r.uniform(0, 6.28))[:, None]) * (0.012 * s)[:, None]
-            if r.random() < 0.035:                                      # pelo que se escapa
-                p = p + r.normal(0, 0.16, 3) * (s ** 2)[:, None]
+            if r.random() < 0.02:                                       # pelo que se escapa
+                p = p + r.normal(0, 0.10, 3) * (s ** 2)[:, None]
             fin = r.integers(22, 29)
             mix = np.clip((s - 0.15 - claro - r.normal(0, 0.05)) / 0.72, 0, 1)[:, None]
             col = (raiz + (punta - raiz) * mix ** 1.2) * r.uniform(0.82, 1.18)
@@ -188,7 +189,7 @@ def nacimiento(c: Cuerpo, f: dict, cuantos: int = 11000) -> list:
     for p in inicio:
         n = p - centro
         n /= np.linalg.norm(n)
-        lado = 1.0 if p[0] > 0.32 else -1.0
+        lado = 1.0 if p[0] > 0.32 + r.normal(0, 0.08) else -1.0
         cae = np.array([lado * 0.8, -0.5, -0.35]) + r.normal(0, 0.12, 3)
         cae -= n * (cae @ n)
         cae /= np.linalg.norm(cae) + 1e-9
@@ -206,6 +207,42 @@ def _frente_de(V: np.ndarray, x: float, y: float) -> float:
     return float(V[cerca, 2].max())
 
 
+def abertura(c: Cuerpo, lado: str, columnas: int = 60) -> tuple:
+    """El borde real de los párpados, MEDIDO: de frente, qué parte del globo no queda tapada por piel -> (línea de arriba, línea de abajo), de comisura a comisura."""
+    centro = A.punta(c.a, c.M, "eye." + lado)
+    ids = np.unique(c.a[f"f_eye_{lado.lower()}"])
+    radio = float(np.median(np.linalg.norm(c.V[ids] - centro, axis=1)))
+    xs = np.linspace(centro[0] - radio * 1.15, centro[0] + radio * 1.15, columnas)
+    ys = np.linspace(centro[1] - radio, centro[1] + radio, 120)
+    X, Y = np.meshgrid(xs, ys)
+    d2 = (X - centro[0]) ** 2 + (Y - centro[1]) ** 2
+    globo = centro[2] + np.sqrt(np.maximum(radio ** 2 - d2, 0))
+    piel = np.full(X.shape, -np.inf)
+    tri = c.V[c.F]
+    cerca = tri[(np.abs(tri[..., 0] - centro[0]).min(1) < radio * 1.4) & (np.abs(tri[..., 1] - centro[1]).min(1) < radio * 1.4) & (tri[..., 2].max(1) > centro[2])]
+    for a, b, d in cerca:                                            # profundidad de la piel por píxel (la más cercana a la cámara)
+        den = (b[1] - d[1]) * (a[0] - d[0]) + (d[0] - b[0]) * (a[1] - d[1])
+        if abs(den) < 1e-12:
+            continue
+        u = ((b[1] - d[1]) * (X - d[0]) + (d[0] - b[0]) * (Y - d[1])) / den
+        v = ((d[1] - a[1]) * (X - d[0]) + (a[0] - d[0]) * (Y - d[1])) / den
+        dentro = (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6)
+        piel = np.where(dentro, np.maximum(piel, u * a[2] + v * b[2] + (1 - u - v) * d[2]), piel)
+    visible = (d2 < radio ** 2) & (piel < globo - 0.004)
+    cols = np.flatnonzero(visible.sum(0) >= 2)
+    if len(cols) < 6:
+        raise ValueError(f"no se encontró la abertura del ojo {lado}")
+    arriba = ys[len(ys) - 1 - visible[::-1].argmax(0)][cols]
+    abajo = ys[visible.argmax(0)][cols]
+    def linea(y):
+        q = y.copy()
+        for _ in range(4):
+            q[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4
+        z = centro[2] + np.sqrt(np.maximum(radio ** 2 - (xs[cols] - centro[0]) ** 2 - (q - centro[1]) ** 2, 0)) + radio * 0.09
+        return np.stack([xs[cols], q, z], 1)
+    return linea(arriba), linea(abajo)
+
+
 def cejas_y_pestanas(c: Cuerpo, f: dict) -> dict:
     r = np.random.default_rng(f["semilla"] + 51)
     ojo = c.ojo
@@ -217,7 +254,8 @@ def cejas_y_pestanas(c: Cuerpo, f: dict) -> dict:
         for _ in range(420):
             t = r.beta(1.2, 1.5)
             x = s * (0.12 + 0.46 * t)
-            y = ojo[1] + 0.205 + 0.055 * math.sin(math.pi * min(1.0, t * 0.8)) - 0.075 * t ** 3 + r.normal(0, 0.017 * (1 - 0.6 * t))
+            gesto = EXPRESIONES.get(f.get("expresion", "serena"), EXPRESIONES["serena"])
+            y = ojo[1] + gesto[2] * (1 - t) + gesto[3] * t + 0.195 + 0.055 * math.sin(math.pi * min(1.0, t * 0.8)) - 0.075 * t ** 3 + r.normal(0, 0.017 * (1 - 0.6 * t))
             p0 = np.array([x, y, _frente_de(cab, x, y) + 0.004])
             ang = 1.25 - 1.6 * t + r.normal(0, 0.18)                       # junto al entrecejo suben, hacia la cola se acuestan
             d = np.array([s * math.cos(ang), math.sin(ang), 0.0]) * r.uniform(0.045, 0.085)
@@ -226,31 +264,26 @@ def cejas_y_pestanas(c: Cuerpo, f: dict) -> dict:
             p1 = (p0 + p2) / 2 + (0, 0, 0.012)
             cejas.append((np.stack([p0, p1, p2]), np.array([0.0022, 0.0018, 0.0004]), np.tile(color * r.uniform(0.85, 1.15), (3, 1))))
     pest = []
-    borde = A.bordes_de_parpado(c.a)
     for lado in "LR":
         centro = A.punta(c.a, c.M, "eye." + lado)
-        for nombre, n, largo, curva, grosor in (("sup_", 190, 0.052, 0.024, 0.0013), ("inf_", 45, 0.022, -0.010, 0.0007)):
-            pts = c.V[borde[nombre + lado]]
-            e0, e1, dentro = pts[0], pts[-1], pts[1:-1]                  # comisura, punto medio y comisura: un solo arco (los vértices sueltos serpentean)
-            medio = (e0 + e1) / 2
-            alto = np.max(dentro[:, 1] - medio[1]) if nombre == "sup_" else np.min(dentro[:, 1] - medio[1])
-            medio = np.array([medio[0], medio[1] + alto, np.median(dentro[:, 2]) + 0.025])
-            control = 2 * medio - (e0 + e1) / 2
-            t_ = np.linspace(0, 1, 40)[:, None]
-            linea = (1 - t_) ** 2 * e0 + 2 * t_ * (1 - t_) * control + t_ ** 2 * e1
+        sup, inf = abertura(c, lado)
+        afuera_x = 1.0 if lado == "L" else -1.0
+        for linea, n, largo, curva, grosor, trazo in ((sup, 150, 0.075, 0.032, 0.0017, 0.0075), (inf, 50, 0.028, -0.010, 0.0008, 0.0026)):
+            if afuera_x < 0:
+                linea = linea[::-1]                                     # siempre del lagrimal hacia la cola
+            m = len(linea) - 1
             for _ in range(n):
-                t = r.uniform(0.03, 0.97)
-                i = min(int(t * 39), 38)
-                p0 = linea[i] + (linea[i + 1] - linea[i]) * (t * 39 - i)
-                afuera = p0 - centro
-                afuera /= np.linalg.norm(afuera)
-                ll = largo * (0.55 + 0.6 * math.sin(math.pi * t)) * r.uniform(0.8, 1.15)
-                frente = afuera * 0.5 + np.array([0.0, -0.15 if nombre == "sup_" else -0.25, 0.75])
+                t = r.beta(1.5, 1.2) * 0.94 + 0.04
+                i = min(int(t * m), m - 1)
+                p0 = linea[i] + (linea[i + 1] - linea[i]) * (t * m - i)
+                ll = largo * (0.45 + 0.75 * t * math.sin(math.pi * min(0.95, t * 0.85 + 0.1)) + 0.1) * r.uniform(0.8, 1.15)
+                frente = np.array([afuera_x * 0.55 * (t - 0.35), 0.15 if curva > 0 else -0.35, 1.0])
                 frente /= np.linalg.norm(frente)
                 p1 = p0 + frente * ll * 0.6 + r.normal(0, 0.002, 3)
-                p2 = p0 + frente * ll + (0, curva * r.uniform(0.6, 1.2), 0)
-                pest.append((np.stack([p0, p1, p2]), np.array([grosor, grosor * 0.7, 0.0003]), np.tile([0.05, 0.035, 0.03], (3, 1))))
-            pest.append((linea, np.full(len(linea), 0.0068 if nombre == "sup_" else 0.0022), np.tile([0.11, 0.06, 0.05], (len(linea), 1))))
+                p2 = p0 + frente * ll + (0, curva * r.uniform(0.7, 1.2), -0.006)
+                pest.append((np.stack([p0, p1, p2]), np.array([grosor, grosor * 0.7, 0.0003]), np.tile([0.045, 0.03, 0.026], (3, 1))))
+            s_ = np.linspace(0, 1, len(linea))
+            pest.append((linea - (0, 0, 0.006), trazo * (0.35 + 0.65 * np.sin(math.pi * np.clip(s_ * 0.85 + 0.08, 0, 1))), np.tile([0.13, 0.07, 0.055], (len(linea), 1))))
     return {**_juntar("cejas", cejas), **_juntar("pestanas", pest)}
 
 
@@ -287,16 +320,26 @@ def escena(c: Cuerpo, f: dict, piezas: list, mech: list, giro_mirada: float = 0.
     """-> (arreglos para Blender, descripción de las piezas)."""
     datos: dict = {}
     desc = []
-    for i, p in enumerate(q for q in piezas if q.nombre != "ojos"):
+    nuevas, hilos = DT.de_campera(c, f, piezas)
+    puntadas = []
+    for i, p in enumerate([q for q in piezas if q.nombre != "ojos"] + nuevas):
         datos[f"V{i}"], datos[f"F{i}"] = p.V, p.F
         vivo = "#{:02x}{:02x}{:02x}".format(*(int(x * 0.72 * 255) for x in rgb(p.color)))
         desc.append({"nombre": p.nombre, "color": p.color, "material": p.material, "grosor": GROSOR.get(p.nombre, 0.0), "vivo": vivo,
                      "radio_vivo": 0.022 if p.material == "cuero" else 0.028})
         if "metal_desde" in p.extra:
             datos[f"metal{i}"] = (np.arange(len(p.F)) >= p.extra["metal_desde"]).astype(np.int32)
+        if p.extra.get("metal"):
+            datos[f"metal{i}"] = np.ones(len(p.F), np.int32)
+            desc[-1]["grosor"] = 0.0
+            continue
         if "suela" in p.extra:
             desc[-1]["suela"] = float(p.extra["suela"])
-        if p.material != "piel" and p.nombre not in ("cinturón", "correa"):
+        if p.extra.get("puntada"):
+            centro = p.V.mean(0)
+            puntadas += DT._puntadas([centro + (q - centro) * 0.9 + (0, 0, 0.03) for q in bordes(p.V, p.F, 0.3)])
+            desc[-1]["grosor"] = 0.03
+        elif p.material != "piel" and p.nombre not in ("cinturón", "correa"):
             lz = bordes(p.V, p.F)
             if lz:
                 datos[f"borde{i}_p"] = np.concatenate(lz)
@@ -308,6 +351,8 @@ def escena(c: Cuerpo, f: dict, piezas: list, mech: list, giro_mirada: float = 0.
     datos.update(ojos(c, f, mira))
     datos.update(_juntar("pelo", cabello(mech, f) + nacimiento(c, f)))
     datos.update(cejas_y_pestanas(c, f))
+    if puntadas:
+        datos.update(_juntar("puntadas", [(q, np.full(len(q), 0.007), np.tile(hilos[0], (len(q), 1))) for q in puntadas]))
     return datos, desc
 
 

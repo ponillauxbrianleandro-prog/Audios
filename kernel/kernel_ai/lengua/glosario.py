@@ -19,7 +19,7 @@ _TERMINOS = {
         "pintado a mano=hand painted; pixel art=pixel art|sprite art",
     "anatomía y personaje": "canon de proporciones=proportion canon|head units; hoja de modelo=model sheet|turnaround|character sheet; tres cuartos=three quarter view; perfil=profile view; "
         "cara ovalada=oval face; cara redonda=round face; cara triangular=heart shaped face; mentón marcado=strong chin; nariz ancha=wide nose; nariz respingada=upturned nose; "
-        "labios gruesos=full lips; labios finos=thin lips; ojos grandes=large eyes; ojos rasgados=narrow eyes; pecas=freckles; cicatriz=scar; expresión=facial expression; "
+        "labios gruesos=full lips; labios finos=thin lips; ojos grandes=large eyes; ojos rasgados=narrow eyes; pecas=freckles; cicatriz=scar; expresión=facial expression; sonrisa=smile|smiling; mirada serena=calm expression|serene; gesto serio=serious expression; gesto enojado=angry expression|frown; gesto triste=sad expression; gesto de sorpresa=surprised expression; "
         "clavícula=clavicle; escápula=scapula; mechón=hair strand|hair clump; flequillo=bangs|fringe; cola de caballo=ponytail; rodete=hair bun; pelo lacio=straight hair; "
         "pelo ondulado=wavy hair; pelo rizado=curly hair; pelo corto=short hair; pelo largo=long hair",
     "ropa y materiales": "caída de la tela=fabric drape; pliegue=fold|wrinkle; pliegue de compresión=compression fold; pliegue en tensión=tension fold; costura=seam|stitching; "
@@ -56,6 +56,8 @@ EFECTOS = {
     "mentón marcado": {"rasgos.menton_ancho": 0.5, "rasgos.menton_salido": 0.3}, "nariz ancha": {"rasgos.nariz_ancha": 0.5}, "nariz respingada": {"rasgos.nariz_punta": 0.6},
     "labios gruesos": {"rasgos.labio_sup": 0.6, "rasgos.labio_inf": 0.7}, "labios finos": {"rasgos.labio_sup": -0.5, "rasgos.labio_inf": -0.5},
     "ojos grandes": {"rasgos.ojo_grande": 0.8, "rasgos.ojo_abierto": 0.2}, "ojos rasgados": {"rasgos.ojo_abierto": -0.6},
+    "sonrisa": {"expresion": "sonrisa"}, "mirada serena": {"expresion": "serena"}, "gesto serio": {"expresion": "seria"}, "gesto enojado": {"expresion": "enojada"},
+    "gesto triste": {"expresion": "triste"}, "gesto de sorpresa": {"expresion": "sorprendida"},
     "pecas": {"pecas": 1.0}, "cuero gastado": {"desgaste": 1.0}, "ropa gastada": {"desgaste": 1.0},
     "pelo lacio": {"pelo.onda": 0.05}, "pelo ondulado": {"pelo.onda": 0.75}, "pelo rizado": {"pelo.onda": 1.0, "pelo.volumen": 1.3},
     "pelo corto": {"pelo.largo": "corto"}, "pelo largo": {"pelo.largo": "largo"},

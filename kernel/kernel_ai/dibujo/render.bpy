@@ -303,6 +303,9 @@ M_pelo = material_pelo()
 for prefijo in ("pelo", "cejas", "pestanas"):
     hebras(prefijo, prefijo, M_pelo)
 
+if "puntadas_n" in D:
+    hebras("puntadas", "puntadas", de_color_por_vertice("hilo", 0.7))
+
 for nombre, rough in (("esclera", 0.22), ("iris", 0.35)):
     for lado in "LR":
         k = f"{nombre}_{lado}"

@@ -62,3 +62,36 @@ def test_el_glosario_reconoce_expande_y_solo_cambia_lo_que_puede():
     assert f["rasgos"]["ojo_grande"] == 0.8 and f["pelo"]["onda"] == 1.0 and f["desgaste"] == 1.0 and f["acabado"] == "hibrido"
     assert {"termino": "sakuga", "efecto": "solo conocido"} in f["terminos"]
     assert "rasgos" not in desde_texto("Vera") and "acabado" not in desde_texto("Vera")
+
+
+def test_aprender_anota_con_procedencia_descarta_copias_y_no_repite(tmp_path):
+    import io
+
+    import numpy as np
+    from PIL import Image
+
+    from kernel_ai.research import aprender as A
+
+    def png(semilla, lado=64):
+        b = io.BytesIO()
+        Image.fromarray(np.random.default_rng(semilla).integers(0, 255, (8, 8, 3), np.uint8)).resize((lado, lado), Image.NEAREST).save(b, "PNG")
+        return b.getvalue()
+
+    assert A.es_copia(A.huella(png(1, 64)), [A.huella(png(1, 256))]) and not A.es_copia(A.huella(png(1)), [A.huella(png(2))])
+
+    def transporte(url, headers, timeout, max_bytes):
+        if url.endswith("robots.txt"):
+            return 404, {}, b"", False
+        if "api.artic.edu" in url:
+            datos = [{"id": i, "title": f"Obra {i}", "image_id": f"img{i}", "is_public_domain": True} for i in (1, 2, 3)]
+            return 200, {"content-type": "application/json"}, json.dumps({"data": datos, "config": {"iiif_url": "https://www.artic.edu/iiif/2"}}).encode(), False
+        if "api.github.com" in url:
+            return 200, {"content-type": "application/json"}, b'{"items": []}', False
+        return 200, {"content-type": "image/png"}, png(2 if "img3" in url else 1, 64 if "img1" in url else 128), False
+
+    cliente = Polite(transport=transporte, solo_confiables=True, sleep=lambda *_: None)
+    r = A.aprender(tmp_path, "quiero cuero gastado", client=cliente, fuentes=("artic",), consultas=1)
+    assert [f["titulo"] for f in r["nuevas"]] == ["Obra 1", "Obra 3"] and r["copias_descartadas"] == 1 and r["terminos"] == ["cuero gastado"]
+    assert all(f["url"].startswith("https://www.artic.edu/") and f["licencia"] for f in r["nuevas"])
+    otra = A.aprender(tmp_path, "quiero cuero gastado", client=cliente, fuentes=("artic",), consultas=1)
+    assert otra["en_la_libreta"] == 2 and not [f for f in otra["nuevas"] if f["titulo"] != "Obra 2"]

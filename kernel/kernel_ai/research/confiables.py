@@ -32,6 +32,7 @@ SITIOS = {
     "cdn.polyhaven.com": ("api", "materiales", "Poly Haven (CC0): imágenes"),
     "polyhaven.com": ("api", "materiales", "Poly Haven (CC0)"),
     "ambientcg.com": ("api", "materiales", "ambientCG (materiales CC0)"),
+    "acg-media.struffelproductions.com": ("api", "materiales", "ambientCG: imágenes"),
     "opengameart.org": ("api", "recursos de juego", "Arte de juegos con licencia abierta"),
     "kenney.nl": ("api", "recursos de juego", "Kenney (CC0)"),
     "collectionapi.metmuseum.org": ("api", "museo", "Metropolitan Museum: API"),

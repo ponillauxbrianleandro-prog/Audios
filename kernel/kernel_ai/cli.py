@@ -315,6 +315,36 @@ def cmd_research_probe(a) -> int:
     return EXIT_OK
 
 
+def cmd_aprender(a) -> int:
+    ws = _workspace()
+    res = run_job(ws, "learn", {"text": a.texto}, a.quiet)
+    if a.json:
+        say(dump(res))
+        return EXIT_OK
+    say(f"Términos: {', '.join(res['terminos']) or 'ninguno del glosario'} · consultas: {', '.join(res['consultas'])}")
+    for f in res["nuevas"]:
+        say(f"  [{f['fuente']}] {f['titulo']} — {f['licencia']} — {f['url']}")
+    say(f"Nuevas: {len(res['nuevas'])} · copias descartadas: {res['copias_descartadas']} · en la libreta: {res['en_la_libreta']}")
+    for k, v in res["errores"].items():
+        say(f"  {k}: {v}")
+    return EXIT_OK
+
+
+def cmd_sitios(a) -> int:
+    from .research import confiables
+    ws = _workspace()
+    if a.accion == "agregar":
+        say(f"Agregado: {confiables.agregar(ws.home, a.direccion, a.modo)} ({a.modo})")
+    elif a.accion == "revisar":
+        r = confiables.revisar(a.direccion, ws.home)
+        say(("SE ABRE" if r["ok"] else "NO SE ABRE") + f": {r['motivo']}" + (f" ({r['modo']})" if r["ok"] else ""))
+        return EXIT_OK if r["ok"] else EXIT_FAIL
+    else:
+        for d, (modo, categoria, que) in sorted(confiables.sitios(ws.home).items(), key=lambda x: (x[1][1], x[0])):
+            say(f"{categoria:<18} {modo:<6} {d:<34} {que}")
+    return EXIT_OK
+
+
 def cmd_token(a) -> int:
     ws = _workspace()
     say(ws.rotate_token() if a.rotate else ws.token())
@@ -897,6 +927,11 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("capabilities", cmd_capabilities, "qué sabe hacer Kernel en esta máquina (cada cosa con su estado real)"); p.add_argument("--json", action="store_true")
     p = add("research-probe", cmd_research_probe, "probar el buscador: consulta de verdad cada fuente abierta y anota qué pasó"); p.add_argument("--sources", default="", help="lista separada por comas (por defecto todas)")
     p.add_argument("--json", action="store_true"); p.add_argument("--quiet", action="store_true")
+    p = add("aprender-tecnica", cmd_aprender, "buscar y anotar referencias y herramientas de una técnica (solo sitios seguros)"); p.add_argument("texto")
+    p.add_argument("--json", action="store_true"); p.add_argument("--quiet", action="store_true")
+    p = add("sitios", cmd_sitios, "las páginas en las que Kernel confía: listar, revisar una dirección o agregar un sitio")
+    p.add_argument("accion", nargs="?", default="listar", choices=["listar", "revisar", "agregar"]); p.add_argument("direccion", nargs="?", default="")
+    p.add_argument("--modo", default="visor", choices=["api", "visor"])
     p = add("token", cmd_token, "clave del acceso por red local"); p.add_argument("--rotate", action="store_true")
     p = add("backup", cmd_backup, "copia de tus datos (zip)"); p.add_argument("--out")
     p = add("restore", cmd_restore, "vuelca un backup sin pisar nada"); p.add_argument("file")

@@ -752,8 +752,19 @@ def run_godot_game(ctx, p):
 
 
 # ------------------------------------------------------------------ investigación
-def _polite() -> Polite:
-    return Polite()
+def _polite(home=None) -> Polite:
+    return Polite(solo_confiables=True, home=home)
+
+
+def run_learn(ctx, p):
+    """«Aprender una técnica»: términos del glosario, búsqueda en fuentes seguras y GitHub, y fichas con su procedencia."""
+    from ..research import aprender
+
+    def avance(f, m):
+        ctx.check()
+        ctx.progress(f, m)
+
+    return aprender.aprender(ctx.ws.home, _text(p, "text", required=True, maxlen=200), check=ctx.check, progress=avance)
 
 
 def run_research_roblox(ctx, p):
@@ -773,8 +784,8 @@ def run_research_images(ctx, p):
     """Busca imágenes en fuentes abiertas y las analiza EN MEMORIA: no se guardan los píxeles, solo los rasgos y la procedencia."""
     query = _text(p, "query", required=True, maxlen=120)
     srcs = _get(p, "sources") or ["cleveland", "artic"]
-    if not isinstance(srcs, list) or not srcs or not all(s in ("cleveland", "artic", "openverse", "wikimedia") for s in srcs):
-        raise JobError("sources: lista con cleveland, artic, openverse o wikimedia")
+    if not isinstance(srcs, list) or not srcs or not all(s in research_sources.ADAPTERS for s in srcs):
+        raise JobError("sources: lista con " + ", ".join(research_sources.ADAPTERS))
     n = _int(p, "n", 1, 12, 4)
     store_in = _get(p, "store_in")
     client = _polite()
@@ -816,7 +827,7 @@ def run_research_probe(ctx, p):
     """«Probar el buscador»: consulta DE VERDAD cada fuente con una búsqueda corta y anota qué pasó (anda, la fuente no lo permite, limita los pedidos, no respondió)."""
     srcs = _get(p, "sources") or list(capabilities_mod.SOURCES)
     if not isinstance(srcs, list) or not srcs or not all(s in research_sources.ADAPTERS for s in srcs):
-        raise JobError("sources: lista con cleveland, artic, openverse o wikimedia")
+        raise JobError("sources: lista con " + ", ".join(research_sources.ADAPTERS))
     client = _polite()
     for i, s in enumerate(srcs):
         ctx.progress(0.05 + 0.9 * i / len(srcs), f"Probando {s}…")
@@ -942,5 +953,5 @@ def run_dibujar(ctx, p):
     return {"game": p["game"], "nombre": r["ficha"]["nombre"], "archivos": r["archivos"]}
 
 
-RUNNERS = {"dibujar": run_dibujar, "game_create": run_game_create, "academia": run_academia, "escena": run_escena, "replica": run_replica, "replica_extra": run_replica_extra, "blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
+RUNNERS = {"learn": run_learn, "dibujar": run_dibujar, "game_create": run_game_create, "academia": run_academia, "escena": run_escena, "replica": run_replica, "replica_extra": run_replica_extra, "blender_render": run_blender_render, "train_character": run_train_character, "capsule_import_git": run_capsule_import_git, "fit": run_fit, "paint": run_paint, "repaint": run_repaint, "decompose": run_decompose, "roblox_game": run_roblox_game, "godot_game": run_godot_game, "research_roblox": run_research_roblox,
            "research_images": run_research_images, "research_probe": run_research_probe, "produce": run_produce, "b0": run_b0}

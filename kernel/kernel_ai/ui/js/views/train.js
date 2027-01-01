@@ -235,6 +235,30 @@ export function mount(root) {
     gitBtn.disabled = false;
   }
 
+  // ───────────────────────── aprender una técnica (solo sitios seguros)
+  const learnIn = h("input", { type: "text", id: "learn-text", maxlength: 200, autocomplete: "off", placeholder: t("train.learn_ph"), "aria-label": t("train.learn_title") });
+  const learnBtn = h("button", { class: "btn sm primary", type: "button", onClick: learn }, t("train.learn_do"));
+  const learnJobEl = h("div", { class: "col", "aria-live": "polite" });
+  const learnOut = h("div", { class: "col", role: "status", "aria-live": "polite" });
+  async function learn() {
+    const text = learnIn.value.trim();
+    if (!text) { learnIn.focus(); return; }
+    learnBtn.disabled = true;
+    clear(learnOut);
+    try {
+      const job = await submitJob("learn", { text }, t("train.learn_title"));
+      renderJobInto(learnJobEl, job.id);
+      const fin = await finished(job.id);
+      renderJobInto(learnJobEl, null);
+      if (fin.status === "done") {
+        const r = fin.result;
+        learnOut.append(h("p", { class: "small" }, t("train.learn_summary", { n: r.nuevas.length, c: r.copias_descartadas, total: r.en_la_libreta })),
+          h("ul", { class: "small" }, r.nuevas.slice(0, 20).map((f) => h("li", null, h("a", { href: f.url, target: "_blank", rel: "noopener noreferrer" }, f.titulo || f.url), ` · ${f.fuente} · ${f.licencia}`))));
+      } else if (fin.status !== "cancelled") toast(fin.error || t("common.error"), "bad");
+    } catch (e) { renderJobInto(learnJobEl, null); toast(errText(e), "bad"); }
+    learnBtn.disabled = false;
+  }
+
   // ───────────────────────── estilos medidos en tus réplicas (qué lo hace icónico)
   const medidosEl = h("div", { class: "stack", id: "styles-measured" });
   async function renderMedidos() {
@@ -269,6 +293,7 @@ export function mount(root) {
         card(t("train.measured_title"), h("p", { class: "hint" }, t("train.measured_hint")), medidosEl),
         card(t("train.import_title"), h("p", { class: "hint", id: "paste-hint" }, t("train.import_hint")), pasteIn,
           h("div", { class: "row", style: { marginTop: "10px" } }, h("label", { class: "btn sm", for: "style-file" }, icon("file", "sm"), t("train.import_file"), fileIn), h("button", { class: "btn sm primary", type: "button", onClick: importStyle }, icon("check", "sm"), t("train.import_do")))),
+        card(t("train.learn_title"), h("p", { class: "hint" }, t("train.learn_hint")), learnIn, h("div", { class: "row" }, learnBtn), learnJobEl, learnOut),
         card(t("train.git_title"), h("p", { class: "hint", id: "git-hint" }, t("train.git_hint")),
           h("label", { class: "field", for: "git-url" }, t("train.git_url"), gitUrl),
           h("div", { class: "grid-2" }, h("label", { class: "field", for: "git-ref" }, t("train.git_ref"), gitRef), h("label", { class: "field", for: "git-path" }, t("train.git_path"), gitPath)),

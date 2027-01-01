@@ -3,6 +3,7 @@
 Tres acabados: «2d» (pinceladas), «3d» (render con Cycles; necesita Blender) e «hibrido» (pincel y línea encima del render). «auto» elige 3d si hay Blender."""
 from __future__ import annotations
 
+import dataclasses
 import math
 import time
 from pathlib import Path
@@ -16,7 +17,7 @@ from ..core.jsonio import write_json
 from ..pro3d import blender as BL
 from . import compuerta, cuerpo, pelo, render, ropa
 from .ficha import desde_texto
-from .malla import Pieza, Vista, triangulos
+from .malla import Pieza, Vista, mirar, triangulos
 from .pintor import Pintor, rgb
 
 VISTAS = (("frente", 0.0), ("tres cuartos", 40.0), ("perfil", 90.0), ("espalda", 180.0))
@@ -81,7 +82,9 @@ def _sobre_fondo(ruta: Path) -> np.ndarray:
 def pincelar_encima(p: Pintor, base: np.ndarray) -> np.ndarray:
     """Acabado híbrido: sobre el render, trazos que siguen el volumen y línea de color en cada capa. El pelo y la piel casi no se tocan."""
     p.lienzo.img[:] = base
-    ids = p.buf["id"]
+    # la línea tiene que caer donde el render muestra el canto: acá manda la profundidad real, sin las capas adelantadas del acabado 2D
+    reales = [dataclasses.replace(q, extra={**q.extra, "adelante": min(q.extra.get("adelante", 0.0), 0.06)}) for q in p.piezas]
+    ids = mirar(reales, p.v)["id"]
     for n, q in enumerate(p.piezas):
         m = ids == n
         if m.any() and q.material not in ("pelo", "piel", "ojo"):

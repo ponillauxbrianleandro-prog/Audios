@@ -34,10 +34,35 @@ def _perfil(y, pares):
     return np.interp(y, ys, ks)
 
 
+# gestos: cuánto se mueven (dm) las comisuras (arriba, afuera), la ceja junto al entrecejo y la ceja entera
+EXPRESIONES = {"serena": (0.026, 0.012, -0.012, 0.0), "sonrisa": (0.075, 0.045, 0.0, 0.015), "seria": (-0.004, 0.0, -0.03, -0.012),
+               "enojada": (-0.03, 0.0, -0.085, -0.02), "triste": (-0.05, -0.008, 0.06, 0.0), "sorprendida": (0.0, -0.015, 0.06, 0.07), "neutra": (0.0, 0.0, 0.0, 0.0)}
+
+
+def gesticular(a: dict, P: np.ndarray, M: np.ndarray, nombre: str) -> np.ndarray:
+    """La expresión: se estira la piel alrededor de las comisuras y las cejas, con caída suave."""
+    arriba, afuera, entrecejo, ceja = EXPRESIONES.get(nombre, EXPRESIONES["serena"])
+    P = P.copy()
+    cara = A.puntos_de_la_cara(a)
+    ojo = (A.punta(a, M, "eye.L") + A.punta(a, M, "eye.R")) / 2
+    frente = P[:, 2] > ojo[2] - 0.5
+    for s, sg in (("L", 1.0), ("R", -1.0)):
+        c = P[cara["comisura_" + s]].copy()
+        w = np.exp(-(((P - c) ** 2) / np.array([0.12, 0.10, 0.22]) ** 2).sum(1)) * frente
+        P += w[:, None] * np.array([sg * afuera, arriba, 0.0])
+        mejilla = c + np.array([sg * 0.18, 0.22, -0.05])
+        w = np.exp(-(((P - mejilla) ** 2) / np.array([0.22, 0.2, 0.3]) ** 2).sum(1)) * frente
+        P += w[:, None] * np.array([0.0, max(arriba, 0.0) * 0.4, max(arriba, 0.0) * 0.25])
+        for x, dy in ((0.14, entrecejo), (0.36, ceja)):
+            w = np.exp(-(((P - (ojo + np.array([sg * x, 0.23, 0.2]))) ** 2) / np.array([0.14, 0.09, 0.35]) ** 2).sum(1)) * frente
+            P[:, 1] += w * dy
+    return P
+
+
 def armar(ficha: dict) -> Cuerpo:
     a = A.cargar()
     madura = min(1.0, max(0.0, (ficha["edad"] - 25) / 40))
-    a = A.morfar(a, {"cara_joven": -0.15 - 0.6 * madura, "cara_ovalada": 0.3, "labio_sup": 0.15, "labio_inf": 0.15, "ojo_grande": 0.22, "ojo_abierto": -0.18, "nariz_ancha": -0.2,
+    a = A.morfar(a, {"cara_joven": -0.15 - 0.6 * madura, "cara_ovalada": 0.3, "labio_sup": 0.15, "labio_inf": 0.15, "ojo_grande": 0.22, "ojo_abierto": -0.04, "nariz_ancha": -0.2,
                      "menton_ancho": -0.25, **ficha.get("rasgos", {})})
     # proporciones de mujer adulta: ancho y fondo según la altura (hombros, cintura, cadera)
     V = a["V"].astype(np.float64)
@@ -48,9 +73,9 @@ def armar(ficha: dict) -> Cuerpo:
     tronco = np.abs(V[:, 0]) < 2.4
     V[:, 0] = np.where(tronco, V[:, 0] * kx, V[:, 0] + np.sign(V[:, 0]) * 2.4 * (kx - 1))
     a = {**a, "V": V}
-    relajadas = {k: (np.asarray(v) * 0.55).tolist() for k, v in cerrar_manos(a, {}).items()}
+    relajadas = {k: (np.asarray(v) * 0.4).tolist() for k, v in cerrar_manos(a, {}).items()}
     M = A.matrices(a, {**relajadas, **POSE_HOJA})
-    P = A.deformar(a, M)
+    P = gesticular(a, A.deformar(a, M), M, ficha.get("expresion", "serena"))
     F = triangulos(a["f_body"])
     dom = a["bi"][np.arange(len(P)), a["bw"].argmax(1)]
     grupo = np.array([_grupo(a["bones"][i]) for i in dom])

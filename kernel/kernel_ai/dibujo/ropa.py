@@ -59,18 +59,42 @@ def bajo_la_ropa(c: Cuerpo, vueltas: int = 220) -> np.ndarray:
     return V + c.N * 0.06 * peso
 
 
-def horma(c: Cuerpo, lado: str, vueltas: int = 500) -> np.ndarray:
-    """El pie como lo envuelve un calzado: la puntera lisa, sin dedos."""
-    V = c.V.copy()
-    E = np.concatenate([c.F[:, [0, 1]], c.F[:, [1, 2]], c.F[:, [2, 0]]])
-    E = np.concatenate([E, E[:, ::-1]])
-    grado = np.maximum(np.bincount(E[:, 0], minlength=len(V)), 1)[:, None]
-    peso = ((c.grupo == "pie." + lado) & (c.V[:, 1] < c.y["tobillo"] + 0.25))[:, None].astype(float)
-    for _ in range(vueltas):
-        S = np.zeros_like(V)
-        np.add.at(S, E[:, 0], V[E[:, 1]])
-        V = V + (S / grado - V) * peso
-    return V
+def horma(c: Cuerpo, lado: str, holgura: float = 0.15, n_z: int = 30, n_t: int = 40) -> tuple:
+    """El pie como lo envuelve un calzado: secciones a lo largo del pie, cada una estirada sobre lo que tiene adentro (ni dedos ni huecos), con la planta plana."""
+    P = c.V[np.unique(c.F[(c.grupo[c.F] == "pie." + lado).any(1)])]
+    P = P[P[:, 1] < c.y["tobillo"] + 0.35]
+    z0, z1 = float(P[:, 2].min()), float(P[:, 2].max())
+    zs = np.linspace(z0, z1, n_z)
+    t = np.linspace(0, 2 * np.pi, n_t, endpoint=False)
+    D = np.stack([np.cos(t), np.sin(t)], 1)
+    centros, radios = [], []
+    for z in zs:
+        q = P[np.abs(P[:, 2] - z) < 0.22][:, :2]
+        o = (q.min(0) + q.max(0)) / 2
+        centros.append(o)
+        radios.append(np.maximum(((q - o) @ D.T).max(0), 0.06))          # función soporte: el contorno convexo
+    centros, radios = np.array(centros), np.array(radios)
+    for _ in range(3):
+        for M in (centros, radios):
+            M[1:-1] = (M[:-2] + 2 * M[1:-1] + M[2:]) / 4
+    radios = radios + holgura
+    # talón y puntera redondeados: dos tapas que se cierran
+    u = np.linspace(0.9, 0.25, 5)[:, None]
+    ancho = np.sqrt(1 - (1 - u) ** 2)
+    zs = np.concatenate([z0 - holgura * np.sqrt(1 - u[::-1, 0] ** 2), zs, z1 + holgura * 1.5 * np.sqrt(1 - u[:, 0] ** 2)])
+    centros = np.concatenate([np.repeat(centros[:1], 5, 0), centros, np.repeat(centros[-1:], 5, 0)])
+    radios = np.concatenate([radios[0] * ancho[::-1], radios, radios[-1] * ancho])
+    anillos = centros[:, None, :] + radios[..., None] * D[None]
+    anillos[..., 1] = np.maximum(anillos[..., 1], c.y["piso"] - 0.1)
+    V = np.concatenate([anillos, np.repeat(zs[:, None], n_t, 1)[..., None]], 2).reshape(-1, 3)
+    F = []
+    for j in range(len(zs) - 1):
+        for i in range(n_t):
+            a, b = j * n_t + i, j * n_t + (i + 1) % n_t
+            F += [[a, b, a + n_t], [b, b + n_t, a + n_t]]
+    for base, giro in ((0, -1), ((len(zs) - 1) * n_t, 1)):
+        F += [[base, base + i, base + i + 1][::giro] for i in range(1, n_t - 1)]
+    return V, np.asarray(F)
 
 
 def _prenda(c: Cuerpo, s: np.ndarray, holgura, *, seed: int, pliegues: list = (), arruga: float = 0.04, tension: int = 8, base: np.ndarray | None = None) -> tuple:
@@ -108,12 +132,12 @@ def botas(c: Cuerpo, f: dict) -> list:
     out = []
     for x in "LR":
         g = _es(c, "pierna." + x, "pie." + x)
-        holg = 0.20 + 0.10 * np.exp(-((y - alto) / 0.25) ** 2) + 0.20 * np.clip((c.y["tobillo"] + 0.3 - y) / 0.5, 0, 1)
-        forma = horma(c, x)
-        base = forma + normales_de_vertice(forma, c.F) * (holg + 0.03 * _ruido(c.V, f["semilla"] + 2, 4.0) + _pliegues(c, c.V, [(_j(c, "foot." + x) + (0, 0.5, 0.4), 0.7, 11.0, 0.05)]))[:, None]
-        base[:, 1] = np.maximum(base[:, 1], c.y["piso"] - 0.12)
-        V, F = recortar(base, c.F, _donde(g, alto - y))
-        out.append(Pieza("bota " + ("izquierda" if x == "L" else "derecha"), V, F, f["ropa"]["botas"], "cuero", {"adelante": 0.01, "suela": c.y["piso"] + 0.16}))
+        holg = 0.20 + 0.10 * np.exp(-((y - alto) / 0.25) ** 2)
+        base = c.V + c.N * (holg + 0.03 * _ruido(c.V, f["semilla"] + 2, 4.0) + _pliegues(c, c.V, [(_j(c, "foot." + x) + (0, 0.5, 0.4), 0.7, 11.0, 0.05)]))[:, None]
+        cana, fc = recortar(base, c.F, _donde(g, np.minimum(alto - y, y - (c.y["tobillo"] - 0.05))))
+        pie, fp = horma(c, x)
+        nombre = "bota " + ("izquierda" if x == "L" else "derecha")
+        out.append(Pieza(nombre, np.concatenate([cana, pie]), np.concatenate([fc, fp + len(cana)]), f["ropa"]["botas"], "cuero", {"adelante": 0.01, "suela": c.y["piso"] + 0.14}))
     return out
 
 
@@ -131,10 +155,15 @@ def _eje_del_brazo(c: Cuerpo, x: str) -> tuple:
     return _j(c, "upperarm01." + x), _j(c, "lowerarm01." + x), _j(c, "wrist." + x)
 
 
+def abertura_campera(c: Cuerpo, y):
+    """Media abertura delantera de la campera a la altura `y`."""
+    return 0.30 + 0.55 * np.clip((y - c.y["pecho"]) / (c.y["cuello"] - c.y["pecho"]), 0, 1) ** 2 + 0.14 * np.clip((c.y["cintura"] - y) / 2, 0, 1)
+
+
 def campera(c: Cuerpo, f: dict) -> list:
     """Cuerpo y mangas abiertos al frente; el faldón cae por su peso desde la cadera."""
     x, y, z = c.V.T
-    abertura = 0.30 + 0.55 * np.clip((y - c.y["pecho"]) / (c.y["cuello"] - c.y["pecho"]), 0, 1) ** 2 + 0.14 * np.clip((c.y["cintura"] - y) / 2, 0, 1)
+    abertura = abertura_campera(c, y)
     frente = np.where(z > 0.2, np.abs(x) - abertura, 1.0)
     out = []
     brazos = _es(c, "brazo.L", "brazo.R")

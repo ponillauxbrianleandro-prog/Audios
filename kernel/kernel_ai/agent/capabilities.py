@@ -196,11 +196,13 @@ CAPS: tuple = (
                "teléfono y PC", "Versión instalada contra la publicada.", "Cuando lo pedís.", needs=("core",)),
 )
 
-SOURCES = ("cleveland", "artic", "openverse", "wikimedia")
+SOURCES = ("cleveland", "artic", "openverse", "wikimedia", "met", "polyhaven", "ambientcg")
 SOURCE_TITLE = {"cleveland": "Museo de Cleveland (dominio público)", "artic": "Instituto de Arte de Chicago (dominio público)", "openverse": "Openverse (licencias abiertas)",
-                "wikimedia": "Wikimedia Commons (licencias abiertas)"}
+                "wikimedia": "Wikimedia Commons (licencias abiertas)",
+                "met": "Metropolitan Museum (dominio público)", "polyhaven": "Poly Haven (materiales CC0)", "ambientcg": "ambientCG (materiales CC0)"}
 SOURCE_WHAT = {"cleveland": "obras de museo: retratos, vestimenta, figuras", "artic": "obras de museo: retratos, vestimenta, figuras",
-               "openverse": "fotos e ilustraciones con licencia abierta", "wikimedia": "fotos y dibujos con licencia abierta (poses, ropa, personajes)"}
+               "openverse": "fotos e ilustraciones con licencia abierta", "wikimedia": "fotos y dibujos con licencia abierta (poses, ropa, personajes)",
+               "met": "obras y vestimenta de museo", "polyhaven": "texturas y materiales", "ambientcg": "texturas y materiales"}
 
 
 def _source_caps() -> list:

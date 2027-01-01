@@ -44,7 +44,7 @@ def mechones(c: Cuerpo, f: dict) -> list:
             suelto += 1
         normal_raiz = c.N[cuero[i]]
         raiz = P[i] + normal_raiz * 0.05
-        lado = 1.0 if raiz[0] > raya else -1.0
+        lado = 1.0 if raiz[0] > raya + r.normal(0, 0.08) else -1.0          # raya despareja, no un corte a regla
         x, y, z = raiz - ojo
         flequillo = z > -0.2
         mechon_cara = flequillo and not fino and r.random() < 0.22 and raiz[0] < raya     # unos mechones cruzan la frente
@@ -54,7 +54,7 @@ def mechones(c: Cuerpo, f: dict) -> list:
         direc = np.array([lado * (1.2 if mechon_cara else 0.9 if flequillo else 0.35), -0.45, -0.55 if flequillo else -0.25])
         direc -= normal_raiz * (direc @ normal_raiz)
         direc /= np.linalg.norm(direc) + 1e-9
-        fase, frec = r.uniform(0, 6.28), r.uniform(2.6, 3.8)
+        fase, frec = r.uniform(0, 6.28), r.uniform(3.8, 5.4)                  # una onda cada 12–16 cm
         recorrido = 0.0
         capa = (0.07 + 0.22 * r.random() ** 1.5) * pelo["volumen"] + (0.12 if fino else 0.0)
         for _ in range(90):
@@ -85,8 +85,11 @@ def mechones(c: Cuerpo, f: dict) -> list:
         lado_v = np.cross(np.gradient(pts, axis=0), np.array([0.0, 0.0, 1.0]))
         lado_v /= np.maximum(np.linalg.norm(lado_v, axis=1, keepdims=True), 1e-9)
         largo = s * recorrido
-        onda = pelo["onda"] * 0.20 * np.clip(s * 1.8, 0, 1) * np.sin(frec * largo + fase)
+        onda = pelo["onda"] * 0.27 * np.clip((s - 0.12) * 1.8, 0, 1) * np.sin(frec * largo + fase)
         pts = pts + lado_v * onda[:, None]
+        hondo = np.cross(np.gradient(pts, axis=0), lado_v)                   # la onda es un bucle, no un zigzag en un plano
+        hondo /= np.maximum(np.linalg.norm(hondo, axis=1, keepdims=True), 1e-9)
+        pts = pts + hondo * (onda * 0.5 * np.cos(frec * largo + fase))[:, None]
         pts[-4:, 1] += np.linspace(0, 0.12, 4) * r.uniform(-0.4, 1.0)      # las puntas se levantan
         w = 0.30 if not fino else 0.03
         ancho = w * r.uniform(0.7, 1.25) * np.clip(1.0 - s ** 2.2, 0.06, 1) * np.clip(0.55 + 3 * s, 0, 1)
