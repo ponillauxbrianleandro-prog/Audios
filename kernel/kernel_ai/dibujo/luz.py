@@ -32,7 +32,25 @@ ESQUEMAS = {
 
 
 def esquema(f: dict) -> dict:
-    return ESQUEMAS.get(f.get("luz"), ESQUEMAS["estudio"])
+    """El esquema de luz pedido, con los retoques de la ficha (`luz_ajuste`): exposición (pasos), relleno y fondo (factores), y la principal girada
+    (`giro` y `altura`, en radianes, sobre su dirección)."""
+    e = ESQUEMAS.get(f.get("luz"), ESQUEMAS["estudio"])
+    a = f.get("luz_ajuste")
+    if not a:
+        return e
+    luces = []
+    for n, d, k, color, ang in e["luces"]:
+        if n == "principal":
+            x, y, z = np.asarray(d, float) / np.linalg.norm(d)
+            g, h = np.arctan2(x, z) + a.get("giro", 0.0), np.arcsin(y) + a.get("altura", 0.0)
+            d = (float(np.sin(g) * np.cos(h)), float(np.sin(h)), float(np.cos(g) * np.cos(h)))
+            k = k * a.get("principal", 1.0)
+        elif n == "relleno":
+            k = k * a.get("relleno", 1.0)
+        else:
+            k = k * a.get("contorno", 1.0)
+        luces.append((n, d, k, color, ang))
+    return {**e, "luces": luces, "exposicion": e["exposicion"] + a.get("exposicion", 0.0), "fuerza_mundo": e["fuerza_mundo"] * a.get("ambiente", 1.0)}
 
 
 def direccion(f: dict) -> np.ndarray:

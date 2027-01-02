@@ -116,7 +116,7 @@ def _por_la_abertura(c: Cuerpo, lado: str, centro: np.ndarray, radio: float, mir
         return mira
     medio = len(sup) // 4, len(sup) - len(sup) // 4
     alto_, bajo = float(sup[slice(*medio), 1].mean()), float(inf[slice(*medio), 1].mean())
-    y = ((alto_ + bajo) / 2 + 0.18 * (alto_ - bajo) - centro[1]) / radio
+    y = ((alto_ + bajo) / 2 + 0.34 * (alto_ - bajo) - centro[1]) / radio
     m = mira / np.linalg.norm(mira)
     m = np.array([m[0], float(np.clip(y, -0.45, 0.45)), m[2]])
     return m / np.linalg.norm(m)
@@ -172,7 +172,7 @@ def _juntar(prefijo: str, curvas: list) -> dict:
             f"{prefijo}_r": np.concatenate([c[1] for c in curvas]), f"{prefijo}_c": _lineal(np.concatenate([c[2] for c in curvas]))}
 
 
-def cabello(mech: list, f: dict, por_guia: int = 110) -> dict:
+def cabello(mech: list, f: dict, por_guia: int = 52) -> dict:
     """Cada guía se abre en muchas hebras que se agrupan hacia las puntas (mechones dentro del mechón), con algunas sueltas."""
     r = np.random.default_rng(f["semilla"] + 41)
     revuelto = float(f["pelo"].get("despeinado", 0.0))
@@ -204,7 +204,7 @@ def cabello(mech: list, f: dict, por_guia: int = 110) -> dict:
             fin = r.integers(22 - int(7 * revuelto), 29 - int(2 * revuelto))
             mix = np.clip((s - 0.15 - 0.25 * revuelto - claro - r.normal(0, 0.05 + 0.08 * revuelto)) / (0.72 - 0.20 * revuelto), 0, 1)[:, None]
             col = (raiz + (punta - raiz) * mix ** 1.2) * r.uniform(0.82, 1.18)
-            radio = 0.0042 * (1 - 0.85 * s ** 3)
+            radio = 0.0030 * (1 - 0.85 * s ** 3)
             curvas.append((p[:fin], radio[:fin], np.clip(col[:fin], 0, 1)))
     return curvas
 
@@ -283,12 +283,12 @@ def cejas_y_pestanas(c: Cuerpo, f: dict) -> dict:
     ojo = c.ojo
     cab = c.V[np.unique(c.F[(c.grupo[c.F] == "cabeza").all(1)])]
     cab = cab[cab[:, 2] > ojo[2] - 0.4]
-    color = rgb(f["pelo"]["raiz"]).astype(float) * 1.05
+    color = rgb(f["cejas_color"]) if f.get("cejas_color") else rgb(f["pelo"]["raiz"]).astype(float) * 0.8 + np.array([0.035, 0.03, 0.03])
     cejas = []
     for s in (-1.0, 1.0):
         for _ in range(int(420 * f.get("cejas", 1.0))):
             t = r.beta(1.2, 1.5)
-            x = s * (0.12 + 0.46 * t)
+            x = s * (0.12 + 0.42 * t)
             gesto = EXPRESIONES.get(f.get("expresion", "serena"), EXPRESIONES["serena"])
             y = ojo[1] + gesto[2] * (1 - t) + gesto[3] * t + 0.195 + 0.055 * math.sin(math.pi * min(1.0, t * 0.8)) - 0.075 * t ** 3 + r.normal(0, 0.017 * (1 - 0.6 * t))
             p0 = np.array([x, y, _frente_de(cab, x, y) + 0.004])
@@ -297,7 +297,7 @@ def cejas_y_pestanas(c: Cuerpo, f: dict) -> dict:
             p2 = p0 + d
             p2[2] = _frente_de(cab, p2[0], p2[1]) + 0.012
             p1 = (p0 + p2) / 2 + (0, 0, 0.012)
-            cejas.append((np.stack([p0, p1, p2]), np.array([0.0022, 0.0018, 0.0004]), np.tile(color * r.uniform(0.85, 1.15), (3, 1))))
+            cejas.append((np.stack([p0, p1, p2]), np.array([0.0017, 0.0013, 0.0003]), np.tile(color * r.uniform(0.85, 1.15), (3, 1))))
     pest = []
     for lado in "LR":
         sup, inf = abertura(c, lado)

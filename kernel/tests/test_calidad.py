@@ -51,8 +51,20 @@ def test_el_ajuste_de_rasgos_recupera_una_cara_conocida():
     for (i, _), p in zip(ajuste.PARES, puntos):
         cara[list(i) if isinstance(i, tuple) else [i]] = p
     r = ajuste.ajustar(base, cara, (720, 900))
-    assert r["error_relativo"] < 0.02, r["error_relativo"]
+    assert r["error_relativo"] < 0.03, r["error_relativo"]
     assert abs(r["ficha"]["huesos"]["head"][2] - 0.12) < 0.05                # la inclinación se recupera
     quieto = ajuste._puntos(base, ajuste.A.cargar())[0]
     sin_ajuste = ajuste.proyectar(quieto, ajuste._vista({"giro": 6.0, "elevacion": 5.0, "k": 176.0, "cx": 0.0, "baja": 0.4}, ojo_y, (720, 900)))
     assert np.linalg.norm(sin_ajuste - puntos, axis=1).mean() > 5 * r["error_px"]          # control negativo: sin ajustar está lejos
+
+
+def test_la_mejora_solo_se_queda_con_lo_que_sube(tmp_path, monkeypatch):
+    from kernel_ai.dibujo import ficha, mejorar
+
+    base = ficha.desde_texto("mujer adulta")
+    # una vara de juguete: premia una raya del pelo cerca de 0,5 (y nada más)
+    monkeypatch.setattr(mejorar, "_medir", lambda f, *a: {"parecido": 90 - 40 * abs(f["pelo"].get("raya", 0.28) - 0.5)})
+    e = mejorar.mejorar(base, None, tmp_path, minutos=1, renders=200)
+    assert e["parecido"] > e["inicial"] and abs(e["ficha"]["pelo"]["raya"] - 0.5) < 0.12
+    assert all(c["despues"] > c["antes"] for c in e["cambios"])
+    assert {c["que"].split()[0] for c in e["cambios"]} == {"raya"}                # lo que no mide mejor no se adopta

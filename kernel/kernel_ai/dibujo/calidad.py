@@ -178,10 +178,12 @@ def fondo_de_estudio(tam: tuple, semilla: int = 3) -> np.ndarray:
     return (v[..., None] * np.array([0.86, 0.97, 1.10], np.float32)).astype(np.float32)
 
 
-def revelar(crudo: Path, destino: Path, *, semilla: int = 3) -> Path:
+def revelar(crudo: Path, destino: Path, *, semilla: int = 3, fondo_ajuste: dict | None = None) -> Path:
     """Del render con transparencia a la foto final: fondo, halo de las luces, viñeta y grano."""
     a = np.asarray(Image.open(crudo).convert("RGBA"), np.float32) / 255.0
-    fondo = fondo_de_estudio((a.shape[1], a.shape[0]), semilla)
+    fa = fondo_ajuste or {}
+    fondo = fondo_de_estudio((a.shape[1], a.shape[0]), semilla) * float(fa.get("luz", 1.0))
+    fondo = np.clip(fondo * np.array([1 + fa.get("calidez", 0.0), 1.0, 1 - fa.get("calidez", 0.0)], np.float32), 0, 1)
     img = a[..., :3] * a[..., 3:] + fondo * (1 - a[..., 3:])
     brillo = np.clip(_luma(img) - 0.72, 0, 1)[..., None] * img
     img = img + ndi.gaussian_filter(brillo, (6, 6, 0)) * 0.6
@@ -206,7 +208,7 @@ def retrato(ficha: dict, destino, *, muestras: int = 96, escala: float = 1.0) ->
     vista = {"giro": e["giro"], "cx": e["cx"], "cy": float(c.y["ojo"]) - e["baja"], "k": e["k"] * escala, "size": [w, h],
              "elevacion": e["elevacion"], "focal": e["focal"], "salida": str(crudo)}
     render.renderizar(c, ficha, piezas, mech, [vista], muestras=muestras)
-    revelar(crudo, destino, semilla=ficha["semilla"])
+    revelar(crudo, destino, semilla=ficha["semilla"], fondo_ajuste=ficha.get("fondo"))
     crudo.unlink()
     return destino
 
