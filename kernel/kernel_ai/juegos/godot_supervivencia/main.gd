@@ -200,7 +200,8 @@ func _robot() -> void:
 	var ok_guardado := guardar() and int(cargar().get("capitulo", -1)) == capitulo
 	var quedan: Array = vivas().map(func(c): return "%s %d" % [c.especie, c.vida])
 	var balas: Array = jugadora.armas.map(func(a): return a.en_cargador + a.reserva)
-	var r := {"quedan": quedan, "balas": balas, "resultado": terminado if terminado != "" else "sin terminar", "capitulos_vistos": visto.size(), "bajas": muertes, "disparos": disparos,
+	var donde := "%d,%d dia %d" % [jugadora.global_position.x, jugadora.global_position.z, capitulo + 1]
+	var r := {"donde": donde, "quedan": quedan, "balas": balas, "resultado": terminado if terminado != "" else "sin terminar", "capitulos_vistos": visto.size(), "bajas": muertes, "disparos": disparos,
 		"danio_recibido": snappedf(danio_recibido, 0.1), "segundos_de_juego": snappedf(reloj, 0.1), "guardado": ok_guardado, "vida_final": snappedf(jugadora.vida, 0.1)}
 	print("ROBOT " + JSON.stringify(r))
 	get_tree().quit()

@@ -1,0 +1,83 @@
+{
+ "nombre": "Lena",
+ "apellido": "Ibarra",
+ "edad": 23,
+ "semilla": 23,
+ "caracter": "Rastreadora, dejó veterinaria. Seca, observadora, de humor negro. Les habla a los perros sanos. Carga la culpa del corral abierto.",
+ "cuerpo": {
+  "cintura": 0.9,
+  "cadera": 1.02,
+  "hombros": 0.97
+ },
+ "piel": "#d6a88c",
+ "ojos": "#8c9a80",
+ "humedad": 0.7,
+ "pecas": 0.55,
+ "desgaste": 0.45,
+ "brillo_ojos": 1.0,
+ "pelo": {
+  "largo": "corto",
+  "onda": 0.6,
+  "volumen": 1.15,
+  "raiz": "#24170f",
+  "puntas": "#6e4530",
+  "mechones": 220,
+  "despeinado": 0.7,
+  "raiz_hasta": 0.45,
+  "nacimiento": 0.15,
+  "raya": -0.3,
+  "cubre": 0.15,
+  "oreja": 0.7
+ },
+ "cejas": 0.8,
+ "cejas_color": "#3c2a1e",
+ "mirada_alta": 0.05,
+ "rasgos": {
+  "cara_ovalada": 0.55,
+  "menton_ancho": 0.0,
+  "ojo_grande": 0.15,
+  "ojo_separado": 0.1,
+  "nariz_larga": -0.1,
+  "boca_ancha": 0.15,
+  "labio_inf": 0.2,
+  "cara_joven": 0.0,
+  "cara_llena": -0.35,
+  "menton_salido": 0.1
+ },
+ "au": {
+  "AU4": 0.12,
+  "AU24": 0.1,
+  "AU5": 0.15
+ },
+ "ropa": {
+  "remera": "#b9ad99",
+  "campera": "#4f5b47",
+  "largo_campera": "muslo",
+  "pantalon": "#4a3f38",
+  "botas": "#5a3b28",
+  "cinturon": "#3a271b",
+  "panuelo": "#8f4637",
+  "bolso": "#7a5a37"
+ },
+ "manchas": 0.25,
+ "luz": "dramática",
+ "luz_ajuste": {
+  "exposicion": -0.25,
+  "relleno": 1.6
+ },
+ "fondo": {
+  "objetos": 0.8,
+  "luz": 1.2
+ },
+ "camara": {
+  "giro": 16.0
+ },
+ "encuadre_retrato": {
+  "giro": 16.0,
+  "cx": 0.0,
+  "baja": 0.55,
+  "k": 190.0,
+  "elevacion": 2.0,
+  "focal": 0.0
+ }
+}

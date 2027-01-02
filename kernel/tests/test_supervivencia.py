@@ -34,6 +34,28 @@ def test_los_sonidos_no_son_silencio_ni_saturan(tmp_path):
         assert 0.02 < float(np.abs(x).max()) <= 1.0, n
 
 
+def test_la_protagonista_es_propia_y_adulta():
+    from kernel_ai.dibujo.ficha import MINIMO_EDAD
+
+    f = S.protagonista()
+    assert f["nombre"] == "Lena" and f["edad"] >= MINIMO_EDAD and f["caracter"]
+
+
+def test_ninguna_caja_cae_dentro_de_una_casa():
+    import re
+
+    gd = (S.PLANTILLAS / "mundo.gd").read_text(encoding="utf-8")
+    mx, mz = map(float, re.search(r"CASA_MOLINO := Vector2\(([-\d.]+), ([-\d.]+)\)", gd).groups())
+    L = S.LUGARES
+    # (centro x, centro z, ancho, fondo) de cada casa, como las arma mundo.gd
+    casas = [(*L["refugio"], 5.0, 4.0), (L["molino"][0] + mx, L["molino"][1] + mz, 4.0, 5.0), (L["estacion"][0], L["estacion"][1] + 8.0, 11.0, 6.0)]
+    for c in S.historia("Lena", 1)["capitulos"]:
+        for o in c["objetos"]:
+            x, z = L[o["en"]][0] + o.get("dx", 0), L[o["en"]][1] + o.get("dz", 0)
+            for cx, cz, ancho, fondo in casas:
+                assert abs(x - cx) > ancho / 2 + 0.5 or abs(z - cz) > fondo / 2 + 0.5, (c["titulo"], o)
+
+
 @pytest.mark.slow
 def test_el_robot_termina_la_partida(tmp_path):
     from kernel_ai.game import godot

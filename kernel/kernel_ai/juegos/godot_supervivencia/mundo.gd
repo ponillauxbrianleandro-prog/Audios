@@ -4,6 +4,7 @@ extends Node3D
 
 const TAM := 120.0
 const CELDAS := 120
+const CASA_MOLINO := Vector2(10.0, 5.0)          # lejos de las cajas del molino: una quedaba dentro de la pared
 
 var juego: Node
 var _ruido := FastNoiseLite.new()
@@ -313,7 +314,7 @@ func _estructuras() -> void:
 		var aspa := _bloque(m + Vector3(0, 7.3, -0.3), Vector3(0.28, 1.7, 0.04), chapa, 0.0, false)
 		aspa.rotation.z = TAU * i / 10.0
 		aspa.translate_object_local(Vector3(0, 1.0, 0))
-	_casa(m + Vector3(6.0, 0, 2.0), 4.0, 5.0, 2.8, revoque, chapa, Color(0.8, 0.85, 1.0))
+	_casa(m + Vector3(CASA_MOLINO.x, 0, CASA_MOLINO.y), 4.0, 5.0, 2.8, revoque, chapa, Color(0.8, 0.85, 1.0))
 	var e := punto("estacion")
 	_casa(e + Vector3(0, 0, 8.0), 11.0, 6.0, 3.4, revoque, chapa, Color(0.55, 1.0, 0.6))
 	for i in 6:
@@ -353,10 +354,10 @@ func soltar(en: Vector3, que: String) -> void:
 	_objetos.append(a)
 
 
-func objeto_cerca(de: Vector3, alcance: float) -> Variant:
+func objeto_cerca(de: Vector3, alcance: float, salvo: Array = []) -> Variant:
 	var mejor: Variant = null
 	for o in _objetos:
-		if is_instance_valid(o) and not o.is_queued_for_deletion() and o.position.distance_to(de) < alcance:
+		if is_instance_valid(o) and not o.is_queued_for_deletion() and not o.position in salvo and o.position.distance_to(de) < alcance:
 			alcance = o.position.distance_to(de)
 			mejor = o.position
 	return mejor

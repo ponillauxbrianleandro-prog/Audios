@@ -271,6 +271,9 @@ func _animar(nombre: String, de_nuevo := false) -> void:
 var _tumbo := 0.0
 var _antes := Vector3.ZERO
 var _desvio := 0.0
+var _buscada := Vector3.ZERO
+var _buscando := 0.0
+var _inalcanzables: Array = []
 
 
 func _a_la_vista(c: Node) -> bool:
@@ -325,8 +328,14 @@ func conducir(delta: float) -> int:
 		if jefes.size():
 			meta = jefes[0].global_position
 		# si hay algo para juntar cerca, o se quedó sin balas, va a buscarlo
-		var caja: Variant = juego.mundo.objeto_cerca(global_position, 60.0 if not con_municion else 14.0)
+		var caja: Variant = juego.mundo.objeto_cerca(global_position, 60.0 if not con_municion else 14.0, _inalcanzables)
 		if caja != null:
+			if caja != _buscada:
+				_buscada = caja
+				_buscando = 0.0
+			_buscando += delta
+			if _buscando > 8.0:                   # está detrás de una pared: camina en línea recta y no va a llegar
+				_inalcanzables.append(caja)
 			meta = caja
 		var d: Vector3 = meta - global_position
 		d.y = 0
@@ -337,7 +346,8 @@ func conducir(delta: float) -> int:
 		_tumbo += delta
 		if _tumbo > 1.2:                      # trabada contra algo: rodea
 			if global_position.distance_to(_antes) < 1.0:
-				_desvio = 1.4 if _desvio <= 0.0 else -1.4
+				# cambia de lado y de ángulo: con un giro fijo podía quedar dando vueltas contra la misma pared
+				_desvio = randf_range(0.9, 2.5) * (1.0 if _desvio <= 0.0 else -1.0)
 			else:
 				_desvio = 0.0
 			_antes = global_position

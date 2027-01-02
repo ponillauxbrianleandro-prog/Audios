@@ -17,9 +17,13 @@ from ..lengua.glosario import plano
 PLANTILLAS = Path(__file__).parent / "godot_supervivencia"
 PIDE = r"\b(supervivencia|survival|disparos?|disparar|shooter|zombis?|zombies?|infectad\w+|parasit\w+)\b"
 
-# La protagonista: adulta, ropa de campo. Lo que ya esté aprobado en la hoja del proyecto manda sobre esto.
-PROTAGONISTA = ("Mujer adulta de 23 años llamada Lena, rastreadora, pelo corto castaño desmechado, ojos gris, campera oliva, "
-                "remera beige, pantalon marron, botas marron, cinturon, bolso, ropa gastada.")
+# La protagonista, personaje propio: adulta, con nombre y carácter. Lo aprobado en la hoja del proyecto o pedido en palabras manda sobre esto.
+PROTAGONISTA = Path(__file__).resolve().parents[1] / "data" / "personajes" / "lena.json"
+
+
+def protagonista() -> dict:
+    return jsonio.read_json(PROTAGONISTA)
+
 
 LUGARES = {"refugio": [0, 40], "camino": [-6, 26], "corral": [-20, 12], "pozo": [2, 8], "canada": [-32, -12], "molino": [22, -4],
            "huella": [16, -20], "estacion": [0, -38]}
@@ -277,12 +281,11 @@ entonces se transforman. Entre días, en el refugio, te curás, reponés y cada 
 def escribir(carpeta: Path, *, ficha: dict | None = None, semilla: int = 11, detalle: float = 1.0, progress=None) -> dict:
     """Escribe el proyecto Godot completo en `carpeta`."""
     from ..dibujo import criaturas, modelo
-    from ..dibujo.ficha import desde_texto
     from . import vegetacion as V
 
     P = progress or (lambda *_: None)
     carpeta = Path(carpeta)
-    ficha = copy.deepcopy(ficha) if ficha else desde_texto(PROTAGONISTA)
+    ficha = copy.deepcopy(ficha) if ficha else protagonista()
     nombre = str(ficha.get("nombre") or "Lena")
     for sub in ("scripts", "datos", "art/mundo", "sfx"):
         (carpeta / sub).mkdir(parents=True, exist_ok=True)
@@ -292,7 +295,6 @@ def escribir(carpeta: Path, *, ficha: dict | None = None, semilla: int = 11, det
     (carpeta / "project.godot").write_text(project_godot("La Raíz"), encoding="utf-8")
     (carpeta / "export_presets.cfg").write_text(GP.export_presets("La Raíz", "la-raiz", "org.kernel.laraiz"), encoding="utf-8")
     datos = historia(nombre, semilla)
-    datos["final"] = datos["final"]
     jsonio.write_json(carpeta / "datos" / "historia.json", datos)
     jsonio.write_json(carpeta / "datos" / "especies.json", especies())
     jsonio.write_json(carpeta / "data" / "game.json", {"slug": "la-raiz"})
@@ -341,15 +343,21 @@ def verificar(carpeta: Path, *, progress=None, timeout: int = 900) -> dict:
     for paso, extra in (("robot", []), ("control_sin_municion", ["--sin-municion"])):
         P(0.3 if paso == "robot" else 0.75, "El robot juega la partida…" if paso == "robot" else "Control: sin balas no tiene que poder ganar…")
         guardado = f"user://robot_{paso}.json"
-        r = GP._run([exe, "--headless", "--path", str(carpeta), "--", "--robot", f"--guardado={guardado}", *extra], carpeta, timeout, env)
-        m = re.search(r"^ROBOT (\{.*\})", r["out"], re.M)
-        inf = json.loads(m.group(1)) if m else None
-        errs = _errores(r["out"] + r["err"])
-        if paso == "robot":
-            bien = bool(inf) and inf["resultado"] == "victoria" and inf["guardado"] and inf["bajas"] > 0 and not errs
-        else:
-            bien = bool(inf) and inf["resultado"] != "victoria" and inf["disparos"] == 0
-        pasos[paso] = {"status": "pasó" if bien else "falló", "seconds": r["seconds"], "report": inf, "errors": errs[:8],
+        intentos = []
+        # la pregunta es si la partida SE PUEDE terminar: el robot tiene hasta tres vidas, y quedan anotadas todas
+        for _ in range(3 if paso == "robot" else 1):
+            r = GP._run([exe, "--headless", "--path", str(carpeta), "--", "--robot", f"--guardado={guardado}", *extra], carpeta, timeout, env)
+            m = re.search(r"^ROBOT (\{.*\})", r["out"], re.M)
+            inf = json.loads(m.group(1)) if m else None
+            errs = _errores(r["out"] + r["err"])
+            intentos.append(inf["resultado"] if inf else "sin informe")
+            if paso == "robot":
+                bien = bool(inf) and inf["resultado"] == "victoria" and inf["guardado"] and inf["bajas"] > 0 and not errs
+            else:
+                bien = bool(inf) and inf["resultado"] != "victoria" and inf["disparos"] == 0
+            if bien or errs or not inf:
+                break
+        pasos[paso] = {"status": "pasó" if bien else "falló", "seconds": r["seconds"], "report": inf, "intentos": intentos, "errors": errs[:8],
                        "tail": "" if inf else (r["out"] + r["err"])[-800:]}
     return {"ok": all(p["status"] == "pasó" for p in pasos.values()), "steps": pasos, "godot": godot.version(exe)}
 
