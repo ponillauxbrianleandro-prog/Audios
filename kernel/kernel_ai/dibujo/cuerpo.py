@@ -1,16 +1,19 @@
-"""El cuerpo: anatomía con esqueleto (CC0, MakeHuman) graduada según la ficha, en la pose de la hoja. Nunca se ve tal cual: es la base de todo."""
+"""El cuerpo: anatomía con esqueleto (CC0) y cabeza paramétrica (MIT) graduadas según la ficha, en la pose y con el gesto pedidos. Nunca se ve tal cual: es la base de todo."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
 from ..academia.tresde.construir import _grupo
 from ..academia.tresde.raster import normales_de_vertice
 from ..pro3d import anatomia as A
+from ..pro3d import rostro as R
 from ..pro3d.realista import cerrar_manos
-from . import facs
-from .malla import triangulos
+from . import cabeza as K
+from . import gestos as G
 
 POSE_HOJA = {"upperarm01.L": (0, 0, -0.50), "upperarm01.R": (0, 0, 0.50), "lowerarm01.L": (-0.10, 0, -0.05), "lowerarm01.R": (-0.10, 0, 0.05)}
 
@@ -21,21 +24,41 @@ POSES = {
     "caminando": {"upperleg01.L": (-0.38, 0, 0), "lowerleg01.L": (0.14, 0, 0), "upperleg01.R": (0.24, 0, 0), "lowerleg01.R": (0.42, 0, 0),
                   "upperarm01.L": (0.28, 0, -0.62), "upperarm01.R": (-0.28, 0, 0.62), "spine02": (0.05, 0, 0)},
 }
+EXPRESIONES = G.EXPRESIONES
+CUERPOS = Path(A.DATA).with_name("cuerpos_cc0.npz")
 
 
 @dataclass
 class Cuerpo:
     a: dict
-    V: np.ndarray
-    F: np.ndarray
+    V: np.ndarray                    # vértices: los del cuerpo (numeración de la anatomía), los de la cabeza y los del corte del cuello
+    F: np.ndarray                    # triángulos de la piel
     N: np.ndarray
     grupo: np.ndarray                # región de cada vértice
     M: np.ndarray
     ojo: np.ndarray                  # centro entre los dos ojos
     y: dict                          # alturas de referencia
+    F4: np.ndarray = None            # la misma piel en cuádruples (-1 = triángulo), para alisar sin arrugas
+    V0: np.ndarray = None            # en reposo y sin gesto: de ahí salen las texturas, así no se corren al moverse
+    bi: np.ndarray = None
+    bw: np.ndarray = None
+    cara: dict = field(default_factory=dict)                 # nombre -> vértice
+    globos: dict = field(default_factory=dict)               # «L»/«R» -> {"centro", "radio", "mira", "giro"}
+    gesto: dict = field(default_factory=dict)
+    nb: int = 0                      # dónde empiezan los vértices de la cabeza
+    R: np.ndarray = None             # giro de la cabeza
+    t: np.ndarray = None
 
     def punto(self, nombre: str) -> np.ndarray:
+        if nombre in self.cara:
+            return self.V[self.cara[nombre]]
+        if nombre in ("ojo_L", "ojo_R"):
+            return self.globos[nombre[-1]]["centro"]
         return A.mundo(self.a, self.M, A.puntos_de_referencia(self.a)[nombre])
+
+    def parte(self, nombre: str) -> np.ndarray:
+        """Cuádruples de una parte interior de la cabeza (boca, encías, dientes, lagrimal…)."""
+        return K.union()["interior"][nombre]
 
 
 def _perfil(y, pares):
@@ -43,86 +66,186 @@ def _perfil(y, pares):
     return np.interp(y, ys, ks)
 
 
-# gestos: cuánto se mueven (dm) las comisuras (arriba, afuera), la ceja junto al entrecejo y la ceja entera
-EXPRESIONES = {"serena": (0.026, 0.012, -0.012, 0.0), "sonrisa": (0.075, 0.045, 0.0, 0.015), "seria": (-0.004, 0.0, -0.03, -0.012),
-               "enojada": (-0.03, 0.0, -0.085, -0.02), "triste": (-0.05, -0.008, 0.06, 0.0), "sorprendida": (0.0, -0.015, 0.06, 0.07), "neutra": (0.0, 0.0, 0.0, 0.0)}
+@lru_cache(maxsize=1)
+def _formas() -> dict:
+    with np.load(CUERPOS, allow_pickle=False) as z:
+        return {k: z[k] for k in z.files}
 
 
-def gesticular(a: dict, P: np.ndarray, M: np.ndarray, nombre: str) -> np.ndarray:
-    """La expresión: se estira la piel alrededor de las comisuras y las cejas, con caída suave."""
-    arriba, afuera, entrecejo, ceja = EXPRESIONES.get(nombre, EXPRESIONES["serena"])
-    P = P.copy()
-    cara = A.puntos_de_la_cara(a)
-    ojo = (A.punta(a, M, "eye.L") + A.punta(a, M, "eye.R")) / 2
-    frente = P[:, 2] > ojo[2] - 0.5
-    for s, sg in (("L", 1.0), ("R", -1.0)):
-        c = P[cara["comisura_" + s]].copy()
-        w = np.exp(-(((P - c) ** 2) / np.array([0.12, 0.10, 0.22]) ** 2).sum(1)) * frente
-        P += w[:, None] * np.array([sg * afuera, arriba, 0.0])
-        mejilla = c + np.array([sg * 0.18, 0.22, -0.05])
-        w = np.exp(-(((P - mejilla) ** 2) / np.array([0.22, 0.2, 0.3]) ** 2).sum(1)) * frente
-        P += w[:, None] * np.array([0.0, max(arriba, 0.0) * 0.4, max(arriba, 0.0) * 0.25])
-        for x, dy in ((0.14, entrecejo), (0.36, ceja)):
-            w = np.exp(-(((P - (ojo + np.array([sg * x, 0.23, 0.2]))) ** 2) / np.array([0.14, 0.09, 0.35]) ** 2).sum(1)) * frente
-            P[:, 1] += w * dy
-    return P
+def _contextura(a: dict, ficha: dict) -> dict:
+    """La anatomía con el género, la edad, el músculo, el peso y la altura de la ficha. También mueve las articulaciones."""
+    d = _formas()
+    c = ficha["cuerpo"]
+    hombre = ficha.get("genero") == "hombre"
+    edad = float(ficha["edad"])
+    w = {"hombre": 1.0} if hombre else {}
+    mayor = float(np.clip((edad - 30) / 60, 0, 1))
+    if mayor:
+        w["hombre_mayor" if hombre else "mujer_mayor"] = mayor
+    musculo, peso = float(c.get("musculo", 0.0)), float(c.get("peso", 0.0))
+    if musculo:
+        w[("hombre_musculo" if hombre else "mujer_musculo") if musculo > 0 else ("hombre_blando" if hombre else "mujer_blanda")] = abs(musculo)
+    if peso:
+        w[("hombre_peso" if hombre else "mujer_peso") if peso > 0 else ("hombre_flaco" if hombre else "mujer_flaca")] = abs(peso)
+    k = float(c.get("altura", 1.0))
+    if not w and k == 1.0:
+        return a
+    V = a["V"].astype(np.float64)
+    for n, v in w.items():
+        V[d[n + "_i"].astype(int)] += d[n + "_d"].astype(np.float64) * float(d[n + "_e"]) * v
+    V = V * k
+    puntas = {}
+    for cual in ("head", "tail"):
+        n = d[cual + "_n"]
+        puntas[cual] = np.add.reduceat(V[d[cual + "_i"]], np.r_[0, np.cumsum(n)[:-1]], axis=0) / n[:, None]
+    return {**a, "V": V, **puntas}
 
 
-def posar(ficha: dict, a: dict | None = None) -> tuple:
-    """La anatomía graduada y en pose -> (anatomía, vértices, matrices). Lo usan `armar` y el ajuste de rasgos (que la llama cientos de veces)."""
-    a = a or A.cargar()
-    madura = min(1.0, max(0.0, (ficha["edad"] - 25) / 40))
-    a = A.morfar(a, {"cara_joven": -0.15 - 0.6 * madura, "cara_ovalada": 0.3, "labio_sup": 0.15, "labio_inf": 0.15, "ojo_grande": 0.22, "ojo_abierto": -0.04, "nariz_ancha": -0.2,
-                     "menton_ancho": -0.25, **ficha.get("rasgos", {})})
-    # proporciones de mujer adulta: ancho y fondo según la altura (hombros, cintura, cadera)
+def reposo(ficha: dict, a: dict | None = None) -> tuple:
+    """El cuerpo y la cabeza en reposo, soldados, con las proporciones de la ficha. -> (anatomía, V del cuerpo, cabeza sin gesto, (escala, traslación))."""
+    a = _contextura(a or A.cargar(), ficha)
     V = a["V"].astype(np.float64)
     h = {b: a["head"][i] for b, i in a["index"].items()}
     cadera, cintura, pecho, cuello = h["upperleg01.L"][1], h["spine04"][1], h["spine01"][1], h["neck01"][1]
     c = ficha["cuerpo"]
-    kx = _perfil(V[:, 1], [(cadera - 4.0, 1.0), (cadera, c["cadera"]), (cintura, c["cintura"]), (pecho + 0.8, c["hombros"]), (cuello + 0.3, 1.0)])
+    kx = _perfil(V[:, 1], [(cadera - 4.0, 1.0), (cadera, c.get("cadera", 1.0)), (cintura, c.get("cintura", 1.0)), (pecho + 0.8, c.get("hombros", 1.0)), (cuello + 0.3, 1.0)])
     tronco = np.abs(V[:, 0]) < 2.4
     V[:, 0] = np.where(tronco, V[:, 0] * kx, V[:, 0] + np.sign(V[:, 0]) * 2.4 * (kx - 1))
-    a = {**a, "V": V}
+    hombre = ficha.get("genero") == "hombre"
+    escala = (0.985 if hombre else 0.945) * float(c.get("altura", 1.0)) ** 0.35 * (1 + 0.3 * float(ficha.get("rasgos", {}).get("cabeza_escala", 0.0)))
+    cara = R.cabeza(K.identidad(ficha)).astype(np.float64) + _desparejo(ficha) + _edad(ficha)
+    cara, sitio = K.colocar(cara, V, h["eye.L"], h["eye.R"], escala)
+    dz = _medio_del_cuello(V, cara)
+    cara[:, 2] += dz
+    sitio = (sitio[0], sitio[1] + np.array([0, 0, dz]))
+    V, completa = K.soldar(V, cara, mezcla=float(c.get("cuello", 0.5)))
+    return {**a, "V": V}, V, completa, sitio
+
+
+def _medio_del_cuello(V: np.ndarray, cara: np.ndarray) -> float:
+    """Cuánto correr la cabeza en Z para que el cuello caiga sobre el cuello (sin llevarla más de 1,5 cm)."""
+    u = K.union()
+    n = u["nb"]
+    d = float(V[u["anillo"], 2].mean() - cara[u["i"], 2].mean())
+    return float(np.clip(0.7 * d, -0.15, 0.15)) if n else 0.0
+
+
+@lru_cache(maxsize=8)
+def _desparejo_de(semilla: int) -> np.ndarray:
+    """Ninguna cara es un espejo: corrimientos suaves de menos de un milímetro, propios de cada persona."""
+    d = R.cargar()
+    r = np.random.default_rng(semilla * 17 + 3)
+    V = d["V"].astype(np.float64)
+    out = np.zeros_like(V)
+    for i in (8, 19, 24, 30, 33, 36, 45, 48, 54, 51, 57, 3, 13):
+        p = V[d["p68"][i]]
+        w = np.exp(-(((V - p) / np.array([0.30, 0.26, 0.40])) ** 2).sum(1))
+        out += w[:, None] * r.normal(0, [0.0075, 0.0085, 0.006])
+    for s in "LR":                                                            # el ojo se corre entero (globo, párpados y pestañas juntos)
+        pass
+    return out
+
+
+def _desparejo(ficha: dict) -> np.ndarray:
+    return _desparejo_de(int(ficha.get("semilla", 7))) * float(ficha.get("asimetria", 1.0))
+
+
+def _edad(ficha: dict) -> np.ndarray | float:
+    """Con los años la piel cae: mejillas y ojeras bajan, los labios afinan, se hunden las sienes y crecen nariz y orejas."""
+    u = float(np.clip((float(ficha["edad"]) - 35) / 45, 0, 1))
+    if not u:
+        return 0.0
+    d = R.cargar()
+    V, p = d["V"].astype(np.float64), d["p68"]
+    out = np.zeros_like(V)
+
+    def empuje(c, radios, mov):
+        w = np.exp(-(((V - c) / np.asarray(radios)) ** 2).sum(1))
+        out[:] += w[:, None] * np.asarray(mov, float) * u
+    for sg, com, ojo in ((1.0, 54, 45), (-1.0, 48, 36)):
+        empuje(V[p[com]] + (sg * 0.20, -0.16, -0.10), (0.22, 0.20, 0.30), (sg * 0.02, -0.075, 0.030))             # el cachete sobre la mandíbula
+        empuje(V[p[com]] + (sg * 0.10, 0.26, -0.05), (0.16, 0.16, 0.25), (sg * 0.01, -0.045, 0.014))
+        empuje(V[p[ojo]] + (sg * 0.02, 0.10, -0.02), (0.16, 0.10, 0.2), (0.0, -0.026, -0.004))                    # párpado de arriba pesado
+        empuje(V[p[ojo]] + (-sg * 0.14, -0.15, 0.02), (0.15, 0.07, 0.2), (0.0, -0.012, 0.020))                    # bolsa
+        empuje(V[p[ojo]] + (sg * 0.26, 0.28, -0.25), (0.20, 0.25, 0.25), (-sg * 0.030, 0.0, -0.02))               # sien hundida
+    empuje(V[p[51]], (0.25, 0.05, 0.2), (0.0, -0.008, -0.020))
+    empuje(V[p[57]], (0.25, 0.05, 0.2), (0.0, 0.008, -0.020))
+    empuje(V[p[30]], (0.16, 0.18, 0.25), (0.0, -0.030, 0.020))
+    return out
+
+
+def posar(ficha: dict, a: dict | None = None) -> tuple:
+    """El personaje en pose y con su gesto -> (anatomía, vértices de todo, matrices, extras)."""
+    a, Vb, Vc, (escala, _) = reposo(ficha, a)
+    u = K.union()
+    g = G.de_ficha(ficha)
+    quieta = Vc
+    if g["m"]:
+        D = R.delta_de_gesto(g["m"]).astype(np.float64) * escala
+        t = u["t"][:, None]
+        Vc = Vc + np.concatenate([D, D[u["i"]] * (1 - t) + D[u["j"]] * t])
     relajadas = {k: (np.asarray(v) * 0.4).tolist() for k, v in cerrar_manos(a, {}).items()}
-    M = A.matrices(a, {**relajadas, **POSE_HOJA, **POSES.get(ficha.get("pose") or "", {}), **ficha.get("huesos", {})})
-    P = gesticular(a, A.deformar(a, M), M, ficha.get("expresion", "serena"))
-    P = facs.aplicar(a, P, M, ficha.get("au") or {})
-    return a, P, M
+    huesos = {**relajadas, **POSE_HOJA}
+    for extra in (POSES.get(ficha.get("pose") or "", {}), ficha.get("huesos", {})):
+        for k, v in extra.items():
+            huesos[k] = v
+    if np.any(g["cabeza"]):
+        for h, parte in (("neck01", 0.35), ("head", 0.65)):
+            huesos[h] = (np.asarray(huesos.get(h, (0, 0, 0)), float) + np.asarray(g["cabeza"]) * parte).tolist()
+    M = A.matrices(a, huesos, ficha.get("raiz", (0, 0, 0)), ficha.get("raiz_t", (0, 0, 0)))
+    Pb = A.deformar({**a, "V": Vb}, M)
+    Pc = A.deformar({"V": Vc, "bi": u["bi"], "bw": u["bw"]}, M)
+    mh = M[a["index"]["head"]]
+    globos = {}
+    for s in "LR":
+        ids = R.tramo("esclera_" + s)
+        centro, radio = R.esfera(quieta[ids])
+        izq, arr = np.radians(np.clip(g["mirada"], -38, 38))
+        conv = (-1.0 if s == "L" else 1.0) * 0.035                          # los dos ojos convergen un poco: miran algo a metros, no al infinito
+        mira = np.array([np.sin(izq + conv) * np.cos(arr), np.sin(arr), np.cos(izq + conv) * np.cos(arr)])
+        globos[s] = {"centro": mh[:, :3] @ centro + mh[:, 3], "radio": radio, "mira": mh[:, :3] @ mira, "mira_cabeza": mira, "escala": escala}
+    return a, np.concatenate([Pb, Pc]), M, {"globos": globos, "gesto": g, "reposo": np.concatenate([Vb, quieta]), "R": mh[:, :3], "t": mh[:, 3], "escala": escala}
+
+
+@lru_cache(maxsize=1)
+def _regiones() -> tuple:
+    a, u = A.cargar(), K.union()
+    dom = a["bi"][np.arange(len(a["V"])), a["bw"].argmax(1)]
+    grupo = np.array([_grupo(a["bones"][i]) for i in dom] + ["cabeza"] * len(u["bi"]))
+    F4 = u["F4"]
+    lleno = F4[:, 3] >= 0
+    F = np.concatenate([F4[:, :3], F4[lleno][:, [0, 2, 3]]])
+    return grupo, F, np.concatenate([a["bi"], u["bi"]]), np.concatenate([a["bw"], u["bw"]])
 
 
 def armar(ficha: dict) -> Cuerpo:
-    a, P, M = posar(ficha)
+    a, P, M, ex = posar(ficha)
+    u = K.union()
     h = {b: a["head"][i] for b, i in a["index"].items()}
     cadera, cintura, pecho, cuello = h["upperleg01.L"][1], h["spine04"][1], h["spine01"][1], h["neck01"][1]
-    F = triangulos(a["f_body"])
-    dom = a["bi"][np.arange(len(P)), a["bw"].argmax(1)]
-    grupo = np.array([_grupo(a["bones"][i]) for i in dom])
-    ojo = (A.punta(a, M, "eye.L") + A.punta(a, M, "eye.R")) / 2
-    cuerpo = Cuerpo(a, P, F, normales_de_vertice(P, F), grupo, M, ojo, {})
+    grupo, F, bi, bw = _regiones()
+    ojo = (ex["globos"]["L"]["centro"] + ex["globos"]["R"]["centro"]) / 2
+    c = Cuerpo(a, P, F, normales_de_vertice(P, F), grupo, M, ojo, {}, u["F4"], ex["reposo"], bi, bw, {k: v + u["nb"] for k, v in K.puntos().items()}, ex["globos"], ex["gesto"],
+               u["nb"], ex["R"], ex["t"])
     body = np.unique(F)
-    cuerpo.y = {"piso": float(P[body, 1].min()), "tope": float(P[body, 1].max()), "cadera": float(cadera), "cintura": float(cintura), "pecho": float(pecho),
-                "cuello": float(cuello), "menton": float(cuerpo.punto("menton")[1]), "rodilla": float(h["lowerleg01.L"][1]),
-                "tobillo": float(h["foot.L"][1]), "hombro": float(h["upperarm01.L"][1]), "ojo": float(ojo[1])}
-    return cuerpo
+    c.y = {"piso": float(P[body, 1].min()), "tope": float(P[body, 1].max()), "cadera": float(cadera), "cintura": float(cintura), "pecho": float(pecho),
+           "cuello": float(cuello), "menton": float(c.punto("menton")[1]), "rodilla": float(h["lowerleg01.L"][1]),
+           "tobillo": float(h["foot.L"][1]), "hombro": float(h["upperarm01.L"][1]), "ojo": float(ojo[1])}
+    return c
 
 
 def cabeza_derecha(c: Cuerpo, ficha: dict) -> tuple:
-    """-> (el mismo cuerpo con la cabeza sin girar, R, t) tales que `p0 @ R.T + t` lleva un punto de esa cabeza a la posada.
+    """-> (el mismo cuerpo con la cabeza sin girar y sin gesto, R, t) tales que `p0 @ R.T + t` lleva un punto de esa cabeza a la posada.
 
-    El pelo, las cejas y las pestañas se arman sobre la cabeza derecha (ahí valen «arriba» y «al costado») y después giran con ella."""
-    if not ficha.get("huesos"):
-        return c, np.eye(3), np.zeros(3)
-    c0 = armar({k: v for k, v in ficha.items() if k != "huesos"})
-    i = c.a["index"]["head"]
-    A1, A0 = c.M[i], c0.M[i]
-    R = A1[:, :3] @ A0[:, :3].T
-    return c0, R, A1[:, 3] - R @ A0[:, 3]
+    El pelo se arma sobre la cabeza derecha (ahí valen «arriba» y «al costado») y después gira con ella."""
+    f = {k: v for k, v in ficha.items() if k not in ("huesos", "raiz", "raiz_t", "au", "musculos", "mirada", "pose")}
+    c0 = armar({**f, "expresion": "neutra", "mirada_alta": 0.0})
+    R1 = c.R @ c0.R.T
+    return c0, R1, c.t - R1 @ c0.t
 
 
 def centro_del_ojo(c: Cuerpo, lado: str) -> tuple:
-    """(centro, radio) del globo, ajustando una esfera a su malla: los rasgos del ojo mueven la malla, no el hueso."""
-    P = c.V[np.unique(c.a[f"f_eye_{lado.lower()}"])]
-    A_ = np.c_[2 * P, np.ones(len(P))]
-    x = np.linalg.lstsq(A_, (P ** 2).sum(1), rcond=None)[0]
-    centro = x[:3]
-    return centro, float(np.median(np.linalg.norm(P - centro, axis=1)))
+    return c.globos[lado]["centro"], c.globos[lado]["radio"]
+
+
+__all__ = ["CUERPOS", "Cuerpo", "EXPRESIONES", "POSES", "armar", "cabeza_derecha", "centro_del_ojo", "posar", "reposo"]

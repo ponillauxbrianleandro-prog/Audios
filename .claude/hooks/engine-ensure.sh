@@ -12,7 +12,7 @@ cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 engine/bin/engine ensure --background 2>&1 | tail -n 1
 # Las dos redes de visión de Kernel viven dentro del repo pero fuera de git: un contenedor nuevo no las trae y sin ellas fallan ~50 pruebas. Se bajan en
 # segundo plano (huella fija en kernel/tools/fetch_models.py).
-if [ -f kernel/packaging/fetch_models.sh ] && { [ ! -f kernel/kernel_ai/models/u2netp.npz ] || [ ! -f kernel/kernel_ai/models/movenet_lightning.npz ]; }; then
+if [ -f kernel/packaging/fetch_models.sh ] && { [ ! -f kernel/kernel_ai/models/u2netp.npz ] || [ ! -f kernel/kernel_ai/models/movenet_lightning.npz ] || [ ! -f kernel/kernel_ai/models/cara_478.npz ]; }; then
   nohup bash kernel/packaging/fetch_models.sh python3 >"${TMPDIR:-/tmp}/kernel-redes.log" 2>&1 &
   echo "kernel: bajando las redes de visión en segundo plano (registro en ${TMPDIR:-/tmp}/kernel-redes.log)"
 fi

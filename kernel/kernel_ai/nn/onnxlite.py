@@ -1,4 +1,4 @@
-"""Ejecutor mínimo de grafos ONNX en NumPy (solo las operaciones que usan U²-Netp y MoveNet).
+"""Ejecutor mínimo de grafos ONNX en NumPy (solo las operaciones que usan U²-Netp, MoveNet y las tres redes de cara de MediaPipe).
 
 Los modelos se guardan convertidos en un `.npz` (ver `tools/convert_onnx.py`): pesos + la clave `__graph__` con los nodos en JSON. Así no hace
 falta `onnx` ni `onnxruntime` para usarlos (Android no tiene esas ruedas). Disposición de datos: la de ONNX (NCHW)."""
@@ -214,6 +214,17 @@ def _sigmoid(args, a):
     return [1.0 / (1.0 + np.exp(-np.clip(args[0], -60, 60)))]
 
 
+def _prelu(args, a):
+    x, alfa = args[0], args[1]
+    return [np.where(x < 0, x * alfa, x)]
+
+
+def _pad(args, a):
+    p = a["pads"]
+    k = len(p) // 2
+    return [np.pad(args[0], [(int(p[i]), int(p[i + k])) for i in range(k)], constant_values=a.get("value", 0))]
+
+
 def _argmax(args, a):
     r = np.argmax(args[0], axis=a.get("axis", 0))
     if a.get("keepdims", 1):
@@ -248,4 +259,11 @@ _OPS = {
     "Split": _split,
     "ArgMax": _argmax,
     "BatchNormalization": _batchnorm,
+    "PRelu": _prelu,
+    "Pad": _pad,
+    "Neg": lambda x, a: [-x[0]],
+    "Rsqrt": lambda x, a: [1.0 / np.sqrt(np.maximum(x[0], 1e-20))],
+    "SquaredDifference": lambda x, a: [np.square(x[0] - x[1])],
+    "ReduceMean": lambda x, a: [x[0].mean(axis=tuple(a["axes"]), keepdims=bool(a.get("keepdims", 1)))],
+    "ReduceSum": lambda x, a: [x[0].sum(axis=tuple(a["axes"]), keepdims=bool(a.get("keepdims", 1)))],
 }
