@@ -1,0 +1,15 @@
+reflejo en los ojos | catchlight, brillo en los ojos, mirada viva | punto de luz sobre la córnea, arriba y a un costado del iris; sin él la mirada parece apagada | brillo_ojos=1.0
+anillo limbal | limbal ring, limbo | borde oscuro entre el iris y el blanco; define el iris
+línea lagrimal | tearline | tira húmeda donde el párpado toca el globo
+oclusión del ojo | eye occlusion | sombra blanda que los párpados tiran sobre el globo
+raíz oscura | dark roots, sombra de raíz, root shadow | el pelo nace oscuro y aclara a partir del primer cuarto | pelo.raiz_hasta=0.22; pelo.nacimiento=0.25
+pelos sueltos | flyaways, baby hairs, frizz | hebras que se escapan de las mechas y rompen la silueta | pelo.despeinado=0.8
+mechones agrupados | hair clumping, clumps | las hebras se juntan hacia la punta y el pelo se lee en masas
+piel húmeda | wet skin, sweaty skin, piel transpirada, sudor | segundo brillo nítido encima del de la piel, más fuerte en frente, nariz y pómulos | humedad=1.0
+pecas suaves | freckles | manchas chicas de melanina que rompen el color parejo | pecas=0.5
+fondo de taller | cluttered background, fondo con objetos | utilería fuera de foco detrás del personaje que da escala y profundidad | fondo.objetos=0.8
+ceño de preocupación | worried brow, brow knit, AU1 AU4 | la parte de adentro de las cejas sube y se junta | au.AU1=0.6; au.AU4=0.4
+párpados caídos | heavy eyelids, AU43 | cansancio: el párpado de arriba tapa parte del iris | au.AU43=0.2
+ojos bien abiertos | upper lid raiser, AU5 | alerta o miedo | au.AU5=0.5
+boca apretada | lip presser, AU24 | contención o enojo | au.AU24=0.6
+comisuras caídas | lip corner depressor, AU15 | tristeza | au.AU15=0.6

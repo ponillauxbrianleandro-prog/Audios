@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from ..core.jsonio import read_json, write_json
+from ..lengua import glosario
 from . import calidad
 from .luz import ESQUEMAS
 
@@ -25,8 +26,11 @@ NUMEROS = (
     ("ojo entrecerrado", "au.AU43", 0.0, 0.5, 0.12, 0.0), ("párpado abierto", "au.AU5", 0.0, 1.0, 0.25, 0.0), ("cejas adentro", "au.AU1", 0.0, 1.2, 0.3, 0.0),
     ("ceño", "au.AU4", 0.0, 1.2, 0.3, 0.0), ("comisuras bajas", "au.AU15", 0.0, 1.2, 0.3, 0.0), ("tamaño en cuadro", "encuadre_retrato.k", 120, 260, 6, 176.0),
     ("altura en cuadro", "encuadre_retrato.baja", -0.5, 1.6, 0.08, 0.4),
+    ("raíz oscura hasta", "pelo.raiz_hasta", 0.0, 0.8, 0.15, 0.4), ("nacimiento claro", "pelo.nacimiento", 0.0, 1.0, 0.25, 0.0), ("mirada hacia arriba", "mirada_alta", -0.25, 0.45, 0.1, 0.0),
+    ("pecas", "pecas", 0.0, 1.0, 0.3, 0.0), ("desgaste", "desgaste", 0.0, 1.0, 0.35, 0.0), ("fondo: objetos", "fondo.objetos", 0.0, 1.0, 0.35, 0.0),
+    ("brillo de los ojos", "brillo_ojos", 0.0, 1.5, 0.35, 0.5),
 )
-COLORES = (("raíz del pelo", "pelo.raiz"), ("puntas del pelo", "pelo.puntas"), ("piel", "piel"), ("ojos", "ojos"), ("remera", "ropa.remera"))
+COLORES = (("raíz del pelo", "pelo.raiz"), ("puntas del pelo", "pelo.puntas"), ("piel", "piel"), ("ojos", "ojos"), ("remera", "ropa.remera"), ("cejas", "cejas_color"))
 ELECCIONES = (("esquema de luz", "luz", tuple(ESQUEMAS)), ("largo del pelo", "pelo.largo", ("corto", "hombros", "largo")))
 
 
@@ -55,10 +59,14 @@ def _tono(color: str, valor: float = 1.0, saturacion: float = 1.0, matiz: float 
     return "#{:02x}{:02x}{:02x}".format(round(r * 255), round(g * 255), round(b * 255))
 
 
+def tecnicas() -> list:
+    """Las técnicas de retrato del recetario que cambian algo: Kernel las prueba solo. Lo que se agregue al recetario entra acá sin tocar código."""
+    return glosario.buscar(area="retrato", con_efecto=True)
+
+
 def variaciones(f: dict, i: int) -> list:
     """Los cambios posibles del parámetro número `i` (da la vuelta sobre la lista) -> [(qué, ficha nueva)]."""
-    total = len(NUMEROS) + len(COLORES) + len(ELECCIONES)
-    i %= total
+    i %= parametros()
     if i < len(NUMEROS):
         nombre, ruta, lo, hi, paso, defecto = NUMEROS[i]
         v = float(_leer(f, ruta, defecto))
@@ -67,18 +75,25 @@ def variaciones(f: dict, i: int) -> list:
     i -= len(NUMEROS)
     if i < len(COLORES):
         nombre, ruta = COLORES[i]
-        c = _leer(f, ruta)
+        c = _leer(f, ruta, _leer(f, "pelo.raiz") if ruta == "cejas_color" else None)
         if not c:
             return []
         cambios = (("más claro", {"valor": 1.18}), ("más oscuro", {"valor": 0.84}), ("más apagado", {"saturacion": 0.78}), ("más vivo", {"saturacion": 1.22}))
         return [(f"{nombre}: {que}", _poner(f, ruta, _tono(c, **kw))) for que, kw in cambios]
-    nombre, ruta, opciones = ELECCIONES[i - len(COLORES)]
+    i -= len(COLORES)
+    if i >= len(ELECCIONES):
+        d = tecnicas()[i - len(ELECCIONES)]
+        g = f
+        for ruta, valor in d["efecto"].items():
+            g = _poner(g, ruta, valor)
+        return [(f"técnica: {d['es']}", g)] if g != f else []
+    nombre, ruta, opciones = ELECCIONES[i]
     v = _leer(f, ruta)
     return [(f"{nombre}: {o}", _poner(f, ruta, o)) for o in opciones if o != v]
 
 
 def parametros() -> int:
-    return len(NUMEROS) + len(COLORES) + len(ELECCIONES)
+    return len(NUMEROS) + len(COLORES) + len(ELECCIONES) + len(tecnicas())
 
 
 def _medir(f: dict, referencia, carpeta: Path, muestras: int, escala: float) -> dict:

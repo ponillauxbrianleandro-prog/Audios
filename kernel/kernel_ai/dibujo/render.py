@@ -153,6 +153,11 @@ def ojos(c: Cuerpo, f: dict, mira: np.ndarray) -> dict:
         V, F, ang, _ = _casquete_esferico(centro, radio * 1.005, mira, 0.001, 1.1, 24)
         V = V + m * (radio * 0.07 * np.clip(1 - (ang / abre) ** 2, 0, 1))[:, None]
         out.update({f"cornea_{lado}_V": V, f"cornea_{lado}_F": F})
+        if f.get("brillo_ojos", 0.5) > 0:                               # el reflejo que le da vida a la mirada, arriba y a un costado del iris
+            hacia = m + np.array([-0.22, 0.20, 0.0])
+            hacia /= np.linalg.norm(hacia)
+            V, F, _, _ = _casquete_esferico(centro + hacia * radio * 1.085, radio * 0.062, hacia, 0.001, np.pi * 0.9, 10)
+            out.update({f"reflejo_{lado}_V": V, f"reflejo_{lado}_F": F})
     return out
 
 
@@ -177,6 +182,7 @@ def cabello(mech: list, f: dict, por_guia: int = 52) -> dict:
     r = np.random.default_rng(f["semilla"] + 41)
     revuelto = float(f["pelo"].get("despeinado", 0.0))
     raiz, punta = rgb(f["pelo"]["raiz"]).astype(float), rgb(f["pelo"]["puntas"]).astype(float)
+    hasta = f["pelo"].get("raiz_hasta")
     curvas = []
     for m in mech:
         g = _suavizar(m["puntos"], 28)
@@ -202,7 +208,11 @@ def cabello(mech: list, f: dict, por_guia: int = 52) -> dict:
             if r.random() < 0.02 + 0.05 * revuelto:                     # pelo que se escapa
                 p = p + r.normal(0, 0.10 + 0.09 * revuelto, 3) * (s ** (2 - revuelto))[:, None]
             fin = r.integers(22 - int(7 * revuelto), 29 - int(2 * revuelto))
-            mix = np.clip((s - 0.15 - 0.25 * revuelto - claro - r.normal(0, 0.05 + 0.08 * revuelto)) / (0.72 - 0.20 * revuelto), 0, 1)[:, None]
+            ruido = r.normal(0, 0.05 + 0.08 * revuelto)
+            if hasta is None:
+                mix = np.clip((s - 0.15 - 0.25 * revuelto - claro - ruido) / (0.72 - 0.20 * revuelto), 0, 1)[:, None]
+            else:                                                       # la raíz oscura termina donde se pide y de ahí aclara enseguida
+                mix = np.clip((s - float(hasta) - 0.5 * claro - 0.5 * ruido) / 0.28, 0, 1)[:, None]
             col = (raiz + (punta - raiz) * mix ** 1.2) * r.uniform(0.82, 1.18)
             radio = 0.0030 * (1 - 0.85 * s ** 3)
             curvas.append((p[:fin], radio[:fin], np.clip(col[:fin], 0, 1)))
@@ -213,7 +223,8 @@ def nacimiento(c: Cuerpo, f: dict, cuantos: int = 11000) -> list:
     """Pelos cortos que nacen en todo el cuero cabelludo y siguen la caída: tapan el cráneo y la raya."""
     r = np.random.default_rng(f["semilla"] + 43)
     V, F = P.casquete(c)
-    raiz = rgb(f["pelo"]["raiz"]).astype(float)
+    raiz, punta = rgb(f["pelo"]["raiz"]).astype(float), rgb(f["pelo"]["puntas"]).astype(float)
+    aclara = float(f["pelo"].get("nacimiento", 0.0))                  # cuánto del color de las puntas llega al nacimiento
     centro = V.mean(0)
     a, b, d = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
     area = np.linalg.norm(np.cross(b - a, d - a), axis=1)
@@ -233,7 +244,7 @@ def nacimiento(c: Cuerpo, f: dict, cuantos: int = 11000) -> list:
         largo = r.uniform(0.25, 0.6)
         s = np.linspace(0, 1, 7)[:, None]
         q = p + cae * s * largo + n * (0.09 * np.sin(s * 2.2) - 0.16 * s ** 2 * largo)
-        curvas.append((q, 0.0036 * (1 - 0.8 * s[:, 0]), np.tile(raiz * r.uniform(0.85, 1.35), (7, 1))))
+        curvas.append((q, 0.0036 * (1 - 0.8 * s[:, 0]), np.tile((raiz + (punta - raiz) * aclara) * r.uniform(0.85, 1.35), (7, 1))))
     return curvas
 
 
@@ -409,7 +420,7 @@ def renderizar(c: Cuerpo, f: dict, piezas: list, mech: list, vistas: list, *, mu
     with tempfile.TemporaryDirectory(prefix="kernel-dibujo-") as tmp:
         tmp = Path(tmp)
         np.savez(tmp / "datos.npz", **datos)
-        (tmp / "escena.json").write_text(json.dumps({"piezas": desc, "vistas": vistas, "muestras": muestras, "raiz": f["pelo"]["raiz"], "pecas": f.get("pecas", 0.0), "desgaste": f.get("desgaste", 0.0), "manchas": f.get("manchas", 0.0), "humedad": f.get("humedad", 0.0), "cuello_y": float(c.y["cuello"]), "luz": LZ.esquema(f)}), encoding="utf-8")
+        (tmp / "escena.json").write_text(json.dumps({"piezas": desc, "vistas": vistas, "muestras": muestras, "raiz": f["pelo"]["raiz"], "pecas": f.get("pecas", 0.0), "desgaste": f.get("desgaste", 0.0), "manchas": f.get("manchas", 0.0), "humedad": f.get("humedad", 0.0), "brillo_ojos": f.get("brillo_ojos", 0.5), "cuello_y": float(c.y["cuello"]), "luz": LZ.esquema(f)}), encoding="utf-8")
         (tmp / "render.py").write_text(GUION.read_text(encoding="utf-8"), encoding="utf-8")
         log = tmp / "blender.log"
         with log.open("w") as out:

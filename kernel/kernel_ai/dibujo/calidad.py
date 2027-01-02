@@ -178,12 +178,40 @@ def fondo_de_estudio(tam: tuple, semilla: int = 3) -> np.ndarray:
     return (v[..., None] * np.array([0.86, 0.97, 1.10], np.float32)).astype(np.float32)
 
 
+def objetos_de_fondo(fondo: np.ndarray, cuanto: float) -> np.ndarray:
+    """Utilería de taller fuera de foco detrás del personaje: un caño vertical con bridas y su codo, y un tablero con repisas."""
+    h, w = fondo.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    capa = fondo.copy()
+
+    def caja(x0, x1, y0, y1, valor):
+        m = (xx >= x0 * w) & (xx < x1 * w) & (yy >= y0 * h) & (yy < y1 * h)
+        capa[m] = capa[m] * (1 - cuanto) + np.array([0.90, 0.96, 1.05], np.float32) * valor * cuanto
+
+    def cano(cx, ancho, y0, y1):
+        u = (xx / w - cx) / (ancho / 2)
+        m = (np.abs(u) < 1) & (yy >= y0 * h) & (yy < y1 * h)
+        v = 0.03 + 0.17 * np.clip(1 - (u + 0.35) ** 2, 0, 1)              # cilindro iluminado desde la izquierda
+        capa[m] = capa[m] * (1 - cuanto) + (v[m][:, None] * np.array([0.92, 0.97, 1.06], np.float32)) * cuanto
+
+    caja(0.02, 0.24, 0.40, 0.78, 0.075)
+    for y in (0.47, 0.58, 0.69):
+        caja(0.0, 0.27, y, y + 0.012, 0.16)
+    cano(0.80, 0.085, 0.08, 1.0)
+    for y in (0.22, 0.52):
+        cano(0.80, 0.115, y, y + 0.022)
+    cano(0.93, 0.040, 0.30, 1.0)
+    return ndi.gaussian_filter(capa, (w / 150, w / 150, 0)).astype(np.float32)
+
+
 def revelar(crudo: Path, destino: Path, *, semilla: int = 3, fondo_ajuste: dict | None = None) -> Path:
     """Del render con transparencia a la foto final: fondo, halo de las luces, viñeta y grano."""
     a = np.asarray(Image.open(crudo).convert("RGBA"), np.float32) / 255.0
     fa = fondo_ajuste or {}
     fondo = fondo_de_estudio((a.shape[1], a.shape[0]), semilla) * float(fa.get("luz", 1.0))
     fondo = np.clip(fondo * np.array([1 + fa.get("calidez", 0.0), 1.0, 1 - fa.get("calidez", 0.0)], np.float32), 0, 1)
+    if fa.get("objetos"):
+        fondo = objetos_de_fondo(fondo, float(fa["objetos"]))
     img = a[..., :3] * a[..., 3:] + fondo * (1 - a[..., 3:])
     brillo = np.clip(_luma(img) - 0.72, 0, 1)[..., None] * img
     img = img + ndi.gaussian_filter(brillo, (6, 6, 0)) * 0.6

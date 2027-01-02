@@ -200,7 +200,7 @@ def piel():
     N.relieve([(poros.outputs["Distance"], 0.0035), (N.ruido(11, 4), 0.006)])
     vari = N.rango(N.ruido(7, 6, 0.7), 0.35, 0.65, 0.91, 1.08)
     fuertes = S.get("pecas", 0.0)
-    pecas = N.rango(N.ruido(19, 2, 0.4), 0.63 - 0.07 * fuertes, 0.70 - 0.07 * fuertes, 1.0, 0.78 - 0.2 * fuertes)
+    pecas = N.rango(N.ruido(19, 2, 0.4), 0.63 - 0.07 * fuertes, 0.70 - 0.07 * fuertes, 1.0, 0.93 - 0.35 * fuertes)
     N.color(N.atributo(), N.mat("MULTIPLY", vari, pecas))
     if S.get("humedad", 0.0):                                              # sudor: película brillante en parches y gotitas sueltas
         humedo = N.atributo_valor("brillo")
@@ -342,9 +342,26 @@ if "puntadas_n" in D:
 for nombre, rough in (("esclera", 0.22), ("iris", 0.35)):
     for lado in "LR":
         k = f"{nombre}_{lado}"
-        objeto(k, D[k + "_V"], D[k + "_F"], de_color_por_vertice(k, rough), col=D[k + "_C"])
+        m = de_color_por_vertice(k, rough)
+        # un resto de luz propia: en la cuenca, con la luz de arriba, el ojo queda apagado
+        bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        origen = bsdf.inputs["Base Color"].links[0].from_socket
+        m.node_tree.links.new(origen, bsdf.inputs["Emission Color"])
+        bsdf.inputs["Emission Strength"].default_value = 0.16 * S.get("brillo_ojos", 0.5)
+        objeto(k, D[k + "_V"], D[k + "_F"], m, col=D[k + "_C"])
 for lado in "LR":
     objeto("cornea_" + lado, D[f"cornea_{lado}_V"], D[f"cornea_{lado}_F"], cornea())
+
+if "reflejo_L_V" in D:
+    m = bpy.data.materials.new("reflejo")
+    m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+    sal, em = t.nodes.new("ShaderNodeOutputMaterial"), t.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = 2.4 * S.get("brillo_ojos", 0.5)
+    t.links.new(em.outputs[0], sal.inputs["Surface"])
+    for lado in "LR":
+        objeto("reflejo_" + lado, D[f"reflejo_{lado}_V"], D[f"reflejo_{lado}_F"], m)
 
 # ------------------------------------------------------------------------------------------------ luz, cámara y render
 LUZ = S["luz"]

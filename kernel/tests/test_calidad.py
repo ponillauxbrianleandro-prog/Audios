@@ -68,3 +68,14 @@ def test_la_mejora_solo_se_queda_con_lo_que_sube(tmp_path, monkeypatch):
     assert e["parecido"] > e["inicial"] and abs(e["ficha"]["pelo"]["raya"] - 0.5) < 0.12
     assert all(c["despues"] > c["antes"] for c in e["cambios"])
     assert {c["que"].split()[0] for c in e["cambios"]} == {"raya"}                # lo que no mide mejor no se adopta
+
+
+def test_la_mejora_propia_prueba_las_tecnicas_del_recetario():
+    from kernel_ai.dibujo import mejorar as M
+    nombres = [d["es"] for d in M.tecnicas()]
+    assert "reflejo en los ojos" in nombres
+    todas = [que for i in range(M.parametros()) for que, _ in M.variaciones({"pelo": {"raiz": "#201008"}}, i)]
+    assert "técnica: reflejo en los ojos" in todas
+    # control: si la ficha ya la tiene puesta no gasta un render en probarla de nuevo
+    puesta = [que for i in range(M.parametros()) for que, _ in M.variaciones({"brillo_ojos": 1.0, "pelo": {"raiz": "#201008"}}, i)]
+    assert "técnica: reflejo en los ojos" not in puesta

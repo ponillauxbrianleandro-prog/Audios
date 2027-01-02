@@ -1,7 +1,7 @@
 """El recetario técnico: bien formado, y cada efecto apunta a algo que el dibujante usa de verdad."""
 import pytest
 
-from kernel_ai.dibujo import luz, medios
+from kernel_ai.dibujo import facs, luz, medios
 from kernel_ai.dibujo.cuerpo import EXPRESIONES, POSES
 from kernel_ai.dibujo.ficha import desde_texto
 from kernel_ai.dibujo.hoja import ACABADOS
@@ -18,7 +18,8 @@ def test_el_recetario_es_grande_y_cada_efecto_es_valido():
     rasgos = {k[6:].rsplit("_", 2)[0] for k in A.cargar() if k.startswith("morph_")}
     validos = {"luz": set(luz.ESQUEMAS), "acabado": set(ACABADOS), "grado": GRADOS, "expresion": set(EXPRESIONES), "camara.encuadre": set(luz.ENCUADRES),
                "pelo.largo": {"corto", "hombros", "largo"}, "medio": set(medios.MEDIOS), "pose": set(POSES), "ropa.largo_campera": {"cadera", "muslo", "rodilla"}}
-    numericos = {"camara.elevacion", "camara.giro", "camara.focal", "linea.grosor", "cel.bandas", "pecas", "desgaste", "pelo.onda", "pelo.volumen"}
+    numericos = {"camara.elevacion", "camara.giro", "camara.focal", "linea.grosor", "cel.bandas", "pecas", "desgaste", "pelo.onda", "pelo.volumen",
+                 "brillo_ojos", "humedad", "pelo.raiz_hasta", "pelo.nacimiento", "pelo.despeinado", "fondo.objetos"} | {f"au.{u}" for u in facs.NOMBRES}
     colores = {"piel", "ojos", "pelo.raiz", "pelo.puntas"} | {f"ropa.{p}" for p in desde_texto("")["ropa"]}
     for d in t:
         for k, v in (d["efecto"] or {}).items():
@@ -44,7 +45,10 @@ def test_buscar_encuentra_por_cualquier_idioma_y_por_explicacion():
     assert any(d["es"] == "contraluz" for d in G.buscar("rim light"))
     assert any(d["es"] == "contraluz" for d in G.buscar("recorta la silueta"))
     assert not G.buscar("zzzz inexistente") and all(d["efecto"] for d in G.buscar(con_efecto=True))
-    assert all(u.startswith("https://en.wikipedia.org/wiki/") for u in G.fuentes().values())
+    # Wikipedia, o la documentación técnica de donde sale la técnica de retrato
+    permitidas = ("https://en.wikipedia.org/wiki/", "https://docs.unity3d.com/", "https://manual.reallusion.com/", "https://renderman.pixar.com/",
+                  "https://yelzkizi.org/", "https://scienceinsights.org/")
+    assert all(u.startswith(permitidas) for u in G.fuentes().values())
 
 
 def test_los_esquemas_de_luz_y_el_etalonaje_se_distinguen():
