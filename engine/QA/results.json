@@ -407,43 +407,43 @@
    "check": "versión fijada +cpu y sin CUDA; una red chica aprende (pérdida −90 %), es reproducible con la misma semilla y con lr=0 NO aprende (control negativo); bf16 en CPU cercano a fp32",
    "ok": true,
    "note": "torch 2.16.0+cpu; pérdida 0.398→0.0007 (−99.8 %); lr=0: 0.398→0.398; bf16 error 0.29 %",
-   "seconds": 5.9,
+   "seconds": 6.6,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/pytorch/torch_check.json"
    ],
-   "at": "2026-12-30 22:03:42Z"
+   "at": "2027-01-02 07:01:07Z"
   },
   "kernel::suite rápida de pytest (todo salvo las pruebas lentas con motor real) en el Python del motor: sin fallas": {
    "tool": "kernel",
    "check": "suite rápida de pytest (todo salvo las pruebas lentas con motor real) en el Python del motor: sin fallas",
    "ok": true,
-   "note": "1326 passed, 4 skipped, 70 deselected in 1858.22s (0:30:58) (código 0)",
-   "seconds": 1859.8,
+   "note": "1341 passed, 4 skipped, 71 deselected in 2089.19s (0:34:49) (código 0)",
+   "seconds": 2091.1,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/kernel/pytest_fast.txt"
    ],
-   "at": "2027-01-01 23:00:06Z"
+   "at": "2027-01-02 07:01:07Z"
   },
   "kernel::rueda de Python: se arma, se instala en un entorno limpio y pasa smoke.py comparada con el código fuente (necesita red para pip)": {
    "tool": "kernel",
    "check": "rueda de Python: se arma, se instala en un entorno limpio y pasa smoke.py comparada con el código fuente (necesita red para pip)",
    "ok": true,
    "note": "48/48 comprobaciones (código 0)",
-   "seconds": 156.6,
+   "seconds": 170.7,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/kernel/wheel_smoke.txt"
    ],
-   "at": "2027-01-01 23:00:06Z"
+   "at": "2027-01-02 07:01:07Z"
   },
   "kernel::juego de Godot 2D de punta a punta con el motor real: importa, 20 pruebas unitarias, el robot gana 4/4 niveles y los controles negativos pierden; el ejecutable exportado corre y la versión web arranca en Chromium": {
    "tool": "kernel",
    "check": "juego de Godot 2D de punta a punta con el motor real: importa, 20 pruebas unitarias, el robot gana 4/4 niveles y los controles negativos pierden; el ejecutable exportado corre y la versión web arranca en Chromium",
    "ok": true,
-   "note": "verificado con 4.8.stable.o: 20 pruebas, 4/4 niveles, controles {'idle': False, 'no_jump': False}, ejecutable corrió, web en Chromium listo en 928 ms y nivel en 1924 ms",
-   "seconds": 69.7,
+   "note": "verificado con 4.8.stable.o: 20 pruebas, 4/4 niveles, controles {'idle': False, 'no_jump': False}, ejecutable corrió, web en Chromium listo en 1004 ms y nivel en 1934 ms",
+   "seconds": 74.9,
    "mode": "full",
    "evidence": [
     "engine/QA/evidence/kernel/godot_2d_quick.json",
@@ -451,7 +451,7 @@
     "engine/QA/evidence/kernel/godot-2d-nivel1.png",
     "engine/QA/evidence/kernel/godot-2d-web_despues.png"
    ],
-   "at": "2027-01-01 23:00:06Z"
+   "at": "2027-01-02 07:01:07Z"
   },
   "edge-tts::sin conexión se OMITE con el host a la vista, pero un fallo del servicio, de TLS o del código sigue siendo fallo (proxy local que rechaza con 403, puerto cerrado, certificado ajeno y error de código)": {
    "tool": "edge-tts",
@@ -546,5 +546,5 @@
    "at": "2026-12-30 22:03:42Z"
   }
  },
- "updated": "2027-01-01 23:00:06Z"
+ "updated": "2027-01-02 07:01:07Z"
 }

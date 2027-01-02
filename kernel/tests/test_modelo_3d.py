@@ -16,7 +16,7 @@ def test_el_glb_tiene_esqueleto_pesos_y_animaciones_que_mueven(tmp_path):
     largo = struct.unpack("<I", datos[12:16])[0]
     d = json.loads(datos[20:20 + largo])
     binario = datos[28 + largo:]
-    assert len(d["skins"][0]["joints"]) == len(modelo.HUESOS) == 21 and {a["name"] for a in d["animations"]} == {"reposo", "caminar", "correr", "saltar"}
+    assert len(d["skins"][0]["joints"]) == len(modelo.HUESOS) == 21 and {a["name"] for a in d["animations"]} == {"reposo", "caminar", "correr", "saltar", "apuntar", "disparar", "herida", "morir"}
 
     def leer(i, tipo, ancho):
         a = d["accessors"][i]
@@ -36,6 +36,24 @@ def test_el_glb_tiene_esqueleto_pesos_y_animaciones_que_mueven(tmp_path):
         c = next(c for c in a["channels"] if c["target"] == {"node": muslo, "path": "rotation"})
         giros[a["name"]] = np.ptp(leer(a["samplers"][c["sampler"]]["output"], np.float32, 4), axis=0).max()
     assert giros["correr"] > giros["caminar"] > 0.1 > giros["reposo"]              # quieto no mueve las piernas
+
+
+def test_al_apuntar_las_dos_manos_quedan_juntas_al_frente(tmp_path):
+    c, _ = modelo.piezas_3d(desde_texto("Vera"))
+    juntas = {a: c.M[c.a["index"][de]][:, :3] @ c.a["head"][c.a["index"][de]] + c.M[c.a["index"][de]][:, 3] for de, a in modelo.DE_ANATOMIA.items()}
+    g = {}
+    modelo._empunar(g, juntas, 0.0)
+
+    def mano(lado):                                    # posición de la muñeca con las rotaciones puestas (hombro -> codo -> mano)
+        arriba = g[f"brazo_{lado}"]
+        codo = juntas[f"brazo_{lado}"] + arriba @ (juntas[f"antebrazo_{lado}"] - juntas[f"brazo_{lado}"])
+        return codo + arriba @ g[f"antebrazo_{lado}"] @ (juntas[f"mano_{lado}"] - juntas[f"antebrazo_{lado}"])
+
+    ancho = np.linalg.norm(juntas["brazo_L"] - juntas["brazo_R"])
+    assert np.linalg.norm(mano("L") - mano("R")) < 0.45 * ancho            # juntas en el arma
+    assert min(mano("L")[2] - juntas["brazo_L"][2], mano("R")[2] - juntas["brazo_R"][2]) > ancho        # bien adelante
+    reposo = np.linalg.norm(juntas["mano_L"] - juntas["mano_R"])
+    assert reposo > ancho                                                   # control: sin empuñar, las manos cuelgan separadas
 
 
 def test_solo_un_pedido_en_3d_arma_el_juego_en_3d():

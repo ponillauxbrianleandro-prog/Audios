@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "generated_by": "engine/bin/engine",
-  "updated_at": "2027-01-01T23:00:06Z",
+  "updated_at": "2027-01-02T07:01:07Z",
   "status_legend": [
     "rejected",
     "deferred",
@@ -376,7 +376,7 @@
       "evidence": [
         "engine/QA/evidence/pytorch/torch_check.json"
       ],
-      "checked_at": "2026-12-30T21:31:16Z",
+      "checked_at": "2027-01-02T06:22:11Z",
       "notes": "Solo para ENTRENAR la red de estilo de Kernel (StyleNet) y sus pruebas lentas: pintar, ajustar estilos y armar juegos funcionan sin él (el paquete ejecutable de Kernel no lo lleva). La rueda +cpu sale del índice de PyTorch (en PyPI hay la de CUDA, varios GB). El paso `torch` de bootstrap.sh la baja DIRECTO de download.pytorch.org con el SHA-256 de versions.lock.json (el índice la entrega desde download-r2.pytorch.org, un host que el entorno restringido de la nube no dejaba pasar: así falló el primer arranque en frío) y el resto de engine/requirements.torch.txt sale de PyPI.",
       "license_verified": true,
       "license_check": "2026-12-22: leída de METADATA de la rueda torch-2.16.0+cpu (SHA-256 fc57e4c0…2595)"
@@ -681,7 +681,7 @@
       "license": "código propio (todos los derechos reservados hasta que la persona dueña decida otra); usa NumPy, SciPy y Pillow (BSD-3-Clause), Starlette y Uvicorn (BSD-3-Clause)",
       "license_verified": true,
       "notes": "Vive en kernel/ (guía para actualizarlo sin perder datos: kernel/CLAUDE_DEV.md; empaquetado: kernel/packaging/README.md). La batería de `engine verify --only kernel` es larga (≈15 min): suite rápida, rueda en un entorno limpio y un juego de Godot 2D con el motor real. NO verificado acá: Windows, macOS, Android/Termux, GPU real.",
-      "checked_at": "2027-01-01T23:00:06Z",
+      "checked_at": "2027-01-02T07:01:07Z",
       "evidence": [
         "engine/QA/evidence/kernel/godot-2d-menu.png",
         "engine/QA/evidence/kernel/godot-2d-nivel1.png",
