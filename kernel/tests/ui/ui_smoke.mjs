@@ -162,6 +162,7 @@ try {
     await page.waitForSelector("#shell:not([hidden])", { timeout: 30000 });
     ok(!page.url().includes("token="), `la clave tiene que salir de la barra de direcciones: ${page.url()}`);
     ok((await page.locator("#nav a").count()) === 7, "tiene que haber 7 secciones");
+    await page.waitForSelector("#game-title", { timeout: 30000 });            // la vista se carga aparte: en un emulador lento tarda
     ok(await page.locator("#game-title").isVisible(), "abre en «Juego»");
     await navTo("Personajes");
     await page.waitForSelector("#new-character");
