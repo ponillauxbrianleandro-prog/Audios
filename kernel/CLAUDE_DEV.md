@@ -188,6 +188,8 @@ stdout del MCP es solo protocolo; todo lo demás va a stderr.
 - `engine verify --only kernel` (≈15 min, no entra en `--quick`) corre la suite rápida, la rueda en un entorno limpio y un juego de Godot 2D con el motor real; deja la evidencia en `engine/QA/evidence/kernel/`. `engine verify --only pytorch` mide PyTorch CPU (aprende, es reproducible, y con lr=0 no aprende).
 - Verificado ≠ instalado: el estado de cada herramienta del motor lo fija solo `engine verify`.
 
+**Antes de empujar algo que publica:** corré la suite como la corre CI, en un entorno limpio (`python -m venv V && V/bin/pip install -e ".[server,test]" pytest-xdist`, `V/bin/python -m pytest -n auto -m "not slow"`), sin OpenCV ni torch (también sirve `KERNEL_BLOCK_OPTIONAL=1`), y `pytest tests/test_ui_smoke_remoto.py -m slow`. La 0.6.0 rompió CI cuatro veces por saltearse esto.
+
 ## 7. Próximas mejoras medidas (lo que todavía no iguala: se dice con números y se sigue mejorando; ninguno es un techo)
 
 - Sin GPU en esta VM: el entrenamiento es de escala chica (128 px, minutos). StyleNet se entrenó con escenas **sintéticas** del propio pintor; no demuestra generalización a arte real.

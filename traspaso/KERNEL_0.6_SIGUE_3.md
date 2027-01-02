@@ -32,5 +32,6 @@ Leé, en este orden: este archivo → `kernel/docs/especificaciones/16_PEDIDO_20
 
 ## Aprendido en esta tanda
 - Antes de empujar, corré las pruebas sin las bibliotecas opcionales: `sys.modules['cv2'] = None` (ver `tests/test_contornos.py`).
+- Antes de empujar: entorno limpio como CI (`kernel/CLAUDE_DEV.md`, final de la sección de pruebas); el contenedor con el motor instalado esconde fallas.
 - `engine verify --only kernel` corre la suite entera (≈ 40 min): en segundo plano con límite de 2 h. La suite se mide sin editar archivos mientras corre.
 - La prueba de humo del ejecutable es `slow` y no corre en la suite rápida: `pytest tests/test_ui_smoke_remoto.py -m slow`.
