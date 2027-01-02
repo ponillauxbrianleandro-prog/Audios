@@ -1068,6 +1068,8 @@ export default {
   "academia.text": "Anything you know about the character (optional)",
   "academia.text_ph": "Period, job, clothing that cannot be seen…",
   "academia.net": "Search online how the hidden clothing is usually worn",
+  "academia.portrait": "Portrait study (fits the face and improves on its own)",
+  "academia.portrait_min": "Minutes of automatic improvement",
   "academia.learn": "Learn",
   "academia.learning": "Learning without tracing",
   "academia.pick_file": "Pick an image first",

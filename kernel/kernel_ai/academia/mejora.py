@@ -187,6 +187,8 @@ class Continua:
             return None
         try:
             r = ronda(revisar=self._revisar)
+            from ..dibujo import estudio                              # y el último retrato sigue mejorando solo
+            r["retrato"] = estudio.seguir_mejorando(revisar=self._revisar)
             if r["ronda"] % 5 == 1:
                 r["lectura"] = leer_mas()
             return r

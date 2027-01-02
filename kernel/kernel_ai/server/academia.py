@@ -137,12 +137,20 @@ def mejora_estado(cambios: dict | None = None) -> dict:
 
 # ------------------------------------------------------------------------------------------------ trabajos
 def run_job(ctx, p: dict) -> dict:
-    """`p.accion`: aprender · cuerpo · 3d · hoja · niveles · prueba2 · vestir · prueba3."""
+    """`p.accion`: retrato · entrenar · mejorar · aprender · cuerpo · 3d · hoja · niveles · prueba2 · vestir · prueba3."""
     accion = p.get("accion")
 
     def avisar(m, *_):
         ctx.progress(None, str(m))
 
+    if accion == "retrato":
+        from ..dibujo import estudio
+        ref = _referencia(p.get("referencia", ""))
+        nombre = str(p.get("corrida") or f"retrato-{ref.parent.name[:10]}")
+        if not NOMBRE_RX.match(nombre):
+            raise UserError("nombre de corrida inválido")
+        return estudio.estudiar(ref, str(p.get("texto", ""))[:2000], base() / nombre, minutos=max(0.0, min(float(p.get("minutos") or 20), 600)), aviso=avisar,
+                                revisar=ctx.check)
     if accion == "entrenar":
         from ..academia import division
         r = division.entrenar(_referencia(p.get("referencia", "")), str(p.get("division", "estilo")), texto=str(p.get("texto", ""))[:2000],

@@ -69,12 +69,49 @@ def crear_3d(p: Proyecto, textos: list[str], *, progress, probar: bool = True, q
     return res
 
 
+def crear_supervivencia(p: Proyecto, textos: list[str], *, progress, probar: bool = True) -> dict:
+    """Supervivencia y disparos en 3D («La Raíz»): personaje, animales, armas, sonidos, historia y mundo hechos por Kernel y jugados por el robot."""
+    from ..dibujo.ficha import desde_texto
+    from . import supervivencia
+
+    man = p.leer("manifest")
+    carpeta = p.carpeta / "juego" / f"r{man['revision']}"
+    if carpeta.exists():
+        p.punto_de_control("antes de rehacer el juego")
+        shutil.rmtree(carpeta)
+    carpeta.parent.mkdir(parents=True, exist_ok=True)
+    pedido = [r.get("texto", "") for r in p.leer("requisitos") if r.get("area") == "personaje" and r.get("estado") == "vigente"]
+    hoja = p.carpeta / "hoja" / "ficha.json"
+    ficha = jsonio.read_json(hoja) if hoja.is_file() else desde_texto(". ".join(pedido)) if pedido else None
+    semilla = int(hashlib.sha256(" ".join(textos).encode("utf-8")).hexdigest()[:4], 16)
+    rep = supervivencia.escribir(carpeta, ficha=ficha, semilla=semilla, progress=lambda f, m: progress(0.75 * f, m))
+    res = {"aprendidas": [], "sin_aprender": {}, "carpeta": str(carpeta), "diseno": {"dimension": "3d", "genero": "supervivencia", "semilla": semilla},
+           "niveles": rep["capitulos"], "mecanicas": ["disparar", "apuntar", "recargar", "curar", "mejorar armas", "manada", "transformación"], "heroe": rep["heroe"],
+           "probado": False, "pasa": False, "intentos": []}
+    if probar:
+        v = supervivencia.verificar(carpeta, progress=lambda f, m: progress(0.75 + 0.22 * f, m))
+        jsonio.write_json(carpeta / "verificacion.json", v)
+        res.update(probado=v["ok"] is not None, pasa=bool(v["ok"]), verificacion={k: s["status"] for k, s in v["steps"].items()})
+        if res["pasa"]:
+            rel = (carpeta / "verificacion.json").relative_to(p.carpeta).as_posix()
+            for c in ("contenido", "abre_en_godot", "pruebas"):
+                p.criterio(c, rel)
+    zip_ = shutil.make_archive(str(carpeta.parent / f"juego-r{man['revision']}"), "zip", carpeta)
+    res["zip"] = Path(zip_).relative_to(p.carpeta).as_posix()
+    progress(1.0, "Listo")
+    return res
+
+
 def crear(p: Proyecto, *, progress=None, probar: bool = True, quick: bool = False) -> dict:
     P = progress or (lambda f, m: None)
     man = p.leer("manifest")
     textos = [r["texto"] for r in p.leer("requisitos") if r["estado"] == "vigente"]
     if not textos:
         raise ValueError("contame primero algo del juego")
+    from . import supervivencia
+
+    if supervivencia.pide_supervivencia(textos):
+        return crear_supervivencia(p, textos, progress=P, probar=probar)
     if pide_3d(textos):
         return crear_3d(p, textos, progress=P, probar=probar, quick=quick)
     decisiones = p.leer("decisiones")

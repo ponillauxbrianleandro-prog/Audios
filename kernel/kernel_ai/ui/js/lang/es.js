@@ -1068,6 +1068,8 @@ export default {
   "academia.text": "Lo que sepas del personaje (opcional)",
   "academia.text_ph": "Época, oficio, prendas que no se ven…",
   "academia.net": "Buscar en la red cómo se lleva la ropa que no se ve",
+  "academia.portrait": "Estudio de retrato (ajusta la cara y mejora solo)",
+  "academia.portrait_min": "Minutos de mejora automática",
   "academia.learn": "Aprender",
   "academia.learning": "Aprendiendo sin calcar",
   "academia.pick_file": "Elegí una imagen primero",

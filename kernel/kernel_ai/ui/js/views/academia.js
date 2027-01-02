@@ -13,6 +13,8 @@ export function mount(root) {
   const textIn = h("textarea", { id: "ac-text", rows: 2, maxlength: 2000, placeholder: t("academia.text_ph") });
   const netIn = h("input", { type: "checkbox", id: "ac-net", checked: true });
   const startBtn = h("button", { class: "btn primary", type: "button", onClick: () => learn() }, icon("brush"), t("academia.learn"));
+  const minutesIn = h("input", { type: "number", id: "ac-min", min: 1, max: 600, value: 20 });
+  const portraitBtn = h("button", { class: "btn", type: "button", onClick: () => portrait() }, icon("brush"), t("academia.portrait"));
   const division = (k, checked) => h("label", { class: "check" }, h("input", { type: "radio", name: "ac-div", value: k, checked }),
     h("span", null, h("strong", null, t("academia.div_" + k)), h("span", { class: "small muted" }, " — " + t("academia.div_" + k + "_help"))));
   const divisionBox = h("fieldset", { class: "col" }, h("legend", null, t("academia.division")), division("estilo", true), division("personaje", false));
@@ -29,6 +31,7 @@ export function mount(root) {
   function setBusy(v) {
     busy = v;
     startBtn.disabled = v;
+    portraitBtn.disabled = v;
     for (const b of detail.querySelectorAll("button[data-act]")) b.disabled = v;
   }
 
@@ -60,6 +63,17 @@ export function mount(root) {
       const div = divisionBox.querySelector("input:checked").value;
       const fin = await runJob({ accion: "entrenar", division: div, referencia: up.referencia, texto: textIn.value, idioma: document.documentElement.lang || "es", buscar: netIn.checked },
         t("academia.learning"));
+      await load();
+      if (fin?.result?.corrida) await open(fin.result.corrida);
+    } catch (e) { toast(errText(e), "bad"); }
+  }
+
+  async function portrait() {
+    const f = fileIn.files?.[0];
+    if (!f) { toast(t("academia.pick_file"), "warn"); return; }
+    try {
+      const up = await api("POST", "/api/academia/referencia", { body: f, headers: { "X-Filename": enc(f.name), "Content-Type": f.type || "application/octet-stream" } });
+      const fin = await runJob({ accion: "retrato", referencia: up.referencia, texto: textIn.value, minutos: Number(minutesIn.value) || 20 }, t("academia.portrait"));
       await load();
       if (fin?.result?.corrida) await open(fin.result.corrida);
     } catch (e) { toast(errText(e), "bad"); }
@@ -232,7 +246,7 @@ export function mount(root) {
     h("div", { class: "stack" },
       h("section", { class: "card col" }, h("h2", null, t("academia.new")), h("label", { for: "ac-file" }, t("academia.file")), fileIn,
         divisionBox, h("label", { for: "ac-text" }, t("academia.text")), textIn, h("label", { class: "check" }, netIn, t("academia.net")),
-        startBtn, jobBox),
+        startBtn, h("div", { class: "row" }, h("label", { for: "ac-min", class: "small" }, t("academia.portrait_min")), minutesIn, portraitBtn), jobBox),
       h("section", { class: "col" }, h("h2", null, t("academia.runs")), list),
       detail,
       h("section", { class: "card col" }, h("h2", null, t("academia.memory")), h("label", { for: "ac-mem" }, t("academia.memory_help")), memoryIn, memoryOut),

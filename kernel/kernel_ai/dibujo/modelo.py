@@ -210,10 +210,64 @@ def _pose(nombre: str, t: float) -> tuple:
             g[f"pierna_{lado}"] = _rot(x=1.3 * k)
         g["brazo_L"], g["brazo_R"] = _rot(x=-0.5, z=0.25), _rot(x=-0.5, z=-0.25)
         g["antebrazo_L"] = g["antebrazo_R"] = _rot(x=-0.6)
+    elif nombre in ("apuntar", "disparar"):
+        patada = 0.22 * np.sin(np.pi * t) * (nombre == "disparar")
+        # los dos brazos al frente, el izquierdo cruzado para sostener; la cabeza baja a la mira
+        g = {"brazo_R": _rot(x=-1.28 - patada, z=0.18), "antebrazo_R": _rot(x=-0.20), "brazo_L": _rot(x=-1.22 - patada * 0.6, y=0.45, z=-0.40), "antebrazo_L": _rot(x=-0.45, y=0.35),
+             "pecho": _rot(x=-0.6 * patada, y=0.16), "cabeza": _rot(x=0.05, y=-0.12), "muslo_L": _rot(x=-0.14), "pierna_L": _rot(x=0.18), "muslo_R": _rot(x=0.08), "pierna_R": _rot(x=0.10)}
+        sube = -0.02
+    elif nombre == "herida":
+        k = np.sin(np.pi * t)
+        g = {"columna": _rot(x=0.35 * k), "pecho": _rot(z=0.18 * k), "cabeza": _rot(x=0.25 * k), "brazo_L": _rot(x=-0.6 * k, z=-0.25 * k), "antebrazo_L": _rot(x=-1.2 * k),
+             "muslo_R": _rot(x=-0.25 * k), "pierna_R": _rot(x=0.45 * k)}
+        sube = -0.05 * k
+    elif nombre == "morir":
+        k = min(1.0, t * 1.35) ** 1.5
+        g = {"cadera": _rot(x=-1.45 * k), "cabeza": _rot(x=-0.25 * k), "brazo_L": _rot(z=-0.9 * k), "brazo_R": _rot(z=0.9 * k), "muslo_L": _rot(x=-0.25 * k),
+             "pierna_L": _rot(x=0.5 * k)}
+        sube = -0.80 * k
     return g, sube
 
 
-ANIMACIONES = {"reposo": (2.4, 24), "caminar": (1.0, 20), "correr": (0.66, 16), "saltar": (0.5, 2)}
+def _entre(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """La rotación más corta que lleva la dirección `a` a la dirección `b`."""
+    a, b = a / np.linalg.norm(a), b / np.linalg.norm(b)
+    v, k = np.cross(a, b), float(a @ b)
+    K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + K + K @ K / max(1.0 + k, 1e-6)
+
+
+def _codo(hombro: np.ndarray, mano: np.ndarray, l1: float, l2: float, hacia: np.ndarray) -> tuple:
+    """Dos huesos que llegan de `hombro` a `mano` -> (codo, mano alcanzada). `hacia` dice para dónde sale el codo."""
+    d = mano - hombro
+    r = float(np.clip(np.linalg.norm(d), abs(l1 - l2) + 1e-4, (l1 + l2) * 0.999))
+    e = d / np.linalg.norm(d)
+    x = (l1 * l1 - l2 * l2 + r * r) / (2 * r)
+    lado = hacia - e * (hacia @ e)
+    lado /= np.linalg.norm(lado)
+    return hombro + e * x + lado * np.sqrt(max(l1 * l1 - x * x, 0.0)), hombro + e * r
+
+
+def _empunar(g: dict, juntas: dict, patada: float) -> None:
+    """Pone las dos manos donde va el arma, al frente y a la altura del pecho, con las medidas de este esqueleto: la derecha empuña y la
+    izquierda la sostiene por debajo. El ángulo de cada hueso sale de las medidas, no está escrito a mano."""
+    pecho = g.get("pecho", np.eye(3))
+    centro = (juntas["brazo_L"] + juntas["brazo_R"]) / 2
+    ancho = juntas["brazo_R"] - juntas["brazo_L"]
+    largo = np.linalg.norm(juntas["antebrazo_R"] - juntas["brazo_R"]) + np.linalg.norm(juntas["mano_R"] - juntas["antebrazo_R"])
+    for lado, mano in (("R", centro + ancho * 0.16 + np.array([0, -0.10 + 0.05 * patada, 0.80 * largo - 0.08 * patada])),
+                       ("L", centro + ancho * 0.04 + np.array([0, -0.17 + 0.05 * patada, 0.82 * largo - 0.08 * patada]))):
+        hombro, codo0, mano0 = juntas[f"brazo_{lado}"], juntas[f"antebrazo_{lado}"], juntas[f"mano_{lado}"]
+        afuera = np.sign(hombro[0] - centro[0])
+        codo, fin = _codo(hombro, mano, np.linalg.norm(codo0 - hombro), np.linalg.norm(mano0 - codo0), np.array([afuera * 0.6, -1.0, 0.0]))
+        arriba = _entre(codo0 - hombro, codo - hombro)
+        abajo = _entre(mano0 - codo0, fin - codo)
+        g[f"brazo_{lado}"] = pecho.T @ arriba
+        g[f"antebrazo_{lado}"] = arriba.T @ abajo
+
+
+ANIMACIONES = {"reposo": (2.4, 24), "caminar": (1.0, 20), "correr": (0.66, 16), "saltar": (0.5, 2), "apuntar": (1.6, 8), "disparar": (0.22, 8), "herida": (0.5, 10),
+               "morir": (1.4, 18)}
 
 
 def _suave(m: dict, vueltas: int = 1) -> dict:
@@ -330,7 +384,10 @@ def exportar(f: dict, ruta) -> dict:
     for nombre, (dura, n) in ANIMACIONES.items():
         tiempos = np.linspace(0, dura, n + 1, dtype=np.float32)
         t_acc = b.accessor(tiempos, "SCALAR", minmax=True)
-        cuadros = [_pose(nombre, (i / n) % 1.0) for i in range(n + 1)]
+        cuadros = [_pose(nombre, i / n if nombre in ("herida", "morir", "disparar") else (i / n) % 1.0) for i in range(n + 1)]
+        if nombre in ("apuntar", "disparar"):
+            for i, (g, _) in enumerate(cuadros):
+                _empunar(g, juntas, 0.9 * float(np.sin(np.pi * i / n)) if nombre == "disparar" else 0.0)
         canales, muestras = [], []
         for h in HUESOS:
             q = np.array([_quat(g.get(h, np.eye(3))) for g, _ in cuadros], np.float32)
