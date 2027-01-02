@@ -4,14 +4,14 @@ La genera `tools/matriz.py` a partir del texto de cada documento y de `matriz_es
 
 | Estado | Puntos |
 |---|---|
-| pendiente | 9620 |
+| pendiente | 9697 |
 | en curso | 10 |
 | hecho sin verificar | 0 |
 | hecho | 8 |
 | bloqueado | 0 |
 | descartado por decisión del usuario | 0 |
 | título o contexto | 25 |
-| **total** | **9663** |
+| **total** | **9740** |
 
 ## 00_PEDIDO.md
 
@@ -9755,3 +9755,85 @@ La genera `tools/matriz.py` a partir del texto de cada documento y de `matriz_es
 | 15-0009 (l. 10) | Y en el modo "todo en uno" directamente que todo se pueda poner en un bloque de texto sin limite de texto(casi). |  | pendiente |  |
 | 15-0010 (l. 11) | Activa el modo plan en el chat nuevo y que haga todo. |  | pendiente |  |
 | 15-0011 (l. 13) | Primero subi todo tu progreso a la rama y pasarselo completo. |  | pendiente |  |
+
+## 16_PEDIDO_2027-01-01c.md
+
+| ID | Punto | Módulo | Estado | Prueba |
+|---|---|---|---|---|
+| 16-0001 (l. 1) | # Pedido del 01/01/2027 (tercero), textual |  | pendiente |  |
+| 16-0002 (l. 3) | > Sí, absolutamente todo. |  | pendiente |  |
+| 16-0003 (l. 3) | Hay que mejorar todo el diseño y hay que mejorar todo el diseño, las palabras técnicas y el diseño. |  | pendiente |  |
+| 16-0004 (l. 3) | Ando preparando todo para compilar todo con otros cambios. |  | pendiente |  |
+| 16-0005 (l. 3) | ¿Qué significa eso? |  | pendiente |  |
+| 16-0006 (l. 3) | Subir absolutamente toda la rama, todo tu procedimiento, los porcentajes, absolutamente todo. |  | pendiente |  |
+| 16-0007 (l. 3) | Pasáselo al siguiente chat y que continúe con todo el procedimiento. |  | pendiente |  |
+| 16-0008 (l. 3) | Pero esta vez decirle que no pague hasta que el parecido sea al 100%. |  | pendiente |  |
+| 16-0009 (l. 3) | No debe inventarse nada ni nada por el estilo. |  | pendiente |  |
+| 16-0010 (l. 3) | Tiene que crear el modelo, tiene que poder crear la imagen de referencia desde cero para que si el juego que estamos haciendo, el que estás haciendo vos, sea mucho más realista y sea mucho mejor, que la iluminación sea mejor, que la piel esté más húmeda. |  | pendiente |  |
+| 16-0011 (l. 3) | Hacerlo todo de la mujer está mucho más detallado en términos de juventud, ojos, claridad, diseño, expresiones, todo eso. |  | pendiente |  |
+| 16-0012 (l. 3) | Así que debe buscar palabras técnicas, nuevos sistemas, nuevas herramientas y demás, de videojuegos y de arte, tanto 3D como 2D, como 2D con 3D, para crear diseños mucho más realistas, mucho mejores, y no solamente de personas. |  | pendiente |  |
+| 16-0013 (l. 3) | Como estamos haciendo esto en ningún documento, busca una imagen de referencia para vos que es de la raza en el Requiem o de simplemente la vida real. |  | pendiente |  |
+| 16-0014 (l. 3) | Lo mismo con estructuras y demás. |  | pendiente |  |
+| 16-0015 (l. 3) | Y hacer que el juego trate de algo más interesante que simplemente buscar una. |  | pendiente |  |
+| 16-0016 (l. 3) | Hacer que sea un juego de supervivencia. |  | pendiente |  |
+| 16-0017 (l. 3) | Sí, un juego de supervivencia. |  | pendiente |  |
+| 16-0018 (l. 3) | Una especie de shooter en el que te enfrentas a diferentes animales, principalmente caninos de todo tipo, parasitarios, caninos zombies y caninos. |  | pendiente |  |
+| 16-0019 (l. 3) | Simplemente salvajes o monstruosos. |  | pendiente |  |
+| 16-0020 (l. 3) | Y después todo lo demás, que sean animales herbívoros, pero zombies o parasitarios o cosas por decir. |  | pendiente |  |
+| 16-0021 (l. 3) | Criaturas que tranquilamente podrían transformarse en monstruos que podrían atacar. |  | pendiente |  |
+| 16-0022 (l. 3) | Como en Resident Evil. |  | pendiente |  |
+| 16-0023 (l. 3) | Vamos a hacer nuestro pequeño Resident Evil, pero con su propia historia, sus personajes y demás. |  | pendiente |  |
+| 16-0024 (l. 3) | Busca una trama que te guste de algún juego que no sea Resident Evil. |  | pendiente |  |
+| 16-0025 (l. 3) | Un protagonista que te guste. |  | pendiente |  |
+| 16-0026 (l. 3) | El que tenés está bien, pero hay que mejorar un montón de cosas. |  | pendiente |  |
+| 16-0027 (l. 3) | Es muy genérico. |  | pendiente |  |
+| 16-0028 (l. 3) | Hay que darle un nombre, hay que darle personalidad. |  | pendiente |  |
+| 16-0029 (l. 3) | Hay que darle personalidad. |  | pendiente |  |
+| 16-0030 (l. 3) | Hay que elegir armas. |  | pendiente |  |
+| 16-0031 (l. 3) | Y todo lo demás. |  | pendiente |  |
+| 16-0032 (l. 3) | No hace falta que uses armas reales. |  | pendiente |  |
+| 16-0033 (l. 3) | Solamente buscar referencias de armas y crear tus propias armas con propios mecanismos, propios sistemas. |  | pendiente |  |
+| 16-0034 (l. 3) | Incluso podrías hacer que suenen diferentes y se vean ligeramente diferentes. |  | pendiente |  |
+| 16-0035 (l. 3) | Como armando juguete. |  | pendiente |  |
+| 16-0036 (l. 3) | Explicar absolutamente todo. |  | pendiente |  |
+| 16-0037 (l. 3) | Que no haga solamente lo que yo le pido, sino mucho más. |  | pendiente |  |
+| 16-0038 (l. 3) | Tiene completa libertad para buscar todo lo que necesita para mejorar por completo el modelo. |  | pendiente |  |
+| 16-0039 (l. 3) | Incluyendo herramientas de GitHub o de otras plataformas, de las más avanzadas, para mejor pincelado y mejor tipo de diseño gráfico, incluyendo el de 3D, el de 3D con 2D y demás. |  | pendiente |  |
+| 16-0040 (l. 3) | Eso incluye procedimientos técnicos y también incluye palabras técnicas y demás. |  | pendiente |  |
+| 16-0041 (l. 3) | Y buscar más referencias para ver más cosas que pueda agregarle más características y demás. |  | pendiente |  |
+| 16-0042 (l. 3) | Porque si en una referencia hay una palabra técnica que se refiere a algo que tiene la pintura, que le permite verse mucho mejor, puede usarlo. |  | pendiente |  |
+| 16-0043 (l. 3) | Y ahora la pintura 2D, el dibujo 3D con 2D, se va a ver mucho mejor. |  | pendiente |  |
+| 16-0044 (l. 3) | Para 3D lo mismo, puede buscar referencias en diferentes lugares como Pinterest y demás, que sean acompañadas con palabras técnicas que usaron para mejorar el diseño y hacer que sea mucho mejor, y utilizarlas. |  | pendiente |  |
+| 16-0045 (l. 3) | Y así con todo, básicamente. |  | pendiente |  |
+| 16-0046 (l. 3) | También puedes recurrir a diferentes listados de diferentes métodos de diseño y mucho más para mejorar y ampliar aún más las capacidades de cada. |  | pendiente |  |
+| 16-0047 (l. 3) | La idea de conocer un personaje de Requiem era básicamente usar algo que ya existe como videojuego y que aunque es muy avanzado y muy increíble, mucho más avanzado del mercado, pero tiene mucha personalidad. |  | pendiente |  |
+| 16-0048 (l. 3) | Por esa razón te acercaste tanto sin necesidad de hacer tantas cosas. |  | pendiente |  |
+| 16-0049 (l. 3) | Ahora el nuevo chat tiene que poder hacer un montón más de cosas y tiene mucho más trabajo que hacer. |  | pendiente |  |
+| 16-0050 (l. 3) | Explícale que tiene que pedirme permiso una sola vez para ver el plan y todas esas cosas. |  | pendiente |  |
+| 16-0051 (l. 3) | Así que tiene que pedir cosas que en cuanto yo le doy el permiso una sola vez, ya pueda hacerlas en todo momento. |  | pendiente |  |
+| 16-0052 (l. 3) | Esto es solamente para cambiar tu comportamiento, porque la verdad estoy harto de tener que entrar 7 veces a la aplicación para para probar algo que básicamente por si vas a probar un solo permiso, ¿entendés? |  | pendiente |  |
+| 16-0053 (l. 3) | Por eso necesito que mejores eso también, pero eso es para vos, no para kernel. |  | pendiente |  |
+| 16-0054 (l. 3) | Kernel no necesita permiso para nada y tenés que explicárselo. |  | pendiente |  |
+| 16-0055 (l. 3) | No necesita permiso para prácticamente nada. |  | pendiente |  |
+| 16-0056 (l. 3) | Todo lo que puede hacer lo tiene que hacer constantemente para mejorar absolutamente todos sus diseños y demás. |  | pendiente |  |
+| 16-0057 (l. 3) | Y otra vez, no corras la aplicación dentro de tu aplicación. |  | pendiente |  |
+| 16-0058 (l. 3) | Entra a la aplicación de kernel y usala. |  | pendiente |  |
+| 16-0059 (l. 3) | Cada corrección que vos quieras hacerla, venís acá y modificás la aplicación. |  | pendiente |  |
+| 16-0060 (l. 3) | Pero cada cosa que vos quieras hacer con la aplicación, simplemente lo haces usando la aplicación. |  | pendiente |  |
+| 16-0061 (l. 3) | De esa forma no usas tantos tokens, porque es la aplicación la que está haciendo prácticamente todo. |  | pendiente |  |
+| 16-0062 (l. 3) | Vos te encargas de venir acá, buscar todo lo necesario para mejorar la aplicación, actualizarla y después intentar usarla para crear todo lo demás. |  | pendiente |  |
+| 16-0063 (l. 3) | Pero no la corras acá, correla precisamente usando la aplicación. |  | pendiente |  |
+| 16-0064 (l. 3) | Dicho eso, subí todo tu progreso y todo lo demás a la RAM, absolutamente todo, no te olvides de nada. |  | pendiente |  |
+| 16-0065 (l. 3) | Activa el modo Open y nada, explícale absolutamente todo eso. |  | pendiente |  |
+| 16-0066 (l. 3) | Puedes hacer varios bloques de texto y enviárselos explicando diferentes lugares donde puede buscar muchas más palabras técnicas para mejor diseño gráfico y para distintos tipos de diseño, no solamente realista. |  | pendiente |  |
+| 16-0067 (l. 3) | Ayúdalo con el realismo, ayúdalo con el cartoon, ayúdalo con todo básicamente. |  | pendiente |  |
+| 16-0068 (l. 3) | Tanto para 2D como para 3D, como para 3D con 2D. |  | pendiente |  |
+| 16-0069 (l. 3) | Y hace un bloque de texto para cada uno de ellos. |  | pendiente |  |
+| 16-0070 (l. 3) | De esa forma tiene como 17 palabras técnicas o muchas más para el 2D, para el 3D y para el 3D con 2D. |  | pendiente |  |
+| 16-0071 (l. 3) | Y también tiene las fuentes para seguir buscando más y seguir mejorando todo el diseño. |  | pendiente |  |
+| 16-0072 (l. 3) | Obviamente no tiene que mejorarse así mismo, tiene que mejorar la aplicación. |  | pendiente |  |
+| 16-0073 (l. 3) | Explícale eso. |  | pendiente |  |
+| 16-0074 (l. 3) | Y decirle que todas las mejoras que encuentre para hacer, o posibles por hacer, que las busque, que las tenga y las traiga a la aplicación. |  | pendiente |  |
+| 16-0075 (l. 3) | Mejor muchísimo y te agradezco muchísimo. |  | pendiente |  |
+| 16-0076 (l. 3) | Ahora continuamos con el trabajo. |  | pendiente |  |
+| 16-0077 (l. 5) | (Notas de lectura: «no pague» = que no pare; «RAM» = rama; «modo Open» = modo plan.) |  | pendiente |  |

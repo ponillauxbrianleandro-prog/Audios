@@ -105,19 +105,20 @@ def test_listar_y_rechazar_identificadores_raros():
 
 
 def test_la_app_crea_habla_adjunta_y_corrige(tmp_path):
-    from starlette.testclient import TestClient
+    from test_server import Client, Running
 
-    from kernel_ai.server.app import create_app
-
-    c = TestClient(create_app(), base_url="http://127.0.0.1")
-    h = {"X-Kernel": "1"}
-    g = c.post("/api/games", json={"title": "Faro", "mode": "guiado"}, headers=h).json()
-    r = c.post(f"/api/games/{g['id']}/say", json={"text": "Puede trepar. De la imagen 1 solo el frasco.", "section": "F"}, headers=h)
-    assert r.status_code == 200 and r.json()["requisitos"], r.text
-    assert c.post(f"/api/games/{g['id']}/file", content=b"abc", headers={**h, "X-Filename": "f.png"}).status_code == 201
-    v = c.get(f"/api/games/{g['id']}?lang=en").json()
-    assert len(v["secciones"]) == 12 and v["referencias"][0]["archivo"] and v["referencias"][0]["tomar"] == "frasco"
-    assert c.get(f"/api/games/{g['id']}/files/1").content == b"abc"
-    assert c.post(f"/api/games/{g['id']}/fix", json={"id": v["requisitos"][0]["id"], "text": None}, headers=h).status_code == 200
-    assert c.post(f"/api/games/{g['id']}/complete", json={}, headers=h).status_code == 400
-    assert c.get("/api/games/nada").status_code == 400 and c.get(f"/api/games/{g['id']}/files/9").status_code == 404
+    srv = Running()                                                        # un servidor de verdad, como en test_server
+    try:
+        c = Client(srv.port)
+        g = c.post("/api/games", {"title": "Faro", "mode": "guiado"})[2]
+        st, _, r = c.post(f"/api/games/{g['id']}/say", {"text": "Puede trepar. De la imagen 1 solo el frasco.", "section": "F"})
+        assert st == 200 and r["requisitos"], r
+        assert c.req("POST", f"/api/games/{g['id']}/file", body=b"abc", headers={"X-Filename": "f.png"})[0] == 201
+        v = c.get(f"/api/games/{g['id']}?lang=en")[2]
+        assert len(v["secciones"]) == 12 and v["referencias"][0]["archivo"] and v["referencias"][0]["tomar"] == "frasco"
+        assert c.get(f"/api/games/{g['id']}/files/1", raw=True)[2] == b"abc"
+        assert c.post(f"/api/games/{g['id']}/fix", {"id": v["requisitos"][0]["id"], "text": None})[0] == 200
+        assert c.post(f"/api/games/{g['id']}/complete")[0] == 400
+        assert c.get("/api/games/nada")[0] == 400 and c.get(f"/api/games/{g['id']}/files/9")[0] == 404
+    finally:
+        srv.stop()

@@ -7,9 +7,8 @@ from kernel_ai.juegos import faro
 
 
 def _anatomia():
-    import cv2
-
     from kernel_ai.academia.tresde.construir import _grupo
+    from kernel_ai.dibujo import contornos as CT
     from kernel_ai.pro3d import anatomia as A
     a = A.cargar()
     V, F = a["V"], a["f_body"]
@@ -18,10 +17,10 @@ def _anatomia():
     P = np.stack([(V[:, 0] - V[:, 0].min()) * k + 10, (V[:, 1].max() - V[:, 1]) * k + 10], 1).astype(np.int32)
     capas = []
     for g in sorted(set(grupo)):
-        m = np.zeros((530, P[:, 0].max() + 20), np.uint8)
+        m = np.zeros((530, P[:, 0].max() + 20), bool)
         for f in F[(grupo[F] == g).sum(1) >= 2]:
-            cv2.fillConvexPoly(m, P[f], 1)
-        capas.append({"nombre": g, "mascara": m > 0})
+            m |= CT.rellenar(m.shape, P[f])
+        capas.append({"nombre": g, "mascara": m})
     return capas
 
 

@@ -119,7 +119,7 @@ def repetir_sin_la_imagen(ref_path, trabajo, correr) -> tuple:
             elif modo_ == "basura":
                 copia.write_bytes(b"\x00garbage" * 64)
             else:
-                shutil.copy(ref_path, copia)
+                shutil.copyfile(ref_path, copia)                                  # sin los permisos: en Windows una copia de solo lectura no se puede borrar
             with auditar_aperturas(vigiladas=[copia]) as ab:
                 try:
                     res[modo_] = correr()

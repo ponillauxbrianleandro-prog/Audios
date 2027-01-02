@@ -46,3 +46,24 @@ def test_el_dibujante_se_importa_sin_opencv_ni_torch():
               "from kernel_ai.academia import division, mejora\n")
     r = subprocess.run([sys.executable, "-c", codigo], cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-1500:]
+
+
+def test_la_copia_para_el_sello_no_hereda_el_solo_lectura(tmp_path):
+    """En Windows una copia de solo lectura no se puede borrar: el sello de la Academia fallaba con «acceso denegado»."""
+    import os
+
+    from kernel_ai import aislado
+
+    ref = tmp_path / "ref.png"
+    ref.write_bytes(b"x")
+    ref.chmod(0o444)
+    modos = []
+
+    def correr():
+        c = tmp_path / "t" / "ref_ref.png"
+        if c.is_file():
+            modos.append(bool(os.stat(c).st_mode & 0o200))
+        return "a"
+
+    aislado.repetir_sin_la_imagen(ref, tmp_path / "t", correr)
+    assert modos and all(modos)

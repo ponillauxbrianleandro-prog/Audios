@@ -74,16 +74,18 @@ def test_buscar_sin_red_lo_dice(monkeypatch):
 
 
 def test_rutas_de_la_app(juego):
-    from starlette.testclient import TestClient
+    from test_server import Client, Running
 
-    from kernel_ai.server.app import create_app
-    h = {"X-Kernel": "1"}
-    with TestClient(create_app(), base_url="http://127.0.0.1") as c:
-        assert c.get("/api/system").json()["juegos"][0]["titulo"] == "Prueba"
+    srv = Running()
+    try:
+        c = Client(srv.port)
+        assert c.get("/api/system")[2]["juegos"][0]["titulo"] == "Prueba"
         largo = "La isla tiene un faro viejo. " * 60_000                       # más de 1 MB en un solo pedido
-        r = c.post(f"/api/games/{juego.leer('manifest')['id']}/all", json={"text": "Mundo:\n" + largo}, headers=h)
-        assert r.status_code == 200, r.text
-        assert c.post("/api/system/analizar", json={"text": "salto y dash"}, headers=h).json()["mecanicas"]
-        assert c.get("/api/academia/mejora").json()["rondas"] == 0
-        assert c.post("/api/academia/mejora", json={"continua": True}, headers=h).json()["continua"] is True
-        assert c.get("/api/academia/memoria").json() == {"entradas": []}
+        st, _, r = c.post(f"/api/games/{juego.leer('manifest')['id']}/all", {"text": "Mundo:\n" + largo})
+        assert st == 200, r
+        assert c.post("/api/system/analizar", {"text": "salto y dash"})[2]["mecanicas"]
+        assert c.get("/api/academia/mejora")[2]["rondas"] == 0
+        assert c.post("/api/academia/mejora", {"continua": True})[2]["continua"] is True
+        assert c.get("/api/academia/memoria")[2] == {"entradas": []}
+    finally:
+        srv.stop()

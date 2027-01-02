@@ -281,7 +281,7 @@ def test_todo_el_javascript_de_la_interfaz_se_puede_leer():
     raiz = Path(__file__).resolve().parents[1] / "kernel_ai" / "ui"
     malos = []
     for f in sorted(raiz.rglob("*.js")):
-        r = subprocess.run(["node", "--input-type=module", "--check"], input=f.read_text(encoding="utf-8"), capture_output=True, text=True, timeout=60)
+        r = subprocess.run(["node", "--input-type=module", "--check"], input=f.read_text(encoding="utf-8"), capture_output=True, text=True, encoding="utf-8", timeout=60)
         if r.returncode:
             malos.append(f"{f.name}: {r.stderr.strip().splitlines()[-3:]}")
     assert not malos, malos
