@@ -27,3 +27,9 @@ Fotos: `-- --captura=DIR`. Clip: `--write-movie x.avi --fixed-fps 24 -- --clip=1
 1. Ojos y piel: sumar a la vara una medida recortada de ojos y boca.
 2. Pose de un solo dibujo.
 3. Casas y vegetación del juego con más detalle; animaciones de las criaturas revisadas en movimiento.
+
+## Cierre
+- `engine verify --only kernel pytorch`: 4 de 4, sin omisiones.
+- CI de `4fa3782` (corrida 53263540449): todo en verde; Termux falló una vez por el espejo de paquetes sincronizando y pasó en el reintento.
+- Publicado en el pre-release `kernel-0.5` (`kernel-latest` no se tocó). APK `kernel-android.apk`, SHA-256 `a836338e8c9c4a8c75bba2beb8ffa0b90dfa1d8c86501bb9f39df1198bc92742`.
+- La batería «como en el APK» (Python 3.10 sin OpenCV) tardó 78 min de un tope de 120 (antes 31): conviene mirar qué la alargó.
