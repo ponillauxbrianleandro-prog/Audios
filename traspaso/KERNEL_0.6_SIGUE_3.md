@@ -1,6 +1,6 @@
 # Kernel: continuación 3 (01/01/2027). Leé esto primero
 
-Rama `claude/exciting-hamilton-ib6z2g`. Sin PR. Commits intermedios `[skip ci]`; el push sin eso publica `kernel-latest`. El APK una sola vez, al final, con CI verde y huella comprobada. Español rioplatense. Antes de trabajar: `git pull`.
+Rama `claude/exciting-hamilton-ib6z2g`. Sin PR. Commits intermedios `[skip ci]`; el push sin eso publica el pre-release **`kernel-0.5`** desde esta rama (`kernel-latest` es de la rama 0.4; no se pisa). El APK una sola vez, al final, con CI verde y huella comprobada. Español rioplatense. Antes de trabajar: `git pull`.
 
 Leé, en este orden: este archivo → `kernel/docs/especificaciones/16_PEDIDO_2027-01-01c.md` (el pedido textual, manda) → `traspaso/GLOSARIO_ARTE.md` → `traspaso/KERNEL_0.6_ESTADO.md` → `kernel/docs/referencias/` → `demo/kernel-0.6/`.
 
@@ -27,7 +27,7 @@ Leé, en este orden: este archivo → `kernel/docs/especificaciones/16_PEDIDO_20
 | Personaje en el juego | más lejos que el retrato; velo claro en el pelo sobre la frente; abrigo rígido |
 | Mundo | recursos CC0 + vegetación propia; rendimiento sin medir en placa real |
 | Pruebas locales | 1315 bien y 4 fallas (ya corregidas); `engine verify --only kernel` 3/3 |
-| CI de la 0.6.0 | rompió por (a) certificado ajeno en `wordnetcode.princeton.edu` → respaldo de Ubuntu con huella; (b) dibujar y la Academia necesitaban OpenCV, que el APK y el ejecutable no traen → `dibujo/contornos.py`; (c) prueba de humo desactualizada (7 secciones). Mirá la última corrida antes de dar nada por hecho |
+| CI de la 0.6.0 | **en verde** (corrida 53226617559, commit `081d8a8`), APK 0.6.0 verificado (SHA-256 `64f723c11b2b…`) y publicado en `kernel-0.5`. Antes rompió por: certificado ajeno en `wordnetcode.princeton.edu` (respaldo de Ubuntu con huella); dibujar y Academia necesitaban OpenCV (`dibujo/contornos.py`); copia de solo lectura en Windows; pruebas desactualizadas y una con carrera en el emulador |
 | Sin probar | teléfono real, PC de una persona. El APK no trae Blender, Godot ni PyTorch |
 
 ## Aprendido en esta tanda
