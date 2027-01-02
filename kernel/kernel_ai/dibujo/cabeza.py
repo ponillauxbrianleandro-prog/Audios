@@ -178,10 +178,45 @@ def union() -> dict:
     e = d["FT"][piel][corte["enteras"]]
     FT4[m:m + len(e)] = e
     FT4[m + len(e):m + len(e) + len(tri_uv), :3] = tri_uv
+    FT4[m + len(e) + len(tri_uv):, :3] = _uv_de_la_costura(cose, nb, V0, d, piel, FT4, F4, m + len(e) + len(tri_uv), UV)
     bi, bw = _pesos(a, V0)
     interior = {k: np.where(R.caras(k) < 0, -1, R.caras(k) + nb) for k in ("boca", "cuenca_L", "cuenca_R", "encias", "dientes", "esclera_L", "esclera_R", "lagrimal_L", "lagrimal_R",
                                                                          "sombra_ojo_L", "sombra_ojo_R", "pestanas_L", "pestanas_R")}
     return {"nb": nb, "nc": nc, "F4": F4, "FT4": FT4, "UV": UV, "mat": mat, "anillo": anillo, "lazo": lazo, "i": i, "j": j, "t": t, "bi": bi, "bw": bw, "interior": interior}
+
+
+def _uv_de_la_costura(cose, nb, V0, d, piel, FT4, F4, hasta, UV) -> np.ndarray:
+    """La franja que une cabeza y cuerpo sigue con la textura de la nuca: cada punto del anillo del cuerpo toma la del cuello original que quedó debajo."""
+    de = {}
+    for f, t in zip(F4[:hasta].tolist(), FT4[:hasta].tolist()):
+        for i, j in zip(f, t):
+            if i >= nb and j >= 0:
+                de.setdefault(i, set()).add(j)
+    viejas = {}
+    for f, t in zip(d["F"][piel].tolist(), d["FT"][piel].tolist()):
+        for i, j in zip(f, t):
+            if i >= 0:
+                viejas.setdefault(i, set()).add(j)
+    cuerpo_ = A.cargar()["V"]
+    arboles = []
+    for baldosa in (0, 1):                                                    # la cara y la nuca están en texturas distintas: cada triángulo usa una sola
+        ids = np.array([i for i, t in viejas.items() if V0[i, 1] < 6.6 and any(int(UV[j, 0]) == baldosa for j in t)])
+        arboles.append((ids, cKDTree(V0[ids])))
+    out = np.zeros((len(cose), 3), int)
+    for k, f in enumerate(cose.tolist()):
+        cabeza = [de[i] for i in f if i >= nb]
+        baldosa = max((0, 1), key=lambda q: sum(any(int(UV[j, 0]) == q for j in t) for t in cabeza))
+        fila = []
+        for i in f:
+            t = [j for j in de[i] if int(UV[j, 0]) == baldosa] if i >= nb else []
+            if not t:
+                ids, arbol = arboles[baldosa]
+                p = V0[i - nb] if i >= nb else cuerpo_[i] - np.array([0, 0.03, 0])
+                t = [j for j in viejas[int(ids[arbol.query(p)[1]])] if int(UV[j, 0]) == baldosa]
+            fila.append(t)
+        ancla = UV[fila[next(q for q, i in enumerate(f) if i >= nb)][0]]
+        out[k] = [min(t, key=lambda j: float(((UV[j] - ancla) ** 2).sum())) for t in fila]
+    return out
 
 
 def _pesos(a: dict, V0: np.ndarray) -> tuple:

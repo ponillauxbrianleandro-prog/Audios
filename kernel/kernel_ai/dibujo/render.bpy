@@ -1,6 +1,6 @@
 """Se ejecuta DENTRO de Blender: `blender -b --factory-startup -P render.bpy -- datos.npz escena.json`.
 
-Arma el personaje con lo que construyó el dibujante (mallas, hebras, ojos) y lo renderiza con Cycles. No abre ninguna imagen: los materiales son procedurales.
+Arma el personaje con lo que construyó el dibujante (mallas, mapas de piel, hebras, ojos) y lo renderiza con Cycles. Las únicas imágenes que abre son los mapas que Kernel acaba de calcular.
 Mundo de entrada: decímetros, Y arriba, Z hacia la cámara. En Blender: (x, -z, y)."""
 import json
 import math
@@ -188,33 +188,94 @@ def metal(nombre="metal"):
     return N.m
 
 
-def piel():
-    N = Nodos("piel")
-    N.pon(Subsurface_Weight=1.0, Subsurface_Scale=0.045)
-    N.bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.45, 0.25)
-    N.bsdf.inputs["Specular IOR Level"].default_value = 0.42
-    N.une(N.rango(N.ruido(3.2, 5), 0.35, 0.65, 0.36, 0.58), N.bsdf.inputs["Roughness"])
-    poros = N.n("ShaderNodeTexVoronoi")
-    poros.inputs["Scale"].default_value = 55.0
-    N.une(N.pos, poros.inputs["Vector"])
-    N.relieve([(poros.outputs["Distance"], 0.0035), (N.ruido(11, 4), 0.006)])
-    vari = N.rango(N.ruido(7, 6, 0.7), 0.35, 0.65, 0.91, 1.08)
-    fuertes = S.get("pecas", 0.0)
-    pecas = N.rango(N.ruido(19, 2, 0.4), 0.63 - 0.07 * fuertes, 0.70 - 0.07 * fuertes, 1.0, 0.93 - 0.35 * fuertes)
-    N.color(N.atributo(), N.mat("MULTIPLY", vari, pecas))
-    if S.get("humedad", 0.0):                                              # sudor: película brillante en parches y gotitas sueltas
-        humedo = N.atributo_valor("brillo")
-        parche = N.mat("MULTIPLY", humedo, N.rango(N.ruido(5.5, 6, 0.7), 0.38, 0.62, 0.25, 1.0))
-        aspero = N.rango(N.ruido(3.2, 5), 0.35, 0.65, 0.34, 0.52)
-        N.une(N.mat("SUBTRACT", aspero, N.mat("MULTIPLY", parche, 0.24)), N.bsdf.inputs["Roughness"])
-        gotas = N.n("ShaderNodeTexVoronoi")
-        gotas.inputs["Scale"].default_value = 17.0
-        N.une(N.pos, gotas.inputs["Vector"])
-        gota = N.mat("MULTIPLY", N.rango(gotas.outputs["Distance"], 0.05, 0.16, 1.0, 0.0), N.rango(humedo, 0.3, 0.8, 0.0, 1.0))
-        N.une(N.mat("MINIMUM", N.mat("ADD", N.mat("MULTIPLY", parche, 0.85), gota), 1.0), N.bsdf.inputs["Coat Weight"])
-        N.bsdf.inputs["Coat Roughness"].default_value = 0.11
-        N.relieve([(poros.outputs["Distance"], 0.0022), (N.ruido(11, 4), 0.004), (gota, 0.012), (N.ruido(3.0, 3, 0.5, (1, 1, 3.5)), 0.012)])
+def mapa(N, ruta, color=False):
+    im = N.n("ShaderNodeTexImage", interpolation="Cubic")
+    im.image = bpy.data.images.load(ruta, check_existing=True)
+    im.image.colorspace_settings.name = "sRGB" if color else "Non-Color"
+    return im
+
+
+def piel(zona, rutas):
+    """Piel con subsuperficie medida en milímetros reales, dos brillos (el de la piel y el de la grasa o el sudor), poros y líneas del mapa de altura."""
+    N = Nodos("piel_" + zona)
+    k = S.get("sss", 1.0)
+    N.bsdf.subsurface_method = "RANDOM_WALK_SKIN"
+    N.pon(Subsurface_Weight=1.0, Subsurface_Scale=0.0255 * k, IOR=1.42, Subsurface_Anisotropy=0.8)
+    N.bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.37, 0.19)
+    col, orm, alto = mapa(N, rutas["color"], True), mapa(N, rutas["orm"]), mapa(N, rutas["alto"])
+    sep = N.n("ShaderNodeSeparateColor")
+    N.une(orm.outputs["Color"], sep.inputs[0])
+    canto = N.atributo_valor("canto")
+    humedo = N.n("ShaderNodeMix", data_type="RGBA")                          # el canto del párpado: rosado y mojado
+    N.une(canto, humedo.inputs["Factor"])
+    N.une(col.outputs["Color"], humedo.inputs["A"])
+    humedo.inputs["B"].default_value = (0.50, 0.20, 0.17, 1)
+    N.color(humedo.outputs["Result"], N.rango(sep.outputs["Blue"], 0.45, 1.0, 0.80, 1.0))
+    N.une(N.mat("SUBTRACT", sep.outputs["Red"], N.mat("MULTIPLY", canto, 0.30)), N.bsdf.inputs["Roughness"])
+    N.une(N.mat("MAXIMUM", N.mat("MULTIPLY", sep.outputs["Green"], 0.9), N.mat("MULTIPLY", canto, 0.9)), N.bsdf.inputs["Coat Weight"])
+    N.pon(Coat_Roughness=0.13, Coat_IOR=1.36)
+    bp = N.n("ShaderNodeBump")
+    bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = 1.0, 0.012       # el mapa cubre 1,2 mm
+    N.une(alto.outputs["Color"], bp.inputs["Height"])
+    N.une(bp.outputs["Normal"], N.bsdf.inputs["Normal"])
+    fino = N.n("ShaderNodeBump")                                             # la película de sudor es más lisa que la piel de abajo
+    fino.inputs["Strength"].default_value, fino.inputs["Distance"].default_value = 0.55, 0.012
+    N.une(alto.outputs["Color"], fino.inputs["Height"])
+    N.une(fino.outputs["Normal"], N.bsdf.inputs["Coat Normal"])
     return N.m
+
+
+def simple(nombre, color, rough, *, sss=0.0, radio=(1, 0.4, 0.25), capa=0.0, ruido=0.0):
+    N = Nodos(nombre)
+    N.pon(Roughness=rough, Subsurface_Weight=1.0 if sss else 0.0, Subsurface_Scale=sss or 0.01, Coat_Weight=capa, Coat_Roughness=0.06)
+    N.bsdf.inputs["Subsurface Radius"].default_value = radio
+    N.color(N.rgb(color), N.rango(N.ruido(9, 4), 0.3, 0.7, 1 - ruido, 1 + ruido))
+    if ruido:
+        N.relieve([(N.ruido(28, 4), 0.006)])
+    return N.m
+
+
+def esclera():
+    N = Nodos("esclera")
+    N.pon(Roughness=0.32, Subsurface_Weight=0.55, Subsurface_Scale=0.016, Coat_Weight=1.0, Coat_Roughness=0.025, Coat_IOR=1.34)
+    N.bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.55, 0.45)
+    N.color(mapa(N, S["esclera"], True).outputs["Color"])
+    bp = N.n("ShaderNodeBump")
+    bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = 1.0, 1.0
+    N.une(N.mat("MULTIPLY", N.ruido(11, 3, 0.5), 0.0022), bp.inputs["Height"])
+    N.une(bp.outputs["Normal"], N.bsdf.inputs["Coat Normal"])
+    return N.m
+
+
+def iris():
+    N = Nodos("iris")
+    N.pon(Roughness=0.55)
+    N.bsdf.inputs["Specular IOR Level"].default_value = 0.15
+    N.color(mapa(N, S["iris"], True).outputs["Color"])
+    bp = N.n("ShaderNodeBump")
+    bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = 0.9, 0.010
+    N.une(mapa(N, S["iris_alto"]).outputs["Color"], bp.inputs["Height"])
+    N.une(bp.outputs["Normal"], N.bsdf.inputs["Normal"])
+    return N.m
+
+
+def agua(nombre, ior):
+    """Córnea y lágrima: refracta de verdad para la cámara y deja pasar la luz hacia el iris (sin eso, el ojo queda a oscuras)."""
+    m = bpy.data.materials.new(nombre)
+    m.use_nodes = True
+    t = m.node_tree
+    t.nodes.clear()
+    sal, vidrio, claro, mezcla, camino, suma = (t.nodes.new(x) for x in ("ShaderNodeOutputMaterial", "ShaderNodeBsdfGlass", "ShaderNodeBsdfTransparent", "ShaderNodeMixShader", "ShaderNodeLightPath",
+                                                                     "ShaderNodeMath"))
+    vidrio.inputs["Roughness"].default_value, vidrio.inputs["IOR"].default_value = 0.0, ior
+    suma.operation, suma.use_clamp = "ADD", True
+    t.links.new(camino.outputs["Is Shadow Ray"], suma.inputs[0])
+    t.links.new(camino.outputs["Is Diffuse Ray"], suma.inputs[1])
+    t.links.new(suma.outputs[0], mezcla.inputs[0])
+    t.links.new(vidrio.outputs[0], mezcla.inputs[1])
+    t.links.new(claro.outputs[0], mezcla.inputs[2])
+    t.links.new(mezcla.outputs[0], sal.inputs["Surface"])
+    return m
 
 
 def de_color_por_vertice(nombre, rough, spec=0.5):
@@ -225,26 +286,16 @@ def de_color_por_vertice(nombre, rough, spec=0.5):
     return N.m
 
 
-def cornea():
-    m = bpy.data.materials.new("cornea")
-    m.use_nodes = True
-    t = m.node_tree
-    t.nodes.clear()
-    sal = t.nodes.new("ShaderNodeOutputMaterial")
-    claro, brillo, mezcla, fr = (t.nodes.new(x) for x in ("ShaderNodeBsdfTransparent", "ShaderNodeBsdfGlossy", "ShaderNodeMixShader", "ShaderNodeFresnel"))
-    brillo.inputs["Roughness"].default_value = 0.02
-    fr.inputs["IOR"].default_value = 1.38
-    t.links.new(fr.outputs[0], mezcla.inputs[0])
-    t.links.new(claro.outputs[0], mezcla.inputs[1])
-    t.links.new(brillo.outputs[0], mezcla.inputs[2])
-    t.links.new(mezcla.outputs[0], sal.inputs["Surface"])
-    return m
-
-
 # ------------------------------------------------------------------------------------------------ objetos
-def objeto(nombre, V, F, mat, *, col=None, subsurf=0, grosor=0.0, mats=None, indices=None):
+def objeto(nombre, V, F, mat, *, col=None, subsurf=0, grosor=0.0, mats=None, indices=None, uv=None, uv_esquina=None):
     me = bpy.data.meshes.new(nombre)
-    me.from_pydata(B(V).tolist(), [], F.tolist())
+    caras = [[i for i in f if i >= 0] for f in F.tolist()]
+    me.from_pydata(B(V).tolist(), [], caras)
+    if uv is not None or uv_esquina is not None:                            # por vértice o por esquina
+        capa = me.uv_layers.new(name="UV")
+        orden = np.asarray(F)[np.asarray(F) >= 0]
+        q = uv[orden] if uv is not None else uv_esquina[np.asarray(F) >= 0]
+        capa.data.foreach_set("uv", q.astype(np.float32).ravel())
     me.update()
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
     if col is not None:
@@ -302,19 +353,25 @@ def material_pelo():
     sal, h, a = (t.nodes.new(x) for x in ("ShaderNodeOutputMaterial", "ShaderNodeBsdfHairPrincipled", "ShaderNodeAttribute"))
     a.attribute_name = "col"
     h.parametrization = "COLOR"
-    h.inputs["Roughness"].default_value = 0.28
-    h.inputs["Radial Roughness"].default_value = 0.4
-    t.links.new(a.outputs["Color"], h.inputs["Color"])
+    h.inputs["Roughness"].default_value = 0.36 - 0.16 * S.get("pelo_brillo", 0.5)
+    h.inputs["Radial Roughness"].default_value = 0.42
+    h.inputs["Random Roughness"].default_value = 0.25
+    tono = t.nodes.new("ShaderNodeVectorMath")                              # miles de hebras se iluminan entre sí: el color pedido es el que se ve, no el de una hebra
+    tono.operation, tono.inputs["Scale"].default_value = "SCALE", 0.52
+    t.links.new(a.outputs["Color"], tono.inputs[0])
+    t.links.new(tono.outputs[0], h.inputs["Color"])
     t.links.new(h.outputs[0], sal.inputs["Surface"])
     return m
 
 
-M_piel, M_metal = piel(), metal()
+M_metal = metal()
 for i, p in enumerate(S["piezas"]):
     V, F = D[f"V{i}"], D[f"F{i}"]
     if p["material"] == "piel":
-        ob = objeto("piel", V, F, M_piel, col=D["col_piel"], subsurf=2)
-        ob.data.attributes.new("brillo", "FLOAT", "POINT").data.foreach_set("value", D["brillo_piel"])
+        T = D["piel_T"]
+        esquina = D["piel_UV"][np.maximum(T, 0)]
+        ob = objeto("piel", D["piel_V"], D["piel_F"], None, subsurf=2, mats=[piel(k, S["mapas"][k]) for k in "012"], indices=D["piel_mat"], uv_esquina=esquina)
+        ob.data.attributes.new("canto", "FLOAT", "POINT").data.foreach_set("value", D["piel_canto"].astype(np.float32))
         continue
     m = tela(f"m{i}_{p['nombre']}", p["color"], p["material"], p.get("suela"))
     indices = None
@@ -329,54 +386,88 @@ for i, p in enumerate(S["piezas"]):
         oscuro = tela(f"v{i}", p["vivo"], "cuero" if p["material"] == "cuero" else "sarga")
         tubo("borde", lazos, p["radio_vivo"], oscuro)
 
-if "casco_V" in D:
-    objeto("casco", D["casco_V"], D["casco_F"], tela("casco", S["raiz"], "lana"), subsurf=1)
-
 M_pelo = material_pelo()
-for prefijo in ("pelo", "cejas", "pestanas"):
-    hebras(prefijo, prefijo, M_pelo)
-
+for prefijo in ("pelo", "cejas", "pestanas", "vello"):
+    if prefijo + "_n" in D:
+        hebras(prefijo, prefijo, M_pelo)
 if "puntadas_n" in D:
     hebras("puntadas", "puntadas", de_color_por_vertice("hilo", 0.7))
 
-for nombre, rough in (("esclera", 0.22), ("iris", 0.35)):
-    for lado in "LR":
-        k = f"{nombre}_{lado}"
-        m = de_color_por_vertice(k, rough)
-        # un resto de luz propia: en la cuenca, con la luz de arriba, el ojo queda apagado
-        bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-        origen = bsdf.inputs["Base Color"].links[0].from_socket
-        m.node_tree.links.new(origen, bsdf.inputs["Emission Color"])
-        bsdf.inputs["Emission Strength"].default_value = 0.16 * S.get("brillo_ojos", 0.5)
-        objeto(k, D[k + "_V"], D[k + "_F"], m, col=D[k + "_C"])
+M_escl, M_iris, M_cornea, M_lagrima = esclera(), iris(), agua("cornea", 1.376), agua("lagrima", 1.336)
+M_negro = simple("pupila", (0.0015, 0.0015, 0.0015), 0.9)
 for lado in "LR":
-    objeto("cornea_" + lado, D[f"cornea_{lado}_V"], D[f"cornea_{lado}_F"], cornea())
-
-if "reflejo_L_V" in D:
-    m = bpy.data.materials.new("reflejo")
-    m.use_nodes = True
-    t = m.node_tree
-    t.nodes.clear()
-    sal, em = t.nodes.new("ShaderNodeOutputMaterial"), t.nodes.new("ShaderNodeEmission")
-    em.inputs["Strength"].default_value = 2.4 * S.get("brillo_ojos", 0.5)
-    t.links.new(em.outputs[0], sal.inputs["Surface"])
-    for lado in "LR":
-        objeto("reflejo_" + lado, D[f"reflejo_{lado}_V"], D[f"reflejo_{lado}_F"], m)
+    for nombre, m in (("esclera", M_escl), ("iris", M_iris), ("pupila", M_negro), ("cornea", M_cornea)):
+        k = f"{nombre}_{lado}"
+        uv = D[k + "_uv"].copy()
+        uv[:, 1] = 1.0 - uv[:, 1]                                      # en el mapa, la primera fila es la de la pupila (o la del limbo)
+        objeto(k, D[k + "_V"], D[k + "_F"], m, uv=uv)
+objeto("lagrima", D["int_lagrima_V"], D["int_lagrima_F"], M_lagrima, subsurf=1)
+objeto("dientes", D["int_dientes_V"], D["int_dientes_F"], simple("dientes", (0.60, 0.53, 0.40), 0.24, sss=0.014, radio=(1, 0.85, 0.6), capa=0.7, ruido=0.07), subsurf=1)
+objeto("encias", D["int_encias_V"], D["int_encias_F"], simple("encias", (0.36, 0.095, 0.085), 0.34, sss=0.022, capa=0.8, ruido=0.16), subsurf=1)
+for k in ("boca", "cuenca"):
+    objeto(k, D[f"int_{k}_V"], D[f"int_{k}_F"], simple(k, (0.27, 0.06, 0.05), 0.4, sss=0.02, capa=0.5, ruido=0.12), subsurf=1)
 
 # ------------------------------------------------------------------------------------------------ luz, cámara y render
 LUZ = S["luz"]
 mundo = bpy.data.worlds.new("mundo")
 escena.world = mundo
 mundo.use_nodes = True
-fondo = mundo.node_tree.nodes["Background"]
-fondo.inputs["Color"].default_value = (*LUZ["mundo"], 1)
+t = mundo.node_tree
+fondo = t.nodes["Background"]
 fondo.inputs["Strength"].default_value = LUZ["fuerza_mundo"]
+# un entorno con arriba, horizonte y suelo: el ojo y la piel reflejan algo, no un color plano
+coord, sep, rampa = (t.nodes.new(x) for x in ("ShaderNodeTexCoord", "ShaderNodeSeparateXYZ", "ShaderNodeValToRGB"))
+t.links.new(coord.outputs["Generated"], sep.inputs[0])
+med = t.nodes.new("ShaderNodeMath")
+med.operation = "MULTIPLY_ADD"
+med.inputs[1].default_value, med.inputs[2].default_value = 0.5, 0.5
+t.links.new(sep.outputs["Z"], med.inputs[0])
+t.links.new(med.outputs[0], rampa.inputs[0])
+c = LUZ["mundo"]
+e = rampa.color_ramp.elements
+e[0].position, e[0].color = 0.0, (*(x * k for x, k in zip(c, (0.30, 0.26, 0.22))), 1)
+e[1].position, e[1].color = 1.0, (*(x * 1.55 for x in c), 1)
+m1 = e.new(0.47)
+m1.color = (*(x * k for x, k in zip(c, (0.50, 0.44, 0.38))), 1)
+m2 = e.new(0.54)
+m2.color = (*(x * 1.05 for x in c), 1)
+t.links.new(rampa.outputs[0], fondo.inputs["Color"])
 
 escena.render.engine = "CYCLES"
+
+
+def con_placa():
+    """Si la computadora tiene placa de video, Cycles la usa; si no, el procesador."""
+    try:
+        pref = bpy.context.preferences.addons["cycles"].preferences
+        for tipo in ("OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"):
+            try:
+                pref.compute_device_type = tipo
+            except TypeError:
+                continue
+            pref.get_devices()
+            placas = [d for d in pref.devices if d.type == tipo]
+            if placas:
+                for d in pref.devices:
+                    d.use = d.type == tipo
+                return tipo
+    except Exception as e:                                                  # una placa que falla no corta el trabajo
+        print("sin placa:", e)
+    return None
+
+
+placa = con_placa()
+escena.cycles.device = "GPU" if placa else "CPU"
+print("KERNEL_DISPOSITIVO", placa or "CPU", flush=True)
 escena.cycles.samples = S["muestras"]
 escena.cycles.use_denoising = True
+escena.cycles.denoising_prefilter = "ACCURATE"
 escena.cycles.use_adaptive_sampling = True
-escena.cycles.adaptive_threshold = 0.02
+escena.cycles.adaptive_threshold = 0.012
+escena.cycles.sample_clamp_indirect = 6.0
+escena.cycles.max_bounces, escena.cycles.diffuse_bounces, escena.cycles.glossy_bounces = 12, 4, 4
+escena.cycles.transmission_bounces, escena.cycles.transparent_max_bounces = 8, 24
+escena.cycles.caustics_reflective = escena.cycles.caustics_refractive = False
 escena.cycles_curves.shape = "RIBBONS"
 escena.render.film_transparent = True
 escena.render.image_settings.file_format = "PNG"
@@ -386,19 +477,19 @@ escena.view_settings.look = "AgX - Medium High Contrast"
 escena.view_settings.exposure = LUZ["exposicion"]
 
 cam = bpy.data.cameras.new("camara")
-cam.type = "ORTHO"
 camara = bpy.data.objects.new("camara", cam)
 escena.collection.objects.link(camara)
 escena.camera = camara
 
 luces = []
 for nombre, dire, fuerza, color, angulo in LUZ["luces"]:
-    luz = bpy.data.lights.new(nombre, "SUN")
-    luz.energy, luz.color, luz.angle = fuerza, color, math.radians(angulo)
+    luz = bpy.data.lights.new(nombre, "AREA")                              # paneles de luz de verdad: dan sombra blanda y se ven reflejados en el ojo
+    luz.shape, luz.color = ("DISK" if nombre != "principal" else "RECTANGLE"), color
     ob = bpy.data.objects.new(nombre, luz)
     escena.collection.objects.link(ob)
-    luces.append((ob, Vector(dire).normalized()))
+    luces.append((ob, luz, Vector(dire).normalized(), fuerza, max(angulo, 7.0)))
 
+ojo = Vector(B(np.array(S["ojo"])))
 for v in S["vistas"]:
     g = math.radians(v["giro"])
     hacia = Vector((math.sin(g), -math.cos(g), 0.0))
@@ -408,18 +499,29 @@ for v in S["vistas"]:
     elev = math.radians(v.get("elevacion", 0.0))                     # >0 picado (se mira desde arriba), <0 contrapicado
     mira = hacia * math.cos(elev) + arriba * math.sin(elev)
     ancho, alto = v["size"]
-    focal = v.get("focal", 0.0)
+    campo = max(ancho, alto) / v["k"]
+    focal = v.get("focal", 85.0)
     if focal:                                                         # con perspectiva: la distancia sale de la focal para encuadrar lo mismo
         cam.type, cam.lens, cam.sensor_width, cam.sensor_fit = "PERSP", focal, 36.0, "AUTO"
-        distancia = max(ancho, alto) / v["k"] * focal / 36.0
+        distancia = campo * focal / 36.0
     else:
         cam.type, distancia = "ORTHO", 60.0
     camara.location = centro + mira * distancia
     camara.rotation_euler = (-mira).to_track_quat("-Z", "Y").to_euler()
-    for ob, d in luces:
+    cam.ortho_scale = campo
+    cam.clip_end = 1000
+    cam.dof.use_dof = bool(focal) and S.get("apertura", 0) > 0 and campo < 9   # de cerca, el foco en los ojos; un plano entero va todo en foco
+    cam.dof.focus_distance = (camara.location - ojo).dot(mira) - 0.10
+    cam.dof.aperture_fstop = S.get("apertura", 5.6) / 10.0            # la escena está en decímetros
+    lejos = max(15.0, 1.7 * campo)
+    for ob, luz, d, fuerza, angulo in luces:
         direccion = derecha * d.x + arriba * d.y + hacia * d.z
+        ob.location = centro + direccion * lejos
         ob.rotation_euler = (-direccion).to_track_quat("-Z", "Y").to_euler()
-    cam.ortho_scale = max(ancho, alto) / v["k"]
+        luz.size = 2 * lejos * math.tan(math.radians(min(angulo, 130.0)) / 2)
+        if luz.shape == "RECTANGLE":
+            luz.size_y = luz.size * 1.45
+        luz.energy = fuerza * math.pi * lejos ** 2 * (1 + (luz.size / (2 * lejos)) ** 2)
     escena.render.resolution_x, escena.render.resolution_y = ancho, alto
     escena.render.filepath = v["salida"]
     bpy.ops.render.render(write_still=True)

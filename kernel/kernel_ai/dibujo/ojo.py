@@ -97,7 +97,7 @@ def esclera(semilla: int = 7, cansancio: float = 0.2, lado: int = 1024, edad: fl
     t = np.linspace(0, 2 * np.pi, w, endpoint=False, dtype=np.float32)[None, :]
     punta = np.clip(np.abs(np.cos(t)) ** 1.5, 0, 1)                        # 0 y π = hacia las comisuras
     vejez = float(np.clip((edad - 40) / 45, 0, 1))
-    col = np.array([0.865, 0.835, 0.815], np.float32) - vejez * np.array([0.02, 0.05, 0.12], np.float32)
+    col = np.array([0.815, 0.780, 0.755], np.float32) - vejez * np.array([0.02, 0.05, 0.12], np.float32)
     a = np.ones((h, w, 1), np.float32) * col
     rosa = np.array([0.80, 0.55, 0.52], np.float32)
     k = np.clip((s - 0.10) / 0.75, 0, 1) * (0.14 + 0.5 * punta) * (0.5 + 0.8 * cansancio) * (1 + 0.3 * _ruido(r, (h, w), (40, 60)))
@@ -248,7 +248,7 @@ def pestanas(c: Cuerpo, f: dict, *, arriba: int = 150, abajo: int = 82) -> list:
                 if fin > 1:                                                   # más larga que la lámina: sigue la misma curva
                     p = p[:1] + (p - p[:1]) * fin
                 p = p + r.normal(0, 0.0016, 3) * g * (v[:, None])
-                gr = (0.00075 if arr else 0.00050) * r.uniform(0.8, 1.15) * g
+                gr = (0.00105 if arr else 0.00062) * r.uniform(0.8, 1.15) * g
                 out.append((p, gr * np.clip(1.0 - v ** 2.2, 0.06, 1), np.tile(color * r.uniform(0.8, 1.3), (len(v), 1))))
     return out
 
