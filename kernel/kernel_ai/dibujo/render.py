@@ -17,7 +17,7 @@ from ..pro3d import blender as BL
 from . import detalles as DT
 from . import luz as LZ
 from . import pelo as P
-from .cuerpo import EXPRESIONES, Cuerpo
+from .cuerpo import cabeza_derecha, centro_del_ojo, EXPRESIONES, Cuerpo
 from .pintor import rgb
 
 GUION = Path(__file__).with_name("render.bpy")
@@ -108,16 +108,30 @@ def _casquete_esferico(centro, radio, mira, desde, hasta, anillos, n=72) -> tupl
     return V.reshape(-1, 3), np.asarray(F), aa.ravel(), tt.ravel()
 
 
+def _por_la_abertura(c: Cuerpo, lado: str, centro: np.ndarray, radio: float, mira: np.ndarray) -> np.ndarray:
+    """La mirada de un ojo: hacia donde se pide, pero con el iris a la altura de lo que los párpados dejan ver (apenas tapado por el de arriba)."""
+    try:
+        sup, inf = abertura(c, lado)
+    except ValueError:
+        return mira
+    medio = len(sup) // 4, len(sup) - len(sup) // 4
+    alto_, bajo = float(sup[slice(*medio), 1].mean()), float(inf[slice(*medio), 1].mean())
+    y = ((alto_ + bajo) / 2 + 0.18 * (alto_ - bajo) - centro[1]) / radio
+    m = mira / np.linalg.norm(mira)
+    m = np.array([m[0], float(np.clip(y, -0.45, 0.45)), m[2]])
+    return m / np.linalg.norm(m)
+
+
 def ojos(c: Cuerpo, f: dict, mira: np.ndarray) -> dict:
     """Esclerótica, iris con fibras y anillo, pupila hundida y córnea abombada, por ojo."""
     out = {}
+    mira_pedida = mira
     r = np.random.default_rng(f["semilla"] + 31)
     color = rgb(f["ojos"]).astype(float)
     for lado, hueso in (("L", "eye.L"), ("R", "eye.R")):
-        centro = A.punta(c.a, c.M, hueso)
-        ids = np.unique(c.a[f"f_eye_{hueso[-1].lower()}"])
-        radio = float(np.median(np.linalg.norm(c.V[ids] - centro, axis=1)))
+        centro, radio = centro_del_ojo(c, lado)
         abre = 0.50                                                     # radio angular del iris
+        mira = _por_la_abertura(c, lado, centro, radio, mira_pedida)
         V, F, ang, t = _casquete_esferico(centro, radio, mira, abre * 0.96, np.pi * 0.72, 22)
         blanco = np.tile([0.80, 0.76, 0.73], (len(V), 1))
         k = np.clip((ang - 0.7) / 1.1, 0, 1)[:, None]
@@ -232,9 +246,7 @@ def _frente_de(V: np.ndarray, x: float, y: float) -> float:
 
 def abertura(c: Cuerpo, lado: str, columnas: int = 60) -> tuple:
     """El borde real de los párpados, MEDIDO: de frente, qué parte del globo no queda tapada por piel -> (línea de arriba, línea de abajo), de comisura a comisura."""
-    centro = A.punta(c.a, c.M, "eye." + lado)
-    ids = np.unique(c.a[f"f_eye_{lado.lower()}"])
-    radio = float(np.median(np.linalg.norm(c.V[ids] - centro, axis=1)))
+    centro, radio = centro_del_ojo(c, lado)
     xs = np.linspace(centro[0] - radio * 1.15, centro[0] + radio * 1.15, columnas)
     ys = np.linspace(centro[1] - radio, centro[1] + radio, 120)
     X, Y = np.meshgrid(xs, ys)
@@ -288,7 +300,6 @@ def cejas_y_pestanas(c: Cuerpo, f: dict) -> dict:
             cejas.append((np.stack([p0, p1, p2]), np.array([0.0022, 0.0018, 0.0004]), np.tile(color * r.uniform(0.85, 1.15), (3, 1))))
     pest = []
     for lado in "LR":
-        centro = A.punta(c.a, c.M, "eye." + lado)
         sup, inf = abertura(c, lado)
         afuera_x = 1.0 if lado == "L" else -1.0
         for linea, n, largo, curva, grosor, trazo in ((sup, 150, 0.075, 0.032, 0.0017, 0.0075), (inf, 50, 0.028, -0.010, 0.0008, 0.0026)):
@@ -369,13 +380,21 @@ def escena(c: Cuerpo, f: dict, piezas: list, mech: list, giro_mirada: float = 0.
                 datos[f"borde{i}_n"] = np.array([len(x) for x in lz])
     datos["col_piel"] = _lineal(color_de_piel(c, f))
     datos["brillo_piel"] = brillo_de_piel(c, f)
-    V, F = P.casquete(c)
-    datos["casco_V"], datos["casco_F"] = V - (V - V.mean(0)) * 0.03, F
-    mira = np.array([math.sin(giro_mirada), float(f.get("mirada_alta", 0.0)), math.cos(giro_mirada)])
+    c0, R, t = cabeza_derecha(c, f)
+    gira = lambda p: p @ R.T + t                                             # lo armado sobre la cabeza derecha acompaña a la posada
+    V, F = P.casquete(c0)
+    datos["casco_V"], datos["casco_F"] = gira(V - (V - V.mean(0)) * 0.03), F
+    cam = f.get("encuadre_retrato")
+    if cam:                                                                  # un retrato ajustado mira a su cámara
+        giro_mirada = math.radians(cam.get("giro", 0.0))
+    mira = np.array([math.sin(giro_mirada), float(f.get("mirada_alta", 0.0)) + math.sin(math.radians((cam or {}).get("elevacion", 0.0))), math.cos(giro_mirada)])
     mira /= np.linalg.norm(mira)
     datos.update(ojos(c, f, mira))
-    datos.update(_juntar("pelo", cabello(mech, f) + nacimiento(c, f)))
-    datos.update(cejas_y_pestanas(c, f))
+    nace = [(gira(p), radio, color) for p, radio, color in nacimiento(c0, f)]          # las mechas ya vienen giradas de `hoja.armar`
+    datos.update(_juntar("pelo", cabello(mech, f) + nace))
+    datos.update(cejas_y_pestanas(c0, f))
+    for k in ("cejas_p", "pestanas_p"):
+        datos[k] = gira(datos[k])
     if puntadas:
         datos.update(_juntar("puntadas", [(q, np.full(len(q), 0.007), np.tile(hilos[0], (len(q), 1))) for q in puntadas]))
     return datos, desc

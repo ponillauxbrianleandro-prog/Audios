@@ -44,7 +44,10 @@ def armar(ficha: dict) -> tuple:
         F = triangulos(c.a["f_eye_" + s])
         ojos.append(Pieza("ojos", c.V, F, "#cfc6bd", "ojo"))
     ojos = [Pieza("ojos", c.V, np.concatenate([o.F for o in ojos]), "#cfc6bd", "ojo")]
-    return c, [piel] + ojos + ropa.vestir(c, ficha), pelo.mechones(c, ficha)
+    c0, R, t = cuerpo.cabeza_derecha(c, ficha)
+    mech = pelo.mechones(c0, ficha)
+    mech = [{**m, "puntos": m["puntos"] @ R.T + t} for m in mech]
+    return c, [piel] + ojos + ropa.vestir(c, ficha), mech
 
 
 def vista(c, giro: float) -> Vista:

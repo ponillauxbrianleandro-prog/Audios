@@ -67,6 +67,89 @@ def comparar(salida, referencia) -> dict:
     return {"zonas": zonas, "puntaje": round(100 * float(np.mean(todos)), 1)}
 
 
+# ------------------------------------------------------------------ la vara exigente: dónde están las cosas, qué forma tienen y cómo se perciben
+ZONAS_FINAS = {"ojos": (0.36, 0.38, 0.66, 0.47), "boca": (0.42, 0.53, 0.62, 0.62), "cara": ZONAS["cara"], "pelo": ZONAS["pelo"],
+               "coronilla": ZONAS["coronilla"], "tela": ZONAS["tela"], "fondo": ZONAS["fondo"]}
+_CARA = slice(23, 91)                                  # los 68 puntos de la cara del esqueleto de 133
+_MEMO: dict = {}
+
+
+def _zona(a: np.ndarray, caja: tuple) -> np.ndarray:
+    h, w = a.shape[:2]
+    return a[int(caja[1] * h):int(caja[3] * h), int(caja[0] * w):int(caja[2] * w)]
+
+
+def _de_las_redes(u8: np.ndarray) -> dict:
+    """Puntos de la cara y silueta de una imagen (lo caro se guarda: la referencia se mide una sola vez). Lo que no haya queda en None."""
+    import hashlib
+    clave = hashlib.sha1(u8.tobytes()).hexdigest()
+    if clave not in _MEMO:
+        r = {"cara": None, "silueta": None}
+        try:
+            from ..ojos import pose, sesion
+            if sesion.disponible("pose"):
+                res = pose.puntos(u8)
+                if float(np.median(res["confianza"][_CARA])) > 0.3:
+                    r["cara"] = res["puntos"][_CARA].astype(np.float32)
+        except Exception:  # noqa: BLE001 — sin la red (o sin sus bibliotecas) esa medida no se hace, y se dice
+            pass
+        try:
+            from ..ojos import silueta
+            r["silueta"] = silueta.personaje(u8, tipo="foto")["mascara"]
+        except Exception:  # noqa: BLE001
+            pass
+        _MEMO[clave] = r
+    return _MEMO[clave]
+
+
+def _ssim_luz(a: np.ndarray, b: np.ndarray) -> float:
+    """SSIM de la luz a baja resolución: mide dónde caen las luces, las sombras y las formas, no el grano."""
+    from ..evaluation.metrics import ssim
+    x = [np.asarray(Image.fromarray((_luma(v) * 255).astype(np.uint8)).resize((max(16, v.shape[1] // 4), max(16, v.shape[0] // 4)), Image.BOX), np.float32) / 255.0 for v in (a, b)]
+    return float(max(0.0, ssim(np.repeat(x[0][..., None], 3, 2), np.repeat(x[1][..., None], 3, 2))))
+
+
+def _percepcion(a: np.ndarray, b: np.ndarray) -> float | None:
+    try:
+        from ..ojos import percepcion
+        return float(percepcion.lpips(a, b))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def parecido(salida, referencia) -> dict:
+    """La medida exigente (0..100): rasgos de la cara en su lugar, silueta, estructura de luz y diferencia perceptual, más las cifras por zona.
+
+    100 solo si la imagen es la referencia. Lo que no se pueda medir en esta máquina queda en None y en `no_medido`."""
+    a, b = _rgb(salida), _rgb(referencia)
+    ua, ub = (a * 255).round().astype(np.uint8), (b * 255).round().astype(np.uint8)
+    base = comparar(salida, referencia)
+    partes: dict = {"color_luz_detalle": base["puntaje"]}
+    estructura = {z: round(100 * _ssim_luz(_zona(a, c), _zona(b, c)), 1) for z, c in ZONAS_FINAS.items()}
+    partes["estructura"] = round(float(np.mean(list(estructura.values()))), 1)
+    perc = {z: _percepcion(_zona(ua, c), _zona(ub, c)) for z, c in ZONAS_FINAS.items()}
+    ok = [v for v in perc.values() if v is not None]
+    partes["percepcion"] = round(100 * float(np.mean([max(0.0, 1.0 - v) for v in ok])), 1) if ok else None
+    ra, rb = _de_las_redes(ua), _de_las_redes(ub)
+    partes["rasgos"] = partes["silueta"] = None
+    error_cara = None
+    if rb["cara"] is not None:
+        if ra["cara"] is None:
+            partes["rasgos"] = 0.0                          # la referencia tiene cara y en la salida no se la encuentra
+        else:
+            ojo_i, ojo_d = rb["cara"][36:42].mean(0), rb["cara"][42:48].mean(0)
+            d = float(np.linalg.norm(ojo_i - ojo_d)) + 1e-6
+            error_cara = float(np.mean(np.linalg.norm(ra["cara"] - rb["cara"], axis=1)) / d)
+            partes["rasgos"] = round(100 * max(0.0, 1.0 - error_cara / 0.5), 1)
+    if ra["silueta"] is not None and rb["silueta"] is not None:
+        u = (ra["silueta"] | rb["silueta"]).sum()
+        partes["silueta"] = round(100 * float((ra["silueta"] & rb["silueta"]).sum() / max(u, 1)), 1)
+    medidas = [v for v in partes.values() if v is not None]
+    return {"parecido": round(float(np.mean(medidas)), 1), "partes": partes, "no_medido": sorted(k for k, v in partes.items() if v is None),
+            "estructura": estructura, "perceptual": {z: None if v is None else round(v, 3) for z, v in perc.items()},
+            "error_de_cara": None if error_cara is None else round(error_cara, 3), "zonas": base["zonas"]}
+
+
 def lado_a_lado(salida, referencia, destino, titulo: str = "") -> Path:
     a, b = Image.fromarray((_rgb(referencia) * 255).astype(np.uint8)), Image.fromarray((_rgb(salida) * 255).astype(np.uint8))
     w, h = TAMANO
@@ -119,8 +202,9 @@ def retrato(ficha: dict, destino, *, muestras: int = 96, escala: float = 1.0) ->
     destino.parent.mkdir(parents=True, exist_ok=True)
     crudo = destino.with_name("_crudo_" + destino.stem + ".png")
     w, h = int(TAMANO[0] * escala), int(TAMANO[1] * escala)
-    vista = {"giro": ENCUADRE["giro"], "cx": 0.0, "cy": float(c.y["ojo"]) - ENCUADRE["baja"], "k": ENCUADRE["k"] * escala, "size": [w, h],
-             "elevacion": ENCUADRE["elevacion"], "focal": ENCUADRE["focal"], "salida": str(crudo)}
+    e = {**ENCUADRE, "cx": 0.0, **ficha.get("encuadre_retrato", {})}
+    vista = {"giro": e["giro"], "cx": e["cx"], "cy": float(c.y["ojo"]) - e["baja"], "k": e["k"] * escala, "size": [w, h],
+             "elevacion": e["elevacion"], "focal": e["focal"], "salida": str(crudo)}
     render.renderizar(c, ficha, piezas, mech, [vista], muestras=muestras)
     revelar(crudo, destino, semilla=ficha["semilla"])
     crudo.unlink()
@@ -130,10 +214,11 @@ def retrato(ficha: dict, destino, *, muestras: int = 96, escala: float = 1.0) ->
 def evaluar(ficha: dict, referencia, carpeta, *, muestras: int = 96, escala: float = 1.0) -> dict:
     carpeta = Path(carpeta)
     img = retrato(ficha, carpeta / "retrato.png", muestras=muestras, escala=escala)
-    res = comparar(img, referencia)
-    lado_a_lado(img, referencia, carpeta / "lado_a_lado.jpg", f"· puntaje de medidas {res['puntaje']}")
+    res = parecido(img, referencia)
+    res["puntaje"] = res["partes"]["color_luz_detalle"]
+    lado_a_lado(img, referencia, carpeta / "lado_a_lado.jpg", f"· parecido {res['parecido']} (color y detalle {res['puntaje']})")
     write_json(carpeta / "calidad.json", res)
     return res
 
 
-__all__ = ["ENCUADRE", "TAMANO", "ZONAS", "comparar", "evaluar", "lado_a_lado", "retrato", "revelar", "rasgos"]
+__all__ = ["ENCUADRE", "TAMANO", "ZONAS", "ZONAS_FINAS", "comparar", "parecido", "evaluar", "lado_a_lado", "retrato", "revelar", "rasgos"]

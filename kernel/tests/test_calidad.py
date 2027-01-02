@@ -23,3 +23,36 @@ def test_degradar_baja_el_puntaje(tmp_path):
     assert peor < puntos["borrosa"]
     calidad.lado_a_lado(malas["borrosa"], REF, tmp_path / "x.jpg")
     assert (tmp_path / "x.jpg").is_file()
+
+
+@pytest.mark.skipif(not REF.is_file(), reason="sin la referencia")
+def test_la_vara_exigente_tiene_controles_negativos():
+    ref = Image.open(REF).convert("RGB")
+    igual = calidad.parecido(ref, ref)
+    assert igual["parecido"] == 100.0, igual["partes"]
+    espejo = calidad.parecido(ref.transpose(Image.FLIP_LEFT_RIGHT), ref)
+    corrida = calidad.parecido(ref.transform(ref.size, Image.AFFINE, (1, 0, -45, 0, 1, -30)), ref)
+    lisa = calidad.parecido(Image.new("RGB", ref.size, (90, 80, 70)), ref)
+    assert lisa["parecido"] < corrida["parecido"] < 90, (lisa["partes"], corrida["partes"])
+    assert lisa["parecido"] < espejo["parecido"] < 90, espejo["partes"]
+
+
+def test_el_ajuste_de_rasgos_recupera_una_cara_conocida():
+    """Con puntos generados por una ficha conocida (cabeza girada, boca baja) el ajuste tiene que volver a ponerlos donde iban."""
+    import numpy as np
+
+    from kernel_ai.dibujo import ajuste, ficha
+
+    base = ficha.desde_texto("mujer adulta")
+    real = {**base, "au": {"AU15": 0.7}, "huesos": {"neck01": [0.1, 0.0, 0.0], "head": [0.05, 0.1, 0.12]}}
+    P, ojo_y = ajuste._puntos(real, ajuste.A.cargar())
+    puntos = ajuste.proyectar(P, ajuste._vista({"giro": 9.0, "elevacion": 8.0, "k": 210.0, "cx": 0.2, "baja": 0.6}, ojo_y, (720, 900)))
+    cara = np.zeros((68, 2))
+    for (i, _), p in zip(ajuste.PARES, puntos):
+        cara[list(i) if isinstance(i, tuple) else [i]] = p
+    r = ajuste.ajustar(base, cara, (720, 900))
+    assert r["error_relativo"] < 0.02, r["error_relativo"]
+    assert abs(r["ficha"]["huesos"]["head"][2] - 0.12) < 0.05                # la inclinación se recupera
+    quieto = ajuste._puntos(base, ajuste.A.cargar())[0]
+    sin_ajuste = ajuste.proyectar(quieto, ajuste._vista({"giro": 6.0, "elevacion": 5.0, "k": 176.0, "cx": 0.0, "baja": 0.4}, ojo_y, (720, 900)))
+    assert np.linalg.norm(sin_ajuste - puntos, axis=1).mean() > 5 * r["error_px"]          # control negativo: sin ajustar está lejos
