@@ -24,6 +24,7 @@ var terminado := ""                      # "" | "victoria" | "derrota"
 var robot := false
 var sin_municion := false
 var captura := ""
+var clip := 0.0                          # segundos de partida jugada sola, para grabar (--write-movie)
 var ruta_guardado := "user://partida.json"
 
 
@@ -34,6 +35,8 @@ func _ready() -> void:
 	for a in args:
 		if a.begins_with("--captura="):
 			captura = a.substr(10)
+		if a.begins_with("--clip="):
+			clip = float(a.substr(7))
 		if a.begins_with("--guardado="):
 			ruta_guardado = a.substr(11)
 	historia = JSON.parse_string(FileAccess.get_file_as_string("res://datos/historia.json"))
@@ -49,7 +52,7 @@ func _ready() -> void:
 	hud = Hud.new()
 	hud.juego = self
 	add_child(hud)
-	var guardada := {} if robot or captura != "" else cargar()
+	var guardada := {} if robot or captura != "" or clip > 0.0 else cargar()
 	empezar_capitulo(int(guardada.get("capitulo", 0)))
 	if not guardada.is_empty():
 		jugadora.restaurar(guardada.get("jugadora", {}))
@@ -57,6 +60,8 @@ func _ready() -> void:
 		_capturar.call_deferred()
 	elif robot:
 		_robot.call_deferred()
+	elif clip > 0.0:
+		_grabar.call_deferred()
 
 
 func datos_capitulo() -> Dictionary:
@@ -79,7 +84,7 @@ func empezar_capitulo(n: int) -> void:
 			var a := TAU * i / maxf(1.0, g["cuantos"])
 			nueva_criatura(g["especie"], centro + Vector3(cos(a), 0, sin(a)) * (2.0 if int(g["cuantos"]) > 1 else 0.0), g.get("ronda", false))
 	hud.capitulo(d)
-	if not robot and captura == "":
+	if not robot and captura == "" and clip <= 0.0:
 		dialogo(d["entrada"])
 
 
@@ -239,4 +244,18 @@ func _capturar() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [captura, i + 1, e["nombre"]])
 		print("CAPTURA " + e["nombre"])
+	get_tree().quit()
+
+
+func _grabar() -> void:
+	jugadora.automatica = true
+	# arranca a la vista de la jauría: el clip muestra el juego, no la caminata
+	jugadora.ubicar(mundo.punto("camino") + Vector3(0, 0, 9))
+	jugadora.encarar(mundo.punto("camino"))
+	var t := 0.0
+	while t < clip and terminado == "":
+		await get_tree().physics_frame
+		var dt := get_physics_process_delta_time()
+		t += dt
+		jugadora.conducir(dt)
 	get_tree().quit()
